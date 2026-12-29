@@ -1,0 +1,24 @@
+{
+  "textos": {
+    "F para subir o bajar, flechas para conducir. El caballo propio conserva su nombre. La cuadra presta las demás monturas. El pienso y el agua se reponen en los abrevaderos.": "F to mount or dismount. Use the arrows to drive. Your own horse keeps its name. The stable lends the other mounts. Replenish feed and water at troughs.",
+    "Caballo de silla": "Saddle horse",
+    "Camello del desierto": "Desert camel",
+    "Carruaje de paseo": "Carriage",
+    "Diligencia de posta": "Stagecoach",
+    "Para llamar a la cuadra tienes que estar a pie y en tierra firme.": "You need to be on foot on dry land to call the stable.",
+    "La montura está ocupada.": "The mount is occupied.",
+    "Pulsa F para subir.": "Press F to mount.",
+    "Caballos, camellos y carruajes": "Horses, camels and carriages",
+    "{nombre}. Pienso al {pienso} por ciento. Agua al {agua} por ciento.": "{nombre}. Feed at {pienso} percent. Water at {agua} percent.",
+    "Bajas al paso. Busca un abrevadero en el móvil.": "Slowing to a walk. Use your phone to find a trough.",
+    "La cuadra ha retirado a {nombre} para atender al animal.": "The stable has taken {nombre} back to care for the animal.",
+    "Abrevaderos": "Troughs",
+    "En este mapa no hay abrevaderos.": "There are no troughs on this map.",
+    "Elige uno para marcarlo en el GPS.": "Choose one to mark it on the GPS.",
+    "{nombre}. A {metros} metros.": "{nombre}. {metros} metres away.",
+    "Dar pienso del comedero": "Feed from the manger",
+    "Dar agua del abrevadero": "Give water from the trough",
+    "Detente para usar el abrevadero.": "Stop to use the trough.",
+    "Llamar. {nombre}": "Call. {nombre}"
+  }
+}

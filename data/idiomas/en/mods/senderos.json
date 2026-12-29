@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "Caminos hacia el {salidas}.": "Paths lead {salidas}.",
+    "Inicio del recorrido": "Start of the walk",
+    "Intro activa la guía a pie para esta parada.": "Press Enter for walking directions to this stop.",
+    "Intro para visitar.": "Press Enter to visit.",
+    "Parada visitada.": "Stop visited.",
+    "Paradas del recorrido": "Stops on this walk",
+    "{nombre}. Estás aquí.": "{nombre}. You are here.",
+    "{nombre}. Pasos restantes, {pasos}. Sigue hacia el {rumbo}.": "{nombre}. Steps remaining, {pasos}. Head {rumbo}.",
+    "Recorrido completo. Puedes seguir paseando o pulsar Escape para volver.": "Walk complete. You can keep exploring or press Escape to return.",
+    "Ese destino no está disponible.": "That destination is unavailable."
+  }
+}

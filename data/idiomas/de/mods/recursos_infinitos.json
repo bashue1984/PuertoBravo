@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "Agua infinita": "Unbegrenzt Wasser",
+    "Riega tu parcela, construye y usa la manguera de bomberos incluso sin agua. Para beber, abre Comida y compra que llevas en el inventario. Solo sin conexión.": "Bewässere dein Feld, baue und nutze den Feuerwehrschlauch auch bei leerem Wasservorrat. Zum Trinken öffnest du im Inventar „Essen und Einkäufe, die du bei dir hast“. Nur offline.",
+    "Materiales de construcción infinitos": "Unbegrenztes Baumaterial",
+    "Construye, trabaja la madera y fabrica productos en tus anexos sin gastar materiales, aunque no tengas existencias. Se mantienen los permisos, planos y tiempos habituales. Solo sin conexión.": "Baue, bearbeite Holz und stelle in deinen Anbauten Waren her, ohne Material zu verbrauchen, selbst bei leeren Vorräten. Genehmigungen, Baupläne und Arbeitszeiten bleiben wie gewohnt. Nur offline.",
+    "Piezas de máquinas y tecnología infinitas": "Unbegrenzte Maschinen- und Technikteile",
+    "Construye máquinas y tecnología, fabrica vehículos y repara con componentes sin gastar piezas, aunque no tengas ninguna. Los demás costes se mantienen. Solo sin conexión.": "Baue Maschinen und technische Geräte, stelle Fahrzeuge her und repariere mit Komponenten, ohne Teile zu verbrauchen, selbst bei leeren Vorräten. Die übrigen Kosten bleiben gleich. Nur offline.",
+    "Beber agua de la reserva": "Wasser aus dem Vorrat trinken",
+    "Bebe agua sin gastar dinero ni usar las botellas que llevas.": "Trinke Wasser, ohne Geld auszugeben oder die mitgebrachten Flaschen zu benutzen.",
+    "Materiales de construcción": "Baumaterial",
+    "Manguera abierta. Agua infinita.": "Schlauch aufgedreht. Unbegrenzt Wasser."
+  }
+}

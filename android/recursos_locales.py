@@ -17,7 +17,7 @@ def extraer(repo, destino, revision):
     componentes = json.loads(subprocess.check_output(git + [
         "show", commit + ":herramientas/componentes_incluidos_comunidad.json"]))["componentes"]
     carpetas = ["data/sonidos", "data/voces", "data/datos/sonidos_comunidad", "data/datos/sonidos_frente",
-                "data/musica", "data/radio"]
+                "data/datos/sonidos_meridiano", "data/musica", "data/radio"]
     extras = {}
     for clave, info in componentes.items():
         if clave.startswith("sonidos-"):
@@ -73,6 +73,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("windows", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--commit", default="de2925eb549ace279ec253b7c06b9ed12dd7b141")
+    parser.add_argument("--commit", default="511440d7c1b7d4f5c998b4c7dd88ca0ee4d964ce")
     args = parser.parse_args()
     extraer(args.windows.resolve(), args.output.resolve(), args.commit)

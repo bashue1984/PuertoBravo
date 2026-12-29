@@ -1,0 +1,32 @@
+{
+  "textos": {
+    "Diario de guerra": "War diary",
+    "Diario de guerra en las dos guerras mundiales": "War diary for both world wars",
+    "Abre las páginas de servicio civil y militar del diario histórico. Si lo desactivas, se ocultan sin borrar tus avances. De serie, sí.": "Opens the civilian and military service pages of the historical diary. Turning this off hides the pages and keeps your progress. On by default.",
+    "Elige una tarea civil o de combate cada año. El diario guarda tu avance sin cambiar la fecha ni tu edad.": "Choose civilian or combat duty each year. The diary saves your progress without changing the date or your age.",
+    "Primera Guerra Mundial, de 1914 a 1918": "First World War, 1914 to 1918",
+    "Segunda Guerra Mundial, de 1939 a 1945": "Second World War, 1939 to 1945",
+    "En 1929, Inés volvió a abrir la cantina del muelle. Entre las recetas hay hojas fechadas hasta 1945. Puedes leerlas y volver aquí.": "In 1929, Inés reopened the dockside canteen. Among the recipes are pages dated as late as 1945. You can read them and return here.",
+    "Turnos cumplidos: {hechos} de {total}. Comidas en casa: {casa}. Comidas compartidas: {vecinos}.": "Shifts completed: {hechos} of {total}. Meals at home: {casa}. Meals shared: {vecinos}.",
+    "Abre cualquier año. También puedes repasar los que ya has completado.": "Open any year. You can also review the ones you have completed.",
+    "Servicio cumplido. {rol}. {final} Paga recibida: {paga}.": "Duty complete. {rol}. {final} Pay received: {paga}.",
+    "Vida civil": "Civilian life",
+    "Servicio combatiente": "Combat duty",
+    "Cumple los dos encargos sin disparar.": "Complete both tasks without firing a shot.",
+    "Cumple el primer encargo y defiende el segundo puesto usando la cobertura.": "Finish the first task and defend the second post using cover.",
+    "Cartilla de racionamiento. {alimento}. Cupones disponibles: {n}.": "Ration book. {alimento}. Coupons left: {n}.",
+    "Mercado sin cartilla. {alimento}. Porciones disponibles: {n}.": "Open market. {alimento}. Portions left: {n}.",
+    "Reserva o comparte al menos una porción antes de salir. El reparto de este año se cierra al terminar el servicio.": "Keep or share at least one portion before you set out. This year's allocation ends when you finish your duty.",
+    "Reservar una porción para casa": "Keep one portion for your household",
+    "Compartir una porción con el vecindario": "Share one portion with your neighbours",
+    "Comer en casa reduce el hambre. Con cartilla se gasta un cupón.": "Eating at home reduces hunger. If rationing is in effect, it costs one coupon.",
+    "Llevar comida a la cantina mejora tu ánimo. Con cartilla se gasta un cupón.": "Taking food to the canteen lifts your spirits. If rationing is in effect, it costs one coupon.",
+    "Comidas en casa: {casa}. Comidas compartidas: {vecinos}.": "Meals at home: {casa}. Meals shared: {vecinos}.",
+    "Ir al puesto. {rol}. {accion}": "Head out on duty. {rol}. {accion}",
+    "Recorre el plano con flechas o con U. Intro cumple el encargo. F o Escape vuelve aquí sin perder el avance.": "Use the arrows or U to move around the map. Enter completes the task. F or Escape returns here and keeps your progress.",
+    "Guarda el año, el reparto y la posición del turno. Para retomarlo, abre la misma página del diario.": "Save the year, your food allocation and your position on duty. To resume, reopen the same page of the diary.",
+    "Ya has cumplido este servicio. La paga solo se cobra una vez.": "You have completed this duty. You can only collect the pay once.",
+    "Cambiar a {rol}": "Switch to {rol}",
+    "Hasta completar el primer objetivo puedes cambiar de servicio sin perder el reparto.": "You can change roles until you complete the first objective. Your food allocation stays the same."
+  }
+}

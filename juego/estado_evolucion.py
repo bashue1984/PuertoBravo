@@ -247,7 +247,8 @@ class EstadoOficiosJugados(Estado):
 
 class EstadoDeportes(Estado):
     """j.deportes (deportes.py, 1.8.6, issue 141): la liga del barrio, lo que llevas de surf, las clases y tu caballo."""
-    CAMPOS = (("liga", "dp_liga", {}), ("surf", "dp_surf", 0), ("equitacion", "dp_equitacion", 0), ("caballo", "dp_caballo", {}))
+    CAMPOS = (("liga", "dp_liga", {}), ("surf", "dp_surf", 0), ("equitacion", "dp_equitacion", 0), ("caballo", "dp_caballo", {}),
+              ("cuadra", "dp_cuadra", {}))
 
 
 class EstadoMetas(Estado):

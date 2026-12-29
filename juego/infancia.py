@@ -6,7 +6,7 @@ from . import estres_personas as EP, infancia_rutina as R
 from . import ciclo_vida as C
 from . import infancia_diario as D, infancia_autonomia as A, notas_infancia as NI
 from . import infancia_familia as F, afecto_cotidiano as AC
-from . import infancia_pertenencias as P
+from . import infancia_pertenencias as P, alimentos_infinitos as AI
 from . import menus_infancia, prision_prologo
 from .encuentros import dia_semana, local_abierto
 from .infancia_actividades import Reglas, DIAS_ANIO
@@ -163,6 +163,7 @@ class Infancia(Subsistema):
         d["dia_ultimo"] = self.p.dia
         d["dias_cuidados"] = max(0, int(_numero(d.get("dias_cuidados")))) + 1
         self.j.hambre = self.j.sed = self.j.sueno = 0.0
+        F.comer(self)
         AC.infancia(self.p, puntos=2)  # Una comida y un descanso por día ya transcurrido.
         if (asistencia and 6 <= self.edad < 18 and dia_semana(self.p) < 5
                 and d.get("asistencia_ultimo_dia") != self.p.dia):
@@ -205,6 +206,7 @@ class Infancia(Subsistema):
                     if not condena:
                         R.al_dia(self)
                     p.dia += 1
+                    AI.dia(p)
                     C.dia(p)
                     if rutina or cuidado:
                         self._rutina(asistencia=rutina or bool(avance and avance.get("plan") and R.ritmo(self)))
@@ -438,6 +440,8 @@ class Infancia(Subsistema):
             resultado["texto_forma"] = self.p.vp_ganar_forma(resultado["forma"])
         if resultado["cuidado"] == "alimentacion":
             jugador.hambre = jugador.sed = 0.0
+            if acierto and not resultado["practica"]:
+                resultado["raciones_casa"] = F.comer(self)
             EP.aliviar_actividad(self.p, alivio_comida)
         elif resultado["cuidado"] == "descanso":
             jugador.sueno = 0.0

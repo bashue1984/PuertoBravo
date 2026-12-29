@@ -23,12 +23,8 @@
     "Primero ganaste la confianza del puerto. Ahora tres familias te piden la venia. Y Chema sigue sin callarse.": "Primeiro você conquistou a confiança do pessoal do porto. Agora três famílias pedem a sua bênção. E o Chema ainda não parou de falar.",
     "Te vi llegar entre sirenas y ahora te despido con una tartera. Saluda a mi hermana, si sigue viva.": "Recebi você ao som dos apitos dos navios e agora me despeço com uma marmita. Mande um abraço para minha irmã, se ela ainda estiver viva.",
     "Esta llave es tuya. Lo que guarda se queda entre tú y yo.": "Esta chave é sua. O que ela guarda fica entre nós.",
-    "Junto al pagaré hay un recibo firmado por Remedios. Pagado hasta el último céntimo.": "Ao lado da nota promissória há um recibo assinado por Remedios. Tudo pago até o último centavo.",
-    "El pagaré pertenece a otra versión de aquel viaje. En este diario Remedios escribió que nunca hubo préstamo.": "A nota promissória pertence a outra versão daquela viagem. Neste diário, Remedios escreveu que nunca houve empréstimo.",
     "Brindemos por quien llevó el timón del Ciudad de Brava y por toda la gente que siguió su estela.": "Um brinde a quem assumiu o leme do Ciudad de Brava e a todos que seguiram na sua esteira!",
     "Brindemos por las historias que llegaron al puerto antes que el barco.": "Um brinde às histórias que chegaram ao porto antes do navio!",
-    "El recibo y el pagaré vuelven al baúl, juntos esta vez.": "O recibo e a nota promissória voltam para o baú, desta vez juntos.",
-    "Vuelves a guardar el pagaré. Es el único recuerdo de la vida que pudo haber sido.": "Você guarda a nota promissória de novo. É a única lembrança da vida que poderia ter sido.",
     "Pagaré de Remedios Ugarte. Confianza {confianza} de 100.": "Nota promissória de Remedios Ugarte. Confiança de {confianza} em 100.",
     "Devolver ahora los {n} euros del préstamo": "Pagar agora os {n} euros do empréstimo",
     "Honrar el antiguo pagaré con {n} euros": "Honrar a antiga nota promissória pagando {n} euros",
@@ -40,7 +36,6 @@
     "Pagar ahora aumenta la confianza de Remedios en {n} puntos.": "Pagar agora aumenta a confiança de Remedios em {n} pontos.",
     "El pagaré está saldado. Remedios ha firmado el recibo.": "A nota promissória está quitada. Remedios assinou o recibo.",
     "Remedios te perdonó el préstamo.": "Remedios perdoou a dívida.",
-    "El pagaré se conserva como recuerdo de otra vida. No debes nada.": "A nota promissória fica de lembrança de outra vida. Você não deve nada.",
-    "Ese pagaré sin cobrar… Tal vez sea una reliquia de otra línea temporal. Solo el tiempo lo dirá.": "Essa nota promissória que nunca foi paga… Talvez seja uma relíquia de outra linha do tempo. Só o tempo dirá."
+    "El pagaré se conserva como recuerdo de otra vida. No debes nada.": "A nota promissória fica de lembrança de outra vida. Você não deve nada."
   }
 }

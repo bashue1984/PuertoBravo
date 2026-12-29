@@ -1,0 +1,124 @@
+{
+  "arsenal_epocas": [
+    {
+      "id": "eco_origen",
+      "nombre": "Eco del origen",
+      "alcance": 24,
+      "radio": 12,
+      "dano": 68,
+      "maximo": 9,
+      "cadencia": 6,
+      "precio": 1300,
+      "cargas": 3,
+      "precio_cargas": 90
+    },
+    {
+      "id": "eco_lago",
+      "nombre": "Tambor del lago",
+      "alcance": 28,
+      "radio": 15,
+      "dano": 84,
+      "maximo": 10,
+      "cadencia": 7,
+      "precio": 1550,
+      "cargas": 3,
+      "precio_cargas": 100
+    },
+    {
+      "id": "eco_bronce",
+      "nombre": "Sol de bronce",
+      "alcance": 38,
+      "radio": 10,
+      "dano": 98,
+      "maximo": 8,
+      "cadencia": 5,
+      "precio": 1800,
+      "cargas": 3,
+      "precio_cargas": 130
+    },
+    {
+      "id": "eco_jano",
+      "nombre": "Águila de Jano",
+      "alcance": 44,
+      "radio": 14,
+      "dano": 96,
+      "maximo": 10,
+      "cadencia": 6,
+      "precio": 2250,
+      "cargas": 3,
+      "precio_cargas": 155
+    },
+    {
+      "id": "eco_dragon",
+      "nombre": "Campana del dragón",
+      "alcance": 36,
+      "radio": 18,
+      "dano": 110,
+      "maximo": 12,
+      "cadencia": 8,
+      "precio": 2600,
+      "cargas": 3,
+      "precio_cargas": 210
+    },
+    {
+      "id": "eco_espejo",
+      "nombre": "Espejo de obsidiana",
+      "alcance": 52,
+      "radio": 13,
+      "dano": 115,
+      "maximo": 9,
+      "cadencia": 6,
+      "precio": 2900,
+      "cargas": 3,
+      "precio_cargas": 240
+    },
+    {
+      "id": "eco_coro",
+      "nombre": "Coro de trincheras",
+      "alcance": 55,
+      "radio": 16,
+      "dano": 124,
+      "maximo": 11,
+      "cadencia": 7,
+      "precio": 3200,
+      "cargas": 4,
+      "precio_cargas": 260
+    },
+    {
+      "id": "eco_aurora",
+      "nombre": "Aurora del convoy",
+      "alcance": 58,
+      "radio": 18,
+      "dano": 132,
+      "maximo": 13,
+      "cadencia": 8,
+      "precio": 3550,
+      "cargas": 4,
+      "precio_cargas": 300
+    },
+    {
+      "id": "eco_prisma",
+      "nombre": "Prisma de 1929",
+      "alcance": 60,
+      "radio": 14,
+      "dano": 118,
+      "maximo": 10,
+      "cadencia": 5,
+      "precio": 3100,
+      "cargas": 4,
+      "precio_cargas": 255
+    },
+    {
+      "id": "eco_puerto",
+      "nombre": "Pulso de Puerto Bravo",
+      "alcance": 65,
+      "radio": 20,
+      "dano": 136,
+      "maximo": 14,
+      "cadencia": 7,
+      "precio": 3900,
+      "cargas": 4,
+      "precio_cargas": 330
+    }
+  ]
+}

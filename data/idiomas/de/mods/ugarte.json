@@ -23,12 +23,8 @@
     "Primero ganaste la confianza del puerto. Ahora tres familias te piden la venia. Y Chema sigue sin callarse.": "Erst hast du das Vertrauen der Leute im Hafen gewonnen. Jetzt bitten dich drei Familien um deinen Segen. Und Chema redet immer noch ohne Punkt und Komma.",
     "Te vi llegar entre sirenas y ahora te despido con una tartera. Saluda a mi hermana, si sigue viva.": "Bei deiner Ankunft ertönten die Schiffshörner. Zum Abschied gebe ich dir eine Brotdose mit. Grüß meine Schwester, falls sie noch lebt.",
     "Esta llave es tuya. Lo que guarda se queda entre tú y yo.": "Dieser Schlüssel gehört dir. Was er unter Verschluss hält, bleibt unter uns.",
-    "Junto al pagaré hay un recibo firmado por Remedios. Pagado hasta el último céntimo.": "Neben dem Schuldschein liegt eine von Remedios unterschriebene Quittung. Bis auf den letzten Cent bezahlt.",
-    "El pagaré pertenece a otra versión de aquel viaje. En este diario Remedios escribió que nunca hubo préstamo.": "Der Schuldschein gehört zu einer anderen Version dieser Reise. In diesem Tagebuch steht von Remedios’ Hand, dass es nie ein Darlehen gab.",
     "Brindemos por quien llevó el timón del Ciudad de Brava y por toda la gente que siguió su estela.": "Ein Hoch auf die Person am Ruder der Ciudad de Brava und auf alle, die ihr im Kielwasser gefolgt sind!",
     "Brindemos por las historias que llegaron al puerto antes que el barco.": "Auf die Geschichten, die den Hafen noch vor dem Schiff erreichten!",
-    "El recibo y el pagaré vuelven al baúl, juntos esta vez.": "Quittung und Schuldschein kommen zurück in die Truhe, diesmal zusammen.",
-    "Vuelves a guardar el pagaré. Es el único recuerdo de la vida que pudo haber sido.": "Du legst den Schuldschein zurück. Er ist die einzige Erinnerung an das Leben, das hätte sein können.",
     "Pagaré de Remedios Ugarte. Confianza {confianza} de 100.": "Schuldschein von Remedios Ugarte. Vertrauen {confianza} von 100.",
     "Devolver ahora los {n} euros del préstamo": "Das Darlehen über {n} Euro jetzt zurückzahlen",
     "Honrar el antiguo pagaré con {n} euros": "Den alten Schuldschein mit {n} Euro einlösen",
@@ -40,7 +36,6 @@
     "Pagar ahora aumenta la confianza de Remedios en {n} puntos.": "Wenn du jetzt zahlst, steigt das Vertrauen von Remedios um {n} Punkte.",
     "El pagaré está saldado. Remedios ha firmado el recibo.": "Der Schuldschein ist eingelöst. Remedios hat die Quittung unterschrieben.",
     "Remedios te perdonó el préstamo.": "Remedios hat dir die Schuld erlassen.",
-    "El pagaré se conserva como recuerdo de otra vida. No debes nada.": "Der Schuldschein bleibt als Erinnerung an ein anderes Leben erhalten. Du schuldest nichts.",
-    "Ese pagaré sin cobrar… Tal vez sea una reliquia de otra línea temporal. Solo el tiempo lo dirá.": "Dieser unbezahlte Schuldschein… Vielleicht ist er ein Überbleibsel aus einer anderen Zeitlinie. Das wird nur die Zeit zeigen."
+    "El pagaré se conserva como recuerdo de otra vida. No debes nada.": "Der Schuldschein bleibt als Erinnerung an ein anderes Leben erhalten. Du schuldest nichts."
   }
 }

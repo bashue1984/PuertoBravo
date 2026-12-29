@@ -50,6 +50,102 @@
       "hospitales": [
         "pb1929_hospital"
       ],
+      "asedio": [
+        {
+          "id": "hist_arco",
+          "nombre": "Arco de caza",
+          "desc": "Arco de la Edad del Bronce. Dispara una flecha silenciosa cada vez.",
+          "unidad": "flecha|flechas",
+          "dano": 42, "alcance": 38, "cadencia": 1, "precision": 0.93, "ruido": 0,
+          "balas": 16, "precio": 650, "precio_balas": 40
+        },
+        {
+          "id": "hist_balista",
+          "nombre": "Balista",
+          "desc": "Máquina romana de tiro preciso. Lanza un virote pesado.",
+          "unidad": "virote|virotes",
+          "dano": 96, "alcance": 75, "cadencia": 3, "precision": 0.95, "ruido": 1,
+          "balas": 8, "precio": 1800, "precio_balas": 80
+        },
+        {
+          "id": "hist_catapulta",
+          "nombre": "Catapulta",
+          "desc": "Máquina romana que lanza una piedra. Dispara más a menudo que el trabuquete.",
+          "unidad": "piedra|piedras",
+          "dano": 130, "alcance": 85, "cadencia": 4, "precision": 0.82, "ruido": 2,
+          "balas": 6, "precio": 2600, "precio_balas": 90
+        },
+        {
+          "id": "hist_trabuquete",
+          "nombre": "Trabuquete",
+          "desc": "Máquina medieval de gran alcance. Lanza una piedra pesada y tarda en volver a disparar.",
+          "unidad": "piedra|piedras",
+          "dano": 185, "alcance": 120, "cadencia": 6, "precision": 0.76, "ruido": 3,
+          "balas": 4, "precio": 3900, "precio_balas": 120
+        }
+      ],
+      "hechizos": [
+        {
+          "id": "magia_sutura",
+          "nombre": "Sutura de luz",
+          "fuerza": 25,
+          "coste": 20,
+          "cadencia": 3
+        },
+        {
+          "id": "magia_paso",
+          "nombre": "Paso de niebla",
+          "fuerza": 8,
+          "coste": 15,
+          "cadencia": 2,
+          "lugares": ["pb1929_casa_familiar", "nc_muelle_vapor"]
+        },
+        {
+          "id": "magia_rayo",
+          "nombre": "Rayo de tormenta",
+          "fuerza": 40,
+          "alcance": 35,
+          "coste": 30,
+          "cadencia": 2,
+          "lugares": ["pb1929_hospital", "nc_plaza"]
+        },
+        {
+          "id": "magia_cataclismo",
+          "nombre": "Cataclismo de cristal",
+          "fuerza": 90,
+          "alcance": 45,
+          "radio": 18,
+          "maximo": 12,
+          "coste": 60,
+          "cadencia": 8
+        },
+        {
+          "id": "magia_cosecha",
+          "nombre": "Cosecha de estrellas",
+          "fuerza": 3,
+          "coste": 35,
+          "cadencia": 10
+        },
+        {
+          "id": "magia_circulo",
+          "nombre": "Círculo de vida",
+          "fuerza": 35,
+          "radio": 16,
+          "coste": 40,
+          "cadencia": 6
+        },
+        {
+          "id": "magia_guardia",
+          "nombre": "Guardia de las sombras",
+          "fuerza": 12,
+          "radio": 18,
+          "maximo": 3,
+          "intervalo": 3,
+          "duracion": 24,
+          "coste": 50,
+          "cadencia": 8
+        }
+      ],
       "trayectos": [
         {
           "anio": 1913,
@@ -386,6 +482,627 @@
             ]
           ],
           "titular": "El Sentinel dedica su portada a la red de transporte de la bahía."
+        }
+      ],
+      "guerras": [
+        {
+          "anio": 1914,
+          "mapa": "puerto",
+          "titular": "Estalla la guerra. Las familias llenan el muelle de New Calder.",
+          "civil": [
+            "Recoge la lista de pasajeros de Inés.",
+            "Ayuda a los recién llegados a encontrar a sus familias.",
+            "Entre cientos de voces, el pequeño Tomás reconoce el silbido de su padre."
+          ],
+          "combatiente": [
+            "Recoge la campana de guardia de Lidia.",
+            "Defiende el embarcadero hasta que zarpe el último bote.",
+            "Dos campanadas. Desde el bote, un niño llamado Tomás te contesta con dos silbidos."
+          ],
+          "paga": 18,
+          "cupos": 0,
+          "alimento": "harina"
+        },
+        {
+          "anio": 1915,
+          "mapa": "via",
+          "titular": "El tren hospital llega antes que las ambulancias.",
+          "civil": [
+            "Recoge las mantas que ha cosido Ada, la guardabarrera.",
+            "Arropa a quienes esperan en las camillas.",
+            "Un marinero palpa una costura y se ríe. Es su vieja chaqueta."
+          ],
+          "combatiente": [
+            "Reúne a la escolta del tren hospital.",
+            "Protege el paso a nivel mientras cruzan las camillas.",
+            "Ada levanta la barrera. El último camillero le da las gracias por su nombre."
+          ],
+          "paga": 20,
+          "cupos": 0,
+          "alimento": "avena"
+        },
+        {
+          "anio": 1916,
+          "mapa": "puerto",
+          "titular": "Escasea el carbón. Las familias del puerto comparten una sola cocina.",
+          "civil": [
+            "Busca el plano de la cocina de a bordo que dibujó Lidia.",
+            "Monta una cocina de leña para las familias del muelle.",
+            "Tomás trae un cuenco para su padre y otro para ti. Hoy hay sopa de pescado."
+          ],
+          "combatiente": [
+            "Recoge el parte del remolcador que escolta al carbonero.",
+            "Defiende la descarga de carbón para el hospital.",
+            "Por fin arranca la caldera. Una enfermera se quita los guantes para escribir a casa."
+          ],
+          "paga": 22,
+          "cupos": 0,
+          "alimento": "patatas"
+        },
+        {
+          "anio": 1917,
+          "mapa": "via",
+          "titular": "Los barcos de víveres se retrasan. El Sentinel pide ayuda a las granjas.",
+          "civil": [
+            "Pesa los sacos de judías que han enviado las granjas.",
+            "Reparte los sacos entre los carros de los comedores.",
+            "Ada encuentra una receta en el último saco. Mañana va a probarla."
+          ],
+          "combatiente": [
+            "Recibe a la nueva guardia del tren de víveres.",
+            "Defiende el cruce hasta que pase el vagón de alimentos.",
+            "El maquinista frena un instante. Le han guardado a Ada un saco para el barrio."
+          ],
+          "paga": 24,
+          "cupos": 0,
+          "alimento": "judías"
+        },
+        {
+          "anio": 1918,
+          "mapa": "puerto",
+          "titular": "New Calder estrena las cartillas de racionamiento. Se habla de un armisticio.",
+          "civil": [
+            "Recoge las cartillas de los marineros que siguen en alta mar.",
+            "Entrega las cartillas a sus familias en el embarcadero.",
+            "Llega la noticia del armisticio. Ada reparte un pastel hecho con el azúcar de todo el barrio."
+          ],
+          "combatiente": [
+            "Busca la orden de regreso de las patrullas.",
+            "Defiende el embarcadero hasta que vuelva la última patrulla.",
+            "El armisticio entra en vigor. Por primera vez en años, la campana llama a comer."
+          ],
+          "paga": 26,
+          "cupos": 3,
+          "alimento": "azúcar"
+        },
+        {
+          "anio": 1939,
+          "mapa": "via",
+          "titular": "Comienza otra guerra. Los primeros trenes de evacuación salen de New Calder.",
+          "civil": [
+            "Busca las etiquetas de equipaje de los hermanos Cruz.",
+            "Reúne a los dos hermanos antes de que suban al autobús.",
+            "Tomás, ahora conductor, silba dos veces. Los pequeños le contestan desde el asiento de atrás."
+          ],
+          "combatiente": [
+            "Recoge el horario de los trenes de evacuación.",
+            "Defiende el paso a nivel mientras salen los autobuses.",
+            "Reconoces dos silbidos. Tomás ha crecido y conduce el último autobús."
+          ],
+          "paga": 30,
+          "cupos": 0,
+          "alimento": "leche"
+        },
+        {
+          "anio": 1940,
+          "mapa": "puerto",
+          "titular": "Vuelven las cartillas. Un apagón deja a oscuras el puerto.",
+          "civil": [
+            "Recoge los termos del comedor del puerto.",
+            "Sirve caldo a las tripulaciones que vuelven del rescate.",
+            "Una voz pide otro vaso. Es para la cocinera, que lleva toda la noche de pie."
+          ],
+          "combatiente": [
+            "Reúne a la guardia de los botes de rescate.",
+            "Protege el desembarco de los supervivientes durante el apagón.",
+            "El último en bajar es el panadero. Pregunta si alguien se ha acordado de apagar su horno."
+          ],
+          "paga": 32,
+          "cupos": 2,
+          "alimento": "mantequilla"
+        },
+        {
+          "anio": 1941,
+          "mapa": "via",
+          "titular": "Un bombardeo deja sin techo a las familias del barrio de la estación.",
+          "civil": [
+            "Recoge las llaves de las casas que ofrecen alojamiento.",
+            "Entrega a cada familia su llave y su nueva dirección.",
+            "Ada abre su casa a los hermanos Cruz. Ya han encontrado dónde duerme el gato."
+          ],
+          "combatiente": [
+            "Atiende la llamada de socorro de la guardabarrera.",
+            "Defiende el cruce para que los bomberos lleguen al barrio.",
+            "Ada reconoce a su hija al frente de la primera dotación. Se abrazan al amanecer."
+          ],
+          "paga": 34,
+          "cupos": 2,
+          "alimento": "queso"
+        },
+        {
+          "anio": 1942,
+          "mapa": "puerto",
+          "titular": "El temporal dispersa un convoy. Solo tres pesqueros han vuelto a puerto.",
+          "civil": [
+            "Busca el cuaderno de mareas de la escuela flotante.",
+            "Indica a las familias a qué hora podrán entrar los barcos.",
+            "Con la pleamar llega una sirena tras otra. Tomás pierde la cuenta y empieza a aplaudir."
+          ],
+          "combatiente": [
+            "Recoge la lista de barcos del convoy que aún no han llegado.",
+            "Defiende el muelle mientras atracan los barcos rezagados.",
+            "Tachas el último nombre. En el reverso del papel, alguien ha escrito quién hace el mejor café del puerto."
+          ],
+          "paga": 36,
+          "cupos": 3,
+          "alimento": "té"
+        },
+        {
+          "anio": 1943,
+          "mapa": "via",
+          "titular": "La ciudad abre huertos en los solares junto a la vía.",
+          "civil": [
+            "Recoge las semillas y las herramientas del primer turno.",
+            "Entrega las parcelas a las familias del ferrocarril.",
+            "Ada planta guisantes. Los hermanos Cruz ponen un cartel con el nombre del gato."
+          ],
+          "combatiente": [
+            "Acude a la llamada de la cuadrilla de vías.",
+            "Protege el cruce hasta que la cuadrilla repare los raíles.",
+            "Vuelve a pasar el tren de la leche. Ada espera con dos tazas de té."
+          ],
+          "paga": 38,
+          "cupos": 3,
+          "alimento": "huevos"
+        },
+        {
+          "anio": 1944,
+          "mapa": "puerto",
+          "titular": "Los remolcadores vuelven a salir de noche. El hospital prepara más camas.",
+          "civil": [
+            "Recoge los discos que dejó Bruno, el músico del Titanic.",
+            "Lleva los discos al barco hospital y pon uno en el gramófono.",
+            "Se atasca la aguja. Un paciente sigue cantando y toda la sala le hace los coros."
+          ],
+          "combatiente": [
+            "Recoge la lista de tripulantes de los remolcadores.",
+            "Protege el muelle mientras los remolcadores sacan al barco hospital.",
+            "Desde la cubierta te saludan con la vieja melodía de Bruno, el músico del Titanic."
+          ],
+          "paga": 40,
+          "cupos": 2,
+          "alimento": "tocino"
+        },
+        {
+          "anio": 1945,
+          "mapa": "via",
+          "titular": "Se acerca el fin de la guerra. Las cartillas seguirán en vigor.",
+          "civil": [
+            "Recoge el registro de quienes vuelven a casa.",
+            "Lee los nombres a las familias que esperan junto a la vía.",
+            "Ya hay paz. Tomás silba dos veces y su padre le contesta entre la gente."
+          ],
+          "combatiente": [
+            "Recoge la orden de retirada de tu unidad.",
+            "Defiende el cruce hasta que pase el último tren de tu unidad.",
+            "Llega la paz. Ada te entrega la campana de guardia para que anuncies la llegada del primer tren de pasajeros."
+          ],
+          "paga": 42,
+          "cupos": 4,
+          "alimento": "carne"
+        }
+      ],
+      "viajeros_epocas": [
+        {
+          "id": "desierto",
+          "nombre": "Nur",
+          "parada": 3,
+          "lugar": "interior",
+          "espera": 3
+        },
+        {
+          "id": "tropical",
+          "nombre": "Iara",
+          "parada": 3,
+          "lugar": "interior",
+          "espera": 3
+        },
+        {
+          "id": "subtropical",
+          "nombre": "Sol",
+          "parada": 3,
+          "lugar": "interior",
+          "espera": 3
+        },
+        {
+          "id": "templado",
+          "nombre": "Gael",
+          "parada": 2,
+          "lugar": "interior",
+          "espera": 3
+        },
+        {
+          "id": "nieve",
+          "nombre": "Iria",
+          "parada": 1,
+          "lugar": "interior",
+          "espera": 3
+        },
+        {
+          "id": "-4400000",
+          "nombre": "Sira",
+          "parada": 2,
+          "lugar": "aire",
+          "espera": 3
+        },
+        {
+          "id": "-300000",
+          "nombre": "Nara",
+          "parada": 3,
+          "lugar": "aire",
+          "espera": 3
+        },
+        {
+          "id": "-1200",
+          "nombre": "Tora",
+          "parada": 2,
+          "lugar": "interior",
+          "espera": 3
+        },
+        {
+          "id": "410",
+          "nombre": "Livia",
+          "parada": 2,
+          "lugar": "interior",
+          "espera": 3
+        },
+        {
+          "id": "1250",
+          "nombre": "Alys",
+          "parada": 2,
+          "lugar": "interior",
+          "espera": 3
+        },
+        {
+          "id": "1521",
+          "nombre": "Xóchitl",
+          "parada": 2,
+          "lugar": "interior",
+          "espera": 3
+        },
+        {
+          "id": "frente",
+          "nombre": "Vera",
+          "parada": 1,
+          "lugar": "interior",
+          "espera": 3
+        },
+        {
+          "id": "refugio",
+          "nombre": "Estela",
+          "parada": 1,
+          "lugar": "interior",
+          "espera": 3
+        }
+      ],
+      "paisajes": [
+        {
+          "id": "desierto",
+          "nombre": "Desierto de las Dos Lunas",
+          "descripcion": "Entre las dunas, las huellas de camello conducen al pozo.",
+          "filas": [
+            "0...#..1",
+            "###.#.#.",
+            "2...#.#.",
+            "..#...#.",
+            "..###..3"
+          ],
+          "paradas": [
+            "Pozo de la caravana",
+            "Arco de arenisca",
+            "Mercado de dátiles"
+          ],
+          "relatos": [
+            "Los arrieros llenan los abrevaderos bajo un toldo.",
+            "Un silbido atraviesa el arco de piedra.",
+            "Una campana marca la llegada de la caravana."
+          ],
+          "suelo": "arena",
+          "ambiente": "viento_playa"
+        },
+        {
+          "id": "tropical",
+          "nombre": "Selva tropical del Río Verde",
+          "descripcion": "Sigue las pasarelas entre el río y el dosel de la selva.",
+          "filas": [
+            "1#..2..",
+            "...##.#",
+            ".#.0..#",
+            ".###.#.",
+            "...3..."
+          ],
+          "paradas": [
+            "Muelle del río",
+            "Cascada",
+            "Casa del cacao"
+          ],
+          "relatos": [
+            "Una canoa trae sacos de forraje al muelle.",
+            "El agua se pulveriza al caer sobre los helechos.",
+            "Las semillas de cacao se secan en mesas al sol."
+          ],
+          "suelo": "muelle",
+          "ambiente": "amb_tm_selva"
+        },
+        {
+          "id": "subtropical",
+          "nombre": "Costa subtropical de los Naranjos",
+          "descripcion": "Un camino bordea la acequia y baja hasta la costa.",
+          "filas": [
+            "...0#..3",
+            ".##.#.#.",
+            "1...#...",
+            ".##...#.",
+            "..2.#..."
+          ],
+          "paradas": [
+            "Acequia",
+            "Patio de los naranjos",
+            "Faro del cabo"
+          ],
+          "relatos": [
+            "El agua de la acequia llena una pila de piedra.",
+            "Las ramas casi rozan el suelo bajo el peso de las naranjas.",
+            "Un pescador cuenta los destellos del faro."
+          ],
+          "suelo": "hierba",
+          "ambiente": "viento_playa"
+        },
+        {
+          "id": "templado",
+          "nombre": "Valle templado del Molino",
+          "descripcion": "Cruza los prados entre setos y caminos de herradura.",
+          "filas": [
+            "2...#..1",
+            ".#..#.#.",
+            "...0..#.",
+            "#.###...",
+            "..3...#."
+          ],
+          "paradas": [
+            "Establo del valle",
+            "Molino de agua",
+            "Puente de los olmos"
+          ],
+          "relatos": [
+            "Hay heno fresco junto al abrevadero.",
+            "La rueda del molino cruje con cada vuelta.",
+            "Los cascos resuenan en el puente de madera."
+          ],
+          "suelo": "hierba",
+          "ambiente": "lugar_rio"
+        },
+        {
+          "id": "nieve",
+          "nombre": "Paso nevado de la Aguja",
+          "descripcion": "Las balizas marcan el camino entre los ventisqueros.",
+          "filas": [
+            "1..#...2",
+            "##...#.#",
+            "...#...#",
+            ".####.#.",
+            "0....3.."
+          ],
+          "paradas": [
+            "Refugio de invierno",
+            "Bosque de abetos",
+            "Collado de la Aguja"
+          ],
+          "relatos": [
+            "La guarda mantiene el agua sin hielo y el heno seco.",
+            "Una rama descarga su nieve con un golpe sordo.",
+            "Entre dos ráfagas se oye la campana del valle."
+          ],
+          "suelo": "arena",
+          "ambiente": "viento_playa"
+        }
+      ],
+      "cuidados": [
+        {
+          "anio": 1914,
+          "acto": "Escribir con el capellán",
+          "culto": "El capellán responde a una familia. Puedes acompañarle en la oración o ayudarle a escribir sin rezar.",
+          "visita": "Visitar la sala de neurosis de guerra",
+          "sala": "Una enfermera ofrece descanso. Un médico escucha a un soldado que aún oye el bombardeo. Otros le exigían volver a filas.",
+          "paciente": "Adela",
+          "testigo": "Simón"
+        },
+        {
+          "anio": 1929,
+          "acto": "Velar a los ausentes",
+          "culto": "Las familias leen nombres a la luz de las velas. Puedes rezar o guardar silencio con ellas.",
+          "visita": "Visitar el taller del sanatorio",
+          "sala": "Una paciente elige encuadernar libros. Su compañera prefiere hablar en el patio. Ambas pueden dejar el taller.",
+          "paciente": "Elvira",
+          "testigo": "Gaspar"
+        },
+        {
+          "anio": 1939,
+          "acto": "Abrir el refugio bajo el templo",
+          "culto": "Durante la alarma, las familias se cobijan bajo las bóvedas. Hay un espacio para rezar y otro para descansar en silencio.",
+          "visita": "Visitar el puesto de agotamiento de combate",
+          "sala": "Un sanitario anota «agotamiento de combate». La radio inquieta al herido. Le buscan una cama tranquila y escuchan su relato.",
+          "paciente": "Celia",
+          "testigo": "Bruno"
+        }
+      ],
+      "viajes": [
+        {
+          "anio": -4400000,
+          "nombre": "Antes de la talla. Hace 4,4 millones de años",
+          "descripcion": "África oriental. Ardipithecus ramidus se desplazaba por el suelo y trepaba. No conocemos sus creencias. Esta ruta es una reconstrucción.",
+          "filas": [
+            "0..#.3",
+            ".#...#",
+            "1..#..",
+            "##..2."
+          ],
+          "paradas": [
+            "Ribera arbolada",
+            "Higuera",
+            "Ramas altas"
+          ],
+          "relatos": [
+            "Huellas cruzan el barro y desaparecen entre las raíces.",
+            "Hay fruta en el suelo y en las ramas bajas.",
+            "Desde la copa ves el borde del bosque. Aquí no se atribuyen armas ni ropa a estos homininos."
+          ],
+          "acciones": [
+            "Seguir las huellas",
+            "Buscar fruta",
+            "Observar el bosque"
+          ]
+        },
+        {
+          "anio": -300000,
+          "nombre": "Edad de Piedra. El hogar del lago",
+          "descripcion": "Un campamento imaginado hace unos 300 000 años. Los restos de hogares nos hablan de la vida en común, pero no conservan las voces de quienes se reunían allí.",
+          "filas": [
+            "1.#..3",
+            "#...#.",
+            "..0...",
+            "2.#.#."
+          ],
+          "paradas": [
+            "Orilla del lago",
+            "Taller de piedra",
+            "Hogar compartido"
+          ],
+          "relatos": [
+            "Los recolectores vuelven con frutos y raíces.",
+            "Se conservan las piezas útiles para la próxima salida.",
+            "La comida pasa de mano en mano. Alguien guarda una porción para quien no ha vuelto."
+          ],
+          "acciones": [
+            "Recoger alimentos",
+            "Clasificar herramientas",
+            "Repartir la comida"
+          ]
+        },
+        {
+          "anio": -1200,
+          "nombre": "Edad del Bronce. Hacia 1200 a. C.",
+          "descripcion": "En el norte de Europa el metal llega por redes de intercambio. Aquí una tejedora quiere lana para toda su familia y un mercader prefiere ofrecerla a los viajeros.",
+          "filas": [
+            "..1.#..",
+            ".##...2",
+            ".0..##.",
+            "##.3..."
+          ],
+          "paradas": [
+            "Pastos comunales",
+            "Telar de lana",
+            "Embarcadero de trueque"
+          ],
+          "relatos": [
+            "Un pastor busca una oveja con su cría.",
+            "La tejedora reserva un paño para el invierno.",
+            "Una barca descarga metal traído de lejos. Los vecinos negocian el intercambio."
+          ],
+          "acciones": [
+            "Ayudar al pastor",
+            "Tejer una manta",
+            "Intercambiar el excedente"
+          ]
+        },
+        {
+          "anio": 410,
+          "nombre": "Roma, año 410",
+          "descripcion": "En 410, los godos de Alarico saquearon Roma. Aquí empieza una historia alternativa. Quienes reparten pan y quienes guardan las puertas discrepan sobre a quién confiar la ciudad.",
+          "filas": [
+            "1...#...2",
+            ".##...##.",
+            "...#0#...",
+            ".#.....#.",
+            "...#3#..."
+          ],
+          "paradas": [
+            "Muelles del Tíber",
+            "Hornos del barrio",
+            "Foro romano"
+          ],
+          "relatos": [
+            "Los barqueros necesitan manos para descargar el grano.",
+            "Una panadera quiere alimentar también a quienes no figuran en las listas.",
+            "Las familias piden garantías para el reparto. La guarnición espera tu decisión."
+          ],
+          "acciones": [
+            "Descargar el grano",
+            "Abrir el reparto de pan",
+            "Escuchar a la asamblea"
+          ]
+        },
+        {
+          "anio": 1250,
+          "nombre": "Inglaterra, año 1250",
+          "descripcion": "Una familia trabaja tierras del señor a cambio de rentas y jornadas de trabajo. El administrador exige lo acordado. Los vecinos piden tiempo para cosechar antes de la lluvia.",
+          "filas": [
+            ".#..1..",
+            "...#.#.",
+            "2#.0.#.",
+            "...#..3"
+          ],
+          "paradas": [
+            "Campo de centeno",
+            "Granero del señor",
+            "Casa de la aldea"
+          ],
+          "relatos": [
+            "La siega reúne a varias familias.",
+            "El escribano anota lo que se debe en grano y trabajo.",
+            "Una vecina propone turnarse en los campos para que nadie pierda la cosecha."
+          ],
+          "acciones": [
+            "Ayudar con la siega",
+            "Revisar las rentas",
+            "Organizar los turnos"
+          ]
+        },
+        {
+          "anio": 1521,
+          "nombre": "Tlatelolco, año 1521",
+          "descripcion": "Durante el sitio de México-Tenochtitlan llegan familias desplazadas. En este relato de ficción, dos hermanas debaten si quedarse para ayudar o buscar refugio.",
+          "filas": [
+            "2...#1.",
+            "#.0.#.#",
+            "..#...#",
+            ".##.#.3"
+          ],
+          "paradas": [
+            "Canal",
+            "Patio de las familias",
+            "Azotea"
+          ],
+          "relatos": [
+            "Una familia llega en canoa.",
+            "Se reparte el espacio entre las familias que han llegado.",
+            "En la azotea, una mujer recuerda a quienes abrieron sus casas. En la sala de lectura puedes consultar un relato nahua."
+          ],
+          "acciones": [
+            "Recibir a la familia",
+            "Hacer sitio en el patio",
+            "Escuchar a las hermanas"
+          ]
         }
       ]
     }

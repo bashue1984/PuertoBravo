@@ -1,0 +1,20 @@
+{
+  "textos": {
+    "Arco de caza": "Łuk myśliwski",
+    "Arco de la Edad del Bronce. Dispara una flecha silenciosa cada vez.": "Łuk z epoki brązu. Wypuszcza po jednej strzale bez hałasu.",
+    "flecha|flechas": "strzała|strzały",
+    "Balista": "Balista",
+    "Máquina romana de tiro preciso. Lanza un virote pesado.": "Celna rzymska machina oblężnicza. Wystrzeliwuje ciężki bełt.",
+    "virote|virotes": "bełt|bełty",
+    "Catapulta": "Katapulta",
+    "Máquina romana que lanza una piedra. Dispara más a menudo que el trabuquete.": "Rzymska machina miotająca kamienie. Strzela częściej niż trebusz.",
+    "piedra|piedras": "kamień|kamienie",
+    "Trabuquete": "Trebusz",
+    "Máquina medieval de gran alcance. Lanza una piedra pesada y tarda en volver a disparar.": "Średniowieczna machina o dużym zasięgu. Miota ciężki kamień. Na kolejny strzał trzeba poczekać.",
+    "Arco y armas de asedio": "Łuk i machiny oblężnicze",
+    "Proyectiles de reserva por lote": "Zapasowe pociski w pakiecie",
+    "Compra piezas históricas o repón flechas, virotes, piedras y munición de fusil.": "Kup broń historyczną lub uzupełnij zapas strzał, bełtów, kamieni i amunicji do karabinów.",
+    "Ya hay un proyectil preparado.": "Pocisk jest już załadowany.",
+    "Daño: {dano}. Alcance: {alcance} metros. Tiempo entre disparos: {cadencia} s. Q fija el objetivo, Espacio dispara y R recarga.": "Obrażenia {dano}. Zasięg {alcance} m. Odstęp między strzałami {cadencia} s. Naciśnij Q, aby namierzyć cel, spację, aby strzelić, i R, aby przeładować."
+  }
+}

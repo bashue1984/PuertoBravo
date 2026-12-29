@@ -55,7 +55,7 @@ class Realismo:
 
     def _con_averias(self, v):
         from .combustible import deposito
-        return (self.averias_activas() and v is not None and (realismo_vehiculos.local(self)
+        return (self.averias_activas() and v is not None and not v.modelo.get("montura") and (realismo_vehiculos.local(self)
                 or not v.tag and not v.modelo.get("barco") and (deposito(v.modelo) > 0 or v.modelo.get("id") == "bici")))
 
     def rodar(self, v, dt, metros=None):

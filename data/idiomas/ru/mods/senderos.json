@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "Caminos hacia el {salidas}.": "Доступные направления: {salidas}.",
+    "Inicio del recorrido": "Начало маршрута",
+    "Intro activa la guía a pie para esta parada.": "Нажми Enter, чтобы узнать, как дойти до этой остановки.",
+    "Intro para visitar.": "Нажми Enter, чтобы посетить это место.",
+    "Parada visitada.": "Остановка посещена.",
+    "Paradas del recorrido": "Остановки на маршруте",
+    "{nombre}. Estás aquí.": "{nombre}. Ты на месте.",
+    "{nombre}. Pasos restantes, {pasos}. Sigue hacia el {rumbo}.": "{nombre}. Осталось шагов: {pasos}. Направление: {rumbo}.",
+    "Recorrido completo. Puedes seguir paseando o pulsar Escape para volver.": "Маршрут пройден. Можно продолжить прогулку или нажать Escape, чтобы вернуться.",
+    "Ese destino no está disponible.": "Этот пункт назначения недоступен."
+  }
+}

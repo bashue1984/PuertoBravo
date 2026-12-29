@@ -1,0 +1,27 @@
+{
+  "textos": {
+    "Código de visita: {cifras}.": "Mã khách: {cifras}.",
+    "Código incorrecto. Pulsa F1 para oír las cuatro cifras.": "Sai mã. Nhấn F1 để nghe bốn chữ số.",
+    "Código de visita": "Mã khách",
+    "Introducir el código": "Nhập mã",
+    "Usar una ganzúa": "Dùng dụng cụ mở khóa",
+    "Abre la puerta y gasta una ganzúa de tu inventario.": "Mở cửa và tiêu hao một dụng cụ mở khóa trong hành trang.",
+    "Usar el programa de llaves": "Dùng chương trình mở khóa",
+    "Abre la puerta sin gastar una ganzúa ni volver a instalar el programa.": "Mở cửa mà không tốn dụng cụ mở khóa hoặc phải cài lại chương trình.",
+    "Puerta con teclado. Pulsa F1 en la primera opción para oír el código de visita.": "Cửa có bàn phím. Nhấn F1 ở mục đầu tiên để nghe mã khách.",
+    "Recargar el traje de Meridiano": "Sạc bộ đồ của trạm Meridian",
+    "Repara el traje y recupera toda la energía gratis.": "Sửa bộ đồ và phục hồi toàn bộ năng lượng miễn phí.",
+    "Código de la puerta exterior": "Mã cửa ngoài",
+    "Cuatro cifras de juego. F1 las lee en el teclado de la entrada. Deja el campo vacío para una puerta normal. La salida siempre queda libre.": "Bốn chữ số trong trò chơi. Nhấn F1 tại bàn phím ở lối vào để nghe mã. Để trống nếu là cửa thường. Lối ra luôn mở.",
+    "Centro de datos del Puerto": "Trung tâm dữ liệu ở cảng",
+    "Centro de datos de Las Torres": "Trung tâm dữ liệu Las Torres",
+    "Junto a los muelles, una puerta con teclado da acceso a la sala de servidores.": "Bên bến tàu có một cửa gắn bàn phím dẫn vào phòng máy chủ.",
+    "Bajo las oficinas, una puerta con teclado da acceso a la sala de servidores.": "Bên dưới các văn phòng có một cửa gắn bàn phím dẫn vào phòng máy chủ.",
+    "Sala de servidores": "Phòng máy chủ",
+    "Los ventiladores zumban entre las filas de servidores. La terminal queda al norte y la salida al sur.": "Quạt kêu ù ù giữa các dãy máy chủ. Trạm sạc ở phía bắc và lối ra ở phía nam.",
+    "Salida del centro de datos": "Lối ra khỏi trung tâm dữ liệu",
+    "Al norte está la terminal de recarga. Para salir, pulsa Intro junto a esta puerta.": "Trạm sạc ở phía bắc. Nhấn Enter cạnh cửa này để đi ra ngoài.",
+    "Terminal de recarga": "Trạm sạc",
+    "Una toma para el traje de Meridiano. La salida está al sur.": "Ổ sạc cho bộ đồ của trạm Meridian. Lối ra ở phía nam."
+  }
+}

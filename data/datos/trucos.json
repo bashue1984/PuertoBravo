@@ -228,6 +228,22 @@
       "ayuda": "Recibes las armas que te falten, cargadas y con munición. Se añaden todas las mejoras compatibles a las nuevas y a las que ya tienes, sin cambiar su munición ni tu selección. En solitario también se incluye el equipo especial registrado, sin activar otros trucos. Abre I y elige Armas."
     },
     {
+      "id": "poderes_compatibles",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Poderes compatibles",
+      "ayuda": "Combina mejoras biónicas, poderes psiónicos y magia estelar sin excluir especialidades. Solo sin conexión."
+    },
+    {
+      "id": "todos_hechizos",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Todos los hechizos",
+      "ayuda": "En I, Armas, puedes elegir todos los hechizos disponibles sin aprenderlos. Al apagar el truco solo conservas los que aprendiste. Se mantienen los límites de edad, época y modo pacifista. Solo sin conexión."
+    },
+    {
       "id": "llenar_municion",
       "categoria": "dinero",
       "tipo": "accion",
@@ -1418,6 +1434,14 @@
       "ayuda": "Al cambiar entre 1929 y el presente, ambas vidas usan lo que llevas sin tener que empaquetarlo. Si lo desactivas, los objetos se quedan con quien los lleva. El dinero, las casas y las relaciones siguen separados. Solo sin conexión."
     },
     {
+      "id": "legado_epocas",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Llevarlo todo entre vidas",
+      "ayuda": "Viaja con tus recuerdos, inventario, equipo, dinero, ahorros y progreso entre el presente y el pasado. Incluye el inventario compartido. Cada cuerpo conserva su identidad y su historia. Al desactivarlo, los bienes se quedan con quien los lleva. Solo sin conexión."
+    },
+    {
       "id": "herramientas_indestructibles",
       "categoria": "dinero",
       "tipo": "interruptor",
@@ -1520,6 +1544,38 @@
       "donde": "solo",
       "nombre": "Material de aficiones ilimitado",
       "ayuda": "Necesitas el material de cada afición, pero practicarla no consume tus existencias. Solo sin conexión."
+    },
+    {
+      "id": "alimentos_infinitos",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Alimentos infinitos",
+      "ayuda": "En Inventario, Comida y bebida, Comida y compra que llevas, elige comida fresca, podrida, envenenada o podrida y envenenada. Tu bolsa y tus cocinas no se quedan sin comida y lo fresco no caduca. Se mantienen los límites de la bolsa y las reglas de comida peligrosa. Solo sin conexión."
+    },
+    {
+      "id": "agua_infinita",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Agua infinita",
+      "ayuda": "Riega tu parcela, construye y usa la manguera de bomberos incluso sin agua. Para beber, abre Comida y compra que llevas en el inventario. Solo sin conexión."
+    },
+    {
+      "id": "materiales_infinitos",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Materiales de construcción infinitos",
+      "ayuda": "Construye, trabaja la madera y fabrica productos en tus anexos sin gastar materiales, aunque no tengas existencias. Se mantienen los permisos, planos y tiempos habituales. Solo sin conexión."
+    },
+    {
+      "id": "piezas_infinitas",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Piezas de máquinas y tecnología infinitas",
+      "ayuda": "Construye máquinas y tecnología, fabrica vehículos y repara con componentes sin gastar piezas, aunque no tengas ninguna. Los demás costes se mantienen. Solo sin conexión."
     },
     {
       "id": "baterias_infinitas",

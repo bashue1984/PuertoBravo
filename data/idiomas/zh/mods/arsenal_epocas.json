@@ -1,0 +1,29 @@
+{
+  "textos": {
+    "Reliquias de época": "时代遗物",
+    "Eco del origen": "起源回声",
+    "Tambor del lago": "湖畔战鼓",
+    "Sol de bronce": "青铜烈日",
+    "Águila de Jano": "雅努斯之鹰",
+    "Campana del dragón": "龙之钟",
+    "Espejo de obsidiana": "黑曜石镜",
+    "Coro de trincheras": "战壕合唱",
+    "Aurora del convoy": "护航曙光",
+    "Prisma de 1929": "1929年的棱镜",
+    "Pulso de Puerto Bravo": "布拉沃港脉冲",
+    "Alcance de la reliquia": "遗物射程",
+    "Radio del efecto": "效果半径",
+    "Daño por enemigo": "对每名敌人造成的伤害",
+    "Máximo de enemigos": "敌人数量上限",
+    "Segundos entre usos": "两次使用的间隔秒数",
+    "Cargas por lote": "每包充能次数",
+    "Precio de las cargas": "充能价格",
+    "Reliquia ficticia. A pie, fija con Q a un enemigo visible. Al disparar con Espacio alcanza hasta {n} enemigos en un radio de {r} metros.": "虚构的遗物。步行时按 Q 锁定一名看得见的敌人。按空格键可击中半径 {r} 米内最多 {n} 名敌人。",
+    "carga de reliquia|cargas de reliquia": "次遗物充能|次遗物充能",
+    "Reclamar reliquia de época": "领取时代遗物",
+    "Pulsa V durante la defensa del segundo puesto para repeler los ataques con una carga de {nombre}.": "防守第二个哨所时按 V，消耗“{nombre}”的一次充能，击退来袭的敌人。",
+    "Pulsa V para abrir paso hasta el siguiente objetivo con una carga de {nombre}. Pulsa Intro al llegar.": "按 V 消耗“{nombre}”的一次充能，开辟通往下一个目标的道路。到达后按回车键。",
+    "Reclama primero la reliquia de esta época.": "请先领取这个时代的遗物。",
+    "{nombre}. Enemigos alcanzados: {n}.": "{nombre}。击中的敌人数量为 {n}。"
+  }
+}

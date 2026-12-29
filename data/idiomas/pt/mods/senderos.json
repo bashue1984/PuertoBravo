@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "Caminos hacia el {salidas}.": "Caminhos para {salidas}.",
+    "Inicio del recorrido": "Início do percurso",
+    "Intro activa la guía a pie para esta parada.": "Pressione Enter para ativar a orientação a pé até esta parada.",
+    "Intro para visitar.": "Pressione Enter para visitar.",
+    "Parada visitada.": "Parada visitada.",
+    "Paradas del recorrido": "Paradas do percurso",
+    "{nombre}. Estás aquí.": "{nombre}. Você está aqui.",
+    "{nombre}. Pasos restantes, {pasos}. Sigue hacia el {rumbo}.": "{nombre}. Passos restantes, {pasos}. Siga na direção {rumbo}.",
+    "Recorrido completo. Puedes seguir paseando o pulsar Escape para volver.": "Percurso concluído. Continue explorando ou pressione Escape para voltar.",
+    "Ese destino no está disponible.": "Esse destino não está disponível."
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "Agua infinita": "Бесконечная вода",
+    "Riega tu parcela, construye y usa la manguera de bomberos incluso sin agua. Para beber, abre Comida y compra que llevas en el inventario. Solo sin conexión.": "Поливайте участок, стройте и пользуйтесь пожарным рукавом, даже если вода закончилась. Чтобы попить, откройте в инвентаре раздел «Еда и покупки, которые вы несете». Только в автономном режиме.",
+    "Materiales de construcción infinitos": "Бесконечные стройматериалы",
+    "Construye, trabaja la madera y fabrica productos en tus anexos sin gastar materiales, aunque no tengas existencias. Se mantienen los permisos, planos y tiempos habituales. Solo sin conexión.": "Стройте, работайте с деревом и производите товары в своих пристройках без расхода материалов, даже если запасы иссякли. Требования к разрешениям, чертежам и времени работы сохраняются. Только в автономном режиме.",
+    "Piezas de máquinas y tecnología infinitas": "Бесконечные детали для машин и техники",
+    "Construye máquinas y tecnología, fabrica vehículos y repara con componentes sin gastar piezas, aunque no tengas ninguna. Los demás costes se mantienen. Solo sin conexión.": "Создавайте машины и технические устройства, выпускайте транспорт и выполняйте ремонт с помощью компонентов без расхода деталей, даже если их нет. Остальные затраты сохраняются. Только в автономном режиме.",
+    "Beber agua de la reserva": "Выпить воды из запаса",
+    "Bebe agua sin gastar dinero ni usar las botellas que llevas.": "Пейте воду, не тратя деньги и не расходуя воду из бутылок, которые носите с собой.",
+    "Materiales de construcción": "Строительные материалы",
+    "Manguera abierta. Agua infinita.": "Пожарный рукав открыт. Бесконечная вода."
+  }
+}

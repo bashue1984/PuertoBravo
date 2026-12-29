@@ -53,9 +53,9 @@ jobs:
         working-directory: android
         run: |
           gradle --console=plain --no-daemon :app:assemblePreview
-          cp app/build/outputs/apk/preview/app-preview.apk PuertoBravo-Android-preview-7.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose PuertoBravo-Android-preview-7.apk
-          python tests/apk.py PuertoBravo-Android-preview-7.apk
+          cp app/build/outputs/apk/preview/app-preview.apk PuertoBravo-Android-preview-9.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose PuertoBravo-Android-preview-9.apk
+          python tests/apk.py PuertoBravo-Android-preview-9.apk
       - name: Start local Android emulator on the runner
         run: |
           set -euo pipefail
@@ -86,7 +86,7 @@ jobs:
           done
           adb -s emulator-5554 shell settings put system screen_off_timeout 1800000
           adb -s emulator-5554 shell pm list packages | grep -iE 'talkback|\.tts' || true
-          adb -s emulator-5554 install android/PuertoBravo-Android-preview-7.apk
+          adb -s emulator-5554 install android/PuertoBravo-Android-preview-9.apk
       - name: Play by touch and keyboard on Android
         timeout-minutes: 17
         run: |
@@ -123,8 +123,8 @@ jobs:
       - name: Keep the tested Android preview
         uses: actions/upload-artifact@v4
         with:
-          name: PuertoBravo-Android-preview-7
-          path: android/PuertoBravo-Android-preview-7.apk
+          name: PuertoBravo-Android-preview-9
+          path: android/PuertoBravo-Android-preview-9.apk
           retention-days: 30
           compression-level: 0
           if-no-files-found: error

@@ -1,0 +1,29 @@
+{
+  "textos": {
+    "Reliquias de época": "Relíquias de época",
+    "Eco del origen": "Eco da origem",
+    "Tambor del lago": "Tambor do lago",
+    "Sol de bronce": "Sol de bronze",
+    "Águila de Jano": "Águia de Jano",
+    "Campana del dragón": "Sino do dragão",
+    "Espejo de obsidiana": "Espelho de obsidiana",
+    "Coro de trincheras": "Coro das trincheiras",
+    "Aurora del convoy": "Aurora do comboio",
+    "Prisma de 1929": "Prisma de 1929",
+    "Pulso de Puerto Bravo": "Pulso de Puerto Bravo",
+    "Alcance de la reliquia": "Alcance da relíquia",
+    "Radio del efecto": "Raio do efeito",
+    "Daño por enemigo": "Dano por inimigo",
+    "Máximo de enemigos": "Número máximo de inimigos",
+    "Segundos entre usos": "Segundos entre usos",
+    "Cargas por lote": "Cargas por lote",
+    "Precio de las cargas": "Preço das cargas",
+    "Reliquia ficticia. A pie, fija con Q a un enemigo visible. Al disparar con Espacio alcanza hasta {n} enemigos en un radio de {r} metros.": "Relíquia fictícia. A pé, pressione Q para fixar um inimigo visível. Pressione Espaço para atingir até {n} inimigos em um raio de {r} metros.",
+    "carga de reliquia|cargas de reliquia": "carga de relíquia|cargas de relíquia",
+    "Reclamar reliquia de época": "Receber relíquia de época",
+    "Pulsa V durante la defensa del segundo puesto para repeler los ataques con una carga de {nombre}.": "Pressione V ao defender o segundo posto para repelir os ataques com uma carga de {nombre}.",
+    "Pulsa V para abrir paso hasta el siguiente objetivo con una carga de {nombre}. Pulsa Intro al llegar.": "Pressione V para abrir caminho até o próximo objetivo com uma carga de {nombre}. Ao chegar, pressione Enter.",
+    "Reclama primero la reliquia de esta época.": "Receba primeiro a relíquia desta época.",
+    "{nombre}. Enemigos alcanzados: {n}.": "{nombre}. Inimigos atingidos: {n}."
+  }
+}

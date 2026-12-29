@@ -3,7 +3,7 @@ import math
 
 import pygame
 
-from . import acceso_vehiculo, plano_interior, necesidades_npc as N, ciclo_vida as C, encuentros, sanatorios
+from . import acceso_vehiculo, paseo_recinto, plano_interior, necesidades_npc as N, ciclo_vida as C, encuentros, sanatorios
 from . import espiritu_estado, posesion_estado, nucleo_estado as NE, equipo_especial, premisas_identidad as PI, compra_actor as CA
 from .personal_interiores import Personal
 from .visitas_interiores import Visitas
@@ -224,13 +224,26 @@ class InterioresFisicos(Subsistema):
         p = self.p
         x, y, _ = self.pose(s)
         opciones = []
+
+        def marcar(z, texto):
+            if not p.app.pila or p.app.pila[-1] is not pantalla or not self.vigente(s):
+                return
+            if s.control.host is not None:
+                return p.decir(texto, True)
+            p.app.cerrar(pantalla)
+            if paseo_recinto.vigente(s):
+                s.paseo.detener()
+                s.destino = z
+                p.decir(texto + " " + paseo_recinto.ayuda(), True)
+
         for punto in s.plano.puntos:
             distancia = round(math.hypot(punto["x"] - x, punto["y"] - y), 1)
             rumbo = round(math.degrees(math.atan2(punto["x"] - x, punto["y"] - y))) % 360
             texto = tr("{punto}: {distancia} metros, rumbo {rumbo}.").format(
                 punto=tr(punto["nombre"]), distancia=distancia, rumbo=rumbo)
-            opciones.append(Opcion(texto, lambda texto=texto: p.decir(texto, True),
-                                   ayuda=tr("Es una referencia física. No teletransporta al jugador ni entrega productos.")))
+            opciones.append(Opcion(texto, lambda z=punto, t=texto: marcar(z, t),
+                                   ayuda=paseo_recinto.ayuda() if s.control.host is None else
+                                   tr("Es una referencia física. No teletransporta al jugador ni entrega productos.")))
         punto = s.plano.cerca(x, y, s.plano.datos["radio_interaccion"])
         def usar():
             if p.app.pila and p.app.pila[-1] is pantalla and self.vigente(s):

@@ -1,0 +1,24 @@
+{
+  "textos": {
+    "F para subir o bajar, flechas para conducir. El caballo propio conserva su nombre. La cuadra presta las demás monturas. El pienso y el agua se reponen en los abrevaderos.": "F — сесть или спешиться, стрелки — управление. Ваша лошадь сохраняет имя. Остальных животных можно взять в конюшне. У кормушек и поилок пополняйте корм и воду.",
+    "Caballo de silla": "Верховая лошадь",
+    "Camello del desierto": "Пустынный верблюд",
+    "Carruaje de paseo": "Карета",
+    "Diligencia de posta": "Дилижанс",
+    "Para llamar a la cuadra tienes que estar a pie y en tierra firme.": "Чтобы вызвать животное из конюшни, нужно стоять на суше без транспорта.",
+    "La montura está ocupada.": "Животное занято.",
+    "Pulsa F para subir.": "Нажмите F, чтобы сесть.",
+    "Caballos, camellos y carruajes": "Лошади, верблюды и кареты",
+    "{nombre}. Pienso al {pienso} por ciento. Agua al {agua} por ciento.": "{nombre}. Корм — {pienso} процентов. Вода — {agua} процентов.",
+    "Bajas al paso. Busca un abrevadero en el móvil.": "Животное переходит на шаг. Найдите поилку в телефоне.",
+    "La cuadra ha retirado a {nombre} para atender al animal.": "В конюшне позаботятся о животном. В стойло возвращается {nombre}.",
+    "Abrevaderos": "Поилки",
+    "En este mapa no hay abrevaderos.": "На этой карте нет поилок.",
+    "Elige uno para marcarlo en el GPS.": "Выберите поилку, чтобы отметить её в GPS.",
+    "{nombre}. A {metros} metros.": "{nombre}. Расстояние в метрах — {metros}.",
+    "Dar pienso del comedero": "Дать корм из кормушки",
+    "Dar agua del abrevadero": "Напоить из поилки",
+    "Detente para usar el abrevadero.": "Остановитесь у поилки.",
+    "Llamar. {nombre}": "Вызвать. {nombre}"
+  }
+}

@@ -78,6 +78,9 @@ def _registro(d, tipo):
 
 
 def _fuente(p):
+    archivo = p.j.comunidad.bienestar.get("refugios", {}).get("1929", {})
+    if any(archivo.get(k + "_copia") and archivo.get(k + "_alta") for k in ("sala", "celda")):
+        return True
     return any(isinstance(d, dict) and d.get("archivo_abierto")
                for k, d in p.j.comunidad.cabildos.items() if k.startswith("1929/"))
 

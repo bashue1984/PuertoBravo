@@ -338,6 +338,73 @@ class Historia(unittest.TestCase):
         self.ir("tick")
         self.assertTrue(pasos)
 
+    def test_estacion_prision_y_laboratorio_sin_teclado(self):
+        p = self._calle()
+        from juego import orbita, prisiones_epocas, menus
+        for opcion in ("epoca_orbita", "prisiones_epocas", "tecnologia_orbital", "viajeros_epocas"):
+            p.cfg[opcion] = True
+        p.app.abrir(menus.Menu(p.app, "2186", orbita.opciones(p, lambda: None)))
+        self.ir("inicio")
+        self.ir(self.vista["opciones"][0][0])
+        s = p.app.pila[-1]
+        self.assertIsInstance(s, orbita.Expedicion)
+        self.assertTrue(self.vista["calle"] and self.vista["reloj"])
+        self.assertNotIn("Negotiate a truce", dict(self.vista["opciones"]).values())
+        s.cargar(1)
+        self.ir("inicio")
+        self.assertTrue(s.patrulla)
+        self.elegir("Negotiate a truce")
+        self.assertFalse(s.patrulla)
+        self.elegir("Locate travellers")
+        self.elegir("Wait one turn")
+        self.elegir("Orbital laboratory")
+        self.assertIsNot(s, p.app.pila[-1])
+        self.ir("atras")
+        self.assertIs(s, p.app.pila[-1])
+        self.elegir("Visit prison")
+        carcel = p.app.pila[-1]
+        self.assertIsInstance(carcel, prisiones_epocas.Prision)
+        self.assertNotIn("Visit prison", dict(self.vista["opciones"]).values())
+        self.elegir("Start or stop walking")
+        for _ in range(100):
+            self.ir("tick")
+            if carcel.pos == carcel.puntos[1]:
+                break
+        self.assertEqual(carcel.pos, carcel.puntos[1])
+        self.elegir("Interact")
+        self.assertIsNot(carcel, p.app.pila[-1])
+        self.ir("atras")
+        self.ir("atras")
+        self.assertIs(s, p.app.pila[-1])
+
+    def test_frente_y_cronica_sin_teclado(self):
+        p = self._calle()
+        from juego import cronicas_mundo, senderos, frentes_plano
+        p.cfg["epoca_guerras"] = True
+        p.truco_alternar("teletransporte_u")
+        guerra = senderos.reglas(p)["guerras"][0]
+        f = frentes_plano.Plano(p, guerra, "combatiente", {}, lambda: True, lambda: None)
+        p.app.abrir(f)
+        self.ir("inicio")
+        self.assertTrue(self.vista["calle"])
+        self.elegir("Teleport to target")
+        self.assertEqual(f.xy(), f.puntos["A"])
+        self.elegir("Interact")
+        self.elegir("Teleport to target")
+        self.assertTrue(f.en_defensa())
+        self.elegir("Take cover")
+        self.assertTrue(f.t["cubierto"])
+        self.elegir("Attack")
+        self.assertEqual(f.t["defendidos"], 1)
+        self.ir("atras")
+        pagina = cronicas_mundo.Capitulo(p, next(cronicas_mundo.rutas(p)), {"paso": 0}, lambda: True)
+        p.app.abrir(pagina)
+        pagina.pasear()
+        self.ir("inicio")
+        self.assertIn("Use relic", dict(self.vista["opciones"]).values())
+        self.elegir("Choose a stop")
+        self.assertFalse(self.vista["calle"])
+
     def test_atajos_en_calle_segun_los_trucos(self):
         self.empezar()
         p = self.original.app.partida

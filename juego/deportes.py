@@ -15,7 +15,7 @@ Subsistema p.sis.deportes; el estado en j.deportes (estado_evolucion.py).
 """
 import random
 
-from . import contenido
+from . import contenido, equitacion
 from .i18n import tr
 from . import alivio_actividades as AA
 from .ajustes import Ajustes
@@ -290,10 +290,12 @@ class Deportes(Subsistema):
 
     # ------------------------------------------------------------------ en cada sitio
     def opciones_lugar(self, l):
-        if not self.activo() or l is None:
+        if l is None:
             return []
         p = self.p
-        ops = []
+        ops = equitacion.opciones(p, l)
+        if not self.activo():
+            return ops
 
         def decir(fn):
             def g():

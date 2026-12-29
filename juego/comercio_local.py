@@ -298,11 +298,16 @@ class ComercioLocal(Subsistema):
         lote = self.p._lote_de(producto, cantidad)
         if NL.convertido(self.p, s.edificio):
             lote["procedencia_negocio"] = NL.procedencia(self.p, s.edificio)
-        previa_bolsa = copy.deepcopy(self.j.encima)
+        casa = self.p.sis.infancia_compras.entrega(s)
+        destino = self.p.despensa(casa) if casa is not None else self.j.encima
+        previa_bolsa = copy.deepcopy(destino)
         bolsa = copy.deepcopy(previa_bolsa)
         if modo == "llevar":
             usado = self.p._total(bolsa)
-            if usado + cantidad > capacidad(self.p, COCINA.entero("capacidad_encima"), usado, cantidad):
+            if casa is not None:
+                if self.p.sitio_cabe(casa, o["info"]["sitio"], cantidad) < cantidad:
+                    return _resultado("capacidad")
+            elif usado + cantidad > capacidad(self.p, COCINA.entero("capacidad_encima"), usado, cantidad):
                 return _resultado("capacidad")
             self.p._meter(bolsa, lote)
         d, r = self._anotar(s.ident, firma, servicio, item_id, cantidad, total)
@@ -314,7 +319,8 @@ class ComercioLocal(Subsistema):
             if (not self._contexto(l, s) or self.datos is not anterior or self.j.dinero != dinero
                     or self._servicio(l, servicio_id, modo) != servicio or not self._servido(s, servicio)
                     or self.p.producto(item_id) != producto
-                    or self.j.encima != previa_bolsa
+                    or (self.j.despensa.get(casa.id) if casa is not None else self.j.encima) is not destino
+                    or destino != previa_bolsa
                     or self.p.precio_producto(l, self.p.producto(item_id)) != o["precio"]
                     or self._almacen(servicio)["stock"].get(item_id, 0) != o["disponibles"]):
                 return False
@@ -325,7 +331,7 @@ class ComercioLocal(Subsistema):
             if s in self._servicios:
                 self._servicios[s]["estado"] = "consumido"
             if modo == "llevar":
-                self.j.encima[:] = bolsa
+                destino[:] = bolsa
             return True
         if modo == "comer":
             texto = self.p.comer_lote([lote], lote, confirmar=confirmar)

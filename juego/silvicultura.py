@@ -23,7 +23,7 @@ recetas_silvicultura), en el editor de mods. Subsistema p.sis.silvicultura; lo t
 """
 import random
 
-from . import contenido
+from . import contenido, recursos_infinitos as RI
 from . import trabajos_mundo as TM
 from .ajustes import Ajustes
 from .formato import euros
@@ -306,17 +306,20 @@ class Silvicultura(Subsistema):
         r = receta(ident)
         if r is None or not self.si():
             return ""
+        reserva = r["entrada"].startswith("tablones:") and RI.materiales(p)
         hay = self.hay(r["entrada"])
-        if hay + 1e-9 < r["kg"]:
+        if not reserva and hay + 1e-9 < r["kg"]:
             return AJ.frase("frases_sin_entrada", rng=AZAR, kg=_kg(r["kg"]), entrada=self.nombre_entrada(r["entrada"]), hay=_kg(hay))
         if r["coste"] > 0 and not p.pagar(r["coste"]):
             return ""
-        if not self._gastar(r["entrada"], r["kg"]):
+        if not reserva and not self._gastar(r["entrada"], r["kg"]):
             return ""
         st.productos[r["id"]] = int(st.productos.get(r["id"], 0) or 0) + r["sale"]
         self._stat("elaborado", r["sale"])
         p.pasar_horas(r["horas"])
         p.son(r["sonido"] or AJ.sonido("sonidos_elaborar", AZAR), vol=0.6)
+        if reserva:
+            return r["nombre"] + ". " + tr("Materiales de construcción infinitos") + "."
         return AJ.frase("frases_elaborar", rng=AZAR, sale=unidades(r, r["sale"]), kg=_kg(r["kg"]), entrada=self.nombre_entrada(r["entrada"]))
 
     def mantillo(self):
@@ -463,7 +466,10 @@ class Silvicultura(Subsistema):
                 ayuda = tr("Gasta {kg} kilos de {entrada}; tienes {hay}. Sale {sale}, que en la cooperativa se paga a unos {precio} cada uno.").format(
                     kg=_kg(r["kg"]), entrada=self.nombre_entrada(r["entrada"]), hay=_kg(self.hay(r["entrada"])), sale=unidades(r, r["sale"]),
                     precio=euros(max(1, int(round(r["precio"])))))
-                if self.hay(r["entrada"]) + 1e-9 >= r["kg"]:
+                reserva = r["entrada"].startswith("tablones:") and RI.materiales(p)
+                if reserva:
+                    ayuda = RI.ayuda(p, "materiales_infinitos")
+                if reserva or self.hay(r["entrada"]) + 1e-9 >= r["kg"]:
                     out.append(Opcion(tr("{nombre}: {kg} kilos de {entrada}").format(nombre=r["nombre"], kg=_kg(r["kg"]), entrada=self.nombre_entrada(r["entrada"])),
                                       hacer(lambda i=r["id"]: self.elaborar(i)), ayuda=ayuda))
             return out or [Opcion(tr("Todavía no tienes con qué elaborar nada."), lambda: None,

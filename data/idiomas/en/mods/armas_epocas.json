@@ -1,0 +1,29 @@
+{
+  "textos": {
+    "Ya recogiste el equipo de esta época.": "You already collected the equipment for this period.",
+    "Ya tienes el equipo de esta época.": "You already have this period’s equipment.",
+    "Armas históricas": "Historical weapons",
+    "Piedra de mano": "Hand stone",
+    "Una piedra de río que cabe en la palma. Golpe corto, sin filo.": "A river stone that fits in your palm. A short, blunt strike.",
+    "Lanza de caza de madera": "Wooden hunting spear",
+    "Una antigua lanza de madera. Tiene más alcance que la piedra.": "An ancient wooden spear with a longer reach than the stone.",
+    "Lanza de bronce": "Bronze spear",
+    "Punta de bronce de la última Edad del Bronce sobre un asta larga.": "A Late Bronze Age point on a long shaft.",
+    "Gladius romano": "Roman gladius",
+    "Espada corta de una legión antigua, conservada como reliquia familiar.": "A short sword from an ancient legion, passed down through the family.",
+    "Maza medieval": "Medieval mace",
+    "El peso de la cabeza hace que tardes en recuperar la guardia.": "The heavy head slows your recovery after a swing.",
+    "Espada ropera": "Rapier",
+    "Espada civil del siglo XVI. Estocadas rápidas.": "A sixteenth-century civilian sword for quick thrusts.",
+    "Bayoneta de 1907": "Pattern 1907 bayonet",
+    "Bayoneta de la Gran Guerra. Se usa en la mano, separada del fusil.": "A Great War bayonet. Wield it separately from the rifle.",
+    "Fusil Lee-Enfield SMLE Mk III": "Lee-Enfield SMLE Mk III rifle",
+    "Fusil de la Primera Guerra Mundial. Diez disparos por cargador.": "A First World War rifle. Ten rounds per magazine.",
+    "Fusil MAS-36": "MAS-36 rifle",
+    "Fusil francés de la Segunda Guerra Mundial. Cinco disparos por cargador.": "A French Second World War rifle. Five rounds per magazine.",
+    "Equipo histórico recibido. {lista}.": "Historical equipment received. {lista}.",
+    "Compra piezas históricas para el inventario o repón la munición de tus fusiles.": "Buy historical weapons for your inventory or replenish rifle ammunition.",
+    "{nombre}. Precio: {precio}.": "{nombre}. Price {precio}.",
+    "Munición para {nombre}": "Ammunition for {nombre}"
+  }
+}

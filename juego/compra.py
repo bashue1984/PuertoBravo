@@ -14,12 +14,12 @@ Tres cosas que van juntas:
 Todo está en los datos (vida.json: pasillos, productos, tipos_tienda, recetas y cocina) y un mod puede cambiarlo.
 Depende solo del jugador, así que en un servidor en línea funciona igual.
 """
-from . import traje_sigilo_estado as TS
+from . import traje_sigilo_estado as sigilo
 from . import afecto_cotidiano as AC
 from . import premisas_identidad as PI
 from . import negocio_legalidad as NL
 from . import estres_personas as EP
-from . import comida_lotes as CL
+from . import comida_lotes as CL, alimentos_infinitos as AI
 from .i18n import tr
 from . import pacifismo
 import random
@@ -484,6 +484,8 @@ class Compra:
 
     def cad_txt(self, lote):
         cad = int(lote.get("cad") or 0)
+        if AI.cubre(self, lote) and not CL.caducado(self, lote):
+            return tr("no caduca")
         if not cad:
             return tr("no caduca")
         d = cad - self.dia
@@ -497,6 +499,8 @@ class Compra:
         if origen.get("generacion", 0) > 0:
             aviso = tr(", procedencia delictiva") if origen.get("modo") == "criminal" else tr(", procedencia legítima")
         marca = tr(", maldición brava") if CL.maldita(lote) else tr(", envenenada") if CL.envenenado(lote) else ""
+        if AI.cubre(self, lote):
+            marca += tr(", reserva infinita")
         return f"{info['nombre']}, {_cuantos(n, *info['unidad'])}, {self.cad_txt(lote)}" + marca + aviso
 
     def _sanear(self, lotes):
@@ -507,7 +511,7 @@ class Compra:
     def tirar_caducado(self, lotes):
         """Tira lo que ha caducado. Devuelve los nombres de lo tirado."""
         self._sanear(lotes)
-        malos = [x for x in lotes if int(x.get("cad") or 0) and self.dia > int(x["cad"]) and not CL.conservar(self, x)]
+        malos = [x for x in lotes if CL.caducado(self, x) and not CL.conservar(self, x) and not AI.cubre(self, x)]
         nombres = [self.lote_info(x)["nombre"].lower() for x in malos]
         lotes[:] = [x for x in lotes if x not in malos]
         if malos:
@@ -519,7 +523,7 @@ class Compra:
         """Los nombres de lo que caduca hoy o en los días de aviso que digan los datos."""
         margen = AJ.entero("aviso_caduca")
         return [self.lote_info(x)["nombre"].lower() + (tr(" hoy") if int(x["cad"]) == self.dia else tr(" mañana") if int(x["cad"]) == self.dia + 1 else tr(' en {v} días').format(v=(int(x['cad']) - self.dia)))
-                for x in lotes if int(x.get("cad") or 0) and 0 <= int(x["cad"]) - self.dia <= margen]
+                for x in lotes if int(x.get("cad") or 0) and 0 <= int(x["cad"]) - self.dia <= margen and not AI.cubre(self, x)]
 
     def aviso_caducidad(self, lotes):
         """Tira lo caducado y avisa de lo que está a punto. Devuelve la frase, o cadena vacía."""
@@ -598,7 +602,7 @@ class Compra:
             quedan -= k
             if k:
                 self._meter(self.j.encima, self._lote_de(self.producto(pid), k))
-        visto = not TS.activo(self) and rng.random() * 100 < AJ("robo_visto") + AJ("robo_visto_cosa") * max(0, n - 1)
+        visto = not sigilo.activo(self) and rng.random() * 100 < AJ("robo_visto") + AJ("robo_visto_cosa") * max(0, n - 1)
         self.j.stats["hurtos"] = self.j.stats.get("hurtos", 0) + 1
         if not visto:
             return False, AJ.frase("frases_robo_limpio", rng)
@@ -645,10 +649,8 @@ class Compra:
         alivio = EP.preparar_alivio(self)
         if confirmar is not None and confirmar() is not True:
             return None
-        lote["n"] = int(lote["n"]) - 1
-        self.sis.salud.al_comer(info, justo=bool(int(lote.get("cad") or 0)) and self.dia == int(lote["cad"]))     # el último día puede sentar mal (salud.py)
-        if lote["n"] <= 0:
-            lotes.remove(lote)
+        AI.gastar(self, lotes, lote)
+        self.sis.salud.al_comer(info, justo=bool(int(lote.get("cad") or 0)) and self.dia == int(lote["cad"]) and not AI.cubre(self, lote))
         if info.get("perfume") and __import__("juego.vida_sigue", fromlist=["x"]).ropa_activa(self):
             self.asearse(info.get("aseo") or 0)
             return self.vs_perfumarse(info["perfume"])           # unas horas de mejor trato y sin olor (vida_sigue.py)
@@ -707,7 +709,7 @@ class Compra:
 
     def hay_cocina(self, casa):
         """¿Hay algo con lo que usar la cocina de esta casa? Algo guardado en ella, o comida que traes encima."""
-        return bool(self.despensa(casa) or self.encima())
+        return bool(self.despensa(casa) or self.encima() or AI.activo(self))
 
     def limpiar_despensas(self):
         """Las casas que ya no son tuyas se llevan su despensa."""
@@ -750,6 +752,8 @@ class Compra:
             tengo[x["id"]] = tengo.get(x["id"], 0) + int(x["n"])
         faltan = []
         for ing in r["ingredientes"]:
+            if AI.activo(self) and CL.alimento(self, {"id": ing}):
+                continue
             if tengo.get(ing, 0) > 0:
                 tengo[ing] -= 1
             else:
@@ -776,6 +780,8 @@ class Compra:
             return None
         alivio = EP.preparar_alivio(self)
         for ing in r["ingredientes"]:                            # primero lo de casa que antes caduca; después, lo que traes
+            if AI.activo(self) and CL.alimento(self, {"id": ing}):
+                continue
             cand = sorted((x for x in self._lotes_buenos(casa) if x[1]["id"] == ing), key=lambda e: (e[0] is j.encima, int(e[1].get("cad") or 10 ** 9)))
             lista, lote = cand[0]
             lote["n"] = int(lote["n"]) - 1
@@ -830,8 +836,8 @@ class Compra:
         if raciones > 0:
             cabe = min(raciones, self.sitio_cabe(casa, "nevera", raciones))
             if cabe:
-                self._meter(self.despensa(casa), dict(plato, n=cabe))
-                partes.append(tr('Guardas {_cuantos} en la nevera: {cad_txt}.').format(_cuantos=(_cuantos(cabe, 'ración', 'raciones')), cad_txt=(self.cad_txt(plato))))
+                guardado = self._meter(self.despensa(casa), dict(plato, n=cabe))
+                partes.append(tr('Guardas {_cuantos} en la nevera: {cad_txt}.').format(_cuantos=(_cuantos(cabe, 'ración', 'raciones')), cad_txt=self.cad_txt(guardado)))
             resto = raciones - cabe
             if resto:
                 llevo = min(resto, self.encima_cabe(resto))

@@ -1,0 +1,27 @@
+{
+  "textos": {
+    "Código de visita: {cifras}.": "Kod dla gości: {cifras}.",
+    "Código incorrecto. Pulsa F1 para oír las cuatro cifras.": "Błędny kod. Naciśnij F1, aby usłyszeć cztery cyfry.",
+    "Código de visita": "Kod dla gości",
+    "Introducir el código": "Wpisz kod",
+    "Usar una ganzúa": "Użyj wytrycha",
+    "Abre la puerta y gasta una ganzúa de tu inventario.": "Otwiera drzwi i zużywa jeden wytrych z ekwipunku.",
+    "Usar el programa de llaves": "Użyj programu do otwierania drzwi",
+    "Abre la puerta sin gastar una ganzúa ni volver a instalar el programa.": "Otwiera drzwi bez użycia wytrycha i ponownej instalacji programu.",
+    "Puerta con teclado. Pulsa F1 en la primera opción para oír el código de visita.": "Drzwi z klawiaturą. Naciśnij F1 przy pierwszej opcji, aby usłyszeć kod dla gości.",
+    "Recargar el traje de Meridiano": "Naładuj skafander stacji Meridian",
+    "Repara el traje y recupera toda la energía gratis.": "Napraw skafander i przywróć pełną energię za darmo.",
+    "Código de la puerta exterior": "Kod drzwi zewnętrznych",
+    "Cuatro cifras de juego. F1 las lee en el teclado de la entrada. Deja el campo vacío para una puerta normal. La salida siempre queda libre.": "Cztery cyfry w grze. Przy klawiaturze wejściowej odczytasz je klawiszem F1. Dla zwykłych drzwi pozostaw to pole puste. Wyjście jest zawsze dostępne.",
+    "Centro de datos del Puerto": "Centrum danych w porcie",
+    "Centro de datos de Las Torres": "Centrum danych Las Torres",
+    "Junto a los muelles, una puerta con teclado da acceso a la sala de servidores.": "Przy dokach drzwi z klawiaturą prowadzą do serwerowni.",
+    "Bajo las oficinas, una puerta con teclado da acceso a la sala de servidores.": "Pod biurami drzwi z klawiaturą prowadzą do serwerowni.",
+    "Sala de servidores": "Serwerownia",
+    "Los ventiladores zumban entre las filas de servidores. La terminal queda al norte y la salida al sur.": "Między rzędami serwerów szumią wentylatory. Terminal jest na północy, a wyjście na południu.",
+    "Salida del centro de datos": "Wyjście z centrum danych",
+    "Al norte está la terminal de recarga. Para salir, pulsa Intro junto a esta puerta.": "Terminal ładowania jest na północy. Aby wyjść, naciśnij Enter przy tych drzwiach.",
+    "Terminal de recarga": "Terminal ładowania",
+    "Una toma para el traje de Meridiano. La salida está al sur.": "Gniazdo do ładowania skafandra stacji Meridian. Wyjście jest na południu."
+  }
+}

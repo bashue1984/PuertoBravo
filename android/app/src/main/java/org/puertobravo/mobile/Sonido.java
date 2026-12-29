@@ -129,12 +129,12 @@ public final class Sonido {
     private final Set<String> pedidos = new HashSet<>();
     private final Map<String, IntConsumer> pendientes = new HashMap<>();
 
-    public Sonido(Activity activity, Runnable sinVoz, Runnable recuperada) {
+    public Sonido(Activity activity, Runnable sinVoz, Runnable recuperada, java.util.function.Consumer<String> narrar) {
         Context contexto = activity.getApplicationContext();
         voz = new VozAndroid(contexto, principal, sinVoz, recuperada);
         recursos = contexto.getAssets();
         largos = new Canales(recursos, () -> principal.post(() -> {
-            if (!subtitulo.isEmpty()) decir(subtitulo, true);
+            if (!subtitulo.isEmpty()) narrar.accept(subtitulo);
         }));
         sonidos = new SoundPool.Builder().setMaxStreams(2 * CANALES)
             .setAudioAttributes(new AudioAttributes.Builder()

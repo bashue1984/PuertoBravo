@@ -1,0 +1,19 @@
+{
+  "textos": {
+    "Todos los hechizos": "Все заклинания",
+    "En I, Armas, puedes elegir todos los hechizos disponibles sin aprenderlos. Al apagar el truco solo conservas los que aprendiste. Se mantienen los límites de edad, época y modo pacifista. Solo sin conexión.": "Нажмите I и откройте «Оружие». Можно выбрать любое доступное заклинание без обучения. После отключения чита останутся только изученные заклинания. Ограничения возраста, эпохи и режима пацифиста сохраняются. Только вне сети.",
+    "Elige una lección para demostrar el hechizo. Solo gastarás concentración. No se aprende de forma permanente.": "Выберите урок, чтобы показать заклинание. На это уйдёт только концентрация. Демонстрация не даёт постоянного знания заклинания.",
+    "¿Conque ya lo sabes? A ver, enséñame cómo se hace.": "Так ты уже всё знаешь? Ну-ка, покажи, как это делается.",
+    "Pulsa Espacio para lanzar {nombre} en la sala de práctica.": "Нажмите пробел, чтобы применить заклинание «{nombre}» в учебном зале.",
+    "Sí, he hecho trampa.": "Да, пришлось схитрить.",
+    "No, no he hecho trampa.": "Нет, всё честно.",
+    "Escuchar de nuevo a la maestra": "Послушать наставницу ещё раз",
+    "La grieta del cuenco se cierra.": "Трещина в чаше затягивается.",
+    "Apareces al otro lado del círculo de tiza.": "Вы появляетесь по другую сторону мелового круга.",
+    "El rayo enciende las tres lámparas.": "Молния зажигает все три лампы.",
+    "¡Impresionante! Ni yo lo habría hecho mejor. Dime, ¿has hecho trampa?": "Впечатляет! Я бы и сама лучше не смогла. Скажи, здесь не обошлось без хитрости?",
+    "Aprecio tu sinceridad.": "Ценю твою честность.",
+    "En ese caso, recuerda esto para otra ocasión.": "Тогда запомни это на будущее.",
+    "Hacer trampa está bien, pero recuerda que la magia siempre tiene un precio. Esta vez no lo pagarás tú. Lo pagará alguien o algo más. El universo no tolera las deudas. Si exige la vida de un ser inmortal, otra vida mortal ocupará su lugar para saldar la cuenta.": "Хитрить можно, но помни, у магии всегда есть цена. На этот раз её заплатишь не ты. Заплатит кто-то или что-то другое. Вселенная не любит долгов. Если она потребует жизнь бессмертного существа, долг будет погашен жизнью смертного."
+  }
+}

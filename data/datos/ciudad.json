@@ -2363,6 +2363,38 @@
       "desc": "La barrera de un recinto de tierra en lo alto de La Colina. Dentro, sin tráfico ni policía, solo hay rampas para saltar con lo que lleves."
     },
     {
+      "id": "pb_datos_puerto",
+      "nombre": "Centro de datos del Puerto",
+      "tipo": "salida",
+      "puerta_interior": true,
+      "codigo_puerta": "4172",
+      "edificio_id": "pb_datos_puerto",
+      "a_pie": true,
+      "a_lugar": "datos_puerto_salida",
+      "horas": 0,
+      "desc": "Junto a los muelles, una puerta con teclado da acceso a la sala de servidores.",
+      "bloque": [1, 1],
+      "lado": "N",
+      "pos": 36,
+      "sin_conexion": true
+    },
+    {
+      "id": "pb_datos_torres",
+      "nombre": "Centro de datos de Las Torres",
+      "tipo": "salida",
+      "puerta_interior": true,
+      "codigo_puerta": "6035",
+      "edificio_id": "pb_datos_torres",
+      "a_pie": true,
+      "a_lugar": "datos_torres_salida",
+      "horas": 0,
+      "desc": "Bajo las oficinas, una puerta con teclado da acceso a la sala de servidores.",
+      "bloque": [9, 2],
+      "lado": "N",
+      "pos": 36,
+      "sin_conexion": true
+    },
+    {
       "id": "lyons_entrada",
       "nombre": "Lyons Corner House: entrada",
       "tipo": "salida",

@@ -195,6 +195,8 @@ def _clave(e):
 
 # ====================================================================== las opciones
 def modo(p):
+    if p.truco("legado_epocas"):
+        return "todo"
     v = p.cfg["epoca_equipo"]
     return v if v in ("todo", "armas", "epoca") else "todo"
 
@@ -827,6 +829,34 @@ def opciones(lista_p, si_no, D):
                    "un arma de hoy les asusta y les asombra; en el presente, una antigualla de 1929 les hace gracia o les recuerda a su bisabuelo. "
                    "Con a veces, que es lo de serie, de vez en cuando; con a menudo, más; con no, nadie dice nada. Al cruzar a otra época llevando cosas así, "
                    "la voz te avisa. Solo jugando en solitario.")),
+        si_no("epoca_caballos", tr("Monturas y carruajes"),
+              tr("Permite llamar y cuidar animales de silla y tiro. Al desactivarlo puedes desmontar sin perder tus animales.")),
+        si_no("epoca_moda", tr("Moda y cosméticos históricos"),
+              tr("Ofrece prendas de varias épocas y maquillaje con sus efectos en la partida.")),
+        si_no("epoca_refugios", tr("Cuidados y refugios"),
+              tr("Habilita el acompañamiento voluntario y las historias de internamiento en el diario y en 1929.")),
+        si_no("epoca_senderos", tr("Senderos y climas"),
+              tr("Explora cinco mapas a pie o con tu montura. Tu posición en la ciudad se conserva.")),
+        si_no("epoca_cronicas", tr("Viajes por la historia"),
+              tr("Permite visitar otras épocas y decidir el destino de Roma sin alterar la historia principal.")),
+        si_no("llaves_electronicas", tr("Puertas con código"),
+              tr("Usa el código de visita, una ganzúa o el programa de llaves en los centros de datos y en Meridiano.")),
+        si_no("ejecucion_fuga", tr("Ejecución por reincidencia tras una fuga"),
+              tr("Si vuelven a detenerte con una condena pendiente tras escapar, el tribunal dicta una sentencia de ejecución.")),
+        si_no("maltrato_prision", tr("Denuncias de malos tratos en prisión"),
+              tr("Escucha el testimonio de un preso e intervén para protegerlo.")),
+        si_no("prisiones_epocas", tr("Prisiones de otras épocas"),
+              tr("Permite visitar las prisiones de los mapas históricos y de Meridiano.")),
+        si_no("viajeros_epocas", tr("Viajeros de otras épocas"),
+              tr("Los viajeros y tripulantes se desplazan, entran en edificios y pasan a mapas de su época.")),
+        si_no("tecnologia_orbital", tr("Tecnología de Meridiano"),
+              tr("Activa la consola de la expedición y las cámaras de animación suspendida.")),
+        si_no("epoca_orbita", tr("Estación Meridiano, 2186"),
+              tr("Explora cuatro mapas del futuro y fabrica equipo entre épocas. Al desactivar la opción conservas tus avances.")),
+        si_no("epoca_magia", tr("Magia histórica"),
+              tr("Permite aprender y usar hechizos. Las patrullas que te vean pueden pedir explicaciones. Al desactivarla conservas lo aprendido.")),
+        si_no("epoca_guerras", tr("Diario de guerra en las dos guerras mundiales"),
+              tr("Abre las páginas de servicio civil y militar del diario histórico. Si lo desactivas, se ocultan sin borrar tus avances. De serie, sí.")),
         si_no("epoca_coleccion", tr("Las piezas de otra época valen más en el presente"),
               tr("Con sí, que es lo de serie, en el presente la casa de empeños paga bastante más por un arma o un objeto de otra época, por ejemplo un reloj de "
                  "bolsillo o un revólver de 1929: el prestamista llama a un coleccionista. Al venderlo, la opción lo dice. Los objetos de 1929 salen en 1929, al "

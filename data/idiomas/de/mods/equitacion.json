@@ -1,0 +1,24 @@
+{
+  "textos": {
+    "F para subir o bajar, flechas para conducir. El caballo propio conserva su nombre. La cuadra presta las demás monturas. El pienso y el agua se reponen en los abrevaderos.": "F zum Auf- oder Absteigen, Pfeiltasten zum Lenken. Dein eigenes Pferd behält seinen Namen. Die anderen Tiere leiht dir der Stall. Futter und Wasser gibt es an den Tränken.",
+    "Caballo de silla": "Reitpferd",
+    "Camello del desierto": "Wüstenkamel",
+    "Carruaje de paseo": "Kutsche",
+    "Diligencia de posta": "Postkutsche",
+    "Para llamar a la cuadra tienes que estar a pie y en tierra firme.": "Um den Stall zu rufen, musst du zu Fuß auf festem Boden stehen.",
+    "La montura está ocupada.": "Das Reittier ist besetzt.",
+    "Pulsa F para subir.": "Drücke F zum Aufsteigen.",
+    "Caballos, camellos y carruajes": "Pferde, Kamele und Kutschen",
+    "{nombre}. Pienso al {pienso} por ciento. Agua al {agua} por ciento.": "{nombre}. Futter bei {pienso} Prozent. Wasser bei {agua} Prozent.",
+    "Bajas al paso. Busca un abrevadero en el móvil.": "Weiter im Schritt. Suche mit dem Handy eine Tränke.",
+    "La cuadra ha retirado a {nombre} para atender al animal.": "Der Stall hat {nombre} abgeholt, um das Tier zu versorgen.",
+    "Abrevaderos": "Tränken",
+    "En este mapa no hay abrevaderos.": "Auf dieser Karte gibt es keine Tränken.",
+    "Elige uno para marcarlo en el GPS.": "Wähle eine Tränke als GPS-Ziel.",
+    "{nombre}. A {metros} metros.": "{nombre}. {metros} Meter entfernt.",
+    "Dar pienso del comedero": "Futter aus der Krippe geben",
+    "Dar agua del abrevadero": "Wasser aus der Tränke geben",
+    "Detente para usar el abrevadero.": "Halte an der Tränke an.",
+    "Llamar. {nombre}": "Rufen. {nombre}"
+  }
+}

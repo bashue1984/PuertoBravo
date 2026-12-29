@@ -55,6 +55,8 @@ class Biblioteca:
             elif base == "radio":
                 self.radio[nombre.split("_")[0]].append(ruta)
             else:
+                if grupo == "sonidos_meridiano" and base == "datos":
+                    nombre = "meridiano_" + nombre
                 banco = self.packs[grupo if base == "sonidos" else "por_defecto"]
                 if resto[0] == "tomas":
                     banco[resto[1]].append(ruta)

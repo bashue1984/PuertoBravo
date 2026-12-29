@@ -1,0 +1,29 @@
+{
+  "textos": {
+    "Ya recogiste el equipo de esta época.": "你已经领取过这个时代的装备。",
+    "Ya tienes el equipo de esta época.": "你已有这个时代的装备。",
+    "Armas históricas": "历史武器",
+    "Piedra de mano": "手持石块",
+    "Una piedra de río que cabe en la palma. Golpe corto, sin filo.": "一块掌心大小的河石，适合近身钝击。",
+    "Lanza de caza de madera": "木制猎矛",
+    "Una antigua lanza de madera. Tiene más alcance que la piedra.": "古老的木矛，攻击距离比石块远。",
+    "Lanza de bronce": "青铜长矛",
+    "Punta de bronce de la última Edad del Bronce sobre un asta larga.": "长柄上装着青铜时代晚期的矛头。",
+    "Gladius romano": "罗马短剑",
+    "Espada corta de una legión antigua, conservada como reliquia familiar.": "古代军团的短剑，历代家人珍藏至今。",
+    "Maza medieval": "中世纪钉锤",
+    "El peso de la cabeza hace que tardes en recuperar la guardia.": "锤头沉重，挥击后需要更长时间恢复防御姿势。",
+    "Espada ropera": "细剑",
+    "Espada civil del siglo XVI. Estocadas rápidas.": "十六世纪民用佩剑，适合快速突刺。",
+    "Bayoneta de 1907": "1907 式刺刀",
+    "Bayoneta de la Gran Guerra. Se usa en la mano, separada del fusil.": "一战时期的刺刀，卸下后可单独手持使用。",
+    "Fusil Lee-Enfield SMLE Mk III": "李恩菲尔德 SMLE Mk III 步枪",
+    "Fusil de la Primera Guerra Mundial. Diez disparos por cargador.": "第一次世界大战时期的步枪，每个弹匣十发。",
+    "Fusil MAS-36": "MAS-36 步枪",
+    "Fusil francés de la Segunda Guerra Mundial. Cinco disparos por cargador.": "法国二战步枪，每个弹匣五发。",
+    "Equipo histórico recibido. {lista}.": "已获得历史装备。{lista}。",
+    "Compra piezas históricas para el inventario o repón la munición de tus fusiles.": "购买历史武器，或补充步枪弹药。",
+    "{nombre}. Precio: {precio}.": "{nombre}。价格为{precio}。",
+    "Munición para {nombre}": "{nombre} 的弹药"
+  }
+}

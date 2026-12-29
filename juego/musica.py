@@ -1147,13 +1147,23 @@ class MusicaAmbiente:
 
     def _preparar(self):
         import soundfile as sf
-        for nombre in sorted(AMBIENTES, key=lambda n: n != "menu"):      # la del menú, la primera: es la que suena nada más arrancar
+        # Meridiano solo usa música proporcionada por el jugador.
+        for nombre in [*sorted(AMBIENTES, key=lambda n: n != "menu"), "meridiano"]:      # la del menú, la primera: es la que suena nada más arrancar
             if self.cancelado:
                 return
+            personal = nombre == "meridiano"
             sub = os.path.join(self.carpeta, nombre)
-            os.makedirs(sub, exist_ok=True)
+            if personal:
+                sub = os.path.join(sub, "player")
+                try:
+                    os.makedirs(sub, exist_ok=True)
+                except OSError:
+                    continue
+                self.pistas[nombre] = []
+            else:
+                os.makedirs(sub, exist_ok=True)
             marca = os.path.join(sub, "_originales.txt")
-            if not os.path.exists(marca):
+            if not personal and not os.path.exists(marca):
                 # primera vez: se componen las piezas de serie
                 for v in range(len(AMBIENTES[nombre][1])):
                     ruta = os.path.join(sub, f"{nombre}_{v + 1}.wav")
@@ -1168,7 +1178,7 @@ class MusicaAmbiente:
                     pass
             for f in sorted(os.listdir(sub)):
                 if os.path.splitext(f)[1].lower() in EXT:
-                    ruta = MP.sustituir(os.path.join(sub, f))
+                    ruta = os.path.join(sub, f) if personal else MP.sustituir(os.path.join(sub, f))
                     try:
                         dur = float(sf.info(ruta).duration)
                     except Exception:
@@ -1178,6 +1188,9 @@ class MusicaAmbiente:
                         if clave not in self.rutas:
                             self.rutas[clave] = ruta
                             self.pistas[nombre].append((clave, dur, ruta))
+            if not self.pistas[nombre] and personal:
+                del self.pistas[nombre]
+                continue
             if not self.pistas[nombre]:
                 clave = f"musica_{nombre}_base"
                 datos = normalizar_musica(componer_ambiente(nombre, 0), NIVEL_AMBIENTE)

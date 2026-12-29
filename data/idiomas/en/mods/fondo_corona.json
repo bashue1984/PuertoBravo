@@ -1,0 +1,25 @@
+{
+  "textos": {
+    "{pais}. Escudo activo desde el primer día. Mes {mes}, día {dia}. Quedan {saldo}.": "{pais}. Shield active from day one. Month {mes}, day {dia}. Outstanding balance {saldo}.",
+    "Libro público del escudo": "Public shield ledger",
+    "El escudo cuesta {coste}. Está activo aunque el país no pueda pagar. Sin intereses ni sanciones. El libro tiene su propio calendario.": "The shield costs {coste}. It stays active even if the country cannot pay. No interest or penalties apply. The ledger keeps its own calendar.",
+    "No llevas suficiente efectivo para pagar todo el saldo.": "You don't have enough cash to pay the full balance.",
+    "¿Pagar {importe} de tu dinero en efectivo por el escudo de {pais}?": "Pay {importe} in your own cash for the shield in {pais}?",
+    "Sí, pagar el saldo completo": "Yes, pay the full balance",
+    "Al cerrar el mes entra la renta y se paga el 5 por ciento del dinero disponible, hasta {tope} o el saldo pendiente. Tras liquidarlo, el 5 por ciento va a los servicios si están activos.": "At month end, the treasury receives its income and pays 5 percent of available funds, up to {tope} or the outstanding balance. Once the shield is paid off, the 5 percent goes to public services if enabled.",
+    "Cada mes tiene 30 días. El cierre del mes también liquida el día de hoy. El tiempo de la partida no avanza.": "Each month has 30 days. Closing the month also settles today’s accounts. Game time stays the same.",
+    "Tesoro disponible {fondos}. Ingreso mensual {ingresos}.": "Treasury funds {fondos}. Monthly income {ingresos}.",
+    "Pagos del tesoro {cuotas}. En especie {especie}. Funciones {funciones}. Patrocinio {patrocinio}.": "Treasury payments {cuotas}. In-kind donations {especie}. Shows {funciones}. Sponsorship {patrocinio}.",
+    "Vivienda {vivienda}. Suministros {suministros}. Sanidad {sanidad}.": "Housing {vivienda}. Utilities {suministros}. Healthcare {sanidad}.",
+    "Cerrar el día. Función pendiente de abono {pago}.": "Close day. Show proceeds awaiting credit {pago}.",
+    "Cerrar el mes del libro": "Close the ledger month",
+    "Organizar una función benéfica": "Organise a benefit show",
+    "Taquilla {venta}, gastos {gastos}. Al cerrar el día se abona el 10 por ciento del beneficio neto.": "Ticket sales {venta}, expenses {gastos}. The ledger credits 10 percent of net proceeds at the end of the day.",
+    "La comunidad aporta hasta {importe} en cada categoría una vez al mes.": "The community contributes up to {importe} in each category once a month.",
+    "Ayuda local en alimentos": "Local food aid",
+    "Ayuda local en conocimientos": "Local knowledge sharing",
+    "Ayuda local en medicinas": "Local medical supplies",
+    "Pagar de mi bolsillo el saldo completo": "Pay the full balance out of my own pocket",
+    "Pago voluntario en efectivo, previa confirmación. No se usa el banco ni el tesoro público.": "A voluntary cash payment requiring confirmation. Your bank account and the public treasury are untouched."
+  }
+}

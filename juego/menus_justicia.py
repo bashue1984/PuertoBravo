@@ -6,7 +6,7 @@ Las escenas que pasan solas (Escena) son las de las ceremonias de la iglesia (me
 teclas: Intro adelanta, N repite, Tabulador dice el momento, F1 las teclas y Escape sale. En los momentos de elegir, la
 última opción es la de no hacer nada, y es lo que hace Escape. El contenido sale de justicia.py y de los datos.
 """
-from . import estres_personas as EP
+from . import estres_personas as EP, trato_prision, tribunal_penal
 from .i18n import tr
 import random
 import pygame
@@ -291,6 +291,9 @@ def ingreso(p):
         if x.get("conoce") and x["conoce"] == j.personaje and x["reencuentro"]:
             e.dice(_seg("medio"), tr("la celda"), hueco(random.choice(x["reencuentro"])))
             p.jus_sumar_confianza(x["id"], 30)
+    incidente = trato_prision.ingreso(p, preso)
+    if incidente:
+        e.dice(_seg("medio"), tr("el ingreso"), incidente)
     e.final = lambda: _estado_preso_txt(p)
     p.app.abrir(e)
 
@@ -419,6 +422,8 @@ def menu_prision(p, *, recinto=None):
             Opcion(tr("Tus compañeros"), lambda: companeros(p), ayuda=tr("Quién es quién en el módulo y cuánto se fía de ti cada uno.")),
             Opcion(tr("Recorrer la prisión a pie"), recorrer,
                    ayuda=tr("Camina por el módulo y el patio, habla con la gente y usa las instalaciones. G da indicaciones. Escape vuelve a este menú.")),
+            *tribunal_penal.opcion(p, preso),
+            *trato_prision.monteferro(p, preso, lambda: p.jus_preso() is preso and p._jus_menu is m),
             *opciones_personales(p, lambda: m),
             Opcion(tr("Salir al menú de pausa: guardar, opciones o salir del juego"), lambda: app.cerrar(m),
                    ayuda=tr("Escape también. Al cerrar el menú de pausa vuelves aquí: mientras estés preso, la cárcel es tu mundo.")),
@@ -433,6 +438,10 @@ def menu_prision(p, *, recinto=None):
     m = MenuPrision(p, titulo, ops, al_cerrar=al_cerrar)
     p._jus_menu = m
     app.abrir(m)
+    if (preso_inicial and preso_inicial.get("ejecucion") and not preso_inicial.get("vista_sentencia")
+            and tribunal_penal.disponible(p, preso_inicial)):
+        preso_inicial["vista_sentencia"] = True
+        tribunal_penal.audiencia(p, preso_inicial)
     return m
 
 

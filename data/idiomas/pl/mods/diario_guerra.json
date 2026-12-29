@@ -1,0 +1,32 @@
+{
+  "textos": {
+    "Diario de guerra": "Dziennik wojenny",
+    "Diario de guerra en las dos guerras mundiales": "Dziennik wojenny z obu wojen światowych",
+    "Abre las páginas de servicio civil y militar del diario histórico. Si lo desactivas, se ocultan sin borrar tus avances. De serie, sí.": "Udostępnia w dzienniku historycznym strony poświęcone służbie cywilnej i wojskowej. Wyłączenie tej opcji ukrywa strony bez usuwania postępów. Domyślnie włączone.",
+    "Elige una tarea civil o de combate cada año. El diario guarda tu avance sin cambiar la fecha ni tu edad.": "Co roku wybierz zadanie cywilne lub bojowe. Dziennik zapisuje postępy bez zmiany daty ani twojego wieku.",
+    "Primera Guerra Mundial, de 1914 a 1918": "Pierwsza wojna światowa, od 1914 do 1918 roku",
+    "Segunda Guerra Mundial, de 1939 a 1945": "Druga wojna światowa, od 1939 do 1945 roku",
+    "En 1929, Inés volvió a abrir la cantina del muelle. Entre las recetas hay hojas fechadas hasta 1945. Puedes leerlas y volver aquí.": "W 1929 roku Inés ponownie otworzyła stołówkę na nabrzeżu. Wśród przepisów są kartki z datami aż do 1945 roku. Możesz je przeczytać i tu wrócić.",
+    "Turnos cumplidos: {hechos} de {total}. Comidas en casa: {casa}. Comidas compartidas: {vecinos}.": "Ukończone zmiany: {hechos} z {total}. Posiłki w domu: {casa}. Posiłki dla sąsiadów: {vecinos}.",
+    "Abre cualquier año. También puedes repasar los que ya has completado.": "Otwórz dowolny rok. Możesz też przejrzeć ukończone lata.",
+    "Servicio cumplido. {rol}. {final} Paga recibida: {paga}.": "Służba zakończona. {rol}. {final} Otrzymana zapłata: {paga}.",
+    "Vida civil": "Życie cywilne",
+    "Servicio combatiente": "Służba bojowa",
+    "Cumple los dos encargos sin disparar.": "Wykonaj oba zadania bez oddania strzału.",
+    "Cumple el primer encargo y defiende el segundo puesto usando la cobertura.": "Wykonaj pierwsze zadanie i broń drugiego posterunku zza osłony.",
+    "Cartilla de racionamiento. {alimento}. Cupones disponibles: {n}.": "Kartka na żywność. {alimento}. Dostępne kupony: {n}.",
+    "Mercado sin cartilla. {alimento}. Porciones disponibles: {n}.": "Rynek bez kartek. {alimento}. Dostępne porcje: {n}.",
+    "Reserva o comparte al menos una porción antes de salir. El reparto de este año se cierra al terminar el servicio.": "Zanim wyruszysz, odłóż dla siebie lub oddaj sąsiadom co najmniej jedną porcję. Po zakończeniu służby kończy się tegoroczny przydział.",
+    "Reservar una porción para casa": "Odłóż jedną porcję dla domowników",
+    "Compartir una porción con el vecindario": "Podziel się jedną porcją z sąsiadami",
+    "Comer en casa reduce el hambre. Con cartilla se gasta un cupón.": "Posiłek w domu zmniejsza głód. Jeśli obowiązują kartki, kosztuje jeden kupon.",
+    "Llevar comida a la cantina mejora tu ánimo. Con cartilla se gasta un cupón.": "Zaniesienie jedzenia do stołówki poprawia nastrój. Jeśli obowiązują kartki, kosztuje jeden kupon.",
+    "Comidas en casa: {casa}. Comidas compartidas: {vecinos}.": "Posiłki w domu: {casa}. Posiłki dla sąsiadów: {vecinos}.",
+    "Ir al puesto. {rol}. {accion}": "Ruszaj na służbę. {rol}. {accion}",
+    "Recorre el plano con flechas o con U. Intro cumple el encargo. F o Escape vuelve aquí sin perder el avance.": "Poruszaj się po mapie strzałkami lub klawiszem U. Enter wykonuje zadanie. F lub Escape wraca tutaj bez utraty postępów.",
+    "Guarda el año, el reparto y la posición del turno. Para retomarlo, abre la misma página del diario.": "Zapisz rok, podział żywności i pozycję na służbie. Aby kontynuować, otwórz tę samą stronę dziennika.",
+    "Ya has cumplido este servicio. La paga solo se cobra una vez.": "Służba już zakończona. Zapłatę można odebrać tylko raz.",
+    "Cambiar a {rol}": "Zmień rolę na {rol}",
+    "Hasta completar el primer objetivo puedes cambiar de servicio sin perder el reparto.": "Do ukończenia pierwszego zadania możesz zmienić rolę. Podział żywności pozostaje bez zmian."
+  }
+}

@@ -20,7 +20,7 @@ def registros(carpeta, manifiesto):
         if (not f.is_file() or f.is_symlink() or not f.resolve().is_relative_to(carpeta)
                 or ".." in rel.parts or rel.as_posix() != ruta or rel.parts[0] not in
                 ("sonidos", "voces", "datos", "musica", "radio") or "player" in rel.parts
-                or (rel.parts[0] == "datos" and rel.parts[1] not in ("sonidos_frente", "sonidos_comunidad"))
+                or (rel.parts[0] == "datos" and rel.parts[1] not in ("sonidos_frente", "sonidos_comunidad", "sonidos_meridiano"))
                 or rel.suffix.lower() not in AUDIO | {".json", ".md", ".txt"} or tam != f.stat().st_size):
             raise ValueError(ruta)
         yield ruta, f, sha

@@ -1,7 +1,7 @@
 """Continuación del alma y móvil de observación, con callbacks ligados al cuerpo."""
 from .i18n import tr
 from .menus import Menu, Opcion
-from . import menus_civicos, ciclo_vida as C, espiritu_estado as E, posesion_estado as PE
+from . import memorias_vidas, menus_civicos, ciclo_vida as C, espiritu_estado as E, posesion_estado as PE
 
 
 def _vivo(p, jugador, cuerpo, modo, menu):
@@ -24,7 +24,7 @@ def resumen(p):
     alma = E.datos(p)
     forma = tr("espíritu observador") if E.observador(p) else (
         tr("espíritu con poderes") if E.en_espiritu(p) else tr("cuerpo físico"))
-    recuerdo = tr("Recuerdas tus vidas paralelas.") if alma.get("revelada") else tr("Todavía no conservas recuerdos de otra vida.")
+    recuerdo = tr("Recuerdas tus vidas paralelas.") if memorias_vidas.recuerda(p) else tr("Todavía no conservas recuerdos de otra vida.")
     texto = tr("Forma: {forma}. Reencarnaciones: {n}. {recuerdo}").format(
         forma=forma, n=alma.get("reencarnaciones", 0), recuerdo=recuerdo)
     if E.forma(p).get("ilimitados"):
@@ -85,6 +85,7 @@ def abrir(p):
             lista.append(Opcion(lambda: tr("Poderes del espíritu: {estado}").format(
                 estado=tr("activados") if p.truco("espiritu_poderes") else tr("desactivados")),
                 poderes, ayuda=tr("Sin poderes, solo observas y viajas. Con este truco puedes actuar sobre el mundo.")))
+        lista.extend(memorias_vidas.opciones(p, valido))
         return lista
     menu = Menu(app, tr("Espíritu y reencarnación"), opciones, espiritu=True)
     app.abrir(menu)

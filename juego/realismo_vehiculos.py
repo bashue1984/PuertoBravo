@@ -11,8 +11,9 @@ import uuid
 from .i18n import tr
 from .energia_vehiculos import local
 from . import sistemas, ajustes_vehiculo, vehiculos_vista as VV, vuelo_actor_estado as VE
+from . import recursos_infinitos as RI
 
-COMPONENTES = "componentes_vehiculo"
+COMPONENTES = RI.COMPONENTES
 AMBIENTES = ("trafico", "barco")
 NUMEROS = ("litros", "queroseno", "km", "km_revision", "rv_asistencia", "bateria", "bateria_credito")
 BOOLEANOS = ("pinchada", "pinchos", "reventada", "revision_debida", "rv_averiado", "viaje_npc", "vista_npc", "motor_roto", "motor_aviso", "tumbada")
@@ -104,12 +105,10 @@ def reparar_con_componentes(p, v, cantidad=None):
     n = componentes_necesarios(p, v)
     if not n:
         return {"ok": False, "usados": 0, "texto": tr("El vehículo no necesita reparación.")}
-    gratis = p.truco_veh_intacto(v)
-    if not gratis and (p.j.objetos.get(COMPONENTES, 0) < n or cantidad is not None and cantidad < n):
+    gratis = p.truco_veh_intacto(v) or RI.piezas(p)
+    if not gratis and (cantidad is not None and cantidad < n or not RI.gastar(p, piezas=n)):
         return {"ok": False, "usados": 0, "necesarios": n,
                 "texto": tr("La reparación necesita {n} componentes de vehículo.").format(n=n)}
-    if not gratis:
-        p.j.objetos[COMPONENTES] -= n
     _reparar(p, v)
     _auxilio(p, v)
     p.son("reparar", cat="interfaz")

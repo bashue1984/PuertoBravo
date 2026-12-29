@@ -14,7 +14,7 @@ from . import comida_lotes as L, ciclo_vida as C, espiritu as S
 from . import necesidades_npc as N, equipo_especial as E, trucos_armas as A
 from . import defensa_propia as D, riesgos_persistentes as R, justicia_npc as J
 from . import seleccion_robo as SR, policia_golpes as PG, pacifismo
-from . import botanica_comunidad as BC
+from . import botanica_comunidad as BC, alimentos_infinitos as AI
 
 AJ = Ajustes("comida_peligrosa", {
     "precio_alterar": 50, "alcance": 20, "velocidad": 20, "cadencia": .6,
@@ -59,13 +59,16 @@ def _tiene(p, lote):
             and int(lote.get("n", 0)) > 0 and L.alimento(p, lote))
 
 
-def _extraer(p, lote):
+def _extraer(p, lote, *, descartar=False):
     """Solo una ración; la copia no borra ni extiende su fecha de caducidad."""
     porcion = copy.deepcopy(lote)
     porcion["n"] = 1
-    lote["n"] = int(lote["n"]) - 1
-    if lote["n"] <= 0:
-        p.j.encima.remove(lote)
+    if descartar:
+        lote["n"] = int(lote["n"]) - 1
+        if lote["n"] <= 0:
+            p.j.encima.remove(lote)
+    else:
+        AI.gastar(p, p.j.encima, lote)
     return porcion
 
 
@@ -135,6 +138,11 @@ class ComidaPeligrosa(Subsistema):
     def conectar(self, eventos):
         eventos.escuchar("jugador", self.vuelos)
         eventos.escuchar("tiempo", self.tiempo)
+        eventos.escuchar("dia_nuevo", self.dia_nuevo)
+
+    def dia_nuevo(self, dia):
+        # En otra época el presente puede estar en pausa sin ejecutar dia_trucos.
+        AI.dia(self.p)
 
     def receptor_valido(self, q, estado):
         return estado.get("receptor") == C.cuerpo(self.p, q).get("id")
@@ -157,6 +165,8 @@ class ComidaPeligrosa(Subsistema):
             return _no(p, tr("Esa ración ya no está en tu inventario."))
         if L.caducado(p, lote):
             return _no(p, tr("Esa ración ya está podrida."))
+        if AI.activo(p) and not p.encima_cabe():
+            return _no(p, tr("No cabe otra ración en tu bolsa."))
         porcion = _extraer(p, lote)
         porcion["cad"] = int(p.dia) - 1 or -1  # el cero significa que nunca caduca
         p._meter(p.j.encima, porcion)
@@ -166,6 +176,9 @@ class ComidaPeligrosa(Subsistema):
 
     def maldecir(self, lote):
         return self.alterar(lote, maldicion=True)
+
+    def marcar(self, porcion):
+        porcion["comida_alterada"] = {"id": str(uuid.uuid4()), "autor": _cuerpo(self.p), "nombre": self.j.nombre}
 
     def alterar(self, lote, *, maldicion=False):
         p = self.p
@@ -182,8 +195,10 @@ class ComidaPeligrosa(Subsistema):
             return _no(p, tr("Esa ración ya está envenenada."))
         if precio and p.j.dinero < precio:
             return _no(p, tr("Necesitas {precio} euros para envenenar una ración.").format(precio=precio))
+        if AI.activo(p) and not p.encima_cabe():
+            return _no(p, tr("No cabe otra ración en tu bolsa."))
         porcion = _extraer(p, lote)
-        porcion["comida_alterada"] = {"id": str(uuid.uuid4()), "autor": _cuerpo(p), "nombre": p.j.nombre}
+        self.marcar(porcion)
         if maldicion:
             porcion["comida_alterada"]["tipo"] = "maldicion_brava"
         p.j.dinero -= precio
@@ -199,7 +214,7 @@ class ComidaPeligrosa(Subsistema):
     def tirar(self, lote):
         if not permitido(self.p) or not _tiene(self.p, lote):
             return False
-        _extraer(self.p, lote)
+        _extraer(self.p, lote, descartar=True)
         self.j.stats["comida_tirada"] = self.j.stats.get("comida_tirada", 0) + 1
         self.p.decir(tr("Tiras una ración."), True)
         return True

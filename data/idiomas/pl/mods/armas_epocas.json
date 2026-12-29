@@ -1,0 +1,29 @@
+{
+  "textos": {
+    "Ya recogiste el equipo de esta época.": "Wyposażenie z tej epoki zostało już odebrane.",
+    "Ya tienes el equipo de esta época.": "Masz już wyposażenie z tej epoki.",
+    "Armas históricas": "Broń historyczna",
+    "Piedra de mano": "Otoczak",
+    "Una piedra de río que cabe en la palma. Golpe corto, sin filo.": "Rzeczny kamień mieszczący się w dłoni. Krótki, tępy cios.",
+    "Lanza de caza de madera": "Drewniana włócznia myśliwska",
+    "Una antigua lanza de madera. Tiene más alcance que la piedra.": "Pradawna drewniana włócznia o większym zasięgu niż kamień.",
+    "Lanza de bronce": "Włócznia z brązu",
+    "Punta de bronce de la última Edad del Bronce sobre un asta larga.": "Grot z późnej epoki brązu na długim drzewcu.",
+    "Gladius romano": "Rzymski gladius",
+    "Espada corta de una legión antigua, conservada como reliquia familiar.": "Krótki miecz dawnego legionisty, przekazywany w rodzinie jako pamiątka.",
+    "Maza medieval": "Średniowieczna buława",
+    "El peso de la cabeza hace que tardes en recuperar la guardia.": "Ciężka głowica wydłuża powrót do gardy po zamachu.",
+    "Espada ropera": "Rapier",
+    "Espada civil del siglo XVI. Estocadas rápidas.": "Cywilna broń z XVI wieku do szybkich pchnięć.",
+    "Bayoneta de 1907": "Bagnet wzór 1907",
+    "Bayoneta de la Gran Guerra. Se usa en la mano, separada del fusil.": "Bagnet z czasów Wielkiej Wojny. Trzymasz go w dłoni osobno, bez karabinu.",
+    "Fusil Lee-Enfield SMLE Mk III": "Karabin Lee-Enfield SMLE Mk III",
+    "Fusil de la Primera Guerra Mundial. Diez disparos por cargador.": "Karabin z I wojny światowej. Dziesięć nabojów w magazynku.",
+    "Fusil MAS-36": "Karabin MAS-36",
+    "Fusil francés de la Segunda Guerra Mundial. Cinco disparos por cargador.": "Francuski karabin z II wojny światowej. Pięć nabojów w magazynku.",
+    "Equipo histórico recibido. {lista}.": "Otrzymujesz historyczne wyposażenie. {lista}.",
+    "Compra piezas históricas para el inventario o repón la munición de tus fusiles.": "Kup historyczną broń do ekwipunku lub uzupełnij amunicję do karabinów.",
+    "{nombre}. Precio: {precio}.": "{nombre}. Cena {precio}.",
+    "Munición para {nombre}": "Amunicja do {nombre}"
+  }
+}

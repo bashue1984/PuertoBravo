@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "Tu familiar te acompaña durante quince minutos. Pagas con tu dinero. Una unidad va a tu bolsa. Si compras varias, se guardan en casa para compartir y ganas confianza. Solo la primera compra del año cuenta para el progreso anual.": "Кто-то из родных сопровождает вас во время пятнадцатиминутной прогулки. Вы платите своими деньгами. Одна штука отправится в сумку. Если купить несколько штук, они попадут на общую кухню, а доверие родных вырастет. В годовой прогресс засчитывается только первая покупка за год.",
+    "Comprar {nombre}: {cantidad} unidades para casa por {precio}. Quedan {n}.": "Купить {nombre} для дома. Количество: {cantidad}. Общая цена: {precio}. В наличии: {n}.",
+    "Izquierda y derecha cambian la cantidad. Intro compra. Mayúsculas más Intro permite escribir la cantidad. Una unidad va a tu bolsa. Dos o más van a la cocina familiar. Cada unidad adicional aumenta la confianza de quienes viven contigo, incluso si compras dulces.": "Стрелки влево и вправо меняют количество. Нажмите Enter, чтобы купить, или Shift+Enter, чтобы ввести число. Одна штука попадёт в сумку. Две и больше отправятся на семейную кухню. С каждой дополнительной штукой доверие домашних растёт, даже если это сладости.",
+    "Revisa la cantidad, el precio, el dinero, las existencias y el espacio en casa o en tu bolsa. No se ha comprado nada.": "Проверьте количество, цену, деньги, запасы и свободное место дома или в сумке. Покупка не состоялась.",
+    "Guardas la compra en la cocina para toda la familia.": "Вы убираете покупки на кухню для всей семьи.",
+    "Tu familia confía más en ti.": "Родные стали больше вам доверять.",
+    "Confianza: {n} de 100.": "Доверие: {n} из 100.",
+    "Raciones de la cocina familiar consumidas: {n}.": "Съедено порций из семейных запасов: {n}.",
+    "Si hay comida en casa, cada persona presente puede tomar una ración de la nevera o la despensa. También se comparten los dulces.": "Если дома есть еда, каждый из присутствующих может взять порцию из холодильника или кладовой. Сладостями тоже можно делиться."
+  }
+}

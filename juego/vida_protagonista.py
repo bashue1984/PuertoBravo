@@ -35,12 +35,13 @@ vida_protagonista), y las listas (cortes, barbas, tatuajes, zonas, estudios, can
 sucesos, publicaciones, perfiles y trabajos a dos), en sus secciones.
 """
 from .i18n import tr
+import copy
 import math
 import random
 import zlib
 
 from .ajustes import Ajustes
-from . import registro
+from . import registro, inventario_epocas, alimentos_infinitos
 from . import menus_partidas
 from . import vestuario
 from . import gente as G
@@ -1438,6 +1439,11 @@ class VidaProtagonista:
         otros = [x for x in self.vp_otros if x is not o] + [actual]
         avisos = foro_183c.avisos_al_volver(o)                   # los barrios que le quitó tu otra banda mientras no estabas (1.8.3)
         jd = dict(o["jugador"])
+        if self.truco("legado_epocas"):
+            # Trabajar sobre copias. Si falla la carga no se ha vaciado ningún inventario.
+            actual["jugador"] = copy.deepcopy(actual["jugador"])
+            jd = copy.deepcopy(jd)
+            inventario_epocas.relevo(self, actual["jugador"], jd)
         if aqui:                                                 # os habéis cruzado: aparece justo donde estabas
             x, y = self.pos()
             jd.update(x=x, y=y, mapa=self.mundo.id)
@@ -1464,6 +1470,7 @@ class VidaProtagonista:
         if np_ is None or np_ is self:
             return False, tr("No se ha podido cambiar de protagonista.")
         np_.sis.espiritu.cambiar(cambio_alma)
+        alimentos_infinitos.reiniciar_dia(np_)
         np_.ranura = ranura                                       # con guardar=True, ya es la ranura donde se acaba de guardar
         if guardar:
             np_.son("guardado", cat="interfaz")

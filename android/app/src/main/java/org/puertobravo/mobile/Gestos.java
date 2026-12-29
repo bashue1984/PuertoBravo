@@ -63,6 +63,8 @@ final class Gestos {
         List<Button> todos = new ArrayList<>();
         recoger(raiz, todos);
         for (Button b : todos) if (!base.contains(b)) base.add(b);
+        // En toque directo la ayuda para cambiar de modo no desplaza el primer elemento del juego.
+        juego.ordenPortada(base);
         principal = base.contains(elegida) ? elegida : base.isEmpty() ? null : base.get(0);
         if (ventana == null) marcar();
     }
@@ -105,7 +107,7 @@ final class Gestos {
             }
             if (ventana == null) juego.indicador(indice, lista.size(), movimiento);
         }
-        b.setSelected(juego.usaGestos());
+        b.setSelected(juego.navegacionHablada());
         if (b.isSelected()) b.post(() -> {
             if (b == actual() && b.isAttachedToWindow() && b.isSelected())
                 b.requestRectangleOnScreen(new Rect(0, 0, b.getWidth(), b.getHeight()), true);
@@ -144,23 +146,30 @@ final class Gestos {
         foco();
     }
 
-    private void explorar(MotionEvent e) {
+    Button botonEn(MotionEvent e) {
         // Los cuadros de diálogo tienen su propio origen de ventana. Usar coordenadas de pantalla.
-        List<Button> lista = botones();
-        for (int i = 0; i < lista.size(); i++) {
-            Button b = lista.get(i);
+        for (Button b : botones()) {
             if (!b.isShown() || !b.getLocalVisibleRect(visible)) continue;
             b.getLocationOnScreen(posicion);
-            if (visible.contains((int)e.getRawX()-posicion[0], (int)e.getRawY()-posicion[1])) {
-                if (b != bajoDedo) {
-                    bajoDedo = b;
-                    if (b == actual()) foco();
-                    else elegir(i);
-                }
-                return;
-            }
+            if (visible.contains((int)e.getRawX()-posicion[0], (int)e.getRawY()-posicion[1])) return b;
         }
-        bajoDedo = null;
+        return null;
+    }
+
+    private void explorar(MotionEvent e) {
+        Button b = botonEn(e);
+        if (b == bajoDedo) return;
+        bajoDedo = b;
+        if (b == null) return;
+        if (b == actual()) foco();
+        else elegir(botones().indexOf(b));
+    }
+
+    void barrido(float dx, float dy) {
+        if (Math.abs(dx) > Math.abs(dy)) avanzar(dx > 0 ? 1 : -1);
+        else if (dy > 0) juego.retroceder();
+        else if (ventana == null) juego.rapidas();
+        else juego.instrucciones();
     }
 
     void alternarMovimiento() {
@@ -228,6 +237,10 @@ final class Gestos {
             alternarMovimiento();
             return;
         }
+        activar();
+    }
+
+    void activar() {
         Button b = actual();
         if (b == null || !b.isAttachedToWindow() || !b.isEnabled() || !b.isShown()) return;
         b.performClick();
@@ -305,10 +318,7 @@ final class Gestos {
                 soltar();
                 if (hecho) return true;
                 if (deslizado && largo >= distancia) {
-                    if (Math.abs(dx) > Math.abs(dy)) avanzar(dx > 0 ? 1 : -1);
-                    else if (dy > 0) juego.retroceder();
-                    else if (ventana == null) juego.rapidas();
-                    else juego.instrucciones();
+                    barrido(dx, dy);
                 } else if (!deslizado && largo <= tolerancia) toque(e.getEventTime());
                 else anterior = -1;
             }

@@ -1,0 +1,31 @@
+{
+  "textos": {
+    "Cataclismo de cristal": "Crystal Cataclysm",
+    "Cosecha de estrellas": "Star Harvest",
+    "Círculo de vida": "Circle of Life",
+    "Guardia de las sombras": "Shadow Guard",
+    "Estudiar {nombre} con Mara": "Study {nombre} with Mara",
+    "Los cristales de práctica estallan al unísono.": "The practice crystals shatter in unison.",
+    "Las cestas vacías se llenan de frutos de luz.": "The empty baskets fill with glowing fruit.",
+    "Los rosales marchitos vuelven a florecer.": "The wilted rosebushes bloom again.",
+    "Tres sombras de tiza saludan a Mara y desaparecen.": "Three shadows drawn in chalk greet Mara and vanish.",
+    "Fija con Q un enemigo a {m} metros. Inflige {n} de daño a un máximo de {b} enemigos visibles en un radio de {r} metros.": "Press Q to lock onto an enemy within {m} meters. Deal {n} damage to up to {b} visible enemies within {r} meters of the target.",
+    "Crea {n} unidades de agua, materiales y piezas de vehículo para tus reservas.": "Add {n} units each of water, building materials and vehicle parts to your supplies.",
+    "Recuperáis hasta {n} de salud tú y tus aliados en un radio de {r} metros.": "You and your allies within {r} meters each recover up to {n} health.",
+    "Invoca hasta {b} sombras de enemigos caídos a {r} metros. Durante {s} segundos defienden tu posición. Cada una inflige {n} de daño cada {t} segundos.": "Summon up to {b} shadows from fallen enemies within {r} meters. They guard you for {s} seconds. Each deals {n} damage every {t} seconds.",
+    "{hechizo}. Enemigos alcanzados, {n}.": "{hechizo}. Enemies hit, {n}.",
+    "No se han podido añadir suministros a tus reservas.": "Couldn’t add supplies to your reserves.",
+    "{hechizo}. Recibes {n} de agua, {n} materiales y {n} piezas.": "{hechizo}. You receive {n} water, {n} building materials and {n} parts.",
+    "Nadie necesita curación en el círculo.": "Nobody inside the circle needs healing.",
+    "{hechizo}. Personas curadas, {n}. Salud, {s}.": "{hechizo}. People healed, {n}. Health, {s}.",
+    "No hay sombras disponibles. Cada enemigo caído solo puede acudir una vez.": "No shadows are available. Each fallen enemy can be called only once.",
+    "{hechizo}. Acuden {n} sombras durante {s} segundos.": "{hechizo}. Shadows summoned, {n}. Duration, {s} seconds.",
+    "La guardia de las sombras se disipa.": "The Shadow Guard fades away.",
+    "La sombra de {nombre} ataca a {enemigo}.": "The shadow of {nombre} attacks {enemigo}.",
+    "Alcance del rayo o del cataclismo en metros": "Range of the bolt or cataclysm in meters",
+    "Radio del hechizo en metros": "Spell radius in meters",
+    "Máximo de blancos o sombras": "Maximum targets or shadows",
+    "Segundos entre ataques de las sombras": "Seconds between shadow attacks",
+    "Segundos que dura la guardia": "Guard duration in seconds"
+  }
+}

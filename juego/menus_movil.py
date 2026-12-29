@@ -5,7 +5,7 @@ from .i18n import tr
 import math
 from .combate import ayuda_arma, ficha_corta
 from .menus import Menu, Opcion
-from . import epocas as _ep, seleccion_robo, mision_al_entrar
+from . import epocas as _ep, otras_epocas, seleccion_robo, mision_al_entrar
 from . import portatil as _pt
 from . import inventario as inv
 from . import justicia_entrega, contactos_vivos as CV, autobus_fuga
@@ -563,6 +563,7 @@ def movil(p, aparato="movil", enchufe=None):
         lista += p.sis.emisoras_locales.opciones_movil()
         if espiritu_estado.local(p):
             lista.append(menus_civicos.opcion(p))
+            lista.append(otras_epocas.opcion(p))
             lista.extend(enlace_personaje.opciones_movil(p))
         lista.append(menus_espiritu.opcion(p))
         return perfil_juego.sin_lo_apagado(p, ordenar_movil(lista))

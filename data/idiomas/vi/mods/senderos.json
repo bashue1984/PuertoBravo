@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "Caminos hacia el {salidas}.": "Các hướng có đường đi: {salidas}.",
+    "Inicio del recorrido": "Điểm bắt đầu hành trình",
+    "Intro activa la guía a pie para esta parada.": "Nhấn Enter để bật chỉ dẫn đi bộ đến điểm dừng này.",
+    "Intro para visitar.": "Nhấn Enter để ghé thăm.",
+    "Parada visitada.": "Đã ghé thăm điểm dừng.",
+    "Paradas del recorrido": "Các điểm dừng trên hành trình",
+    "{nombre}. Estás aquí.": "{nombre}. Bạn đang ở đây.",
+    "{nombre}. Pasos restantes, {pasos}. Sigue hacia el {rumbo}.": "{nombre}. Số bước còn lại: {pasos}. Đi về hướng {rumbo}.",
+    "Recorrido completo. Puedes seguir paseando o pulsar Escape para volver.": "Đã hoàn thành hành trình. Bạn có thể tiếp tục đi dạo hoặc nhấn Escape để quay lại.",
+    "Ese destino no está disponible.": "Không thể đến điểm đến này."
+  }
+}

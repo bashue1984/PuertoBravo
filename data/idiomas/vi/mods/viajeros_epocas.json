@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "Viajero de época": "Lữ khách thời xưa",
+    "Identificador del sendero, año del capítulo, frente o refugio.": "Nhập mã đường mòn, năm của chương, frente hoặc refugio.",
+    "Número de parada": "Số điểm dừng",
+    "Lugar de espera": "Nơi chờ",
+    "Dentro del edificio": "Trong tòa nhà",
+    "Segundos en la parada": "Số giây tại điểm dừng",
+    "Viajeros de época": "Những lữ khách thời xưa",
+    "J o N indica quién está aquí y adónde va.": "Nhấn J hoặc N để nghe xem ai đang ở đây và họ đi đâu.",
+    "{nombre} está dentro de {lugar}.": "{nombre} đang ở bên trong {lugar}.",
+    "{nombre} descansa al aire libre en {lugar}.": "{nombre} đang nghỉ ngoài trời tại {lugar}.",
+    "{nombre} va hacia {destino}.": "{nombre} đang đi về phía {destino}.",
+    "Ahora no pasa nadie por aquí.": "Hiện không có ai đi qua đây.",
+    "Estáis en la misma casilla.": "Hai bạn đang ở cùng một ô.",
+    "Pasos hasta allí: {n}. Sigue al {rumbo}.": "Số bước đến đó: {n}. Đi về hướng {rumbo}."
+  }
+}

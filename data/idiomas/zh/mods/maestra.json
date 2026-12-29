@@ -1,0 +1,19 @@
+{
+  "textos": {
+    "Todos los hechizos": "全部法术",
+    "En I, Armas, puedes elegir todos los hechizos disponibles sin aprenderlos. Al apagar el truco solo conservas los que aprendiste. Se mantienen los límites de edad, época y modo pacifista. Solo sin conexión.": "按 I 打开“武器”，可直接选择所有可用法术，无需学习。关闭此作弊选项后，只保留学过的法术。年龄、时代与和平模式的限制仍然有效。仅限离线。",
+    "Elige una lección para demostrar el hechizo. Solo gastarás concentración. No se aprende de forma permanente.": "选择一堂课来演示法术。演示只消耗专注力，不能永久学会法术。",
+    "¿Conque ya lo sabes? A ver, enséñame cómo se hace.": "你已经会了？那就施展给我看看吧。",
+    "Pulsa Espacio para lanzar {nombre} en la sala de práctica.": "按空格键在练习室施放“{nombre}”。",
+    "Sí, he hecho trampa.": "是的，我作弊了。",
+    "No, no he hecho trampa.": "没有，我没作弊。",
+    "Escuchar de nuevo a la maestra": "再听一遍老师的话",
+    "La grieta del cuenco se cierra.": "碗上的裂纹愈合了。",
+    "Apareces al otro lado del círculo de tiza.": "你出现在粉笔圈的另一边。",
+    "El rayo enciende las tres lámparas.": "闪电点亮了三盏灯。",
+    "¡Impresionante! Ni yo lo habría hecho mejor. Dime, ¿has hecho trampa?": "真了不起！换我来也没法做得更好。告诉我，你作弊了吗？",
+    "Aprecio tu sinceridad.": "我欣赏你的坦诚。",
+    "En ese caso, recuerda esto para otra ocasión.": "那就把这些话留到以后再用吧。",
+    "Hacer trampa está bien, pero recuerda que la magia siempre tiene un precio. Esta vez no lo pagarás tú. Lo pagará alguien o algo más. El universo no tolera las deudas. Si exige la vida de un ser inmortal, otra vida mortal ocupará su lugar para saldar la cuenta.": "作弊没关系，但要记住，魔法总是有代价的。这一次，会有别人或别的东西替你付出代价。宇宙不喜欢亏欠。如果它索取的是不死之身的性命，就会有一个凡人的生命代为偿还。"
+  }
+}

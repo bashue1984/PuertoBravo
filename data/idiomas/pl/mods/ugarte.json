@@ -23,12 +23,8 @@
     "Primero ganaste la confianza del puerto. Ahora tres familias te piden la venia. Y Chema sigue sin callarse.": "Najpierw udało ci się zdobyć zaufanie ludzi w porcie. Teraz trzy rodziny proszą cię o błogosławieństwo. A Chema nadal gada bez przerwy.",
     "Te vi llegar entre sirenas y ahora te despido con una tartera. Saluda a mi hermana, si sigue viva.": "Na twoje powitanie wyły syreny statków, a ja żegnam cię z pudełkiem prowiantu. Pozdrów moją siostrę, jeśli jeszcze żyje.",
     "Esta llave es tuya. Lo que guarda se queda entre tú y yo.": "Ten klucz należy do ciebie. To, czego strzeże, zostaje między nami.",
-    "Junto al pagaré hay un recibo firmado por Remedios. Pagado hasta el último céntimo.": "Obok weksla leży pokwitowanie podpisane przez Remedios. Zapłacono co do grosza.",
-    "El pagaré pertenece a otra versión de aquel viaje. En este diario Remedios escribió que nunca hubo préstamo.": "Weksel pochodzi z innej wersji tamtej podróży. W tym dzienniku Remedios zapisała, że pożyczki nigdy nie było.",
     "Brindemos por quien llevó el timón del Ciudad de Brava y por toda la gente que siguió su estela.": "Wypijmy za osobę, która stanęła za sterem Ciudad de Brava, i za wszystkich, którzy ruszyli jej śladem!",
     "Brindemos por las historias que llegaron al puerto antes que el barco.": "Wypijmy za opowieści, które dotarły do portu przed statkiem!",
-    "El recibo y el pagaré vuelven al baúl, juntos esta vez.": "Pokwitowanie i weksel znów trafiają do kufra. Tym razem leżą obok siebie.",
-    "Vuelves a guardar el pagaré. Es el único recuerdo de la vida que pudo haber sido.": "Chowasz weksel z powrotem. To jedyna pamiątka po życiu, które mogło się potoczyć inaczej.",
     "Pagaré de Remedios Ugarte. Confianza {confianza} de 100.": "Weksel Remedios Ugarte. Zaufanie {confianza} na 100.",
     "Devolver ahora los {n} euros del préstamo": "Spłać teraz pożyczkę w wysokości {n} euro",
     "Honrar el antiguo pagaré con {n} euros": "Wykup dawny weksel za {n} euro",
@@ -40,7 +36,6 @@
     "Pagar ahora aumenta la confianza de Remedios en {n} puntos.": "Jeśli zapłacisz teraz, zaufanie Remedios wzrośnie o {n} pkt.",
     "El pagaré está saldado. Remedios ha firmado el recibo.": "Weksel został wykupiony. Remedios podpisała pokwitowanie.",
     "Remedios te perdonó el préstamo.": "Remedios darowała ci dług.",
-    "El pagaré se conserva como recuerdo de otra vida. No debes nada.": "Weksel pozostaje pamiątką po innym życiu. Nie masz żadnego długu.",
-    "Ese pagaré sin cobrar… Tal vez sea una reliquia de otra línea temporal. Solo el tiempo lo dirá.": "Ten niespłacony weksel… Może to pamiątka z innej linii czasu. Tylko czas pokaże."
+    "El pagaré se conserva como recuerdo de otra vida. No debes nada.": "Weksel pozostaje pamiątką po innym życiu. Nie masz żadnego długu."
   }
 }

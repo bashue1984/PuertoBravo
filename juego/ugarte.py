@@ -71,18 +71,34 @@ def aviso_encarna(p):
     """En la notaría aún puede no haberse creado la primera vida del diario."""
     if not E.local(p) or V.epoca(p) != V.PRESENTE:
         return None
-    nota = (linea(p, presente=True) or {}).get("pagare_ugarte", {})
-    if not nota.get("pagado"):
-        return tr("Ese pagaré sin cobrar… Tal vez sea una reliquia de otra línea temporal. Solo el tiempo lo dirá.")
+    if p.j.genero == "h":
+        return tr("Tu abuelo te dejó el anillo. Cuando termines aquí, busca el anillo rúnico del tiempo en el móvil.")
+    return tr("Tu abuela te dejó el anillo. Cuando termines aquí, busca el anillo rúnico del tiempo en el móvil.")
+
+
+def _huella_anillo(k):
+    return {
+        1: tr("En el mantel de aquella mesa bordaron las tres runas del anillo."),
+        2: tr("Hay una huella de lacre junto a la firma. Se ven las tres runas del anillo."),
+        3: tr("La agente dibujó su anillo en el margen. Hasta puso la hora."),
+        4: tr("En el sobre están las tres runas del anillo, cosidas con hilo de remendar redes."),
+        5: tr("La familia Lago guardó hasta la cajita del anillo. Aún huele a sal."),
+        6: tr("En la última página solo hay tres signos. Son las runas del anillo."),
+    }[k]
 
 
 def cambios(p, m, k):
     ident = m.get("id")
+    if ident == "nc00" and k == 4:
+        return {2: tr("Un mechero de plata con una V grabada. Y un anillo con tres runas y un reloj diminuto."),
+                3: tr("¡Mira! Al acercar el anillo al diario, las agujas giran hacia atrás."),
+                4: tr("Una llave sin puerta y un reloj que anda al revés. ¿Qué hora será dentro de ese diario?")}
     if ident not in ("nc01", "nc02", "ncf1", "ncf5", "ncf6", "nce1"):
         return {}
     l = linea(p, presente=ident == "nce1")
-    if not l:
+    if not l and ident != "nce1":
         return {}
+    l = l or {}
     n = anios(l)
     nota = l.get("pagare_ugarte", {})
     pagado, recuerdo = nota.get("pagado"), nota.get("prestamo") is False
@@ -103,13 +119,16 @@ def cambios(p, m, k):
     if ident == "ncf6" and k == 8 and (pagado or recuerdo):
         return {1: tr("Esta llave es tuya. Lo que guarda se queda entre tú y yo.")}
     if ident == "nce1":
-        if 1 <= k <= 6 and (pagado or recuerdo):
-            return {2: tr("Junto al pagaré hay un recibo firmado por Remedios. Pagado hasta el último céntimo.") if pagado else tr("El pagaré pertenece a otra versión de aquel viaje. En este diario Remedios escribió que nunca hubo préstamo.")}
+        if 1 <= k <= 6:
+            texto = _huella_anillo(k)
+            if pagado:
+                texto += " " + tr("Remedios escribió que siempre cumplías tu palabra.")
+            elif recuerdo:
+                texto += " " + tr("Remedios reconoció el anillo antes de conocerte.")
+            return {2: texto}
         if k == 8:
-            fin = {}
+            fin = {1: tr("Cierras el diario. El reloj del anillo da una última vuelta y vuelve a marcar la hora del puerto.")}
             if n:
                 fin[0] = tr("Brindemos por quien llevó el timón del Ciudad de Brava y por toda la gente que siguió su estela.") if n == 16 else tr("Brindemos por las historias que llegaron al puerto antes que el barco.")
-            if pagado or recuerdo:
-                fin[1] = tr("El recibo y el pagaré vuelven al baúl, juntos esta vez.") if pagado else tr("Vuelves a guardar el pagaré. Es el único recuerdo de la vida que pudo haber sido.")
             return fin
     return {}

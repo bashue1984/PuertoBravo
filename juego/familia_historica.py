@@ -3,7 +3,7 @@ import copy
 import math
 
 from . import ciclo_vida as C, espiritu_estado as E, familia_cuidados as FC, vidas_epocas as V
-from . import reloj_epocas as RE
+from . import infancia_diario as D, reloj_epocas as RE
 from .historia_ajustes import AJ, numero
 from .i18n import tr
 
@@ -190,7 +190,14 @@ def _crianza(s):
         return
     f["ultimo_resumen"] = p.dia
     edad = min(int(C.edad(p, h)) for h in hijos)
-    filas = [x for x in l.get("diario", []) if
+    diario = l.get("diario", [])
+    if not diario:
+        # Otras líneas antiguas podían quedar sin copia. Se respeta el diario
+        # del titular, incluso si se vació, y nunca se escribe sobre él.
+        compartida = D.compartida(p)
+        if compartida["persona"] != l.get("origen"):
+            diario = compartida["filas"]
+    filas = [x for x in diario if
         isinstance(x.get("primera"), dict) and int(x["primera"].get("edad_dias", -C.ANIO) / C.ANIO) == edad]
     fuente = filas[(p.dia - 1) % len(filas)] if filas else None
     registro = {"dia": p.dia, "hijos": [h["id"] for h in hijos], "edad": edad,

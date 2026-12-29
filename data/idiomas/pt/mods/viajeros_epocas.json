@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "Viajero de época": "Viajante de época",
+    "Identificador del sendero, año del capítulo, frente o refugio.": "Identificador da trilha, ano do capítulo, frente ou refugio.",
+    "Número de parada": "Número da parada",
+    "Lugar de espera": "Local de espera",
+    "Dentro del edificio": "Dentro do edifício",
+    "Segundos en la parada": "Segundos na parada",
+    "Viajeros de época": "Viajantes de época",
+    "J o N indica quién está aquí y adónde va.": "Pressione J ou N para ouvir quem está aqui e para onde vai.",
+    "{nombre} está dentro de {lugar}.": "{nombre} está no interior de {lugar}.",
+    "{nombre} descansa al aire libre en {lugar}.": "{nombre} descansa ao ar livre em {lugar}.",
+    "{nombre} va hacia {destino}.": "{nombre} segue em direção a {destino}.",
+    "Ahora no pasa nadie por aquí.": "Ninguém está passando por aqui agora.",
+    "Estáis en la misma casilla.": "Vocês estão na mesma casa.",
+    "Pasos hasta allí: {n}. Sigue al {rumbo}.": "Passos até lá: {n}. Siga para {rumbo}."
+  }
+}

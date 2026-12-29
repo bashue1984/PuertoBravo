@@ -41,6 +41,9 @@ def resultado(s, r):
                   tr("Esta actividad no está disponible ahora. Comprueba tu edad, la asistencia y las normas de casa.")), True)
         return
     texto = tr(r.get("texto", "")) + r.get("texto_forma", "")
+    if r.get("raciones_casa"):
+        s.p.son("comer", cat="interfaz")
+        texto += " " + tr("Raciones de la cocina familiar consumidas: {n}.").format(n=r["raciones_casa"])
     if r.get("premios"):
         texto += " " + tr("Ganas {n} vales de premio.").format(n=r["premios"])
     s.p.decir(texto, True)
@@ -234,6 +237,8 @@ class MenuInfancia(Menu):
                           tr("Pendiente este año; se completa por separado de todas las demás actividades."))
                 if ficha.get("cuidado") in ("alimentacion", "descanso"):
                     estado += " " + tr("Comer o descansar juntos suma un punto de afecto a cada familiar presente y, cuando os conozcáis, a tu amistad de la infancia. Los cuidados diarios automáticos incluyen ambas actividades.")
+                if ficha.get("cuidado") == "alimentacion":
+                    estado += " " + tr("Si hay comida en casa, cada persona presente puede tomar una ración de la nevera o la despensa. También se comparten los dulces.")
                 ops.append(Opcion(tr(ficha["nombre"]), lambda f=ficha: actividad(s, f, self),
                                   ayuda=tr(ficha["ayuda"]) + " " + estado))
             ops.append(Opcion(tr("Terminar turno"), self.anio,

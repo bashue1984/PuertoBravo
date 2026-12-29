@@ -48,7 +48,8 @@ class InfanciaCompras(Subsistema):
         return (p.app.partida is p and self.j is v["jugador"] and s.activa()
                 and s.datos.get("fase") == "infancia" and not s.avanzando and not c.get("muerto")
                 and not c.get("desaparecido") and not c.get("agonia") and self.j.salud > 0
-                and c.get("id") == v["cuerpo"] and p.mundo is v["mundo"]
+                and c.get("id") == v["cuerpo"] and p.mundo is v["mundo"] and p.dia == v["dia"]
+                and F._hogar(s) is v["hogar"]
                 and (self.j.x, self.j.y) == v["posicion"] and self.j.veh is None
                 and bool(p.app.pila) and p.app.pila[-1] is v.get("menu")
                 and 0 <= s.edad < 18 and self.autonoma(v["actividad"]) == v["autonoma"]
@@ -83,8 +84,42 @@ class InfanciaCompras(Subsistema):
     def autoriza(self, l, solicitud, servicio, producto, cantidad, modo):
         v = self._pedidos.get(solicitud)
         return bool(v and self.contexto(l, solicitud) and servicio == v["ficha"]["servicio"]
-                    and producto == v["producto"] and cantidad == 1 and not isinstance(cantidad, bool)
+                    and producto == v["producto"] and type(cantidad) is int and cantidad == v["cantidad"]
                     and modo == "llevar")
+
+    def entrega(self, solicitud):
+        """Solo el pedido infantil vigente puede cambiar la bolsa por la cocina de casa."""
+        v = self._pedidos.get(solicitud)
+        return v["hogar"] if v and v["cantidad"] > 1 else None
+
+    def _opcion(self, v, oferta):
+        cantidad, usado = 1, False
+        producto = self.p.producto(oferta["id"])
+        oferta = dict(oferta, ficha_producto=copy.deepcopy(producto))
+
+        def texto():
+            if cantidad == 1:
+                return tr("Comprar {nombre}: {precio}. Quedan {n}.").format(
+                    nombre=oferta["nombre"], precio=euros(oferta["precio"]), n=oferta["disponibles"])
+            return tr("Comprar {nombre}: {cantidad} unidades para casa por {precio}. Quedan {n}.").format(
+                nombre=oferta["nombre"], cantidad=cantidad, precio=euros(cantidad * oferta["precio"]),
+                n=oferta["disponibles"])
+
+        def ajustar(delta):
+            nonlocal cantidad
+            if not usado and self._vigente(v):
+                cantidad = max(1, min(oferta["maximo"], cantidad + delta))
+
+        def comprar(n):
+            nonlocal usado
+            if usado or not self._vigente(v):
+                return
+            usado = True
+            self.comprar(v, oferta, n)
+
+        ayuda = tr("Izquierda y derecha cambian la cantidad. Intro compra. Mayúsculas más Intro permite escribir la cantidad. Una unidad va a tu bolsa. Dos o más van a la cocina familiar. Cada unidad adicional aumenta la confianza de quienes viven contigo, incluso si compras dulces.")
+        return Opcion(texto, lambda: comprar(cantidad), ajuste=ajustar, varios=comprar, callado=True,
+                      ayuda=ayuda + " " + self.p.producto_ayuda(producto))
 
     def abrir(self, actividad, origen):
         p, s = self.p, self.p.sis.infancia
@@ -104,25 +139,12 @@ class InfanciaCompras(Subsistema):
         v = dict(actividad=actividad, ficha=copy.deepcopy(ficha), lugar=l, jugador=self.j,
                  cuerpo=C.cuerpo(p)["id"], autonoma=autonoma, tutor=tutor["id"] if tutor and not autonoma else None,
                  tutor_cuerpo=tutor["cuerpo"]["id"] if tutor and not autonoma else None,
-                 mundo=p.mundo, posicion=(self.j.x, self.j.y))
+                 mundo=p.mundo, posicion=(self.j.x, self.j.y), hogar=F._hogar(s), dia=p.dia)
         def opciones():
             if not self._vigente(v):
                 return []
-            filas = []
-            for o in p.sis.comercio_local.ofertas(l, ficha["servicio"], "llevar"):
-                if not self.seguro(ficha, o["id"]):
-                    continue
-                o = dict(o, ficha_producto=copy.deepcopy(p.producto(o["id"])))
-                usado = [False]
-                def comprar(o=copy.deepcopy(o), usado=usado):
-                    if usado[0] or not self._vigente(v):
-                        return
-                    usado[0] = True
-                    self.comprar(v, o)
-                filas.append(Opcion(tr("Comprar {nombre}: {precio}. Quedan {n}.").format(
-                    nombre=o["nombre"], precio=euros(o["precio"]), n=o["disponibles"]),
-                    comprar, callado=True, ayuda=(tr("Compras una unidad con tu dinero por tu cuenta. La salida consume tiempo del calendario y conserva existencias, precio y caducidad. Repetir paga de nuevo sin duplicar el progreso anual.") if autonoma else tr("Compras una unidad con tu dinero, acompañado por tu familiar. La salida consume tiempo real del calendario. La comida queda en tu inventario con su caducidad. Repetir paga de nuevo, sin duplicar el progreso anual.")) + " " + p.producto_ayuda(p.producto(o["id"]))))
-            return filas
+            return [self._opcion(v, o) for o in p.sis.comercio_local.ofertas(l, ficha["servicio"], "llevar")
+                    if self.seguro(ficha, o["id"])]
         menu = Menu(p.app, (tr("Compras por tu cuenta en {lugar}. Tienes {dinero}.") if autonoma else tr("Compras acompañadas en {lugar}. Tienes {dinero}.")).format(
             lugar=l.nombre, dinero=euros(self.j.dinero)), opciones,
             intro=(tr("Puedes comprar por tu cuenta. Regresas a casa después de la visita narrada; se mantienen las restricciones escolares demostradas y los productos y acciones para adultos siguen bloqueados.") if autonoma else tr("Tu familiar te acompaña y regresas a casa después de comprar. Esta visita es narrada; no abre la exploración libre ni las acciones adultas.")))
@@ -132,17 +154,21 @@ class InfanciaCompras(Subsistema):
         p.app.abrir(menu)
         return True
 
-    def comprar(self, v, oferta):
+    def comprar(self, v, oferta, cantidad=1):
         if not self._vigente(v):
             return False
         p, s, c = self.p, self.p.sis.infancia, self.p.sis.comercio_local
         producto, precio = oferta["id"], oferta["precio"]
         actual = next((o for o in c.ofertas(v["lugar"], v["ficha"]["servicio"], "llevar")
                        if o["id"] == producto), None)
-        if (not self.seguro(v["ficha"], producto) or actual is None or actual["disponibles"] < 1
+        if (type(cantidad) is not int or not 1 <= cantidad <= oferta["maximo"]
+                or not self.seguro(v["ficha"], producto) or actual is None or actual["maximo"] < cantidad
                 or actual["precio"] != precio or p.producto(producto) != oferta["ficha_producto"]
-                or self.j.dinero < precio or p.encima_cabe(1) < 1):
-            p.decir(tr("Revisa el precio, el dinero, las existencias y el espacio de tu bolsa. No se ha comprado nada."), True)
+                or self.j.dinero < precio * cantidad or (cantidad == 1 and p.encima_cabe(1) < 1)
+                or (cantidad > 1 and (v["hogar"] is None or
+                    p.sitio_cabe(v["hogar"], actual["info"]["sitio"], cantidad) < cantidad))):
+            p.app.son("error")
+            p.decir(tr("Revisa la cantidad, el precio, el dinero, las existencias y el espacio en casa o en tu bolsa. No se ha comprado nada."), True)
             v["menu"].refrescar(False)
             return False
         resultado = {}
@@ -152,9 +178,14 @@ class InfanciaCompras(Subsistema):
             pedido = Solicitud(uuid.uuid4().hex, self.j, v["cuerpo"], p.mundo, v["lugar"],
                                c.negocio(v["lugar"]), None, v["menu"], lambda: self._vigente(v),
                                v["ficha"]["servicio"], "llevar", {producto: precio}, c.datos, NL.firma(p, v["lugar"]))
-            self._pedidos[pedido] = dict(v, producto=producto, precio=precio, ficha_producto=oferta["ficha_producto"])
+            self._pedidos[pedido] = dict(v, producto=producto, precio=precio, cantidad=cantidad,
+                                         ficha_producto=oferta["ficha_producto"])
             try:
-                resultado.update(c.comprar(v["lugar"], pedido.servicio, producto, solicitud=pedido))
+                resultado.update(c.comprar(v["lugar"], pedido.servicio, producto, cantidad=cantidad, solicitud=pedido))
+                if resultado["ok"] and cantidad > 1:
+                    resultado["texto"] += " " + tr("Guardas la compra en la cocina para toda la familia.")
+                    if F.aportar(s, resultado["cantidad"] - 1):
+                        resultado["texto"] += " " + tr("Tu familia confía más en ti.")
                 return resultado["ok"]
             finally:
                 self._pedidos.pop(pedido, None)
@@ -165,8 +196,8 @@ class InfanciaCompras(Subsistema):
             self._confirmacion = None
         if self._vigente(v):
             if actividad["ok"]:
-                p.decir(tr(actividad["texto"]) + " " + resultado["texto"], True)
                 p.app.cerrar(v["menu"])
+                p.decir(tr(actividad["texto"]) + " " + resultado["texto"], True)
             else:
                 p.decir(resultado.get("texto") or tr("La compra se interrumpió. No recibes objetos ni progreso anual."), True)
                 v["menu"].refrescar(False)

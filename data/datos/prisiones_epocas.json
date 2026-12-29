@@ -1,0 +1,326 @@
+{
+  "prisiones_epocas": [
+    {
+      "id": "ac4400000",
+      "nombre": "Antes de la talla. Hace 4,4 millones de años",
+      "guardia": "Aru",
+      "presa": "Ene",
+      "filas": [
+        "1...2",
+        ".#.#.",
+        "..0..",
+        "#...#",
+        "4.#.3"
+      ],
+      "turnos": 2
+    },
+    {
+      "id": "ac300000",
+      "nombre": "Edad de Piedra. El hogar del lago",
+      "guardia": "Kir",
+      "presa": "Uri",
+      "filas": [
+        "1..#3",
+        "##...",
+        "0..#.",
+        "..##.",
+        "4...2"
+      ],
+      "turnos": 3
+    },
+    {
+      "id": "ac1200",
+      "nombre": "Edad del Bronce. Hacia 1200 a. C.",
+      "guardia": "Koa",
+      "presa": "Ada",
+      "filas": [
+        "2..#4",
+        "...#.",
+        ".#0..",
+        ".#.#.",
+        "3...1"
+      ],
+      "turnos": 4
+    },
+    {
+      "id": "410",
+      "nombre": "Roma, año 410",
+      "guardia": "Tiberio",
+      "presa": "Marco",
+      "filas": [
+        "3.#.4",
+        ".....",
+        ".#0#.",
+        "..##.",
+        "2...1"
+      ],
+      "turnos": 2
+    },
+    {
+      "id": "1250",
+      "nombre": "Inglaterra, año 1250",
+      "guardia": "Bran",
+      "presa": "Wulf",
+      "filas": [
+        "2...1",
+        ".#.#.",
+        "..0..",
+        "#...#",
+        "3.#.4"
+      ],
+      "turnos": 3
+    },
+    {
+      "id": "1521",
+      "nombre": "Tlatelolco, año 1521",
+      "guardia": "Xóchitl",
+      "presa": "Olin",
+      "filas": [
+        "3#..1",
+        "...##",
+        ".#..0",
+        ".##..",
+        "2...4"
+      ],
+      "turnos": 4
+    },
+    {
+      "id": "1914",
+      "nombre": "1914",
+      "guardia": "Alma",
+      "presa": "Julio",
+      "filas": [
+        "4#..2",
+        ".#...",
+        "..0#.",
+        ".#.#.",
+        "1...3"
+      ],
+      "turnos": 2
+    },
+    {
+      "id": "1915",
+      "nombre": "1915",
+      "guardia": "Ada",
+      "presa": "Gael",
+      "filas": [
+        "4.#.3",
+        ".....",
+        ".#0#.",
+        ".##..",
+        "1...2"
+      ],
+      "turnos": 3
+    },
+    {
+      "id": "1916",
+      "nombre": "1916",
+      "guardia": "Ernesto",
+      "presa": "Noa",
+      "filas": [
+        "4.#.3",
+        "#...#",
+        "..0..",
+        ".#.#.",
+        "1...2"
+      ],
+      "turnos": 4
+    },
+    {
+      "id": "1917",
+      "nombre": "1917",
+      "guardia": "Iago",
+      "presa": "Sara",
+      "filas": [
+        "4...2",
+        "..##.",
+        "0..#.",
+        "##...",
+        "1..#3"
+      ],
+      "turnos": 2
+    },
+    {
+      "id": "1918",
+      "nombre": "1918",
+      "guardia": "Roque",
+      "presa": "Carmen",
+      "filas": [
+        "3...1",
+        ".#.#.",
+        ".#0..",
+        "...#.",
+        "2..#4"
+      ],
+      "turnos": 3
+    },
+    {
+      "id": "1939",
+      "nombre": "1939",
+      "guardia": "Ángel",
+      "presa": "Luz",
+      "filas": [
+        "2...1",
+        "..##.",
+        ".#0#.",
+        ".....",
+        "3.#.4"
+      ],
+      "turnos": 4
+    },
+    {
+      "id": "1940",
+      "nombre": "1940",
+      "guardia": "Nora",
+      "presa": "Luis",
+      "filas": [
+        "3.#.4",
+        "#...#",
+        "..0..",
+        ".#.#.",
+        "2...1"
+      ],
+      "turnos": 2
+    },
+    {
+      "id": "1941",
+      "nombre": "1941",
+      "guardia": "Ona",
+      "presa": "Mateo",
+      "filas": [
+        "2...4",
+        ".##..",
+        ".#..0",
+        "...##",
+        "3#..1"
+      ],
+      "turnos": 3
+    },
+    {
+      "id": "1942",
+      "nombre": "1942",
+      "guardia": "Adrián",
+      "presa": "Eva",
+      "filas": [
+        "1...3",
+        ".#.#.",
+        "..0#.",
+        ".#...",
+        "4#..2"
+      ],
+      "turnos": 4
+    },
+    {
+      "id": "1943",
+      "nombre": "1943",
+      "guardia": "Martín",
+      "presa": "Alba",
+      "filas": [
+        "1...2",
+        ".##..",
+        ".#0#.",
+        ".....",
+        "4.#.3"
+      ],
+      "turnos": 2
+    },
+    {
+      "id": "1944",
+      "nombre": "1944",
+      "guardia": "Olga",
+      "presa": "Andrés",
+      "filas": [
+        "1..#4",
+        ".#...",
+        "..0.#",
+        ".#...",
+        "2..#3"
+      ],
+      "turnos": 3
+    },
+    {
+      "id": "1945",
+      "nombre": "1945",
+      "guardia": "Sol",
+      "presa": "Mario",
+      "filas": [
+        "1#0.4",
+        ".#...",
+        "...#.",
+        "#.##.",
+        "3...2"
+      ],
+      "turnos": 4
+    },
+    {
+      "id": "1929",
+      "nombre": "New Calder, 1929",
+      "guardia": "Berta",
+      "presa": "Elías",
+      "filas": [
+        "2...3",
+        "..##.",
+        "..0..",
+        "##.#.",
+        "4...1"
+      ],
+      "turnos": 2
+    },
+    {
+      "id": "aduana",
+      "nombre": "Aduana del asteroide",
+      "guardia": "Teo",
+      "presa": "Cora",
+      "filas": [
+        "3...2",
+        "..#..",
+        "#.0#.",
+        "..##.",
+        "4...1"
+      ],
+      "turnos": 3
+    },
+    {
+      "id": "remolcador",
+      "nombre": "Remolcador Sol de Sal",
+      "guardia": "Yara",
+      "presa": "Ivo",
+      "filas": [
+        "2..#3",
+        ".#...",
+        "..0.#",
+        ".#...",
+        "1..#4"
+      ],
+      "turnos": 4
+    },
+    {
+      "id": "refugio",
+      "nombre": "Refugio de cristal",
+      "guardia": "Lira",
+      "presa": "Numa",
+      "filas": [
+        "3...2",
+        "#.##.",
+        "...#.",
+        ".#...",
+        "1#0.4"
+      ],
+      "turnos": 2
+    },
+    {
+      "id": "puerto",
+      "nombre": "Puerto Eclipse",
+      "guardia": "Iris",
+      "presa": "Orión",
+      "filas": [
+        "4...1",
+        "##.#.",
+        "..0..",
+        "..##.",
+        "2...3"
+      ],
+      "turnos": 3
+    }
+  ]
+}

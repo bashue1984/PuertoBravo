@@ -1,0 +1,26 @@
+{
+  "textos": {
+    "Has vuelto a caer tras fugarte con una condena pendiente. El tribunal dicta la ejecución. Podrás revisar la sentencia antes de que se cumpla.": "Nach deiner Flucht wurdest du mit einer offenen Reststrafe wieder festgenommen. Das Gericht ordnet deine Hinrichtung an. Du kannst das Urteil vor der Vollstreckung prüfen.",
+    "Revisar la sentencia de ejecución": "Todesurteil prüfen",
+    "Solicitar audiencia de ejecución": "Anhörung zur Hinrichtung beantragen",
+    "Puedes cancelar y volver a la prisión. No se ejecuta ninguna sentencia sin tu confirmación.": "Du kannst abbrechen und ins Gefängnis zurückkehren. Eine Hinrichtung erfordert deine Bestätigung.",
+    "Sin protección, tu personaje puede morir de forma permanente.": "Ohne Schutz kann deine Spielfigur endgültig sterben.",
+    "Tribunal de Monteferro": "Gericht von Monteferro",
+    "Cancelar y volver a la prisión": "Abbrechen und ins Gefängnis zurückkehren",
+    "Intentan torturarte. El daño se vuelve contra el interrogador, que queda herido y apartado del servicio. Estás a salvo.": "Der Vernehmungsbeamte versucht, dich zu foltern. Der Schaden trifft ihn selbst. Er wird verletzt und vom Dienst suspendiert. Du bist in Sicherheit.",
+    "La inspección frena el abuso y aparta al interrogador. Nadie resulta herido.": "Die Aufsicht beendet die Misshandlung und suspendiert den Vernehmungsbeamten. Niemand wird verletzt.",
+    "Sufres malos tratos y pierdes concentración. La inspección aparta al interrogador.": "Du wirst misshandelt und verlierst Konzentration. Die Aufsicht suspendiert den Vernehmungsbeamten.",
+    "Un interrogador amenaza con torturar a {nombre}. Puedes pedir protección.": "Ein Vernehmungsbeamter droht {nombre} mit Folter. Du kannst um Schutz bitten.",
+    "El agresor muere al intentar atacar a {nombre}. Tu núcleo leal permanece ileso.": "Der Angreifer stirbt beim Versuch, {nombre} anzugreifen. Dein engster Kreis bleibt unverletzt.",
+    "{nombre} está a salvo y recibe atención médica.": "{nombre} ist in Sicherheit und wird medizinisch versorgt.",
+    "La inspección detiene el interrogatorio. {nombre} pasa a la enfermería bajo protección.": "Die Aufsicht beendet das Verhör. {nombre} kommt unter Schutz auf die Krankenstation.",
+    "Denuncia de malos tratos": "Meldung einer Misshandlung",
+    "Avisar a la inspección y pedir atención médica": "Aufsicht benachrichtigen und medizinische Hilfe anfordern",
+    "Protección de {nombre}": "Schutz für {nombre}",
+    "Protección de los presos": "Schutz der Gefangenen",
+    "Escucha el testimonio de un preso e intervén para protegerlo.": "Höre dir den Bericht eines Häftlings an und greife ein, um ihn zu schützen.",
+    "Ejecución por reincidencia tras una fuga": "Hinrichtung nach erneuter Festnahme",
+    "Si vuelven a detenerte con una condena pendiente tras escapar, el tribunal dicta una sentencia de ejecución.": "Wirst du nach einer Flucht mit offener Reststrafe erneut festgenommen, ordnet das Gericht deine Hinrichtung an.",
+    "Denuncias de malos tratos en prisión": "Meldungen über Misshandlungen im Gefängnis"
+  }
+}

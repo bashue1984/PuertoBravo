@@ -1,0 +1,24 @@
+{
+  "textos": {
+    "F para subir o bajar, flechas para conducir. El caballo propio conserva su nombre. La cuadra presta las demás monturas. El pienso y el agua se reponen en los abrevaderos.": "Nhấn F để lên hoặc xuống, dùng phím mũi tên để điều khiển. Ngựa của bạn giữ nguyên tên. Chuồng cho mượn những con khác. Bổ sung thức ăn và nước tại máng.",
+    "Caballo de silla": "Ngựa cưỡi",
+    "Camello del desierto": "Lạc đà sa mạc",
+    "Carruaje de paseo": "Xe ngựa",
+    "Diligencia de posta": "Xe ngựa đường dài",
+    "Para llamar a la cuadra tienes que estar a pie y en tierra firme.": "Bạn phải đi bộ trên đất liền để gọi chuồng ngựa.",
+    "La montura está ocupada.": "Thú cưỡi đang có người dùng.",
+    "Pulsa F para subir.": "Nhấn F để lên.",
+    "Caballos, camellos y carruajes": "Ngựa, lạc đà và xe ngựa",
+    "{nombre}. Pienso al {pienso} por ciento. Agua al {agua} por ciento.": "{nombre}. Thức ăn còn {pienso} phần trăm. Nước còn {agua} phần trăm.",
+    "Bajas al paso. Busca un abrevadero en el móvil.": "Chậm lại và đi bộ. Tìm máng nước trên điện thoại.",
+    "La cuadra ha retirado a {nombre} para atender al animal.": "Chuồng đã đón {nombre} về để chăm sóc.",
+    "Abrevaderos": "Máng nước",
+    "En este mapa no hay abrevaderos.": "Bản đồ này không có máng nước.",
+    "Elige uno para marcarlo en el GPS.": "Chọn một máng để đánh dấu trên GPS.",
+    "{nombre}. A {metros} metros.": "{nombre}. Cách {metros} mét.",
+    "Dar pienso del comedero": "Cho ăn tại máng",
+    "Dar agua del abrevadero": "Cho uống tại máng nước",
+    "Detente para usar el abrevadero.": "Dừng lại để dùng máng nước.",
+    "Llamar. {nombre}": "Gọi. {nombre}"
+  }
+}

@@ -69,7 +69,7 @@ def crear_linea(p):
     ident = str(uuid.uuid4())
     linea = {"id": ident, "origen": c["id"], "identidades": [c["id"]],
              "perfiles": {PRESENTE: capturar(p)}, "familia_activa": True,
-             "diario": D.entradas(p.j.infancia.datos, c["id"]),
+             "diario": D.compartida(p)["filas"],
              "padres_presentes": _padres(p), "familia": {}, "resumenes": []}
     e["lineas"][ident] = linea
     e["actual"] = {"linea": ident, "epoca": PRESENTE}
@@ -114,6 +114,8 @@ def activar(p, linea_id, clave, perfil, alma, doble):
     """Cambia los datos del cuerpo sin reconstruir Partida, mapas, misiones ni reloj."""
     pos, mapa = p.pos(), p.mundo.id
     era_espiritu = E.en_espiritu(p)
+    # estado() vincula el alma al nuevo titular antes de terminar el relevo.
+    id_origen = C.cuerpo(p)["id"]
     permisos = {k: copy.deepcopy(p.j.trucos[k]) for k in TRUCOS_COMUNES if k in p.j.trucos}
     presente = p.j.presente.desde
     d = copy.deepcopy(perfil)
@@ -144,7 +146,7 @@ def activar(p, linea_id, clave, perfil, alma, doble):
     if final.get("muerto") or final.get("desaparecido"):
         C.cuerpo(p).update(copy.deepcopy(final))
         p.j.salud = 0
-    p.sis.espiritu.cambiar(alma)
+    p.sis.espiritu.cambiar(alma, id_origen=id_origen)
     p.sis.doble_jugador.cambiar(doble)
     p.sis.progreso_protegido.vincular()
     p.aire = p.aliento = 100.

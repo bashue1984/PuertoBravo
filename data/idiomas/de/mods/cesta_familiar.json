@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "Tu familiar te acompaña durante quince minutos. Pagas con tu dinero. Una unidad va a tu bolsa. Si compras varias, se guardan en casa para compartir y ganas confianza. Solo la primera compra del año cuenta para el progreso anual.": "Deine Begleitperson aus der Familie kommt für fünfzehn Minuten mit. Du zahlst selbst. Ein einzelner Artikel kommt in deine Tasche. Mehrere kommen zum Teilen in die Familienküche und bringen dir Vertrauen ein. Für den Jahresfortschritt zählt nur der erste Einkauf im Jahr.",
+    "Comprar {nombre}: {cantidad} unidades para casa por {precio}. Quedan {n}.": "{nombre} für zu Hause kaufen: {cantidad} Stück, insgesamt {precio}. Noch {n} verfügbar.",
+    "Izquierda y derecha cambian la cantidad. Intro compra. Mayúsculas más Intro permite escribir la cantidad. Una unidad va a tu bolsa. Dos o más van a la cocina familiar. Cada unidad adicional aumenta la confianza de quienes viven contigo, incluso si compras dulces.": "Mit Links und Rechts änderst du die Menge. Eingabe kauft, mit Umschalt+Eingabe gibst du eine Zahl ein. Ein Artikel kommt in deine Tasche. Ab zwei Stück kommt der Einkauf in die Familienküche. Mit jedem weiteren Stück wächst das Vertrauen deiner Familie, auch bei Süßigkeiten.",
+    "Revisa la cantidad, el precio, el dinero, las existencias y el espacio en casa o en tu bolsa. No se ha comprado nada.": "Prüfe Menge, Preis, Geld, Vorrat und Platz zu Hause oder in deiner Tasche. Du hast nichts gekauft.",
+    "Guardas la compra en la cocina para toda la familia.": "Du verstaust den Einkauf für die ganze Familie in der Küche.",
+    "Tu familia confía más en ti.": "Deine Familie vertraut dir jetzt mehr.",
+    "Confianza: {n} de 100.": "Vertrauen: {n} von 100.",
+    "Raciones de la cocina familiar consumidas: {n}.": "Verzehrte Portionen aus der Familienküche: {n}.",
+    "Si hay comida en casa, cada persona presente puede tomar una ración de la nevera o la despensa. También se comparten los dulces.": "Wenn zu Hause etwas zu essen da ist, kann jede anwesende Person eine Portion aus dem Kühlschrank oder der Vorratskammer nehmen. Auch Süßigkeiten werden geteilt."
+  }
+}

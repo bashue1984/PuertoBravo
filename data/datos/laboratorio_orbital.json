@@ -1,0 +1,18 @@
+{
+  "laboratorio_orbital": [
+    {
+      "id": "meridiano",
+      "programa": 2,
+      "nova": 55,
+      "sintesis": 20,
+      "cantidad": 3,
+      "reparacion": 15,
+      "cura": 50,
+      "eco": 25,
+      "apoyo": 25,
+      "frio": 20,
+      "hielo": 4,
+      "reposo": 2
+    }
+  ]
+}

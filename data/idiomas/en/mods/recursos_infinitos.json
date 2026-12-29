@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "Agua infinita": "Unlimited water",
+    "Riega tu parcela, construye y usa la manguera de bomberos incluso sin agua. Para beber, abre Comida y compra que llevas en el inventario. Solo sin conexión.": "Water your plot, build and use the fire hose even when you’re out of water. To drink, open Food and groceries you are carrying in your inventory. Offline only.",
+    "Materiales de construcción infinitos": "Unlimited building materials",
+    "Construye, trabaja la madera y fabrica productos en tus anexos sin gastar materiales, aunque no tengas existencias. Se mantienen los permisos, planos y tiempos habituales. Solo sin conexión.": "Build, work with wood and make goods in your workshop annexes without using up materials, even if you have none. The usual permits, blueprints and working times still apply. Offline only.",
+    "Piezas de máquinas y tecnología infinitas": "Unlimited machine and technology parts",
+    "Construye máquinas y tecnología, fabrica vehículos y repara con componentes sin gastar piezas, aunque no tengas ninguna. Los demás costes se mantienen. Solo sin conexión.": "Build machines and technology, manufacture vehicles and repair with components without using up any parts, even if you have none. Other costs still apply. Offline only.",
+    "Beber agua de la reserva": "Drink from the water supply",
+    "Bebe agua sin gastar dinero ni usar las botellas que llevas.": "Drink water without spending money or using the bottles you carry.",
+    "Materiales de construcción": "Building materials",
+    "Manguera abierta. Agua infinita.": "Hose on. Unlimited water."
+  }
+}

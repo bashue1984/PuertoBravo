@@ -28,6 +28,7 @@ trucos_mundo.py. El documento para quien quiera añadir un truco está en docs/t
 """
 from .entidades import Objeto
 from . import credito_estudios
+from . import armas_epocas
 from .i18n import tr
 from . import pasaje
 from . import ediciones_frente, equipo_frente, mejoras_inventario, trucos_armas
@@ -43,12 +44,12 @@ from . import foro_183c
 from . import tuneo
 from . import trucos_supervivencia as TS, progreso_protegido as PP
 from . import world_news, tienda_portatil, bano_reaccion
-from . import combustible, baterias_truco
+from . import combustible, baterias_truco, alimentos_infinitos
 from . import direccion_negocios as DN, mejoras_automaticas
 from . import vehicle_conversion, seleccion_robo, epocas, movilidad_personal, servicios_calle
 from .partida_local import local as partida_local
 from . import espiritu_estado as espiritu, espiritu_guardas, posesion_estado
-from . import pacifismo, acompanantes_comunidad
+from . import pacifismo, acompanantes_comunidad, magia
 
 # El código que hay en el juego para cada truco: (clase, hasta dónde puede llegar). La clase la decide el código y no los
 # datos. «donde» va de menos a más: solo (sin conexión), amigos (también en una partida con amigos si quien la abre lo
@@ -82,7 +83,14 @@ TIPOS = {
     "vehiculos_delincuentes": (I, "solo"),
     "robar_agresores": (I, "solo"), "robar_objetivo": (I, "solo"),
     "inventario_epocas": (I, "solo"),
+    "legado_epocas": (I, "solo"),
+    "todos_hechizos": (I, "solo"),
+    "poderes_compatibles": (I, "solo"),
     "baterias_infinitas": (I, "solo"),
+    "alimentos_infinitos": (I, "solo"),
+    "agua_infinita": (I, "solo"),
+    "materiales_infinitos": (I, "solo"),
+    "piezas_infinitas": (I, "solo"),
     "herramientas_indestructibles": (I, "solo"),
     "armas_limpias": (I, "solo"),
     "silenciadores_duraderos": (I, "solo"),
@@ -247,6 +255,15 @@ def de_categoria(cat):
     return [t for t in TRUCOS if t["categoria"] == cat]
 
 
+def _retirar_hechizos_prestados(p):
+    """No se descarta un arma real ni un hechizo aprendido mientras estaba puesto el truco."""
+    j = p.j
+    if j.arma in magia.IDS and not magia.guardado(p, j.arma):
+        j.arma = "punos"
+    if j.arma_guardada in magia.IDS and not magia.guardado(p, j.arma_guardada):
+        j.arma_guardada = ""
+
+
 class Trucos:
     """Mixin de Partida."""
 
@@ -374,6 +391,8 @@ class Trucos:
             self.j.bano.ganas = 0.0
         if ident == "baterias_infinitas":
             baterias_truco.sincronizar(self)
+        if ident == alimentos_infinitos.TRUCO:
+            alimentos_infinitos.reiniciar_dia(self)
         if ident in ("progreso_protegido", "fusion_armadura"):
             if ident == "fusion_armadura":
                 self.sis.proteccion.fusionar_puesto()
@@ -403,6 +422,10 @@ class Trucos:
             self.truco_crecer_sincronizar()
 
     def _truco_al_quitar(self, ident):
+        if ident in ("todos_hechizos", "legado_epocas"):
+            _retirar_hechizos_prestados(self)
+        if ident == alimentos_infinitos.TRUCO:
+            self.tru().pop("alimentos_dia", None)
         if ident == "recoger_todo":
             self.sis.caidos.limpiar()
         if ident == "negocios_preferidos":
@@ -847,6 +870,8 @@ class Trucos:
         d = getattr(self.j, "trucos", None)
         if not d:
             return
+        if "todos_hechizos" in d.get("activos", ()) and not self.truco("todos_hechizos"):
+            _retirar_hechizos_prestados(self)
         from . import trucos_mundo
         trucos_mundo.paso(self, dt)
 
@@ -854,6 +879,7 @@ class Trucos:
         d = getattr(self.j, "trucos", None)
         if not d:
             return
+        alimentos_infinitos.dia(self)
         from . import trucos_mundo
         trucos_mundo.dia(self)
 
@@ -1048,6 +1074,8 @@ def _a_todas_las_armas(p, t):
     armas = p.armas_d.values() if solitario else _armas_de_verdad(p)
     for a in armas:
         ident = a["id"]
+        if a.get("reliquia") and not armas_epocas.disponible(p):
+            continue
         if ident == "punos" or trucos_armas.pendiente(p, ident):
             continue
         nueva = ident not in p.j.armas

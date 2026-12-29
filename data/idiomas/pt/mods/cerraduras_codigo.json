@@ -1,0 +1,27 @@
+{
+  "textos": {
+    "Código de visita: {cifras}.": "Código de visitante: {cifras}.",
+    "Código incorrecto. Pulsa F1 para oír las cuatro cifras.": "Código incorreto. Pressione F1 para ouvir os quatro dígitos.",
+    "Código de visita": "Código de visitante",
+    "Introducir el código": "Digitar o código",
+    "Usar una ganzúa": "Usar uma gazua",
+    "Abre la puerta y gasta una ganzúa de tu inventario.": "Abre a porta e consome uma gazua do inventário.",
+    "Usar el programa de llaves": "Usar o programa de chaves",
+    "Abre la puerta sin gastar una ganzúa ni volver a instalar el programa.": "Abre a porta sem gastar uma gazua nem reinstalar o programa.",
+    "Puerta con teclado. Pulsa F1 en la primera opción para oír el código de visita.": "Porta com teclado. Pressione F1 na primeira opção para ouvir o código de visitante.",
+    "Recargar el traje de Meridiano": "Recarregar o traje da Meridiano",
+    "Repara el traje y recupera toda la energía gratis.": "Conserte o traje e recupere toda a energia de graça.",
+    "Código de la puerta exterior": "Código da porta externa",
+    "Cuatro cifras de juego. F1 las lee en el teclado de la entrada. Deja el campo vacío para una puerta normal. La salida siempre queda libre.": "Quatro dígitos do jogo. Pressione F1 no teclado da entrada para ouvi-los. Deixe em branco para uma porta comum. A saída fica sempre livre.",
+    "Centro de datos del Puerto": "Centro de dados do Porto",
+    "Centro de datos de Las Torres": "Centro de dados de Las Torres",
+    "Junto a los muelles, una puerta con teclado da acceso a la sala de servidores.": "Perto das docas, uma porta com teclado dá acesso à sala de servidores.",
+    "Bajo las oficinas, una puerta con teclado da acceso a la sala de servidores.": "Abaixo dos escritórios, uma porta com teclado dá acesso à sala de servidores.",
+    "Sala de servidores": "Sala de servidores",
+    "Los ventiladores zumban entre las filas de servidores. La terminal queda al norte y la salida al sur.": "Os ventiladores zumbem entre as fileiras de servidores. O terminal fica ao norte e a saída ao sul.",
+    "Salida del centro de datos": "Saída do centro de dados",
+    "Al norte está la terminal de recarga. Para salir, pulsa Intro junto a esta puerta.": "O terminal de recarga fica ao norte. Para sair, pressione Enter junto a esta porta.",
+    "Terminal de recarga": "Terminal de recarga",
+    "Una toma para el traje de Meridiano. La salida está al sur.": "Uma tomada para o traje da Meridiano. A saída fica ao sul."
+  }
+}

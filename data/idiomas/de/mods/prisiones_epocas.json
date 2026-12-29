@@ -1,0 +1,30 @@
+{
+  "textos": {
+    "Prisión de época": "Gefängnis der Epoche",
+    "Pulsa P para visitar la prisión de este mapa.": "Drücke P, um das Gefängnis auf dieser Karte zu besuchen.",
+    "Habla con el guardia para empezar o cumplir la condena. Escape suspende la visita.": "Sprich mit der Wache, um deine Strafe anzutreten oder zu verbüßen. Escape unterbricht den Besuch.",
+    "Esperar un turno": "Eine Runde warten",
+    "Cumplir condena local": "Strafe vor Ort antreten",
+    "Presentarte al guardia tras la fuga. Vuelven a detenerte.": "Melde dich nach der Flucht bei der Wache. Du wirst erneut festgenommen.",
+    "La invencibilidad hará que muera solo el verdugo.": "Mit Unverwundbarkeit stirbt nur der Henker.",
+    "Pasadizo de fuga": "Fluchtgang",
+    "Tribunal de la prisión": "Gefängnisgericht",
+    "Estás de visita. El guardia te recibe en la primera parada.": "Du bist zu Besuch. Die Wache erwartet dich am ersten Halt.",
+    "Escapas por el pasadizo.": "Du entkommst durch den Gang.",
+    "No habrá ejecución. Puedes cumplir la condena o escapar.": "Es gibt keine Hinrichtung. Du kannst deine Strafe verbüßen oder fliehen.",
+    "La inmortalidad te protege y el verdugo sobrevive.": "Unsterblichkeit schützt dich und der Henker überlebt.",
+    "No tienes protección contra la ejecución.": "Du bist vor der Hinrichtung nicht geschützt.",
+    "Cancelar. Sin protección, tu personaje puede morir de forma permanente.": "Abbrechen. Ohne Schutz kann deine Figur endgültig sterben.",
+    "Tras la fuga te quedan {n} turnos.": "Nach deiner Flucht fehlen noch {n} Runden.",
+    "Turnos de condena: {n}.": "Verbleibende Haftrunden: {n}.",
+    "Paso cerrado. Habla con la persona encarcelada.": "Gang verschlossen. Sprich mit dem Häftling.",
+    "Preguntar por el pasadizo": "Nach dem Gang fragen",
+    "El guardia te deja en libertad.": "Die Wache lässt dich frei.",
+    "Sobrevives y muere el verdugo. La prisión te deja en libertad.": "Du überlebst und der Henker stirbt. Du wirst aus der Haft entlassen.",
+    "Confirmar la ejecución de mi personaje": "Hinrichtung meiner Figur bestätigen",
+    "Guardia de la prisión": "Gefängniswache",
+    "Persona encarcelada": "Häftling",
+    "{nombre} te muestra cómo abrir el pasadizo.": "{nombre} zeigt dir, wie du den Gang öffnest.",
+    "Turnos de condena": "Haftdauer in Runden"
+  }
+}

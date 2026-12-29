@@ -24,7 +24,7 @@ Los números, las frases, las clases de masa y las lesiones están en data/datos
 """
 from . import proteccion_jugador as PJ
 from .i18n import tr
-from . import epocas, mochila
+from . import epocas, mochila, recursos_infinitos as RI
 import math
 import random
 
@@ -799,14 +799,15 @@ class VehiculosCalle:
         if self.vc_manguera:
             self._vc_cerrar_manguera()
             return
-        if self._vc_agua(v) <= 0.5:
+        if self._vc_agua(v) <= 0.5 and not RI.agua(self):
             self.app.son("error")
             return self.decir(frase("frases_sin_agua"), True)
         if abs(v.vel) > self._vc_manguera_vel():
             self.app.son("error")
             return self.decir(tr("Ve más despacio para abrir la manguera.") + self._vc_guia_fuego(), True)
         self.vc_manguera = {"canal": self.son("manguera", bucle=True, vol=0.6)}
-        self.decir(frase("frases_manguera_on", segundos=int(v.agua)) + self._vc_guia_fuego(), True)
+        aviso = tr("Manguera abierta. Agua infinita.") if RI.agua(self) else frase("frases_manguera_on", segundos=int(v.agua))
+        self.decir(aviso + self._vc_guia_fuego(), True)
 
     def _vc_manguera_vel(self):
         return AJ("manguera_vel") * margen_x(self.cfg)[1]
@@ -850,7 +851,7 @@ class VehiculosCalle:
             if v is None:
                 return
         # el depósito se llena en el parque de bomberos, con el camión parado
-        if es_manguera(v) and abs(v.vel) < 1 and self._vc_agua(v) < AJ("manguera_agua") - 0.5:
+        if es_manguera(v) and abs(v.vel) < 1 and self._vc_agua(v) < AJ("manguera_agua") - 0.5 and not RI.agua(self):
             if any(l.d.get("vehiculo") == "bomberos" and math.hypot(l.x - v.x, l.y - v.y) < 30 for l in self.mundo.lugares.values()):
                 v.agua = float(AJ("manguera_agua"))
                 self.son("salpicadura", vol=0.5)
@@ -860,8 +861,10 @@ class VehiculosCalle:
         if abs(v.vel) > self._vc_manguera_vel():
             self._vc_cerrar_manguera()
             return
-        v.agua = max(0.0, self._vc_agua(v) - dt)
-        if v.agua <= 0:
+        reserva = RI.agua(self)
+        if not reserva:
+            v.agua = max(0.0, self._vc_agua(v) - dt)
+        if not reserva and v.agua <= 0:
             self._vc_cerrar_manguera(callar=True)
             self.app.son("error")
             self.decir(frase("frases_sin_agua"), True)

@@ -2,10 +2,11 @@
 from . import traje_sigilo_estado as TS
 from .antichauvinismo import ataque
 from .menus import Menu, Opcion
-from . import aspersores, implementos_montados, pacifismo
+from . import armas_epocas, aspersores, equitacion, implementos_montados, magia, magia_combate, pacifismo
 from . import proteccion_jugador as PJ, continuacion_vida, espiritu, posesion_estado as PE, inventario_npc as IN, control_actor as CA
 from .i18n import tr
 from . import ediciones_frente, puesto_fijo, retransmisiones
+from . import reliquias
 from .estado_infancia import activa as infancia_activa
 import math
 import random
@@ -51,6 +52,9 @@ def ficha_corta(a):
 
 def ficha_arma(a):
     """Daño, alcance, cadencia y precisión de un arma, con palabras y con cifras. Sale de los datos del arma, así que vale para las de los mods."""
+    if a.get("proyectil_historico"):
+        return tr("Daño: {dano}. Alcance: {alcance} metros. Tiempo entre disparos: {cadencia} s. Q fija el objetivo, Espacio dispara y R recarga.").format(
+            dano=a["dano"], alcance=a["alcance"], cadencia=a["cadencia"])
     if a.get("vigilancia"):
         return tr("No dispara ni explota. Cada objetivo nuevo utiliza un dispositivo. El micrófono y el localizador se consultan desde el móvil.")
     dano, alcance, cad, prec = float(a.get("dano", 0)), float(a.get("alcance", 0)), float(a.get("cadencia", 1) or 1), float(a.get("precision", 1))
@@ -140,6 +144,8 @@ class Combate:
     def arma(self):
         if PE.activa(self):
             return IN.arma(self, PE.actor(self))
+        if self.j.arma in magia.IDS:
+            return magia.ficha(self, self.j.arma) or self.armas_d["punos"]
         return combate_sin_armas.arma(self, self.armas_d.get(self.j.arma, self.armas_d["punos"]))
 
     def dar_arma(self, ident, balas=0):
@@ -168,10 +174,12 @@ class Combate:
             self.decir(tr("En un combate del gimnasio solo valen los puños."), True)
             return
         if isinstance(idx, str):
+            if idx in magia.IDS and idx not in magia.aprendidos(self):
+                return
             j.arma = idx
         elif idx is None:
-            mias = [a for a in self.orden_armas if a in j.armas]
-            j.arma = mias[(mias.index(j.arma) + paso) % len(mias)]
+            mias = [a for a in self.orden_armas if a in j.armas] + magia.aprendidos(self)
+            j.arma = mias[(mias.index(j.arma) + paso) % len(mias)] if j.arma in mias else "punos"
         else:
             if idx >= len(self.orden_armas):
                 return
@@ -216,7 +224,7 @@ class Combate:
                 return self.decir(nombre + ". " + puesto_fijo.estado(self), True)
             return self.decir(tr('Guardas {nombre}. Vas sin armas: nadie ve que vas armad[o|a]. El {tecla} la vuelve a sacar.').format(nombre=nombre, tecla=self.tecla_enfundar_txt()), True)
         guardada = getattr(j, "arma_guardada", "") or ""
-        if guardada in j.armas and guardada != "punos":
+        if (guardada in j.armas or guardada in magia.aprendidos(self)) and guardada != "punos":
             if self.mision and self.mision["def"].get("solo_punos") and not self.truco_gimnasio():
                 self.app.son("error")
                 return self.decir(tr("En un combate del gimnasio solo valen los puños."), True)
@@ -237,10 +245,13 @@ class Combate:
         a = self.arma()
         if a["tipo"] not in ("fuego", "explosivo"):
             return
+        proyectil = a.get("proyectil_historico")
+        if proyectil and not armas_epocas.disponible(self):
+            return
         m = j.armas[j.arma]
         falta = self.capacidad(j.arma) - m["cargador"]
         if falta <= 0:
-            self.decir(tr("El cargador está lleno."), True)
+            self.decir(tr("Ya hay un proyectil preparado.") if proyectil else tr("El cargador está lleno."), True)
         elif m["reserva"] <= 0:
             self.app.son("error")
             self.decir(tr("No te queda munición de reserva."), True)
@@ -248,8 +259,10 @@ class Combate:
             n = min(falta, m["reserva"])
             m["cargador"] += n
             m["reserva"] -= n
-            j.t_ataque = 0.9
+            j.t_ataque = max(j.t_ataque, 0.9) if proyectil else 0.9
             self.son(a.get("sonido_recarga", "recarga"), vol=0.7)
+            if proyectil:
+                self.decir(municion_txt(a, m), True)
 
     # --------------------------------------------------------------- objetivos
     def alcance_avistar(self):
@@ -342,6 +355,8 @@ class Combate:
         return o
 
     def atacar(self):
+        if self.j.arma in magia.IDS and not PE.activa(self) and puesto_fijo.perfil(self) is None:
+            return magia_combate.lanzar(self)
         if pacifismo.activo(self):
             if not PE.activa(self) and puesto_fijo.perfil(self) is None and self.arma().get("truco") == "extintor":
                 if self.j.t_ataque <= 0 and not self.transicion and not equipo_especial.incapacitado(self, self.j):
@@ -363,6 +378,10 @@ class Combate:
         puesto = puesto_fijo.perfil(self)
         if puesto is None and vigilancia_armas.atacar(self):
             return
+        if puesto is None and self.arma().get("proyectil_historico") and not armas_epocas.disponible(self):
+            return
+        if puesto is None and self.arma().get("reliquia"):
+            return reliquias.disparar(self)
         if puesto is None and j.veh is not None and self.arma()["tipo"] == "fuego" and not self.sis.ventanillas.antes_de_disparar():
             return                                               # con la ventanilla subida, no a través del cristal (1.8.6, foro 1073)
         if puesto is None and self.arma().get("especial") == "aspersor":
@@ -412,8 +431,9 @@ class Combate:
             if not self.truco_municion(a):
                 m["cargador"] -= 1
             desgaste = self.sis.desgaste.disparo(j.arma)
-            self.cm_disparo(x, y)                                # los casquillos quedan en el suelo (pruebas_crimen.py)
-            self.sis.heridas.al_disparar(m, a)                   # el silenciador que se gasta, la munición y la pólvora (heridas.py)
+            if not a.get("proyectil_historico"):
+                self.cm_disparo(x, y)                            # los casquillos quedan en el suelo (pruebas_crimen.py)
+                self.sis.heridas.al_disparar(m, a)               # el silenciador que se gasta, la munición y la pólvora (heridas.py)
             self.app.vibrar(0.35, 0.1, 70)                       # el retroceso en el mando, se acierte o no
             if m.get("silenciador") or self.sis.heridas.silenciosa(a):      # con silenciador o subsónica: un chasquido seco, y nadie se entera
                 self.son(a["sonido"], vol=0.3, tono=random.uniform(1.5, 1.6))
@@ -485,17 +505,22 @@ class Combate:
         if getattr(self, "cubierto", None):
             prob *= 0.85                                         # desde detrás de algo se apunta peor
         if random.random() > prob:
-            if fuego:
+            if a.get("proyectil_historico"):
+                self.son("golpe", xy=(o.x, o.y), ref=8, maxd=120, vol=.35)
+            elif fuego:
                 self.son("bala_impacto", xy=(o.x + random.uniform(-2, 2), o.y + random.uniform(-2, 2)), ref=8, maxd=120, vol=0.6)
                 self.sis.heridas.al_fallar(o, a)                 # rebotes y fuego de supresión (heridas.py)
             return
         if self.cfg["aviso_acierto"]:                        # has dado: un toque agudo y un golpe corto en el mando
             self.son("tono_objetivo", cat="interfaz", vol=0.45, tono=self.tono_acierto(o, a["dano"]))      # más agudo cuanto menos le queda, con su opción
             self.app.vibrar(0.15, 0.8, 90)
+        if a.get("proyectil_historico"):
+            self.son("golpe", xy=(o.x, o.y), ref=10, maxd=150)
         if isinstance(o, Vehiculo) and caos.vehiculo_herido(self, o, a, fuego):      # uno de la calle: chapa, cristales, quien va dentro y la ley (caos.py)
             pass
         elif isinstance(o, Vehiculo):
-            self.son("bala_impacto", xy=(o.x, o.y), ref=10, maxd=150)
+            if not a.get("proyectil_historico"):
+                self.son("bala_impacto", xy=(o.x, o.y), ref=10, maxd=150)
             self.danar_vehiculo(o, a.get("contra_fs", a["dano"] * 0.55) * self.sis.heridas.factor_vehiculo(a), arma_jugador=True)
         else:
             if not fuego:
@@ -967,6 +992,10 @@ class Combate:
         if v is self.j.veh:                                      # el tuyo aguanta más en fácil y en normal: de un par de golpes no arde
             dano *= {"facil": 0.5, "normal": 0.75}.get(self.cfg["dificultad"], 1.0)
         v.salud -= dano
+        if equitacion.tipo(v):
+            if v.salud <= 0:
+                equitacion.retirada(self, v)
+            return
         ahora = v.salud / v.salud_max
         if v is self.j.veh:
             for u in (0.5, 0.25):
@@ -996,6 +1025,8 @@ class Combate:
     def explotar(self, v):
         if self.truco_veh_intacto(v):
             return
+        if equitacion.tipo(v):
+            return equitacion.retirada(self, v)
         if getattr(self, "_tr_area_vehiculo", None) is not v:
             return A.con_vehiculo(self, v, self.explotar, v)
         if getattr(v, "_world_fire_blame", True) is False and not getattr(self, "_riesgo_sin_testigo", False):

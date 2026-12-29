@@ -10,7 +10,7 @@ import uuid
 
 from .entidades import Persona
 from .i18n import tr
-from . import alivio_actividades as AA, contactos_vivos as CV
+from . import alimentos_infinitos as AI, alivio_actividades as AA, contactos_vivos as CV
 from .menus import Menu, Opcion, EntradaTexto
 from . import ciclo_vida
 from . import ciclo_vida as C
@@ -446,8 +446,11 @@ def resumen(p, f):
         ficha = familia_origen.ficha(p, f)
         if ficha.get("nombre_rol") and ficha.get("nombre"):
             nombre = f"{nombre} ({ficha['nombre']})"
-    return tr("{nombre}, {edad} años. Bienestar {bienestar}; educación {educacion}.").format(
+    texto = tr("{nombre}, {edad} años. Bienestar {bienestar}; educación {educacion}.").format(
         nombre=nombre, edad=int(_edad(p, f)), bienestar=int(f.get("bienestar", 50)), educacion=int(f.get("educacion", 0)))
+    if "confianza" in f:
+        texto += " " + tr("Confianza familiar: {n} de 100.").format(n=int(f["confianza"]))
+    return texto
 
 
 def disponible(p, q):
@@ -561,14 +564,12 @@ def alimentar(p, q, lote):
     if not disponible(p, q) or not any(x is lote for x in p.j.encima):
         return False
     info = p.lote_info(lote)
-    if (not info or not info["comestible"] or int(lote.get("n", 0)) < 1
+    if (not info or not info["comestible"] or lote.get("comida_alterada") or int(lote.get("n", 0)) < 1
             or int(lote.get("cad") or 0) and p.dia > int(lote["cad"])
             or not _apetece(q, info)):
         return False
     _progreso(p, q)
-    lote["n"] -= 1
-    if lote["n"] == 0:
-        p.j.encima.remove(lote)
+    AI.gastar(p, p.j.encima, lote)
     return _consumir(p, q, info, 10)
 
 
@@ -675,7 +676,8 @@ def menu_cuidados(p, q):
                 ayuda=tr("Lectura y tareas apropiadas para menores; lectura y práctica de conocimientos para adultos y mayores. Mejora su aprendizaje una vez al día; no concede títulos ni aprueba exámenes.")))
         for lote in list(p.encima()):
             info = p.lote_info(lote)
-            if info and info["comestible"] and _apetece(q, info) and (not lote.get("cad") or p.dia <= lote["cad"]):
+            if (info and info["comestible"] and _apetece(q, info) and not lote.get("comida_alterada")
+                    and (not lote.get("cad") or p.dia <= lote["cad"])):
                 ops.append(Opcion(tr("Compartir una unidad de {comida}").format(comida=info["nombre"]),
                     lambda lote=lote: hacer(lambda: alimentar(p, q, lote)),
                     ayuda=tr("Consume una unidad real de lo que llevas y diez minutos. Solo si tiene hambre o sed; reduce esas necesidades, sin duplicar comida ni alimentar al jugador.")))

@@ -1,0 +1,26 @@
+{
+  "textos": {
+    "Acceso al puerto": "Harbor entrance",
+    "Acceso a la vía": "Track entrance",
+    "Tinglado del puerto": "Wharf shed",
+    "Estación de campaña": "Field station",
+    "Embarcadero": "Landing pier",
+    "{anio}. {titular} Flechas para andar, U para ir al objetivo. F1 para las teclas.": "{anio}. {titular} Use the arrows to walk or U to walk to your objective. Press F1 for controls.",
+    "Flechas para andar. G o L elige destino. U inicia o detiene el paseo. Con el truco, acento grave o Mayúsculas U te lleva allí. Tab o C dice la posición. Intro actúa en cada punto. F o Escape vuelve al diario sin perder el progreso.": "Use the arrows to walk. G or L selects a destination. U starts or stops walking there. With the cheat on, press backtick or Shift+U to teleport. Tab or C reads your position. Enter performs the task at each stop. F or Escape returns to the diary and keeps your progress.",
+    "En el segundo punto, Z para cubrirte y Espacio para disparar. Repite con cada ataque. Dos impactos te obligan a retroceder.": "At the second stop, press Z to take cover and Space to fire. Repeat for each attack. Two hits force you to fall back.",
+    "{nombre}, aquí.": "{nombre}, right here.",
+    "{nombre}. Pasos: {n}. Sigue al {rumbo}.": "{nombre}. Steps left: {n}. Go {rumbo}.",
+    "Columna {x}, fila {y}.": "Column {x}, row {y}.",
+    "A cubierto. Espacio para disparar.": "In cover. Press Space to fire.",
+    "¡Te disparan! Z para cubrirte.": "Incoming fire! Press Z to take cover.",
+    "{nombre}. {accion} Pulsa Intro.": "{nombre}. {accion} Press Enter.",
+    "Plano del diario. Intro fija el destino.": "Diary map. Press Enter to set a destination.",
+    "Paso cerrado.": "Path blocked.",
+    "Necesitas el truco de teletransporte. Pulsa U para caminar.": "You need the teleport cheat. Press U to walk.",
+    "Se retiran. Paso libre.": "They’re retreating. The way is clear.",
+    "Rechazas el primer ataque. Vuelven por el otro lado.": "You repel the first attack. They’re coming back from the other side.",
+    "Te alcanzan. Otro impacto y tendrás que retroceder. Z para cubrirte.": "You’ve been hit. One more hit and you’ll have to fall back. Press Z to take cover.",
+    "Tu gente te pone a salvo. Vuelve a intentar la defensa.": "Your team gets you to safety. Try defending the position again.",
+    "Primer objetivo cumplido.": "First objective complete."
+  }
+}

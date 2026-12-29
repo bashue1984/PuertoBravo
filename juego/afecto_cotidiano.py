@@ -1,7 +1,7 @@
 """Tiempo compartido. Solo cambia el afecto de las personas que participaron."""
 import math
 
-from . import contactos_vivos as CV, espiritu_estado as E, posesion_estado as PE
+from . import contactos_vivos as CV, espiritu_estado as E, nevera_familiar, posesion_estado as PE
 
 
 def _numero(n):
@@ -47,6 +47,17 @@ def _amistad(p):
     return r
 
 
+def _casa(p, lugar):
+    if lugar is None:
+        lugar = next((m._hogar_compartido for m in reversed(p.app.pila)
+                      if getattr(m, "_hogar_compartido", None) is not None), None)
+    if (lugar is not None and lugar.tipo in ("casa", "casa_pareja")
+            and p.lugares.get(lugar.id) is lugar and p.mundo.id == lugar.mapa
+            and (p.j.veh is None or p.truco_en_vehiculo_al_sitio())
+            and math.dist(p.pos(), (lugar.x, lugar.y)) <= (16 if p.j.veh else 7)):
+        return lugar
+
+
 def _presentes(p, lugar=None):
     """Un paseo vigente o una visita real. Pasar frente a una casa no cuenta."""
     a = getattr(p, "acompanante", None)
@@ -55,13 +66,8 @@ def _presentes(p, lugar=None):
         if (f and s.paseo.vigente(a) and s.actor is not None and s._actuales(f) == [s.actor]
                 and s.actor.necesidades_id == f["paseo"].get("necesidades_id")):
             yield f
+    lugar = _casa(p, lugar)
     if lugar is None:
-        lugar = next((m._hogar_compartido for m in reversed(p.app.pila)
-                      if getattr(m, "_hogar_compartido", None) is not None), None)
-    if (lugar is None or lugar.tipo not in ("casa", "casa_pareja")
-            or p.lugares.get(lugar.id) is not lugar or p.mundo.id != lugar.mapa
-            or p.j.veh is not None and not p.truco_en_vehiculo_al_sitio()
-            or math.dist(p.pos(), (lugar.x, lugar.y)) > (16 if p.j.veh else 7)):
         return
     for q, f in getattr(p, "_familia_actores", {}).items():
         if (q.ciclo_vida is f.get("cuerpo") and not q.muerto and q.salud > 0
@@ -115,6 +121,13 @@ def premiar(p, personas=None, *, lugar=None, puntos=1):
     return cambios
 
 
+def visita_infancia(p):
+    """Si ya se han conocido, la amistad participa en las comidas igual que en los descansos."""
+    f = _amistad(p)
+    if f and CV.disponible(p, f) and not f.get("cuerpo", {}).get("agonia"):
+        return f
+
+
 def infancia(p, puntos=1):
     d = _datos(p)
     if not d.get("familia_ids") and not d.get("amistad_persona"):
@@ -124,7 +137,7 @@ def infancia(p, puntos=1):
     presentes = [f for k in d.get("familia_ids", ()) if (f := familia.get(k))
                  and hogar and f.get("lugar") == hogar.id and f.get("mapa") == hogar.mapa
                  and not f.get("traslado") and not f.get("cuidado")]
-    presentes.append(_amistad(p))
+    presentes.append(visita_infancia(p))
     return premiar(p, presentes, puntos=puntos)
 
 
@@ -137,7 +150,11 @@ def comida(p, recibo, *, lugar=None):
     if (recibo.partida is not p or recibo.jugador is not p.j
             or recibo.origen is not _vida(p).get("jugador")):
         return 0
-    return premiar(p, lugar=lugar)
+    presentes = list(_presentes(p, lugar))
+    casa = _casa(p, lugar)
+    if casa and _actual(p):
+        nevera_familiar.compartir(p, casa.id, presentes, comida=True)
+    return premiar(p, presentes)
 
 
 def dormir_medido(p, horas):

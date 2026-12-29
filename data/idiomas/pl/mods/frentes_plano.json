@@ -1,0 +1,26 @@
+{
+  "textos": {
+    "Acceso al puerto": "Wejście do portu",
+    "Acceso a la vía": "Wejście na tory",
+    "Tinglado del puerto": "Magazyn portowy",
+    "Estación de campaña": "Stacja polowa",
+    "Embarcadero": "Przystań",
+    "{anio}. {titular} Flechas para andar, U para ir al objetivo. F1 para las teclas.": "{anio}. {titular} Poruszaj się strzałkami lub naciśnij U, aby dojść do celu. F1 podaje skróty.",
+    "Flechas para andar. G o L elige destino. U inicia o detiene el paseo. Con el truco, acento grave o Mayúsculas U te lleva allí. Tab o C dice la posición. Intro actúa en cada punto. F o Escape vuelve al diario sin perder el progreso.": "Poruszaj się strzałkami. G lub L wybiera cel. U rozpoczyna lub zatrzymuje marsz. Gdy kod jest włączony, naciśnij klawisz grawisu lub Shift+U, aby się tam przenieść. Tab lub C podaje pozycję. Enter wykonuje zadanie na miejscu. F lub Escape wraca do dziennika bez utraty postępów.",
+    "En el segundo punto, Z para cubrirte y Espacio para disparar. Repite con cada ataque. Dos impactos te obligan a retroceder.": "W drugim punkcie naciśnij Z, żeby się schować, a następnie spację, żeby strzelić. Powtarzaj przy każdym ataku. Dwa trafienia zmuszą cię do odwrotu.",
+    "{nombre}, aquí.": "{nombre}, jesteś na miejscu.",
+    "{nombre}. Pasos: {n}. Sigue al {rumbo}.": "{nombre}. Pozostało kroków: {n}. Kierunek: {rumbo}.",
+    "Columna {x}, fila {y}.": "Kolumna {x}, wiersz {y}.",
+    "A cubierto. Espacio para disparar.": "Jesteś za osłoną. Naciśnij spację, żeby strzelić.",
+    "¡Te disparan! Z para cubrirte.": "Strzelają do ciebie! Naciśnij Z, żeby się schować.",
+    "{nombre}. {accion} Pulsa Intro.": "{nombre}. {accion} Naciśnij Enter.",
+    "Plano del diario. Intro fija el destino.": "Mapa w dzienniku. Enter ustawia cel.",
+    "Paso cerrado.": "Przejście zablokowane.",
+    "Necesitas el truco de teletransporte. Pulsa U para caminar.": "Potrzebujesz kodu na teleportację. Naciśnij U, żeby ruszyć pieszo.",
+    "Se retiran. Paso libre.": "Wycofują się. Droga wolna.",
+    "Rechazas el primer ataque. Vuelven por el otro lado.": "Odpierasz pierwszy atak. Wracają z drugiej strony.",
+    "Te alcanzan. Otro impacto y tendrás que retroceder. Z para cubrirte.": "Trafili cię. Jeszcze jedno trafienie i trzeba będzie się wycofać. Naciśnij Z, żeby się schować.",
+    "Tu gente te pone a salvo. Vuelve a intentar la defensa.": "Twoi ludzie odciągają cię w bezpieczne miejsce. Spróbuj ponownie obronić pozycję.",
+    "Primer objetivo cumplido.": "Pierwsze zadanie wykonane."
+  }
+}

@@ -251,6 +251,7 @@ POR_DEFECTO = {
     "emisoras_locales": True,
     "instalaciones_ocio": True,
     "comida_peligrosa": True,
+    "compartir_nevera": True,      # la familia y las visitas pueden comer de la despensa
     "vida_realista": False,        # hambre y sueño
     "velocidad_edad": 1.0,         # días de edad por día del calendario local
     "brotes_ficticios": False,     # enfermedades inventadas de la simulación
@@ -868,6 +869,20 @@ POR_DEFECTO = {
     "policia_represalias": "normal",  # de agente, represalias contra ti y los tuyos: normal | pocas | muchas | nunca
     "epoca_equipo": "todo",        # al cruzar a otra época (New Calder, 1929): todo | armas | epoca, lo que no es de allí se queda en el baúl (1.8.4, epocas.py)
     "epoca_reacciones": "a_veces",  # la gente comenta lo que llevas y no es de su época: a_veces | a_menudo | no
+    "epoca_caballos": True,        # monturas y carruajes
+    "epoca_moda": True,            # prendas y cosméticos de época
+    "epoca_refugios": True,        # visitas y expedientes históricos
+    "epoca_senderos": True,        # mapas de excursión
+    "llaves_electronicas": True,   # acceso con código, ganzúa o programa de llaves
+    "ejecucion_fuga": True,        # nueva detención tras una fuga con condena pendiente
+    "maltrato_prision": True,      # avisos e intervención para proteger a presos
+    "prisiones_epocas": True,      # prisiones de los mapas de viaje
+    "viajeros_epocas": True,       # desplazamientos de viajeros y tripulaciones
+    "tecnologia_orbital": True,    # consola de operaciones de Meridiano
+    "epoca_orbita": True,          # expedición y taller entre épocas
+    "epoca_magia": True,           # aprendizaje y uso de hechizos históricos
+    "epoca_cronicas": True,        # viajes narrativos a otras épocas
+    "epoca_guerras": True,         # turnos opcionales del diario de guerra de New Calder
     "epoca_coleccion": True,       # en el presente, el empeño paga más por las piezas de otra época
     "epoca_guia": "primera",       # al llegar a otra época, el diario dice qué se puede hacer: primera | siempre | no
     "epoca_baul_casa": True,       # el baúl de la herencia se puede llevar de la notaría a una de tus casas (1.8.4, foro, epocas.py)

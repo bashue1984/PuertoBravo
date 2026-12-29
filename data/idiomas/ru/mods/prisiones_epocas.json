@@ -1,0 +1,30 @@
+{
+  "textos": {
+    "Prisión de época": "Тюрьма этой эпохи",
+    "Pulsa P para visitar la prisión de este mapa.": "Нажмите P, чтобы посетить тюрьму на этой карте.",
+    "Habla con el guardia para empezar o cumplir la condena. Escape suspende la visita.": "Поговорите с охранником, чтобы начать или продолжить отбывать наказание. Escape прерывает визит.",
+    "Esperar un turno": "Подождать один ход",
+    "Cumplir condena local": "Начать отбывать наказание здесь",
+    "Presentarte al guardia tras la fuga. Vuelven a detenerte.": "Сдаться охраннику после побега. Вас снова задержат.",
+    "La invencibilidad hará que muera solo el verdugo.": "При неуязвимости погибнет только палач.",
+    "Pasadizo de fuga": "Тайный ход для побега",
+    "Tribunal de la prisión": "Тюремный суд",
+    "Estás de visita. El guardia te recibe en la primera parada.": "Вы здесь как посетитель. Охранник ждёт на первой остановке.",
+    "Escapas por el pasadizo.": "Вы сбегаете через тайный ход.",
+    "No habrá ejecución. Puedes cumplir la condena o escapar.": "Казни не будет. Можно отбыть срок или сбежать.",
+    "La inmortalidad te protege y el verdugo sobrevive.": "Бессмертие защитит вас, а палач останется жив.",
+    "No tienes protección contra la ejecución.": "У вас нет защиты от казни.",
+    "Cancelar. Sin protección, tu personaje puede morir de forma permanente.": "Отмена. Без защиты ваш персонаж может погибнуть навсегда.",
+    "Tras la fuga te quedan {n} turnos.": "После побега осталось ходов до конца срока: {n}.",
+    "Turnos de condena: {n}.": "Ходов до конца срока: {n}.",
+    "Paso cerrado. Habla con la persona encarcelada.": "Проход закрыт. Поговорите с заключённым.",
+    "Preguntar por el pasadizo": "Спросить о тайном ходе",
+    "El guardia te deja en libertad.": "Охранник выпускает вас на свободу.",
+    "Sobrevives y muere el verdugo. La prisión te deja en libertad.": "Вы выживаете, а палач погибает. Вас выпускают из тюрьмы.",
+    "Confirmar la ejecución de mi personaje": "Подтвердить казнь моего персонажа",
+    "Guardia de la prisión": "Тюремный охранник",
+    "Persona encarcelada": "Заключённый",
+    "{nombre} te muestra cómo abrir el pasadizo.": "{nombre} показывает, как открыть тайный ход.",
+    "Turnos de condena": "Срок наказания в ходах"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "textos": {
+    "Reliquias de época": "Di vật các thời đại",
+    "Eco del origen": "Tiếng vọng khởi nguyên",
+    "Tambor del lago": "Trống hồ",
+    "Sol de bronce": "Mặt trời đồng",
+    "Águila de Jano": "Đại bàng Janus",
+    "Campana del dragón": "Chuông rồng",
+    "Espejo de obsidiana": "Gương đá vỏ chai",
+    "Coro de trincheras": "Hợp xướng chiến hào",
+    "Aurora del convoy": "Bình minh đoàn hộ tống",
+    "Prisma de 1929": "Lăng kính năm 1929",
+    "Pulso de Puerto Bravo": "Nhịp đập Puerto Bravo",
+    "Alcance de la reliquia": "Tầm tác dụng của di vật",
+    "Radio del efecto": "Bán kính tác dụng",
+    "Daño por enemigo": "Sát thương lên mỗi kẻ địch",
+    "Máximo de enemigos": "Số kẻ địch tối đa",
+    "Segundos entre usos": "Số giây giữa hai lần sử dụng",
+    "Cargas por lote": "Số lượt dùng mỗi gói",
+    "Precio de las cargas": "Giá nạp di vật",
+    "Reliquia ficticia. A pie, fija con Q a un enemigo visible. Al disparar con Espacio alcanza hasta {n} enemigos en un radio de {r} metros.": "Di vật hư cấu. Khi đi bộ, nhấn Q để khóa một kẻ địch nhìn thấy được. Nhấn phím cách để đánh trúng tối đa {n} kẻ địch trong bán kính {r} mét.",
+    "carga de reliquia|cargas de reliquia": "lượt dùng di vật|lượt dùng di vật",
+    "Reclamar reliquia de época": "Nhận di vật của thời đại",
+    "Pulsa V durante la defensa del segundo puesto para repeler los ataques con una carga de {nombre}.": "Khi phòng thủ tại chốt thứ hai, nhấn V để dùng một lượt của {nombre} và đẩy lùi các đợt tấn công.",
+    "Pulsa V para abrir paso hasta el siguiente objetivo con una carga de {nombre}. Pulsa Intro al llegar.": "Nhấn V để dùng một lượt của {nombre} và mở đường đến mục tiêu tiếp theo. Khi đến nơi, nhấn Enter.",
+    "Reclama primero la reliquia de esta época.": "Hãy nhận di vật của thời đại này trước.",
+    "{nombre}. Enemigos alcanzados: {n}.": "{nombre}. Số kẻ địch trúng đòn: {n}."
+  }
+}

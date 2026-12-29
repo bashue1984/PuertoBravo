@@ -1,6 +1,6 @@
 """Conflictos locales persistentes. La coalición se elige por asunto, nunca por credo."""
 from . import choques_cabildo, rondas_cabildo, testamento, conflictos_barrios as CB, espiritu_estado as E, posesion_estado, reloj_epocas as RE
-from . import comunidades, llamadas_comunidad
+from . import comunidades, llamadas_comunidad, refugios_epocas
 from .i18n import tr
 from .menus import Menu, Opcion
 from .subsistemas import Subsistema, registrar
@@ -266,6 +266,23 @@ class Cabildos(Subsistema):
             comunidades.anunciar(self, p.lugar_cercano(12))
         if _estado(self.p):
             actualizar(self.p)
+            refugios_epocas.ronda(p, consultar(p), hora, _noticia)
+
+    def amparar(self, tipo, copia):
+        p = self.p
+        d = consultar(p)
+        if not d.get("activa") or RE.epoca(p) != "1929":
+            return
+        r = d.get("rondas", {}).get(tipo)
+        if not r or r["final"]:
+            return
+        if copia:
+            d["archivo_abierto"] = True
+        d["ayuda"] = True
+        r.update(final="refugio", busca=0.)
+        d["revision"] += 1
+        self.rondas.retirar(tipo)
+        _noticia(p, d, tr("Las familias han conseguido la libertad de una persona retenida. La patrulla se retira."))
 
     def _salto(self, horas, dormir=False):
         if _estado(self.p):

@@ -1,4 +1,4 @@
-# Puerto Bravo on Android, Preview 8
+# Puerto Bravo on Android, Preview 9
 
 This is an eight-language development preview based on the community codebase of **Puerto Bravo, Law of the Asphalt**. It runs offline, uses the community game's Python code and stores its own progress on the phone. The Windows release and its updates are independent.
 
@@ -6,9 +6,15 @@ This is an eight-language development preview based on the community codebase of
 
 Use a 64-bit ARM phone running Android 8.0 or newer. The test package also includes x86-64 for the Android emulator. It does not need a Windows installation. Use headphones at a comfortable volume for the direction cues. For self-voicing, install an offline voice for your chosen language in Android’s text-to-speech settings before playing. No screen reader or keyboard is required in this mode. TalkBack is still supported.
 
-Download [PuertoBravo-Android-preview-8.apk](https://github.com/bashue1984/PuertoBravo/releases/download/android-preview-8/PuertoBravo-Android-preview-8.apk). Look for **Puerto Bravo Preview 8** on your phone. If you have the signed GitHub Preview 2 through 7, save your story and install Preview 8 over it to keep your progress. Preview 1 remains separate. Uninstalling or clearing the app's storage removes its saves. There is no supported way to transfer saves between this preview and Windows.
+Download [PuertoBravo-Android-preview-9.apk](https://github.com/bashue1984/PuertoBravo/releases/download/android-preview-9/PuertoBravo-Android-preview-9.apk). Look for **Puerto Bravo Preview 9** on your phone. If you have the signed GitHub Preview 2 through 8, save your story and install Preview 9 over it to keep your progress. Preview 1 remains separate. Uninstalling or clearing the app's storage removes its saves. There is no supported way to transfer saves between this preview and Windows.
 
-## What to try in Preview 8
+## What to try in Preview 9
+
+**Direct touch also understands swipes.** With screen reader touch exploration off, swipe right from Play Puerto Bravo to hear Guided city walk. Double-tap anywhere to open it. You can still tap a visible button once. Wait a moment for a single tap, as the game checks for a second tap first. Swipe up for Quick actions and down for Back. To scroll a long list in Direct touch, drag slowly. Hold on the home screen to restore the three-button spoken layout.
+
+**If you hear two voices**, check whether your screen reader is still exploring by touch. With touch exploration on, use its normal gestures. With it off, the game uses the Android voice and filters repeated navigation events from its own buttons. The game does not mute or change your screen reader. Please tell us your Android and screen reader versions and which mode you used if the echo persists.
+
+The story includes the historical archive, both wartime campaigns, new prison choices, the Meridiano expedition and the new spells. The guided walk remains a separate introduction.
 
 Hold on the opening screen twice. You should hear the spoken welcome each time. Swipe right once for **Guided city walk**, then double-tap to enter. You can do this with your screen reader off. With touch exploration enabled, use the screen reader’s own gestures.
 
@@ -33,7 +39,7 @@ Gang bases are easier to find through the underworld menu. The list of downed pe
 
 ## Playing by ear
 
-On your first launch of Preview 8 with touch exploration off, spoken gestures are on. This resets the old Direct touch setting once, including when you upgrade from Preview 7. Saves and language choices stay in place. You can play by ear without finding a button. Up to three choices appear at once, with the arrow pad and command bars hidden. Wait for “Spoken gestures. Play Puerto Bravo selected.” Start gestures away from the very edges, where Android may handle them.
+A fresh install starts with spoken gestures when touch exploration is off. Updates from Preview 8 keep your Direct touch choice. Updates from an earlier preview start with spoken gestures. Saves and language choices stay in place. You can play by ear without finding a button. Up to three choices appear at once, with the arrow pad and command bars hidden. Wait for “Spoken gestures. Play Puerto Bravo selected.” Start gestures away from the very edges, where Android may handle them.
 
 - Swipe right or left to hear the next or previous control. Lists wrap. Keep swiping to hear all the choices. A single tap repeats the selection. Double-tap anywhere to choose it.
 - You can also drag a finger slowly across the visible choices to hear them. Lift your finger to leave a choice selected. Double-tap anywhere to activate it. A quick swipe moves through the list as usual.
@@ -41,7 +47,7 @@ On your first launch of Preview 8 with touch exploration off, spoken gestures ar
 - Swipe up for **Quick actions**, including **Repeat message**, **Keys** in a game, and **Gesture help**. The **Keys** panel includes recent messages and, in story mode, extra commands and keyboard shortcuts. Select a modifier such as Shift, then select a key. A swipe down closes the panel. For adjustable items, select the row by swiping to it, then swipe up and choose **Adjust left** or **Adjust right**.
 - On the street or in the guided walk, hold one finger still until you hear **Movement**. Now swipe in the direction you want to move. Swipe and keep your finger down to continue moving. Lift it to stop. A single tap repeats the last message. Double-tap to return to controls.
 - In a text field, choose **Next character**, **Previous character** or **Next group** and double-tap as often as needed. Return to **Add** to enter the selected character. You can add a space, delete, clear, review or **Submit**. For example, the first Add button inserts a lowercase A. Secret fields give a count when reviewed.
-- Hold one finger still on the home screen for about a second to restore spoken gestures. Holding again leaves gestures on, resets the selection to **Play Puerto Bravo** and repeats the welcome. To use ordinary buttons, swipe up for **Quick actions** on the home screen, swipe right twice from **Repeat message** to **Direct touch**, then double-tap. You can return with the hold or the **Use spoken gestures** button. Preview 8 remembers explicit choices after restarting.
+- Hold one finger still on the home screen for about a second to restore spoken gestures. Holding again leaves gestures on, resets the selection to **Play Puerto Bravo** and repeats the welcome. To use ordinary buttons, swipe up for **Quick actions** on the home screen, swipe right twice from **Repeat message** to **Direct touch**, then double-tap. You can return with the hold or the **Use spoken gestures** button. Preview 9 remembers explicit choices after restarting.
 
 In the steps below, **tap** means find the named control and double-tap in spoken mode, or touch it directly in direct mode.
 
@@ -107,7 +113,7 @@ In **Play Puerto Bravo**, open **Game audio** from the main menu or the street. 
 
 **Guided city walk** keeps its own directional cues and progress. This preview runs offline. The Android mixer uses stereo placement and up to eight long recordings or loops at once. Windows save transfers, the desktop updater, multiplayer and desktop voice generation are unavailable. Some inherited menus and instructions still mention desktop features.
 
-Preview 8 uses the Windows story, maps and language catalogues, including community translations. This preview is for testing on phones. Please report menus that still require a desktop key, lose focus or fail to speak.
+Preview 9 uses the Windows story, maps and language catalogues, including community translations. This preview is for testing on phones. Please report menus that still require a desktop key, lose focus or fail to speak.
 
 ## Feedback for testing
 

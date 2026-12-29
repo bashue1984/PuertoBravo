@@ -72,6 +72,11 @@ class GenteConocida(Subsistema):
         self.q = None                            # la persona de la calle que es alguien que conoces
         self.dicho = False
 
+    def abrir_ficha(self, pid):
+        """Una misma ficha de Vida social para los encuentros en la calle y las visitas."""
+        from . import menus_adultos
+        menus_adultos.vida_social(self.p, directo=pid)
+
     def conectar(self, eventos):
         eventos.escuchar("tiempo", self._al_tiempo)
 
@@ -273,8 +278,7 @@ class GenteConocida(Subsistema):
         def ficha():
             app.cerrar(m)
             if c["tipo"] == "social":
-                from . import menus_adultos
-                menus_adultos.vida_social(p, directo=c["datos"]["id"])
+                self.abrir_ficha(c["datos"]["id"])
             else:
                 encuentros.menu_quedar_conocido(p, c["datos"])
 

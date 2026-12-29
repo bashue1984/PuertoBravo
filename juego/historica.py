@@ -1,7 +1,7 @@
 """Vidas del presente y de 1929, con perfiles y genealogía independientes."""
 import copy
 
-from . import ciclo_vida as C, espiritu_estado as E, vidas_epocas as V
+from . import alimentos_infinitos, anillo_tiempo, ciclo_vida as C, espiritu_estado as E, vidas_epocas as V
 from . import familia_historica as F, menus_historica as UI, viajes_temporales as VT, menus_ugarte
 from .historia_ajustes import AJ
 from . import reloj_epocas as RE, inventario_epocas as IE, travesia_1912, epocas
@@ -102,18 +102,23 @@ class Historica(Subsistema):
         try:
             dia_salida = p.dia
             RE.entrar(p, clave)
-            if clave not in linea["perfiles"]:
+            nuevo = clave not in linea["perfiles"]
+            if nuevo:
                 linea["perfiles"][clave] = V.nuevo_pasado(p)
                 mundo_alma["eras"] = copy.deepcopy(e)
             mundo_alma["mundo_compartido"]["empresa_temporal"]["relojes"] = copy.deepcopy(RE.consultar(p))
             perfiles = mundo_alma["eras"]["lineas"][linea["id"]]["perfiles"]
+            legado = p.truco("legado_epocas")
             compartir = p.truco("inventario_epocas")
-            if compartir:
+            if legado:
+                IE.legado(p, perfiles[cambio["origen"]], perfiles[clave], dia_salida, nuevo)
+            elif compartir:
                 IE.compartir(p, perfiles[cambio["origen"]], perfiles[clave], dia_salida)
             cuerpo = V.activar(p, linea["id"], clave, perfiles[clave], mundo_alma, cambio["doble"])
             if not isinstance(cuerpo, dict) or cuerpo.get("id") == identidad:
                 return False
             aplicado = True
+            alimentos_infinitos.reiniciar_dia(p)
             if clave == V.PASADO:
                 F.iniciar(self)
             F.aplicar_casa(self)
@@ -129,8 +134,10 @@ class Historica(Subsistema):
             self.cambiando = False
         aviso = (tr("Cambias de vida terrenal: {nombre}. Compartes inventario con tu otra vida.") if compartir else
                  tr("Cambias de vida terrenal: {nombre}. Cada persona conserva su edad, sus relaciones y sus pertenencias."))
+        if legado:
+            aviso = tr("Cambias de vida terrenal: {nombre}. Te acompañan tus recuerdos, bienes y habilidades.")
         textos.append(aviso.format(nombre=(p.j.nombre + " " + p.j.apellido).strip()))
-        if not E.datos(p).get("revelada"):
+        if not legado and not E.datos(p).get("revelada"):
             textos.append(tr("Para quien vive esta vida, la otra época todavía es desconocida."))
         return True
 
@@ -152,6 +159,8 @@ class Historica(Subsistema):
         return bool(hechas.intersection(AJ.lista("finales")))
 
     def mision_completada(self, ident):
+        if ident == "nc00":
+            anillo_tiempo.legar(self.p)
         if ident == "nc01":
             menus_ugarte.ofrecer(self.p, ahora=True)
         if ident in AJ.lista("finales") and self.completada() and E.local(self.p):
@@ -166,6 +175,7 @@ class Historica(Subsistema):
             F.actualizar(self)
 
     def cargado(self):
+        anillo_tiempo.actualizar_baul(self.p)
         F.aplicar_casa(self)
         self.actualizar(0)
         VT.llegar(self.p)
@@ -205,7 +215,7 @@ class Historica(Subsistema):
             if not E.puede_actuar(p) or p.j.salud <= 0 or C.edad(p) < 18:
                 return []
             return menus_empresa_temporal.opciones_movil(p, solo_inmuebles=True)
-        return UI.opciones_movil(self) + menus_empresa_temporal.opciones_movil(p)
+        return UI.opciones_movil(self) + menus_empresa_temporal.opciones_movil(p) + anillo_tiempo.opciones(p)
 
     def casa_baul_presente(self):
         linea = V.actual(self.p)

@@ -1,0 +1,30 @@
+{
+  "textos": {
+    "Prisión de época": "Prisão de época",
+    "Pulsa P para visitar la prisión de este mapa.": "Pressione P para visitar a prisão deste mapa.",
+    "Habla con el guardia para empezar o cumplir la condena. Escape suspende la visita.": "Fale com o guarda para iniciar ou cumprir a pena. Escape suspende a visita.",
+    "Esperar un turno": "Esperar um turno",
+    "Cumplir condena local": "Cumprir pena local",
+    "Presentarte al guardia tras la fuga. Vuelven a detenerte.": "Apresente-se ao guarda após a fuga. Você voltará à prisão.",
+    "La invencibilidad hará que muera solo el verdugo.": "Com invencibilidade, só o carrasco morrerá.",
+    "Pasadizo de fuga": "Passagem de fuga",
+    "Tribunal de la prisión": "Tribunal da prisão",
+    "Estás de visita. El guardia te recibe en la primera parada.": "Você está de visita. O guarda espera na primeira parada.",
+    "Escapas por el pasadizo.": "Você escapa pela passagem.",
+    "No habrá ejecución. Puedes cumplir la condena o escapar.": "Não haverá execução. Você pode cumprir a pena ou fugir.",
+    "La inmortalidad te protege y el verdugo sobrevive.": "A imortalidade protege você e o carrasco sobrevive.",
+    "No tienes protección contra la ejecución.": "Você não tem proteção contra a execução.",
+    "Cancelar. Sin protección, tu personaje puede morir de forma permanente.": "Cancelar. Sem proteção, seu personagem pode morrer de forma permanente.",
+    "Tras la fuga te quedan {n} turnos.": "Após a fuga, ainda faltam {n} turnos.",
+    "Turnos de condena: {n}.": "Turnos de pena restantes: {n}.",
+    "Paso cerrado. Habla con la persona encarcelada.": "Passagem fechada. Fale com a pessoa presa.",
+    "Preguntar por el pasadizo": "Perguntar sobre a passagem",
+    "El guardia te deja en libertad.": "O guarda solta você.",
+    "Sobrevives y muere el verdugo. La prisión te deja en libertad.": "Você sobrevive e o carrasco morre. A prisão libera você.",
+    "Confirmar la ejecución de mi personaje": "Confirmar a execução do meu personagem",
+    "Guardia de la prisión": "Guarda da prisão",
+    "Persona encarcelada": "Pessoa presa",
+    "{nombre} te muestra cómo abrir el pasadizo.": "{nombre} mostra como abrir a passagem.",
+    "Turnos de condena": "Duração da pena em turnos"
+  }
+}

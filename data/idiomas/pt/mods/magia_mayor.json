@@ -1,0 +1,31 @@
+{
+  "textos": {
+    "Cataclismo de cristal": "Cataclismo de cristais",
+    "Cosecha de estrellas": "Colheita de estrelas",
+    "Círculo de vida": "Círculo da vida",
+    "Guardia de las sombras": "Guarda das sombras",
+    "Estudiar {nombre} con Mara": "Estudar {nombre} com Mara",
+    "Los cristales de práctica estallan al unísono.": "Os cristais de treino se estilhaçam ao mesmo tempo.",
+    "Las cestas vacías se llenan de frutos de luz.": "Os cestos vazios se enchem de frutos de luz.",
+    "Los rosales marchitos vuelven a florecer.": "As roseiras murchas voltam a florescer.",
+    "Tres sombras de tiza saludan a Mara y desaparecen.": "Três sombras desenhadas a giz cumprimentam Mara e desaparecem.",
+    "Fija con Q un enemigo a {m} metros. Inflige {n} de daño a un máximo de {b} enemigos visibles en un radio de {r} metros.": "Use Q para mirar em um inimigo a até {m} metros. Cause {n} de dano a até {b} inimigos visíveis num raio de {r} metros do alvo.",
+    "Crea {n} unidades de agua, materiales y piezas de vehículo para tus reservas.": "Adicione às suas reservas {n} unidades de cada recurso, água, materiais de construção e peças de veículos.",
+    "Recuperáis hasta {n} de salud tú y tus aliados en un radio de {r} metros.": "Você e seus aliados num raio de {r} metros recuperam até {n} pontos de vida cada.",
+    "Invoca hasta {b} sombras de enemigos caídos a {r} metros. Durante {s} segundos defienden tu posición. Cada una inflige {n} de daño cada {t} segundos.": "Invoque até {b} sombras de inimigos caídos num raio de {r} metros. Elas defendem sua posição por {s} segundos. Cada uma causa {n} de dano a cada {t} segundos.",
+    "{hechizo}. Enemigos alcanzados, {n}.": "{hechizo}. Inimigos atingidos, {n}.",
+    "No se han podido añadir suministros a tus reservas.": "Não foi possível repor seus suprimentos.",
+    "{hechizo}. Recibes {n} de agua, {n} materiales y {n} piezas.": "{hechizo}. Você recebe {n} unidades de água, {n} materiais e {n} peças.",
+    "Nadie necesita curación en el círculo.": "Ninguém no círculo precisa de cura.",
+    "{hechizo}. Personas curadas, {n}. Salud, {s}.": "{hechizo}. Pessoas curadas, {n}. Vida, {s}.",
+    "No hay sombras disponibles. Cada enemigo caído solo puede acudir una vez.": "Não há sombras disponíveis. Cada inimigo caído só pode ser invocado uma vez.",
+    "{hechizo}. Acuden {n} sombras durante {s} segundos.": "{hechizo}. Sombras invocadas, {n}. Duração, {s} segundos.",
+    "La guardia de las sombras se disipa.": "A guarda das sombras se dissipa.",
+    "La sombra de {nombre} ataca a {enemigo}.": "A sombra de {nombre} ataca {enemigo}.",
+    "Alcance del rayo o del cataclismo en metros": "Alcance do raio ou do cataclismo em metros",
+    "Radio del hechizo en metros": "Raio do feitiço em metros",
+    "Máximo de blancos o sombras": "Máximo de alvos ou sombras",
+    "Segundos entre ataques de las sombras": "Segundos entre ataques das sombras",
+    "Segundos que dura la guardia": "Duração da guarda em segundos"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "textos": {
+    "Ya recogiste el equipo de esta época.": "Вы уже получили снаряжение этой эпохи.",
+    "Ya tienes el equipo de esta época.": "У вас уже есть снаряжение этой эпохи.",
+    "Armas históricas": "Историческое оружие",
+    "Piedra de mano": "Камень для удара",
+    "Una piedra de río que cabe en la palma. Golpe corto, sin filo.": "Речная галька размером с ладонь. Короткий удар тупым предметом.",
+    "Lanza de caza de madera": "Деревянное охотничье копьё",
+    "Una antigua lanza de madera. Tiene más alcance que la piedra.": "Древнее деревянное копьё. Бьёт дальше камня.",
+    "Lanza de bronce": "Бронзовое копьё",
+    "Punta de bronce de la última Edad del Bronce sobre un asta larga.": "Наконечник позднего бронзового века на длинном древке.",
+    "Gladius romano": "Римский гладиус",
+    "Espada corta de una legión antigua, conservada como reliquia familiar.": "Короткий меч древнего легионера, семейная реликвия.",
+    "Maza medieval": "Средневековая булава",
+    "El peso de la cabeza hace que tardes en recuperar la guardia.": "После взмаха тяжёлое навершие мешает быстро вернуться в защитную стойку.",
+    "Espada ropera": "Рапира",
+    "Espada civil del siglo XVI. Estocadas rápidas.": "Гражданское оружие XVI века для быстрых выпадов.",
+    "Bayoneta de 1907": "Штык образца 1907 года",
+    "Bayoneta de la Gran Guerra. Se usa en la mano, separada del fusil.": "Штык времён Первой мировой войны. Держите его в руке отдельно от винтовки.",
+    "Fusil Lee-Enfield SMLE Mk III": "Винтовка Ли-Энфилд SMLE Mk III",
+    "Fusil de la Primera Guerra Mundial. Diez disparos por cargador.": "Винтовка Первой мировой войны. Десять патронов в магазине.",
+    "Fusil MAS-36": "Винтовка MAS-36",
+    "Fusil francés de la Segunda Guerra Mundial. Cinco disparos por cargador.": "Французская винтовка Второй мировой войны. Пять патронов в магазине.",
+    "Equipo histórico recibido. {lista}.": "Получено историческое снаряжение. {lista}.",
+    "Compra piezas históricas para el inventario o repón la munición de tus fusiles.": "Приобретите историческое оружие или пополните запас винтовочных патронов.",
+    "{nombre}. Precio: {precio}.": "{nombre}. Цена {precio}.",
+    "Munición para {nombre}": "Патроны для {nombre}"
+  }
+}

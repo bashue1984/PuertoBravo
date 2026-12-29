@@ -1,0 +1,25 @@
+{
+  "textos": {
+    "{pais}. Escudo activo desde el primer día. Mes {mes}, día {dia}. Quedan {saldo}.": "{pais}. Escudo ativo desde o primeiro dia. Mês {mes}, dia {dia}. Faltam {saldo}.",
+    "Libro público del escudo": "Livro público do escudo",
+    "El escudo cuesta {coste}. Está activo aunque el país no pueda pagar. Sin intereses ni sanciones. El libro tiene su propio calendario.": "O escudo custa {coste}. Continua ativo mesmo que o país não possa pagar. Não há juros nem multas. O livro tem um calendário próprio.",
+    "No llevas suficiente efectivo para pagar todo el saldo.": "Não tens dinheiro suficiente contigo para pagar todo o saldo.",
+    "¿Pagar {importe} de tu dinero en efectivo por el escudo de {pais}?": "Pagar {importe} do teu próprio bolso pelo escudo de {pais}?",
+    "Sí, pagar el saldo completo": "Sim, pagar o saldo total",
+    "Al cerrar el mes entra la renta y se paga el 5 por ciento del dinero disponible, hasta {tope} o el saldo pendiente. Tras liquidarlo, el 5 por ciento va a los servicios si están activos.": "No fim do mês, o tesouro recebe as receitas e paga 5 por cento dos fundos disponíveis, até ao limite de {tope} ou do saldo em dívida. Após a liquidação, os 5 por cento destinam-se aos serviços públicos se estiverem ativos.",
+    "Cada mes tiene 30 días. El cierre del mes también liquida el día de hoy. El tiempo de la partida no avanza.": "Cada mês tem 30 dias. Fechar o mês também encerra as contas de hoje. O tempo do jogo não avança.",
+    "Tesoro disponible {fondos}. Ingreso mensual {ingresos}.": "Fundos do tesouro {fondos}. Receita mensal {ingresos}.",
+    "Pagos del tesoro {cuotas}. En especie {especie}. Funciones {funciones}. Patrocinio {patrocinio}.": "Pagamentos do tesouro {cuotas}. Donativos em espécie {especie}. Espetáculos {funciones}. Patrocínio {patrocinio}.",
+    "Vivienda {vivienda}. Suministros {suministros}. Sanidad {sanidad}.": "Habitação {vivienda}. Água e energia {suministros}. Saúde {sanidad}.",
+    "Cerrar el día. Función pendiente de abono {pago}.": "Fechar o dia. Receita do espetáculo por creditar {pago}.",
+    "Cerrar el mes del libro": "Fechar o mês do livro",
+    "Organizar una función benéfica": "Organizar um espetáculo solidário",
+    "Taquilla {venta}, gastos {gastos}. Al cerrar el día se abona el 10 por ciento del beneficio neto.": "Bilheteira {venta}, despesas {gastos}. No fim do dia são creditados 10 por cento do lucro líquido.",
+    "La comunidad aporta hasta {importe} en cada categoría una vez al mes.": "A comunidade contribui com até {importe} em cada categoria uma vez por mês.",
+    "Ayuda local en alimentos": "Ajuda local em alimentos",
+    "Ayuda local en conocimientos": "Partilha local de conhecimentos",
+    "Ayuda local en medicinas": "Ajuda local em medicamentos",
+    "Pagar de mi bolsillo el saldo completo": "Pagar o saldo total do meu bolso",
+    "Pago voluntario en efectivo, previa confirmación. No se usa el banco ni el tesoro público.": "Pagamento voluntário em dinheiro, sujeito a confirmação. A tua conta bancária e o tesouro público mantêm-se intactos."
+  }
+}

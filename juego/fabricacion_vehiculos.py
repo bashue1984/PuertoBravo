@@ -3,6 +3,7 @@ import math
 
 from . import empresa_temporal as ET, espiritu_estado as E, ciclo_vida as C, realismo_vehiculos as RV
 from . import epocas, rehabilitacion as RH, vehiculos_epocas as VE, alivio_actividades as AA
+from . import recursos_infinitos as RI
 from .ajustes import Ajustes
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -40,7 +41,7 @@ def motivo(p, l, modelo):
     if modelo.get("barco") and VE.puerto(p) is None:
         return tr("No hay un embarcadero disponible en esta época.")
     piezas, euros, _ = coste(modelo)
-    if p.j.objetos.get(RH.COMPONENTES, 0) < piezas:
+    if not RI.hay(p, piezas=piezas):
         return tr("No tienes los componentes necesarios.")
     if p.j.dinero < euros:
         return tr("No tienes dinero suficiente para fabricar ese vehículo.")
@@ -63,7 +64,9 @@ def fabricar(p, l, modelo):
         return None
     if not p.pagar_sin_fiar(euros):
         return None
-    p.j.objetos[RH.COMPONENTES] -= piezas
+    if not RI.gastar(p, piezas=piezas):
+        p.j.dinero += euros
+        return None
     x, y = p.mundo.punto_libre(l.x, l.y)
     v = p.crear_vehiculo(modelo["id"], x, y, 0, None)
     p.mio_sec += 1

@@ -37,6 +37,9 @@ def _interior(m):
         yield "f", "Return to controls or leave"
     elif m.plano is not None:
         yield "l", "Indoor landmarks"
+        yield "u", "Start or stop walking"
+        if m.p.truco("teletransporte_u"):
+            yield "backquote", "Teleport to target"
     yield "j", "Talk"
     yield "q", "Select target"
     yield "tab", "Next radar target"
@@ -60,6 +63,7 @@ def _monteferro(m):
         yield "j", "Talk to target or nearest person"
         if m.control.vehiculo() is None:
             yield "g", "Prison directions"
+            yield "u", "Start or stop walking"
     yield "tab", "Where am I?"
     yield "shift+h", "Surrender to guards"
     yield "q", "Select target"
@@ -99,6 +103,9 @@ class Original:
         self.app = crear(carpeta, self.sonidos, _ESCRITORIO)
         from juego import menus, prision_prologo, cerraduras, ventanillas, combate_interiores, mejoras_automaticas
         from juego import espera_prision, sistemas, carretera_viaje, ferrocarril, vuelo_pantalla
+        from juego import senderos, cronicas_mundo, orbita, frentes_plano
+        self.mapas = (senderos.Senda, frentes_plano.Plano)
+        self.frente, self.cronica, self.orbita = frentes_plano.Plano, cronicas_mundo.Recorrido, orbita.Expedicion
         self.conduccion = (carretera_viaje.Viaje, ferrocarril.Cabina, vuelo_pantalla.Crucero)
         self.espera = espera_prision.Espera
         self.casa = sistemas.Interior
@@ -150,7 +157,7 @@ class Original:
     def _movimiento(self, m):
         if isinstance(m, self.interior):
             return not (getattr(m, "a_bordo", False) and getattr(m, "tipo", "") == "asiento")
-        return m is self.app.partida or isinstance(m, (self.prision, *self.conduccion))
+        return m is self.app.partida or isinstance(m, (self.prision, *self.conduccion, *self.mapas))
 
     def _entrada(self, m, clave):
         a = self.app
@@ -207,7 +214,51 @@ class Original:
                 if tipo != "pulsar":
                     a.teclas.discard(k)
 
+    def _ruta(self, m):
+        frente = isinstance(m, self.frente)
+        orbita = isinstance(m, self.orbita)
+        yield "return", "Interact"
+        yield "l", "Choose a stop"
+        yield "u", "Start or stop walking"
+        if m.p.truco("teletransporte_u"):
+            yield "backquote", "Teleport to target"
+        yield "c", "Where am I?"
+        if m.p.cfg["viajeros_epocas"] and (orbita or m.viajeros):
+            yield "j", "Locate travellers"
+        if m.p.cfg["prisiones_epocas"] and (frente or orbita or m.prision):
+            yield "p", "Visit prison"
+        if orbita:
+            from juego import laboratorio_orbital, poderes_orbita
+            yield "i", "Orbital powers"
+            if laboratorio_orbital.activo(m):
+                yield "x", "Orbital laboratory"
+            yield "period", "Wait one turn"
+            if m.patrulla:
+                yield "q", "Select target"
+                yield "space", "Attack"
+                yield "t", "Negotiate a truce"
+            if poderes_orbita.paso(m.p, m.d):
+                for tecla, rumbo in (("up", "North"), ("down", "South"), ("left", "West"), ("right", "East")):
+                    yield "shift+" + tecla, t("Long stride") + ". " + t(rumbo)
+        elif frente and m.combate:
+            yield "z", "Take cover"
+            yield "space", "Attack"
+            yield "v", "Use relic"
+        elif isinstance(m, self.cronica):
+            from juego import magia
+            yield "v", "Use relic"
+            if m.pagina.f["anio"] >= -300000 and magia.paso_en_relato(m.p):
+                yield "comma", "Prepare or put away Mist Step"
+                if m.niebla:
+                    yield "space", "Cast Mist Step"
+        yield "f1", "Game help"
+        yield "escape", "Back"
+
     def _pantalla(self, m):
+        # Las sendas heredan de Menu, pero aceptan movimiento y no tienen filas.
+        if isinstance(m, self.mapas):
+            titulo = str(m.ficha["anio"]) if isinstance(m, self.frente) else m.titulo
+            return titulo, [["tecla:" + k, nombre] for k, nombre in self._ruta(m)]
         if isinstance(m, self.menus.Menu):
             botones = list(self._menu(m))
             if isinstance(m, self.cerradura) and m.recinto is not None:
@@ -238,6 +289,8 @@ class Original:
                 botones.append(["tecla:shift+backquote", "Convert target to money"])
             botones.append(["tecla:lctrl", "Fire from vehicle"] if m.j.veh else ["tecla:space", "Attack"])
             botones.append(["tecla:0", "Holster or draw weapon"])
+            if not m.j.veh:
+                botones += [["tecla:comma", "Next weapon or spell"], ["tecla:r", "Reload"]]
             if self.medios.fichas:
                 botones.append(["audio", "Game audio"])
             return "Puerto Bravo", botones
@@ -277,7 +330,7 @@ class Original:
         m = a.pila[-1]
         # Android suspende los pulsos mientras el menú está abierto. Una operación de caja
         # debe aplicar las mejoras antes de presentar de nuevo los importes, sin avanzar el reloj.
-        if (isinstance(m, self.menus.Menu) and a.partida and clave not in ("inicio", "tick", "repetir")
+        if (isinstance(m, self.menus.Menu) and not isinstance(m, self.mapas) and a.partida and clave not in ("inicio", "tick", "repetir")
                 and not clave.startswith(("soltar:", "foco:"))):
             self.revisar_mejoras(a.partida)
         if m is a.partida and m is not antes and not a.voz.registro:
@@ -310,7 +363,7 @@ class Original:
             mensajes.clear()
         elif clave == "inicio":
             texto = self.ultimo
-        menu = isinstance(m, self.menus.Menu)
+        menu = isinstance(m, self.menus.Menu) and not isinstance(m, self.mapas)
         datos = dict(titulo=titulo, texto=texto, opciones=opciones, sonidos=sonidos,
                      caminar=not (entrada or isinstance(m, self.menus.Dialogo)),
                      calle=self._movimiento(m), escribir=entrada,

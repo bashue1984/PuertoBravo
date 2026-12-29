@@ -1,0 +1,20 @@
+{
+  "textos": {
+    "Arco de caza": "Hunting bow",
+    "Arco de la Edad del Bronce. Dispara una flecha silenciosa cada vez.": "A Bronze Age bow. Fires one silent arrow at a time.",
+    "flecha|flechas": "arrow|arrows",
+    "Balista": "Ballista",
+    "Máquina romana de tiro preciso. Lanza un virote pesado.": "An accurate Roman siege engine. Fires a heavy bolt.",
+    "virote|virotes": "bolt|bolts",
+    "Catapulta": "Catapult",
+    "Máquina romana que lanza una piedra. Dispara más a menudo que el trabuquete.": "A Roman siege engine that hurls a stone. Fires more often than the trebuchet.",
+    "piedra|piedras": "stone|stones",
+    "Trabuquete": "Trebuchet",
+    "Máquina medieval de gran alcance. Lanza una piedra pesada y tarda en volver a disparar.": "A long-range medieval siege engine. Hurls a heavy stone and takes a while to fire again.",
+    "Arco y armas de asedio": "Bow and siege weapons",
+    "Proyectiles de reserva por lote": "Reserve projectiles per pack",
+    "Compra piezas históricas o repón flechas, virotes, piedras y munición de fusil.": "Buy historical weapons or restock arrows, bolts, stones and rifle ammunition.",
+    "Ya hay un proyectil preparado.": "A projectile is already loaded.",
+    "Daño: {dano}. Alcance: {alcance} metros. Tiempo entre disparos: {cadencia} s. Q fija el objetivo, Espacio dispara y R recarga.": "Damage {dano}. Range {alcance} metres. Time between shots {cadencia} s. Press Q to lock on, Space to fire and R to reload."
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "textos": {
+    "Acceso al puerto": "Вход в порт",
+    "Acceso a la vía": "Подход к путям",
+    "Tinglado del puerto": "Портовый склад",
+    "Estación de campaña": "Полевая станция",
+    "Embarcadero": "Причал",
+    "{anio}. {titular} Flechas para andar, U para ir al objetivo. F1 para las teclas.": "{anio} год. {titular} Ходите стрелками или нажмите U, чтобы пойти к цели. F1 озвучит клавиши.",
+    "Flechas para andar. G o L elige destino. U inicia o detiene el paseo. Con el truco, acento grave o Mayúsculas U te lleva allí. Tab o C dice la posición. Intro actúa en cada punto. F o Escape vuelve al diario sin perder el progreso.": "Ходите стрелками. G или L выбирает пункт назначения. Клавиша U начинает или останавливает движение к нему. Если включён чит, нажмите клавишу обратной кавычки или Shift плюс U для телепортации. Tab или C сообщает вашу позицию. На каждой остановке нажмите Enter, чтобы выполнить задание. F или Escape вернёт вас к дневнику без потери прогресса.",
+    "En el segundo punto, Z para cubrirte y Espacio para disparar. Repite con cada ataque. Dos impactos te obligan a retroceder.": "Во второй точке нажмите Z, чтобы укрыться, и пробел, чтобы выстрелить. Повторяйте при каждой атаке. После двух попаданий придётся отступить.",
+    "{nombre}, aquí.": "{nombre}, здесь.",
+    "{nombre}. Pasos: {n}. Sigue al {rumbo}.": "{nombre}. Осталось шагов: {n}. Направление — {rumbo}.",
+    "Columna {x}, fila {y}.": "Столбец {x}, строка {y}.",
+    "A cubierto. Espacio para disparar.": "Вы в укрытии. Нажмите пробел, чтобы выстрелить.",
+    "¡Te disparan! Z para cubrirte.": "По вам стреляют! Нажмите Z, чтобы укрыться.",
+    "{nombre}. {accion} Pulsa Intro.": "{nombre}. {accion} Нажмите Enter.",
+    "Plano del diario. Intro fija el destino.": "Карта дневника. Нажмите Enter, чтобы задать пункт назначения.",
+    "Paso cerrado.": "Путь закрыт.",
+    "Necesitas el truco de teletransporte. Pulsa U para caminar.": "Нужен чит телепортации. Нажмите U, чтобы пойти пешком.",
+    "Se retiran. Paso libre.": "Они отступают. Путь свободен.",
+    "Rechazas el primer ataque. Vuelven por el otro lado.": "Первая атака отбита. Они возвращаются с другой стороны.",
+    "Te alcanzan. Otro impacto y tendrás que retroceder. Z para cubrirte.": "В вас попали. Ещё одно попадание, и придётся отступить. Нажмите Z, чтобы укрыться.",
+    "Tu gente te pone a salvo. Vuelve a intentar la defensa.": "Товарищи выводят вас в безопасное место. Попробуйте снова защитить позицию.",
+    "Primer objetivo cumplido.": "Первая цель достигнута."
+  }
+}

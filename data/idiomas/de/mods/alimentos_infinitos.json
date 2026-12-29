@@ -1,0 +1,20 @@
+{
+  "textos": {
+    "Alimentos infinitos": "Unbegrenzte Lebensmittel",
+    "En Inventario, Comida y bebida, Comida y compra que llevas, elige comida fresca, podrida, envenenada o podrida y envenenada. Tu bolsa y tus cocinas no se quedan sin comida y lo fresco no caduca. Se mantienen los límites de la bolsa y las reglas de comida peligrosa. Solo sin conexión.": "Unter Inventar, Essen und Trinken, Essen und Einkäufe, die du bei dir hast, wählst du frische, verdorbene, vergiftete oder verdorbene und vergiftete Lebensmittel. Der Vorrat in deiner Tasche und deinen Küchen geht nie aus. Frisches bleibt frisch. Die Taschengröße und die Regeln für gefährliches Essen gelten weiterhin. Nur offline.",
+    "Fresca": "Frisch",
+    "Podrida": "Verdorben",
+    "Envenenada": "Vergiftet",
+    "Podrida y envenenada": "Verdorben und vergiftet",
+    ", reserva infinita": ", unbegrenzter Vorrat",
+    "No cabe otra ración en tu bolsa.": "In deiner Tasche ist kein Platz für eine weitere Portion.",
+    "En tu bolsa: {lote}.": "In deiner Tasche: {lote}.",
+    "Intro añade una unidad gratis en el estado elegido. Ocupa un sitio en la bolsa.": "Mit Eingabe erhältst du kostenlos eine Einheit im gewählten Zustand. Sie belegt einen Platz in deiner Tasche.",
+    "Elige un producto de la reserva en este estado. No cambia lo que ya llevas.": "Wähle aus dem Vorrat ein Produkt in diesem Zustand. Was du schon bei dir hast, bleibt unverändert.",
+    "Elige una ración gratis de la reserva. Lo fresco no caduca. Puedes mover o tirar lo que llevas.": "Wähle eine kostenlose Portion aus dem Vorrat. Frisches bleibt frisch. Du kannst die Sachen weiterhin umlagern oder wegwerfen.",
+    "Comida arrojadiza y envenenamiento": "Lebensmittel werfen und vergiften",
+    ", envenenada": ", vergiftet",
+    "Lanzar o envenenar: {nombre}": "Werfen oder vergiften: {nombre}",
+    "caducado": "verdorben"
+  }
+}

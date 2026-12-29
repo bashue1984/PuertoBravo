@@ -1,0 +1,31 @@
+{
+  "textos": {
+    "Cataclismo de cristal": "水晶浩劫",
+    "Cosecha de estrellas": "星辰丰收",
+    "Círculo de vida": "生命之环",
+    "Guardia de las sombras": "暗影卫队",
+    "Estudiar {nombre} con Mara": "跟玛拉研习{nombre}",
+    "Los cristales de práctica estallan al unísono.": "练习用的水晶同时碎裂。",
+    "Las cestas vacías se llenan de frutos de luz.": "空篮子里盛满了发光的果实。",
+    "Los rosales marchitos vuelven a florecer.": "枯萎的玫瑰丛重新开花。",
+    "Tres sombras de tiza saludan a Mara y desaparecen.": "三个用粉笔画出的影子向玛拉问好，随后消失了。",
+    "Fija con Q un enemigo a {m} metros. Inflige {n} de daño a un máximo de {b} enemigos visibles en un radio de {r} metros.": "按Q锁定{m}米内的敌人。对目标周围{r}米内最多{b}名可见敌人各造成{n}点伤害。",
+    "Crea {n} unidades de agua, materiales y piezas de vehículo para tus reservas.": "为库存补充水、建筑材料和载具零件各{n}单位。",
+    "Recuperáis hasta {n} de salud tú y tus aliados en un radio de {r} metros.": "你和周围{r}米内的盟友各恢复最多{n}点生命值。",
+    "Invoca hasta {b} sombras de enemigos caídos a {r} metros. Durante {s} segundos defienden tu posición. Cada una inflige {n} de daño cada {t} segundos.": "从周围{r}米内倒下的敌人身上召唤最多{b}个暗影。它们会守护你{s}秒，每个暗影每{t}秒造成{n}点伤害。",
+    "{hechizo}. Enemigos alcanzados, {n}.": "{hechizo}。击中{n}名敌人。",
+    "No se han podido añadir suministros a tus reservas.": "无法向库存添加补给。",
+    "{hechizo}. Recibes {n} de agua, {n} materiales y {n} piezas.": "{hechizo}。获得{n}单位水、{n}份材料和{n}个零件。",
+    "Nadie necesita curación en el círculo.": "环内无人需要治疗。",
+    "{hechizo}. Personas curadas, {n}. Salud, {s}.": "{hechizo}。治疗了{n}人。生命值{s}。",
+    "No hay sombras disponibles. Cada enemigo caído solo puede acudir una vez.": "没有可召唤的暗影。每名倒下的敌人只能召唤一次。",
+    "{hechizo}. Acuden {n} sombras durante {s} segundos.": "{hechizo}。召唤了{n}个暗影，持续{s}秒。",
+    "La guardia de las sombras se disipa.": "暗影卫队消散了。",
+    "La sombra de {nombre} ataca a {enemigo}.": "{nombre}的暗影攻击了{enemigo}。",
+    "Alcance del rayo o del cataclismo en metros": "闪电或浩劫的射程，单位为米",
+    "Radio del hechizo en metros": "法术半径，单位为米",
+    "Máximo de blancos o sombras": "目标或暗影数量上限",
+    "Segundos entre ataques de las sombras": "暗影攻击间隔秒数",
+    "Segundos que dura la guardia": "卫队持续秒数"
+  }
+}

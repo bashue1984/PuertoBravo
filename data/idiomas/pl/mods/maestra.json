@@ -1,0 +1,19 @@
+{
+  "textos": {
+    "Todos los hechizos": "Wszystkie zaklęcia",
+    "En I, Armas, puedes elegir todos los hechizos disponibles sin aprenderlos. Al apagar el truco solo conservas los que aprendiste. Se mantienen los límites de edad, época y modo pacifista. Solo sin conexión.": "W menu I, Broń możesz wybrać każde dostępne zaklęcie bez nauki. Po wyłączeniu kodu zachowasz tylko poznane zaklęcia. Nadal obowiązują ograniczenia wieku, epoki i trybu pacyfistycznego. Tylko offline.",
+    "Elige una lección para demostrar el hechizo. Solo gastarás concentración. No se aprende de forma permanente.": "Wybierz lekcję, aby pokazać zaklęcie. Zużyjesz tylko koncentrację i nie poznasz zaklęcia na stałe.",
+    "¿Conque ya lo sabes? A ver, enséñame cómo se hace.": "Już to umiesz? Pokaż mi zatem, jak to się robi.",
+    "Pulsa Espacio para lanzar {nombre} en la sala de práctica.": "Naciśnij spację, aby rzucić zaklęcie {nombre} w sali ćwiczeń.",
+    "Sí, he hecho trampa.": "Tak, to było oszustwo.",
+    "No, no he hecho trampa.": "Nie, wszystko było uczciwe.",
+    "Escuchar de nuevo a la maestra": "Posłuchaj nauczycielki jeszcze raz",
+    "La grieta del cuenco se cierra.": "Pęknięcie w misce znika.",
+    "Apareces al otro lado del círculo de tiza.": "Pojawiasz się po drugiej stronie kredowego kręgu.",
+    "El rayo enciende las tres lámparas.": "Piorun zapala wszystkie trzy lampy.",
+    "¡Impresionante! Ni yo lo habría hecho mejor. Dime, ¿has hecho trampa?": "Imponujące! Sama nie zrobiłabym tego lepiej. Powiedz, czy to było oszustwo?",
+    "Aprecio tu sinceridad.": "Cenię twoją szczerość.",
+    "En ese caso, recuerda esto para otra ocasión.": "W takim razie zapamiętaj to na przyszłość.",
+    "Hacer trampa está bien, pero recuerda que la magia siempre tiene un precio. Esta vez no lo pagarás tú. Lo pagará alguien o algo más. El universo no tolera las deudas. Si exige la vida de un ser inmortal, otra vida mortal ocupará su lugar para saldar la cuenta.": "Można oszukiwać, ale pamiętaj, że magia zawsze ma swoją cenę. Tym razem zapłaci ją za ciebie ktoś lub coś innego. Wszechświat nie lubi długów. Jeśli zażąda życia nieśmiertelnej istoty, jej miejsce zajmie życie śmiertelnika, aby spłacić dług."
+  }
+}

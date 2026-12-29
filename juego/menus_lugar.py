@@ -6,7 +6,7 @@ from . import premisas_identidad as PI, menus_operacion_negocio as MON
 from . import contenido
 from . import estres_personas as EP
 from .i18n import tr
-from . import ediciones_frente, menus_equipo_fs
+from . import armas_epocas, ediciones_frente, menus_equipo_fs
 import random
 from . import mundo as M
 from .combate import ayuda_arma, ficha_corta
@@ -14,7 +14,7 @@ from .menus import Menu, Opcion, ampliar_menu
 from .suenos import regalado_a
 from . import sistemas, espiritu_estado as espiritu
 from . import rehabilitacion, combate_interiores, sanatorios
-from . import navegacion_interiores, menus_comercio_local, servicios_carretera
+from . import navegacion_interiores, menus_comercio_local, servicios_carretera, cerraduras_codigo
 from . import menus_reparto_leche, menus_trapero, menus_ugarte
 from . import equipo_especial
 from . import trucos_juegos, trucos_supervivencia as TS
@@ -180,6 +180,8 @@ def lugar(p, l, *, ampliar_sin_menu=False, pasajero=False):
             app.son("error")
             app.decir(motivo, True)
             return
+    if l.id in ("datos_puerto_terminal", "datos_torres_terminal") and l.mapa + "_terminal" == l.id:
+        return cerraduras_codigo.terminal(p, l, lambda: navegacion_interiores.presente(p, l, jugador=j))
     if trucos_justicia.abrir(p, l):
         if app.pila:
             _ampliar_edificio(p, l, app.pila[-1])
@@ -976,6 +978,7 @@ def _armeria(p, l):
         lista += equipo_especial.opciones_tienda(p)
         lista += equipo_especial.opciones_armas(p,comprar,factor)
         lista += menus_equipo_fs.opcion(p, comprar=comprar, factor=factor, precio=precio_arma)
+        lista += armas_epocas.opcion(p, comprar, factor, precio_arma)
         lista += vigilancia_armas.opciones_armas(p, comprar, factor)
         lista += __import__("juego.trucos_mundo", fromlist=["x"]).armeria(p, Opcion, comprar, factor, lambda: m.refrescar(False))      # las minas, el lanzallamas y el extintor (trucos)
         if p.datos.get("coleccion_frente"):

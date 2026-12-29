@@ -1,0 +1,30 @@
+{
+  "textos": {
+    "Prisión de época": "Więzienie z epoki",
+    "Pulsa P para visitar la prisión de este mapa.": "Naciśnij P, by odwiedzić więzienie na tej mapie.",
+    "Habla con el guardia para empezar o cumplir la condena. Escape suspende la visita.": "Porozmawiaj ze strażnikiem, by rozpocząć lub odbyć karę. Escape zawiesza wizytę.",
+    "Esperar un turno": "Poczekaj jedną turę",
+    "Cumplir condena local": "Rozpocznij odbywanie kary na miejscu",
+    "Presentarte al guardia tras la fuga. Vuelven a detenerte.": "Zgłoś się do strażnika po ucieczce. Znów trafisz do aresztu.",
+    "La invencibilidad hará que muera solo el verdugo.": "Dzięki nietykalności zginie tylko kat.",
+    "Pasadizo de fuga": "Przejście do ucieczki",
+    "Tribunal de la prisión": "Sąd więzienny",
+    "Estás de visita. El guardia te recibe en la primera parada.": "Jesteś gościem. Strażnik czeka przy pierwszym przystanku.",
+    "Escapas por el pasadizo.": "Uciekasz przejściem.",
+    "No habrá ejecución. Puedes cumplir la condena o escapar.": "Nie będzie egzekucji. Możesz odbyć karę lub uciec.",
+    "La inmortalidad te protege y el verdugo sobrevive.": "Nieśmiertelność cię chroni, a kat przeżyje.",
+    "No tienes protección contra la ejecución.": "Nie masz ochrony przed egzekucją.",
+    "Cancelar. Sin protección, tu personaje puede morir de forma permanente.": "Anuluj. Bez ochrony twoja postać może zginąć na zawsze.",
+    "Tras la fuga te quedan {n} turnos.": "Po ucieczce pozostało ci do odbycia tyle tur: {n}.",
+    "Turnos de condena: {n}.": "Liczba tur do końca kary: {n}.",
+    "Paso cerrado. Habla con la persona encarcelada.": "Przejście zamknięte. Porozmawiaj z więźniem.",
+    "Preguntar por el pasadizo": "Zapytaj o przejście",
+    "El guardia te deja en libertad.": "Strażnik cię zwalnia.",
+    "Sobrevives y muere el verdugo. La prisión te deja en libertad.": "Przeżywasz, a kat ginie. Odzyskujesz wolność.",
+    "Confirmar la ejecución de mi personaje": "Potwierdź egzekucję mojej postaci",
+    "Guardia de la prisión": "Strażnik więzienny",
+    "Persona encarcelada": "Więzień",
+    "{nombre} te muestra cómo abrir el pasadizo.": "{nombre} pokazuje ci, jak otworzyć przejście.",
+    "Turnos de condena": "Długość kary w turach"
+  }
+}

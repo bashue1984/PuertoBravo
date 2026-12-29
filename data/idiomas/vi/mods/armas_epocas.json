@@ -1,0 +1,29 @@
+{
+  "textos": {
+    "Ya recogiste el equipo de esta época.": "Bạn đã nhận trang bị thời kỳ này rồi.",
+    "Ya tienes el equipo de esta época.": "Bạn đã có trang bị thời kỳ này.",
+    "Armas históricas": "Vũ khí lịch sử",
+    "Piedra de mano": "Đá cầm tay",
+    "Una piedra de río que cabe en la palma. Golpe corto, sin filo.": "Viên đá cuội vừa lòng bàn tay, dùng để đánh gần bằng mặt tù.",
+    "Lanza de caza de madera": "Lao săn bằng gỗ",
+    "Una antigua lanza de madera. Tiene más alcance que la piedra.": "Lao gỗ cổ xưa, tầm với xa hơn đá.",
+    "Lanza de bronce": "Giáo đồng",
+    "Punta de bronce de la última Edad del Bronce sobre un asta larga.": "Mũi giáo cuối thời đại đồ đồng trên cán dài.",
+    "Gladius romano": "Đoản kiếm La Mã",
+    "Espada corta de una legión antigua, conservada como reliquia familiar.": "Kiếm ngắn của một quân đoàn xưa, được lưu giữ làm kỷ vật gia đình.",
+    "Maza medieval": "Chùy trung cổ",
+    "El peso de la cabeza hace que tardes en recuperar la guardia.": "Đầu chùy nặng khiến bạn mất thêm thời gian để trở về thế thủ.",
+    "Espada ropera": "Kiếm rapier",
+    "Espada civil del siglo XVI. Estocadas rápidas.": "Kiếm dân sự thế kỷ XVI, đâm nhanh.",
+    "Bayoneta de 1907": "Lưỡi lê mẫu 1907",
+    "Bayoneta de la Gran Guerra. Se usa en la mano, separada del fusil.": "Lưỡi lê từ Thế chiến thứ nhất. Cầm tay và dùng riêng với súng.",
+    "Fusil Lee-Enfield SMLE Mk III": "Súng trường Lee-Enfield SMLE Mk III",
+    "Fusil de la Primera Guerra Mundial. Diez disparos por cargador.": "Súng trường Thế chiến thứ nhất. Mỗi hộp tiếp đạn có mười viên.",
+    "Fusil MAS-36": "Súng trường MAS-36",
+    "Fusil francés de la Segunda Guerra Mundial. Cinco disparos por cargador.": "Súng trường Pháp từ Thế chiến thứ hai. Mỗi hộp tiếp đạn có năm viên.",
+    "Equipo histórico recibido. {lista}.": "Đã nhận trang bị lịch sử. {lista}.",
+    "Compra piezas históricas para el inventario o repón la munición de tus fusiles.": "Mua vũ khí lịch sử cho hành trang hoặc bổ sung đạn súng trường.",
+    "{nombre}. Precio: {precio}.": "{nombre}. Giá {precio}.",
+    "Munición para {nombre}": "Đạn cho {nombre}"
+  }
+}

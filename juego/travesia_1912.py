@@ -1,5 +1,5 @@
 """Primera página del diario. Un solo cruce de época, un cuerpo y un pago por turno."""
-from . import ciclo_vida as C, espiritu_estado as E, pasaje, trayectoria, vidas_epocas as V
+from . import ciclo_vida as C, espiritu_estado as E, moda_historica, pasaje, trayectoria, vidas_epocas as V
 from .entidades import Vehiculo
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -9,7 +9,8 @@ def comenzar(p):
     linea = V.actual(p)
     linea["titanic"] = {"cuerpo": C.cuerpo(p)["id"], "turno": 0, "litera": False,
                         "mando": False, "terminada": False, "salvado": False}
-    p.j.dinero = p.j.banco = 0
+    if not p.truco("legado_epocas"):
+        p.j.dinero = p.j.banco = 0
 
 
 def pendiente(p):
@@ -107,7 +108,8 @@ def abrir(p):
     def titulo():
         grabar()
         suceso = (
-            tr("No tienes casa ni dinero. Conservas lo aprendido en tu infancia. Entradas del diario: {n}.").format(n=diario),
+            (tr("Llegas con el legado de tus otras vidas. Entradas del diario: {n}.") if p.truco("legado_epocas")
+             else tr("No tienes casa ni dinero. Conservas lo aprendido en tu infancia. Entradas del diario: {n}.")).format(n=diario),
             tr("Marinería. Has ganado una litera. Te ofrecen la guardia nocturna."),
             tr("Vigía. Lidia ha visto hielo. La tripulación necesita un simulacro."),
             tr("Oficial. El capitán Vidal prohíbe a Lidia manejar las máquinas. Puedes pedir una votación para relevarlo."),
@@ -127,6 +129,7 @@ def abrir(p):
         ops.append(Opcion(tr("Recorrer el Titanic"), recorrer,
                           ayuda=tr("Usa L para visitar las salas o responder a la alerta de hielo. F vuelve al diario.")))
         ops.extend(trayectoria.opcion(p, d, vigente, empezar))
+        ops.extend(moda_historica.opciones(p, 1912))
         ops.append(Opcion(tr("Continuar en 1929"), lambda: app.cerrar(menu) if vigente() else None,
                           ayuda=tr("Termina la travesía con tu cargo actual. Escape también pasa a 1929.")))
         return ops

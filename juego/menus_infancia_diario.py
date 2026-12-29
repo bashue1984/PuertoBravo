@@ -9,6 +9,10 @@ def titulo():
     return tr("Expediente de tu infancia")
 
 
+def _ayuda_compartida():
+    return tr("Lees la infancia compartida de esta partida. Consultarla no repite actividades ni concede premios.")
+
+
 def ayuda():
     return tr("Consulta tu escolaridad, resultados reales y vivencias infantiles. Es un registro personal de solo lectura, separado de los logros del juego. Si quedan deberes correctivos, una opción aparte permite resolverlos sin cambiar calificaciones, conceder premios ni adelantar el reloj.")
 
@@ -31,7 +35,7 @@ def opcion(p, origen):
         if _vigente(p, jugador, cuerpo, menu):
             _abrir(p, jugador, cuerpo)
 
-    o = Opcion(titulo(), abrir, ayuda=ayuda())
+    o = Opcion(titulo(), abrir, ayuda=_ayuda_compartida() + " " + ayuda())
     o.grupo_movil = "tu"
     return o
 
@@ -77,15 +81,15 @@ def _detalle(fila):
             dia=fin["dia"], edad=round(fin["edad_dias"] / DIAS_ANIO, 2))
 
 
+def _totales(datos):
+    return tr("Totales guardados: {asistencias} días de asistencia, {tareas} tareas, {faltas} faltas y {avisos} avisos.").format(
+        **{k: datos.get(k, 0) for k in D.CONTADORES})
+
+
 def _abrir(p, jugador, cuerpo, archivo=None):
-    datos = jugador.infancia.datos
     ident = cuerpo.get("id") if isinstance(cuerpo, dict) else ""
-    filas = D.entradas(datos, ident)
-    if datos.get("expediente_persona", ident) != ident:
-        datos = {k: v for k, v in datos.items() if k not in D.CONTADORES}
-    if archivo is not None:
-        datos = archivo["expediente"].get("totales", {})
-        filas = archivo["expediente"].get("filas", [])
+    ficha = D.compartida(p) if archivo is None else archivo["expediente"]
+    filas = ficha.get("filas", [])
 
     def listado(escolar):
         if not _vigente(p, jugador, cuerpo, menu):
@@ -98,16 +102,29 @@ def _abrir(p, jugador, cuerpo, archivo=None):
         p.app.abrir(Menu(p.app, tr("Escolaridad y resultados") if escolar else tr("Cuenta de tu infancia"), ops,
                         intro=tr("Solo lectura. Flechas para recorrer las entradas, Intro para volver a oírlas y F1 para sus resultados y asistencia.")))
 
-    resumen = tr("Totales guardados: {asistencias} días de asistencia, {tareas} tareas, {faltas} faltas y {avisos} avisos.").format(
-        **{k: datos.get(k, 0) for k in D.CONTADORES})
-    ops = [Opcion(resumen, ayuda=tr(
-                "Estos son los totales nativos, que pueden incluir años anteriores al diario. No equivalen a calificaciones ni reconstruyen entradas antiguas.")),
+    resumen = _totales(ficha.get("totales", {}))
+    detalle = tr("Estos son los totales nativos, que pueden incluir años anteriores al diario. No equivalen a calificaciones ni reconstruyen entradas antiguas.")
+    propia = None
+    if archivo is None:
+        resumen = tr("Infancia compartida") + ". " + resumen
+        detalle = _ayuda_compartida() + " " + detalle
+        if ficha["persona"] != ident:
+            propia = D.personal(jugador.infancia.datos, ident)
+            resumen += " " + tr("Expediente personal") + ". " + _totales(propia["totales"])
+    ops = [Opcion(resumen, ayuda=detalle),
            Opcion(tr("Escolaridad y resultados"), lambda: listado(True), ayuda=tr(
                 "Lee las clases en el centro o en casa, los deberes, las ausencias y los avisos. Las lecciones nativas no asignan notas numéricas; solo se muestra una evaluación si hubo una pregunta real.")),
            Opcion(tr("Cuenta de tu infancia"), lambda: listado(False), ayuda=tr(
                 "Lee las elecciones registradas de escuela, casa, parques, juegos y amistades. La alimentación rutinaria, el descanso y los avances automáticos no llenan el diario."))]
     tarea = None
     if archivo is None:
+        def abrir_anterior(registro):
+            if _vigente(p, jugador, cuerpo, menu):
+                _abrir(p, jugador, cuerpo, registro)
+
+        if propia and propia["filas"]:
+            ops.append(Opcion(tr("Expediente personal"), lambda: abrir_anterior({"expediente": propia}),
+                              ayuda=ayuda()))
         if notas_infancia.pendiente(p.sis.infancia) is not None:
             tarea = notas_infancia.opcion(p.sis.infancia, lambda: menu)
             ops.append(tarea)
@@ -115,14 +132,11 @@ def _abrir(p, jugador, cuerpo, archivo=None):
             if registro["id"] == ident:
                 continue
 
-            def abrir_anterior(ficha=registro):
-                if _vigente(p, jugador, cuerpo, menu):
-                    _abrir(p, jugador, cuerpo, ficha)
-
             nombre = (registro.get("nombre", "") + " " + registro.get("apellido", "")).strip()
             ops.append(Opcion(tr("Expediente anterior: {nombre}, día {dia}").format(
-                nombre=nombre, dia=registro.get("dia", 0)), abrir_anterior,
+                nombre=nombre, dia=registro.get("dia", 0)), lambda r=registro: abrir_anterior(r),
                 ayuda=tr("Hechos guardados de un cuerpo anterior, atribuidos a quien los vivió. No se inventan notas ni actividades.")))
     menu = Menu(p.app, titulo(), lambda: [o for o in ops if o is not tarea
-                or notas_infancia.pendiente(p.sis.infancia) is not None], intro=ayuda())
+                or notas_infancia.pendiente(p.sis.infancia) is not None],
+                intro=_ayuda_compartida() if archivo is None else ayuda())
     p.app.abrir(menu)

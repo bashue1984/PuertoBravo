@@ -29,7 +29,7 @@ son de todos y los arbitra el servidor; los lugares se ponen en los mapas al jug
 que la huella del servidor no cambia. Los números, las frases y los catálogos están en data/datos/constructor.json,
 editables con el editor de mods.
 """
-from . import maquinaria_obra, pacifismo
+from . import maquinaria_obra, pacifismo, recursos_infinitos as RI
 import json
 import math
 import random
@@ -625,14 +625,14 @@ def _fases_tramos():
     return tramos
 
 
-def materiales_fase(pr, k):
+def materiales_fase(pr, k, *, p=None):
     """{material: unidades} que pide la fase k de la obra de este proyecto."""
     f = FASES[k]
     n = casillas_obra(pr)
     if f.get("solo_suelo"):
         plano = pr.get("plano")
         n = suelo(plano) if not pr.get("hecho") else min(n, suelo(plano))
-    mats = f.get("materiales") or {}
+    mats = {} if p is not None and RI.materiales(p) else f.get("materiales") or {}
     return {m: int(math.ceil(_num(c, 0) * n)) for m, c in mats.items() if material(m) and _num(c, 0) > 0}
 
 
@@ -645,17 +645,17 @@ def fase_actual(pr):
     return len(FASES) - 1
 
 
-def falta_fase(pr, k=None):
+def falta_fase(pr, k=None, *, p=None):
     """Lo que falta en la obra para empezar la fase k (la de ahora si no se dice): {material: unidades}."""
     o = pr.get("obra") or {}
     k = fase_actual(pr) if k is None else k
     if k in o.get("fases_hechas", []):
         return {}
     stock = o.get("material", {})
-    return {m: n - int(stock.get(m, 0)) for m, n in materiales_fase(pr, k).items() if n > int(stock.get(m, 0))}
+    return {m: n - int(stock.get(m, 0)) for m, n in materiales_fase(pr, k, p=p).items() if n > int(stock.get(m, 0))}
 
 
-def falta_total(pr):
+def falta_total(pr, *, p=None):
     """Lo que falta para acabar la obra entera, con lo que ya hay en ella."""
     o = pr.get("obra") or {}
     hechas = set(o.get("fases_hechas", []))
@@ -663,7 +663,7 @@ def falta_total(pr):
     for k in range(fase_actual(pr), len(FASES)):
         if k in hechas:
             continue
-        for m, n in materiales_fase(pr, k).items():
+        for m, n in materiales_fase(pr, k, p=p).items():
             total[m] = total.get(m, 0) + n
     stock = o.get("material", {})
     return {m: n - int(stock.get(m, 0)) for m, n in total.items() if n > int(stock.get(m, 0))}
@@ -1282,7 +1282,7 @@ def empezar_obra(p, pid, cid, obreros=0, rng=random):
     p.son("hormigonera", cat="interfaz", vol=0.6)
     p.decir(AJ.frase("frases_obra_empieza", parcela=par.get("nombre", pid)) + " " + (
         tr("{c} la termina en unos {d} días, por {e}.").format(c=con.get("nombre", ""), d=o["dias"], e=euros(coste)) if empresa else
-        tr("La levantas tú{o}: trae los materiales de la fase de ahora, {f}.").format(
+        obra_txt(p, pr) if RI.materiales(p) else tr("La levantas tú{o}: trae los materiales de la fase de ahora, {f}.").format(
             o=tr(", con {n} obreros a jornal").format(n=o["obreros"]) if o["obreros"] else "", f=materiales_txt(falta_fase(pr)))), True)
     colocar(p, forzar=True)
     return True
@@ -1306,7 +1306,7 @@ def obra_txt(p, pr):
         partes.append(tr("La hace {c}: faltan unos {d} días.").format(c=con.get("nombre", ""), d=quedan))
     else:
         partes.append(tr("La levantas tú, con {n} obreros a jornal.").format(n=o.get("obreros", 0)) if o.get("obreros") else tr("La levantas tú, sin obreros."))
-        falta = falta_fase(pr)
+        falta = falta_fase(pr, p=p)
         partes.append(tr("Para esta fase falta: {m}.").format(m=materiales_txt(falta)) if falta else tr("Hay material para esta fase."))
         if o.get("vigilante"):
             partes.append(tr("Un vigilante la guarda de noche."))
@@ -1325,14 +1325,14 @@ def _consumir_fase(p, pr, k):
     if not es_propia(pr):
         o["fases_hechas"].append(k)
         return True
-    falta = falta_fase(pr, k)
+    falta = falta_fase(pr, k, p=p)
     if falta:
         if o.get("falta_aviso") != p.dia:
             o["falta_aviso"] = p.dia
             _avisar(p, AJ.frase("frases_falta_material", parcela=(parcela(pr["parcela"]) or {}).get("nombre", ""), fase=FASES[k].get("nombre", ""),
                                 falta=materiales_txt(falta)), "error")
         return False
-    for m, n in materiales_fase(pr, k).items():
+    for m, n in materiales_fase(pr, k, p=p).items():
         o["material"][m] = int(o["material"].get(m, 0)) - n
     o["fases_hechas"].append(k)
     if k > 0:
@@ -1451,7 +1451,7 @@ def motivo_jornada(p, pr):
         return tr("Hoy ya has echado una jornada en tu obra. Vuelve mañana.")
     if p.j.estrellas:
         return tr("Con la policía buscándote, mejor no quedarse quiet[o|a] en una obra.")
-    falta = falta_fase(pr)
+    falta = falta_fase(pr, p=p)
     if falta:
         return tr("No hay material para la fase de ahora: falta {m}. Cómpralo en un almacén de materiales.").format(m=materiales_txt(falta))
     return ""

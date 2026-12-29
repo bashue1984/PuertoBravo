@@ -1,0 +1,20 @@
+{
+  "textos": {
+    "Arco de caza": "Cung săn",
+    "Arco de la Edad del Bronce. Dispara una flecha silenciosa cada vez.": "Cung thời đồ đồng. Mỗi lần bắn một mũi tên mà không gây tiếng động.",
+    "flecha|flechas": "mũi tên|mũi tên",
+    "Balista": "Nỏ công thành",
+    "Máquina romana de tiro preciso. Lanza un virote pesado.": "Vũ khí công thành La Mã có độ chính xác cao. Bắn một mũi tên nỏ hạng nặng.",
+    "virote|virotes": "mũi tên nỏ|mũi tên nỏ",
+    "Catapulta": "Máy bắn đá",
+    "Máquina romana que lanza una piedra. Dispara más a menudo que el trabuquete.": "Máy bắn đá của người La Mã. Bắn nhanh hơn máy bắn đá đối trọng.",
+    "piedra|piedras": "viên đá|viên đá",
+    "Trabuquete": "Máy bắn đá đối trọng",
+    "Máquina medieval de gran alcance. Lanza una piedra pesada y tarda en volver a disparar.": "Vũ khí thời trung cổ có tầm bắn xa. Máy phóng một tảng đá nặng rồi phải chờ khá lâu mới bắn tiếp được.",
+    "Arco y armas de asedio": "Cung và vũ khí công thành",
+    "Proyectiles de reserva por lote": "Số viên đạn dự trữ mỗi gói",
+    "Compra piezas históricas o repón flechas, virotes, piedras y munición de fusil.": "Mua vũ khí lịch sử hoặc mua thêm tên, tên nỏ, đá và đạn súng trường.",
+    "Ya hay un proyectil preparado.": "Đã nạp đạn.",
+    "Daño: {dano}. Alcance: {alcance} metros. Tiempo entre disparos: {cadencia} s. Q fija el objetivo, Espacio dispara y R recarga.": "Sát thương {dano}. Tầm bắn {alcance} mét. Khoảng cách giữa hai lần bắn là {cadencia} giây. Nhấn Q để khóa mục tiêu, phím cách để bắn và R để nạp lại."
+  }
+}

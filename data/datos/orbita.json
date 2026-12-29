@@ -1,0 +1,100 @@
+{
+  "orbitas": [
+    {
+      "id": "aduana",
+      "nombre": "Aduana del asteroide",
+      "filas": [
+        "0...1...2",
+        ".##.###..",
+        "..#...#..",
+        "#...#..3.",
+        "45..#...."
+      ],
+      "paradas": [
+        "Radio de socorro",
+        "Muelle de chatarra",
+        "Taller entre épocas",
+        "Salida al remolcador",
+        "Laboratorio de criogénesis"
+      ],
+      "enemigos": 0,
+      "codigo": "2803",
+      "tripulante": "Nara Vale"
+    },
+    {
+      "id": "remolcador",
+      "nombre": "Remolcador Sol de Sal",
+      "filas": [
+        "0....#..2",
+        ".##..#.##",
+        "..1..#...",
+        ".###...#.",
+        "3.5..#..4"
+      ],
+      "paradas": [
+        "Cabina de rescate",
+        "Depósito orbital",
+        "Taller entre épocas",
+        "Salida al refugio",
+        "Laboratorio de criogénesis"
+      ],
+      "enemigos": 1,
+      "codigo": "4159",
+      "tripulante": "Tomás Luz"
+    },
+    {
+      "id": "refugio",
+      "nombre": "Refugio de cristal",
+      "filas": [
+        "0..#....2",
+        ".#.#.##..",
+        "1#5..#.#.",
+        "...#...#.",
+        "3#...#..4"
+      ],
+      "paradas": [
+        "Invernadero",
+        "Depósito orbital",
+        "Taller entre épocas",
+        "Salida al puerto",
+        "Laboratorio de criogénesis"
+      ],
+      "enemigos": 2,
+      "codigo": "0938",
+      "tripulante": "Tali Rho"
+    },
+    {
+      "id": "puerto",
+      "nombre": "Puerto Eclipse",
+      "filas": [
+        "0...#...1",
+        ".##...#..",
+        "..#2#.#..",
+        "#...#...#",
+        "3.#...#54"
+      ],
+      "paradas": [
+        "Faro de atraque",
+        "Depósito orbital",
+        "Taller entre épocas",
+        "Embarque del convoy",
+        "Laboratorio de criogénesis"
+      ],
+      "enemigos": 3,
+      "codigo": "7261",
+      "tripulante": "Eloy Mar"
+    }
+  ],
+  "equipo_orbital": [
+    {
+      "id": "expedicion",
+      "salud": 70,
+      "dano": 25,
+      "alcance": 5,
+      "ataque": 36,
+      "distancia": 4,
+      "precio": 75,
+      "confianza": 15
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "textos": {
+    "Arco de caza": "猎弓",
+    "Arco de la Edad del Bronce. Dispara una flecha silenciosa cada vez.": "青铜时代的弓。每次可无声射出一支箭。",
+    "flecha|flechas": "支箭|支箭",
+    "Balista": "弩炮",
+    "Máquina romana de tiro preciso. Lanza un virote pesado.": "精准的罗马攻城武器，可发射重型弩箭。",
+    "virote|virotes": "支弩箭|支弩箭",
+    "Catapulta": "投石机",
+    "Máquina romana que lanza una piedra. Dispara más a menudo que el trabuquete.": "罗马攻城武器，可抛射石块，发射频率高于配重投石机。",
+    "piedra|piedras": "块石头|块石头",
+    "Trabuquete": "配重投石机",
+    "Máquina medieval de gran alcance. Lanza una piedra pesada y tarda en volver a disparar.": "射程很远的中世纪攻城武器。抛出一块巨石后，要等较长时间才能再次发射。",
+    "Arco y armas de asedio": "弓和攻城武器",
+    "Proyectiles de reserva por lote": "每包备用弹药数量",
+    "Compra piezas históricas o repón flechas, virotes, piedras y munición de fusil.": "购买历史武器，或补充箭、弩箭、石块和步枪弹药。",
+    "Ya hay un proyectil preparado.": "已装填完毕。",
+    "Daño: {dano}. Alcance: {alcance} metros. Tiempo entre disparos: {cadencia} s. Q fija el objetivo, Espacio dispara y R recarga.": "伤害为 {dano}，射程为 {alcance} 米，每 {cadencia} 秒可发射一次。按 Q 锁定目标，空格键发射，R 重新装填。"
+  }
+}

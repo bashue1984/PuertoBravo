@@ -1,0 +1,32 @@
+{
+  "textos": {
+    "Diario de guerra": "Военный дневник",
+    "Diario de guerra en las dos guerras mundiales": "Военный дневник двух мировых войн",
+    "Abre las páginas de servicio civil y militar del diario histórico. Si lo desactivas, se ocultan sin borrar tus avances. De serie, sí.": "Открывает страницы исторического дневника о гражданской и военной службе. Если отключить эту настройку, страницы скроются, а ваши достижения сохранятся. По умолчанию включено.",
+    "Elige una tarea civil o de combate cada año. El diario guarda tu avance sin cambiar la fecha ni tu edad.": "Каждый год выбирайте гражданское или боевое задание. Дневник сохраняет ваш прогресс. Дата и ваш возраст не меняются.",
+    "Primera Guerra Mundial, de 1914 a 1918": "Первая мировая война, с 1914 по 1918 год",
+    "Segunda Guerra Mundial, de 1939 a 1945": "Вторая мировая война, с 1939 по 1945 год",
+    "En 1929, Inés volvió a abrir la cantina del muelle. Entre las recetas hay hojas fechadas hasta 1945. Puedes leerlas y volver aquí.": "В 1929 году Инес снова открыла столовую на пристани. Среди рецептов есть записи вплоть до 1945 года. Можно прочитать их и вернуться сюда.",
+    "Turnos cumplidos: {hechos} de {total}. Comidas en casa: {casa}. Comidas compartidas: {vecinos}.": "Завершено смен: {hechos} из {total}. Порций для дома: {casa}. Порций для соседей: {vecinos}.",
+    "Abre cualquier año. También puedes repasar los que ya has completado.": "Выберите любой год. Можно перечитать и те страницы, которые вы уже прошли.",
+    "Servicio cumplido. {rol}. {final} Paga recibida: {paga}.": "Служба завершена. {rol}. {final} Получено за службу: {paga}.",
+    "Vida civil": "Гражданская жизнь",
+    "Servicio combatiente": "Боевая служба",
+    "Cumple los dos encargos sin disparar.": "Выполните оба задания без единого выстрела.",
+    "Cumple el primer encargo y defiende el segundo puesto usando la cobertura.": "Выполните первое задание и защитите второй пост, используя укрытие.",
+    "Cartilla de racionamiento. {alimento}. Cupones disponibles: {n}.": "Продуктовая карточка. Продукт — {alimento}. Осталось талонов: {n}.",
+    "Mercado sin cartilla. {alimento}. Porciones disponibles: {n}.": "Рынок без карточек. Продукт — {alimento}. Осталось порций: {n}.",
+    "Reserva o comparte al menos una porción antes de salir. El reparto de este año se cierra al terminar el servicio.": "Прежде чем выйти на службу, оставьте хотя бы одну порцию себе или поделитесь с соседями. Раздача в этом году закончится вместе со службой.",
+    "Reservar una porción para casa": "Оставить одну порцию для дома",
+    "Compartir una porción con el vecindario": "Поделиться одной порцией с соседями",
+    "Comer en casa reduce el hambre. Con cartilla se gasta un cupón.": "Еда дома утоляет голод. При карточной системе тратится один талон.",
+    "Llevar comida a la cantina mejora tu ánimo. Con cartilla se gasta un cupón.": "Если отнести еду в столовую, у вас улучшится настроение. При карточной системе тратится один талон.",
+    "Comidas en casa: {casa}. Comidas compartidas: {vecinos}.": "Порций для дома: {casa}. Порций для соседей: {vecinos}.",
+    "Ir al puesto. {rol}. {accion}": "Выйти на службу. {rol}. {accion}",
+    "Recorre el plano con flechas o con U. Intro cumple el encargo. F o Escape vuelve aquí sin perder el avance.": "Ходите по карте стрелками или клавишей U. Enter выполняет задание. F или Escape возвращает сюда без потери прогресса.",
+    "Guarda el año, el reparto y la posición del turno. Para retomarlo, abre la misma página del diario.": "Сохраните год, распределение еды и своё положение на смене. Чтобы продолжить, откройте ту же страницу дневника.",
+    "Ya has cumplido este servicio. La paga solo se cobra una vez.": "Вы уже завершили эту службу. Получить оплату можно только один раз.",
+    "Cambiar a {rol}": "Сменить роль на «{rol}»",
+    "Hasta completar el primer objetivo puedes cambiar de servicio sin perder el reparto.": "Пока первая задача не выполнена, можно сменить роль. Распределение еды при этом сохранится."
+  }
+}

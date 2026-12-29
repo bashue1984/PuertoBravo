@@ -1,0 +1,26 @@
+{
+  "textos": {
+    "Acceso al puerto": "Hafeneingang",
+    "Acceso a la vía": "Zugang zum Gleis",
+    "Tinglado del puerto": "Hafenschuppen",
+    "Estación de campaña": "Feldbahnhof",
+    "Embarcadero": "Anlegesteg",
+    "{anio}. {titular} Flechas para andar, U para ir al objetivo. F1 para las teclas.": "{anio}. {titular} Mit den Pfeiltasten gehst du, mit U gehst du zum Ziel. F1 erklärt die Tasten.",
+    "Flechas para andar. G o L elige destino. U inicia o detiene el paseo. Con el truco, acento grave o Mayúsculas U te lleva allí. Tab o C dice la posición. Intro actúa en cada punto. F o Escape vuelve al diario sin perder el progreso.": "Gehen mit den Pfeiltasten. G oder L wählt ein Ziel. U startet oder stoppt den Weg dorthin. Mit dem Cheat bringt dich die Gravis-Taste oder Umschalt+U sofort hin. Tab oder C nennt deine Position. Mit Eingabe erledigst du die Aufgabe vor Ort. F oder Escape führt zurück zum Tagebuch. Dein Fortschritt bleibt erhalten.",
+    "En el segundo punto, Z para cubrirte y Espacio para disparar. Repite con cada ataque. Dos impactos te obligan a retroceder.": "Am zweiten Ziel gehst du mit Z in Deckung und schießt mit der Leertaste. Wiederhole das bei jedem Angriff. Zwei Treffer zwingen dich zum Rückzug.",
+    "{nombre}, aquí.": "{nombre}, hier.",
+    "{nombre}. Pasos: {n}. Sigue al {rumbo}.": "{nombre}. Verbleibende Schritte: {n}. Geh nach {rumbo}.",
+    "Columna {x}, fila {y}.": "Spalte {x}, Zeile {y}.",
+    "A cubierto. Espacio para disparar.": "In Deckung. Schieß mit der Leertaste.",
+    "¡Te disparan! Z para cubrirte.": "Du wirst beschossen! Geh mit Z in Deckung.",
+    "{nombre}. {accion} Pulsa Intro.": "{nombre}. {accion} Drücke die Eingabetaste.",
+    "Plano del diario. Intro fija el destino.": "Karte im Tagebuch. Mit der Eingabetaste legst du das Ziel fest.",
+    "Paso cerrado.": "Weg versperrt.",
+    "Necesitas el truco de teletransporte. Pulsa U para caminar.": "Du brauchst den Teleportationscheat. Mit U gehst du zu Fuß.",
+    "Se retiran. Paso libre.": "Sie ziehen sich zurück. Der Weg ist frei.",
+    "Rechazas el primer ataque. Vuelven por el otro lado.": "Du wehrst den ersten Angriff ab. Sie kommen von der anderen Seite zurück.",
+    "Te alcanzan. Otro impacto y tendrás que retroceder. Z para cubrirte.": "Du wurdest getroffen. Noch ein Treffer und du musst dich zurückziehen. Geh mit Z in Deckung.",
+    "Tu gente te pone a salvo. Vuelve a intentar la defensa.": "Deine Leute bringen dich in Sicherheit. Versuche noch einmal, die Stellung zu halten.",
+    "Primer objetivo cumplido.": "Erstes Ziel erreicht."
+  }
+}

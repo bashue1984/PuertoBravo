@@ -23,12 +23,8 @@
     "Primero ganaste la confianza del puerto. Ahora tres familias te piden la venia. Y Chema sigue sin callarse.": "起初你赢得了整个港口的信任。现在连三大家族都得先问问你答不答应。切马倒还是那样，一刻也不肯住嘴。",
     "Te vi llegar entre sirenas y ahora te despido con una tartera. Saluda a mi hermana, si sigue viva.": "迎你来时，满是船笛声。如今送你走，我给你备了盒饭。要是我姐姐还在，替我问个好。",
     "Esta llave es tuya. Lo que guarda se queda entre tú y yo.": "这把钥匙归你了。它守着的秘密，只有你我知道。",
-    "Junto al pagaré hay un recibo firmado por Remedios. Pagado hasta el último céntimo.": "借据旁边有一张雷梅迪奥斯签了名的收据。款项已经还清，一分不差。",
-    "El pagaré pertenece a otra versión de aquel viaje. En este diario Remedios escribió que nunca hubo préstamo.": "这张借据来自那次航程的另一种结局。在这本日记里，雷梅迪奥斯写道，压根儿就没借过钱。",
     "Brindemos por quien llevó el timón del Ciudad de Brava y por toda la gente que siguió su estela.": "敬那位为“布拉瓦城号”掌舵的人，也敬所有跟随这艘船一路走来的人！",
     "Brindemos por las historias que llegaron al puerto antes que el barco.": "敬那些比船还早一步抵达港口的故事！",
-    "El recibo y el pagaré vuelven al baúl, juntos esta vez.": "收据和借据又放回了箱子里。这一次，两张纸放在了一起。",
-    "Vuelves a guardar el pagaré. Es el único recuerdo de la vida que pudo haber sido.": "你把借据收好。它是另一段可能的人生留下的唯一纪念。",
     "Pagaré de Remedios Ugarte. Confianza {confianza} de 100.": "雷梅迪奥斯·乌加特的借据。信任度 {confianza}，满分 100。",
     "Devolver ahora los {n} euros del préstamo": "立即归还 {n} 欧元借款",
     "Honrar el antiguo pagaré con {n} euros": "按旧借据支付 {n} 欧元",
@@ -40,7 +36,6 @@
     "Pagar ahora aumenta la confianza de Remedios en {n} puntos.": "现在付款，雷梅迪奥斯对你的信任度会增加 {n} 点。",
     "El pagaré está saldado. Remedios ha firmado el recibo.": "借据已结清。雷梅迪奥斯签了收据。",
     "Remedios te perdonó el préstamo.": "雷梅迪奥斯免了你的债。",
-    "El pagaré se conserva como recuerdo de otra vida. No debes nada.": "借据留作另一段人生的纪念。你不欠任何钱。",
-    "Ese pagaré sin cobrar… Tal vez sea una reliquia de otra línea temporal. Solo el tiempo lo dirá.": "那张没还清的借据……或许是另一条时间线留下的遗物。只有时间能告诉我们答案。"
+    "El pagaré se conserva como recuerdo de otra vida. No debes nada.": "借据留作另一段人生的纪念。你不欠任何钱。"
   }
 }

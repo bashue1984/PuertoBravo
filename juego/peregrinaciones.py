@@ -3,7 +3,7 @@ from collections import deque
 
 import pygame
 
-from . import comunidades, ciclo_vida as C, estres_personas as EP, reloj_epocas as RE
+from . import permiso_comunidades, ciclo_vida as C, estres_personas as EP, reloj_epocas as RE
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -63,14 +63,14 @@ def ayuda():
 
 
 def disponible(p):
-    return not p.transicion and comunidades._activo(p)
+    return not p.transicion and permiso_comunidades.activo(p)
 
 
 def abrir(p):
     if not disponible(p):
         p.decir(tr("Para iniciar una peregrinación necesitas libertad de movimiento y las visitas comunitarias activadas."), True)
         return
-    permiso = comunidades._vigencia(p)
+    permiso = permiso_comunidades.vigencia(p)
 
     def caminar(ruta):
         if permiso(menu) and not p.transicion:
@@ -105,12 +105,15 @@ class Camino(Menu):
                 yield tecla, xy
 
     def camino(self, n):
+        return self.camino_hasta(self.puntos[n])
+
+    def camino_hasta(self, destino):
         """Camino más corto entre puntos transitables, también al rodear una barrera."""
         cola = deque([(self.pos, ())])
         vistos = {self.pos}
         while cola:
             pos, pasos = cola.popleft()
-            if pos == self.puntos[n]:
+            if pos == destino:
                 return pasos
             for tecla, xy in self.salidas(pos):
                 if xy not in vistos:

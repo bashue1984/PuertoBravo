@@ -40,11 +40,20 @@ class AudioMovil(unittest.TestCase):
             "sonidos/por_defecto/motor_largo.flac": [12., 550000],
             "sonidos/por_defecto/sirena.flac": [2., 88200],
             "sonidos/por_defecto/pajaros.flac": [1., 44100],
+            "sonidos/por_defecto/enlace.flac": [1., 44100],
+            **{f"datos/sonidos_meridiano/{nombre}.mp3": [.4, 19800]
+               for nombre in ("enlace", "rechazo", "suspension")},
         }), encoding="utf8")
         self.b = Biblioteca(indice, base / "ajustes.json")
         self.mez = Mezcla(self.b)
         self.app = SimpleNamespace(mez=self.mez)
         self.pantalla = SimpleNamespace(pausa_mundo=False)
+
+    def test_senales_de_meridiano_no_sustituyen_otros_efectos(self):
+        self.assertEqual(self.mez.sonidos["enlace"], ["sonidos/por_defecto/enlace.flac"])
+        for nombre in ("enlace", "rechazo", "suspension"):
+            c = self.mez.sonar("meridiano_" + nombre, cat="interfaz")
+            self.assertEqual(c.archivo, f"datos/sonidos_meridiano/{nombre}.mp3")
 
     def filas(self):
         return self.b.entorno(self.app, self.pantalla)["entorno"]
@@ -113,6 +122,7 @@ class AccionesViaje(unittest.TestCase):
         from original import Original
         original = Original.__new__(Original)
         original.menus = SimpleNamespace(Menu=tuple)
+        original.mapas = (dict,)
         original.prision = list
         original.interior = SimpleNamespace
         asiento = SimpleNamespace(a_bordo=True, l=SimpleNamespace(nombre="Coach"),
