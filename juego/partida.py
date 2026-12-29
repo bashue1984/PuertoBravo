@@ -787,7 +787,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         misiones_seguimiento.cargar(self, d)
         jug = d.get("jugador", {})
         if isinstance(jug, dict):
-            d["jugador"] = guardado_idiomas.jugador(jug)
+            d["jugador"] = guardado_idiomas.jugador(jug, self.personajes())
         self.j.rehabilitaciones = {}
         self.j.ciclo_vida = {}
         self.j.herencia_personaje = {}
