@@ -1,0 +1,16 @@
+{
+  "textos": {
+    "Recolectar de todos ({n})": "从所有人身上采集（{n} 人）",
+    "Pide confirmación antes de recolectar una vez de cada persona de la lista. Esta acción mata a quienes aún viven.": "先请求确认，再从名单上的每个人身上各采集一次。仍活着的人会因此死亡。",
+    "¿Recolectar de todos? Total en la lista, {n}. Con vida, {vivas}. Quienes sigan con vida morirán.": "要从所有人身上采集吗？名单上共有 {n} 人，其中仍活着的 {vivas} 人将会死亡。",
+    "Sí, recolectar de todos": "是，从所有人身上采集",
+    "Solo de los fallecidos": "仅从死者身上采集",
+    "Respeta a quienes siguen vivos. No incluye a nadie que aparezca después de abrir la lista.": "放过仍活着的人。打开名单后新增的人不会被计入。",
+    "Has recolectado de {n} personas. Carne en el inventario, {carne}. Órganos, {organos}.": "已从 {n} 人身上采集。物品栏里有肉 {carne} 份，器官 {organos} 个。",
+    "Vender carne recolectada: {cantidad} unidades, {precio} euros cada una": "出售采集的肉，共 {cantidad} 份，每份 {precio} 欧元",
+    "Intro vende una unidad en el mercado negro. Mayúsculas e Intro permiten elegir cuántas vender.": "按回车键在黑市出售一份。按住 Shift 再按回车键选择出售数量。",
+    "Has vendido {n} unidades por {precio} euros.": "已售出 {n} 份，共获得 {precio} 欧元。",
+    "Activa el mercado negro en las opciones para vender carne u órganos.": "请在选项中启用黑市，才能出售肉或器官。",
+    "La comida y las ventas también están disponibles en esta lista cuando tienes existencias.": "有存货时，也可以在此列表中进食或出售物品。"
+  }
+}

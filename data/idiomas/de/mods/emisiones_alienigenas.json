@@ -1,0 +1,16 @@
+{
+  "textos": {
+    "Emisión de la Asamblea de la Aurora. Las flechas izquierda y derecha cambian de programa. Intro o punto actualizan el informe. El mundo sigue su curso. Escape o retroceso apagan el receptor.": "Eine Sendung der Aurora-Versammlung. Mit den Pfeiltasten links und rechts wechselst du das Programm. Mit Eingabe oder Punkt aktualisierst du den Bericht. Die Welt läuft weiter. Escape oder Rücktaste schaltet den Empfänger aus.",
+    "Televisión Aurora": "Aurora-Fernsehen",
+    "Radio Aurora": "Radio Aurora",
+    "Boletín de {lugar}. Día {dia}, {hora}. Efectivos de la guardia de la Aurora en la calle, {n}.": "Nachrichten aus {lugar}. Tag {dia}, {hora}. Mitglieder der Aurora-Wache auf den Straßen, {n}.",
+    "Frecuencia de rescate. Rescates, {rescates}. Entregas al laboratorio, {entregas}. Confianza en ti, {confianza}.": "Rettungsfunk. Rettungen, {rescates}. Lieferungen ans Labor, {entregas}. Vertrauen in dich, {confianza}.",
+    "Crónica de la tripulación. Rescates registrados, {rescates}. Jornadas de apoyo, {n}.": "Logbuch der Besatzung. Verzeichnete Rettungen, {rescates}. Freiwillige Schichten, {n}.",
+    "Voces de la Asamblea de la Aurora. Jornadas que has dedicado a la comunidad, {n}.": "Stimmen der Aurora-Versammlung. Deine freiwilligen Schichten für die Gemeinschaft, {n}.",
+    "La última jornada se dedicó a la salud.": "Deine letzte Schicht war im Gesundheitsdienst.",
+    "La última jornada se dedicó al taller.": "Deine letzte Schicht war in der Werkstatt.",
+    "La última jornada se dedicó al archivo.": "Deine letzte Schicht war im Archiv.",
+    "Desde el cielo de {lugar}, a las {hora}. Naves de la Asamblea en la zona, {total}. En vuelo, {vuelo}.": "Am Himmel über {lugar} um {hora}. Schiffe der Versammlung im Gebiet, {total}. Davon in der Luft, {vuelo}.",
+    "En la sala de la Asamblea de la Aurora. Confianza en ti, {confianza}. Tripulantes en tu núcleo leal, {miembros}. De escolta, {escoltas}.": "Im Saal der Aurora-Versammlung. Vertrauen in dich, {confianza}. Besatzungsmitglieder in deinem engsten Kreis, {miembros}. Im Begleitschutz, {escoltas}."
+  }
+}

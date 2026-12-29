@@ -370,7 +370,7 @@ def opciones_personales(p, menu):
     ]
 
 
-def menu_prision(p):
+def menu_prision(p, *, recinto=None):
     """El menú de la vida dentro: es el mundo mientras estás preso. Escape lleva al menú de pausa, y al cerrarlo vuelves aquí."""
     app = p.app
     preso_inicial = p.jus_preso()
@@ -378,6 +378,15 @@ def menu_prision(p):
     if getattr(p, "_jus_bucle", None) is None:
         p._jus_bucle = p.app.son("carcel_ambiente", cat="interfaz", bucle=True, vol=0.25)
     p.mez.entorno = "nave"
+
+    def recorrer():
+        if p.jus_preso() is not preso_inicial or p._jus_menu is not m:
+            return
+        if recinto is None:
+            return p.sis.infancia.recorrer_prision(m)
+        # La primera condena conserva la sala debajo del menú y solo hay que descubrirla.
+        if recinto.vigente_en(m) and not p.jus_revisar():
+            p._jus_cerrar_menu()
 
     def titulo():
         preso = p.jus_preso()
@@ -408,7 +417,7 @@ def menu_prision(p):
             Opcion(lambda: tr("Tu condena y tu conducta. ") + condena_txt(p), ayuda=tr("La conducta mejora con el taller y las ayudas positivas. Las peleas, los favores peligrosos descubiertos y la fuga la empeoran. Las ayudas reconocidas y las donaciones familiares pueden redimir días.")),
             ajuste_edad,
             Opcion(tr("Tus compañeros"), lambda: companeros(p), ayuda=tr("Quién es quién en el módulo y cuánto se fía de ti cada uno.")),
-            Opcion(tr("Recorrer la prisión a pie"), lambda: p.jus_preso() is preso_inicial and p.sis.infancia.recorrer_prision(m),
+            Opcion(tr("Recorrer la prisión a pie"), recorrer,
                    ayuda=tr("Camina por el módulo y el patio, habla con la gente y usa las instalaciones. G da indicaciones. Escape vuelve a este menú.")),
             *opciones_personales(p, lambda: m),
             Opcion(tr("Salir al menú de pausa: guardar, opciones o salir del juego"), lambda: app.cerrar(m),

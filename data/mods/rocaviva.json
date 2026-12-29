@@ -3195,7 +3195,8 @@
    "precio": 24000,
    "claxon": "claxon_camion",
    "trabajo": "camion",
-   "desc": "Un volquete de caja basculante, gris de polvo de mármol. Lento, duro y ruidoso. Con la tecla J haces transportes entre localidades."
+   "desc": "Un volquete de caja basculante, gris de polvo de mármol. Lento, duro y ruidoso. Con la tecla J haces transportes entre localidades.",
+   "aspecto": "Un camión corto y alto, con la caja basculante llena de muescas y una visera de hierro sobre la cabina. Es naranja debajo de una capa gris de polvo de mármol que no se va con nada."
   },
   {
    "id": "rv_furgon",
@@ -3209,7 +3210,8 @@
    "valor": 700,
    "precio": 7800,
    "trabajo": "paqueteria",
-   "desc": "Un furgón cuadrado, con más años que la colonia del Horno y pegatinas de huelgas antiguas. Con la tecla J haces el reparto."
+   "desc": "Un furgón cuadrado, con más años que la colonia del Horno y pegatinas de huelgas antiguas. Con la tecla J haces el reparto.",
+   "aspecto": "Un furgón cuadrado como una caja de zapatos, de morro chato y faros redondos. Fue azul celeste, y ahora es azul, óxido y pegatinas de huelgas medio arrancadas."
   },
   {
    "id": "rv_berlina",
@@ -3222,7 +3224,8 @@
    "tono": 0.85,
    "valor": 4200,
    "precio": 52000,
-   "desc": "Una berlina negra y blindada, con un ancla de bronce en el capó. Es el coche de los Ortigosa."
+   "desc": "Una berlina negra y blindada, con un ancla de bronce en el capó. Es el coche de los Ortigosa.",
+   "aspecto": "Una berlina larga y pesada, de cuatro puertas, negra y encerada, con cristales gruesos y oscuros. En el capó lleva un ancla de bronce, y las llantas son macizas."
   },
   {
    "id": "rv_moto_monte",
@@ -3236,7 +3239,8 @@
    "valor": 900,
    "precio": 5200,
    "trabajo": "paqueteria",
-   "desc": "Una moto ligera de tacos para los caminos de la sierra y las cuestas del Casco Viejo."
+   "desc": "Una moto ligera de tacos para los caminos de la sierra y las cuestas del Casco Viejo.",
+   "aspecto": "Una moto delgada, de ruedas de tacos y guardabarros alto, con el depósito pequeño y un faro cuadrado. Es blanca y verde, con el asiento remendado y barro seco en los radios."
   },
   {
    "id": "rv_barcaza",
@@ -3251,7 +3255,8 @@
    "precio": 14000,
    "trabajo": "mensajeria",
    "barco": true,
-   "desc": "Una barcaza de río, ancha y plana, con un motor que tose. Lleva lo que le eches. Con la tecla J haces mensajería entre muelles."
+   "desc": "Una barcaza de río, ancha y plana, con un motor que tose. Lleva lo que le eches. Con la tecla J haces mensajería entre muelles.",
+   "aspecto": "Una barcaza ancha y plana, de veinte metros, con la borda casi al nivel del agua y una caseta de chapa a popa. Es marrón y negra, con neumáticos colgados y un tubo de escape torcido."
   }
  ],
  "carreras": [

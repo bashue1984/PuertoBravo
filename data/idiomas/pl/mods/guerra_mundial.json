@@ -1,0 +1,9 @@
+{
+  "textos": {
+    "Guerra mundial": "Wojna światowa",
+    "Si atacas varias veces a la misma banda rival, te perseguirá por distintos mapas en oleadas sucesivas hasta que mueras o se quede sin combatientes. Solo funciona sin conexión y sin pacifismo. No necesitas trucos ni activar la guerra de barrios. De serie, no.": "Jeśli kilka razy zaatakujesz tę samą wrogą bandę, będzie cię ścigać kolejnymi falami na różnych mapach, aż zginiesz lub skończą się jej ludzie. Działa tylko offline przy wyłączonym pacyfizmie. Nie wymaga kodów ani wojny o dzielnice. Domyślnie wyłączone.",
+    "Guerra mundial. {banda} irá a por ti hasta que caigas o no le quede nadie.": "Wojna światowa. Banda {banda} będzie cię ścigać, aż padniesz lub skończą się jej ludzie.",
+    "{banda} envía refuerzos. Quedan {n} combatientes.": "Banda {banda} wysyła posiłki. Pozostało {n} bojowników.",
+    "Guerra mundial. A {banda} no le quedan combatientes.": "Wojna światowa. Banda {banda} nie ma już kim walczyć."
+  }
+}

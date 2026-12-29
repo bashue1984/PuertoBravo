@@ -1,0 +1,21 @@
+{
+  "textos": {
+    "Te enfrentas a los guardias del módulo. J sirve para hablar. Mayúsculas H pone fin al enfrentamiento.": "Bạn đối đầu với các quản giáo trong khu giam. Nhấn J để nói chuyện hoặc Shift+H để kết thúc đối đầu.",
+    "Consulta la condena y la conducta. Para rendirte usa Mayúsculas H.": "Xem án phạt và hạnh kiểm. Nhấn Shift+H để đầu hàng.",
+    "En el módulo hay {presos} personas presas y {guardias} de vigilancia. L las enumera por distancia y permite hablar. J habla con una persona. Mayúsculas H pone fin al enfrentamiento con los guardias.": "Khu giam có {presos} tù nhân và {guardias} quản giáo. Nhấn L để liệt kê theo khoảng cách, J để nói chuyện hoặc Shift+H để kết thúc đối đầu với quản giáo.",
+    "Los guardias van a por ti. Mayúsculas H pone fin al enfrentamiento.": "Các quản giáo đang đuổi theo bạn. Nhấn Shift+H để kết thúc đối đầu.",
+    "{nombre} te ordena que levantes las manos. Pulsa Mayúsculas H para rendirte.": "{nombre} ra lệnh cho bạn giơ tay lên. Nhấn Shift+H để đầu hàng.",
+    "{nombre} grita: «¡Qué locura! ¡Pero sabemos que nos proteges del fuego!»": "{nombre} hét lên: “Bạn điên rồi! Nhưng chúng tôi biết bạn sẽ bảo vệ chúng tôi khỏi lửa!”",
+    "{nombre} grita: «¡Ahora la cancela!»": "{nombre} hét lên: “Giờ thì mở cổng!”",
+    "Personas que han escapado contigo: {n}.": "Có {n} người trốn thoát cùng bạn.",
+    "Consulta los servicios del módulo. Para rendirte usa Mayúsculas H.": "Xem các dịch vụ trong khu giam. Nhấn Shift+H để đầu hàng.",
+    "De vuelta en Monteferro, sin reanudar la condena. L enumera a los presos y J habla con el elegido o el más cercano. G guía a las zonas. Intro en la entrada abre los servicios. Mayúsculas H pone fin al enfrentamiento con los guardias. Escape sale.": "Bạn đã trở lại Monteferro mà không phải tiếp tục thụ án. Nhấn L để liệt kê tù nhân, J để nói chuyện với người đã chọn hoặc người ở gần, G để nghe chỉ đường. Nhấn Enter ở cửa chính để dùng dịch vụ, Shift+H để kết thúc đối đầu với quản giáo hoặc Escape để ra ngoài.",
+    "Los presos no hostiles están protegidos del combate y de los incendios. Con la puerta principal abierta, pulsa L para ayudar a alguien a escapar. Abrir una cancela deja salir a todos los que puedan moverse, incluso sin este truco. Si te descubren, Mayúsculas H pone fin al enfrentamiento. Solo en solitario.": "Tù nhân không thù địch được bảo vệ khỏi thương tích do giao tranh và hỏa hoạn. Khi cửa chính đã mở, nhấn L để giúp một người trốn thoát. Mở một trong hai cổng ngoài sẽ cho phép mọi người có thể di chuyển trốn thoát, kể cả khi tắt mã gian lận này. Nếu bị phát hiện, nhấn Shift+H để kết thúc đối đầu. Chỉ áp dụng khi chơi đơn.",
+    "{nombre} te ha visto. Los guardias van a por ti. Pulsa Mayúsculas H para rendirte.": "{nombre} đã phát hiện bạn. Các quản giáo đang đuổi theo bạn. Nhấn Shift+H để đầu hàng.",
+    "El favor ha quedado sin hacer. Puedes volver a intentarlo hoy.": "Việc nhờ giúp chưa xong. Bạn có thể thử lại hôm nay.",
+    "Reintentar el favor. {favor}": "Thử lại việc được nhờ. {favor}",
+    "El intento anterior no cuenta como un favor terminado. El guardia puede volver a pillarte.": "Lần thử trước chưa tính là hoàn thành. Quản giáo vẫn có thể bắt gặp bạn.",
+    "Puedes completar un favor al día por preso. Si fallas, vuelve a intentarlo. Ganas confianza sin reanudar la condena.": "Mỗi ngày bạn có thể làm xong một việc cho mỗi tù nhân. Nếu thất bại, hãy thử lại. Bạn có thể tăng lòng tin mà không phải tiếp tục thụ án.",
+    "Puedes completar un favor al día por preso. Si fallas, vuelve a intentarlo. Los favores arriesgados pueden costarte conducta. Las buenas obras y las donaciones familiares pueden reducir la condena.": "Mỗi ngày bạn có thể làm xong một việc cho mỗi tù nhân. Nếu thất bại, hãy thử lại. Việc mạo hiểm có thể làm giảm điểm hạnh kiểm. Việc tốt và quyên góp cho gia đình tù nhân có thể giúp giảm án."
+  }
+}

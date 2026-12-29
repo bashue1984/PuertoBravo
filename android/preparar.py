@@ -23,6 +23,37 @@ def copiar(carpeta, patron):
         shutil.copyfile(f, dest)
 
 
+# El paquete de serie sólo incluye las ampliaciones revisadas, nunca archivos personales.
+AMPLIACIONES = (
+    "bahia_del_ocaso.json",
+    "costa_dorada.json",
+    "el_diablo.json",
+    "isla_de_los_vientos.json",
+    "motor_y_asfalto.json",
+    "nadie_salio_del_muelle.json",
+    "new_calder.json",
+    "new_calder_interiores.json",
+    "noches_de_neon.json",
+    "oficios_y_recados.json",
+    "penas_altas.json",
+    "puerto_de_las_campanas.json",
+    "rocaviva.json",
+    "san_damian.json",
+    "tierra_mansa.json",
+    "valdeolmos.json",
+)
+
+
+def ampliaciones():
+    destino = PY / "data/mods"
+    destino.mkdir(parents=True)
+    for nombre in AMPLIACIONES:
+        archivo = BASE / "data/mods" / nombre
+        if archivo.is_symlink() or not archivo.resolve().is_relative_to(BASE):
+            raise ValueError(archivo)
+        shutil.copyfile(archivo, destino / nombre)
+
+
 def efectos():
     import soundfile as sf
     import numpy as np
@@ -63,7 +94,10 @@ if __name__ == "__main__":
     copiar("enlace_frente", "__init__.py")
     copiar("enlace_frente", "pasaporte.py")
     copiar("data/datos", "**/*.json")
-    copiar("data/idiomas/en", "**/*.json")
+    ampliaciones()
+    for codigo in ("en", "pt", "de", "pl", "ru", "vi", "zh"):
+        copiar("data/idiomas/" + codigo, "**/*.json")
+    shutil.copyfile(BASE / "android/app/src/main/res/raw/idiomas.json", PY / "data/idiomas_movil.json")
     (PY / "data/__init__.py").write_text("", encoding="utf-8")
     preparar(PY)
     ASSETS.mkdir()

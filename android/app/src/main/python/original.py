@@ -1,5 +1,6 @@
 """Sesión local del juego con controles táctiles. Ejecutar en un solo hilo."""
 from movil_entrada import CODIGO, pulsacion
+from movil_idioma import t
 from movil_motor import crear
 
 
@@ -31,7 +32,10 @@ _ACCESOS = (
 def _interior(m):
     """Ofrecer las acciones de la sala sin salir al mapa ni abrir un teclado."""
     yield "return", "Interact"
-    if m.plano is not None:
+    if getattr(m, "a_bordo", False):
+        yield "l", "On board"
+        yield "f", "Return to controls or leave"
+    elif m.plano is not None:
         yield "l", "Indoor landmarks"
     yield "j", "Talk"
     yield "q", "Select target"
@@ -43,7 +47,7 @@ def _interior(m):
     yield "0", "Holster or draw weapon"
     yield ("space", "Attack") if m.control.vehiculo() is None else ("lctrl", "Fire from vehicle")
     yield "f1", "Indoor help"
-    if m.plano is None:
+    if not getattr(m, "a_bordo", False) and m.plano is None:
         yield "escape", "Return to building menu"
 
 
@@ -71,12 +75,31 @@ def _monteferro(m):
     yield "escape", "Prison menu" if m.ingreso is not None else "Leave prison"
 
 
+def _indicaciones(texto):
+    from juego.i18n import tr
+    for pista, movil in (
+        ("Usa las flechas arriba y abajo para moverte y pulsa Intro para elegir",
+         "Swipe right or left, then double tap to choose."),
+        ("Arriba y abajo para recorrer los datos. Intro para escribir el nombre; izquierda y derecha para cambiar lo demás",
+         "Swipe between details. Double tap for a name. Swipe up to adjust other settings."),
+        ("Arriba y abajo para recorrer los datos. Intro para escribir el nombre; izquierda y derecha para cambiar la voz",
+         "Swipe between details. Double tap for a name. Swipe up to adjust other settings."),
+        ("Escribe y pulsa Intro. Escape cancela.", "Choose letters, then Submit. Swipe down to cancel.")):
+        original = tr(pista)
+        if original and original in texto:
+            if not original.endswith((".", "。")):
+                texto = texto.replace(original + ".", t(movil)).replace(original + "。", t(movil))
+            texto = texto.replace(original, t(movil))
+    return texto
+
+
 class Original:
     def __init__(self, carpeta):
         self.sonidos = []
         self.app = crear(carpeta, self.sonidos, _ESCRITORIO)
         from juego import menus, prision_prologo, cerraduras, ventanillas, combate_interiores, mejoras_automaticas
-        from juego import espera_prision, sistemas
+        from juego import espera_prision, sistemas, carretera_viaje, ferrocarril, vuelo_pantalla
+        self.conduccion = (carretera_viaje.Viaje, ferrocarril.Cabina, vuelo_pantalla.Crucero)
         self.espera = espera_prision.Espera
         self.casa = sistemas.Interior
         self.interior = combate_interiores.Escena
@@ -114,7 +137,7 @@ class Original:
             return
         i = int(partes[2])
         if i >= len(m.opciones) or i >= len(self.filas) or self.filas[i] != m.opciones[i].texto:
-            self.app.decir("This menu has changed. Choose again.", True)
+            self.app.decir(t("This menu has changed. Choose again."), True)
             return
         m.i = i
         if partes[0] == "foco":
@@ -123,6 +146,11 @@ class Original:
             m.leer()
         else:
             self.app.inyectar(CODIGO["return"])
+
+    def _movimiento(self, m):
+        if isinstance(m, self.interior):
+            return not (getattr(m, "a_bordo", False) and getattr(m, "tipo", "") == "asiento")
+        return m is self.app.partida or isinstance(m, (self.prision, *self.conduccion))
 
     def _entrada(self, m, clave):
         a = self.app
@@ -166,11 +194,11 @@ class Original:
             a.salir()
             return
         if k == CODIGO["f10"]:
-            a.decir("The Android preview is offline.", True)
+            a.decir(t("The Android preview is offline."), True)
             return
         if tipo != "pulsar" or k not in a.teclas:
             flecha = k in (CODIGO["left"], CODIGO["up"], CODIGO["right"], CODIGO["down"])
-            movimiento = flecha and (m is a.partida or isinstance(m, (self.prision, self.interior)))
+            movimiento = flecha and self._movimiento(m)
             a.inyectar(k, mod, texto, soltar=tipo != "pulsar" and not movimiento)
             if movimiento and a.pila[-1] is m:
                 # Una pulsación táctil muy breve puede terminar entre dos fotogramas.
@@ -191,6 +219,9 @@ class Original:
             return "Monteferro Prison", [["tecla:" + k, nombre] for k, nombre in _monteferro(m)]
         if isinstance(m, self.interior):
             return m.l.nombre, [["tecla:" + k, nombre] for k, nombre in _interior(m)]
+        if getattr(m, "permite_paseo", False):
+            return "On board", [["tecla:f", "Walk around on board"], ["aceptar", "Continue journey"],
+                                ["atras", "Back"], ["tecla:i", "Inventory"], ["repetir", "Repeat"]]
         if isinstance(m, self.menus.Dialogo):
             return "Story", [["aceptar", "Next line"], ["repetir", "Repeat line"], ["atras", "Skip scene"]]
         if isinstance(m, self.menus.EntradaTexto):
@@ -224,7 +255,15 @@ class Original:
             a._saliendo_menus = False
             a.cfg.guardar()
             return {}
-        if clave == "tick":
+        if clave == "reanudar":
+            # Los menús no tienen pulsos, pero deben recuperar el audio tras apagar la pantalla.
+            self.medios.anterior = None
+            return self.medios.entorno(a, antes)
+        if clave == "impulso":
+            # Un solo paso de calle, sin esperar a la pareja del pulso más lento.
+            a.paso(.04)
+            clave = "tick"
+        elif clave == "tick":
             # Partida limita cada paso a 50 ms. Dos medios pasos conservan los
             # 75 ms de la actividad y no acumulan tiempo al volver de una pausa.
             a.paso(_PULSO / 2)
@@ -243,6 +282,9 @@ class Original:
             self.revisar_mejoras(a.partida)
         if m is a.partida and m is not antes and not a.voz.registro:
             a.partida.donde(False)
+        if isinstance(m, self.menus.Menu) and a.partida not in a.pila and self.medios.ajustes["fondo"]:
+            # Sin avanzar el reloj de la partida ni esperar a un primer fotograma.
+            a._musica(0)
         entorno = self.medios.entorno(a, m)
         mensajes = a.voz.registro
         sonidos = self.sonidos[:12]
@@ -254,6 +296,9 @@ class Original:
                 entorno["sonidos"] = sonidos
             return entorno
         titulo, opciones = self._pantalla(m)
+        if isinstance(m, (self.prision, self.menus.Dialogo)) or getattr(m, "permite_paseo", False):
+            titulo = t(titulo)
+        opciones = [[k, v if k.startswith("fila:") else t(v)] for k, v in opciones]
         entrada = isinstance(m, self.menus.EntradaTexto)
         if entrada and m is not self.vista:
             self.campo += 1
@@ -268,10 +313,18 @@ class Original:
         menu = isinstance(m, self.menus.Menu)
         datos = dict(titulo=titulo, texto=texto, opciones=opciones, sonidos=sonidos,
                      caminar=not (entrada or isinstance(m, self.menus.Dialogo)),
-                     calle=m is a.partida or isinstance(m, (self.prision, self.interior)), escribir=entrada,
+                     calle=self._movimiento(m), escribir=entrada,
                      # La espera avanza en primer plano. Su menú ya ofrece Baños como fila hablada.
                      reloj=isinstance(m, (self.cerradura, self.espera)) or not (menu or entrada))
+        if m is a.partida:
+            datos["enVehiculo"] = bool(m.j.veh)
+        elif isinstance(m, (self.prision, self.interior)):
+            datos["enVehiculo"] = m.control.vehiculo() is not None
         datos.update(entorno)
+        if texto and isinstance(m, (self.menus.Menu, self.menus.EntradaTexto)):
+            tactil = _indicaciones(texto)
+            if tactil != texto:
+                datos["textoGestos"] = tactil
         if (isinstance(m, self.menus.Dialogo) and getattr(m, "canal", None) and m.canal.activo
                 and self.medios.ajustes["dialogo"] and self.medios.fichas and clave != "repetir"):
             datos["grabada"] = True

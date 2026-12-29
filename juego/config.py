@@ -215,6 +215,7 @@ POR_DEFECTO = {
     "ia_modelo_otro": "",          # modelo de ese servicio; vacío = lo elige el juego
     "teclas_menus": False,         # las teclas cambiadas valen también en los menús y los diálogos
     "teclas": {},                  # teclas cambiadas: función original -> tecla física
+    "interiores_transporte": True,
     "viajes_trayecto": True,       # en taxi y autobús se oye el trayecto durante un rato; con no, se llega al momento
     "motor_sonido": "clasico",
     "sonido_marchas": "marchas",   # marchas | sin_golpe | continuo: cómo suena el motor al acelerar (foro, 1.8.1)

@@ -1,0 +1,9 @@
+{
+  "textos": {
+    "Guerra mundial": "Weltkrieg",
+    "Si atacas varias veces a la misma banda rival, te perseguirá por distintos mapas en oleadas sucesivas hasta que mueras o se quede sin combatientes. Solo funciona sin conexión y sin pacifismo. No necesitas trucos ni activar la guerra de barrios. De serie, no.": "Wenn du dieselbe rivalisierende Bande mehrmals angreifst, verfolgt sie dich in Wellen über mehrere Karten hinweg, bis du stirbst oder sie keine Kämpfer mehr hat. Das geht nur offline und bei ausgeschaltetem Pazifismus. Cheats und Viertelkrieg sind dafür nicht nötig. Standardmäßig aus.",
+    "Guerra mundial. {banda} irá a por ti hasta que caigas o no le quede nadie.": "Weltkrieg. {banda} verfolgt dich, bis du fällst oder keine Kämpfer mehr übrig sind.",
+    "{banda} envía refuerzos. Quedan {n} combatientes.": "{banda} schickt Verstärkung. Noch {n} Kämpfer übrig.",
+    "Guerra mundial. A {banda} no le quedan combatientes.": "Weltkrieg. {banda} hat keine Kämpfer mehr."
+  }
+}

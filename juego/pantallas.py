@@ -1,5 +1,6 @@
 """Pantallas especiales: explorador de mapa con cursor virtual y galería de tiro."""
 from .i18n import tr
+from . import pasaje
 import math
 import random
 
@@ -463,17 +464,23 @@ class Viaje:
         self.tren_paso = None
         self.cerrar_puerta = None       # en el autobús, cuándo se cierra la puerta después de subir
 
+    @property
+    def permite_paseo(self):
+        return (not self.hecho and (self.autobus or self.medio in ("tren", "tranvia", "avion"))
+                and pasaje.habilitado(self.app.partida))
+
     def al_entrar(self):
         app = self.app
         if self.motor is not None:
             return
+        aviso = " " + pasaje.aviso() if self.permite_paseo else ""
         if self.medio in ("tren", "tranvia", "avion", "avioneta"):
             app.son({"tren": "tren_silbato", "tranvia": "tranvia_campana", "avion": "avion_despegue", "avioneta": "puerta_coche"}[self.medio], vol=0.7)
             self.motor = app.son("motor_avioneta" if self.medio == "avioneta" else self.medio, bucle=True, vol=0.45)
             self.canales = [self.motor]
             app.decir({"tren": tr("El tren sale de la estación"), "tranvia": tr("El tranvía arranca"), "avion": tr("El avión acelera por la pista y despega"),
                        "avioneta": tr("La avioneta carretea por la pista y despega")}[self.medio] +
-                      tr(', camino de {destino}. Pulsa Intro si quieres llegar ya.').format(destino=(self.destino)), True)
+                      tr(', camino de {destino}. Pulsa Intro si quieres llegar ya.').format(destino=(self.destino)) + aviso, True)
             return
         self._puerta(True)
         if self.vuelo:
@@ -490,7 +497,7 @@ class Viaje:
             emisora = ""
         quien = tr("El helicóptero despega") if self.vuelo else tr("El autobús arranca") if self.autobus else tr("Subes al taxi")
         radio = tr(' En la radio, {emisora}.').format(emisora=(emisora)) if emisora else ""
-        app.decir(tr('{quien}, camino de {destino}.{radio} Pulsa Intro si quieres llegar ya.').format(quien=(quien), destino=(self.destino), radio=(radio)), True)
+        app.decir(tr('{quien}, camino de {destino}.{radio} Pulsa Intro si quieres llegar ya.').format(quien=(quien), destino=(self.destino), radio=(radio)) + aviso, True)
 
     def salir_teletransporte(self):
         """Abandona el trayecto; no ejecuta su llegada ni cambia el destino elegido."""
@@ -521,6 +528,8 @@ class Viaje:
         self.cerrar_puerta = EL.AJ("puerta_subir") if subir else None
 
     def tecla(self, ev):
+        if ev.key == pygame.K_f and self.permite_paseo:
+            return pasaje.viaje(self.app.partida, self, self.medio or "autobus")
         if vehicle_conversion.tecla(self.app.partida, ev, self):
             return
         if ev.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_ESCAPE):

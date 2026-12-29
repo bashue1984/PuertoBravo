@@ -37,6 +37,12 @@ with tempfile.TemporaryDirectory() as carpeta:
     assert dict(vista["opciones"]).values()
     for etiqueta in ("Background music, off", "Music on the radio, off"):
         assert etiqueta in dict(vista["opciones"]).values()
+    portada = elegir("Background music, off")["entorno"]
+    assert any(f[1].startswith("media/musica/menu/") and f[5] for f in portada)
+    ir("pausa")
+    assert ir("reanudar")["entorno"] == portada
+    assert not any(f[1].startswith("media/musica/") for f in elegir("Background music, on")["entorno"])
+    print("Menu music with stopped clock, pause, resume and mute OK")
     elegir("Sound pack, Original")
     elegir("Alternative")
     sonidos = elegir("Test sound pack")["sonidos"]
@@ -100,6 +106,77 @@ with tempfile.TemporaryDirectory() as carpeta:
     assert datos["texto"] and app.pila[-1].canal.activo
     elegir("Skip scene")
     print("Story dialogue channel and suppression of duplicate TTS OK")
+    p = app.partida
+    from juego import pantallas
+    viaje = pantallas.Viaje(app, 70., lambda: None, autobus=True, destino="Centro")
+    app.abrir(viaje)
+    datos = ir("inicio")
+    assert "tecla:f" in dict(datos["opciones"]), datos
+    assert any(f[0] == viaje.motor.identificador and f[6] for f in bib.anterior), bib.anterior
+    asientos = ir("tecla:f")
+    assert asientos["calle"], asientos
+    assert dict(asientos["opciones"])["tecla:l"] == "On board"
+    assert app.pila[-1].tipo == "autobus"
+    assert "opciones" in ir("tecla:l")
+    ir("atras")
+    assert app.pila[-1].tipo == "autobus"
+    ir("tecla:f")
+    assert app.pila[-1] is viaje
+    ir("aceptar")
+    assert app.pila[-1] is p
+    p.personas, p.vehiculos = [], []
+    x, y = p.pos()
+    coche = p.crear_vehiculo("sedan", x, y, 0, None)
+    coche.cerrado = False
+    asientos = ir("tecla:f")
+    assert [texto for _, texto in asientos["opciones"][:2]] == ["Drive", "Board as a passenger"]
+    ir(vista["opciones"][1][0])
+    assert getattr(app.pila[-1], "tipo", "") == "asiento", (app.pila[-1], vista)
+    assert not vista["calle"]
+    ir("tecla:f")
+    assert app.pila[-1] is p and not p.j.veh
+    ir("tecla:f")
+    ir(vista["opciones"][0][0])
+    assert p.j.veh is coche
+    print("Asiento del coche, paseo en el autobús y vuelta a los mandos")
+    p._arrancar_ya(coche)
+    assert ir("inicio")["enVehiculo"]
+    identificador = coche.canal.identificador
+    tasas = set()
+    ir("pulsar:up")
+    comienzo = p.t
+    for _ in range(25):
+        ir("impulso")
+        motor = next(f for f in bib.anterior if f[0] == identificador)
+        assert motor[6], motor
+        tasas.add(motor[4])
+    ir("soltar:up")
+    assert abs(p.t - comienzo - 1) < .0001
+    assert len(tasas) >= 3
+    print("Motor del conductor: canal único, aceleración y cambio de tono")
+    # Primer diario con la interfaz real del móvil. No se inicia otra partida ni se usa otra ciudad.
+    from juego import menus_lugares, vidas_epocas
+    p.salir_vehiculo(forzado=True)
+    p.mision = p.trabajo = None
+    p.completadas = ["m01", "nc00"]
+    p.cfg["mundo_se_abre"] = False
+    p.j.estrellas = 0
+    baul = p.lugares["pb_baul_new_calder"]
+    p.j.x, p.j.y = baul.x, baul.y
+    menus_lugares.salida(p, baul)
+    ir("inicio")
+    ir(vista["opciones"][0][0])
+    assert "1912" in vista["titulo"], vista
+    for texto in ("Work on deck", "Stand watch", "Run a drill", "Call a vote", "Explore the Titanic"):
+        elegir(texto)
+    ir("tecla:l")
+    elegir("Iceberg ahead")
+    elegir("Change course")
+    ir("tecla:f")
+    elegir("Continue in 1929")
+    travesia = vidas_epocas.actual(p)["titanic"]
+    assert travesia["salvado"] and travesia["mando"] and travesia["terminada"]
+    print("Diario de 1912, votación, salvamento y llegada a New Calder")
     ir("pausa")
     juego = Original(carpeta)
     assert juego.medios.ajustes["pack"] == "alquimia"

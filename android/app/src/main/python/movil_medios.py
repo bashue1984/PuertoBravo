@@ -5,11 +5,19 @@ import random
 import time
 import types
 
+from movil_idioma import actual, t as texto
+
 
 PACKS = {"por_defecto": "Original", "alternativo": "Alternative", "envolvente": "Surround",
          "realista": "Realistic", "alquimia": "Alchemy", "genny": "Genny",
          "modelado_fisico": "Physical modelling", "retro": "Retro"}
 IDIOMAS = {"en": "English", "es": "Spanish", "de": "German", "pl": "Polish"}
+
+
+# Límite conservador de muestras PCM de 16 bits por pista corta en SoundPool.
+_MAX_CORTA = 475000
+_MOTORES = ("motor", "sirena", "rodadura", "tranvia", "helicoptero", "tren", "avion", "freno_tren", "grava_ruedas")
+_PREPARAR = ("motor_coche", "rodadura", "motor_moto", "motor_camion", "sirena", "motor_deportivo")
 
 
 class Biblioteca:
@@ -23,8 +31,9 @@ class Biblioteca:
         self.ultimas = {}
         self.azar = random.Random()
         self.contador = 0
+        self.precargado = None
         self.anterior = None
-        self.ajustes = dict(pack="por_defecto", idioma="en", fondo=False, emisoras=False,
+        self.ajustes = dict(pack="por_defecto", idioma=actual(), idioma_auto=True, fondo=False, emisoras=False,
                             ambiente=True, nivel=60, efectos=100, dialogo=100, musica=40)
         try:
             datos = json.loads(opciones.read_bytes())
@@ -32,6 +41,8 @@ class Biblioteca:
                 nuevo = datos.get(clave)
                 if type(nuevo) is type(v) and (type(v) is not int or 0 <= nuevo <= 100):
                     self.ajustes[clave] = nuevo
+            if "idioma_auto" not in datos:
+                self.ajustes["idioma_auto"] = self.ajustes["idioma"] == "en"
         except (ValueError, OSError, AttributeError):
             pass
         for ruta in self.fichas:
@@ -51,6 +62,8 @@ class Biblioteca:
                     banco[nombre].insert(0, ruta)
         if self.ajustes["pack"] not in self.packs:
             self.ajustes["pack"] = "por_defecto"
+        if self.ajustes["idioma_auto"]:
+            self.ajustes["idioma"] = actual()
         if self.ajustes["idioma"] not in self.voces:
             self.ajustes["idioma"] = ""
 
@@ -124,7 +137,8 @@ class Biblioteca:
         motor.actual = deseada
         if deseada and not c:
             ruta = self.elegir(deseada, self.fondo[deseada])
-            motor._movil = motor.mez.sonar("_fondo", cat="musica", archivo=ruta, vol=volumen)
+            motor._movil = motor.mez.sonar("_fondo", cat="musica", archivo=ruta, vol=volumen,
+                                            bucle=deseada == "menu")
 
     def elegir(self, clave, archivos):
         if len(archivos) < 2:
@@ -154,7 +168,7 @@ class Biblioteca:
         segundos, longitud = self.fichas.get(archivo, (0, 0))
         # SoundPool limita cada muestra a un MiB descodificado. Una voz, una
         # grabación larga o un ambiente se conserva entero en MediaPlayer.
-        if archivo and (c.bucle or longitud >= 475000 or archivo.startswith(("voces/", "radio/", "musica/"))):
+        if archivo and (c.bucle or longitud >= _MAX_CORTA or archivo.startswith(("voces/", "radio/", "musica/"))):
             self.contador += 1
             c.identificador = self.contador
             c.hasta = time.monotonic() + segundos / max(.5, c.rate_obj)
@@ -170,16 +184,26 @@ class Biblioteca:
         c.fin = True
         return c
 
+    def _corta(self, archivo):
+        return 0 < self.fichas.get(archivo, (0, 0))[1] < _MAX_CORTA
+
     def entorno(self, app, pantalla):
         if not self.fichas:
             return {}
         mez = app.mez
         activos = []
+        # Un trayecto suspende el mundo exterior, pero mantiene su motor y su rodadura.
+        pausa = getattr(pantalla, "pausa_mundo", True)
+        propios = set()
+        if pausa and getattr(pantalla, "motor", None) is not None:
+            propios.update(id(getattr(pantalla, k, None)) for k in
+                           ("motor", "rodar", "freno_c", "paso_c", "aire", "ambiente", "ruido"))
+            propios.update(id(c) for c in (getattr(pantalla, "canales", None) or ()))
         for c in mez.canales:
             if not c.activo or (not c.bucle and time.monotonic() >= c.hasta):
                 c.fin = True
                 continue
-            if getattr(pantalla, "pausa_mundo", True) and c.bucle and c.cat in ("efectos", "ambiente"):
+            if pausa and c.bucle and c.cat in ("efectos", "ambiente") and id(c) not in propios:
                 continue
             nivel = mez.vols["maestro"] * self.nivel(c) * c.fundido
             if c.cat == "musica" and c.nombre not in ("_radio", "_fondo") and not self.ajustes["fondo"]:
@@ -189,22 +213,33 @@ class Biblioteca:
                 continue
             if mez.mono:
                 izq = der = max(izq, der)
-            prioridad = (4 if c.nombre == "_voz_escena" else 3 if c.cat in ("interfaz", "musica") or c.protegido
+            vehiculo = c.bucle and c.nombre.startswith(_MOTORES)
+            propio = vehiculo and c.xy is None
+            prioridad = (5 if c.nombre == "_voz_escena" else 4 if propio else 3 if c.cat in ("interfaz", "musica") or c.protegido
                          else 2 if c.propio or not c.bucle else 1)
             activos.append((prioridad, max(izq, der), [c.identificador, "media/" + c.archivo,
-                            izq, der, round(min(2., max(.5, c.rate_obj)), 3), c.bucle]))
+                            izq, der, round(min(2., max(.5, c.rate_obj)), 3), c.bucle, vehiculo and self._corta(c.archivo)]))
         mez.canales = [c for c in mez.canales if c.activo]
         seleccion = [s for _, _, s in sorted(activos, reverse=True)[:8]]
-        if self.anterior == seleccion:
-            return {}
-        self.anterior = seleccion
-        return {"entorno": seleccion}
+        envio = {}
+        if self.precargado != self.ajustes["pack"]:
+            self.precargado = self.ajustes["pack"]
+            envio["precarga"] = ["media/" + mez.sonidos[n][0] for n in _PREPARAR
+                                 if mez.sonidos.get(n) and self._corta(mez.sonidos[n][0])]
+        if self.anterior != seleccion:
+            self.anterior = seleccion
+            envio["entorno"] = seleccion
+        return envio
 
     def menu(self, app):
         from juego.menus import Menu, Opcion
         x = self.ajustes
 
         def poner(clave, valor):
+            if clave == "idioma":
+                x["idioma_auto"] = valor == "auto"
+                if x["idioma_auto"]:
+                    valor = actual() if actual() in self.voces else ""
             x[clave] = valor
             self.aplicar(app)
             temporal = self.opciones.with_suffix(".tmp")
@@ -216,8 +251,8 @@ class Biblioteca:
             app.decir(etiquetas()[clave], True)
 
         def lista(clave, titulo, opciones):
-            filas = [Opcion(nombre, lambda v=v: poner(clave, v)) for v, nombre in opciones]
-            app.abrir(Menu(app, titulo, filas))
+            filas = [Opcion(texto(nombre), lambda v=v: poner(clave, v)) for v, nombre in opciones]
+            app.abrir(Menu(app, texto(titulo), filas))
 
         def grabada():
             voces = self.actuales or self.voces.get("en", {})
@@ -226,12 +261,12 @@ class Biblioteca:
                 self.voz(app, ruta)
 
         def etiquetas():
-            return {"pack": "Sound pack, " + PACKS.get(x["pack"], x["pack"]),
-                    "idioma": "Recorded story voices, " + IDIOMAS.get(x["idioma"], "off"),
-                    "ambiente": "Street ambience, " + ("on" if x["ambiente"] else "off"),
-                    "fondo": "Background music, " + ("on" if x["fondo"] else "off"),
-                    "emisoras": "Music on the radio, " + ("on" if x["emisoras"] else "off"),
-                    **{k: f"{nombre}, {x[k]} percent" for k, nombre in (
+            return {"pack": texto("Sound pack") + ", " + texto(PACKS.get(x["pack"], x["pack"])),
+                    "idioma": texto("Recorded story voices") + ", " + texto(IDIOMAS.get(x["idioma"], "off")),
+                    "ambiente": texto("Street ambience") + ", " + texto("on" if x["ambiente"] else "off"),
+                    "fondo": texto("Background music") + ", " + texto("on" if x["fondo"] else "off"),
+                    "emisoras": texto("Music on the radio") + ", " + texto("on" if x["emisoras"] else "off"),
+                    **{k: f"{texto(nombre)}, {x[k]} " + texto("percent") for k, nombre in (
                         ("efectos", "Effects volume"), ("nivel", "Ambience volume"),
                         ("dialogo", "Recorded speech volume"), ("musica", "Music and radio volume"))}}
 
@@ -239,14 +274,14 @@ class Biblioteca:
             t = etiquetas()
             ops = [Opcion(t["pack"], lambda: lista("pack", "Sound pack", [
                        (k, PACKS.get(k, k)) for k in PACKS if k in self.packs])),
-                   Opcion("Test sound pack", lambda: app.mez.sonar("paso_acera0", cat="interfaz")),
+                   Opcion(texto("Test sound pack"), lambda: app.mez.sonar("paso_acera0", cat="interfaz")),
                    Opcion(t["idioma"], lambda: lista("idioma", "Recorded story voices",
-                       [("", "Off, use text to speech")] + [(k, IDIOMAS[k]) for k in IDIOMAS if k in self.voces])),
-                   Opcion("Test recorded voice", grabada)]
+                       [("auto", "Match game language"), ("", "Off, use text to speech")] + [(k, IDIOMAS[k]) for k in IDIOMAS if k in self.voces])),
+                   Opcion(texto("Test recorded voice"), grabada)]
             for k in ("ambiente", "fondo", "emisoras"):
                 ops.append(Opcion(t[k], lambda k=k: poner(k, not x[k])))
             for k in ("efectos", "nivel", "dialogo", "musica"):
-                ops.append(Opcion(t[k], lambda k=k: lista(k, t[k], [(n, str(n) + " percent") for n in range(0, 101, 10)])))
+                ops.append(Opcion(t[k], lambda k=k: lista(k, t[k], [(n, str(n) + " " + texto("percent")) for n in range(0, 101, 10)])))
             return ops
-        principal = Menu(app, "Game audio", filas, intro="Changes save automatically. Back returns to the game.")
+        principal = Menu(app, texto("Game audio"), filas, intro=texto("Changes save automatically. Back returns to the game."))
         app.abrir(principal)

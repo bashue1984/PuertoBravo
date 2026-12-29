@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Comprar y ponerte el traje de sigilo por {precio}": "Kup i załóż kombinezon maskujący za {precio}",
+    "Quitarte el traje de sigilo": "Zdejmij kombinezon maskujący",
+    "Ponerte el traje de sigilo": "Załóż kombinezon maskujący",
+    "{accion}. Autonomía: {minutos} minutos": "{accion}. Pozostały czas w minutach: {minutos}",
+    "Traje de sigilo activado.": "Kombinezon maskujący włączony.",
+    "Traje de sigilo guardado.": "Kombinezon maskujący schowany.",
+    "Te oculta y evita que dejes huellas dactilares o pisadas. Dura 24 horas de uso. Puedes quitártelo en Inventario, Salud y protección. Cuando se agote, compra otro en una tienda de ropa.": "Ukrywa cię i zapobiega pozostawianiu odcisków palców i śladów stóp. Wystarcza na 24 godziny noszenia. Zdejmiesz go w ekwipunku w sekcji Zdrowie i ochrona. Po zużyciu kup nowy w sklepie odzieżowym.",
+    "El traje de sigilo se ha agotado. Vuelves a ser visible.": "Kombinezon maskujący się zużył. Znów cię widać.",
+    "traje de sigilo": "kombinezon maskujący",
+    "Traje de sigilo sin desgaste": "Niezniszczalne kombinezony maskujące",
+    "Tu traje y los del núcleo no se gastan mientras los lleváis puestos. Hace falta comprarlos en una tienda de ropa. Los demás siguen gastando los suyos. Solo sin conexión.": "Kombinezony członków ścisłego grona gangu i twój nie zużywają się podczas noszenia. Trzeba je kupić w sklepie odzieżowym. Kombinezony innych osób nadal się zużywają. Tylko offline."
+  }
+}

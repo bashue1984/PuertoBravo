@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "Pagas {pago} de tus estudios. Deuda pendiente: {saldo}.": "Вы вносите {pago} в счёт оплаты учёбы. Остаток долга — {saldo}.",
+    "Deuda por estudios de infancia: {saldo}": "Долг за обучение в детстве — {saldo}",
+    "No llevas dinero para pagar tus estudios.": "У вас нет наличных, чтобы погасить долг за учёбу.",
+    "El dinero que te falte para estudiar durante la infancia queda a deber sin intereses. Se descuenta de tus premios, ganancias y nóminas, incluido el dinero de los trucos. Intro paga ahora con el efectivo disponible.": "Если в детстве вам не хватит денег на учёбу, недостающую сумму дадут в долг без процентов. Долг автоматически погашается из призовых, заработка, зарплаты и даже денег, полученных с помощью читов. Нажмите Enter, чтобы заплатить сейчас имеющимися наличными.",
+    "Aún no tienes el prestigio necesario para las carreras seleccionadas.": "Вашего престижа пока недостаточно для поступления на выбранные специальности.",
+    "Todas las carreras pendientes: {estado}": "Все оставшиеся специальности — {estado}",
+    "Marca o desmarca todas las carreras. Terminar turno te matricula en cada carrera disponible, conserva tus progresos y sigue con otra al graduarte. Si falta dinero, la escuela te presta la diferencia sin intereses.": "Выберите все специальности или снимите все отметки. Команда «Завершить ход» по очереди зачисляет вас на каждую доступную специальность, сохраняет прогресс и после выпуска переходит к следующей. Если денег не хватает, учебное заведение одолжит разницу без процентов.",
+    "Terminar turno paga {precio} por asignatura, asiste a clase, guarda los apuntes, aprueba los exámenes con un diez y te gradúa. Si falta dinero, lo pagas al ganar más.": "По команде «Завершить ход» вы автоматически платите {precio} за каждый предмет, посещаете занятия, сохраняете конспекты, сдаёте экзамены на высший балл и получаете диплом. Если денег не хватает, остаток долга вы погасите из будущих доходов.",
+    "Terminar turno alterna los cursos marcados hasta el nivel diez, incluso mientras estudias otra carrera. Cada clase dura cuatro horas y cuesta {precio}.": "По команде «Завершить ход» вы по очереди посещаете отмеченные курсы, пока не достигнете 10-го уровня на каждом из них. Это работает и во время учёбы по другой специальности. Каждое занятие длится четыре часа и стоит {precio}.",
+    "Elige una carrera o marca varias en Acciones automáticas. Puedes pedir una beca. Si te falta efectivo para estudiar, devuelves la diferencia sin intereses con tus ganancias.": "Выберите одну специальность или отметьте несколько в разделе «Автоматические действия». Можно подать заявку на стипендию. Если наличных на учёбу не хватит, вы вернёте разницу из будущих доходов без процентов."
+  }
+}

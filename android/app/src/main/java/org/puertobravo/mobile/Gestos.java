@@ -20,7 +20,7 @@ final class Gestos {
     private static final int POR_PAGINA = 3;
     private final Rect visible = new Rect();
     private final int[] posicion = new int[2];
-    private boolean explorando;
+    private boolean explorando, dosDedos;
     private Button bajoDedo;
     private final List<Button> base = new ArrayList<>(), modal = new ArrayList<>();
     private Button principal, dialogo;
@@ -115,8 +115,8 @@ final class Gestos {
     String etiqueta() {
         Button b = actual();
         if (b == null) return "";
-        String estado = b instanceof CompoundButton ? (((CompoundButton)b).isChecked() ? ", on" : ", off") : "";
-        return b.getText() + estado + ". " + (botones().indexOf(b)+1) + " of " + botones().size() + ".";
+        String estado = b instanceof CompoundButton ? (((CompoundButton)b).isChecked() ? ", " + Idioma.t("on") : ", " + Idioma.t("off")) : "";
+        return b.getText() + estado + ". " + (botones().indexOf(b)+1) + " "+Idioma.t("of")+" " + botones().size() + ".";
     }
 
     void foco() {
@@ -168,20 +168,25 @@ final class Gestos {
         movimiento = !movimiento && juego.puedeCaminar();
         juego.indicador(base.indexOf(principal), base.size(), movimiento);
         juego.leerControl(movimiento
-            ? "Movement. Swipe in a direction to move. Swipe and hold to keep moving. Double tap for controls."
-            : "Controls. " + etiqueta());
+            ? Idioma.t("Movement. Swipe in a direction to move. Swipe and hold to keep moving. Double tap for controls.")
+                + " " + Idioma.t("Drag to steer. Lift to stop pressing the controls.")
+            : Idioma.t("Controls.")+" " + etiqueta());
     }
 
     private void mantener() {
         if (!recibido || deslizado || explorando) return;
         sostenido = true;
         if (ventana == null && juego.enPortada()) juego.cambiarToque();
-        else if (ventana == null && juego.puedeCaminar()) alternarMovimiento();
+        else if (ventana == null && juego.puedeCaminar()) {
+            alternarMovimiento();
+            // Se puede arrancar sin levantar el dedo después del aviso.
+            recibido = sostenido = movimiento;
+        }
         else juego.instrucciones();
     }
 
     private void seguir() {
-        if (!recibido || rumbo == null || !movimiento || !juego.puedeCaminar()) return;
+        if (!recibido || rumbo == null || (!movimiento && !dosDedos) || !juego.puedeCaminar()) return;
         sostenido = true;
         if (juego.paso(rumbo, true)) ui.postDelayed(seguir, 285);
     }
@@ -189,7 +194,8 @@ final class Gestos {
     private void soltar() {
         ui.removeCallbacks(seguir);
         ui.removeCallbacks(mantener);
-        if (sostenido && rumbo != null) juego.finPaso(rumbo);
+        if (rumbo != null) juego.finPaso(rumbo);
+        dosDedos = false;
         sostenido = false;
         explorando = false;
         bajoDedo = null;
@@ -237,12 +243,48 @@ final class Gestos {
             x = e.getX();
             y = e.getY();
             ui.postDelayed(mantener, 620);
+        } else if (tipo == MotionEvent.ACTION_POINTER_DOWN && recibido && !deslizado && !explorando
+                && e.getPointerCount() == 2 && juego.puedeCaminar() && juego.enHistoria() && ventana == null) {
+            ui.removeCallbacks(mantener);
+            dosDedos = true;
+            anterior = -1;
+            x = (e.getX(0) + e.getX(1)) / 2;
+            y = (e.getY(0) + e.getY(1)) / 2;
         } else if (tipo == MotionEvent.ACTION_CANCEL || tipo == MotionEvent.ACTION_POINTER_DOWN) {
             cancelar();
         } else if (recibido) {
             float dx = e.getX()-x, dy = e.getY()-y;
+            if (dosDedos && e.getPointerCount() == 2) {
+                dx = (e.getX(0) + e.getX(1)) / 2 - x;
+                dy = (e.getY(0) + e.getY(1)) / 2 - y;
+            }
             float largo = Math.max(Math.abs(dx), Math.abs(dy));
             if (largo > tolerancia) ui.removeCallbacks(mantener);
+            if (dosDedos || movimiento) {
+                if (!juego.puedeCaminar()) {
+                    suspender();
+                    return true;
+                }
+                String siguiente = Palanca.direccion(dx, dy, distancia, rumbo);
+                if (!java.util.Objects.equals(rumbo, siguiente)) {
+                    ui.removeCallbacks(seguir);
+                    if (rumbo != null) juego.finPaso(rumbo);
+                    rumbo = siguiente;
+                    if (rumbo != null) {
+                        anterior = -1;
+                        deslizado = true;
+                        seguir(); // No esperar al fin del gesto para acelerar o girar.
+                    }
+                }
+                if (tipo == MotionEvent.ACTION_POINTER_UP || tipo == MotionEvent.ACTION_UP) {
+                    boolean doble = dosDedos;
+                    boolean simple = !sostenido && !deslizado && largo <= tolerancia;
+                    soltar();
+                    if (simple && doble && e.getEventTime()-e.getDownTime() < 440) juego.interactuar();
+                    else if (simple && !doble) toque(e.getEventTime());
+                }
+                return true;
+            }
             // Un barrido rápido siempre navega. Un arrastre pausado explora, sin activar al levantar.
             if (!movimiento && !sostenido && !deslizado && tipo == MotionEvent.ACTION_MOVE &&
                     largo > tolerancia && e.getEventTime()-e.getDownTime() >= 230) {
@@ -257,19 +299,13 @@ final class Gestos {
             if (!deslizado && largo >= distancia && !sostenido) {
                 deslizado = true;
                 anterior = -1;
-                if (movimiento) {
-                    rumbo = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up");
-                    ui.postDelayed(seguir, 330);
-                }
             }
             if (tipo == MotionEvent.ACTION_UP) {
                 boolean hecho = sostenido;
-                String paso = rumbo;
                 soltar();
                 if (hecho) return true;
                 if (deslizado && largo >= distancia) {
-                    if (paso != null) juego.paso(paso, false);
-                    else if (Math.abs(dx) > Math.abs(dy)) avanzar(dx > 0 ? 1 : -1);
+                    if (Math.abs(dx) > Math.abs(dy)) avanzar(dx > 0 ? 1 : -1);
                     else if (dy > 0) juego.retroceder();
                     else if (ventana == null) juego.rapidas();
                     else juego.instrucciones();

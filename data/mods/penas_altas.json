@@ -540,7 +540,8 @@
    "tono": 0.8,
    "valor": 900,
    "precio": 5600,
-   "desc": "Sube por donde no sube nada más."
+   "desc": "Sube por donde no sube nada más.",
+   "aspecto": "Un quad ancho, de ruedas altas con tacos hondos, defensas de tubo y un cabrestante delante. Es verde bosque, con las parrillas negras y arañazos de ramas por todos lados."
   },
   {
    "id": "pa_trial",
@@ -554,7 +555,8 @@
    "valor": 800,
    "precio": 4300,
    "trabajo": "paqueteria",
-   "desc": "Ligera como una bicicleta y con un motor que no se cala nunca."
+   "desc": "Ligera como una bicicleta y con un motor que no se cala nunca.",
+   "aspecto": "Finísima, casi sin asiento, con las ruedas grandes y el motor al aire muy arriba. Es blanca y roja, tan estrecha que parece una bicicleta con motor."
   },
   {
    "id": "pa_volquete",
@@ -569,7 +571,8 @@
    "precio": 11000,
    "claxon": "claxon_camion",
    "trabajo": "camion",
-   "desc": "Un camión volquete lento y durísimo. Con la tecla J haces portes entre localidades."
+   "desc": "Un camión volquete lento y durísimo. Con la tecla J haces portes entre localidades.",
+   "aspecto": "Un camión alto, de ruedas dobles, con una caja de acero que se levanta por delante para vaciar. Fue amarillo; ahora casi todo es polvo de roca, y le falta un faro."
   }
  ],
  "carreras": [

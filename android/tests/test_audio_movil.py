@@ -1,0 +1,136 @@
+"""Reloj de menús y canales de vehículos, con fichas sintéticas sin reproducir audio."""
+import json
+from pathlib import Path
+from types import SimpleNamespace
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app/src/main/python"))
+from movil_medios import Biblioteca
+
+
+class Mezcla:
+    mono = False
+    vols = {"maestro": 1.}
+
+    def __init__(self, biblioteca):
+        self.biblioteca = biblioteca
+        self.canales = []
+        self.sonidos = biblioteca.packs["por_defecto"]
+
+    def sonar(self, nombre, *, cat="efectos", archivo=None, vol=.6, bucle=False, xy=None):
+        c = SimpleNamespace(nombre=nombre, bucle=bucle, cat=cat, rate_obj=1.,
+                            xy=xy, gl_obj=vol, gr_obj=vol, protegido=False, propio=False,
+                            fundido=1., activo=True)
+        c.parar = lambda: setattr(c, "activo", False)
+        return self.biblioteca.enviar(self, c, [], None, archivo)
+
+
+class AudioMovil(unittest.TestCase):
+    def setUp(self):
+        carpeta = tempfile.TemporaryDirectory()
+        self.addCleanup(carpeta.cleanup)
+        base = Path(carpeta.name)
+        indice = base / "medios.json"
+        indice.write_text(json.dumps({
+            "musica/menu/menu_1.mp3": [160., 4000000],
+            "musica/exploracion/uno.mp3": [75., 2000000],
+            "sonidos/por_defecto/motor_coche.flac": [1., 44100],
+            "sonidos/por_defecto/motor_largo.flac": [12., 550000],
+            "sonidos/por_defecto/sirena.flac": [2., 88200],
+            "sonidos/por_defecto/pajaros.flac": [1., 44100],
+        }), encoding="utf8")
+        self.b = Biblioteca(indice, base / "ajustes.json")
+        self.mez = Mezcla(self.b)
+        self.app = SimpleNamespace(mez=self.mez)
+        self.pantalla = SimpleNamespace(pausa_mundo=False)
+
+    def filas(self):
+        return self.b.entorno(self.app, self.pantalla)["entorno"]
+
+    def test_menu_sin_pulsos_respeta_silencio_y_no_reinicia(self):
+        motor = SimpleNamespace(mez=self.mez)
+        self.b._fondo(motor, 0, "menu", .4)
+        self.assertFalse(self.mez.canales)
+        self.b.ajustes["fondo"] = True
+        self.b._fondo(motor, 0, "menu", .4)
+        primero, = self.filas()
+        self.assertTrue(primero[5])
+        self.assertEqual(primero[2], .16)
+        self.b._fondo(motor, 0, "menu", .4)
+        self.assertEqual(self.b.entorno(self.app, self.pantalla), {})
+        self.b._fondo(motor, 0, "exploracion", .4)
+        calle, = self.filas()
+        self.assertFalse(calle[5])
+        self.assertNotEqual(primero[0], calle[0])
+        self.b.ajustes["fondo"] = False
+        self.b._fondo(motor, 0, "menu", .4)
+        self.assertEqual(self.filas(), [])
+
+    def test_motor_corto_conserva_canal_al_acelerar(self):
+        motor = self.mez.sonar("motor_coche", bucle=True)
+        audio = self.b.entorno(self.app, self.pantalla)
+        fila, = audio["entorno"]
+        self.assertTrue(fila[6])
+        self.assertIn(fila[1], audio["precarga"])
+        self.assertNotIn("media/sonidos/por_defecto/motor_largo.flac", audio["precarga"])
+        motor.rate_obj = 1.7
+        motor.gl_obj = .3
+        actual, = self.filas()
+        self.assertEqual((actual[0], actual[2], actual[4]), (fila[0], .3, 1.7))
+        motor.parar()
+        self.assertEqual(self.filas(), [])
+
+    def test_conserva_mi_motor_frente_a_ocho_vehiculos_mas_fuertes(self):
+        motor = self.mez.sonar("motor_coche", bucle=True, vol=.12)
+        for i in range(9):
+            self.mez.sonar("sirena", xy=(i, 3), bucle=True, vol=.95)
+        filas = self.filas()
+        self.assertEqual(len(filas), 8)
+        self.assertEqual(filas[0][0], motor.identificador)
+        self.pantalla.pausa_mundo = True
+        self.assertEqual(self.filas(), [])
+
+    def test_viaje_en_pausa_solo_oye_su_vehiculo(self):
+        motor = self.mez.sonar("motor_coche", bucle=True)
+        self.mez.sonar("sirena", bucle=True, xy=(5, 5))
+        self.pantalla = SimpleNamespace(pausa_mundo=True, motor=motor, canales=[motor])
+        fila, = self.filas()
+        self.assertEqual(fila[0], motor.identificador)
+        self.assertTrue(fila[6])
+        self.pantalla = SimpleNamespace(pausa_mundo=True)
+        self.assertEqual(self.filas(), [])
+
+    def test_no_se_recortan_grabaciones_largas_ni_ambientes(self):
+        self.mez.sonar("motor_largo", bucle=True)
+        self.mez.sonar("pajaros", cat="ambiente", bucle=True)
+        self.assertEqual([f[6] for f in self.filas()], [False, False])
+
+
+class AccionesViaje(unittest.TestCase):
+    def test_asiento_y_viaje_sin_teclado(self):
+        from original import Original
+        original = Original.__new__(Original)
+        original.menus = SimpleNamespace(Menu=tuple)
+        original.prision = list
+        original.interior = SimpleNamespace
+        asiento = SimpleNamespace(a_bordo=True, l=SimpleNamespace(nombre="Coach"),
+                                  control=SimpleNamespace(vehiculo=lambda: None))
+        asiento.tipo = "asiento"
+        self.assertFalse(original._movimiento(asiento))
+        asiento.tipo = "avion"
+        self.assertTrue(original._movimiento(asiento))
+        titulo, botones = original._pantalla(asiento)
+        self.assertEqual(titulo, "Coach")
+        self.assertIn(["tecla:l", "On board"], botones)
+        self.assertIn(["tecla:f", "Return to controls or leave"], botones)
+        self.assertNotIn("tecla:escape", dict(botones))
+        for tecla in ("return", "j", "q", "space", "i"):
+            self.assertIn("tecla:" + tecla, dict(botones))
+        viaje = type("Viaje", (), {"permite_paseo": True})()
+        titulo, botones = original._pantalla(viaje)
+        self.assertEqual(titulo, "On board")
+        self.assertEqual(dict(botones)["tecla:f"], "Walk around on board")
+        self.assertIn("aceptar", dict(botones))
+        self.assertIn("atras", dict(botones))

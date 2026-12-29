@@ -1,0 +1,9 @@
+{
+  "textos": {
+    "Confianza de la policía: {n} de 100.": "Vertrauen der Polizei: {n} von 100.",
+    "Devuelve las placas sin esperar a un agente. Cada placa encontrada aumenta en un punto la confianza de la policía, hasta cien. No se anulan delitos.": "Gib die Marken ab, ohne auf einen Polizisten zu warten. Jede gefundene Marke erhöht das Vertrauen der Polizei um einen Punkt, bis auf 100. Straftaten werden dadurch nicht erlassen.",
+    "Dejar las placas encontradas en el mostrador ({n})": "Gefundene Polizeimarken am Empfang abgeben ({n})",
+    "{nombre} recoge una placa. Pulsa Intro en una comisaría para dejarla en el mostrador.": "{nombre} hebt eine Polizeimarke auf. Drücke auf einer Polizeiwache die Eingabetaste, um sie am Empfang abzugeben.",
+    "{nombre} deja las placas en el mostrador. Placas entregadas: {n}. Confianza de la policía: {valor} de 100.": "{nombre} gibt die Polizeimarken am Empfang ab. Abgegebene Marken: {n}. Vertrauen der Polizei: {valor} von 100."
+  }
+}

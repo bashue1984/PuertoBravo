@@ -1,0 +1,29 @@
+{
+  "textos": {
+    "Esa persona no está disponible.": "Diese Person ist nicht verfügbar.",
+    "Compartes una comida con {nombre}.": "Du isst mit {nombre}.",
+    "Pasas un rato con {nombre}.": "Du verbringst etwas Zeit mit {nombre}.",
+    " Afinidad {n} de 100.": " Zuneigung {n} von 100.",
+    "Podéis repetirlo para ganar afinidad. En Monteferro también aumenta la confianza. Pasan quince minutos, salvo con el reloj detenido.": "Du kannst das wiederholen, um die Zuneigung zu erhöhen. In Monteferro wächst dabei auch das Vertrauen. Es vergehen fünfzehn Minuten, außer wenn die Uhr angehalten ist.",
+    "Comer con {nombre}": "Mit {nombre} essen",
+    "Pasar tiempo con {nombre}": "Zeit mit {nombre} verbringen",
+    "Cuerpos cercanos": "Körper in der Nähe",
+    "recolección ilícita de un cuerpo": "illegale Entnahme von Organen und Fleisch",
+    "Recoges una unidad de órganos y una de carne. Este cuerpo ya no puede aportar más.": "Du erhältst eine Einheit Organe und eine Einheit Fleisch. Bei dieser Person ist keine weitere Entnahme möglich.",
+    "¿Recolectar de {nombre}? Si sigue vivo, esta acción lo mata.": "Bei {nombre} Organe und Fleisch entnehmen? Falls die Person noch lebt, stirbt sie dabei.",
+    "No cambias el cuerpo ni recibes objetos.": "Der Zustand des Körpers bleibt unverändert. Du erhältst keine Gegenstände.",
+    "Sí, recolectar una sola vez": "Ja, einmalig entnehmen",
+    "Acción abstracta e irreversible sobre esta persona real. Si vive, causa su muerte por los mecanismos normales. Entrega una unidad de órganos y una de carne; nunca se repite con el mismo cuerpo.": "Die Entnahme bei dieser Person im Spiel wird abstrakt dargestellt und lässt sich nicht rückgängig machen. Lebt die Person noch, stirbt sie nach den üblichen Spielregeln. Du erhältst eine Einheit Organe und eine Einheit Fleisch. Eine zweite Entnahme ist ausgeschlossen.",
+    "Selecciona a esta persona real, caída y a menos de tres metros y medio. Intro pide confirmación antes de recolectar.": "Wähle diese am Boden liegende Person aus. Sie ist weniger als dreieinhalb Meter entfernt. Mit der Eingabetaste öffnest du die Bestätigung für die Entnahme.",
+    "fallecido": "verstorben",
+    "incapacitado": "handlungsunfähig",
+    "No hay cuerpos disponibles cerca": "In der Nähe sind keine Körper verfügbar",
+    "Solo aparecen personas reales fallecidas o incapacitadas que todavía no se han recolectado. No se crean víctimas ni objetos al abrir este menú.": "Die Liste enthält nur tote oder handlungsunfähige Personen, bei denen noch nichts entnommen wurde. Beim Öffnen dieses Menüs entstehen weder neue Opfer noch Gegenstände.",
+    "Consumes una unidad de carne recolectada.": "Du isst eine Einheit entnommenes Fleisch.",
+    "Comer carne recolectada: {cantidad}": "Entnommenes Fleisch essen, Vorrat {cantidad}",
+    "Consume una unidad real. Recupera diez puntos de salud y cuenta como comida normal. Puedes consumirla aunque no tengas hambre.": "Du verbrauchst eine Einheit aus deinem Vorrat und erhältst zehn Gesundheitspunkte zurück. Das zählt als normale Mahlzeit. Du kannst auch essen, wenn du satt bist.",
+    "Vendes una unidad de órganos por {precio} euros.": "Du verkaufst eine Einheit Organe für {precio} Euro.",
+    "Vender órganos: {cantidad} unidades; {precio} euros cada una": "Organe verkaufen, {cantidad} Einheiten zu je {precio} Euro",
+    "Comida y bebida": "Essen und Trinken"
+  }
+}

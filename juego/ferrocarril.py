@@ -21,6 +21,7 @@ En un servidor en línea y jugando con amigos no se conduce: el mundo se para mi
 """
 from . import acceso_vehiculo
 from .i18n import tr
+from . import pasaje
 from . import pacifismo
 import math
 import random
@@ -1870,7 +1871,7 @@ def como_funciona(p, tranvia=False):
 
 
 # ====================================================================== robar con la F
-def robar_cercano(p, cerca_veh=None):
+def robar_cercano(p, cerca_veh=None, *, eleccion=False):
     """La F junto a un tranvía parado en su parada o a un tren parado en la estación: te lo llevas. Devuelve True si había uno."""
     j = p.j
     if j.veh:
@@ -1900,9 +1901,11 @@ def robar_cercano(p, cerca_veh=None):
             candidato = (d, "tren", t)
     if candidato is None or (cerca_veh is not None and cerca_veh < candidato[0]):
         return False
+    d, que, t = candidato
+    if eleccion and pasaje.ferrocarril(p, que, t, lambda: robar_cercano(p, cerca_veh)):
+        return True
     if pacifismo.activo(p):
         return False if cerca_veh is not None else pacifismo.avisar(p)
-    d, que, t = candidato
     mot = motivo(p, trabajo=False)
     if mot:
         _no(p, mot)

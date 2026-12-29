@@ -29,6 +29,7 @@ trucos_mundo.py. El documento para quien quiera añadir un truco está en docs/t
 from .entidades import Objeto
 from . import credito_estudios
 from .i18n import tr
+from . import pasaje
 from . import ediciones_frente, equipo_frente, mejoras_inventario, trucos_armas
 import math
 import random
@@ -717,7 +718,7 @@ class Trucos:
     def truco_sin_gasto(self, v):
         return (v is not None and v is self.j.veh and self.truco("combustible_infinito")) or NC.vehiculo(self, v, "combustible_infinito")
 
-    def truco_entrar(self):
+    def truco_entrar(self, *, eleccion=False):
         """La F con un vehículo fijado lejos: te sube a él. Devuelve True si se ha encargado."""
         o = self.objetivo
         if not isinstance(o, Vehiculo) or o.muerto or o is self.j.veh or o not in self.vehiculos:
@@ -725,6 +726,11 @@ class Trucos:
             o = gps.get("sigue") or gps.get("cosa")
         if not self.truco("entrar_en_cualquiera") or not isinstance(o, Vehiculo) or o.muerto or o is self.j.veh or o not in self.vehiculos:
             return False
+        if eleccion and pasaje.elegir(self, o, lambda: self._tomar_mandos_remoto(o), remoto=True):
+            return True
+        return self._tomar_mandos_remoto(o)
+
+    def _tomar_mandos_remoto(self, o):
         if self.sis.rutinas_vehiculos.rechazar(o):
             return True
         # La F a distancia también pide la llave o propone el turno antes de tocar el vehículo.

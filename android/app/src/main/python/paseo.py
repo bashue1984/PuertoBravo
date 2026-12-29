@@ -5,18 +5,20 @@ import os
 from pathlib import Path
 import tempfile
 
+from movil_idioma import actual, t
 from paseo_pb import rutas, i18n
 
 # La edición móvil extrae el paquete entero a una ubicación privada de solo lectura para la partida.
 rutas.DATA = str(Path(rutas.__file__).resolve().parent / "data")
-if i18n.cargar("en") != "en":
-    raise RuntimeError("The English catalogue could not be opened.")
+os.environ["PUERTOBRAVO_IDIOMA"] = actual()
+if i18n.cargar(actual()) != actual():
+    raise RuntimeError("No se pudo abrir el catálogo del paseo")
 
 from paseo_pb import mundo
 from paseo_pb.formato import euros
 
 DIRECCIONES = dict(zip(("norte", "este", "sur", "oeste"), mundo.DIRS))
-TEXTO = dict(zip(DIRECCIONES, ("north", "east", "south", "west")))
+TEXTO = {k: v.lower() if actual() == "en" else t(v) for k, v in zip(DIRECCIONES, ("North", "East", "South", "West"))}
 RADIO = 2.25
 PASO = 3.0
 
@@ -28,7 +30,7 @@ def _sentido(a, b):
 
 
 def _metros(n):
-    return f"{round(n)} metre" if round(n) == 1 else f"{round(n)} metres"
+    return f"{round(n)} " + (t("metre") if round(n) == 1 else t("metres"))
 
 
 def _datos():
@@ -101,7 +103,7 @@ class Paseo:
         except FileNotFoundError:
             pass
         except (OSError, ValueError, OverflowError, RecursionError):
-            self.aviso = "The walking save could not be read. Starting at La Gaviota. "
+            self.aviso = t("The walking save could not be read. Starting at La Gaviota.") + " "
         self._ruta()
 
     def _nueva(self):
@@ -160,18 +162,18 @@ class Paseo:
 
     def _indicacion(self):
         if self._distancia(self.destino) <= RADIO:
-            return f"At {self.destino.nombre}."
+            return t("At {place}.", place=self.destino.nombre)
         punto = self.puntos[0]
         sentido = _sentido(self.posicion, punto)
-        return f"Go {TEXTO[sentido]} for {_metros(math.dist(self.posicion, punto))}."
+        return t("Go {direction} for {distance}.", direction=TEXTO[sentido], distance=_metros(math.dist(self.posicion, punto)))
 
     def _estado(self):
         entrega = self.d["encargo"]
         texto = f"{self.ciudad.describir(*self.posicion)}. {self.ciudad.barrio(*self.posicion)['nombre']}. "
         if entrega:
-            texto += f"Deliver to {self.ciudad.lugares[entrega].nombre} for {euros(self.d['pago'])}. "
+            texto += t("Deliver to {place} for {price}.", place=self.ciudad.lugares[entrega].nombre, price=euros(self.d["pago"])) + " "
         if self._distancia(self.destino) > RADIO:
-            texto += f"Going to {self.destino.nombre}. "
+            texto += t("Going to {place}.", place=self.destino.nombre) + " "
         return texto + self._indicacion()
 
     def _marcar(self, lugar):
@@ -189,7 +191,7 @@ class Paseo:
             paso = min(paso, math.dist((x, y), self.puntos[0]))
         if not _recta(self.ciudad, (x, y), (x + dx * paso, y + dy * paso)):
             limite = self.ciudad.superficie(x + dx * paso, y + dy * paso) == "fuera"
-            return ("Town limit. " if limite else "Wall. ") + self._indicacion(), "pared"
+            return (t("Town limit.") + " " if limite else t("Wall.") + " ") + self._indicacion(), "pared"
         self.d.update(x=x + dx * paso, y=y + dy * paso)
         if guiado and self.posicion == self.puntos[0]:
             self.puntos.pop(0)
@@ -206,17 +208,17 @@ class Paseo:
         ops = []
         entrega = self.d["encargo"]
         if entrega and self._distancia(self.ciudad.lugares[entrega]) <= RADIO:
-            ops.append(("entregar", "Deliver parcel and collect " + euros(self.d["pago"])))
+            ops.append(("entregar", t("Deliver parcel and collect") + " " + euros(self.d["pago"])))
         if self._distancia(self.destino) > RADIO:
-            ops.extend([("seguir", "Follow route one step"), ("rumbo", "Directions and beacon")])
+            ops.extend([("seguir", t("Follow route one step")), ("rumbo", "Directions and beacon")])
             if self.d["trucos"]:
-                ops.append(("saltar", "Teleport to " + self.destino.nombre))
+                ops.append(("saltar", t("Teleport to") + " " + self.destino.nombre))
         for l in self._cercanos():
             if self._distancia(l) > RADIO:
                 break
-            ops.append(("entrar/" + l.id, "Visit " + l.nombre))
-        ops.extend([("lugares", "Places"), ("trabajo", "Current delivery" if entrega else "Courier jobs"),
-                    ("viajar", "Travel"), ("mochila", "Wallet and transport"), ("trucos", "Cheats")])
+            ops.append(("entrar/" + l.id, t("Visit") + " " + l.nombre))
+        ops.extend([("lugares", t("Places")), ("trabajo", t("Current delivery") if entrega else t("Courier jobs")),
+                    ("viajar", t("Travel")), ("mochila", t("Wallet and transport")), ("trucos", t("Cheats"))])
         return self.ciudad.nombre, self._estado(), ops
 
     def _lugares(self, grupo, pagina):
@@ -229,24 +231,24 @@ class Paseo:
             lugares = [l for l in lugares if self.ciudad.barrio(l.x, l.y)["id"] == grupo]
         ops = [("marcar/" + l.id, f"{l.nombre}, {_metros(self._distancia(l))}") for l in lugares[pagina * 8:pagina * 8 + 8]]
         if (pagina + 1) * 8 < len(lugares):
-            ops.append((f"lista/{grupo}/{pagina + 1}", "Next page"))
+            ops.append((f"lista/{grupo}/{pagina + 1}", t("Next page")))
         if pagina:
-            ops.append((f"lista/{grupo}/{pagina - 1}", "Previous page"))
-        return "Places", f"Page {pagina + 1}. Choose a destination. Distances are in a straight line.", ops
+            ops.append((f"lista/{grupo}/{pagina - 1}", t("Previous page")))
+        return t("Places"), t("Page {page}. Choose a destination. Distances are in a straight line.", page=pagina + 1), ops
 
     def _trabajo(self):
         entrega = self.d["encargo"]
         if entrega:
             l = self.ciudad.lugares[entrega]
-            ops = [("marcar/" + entrega, "Resume delivery route"), ("renunciar", "Cancel delivery")]
-            return "Current delivery", f"Take the parcel to {l.nombre} for {euros(self.d['pago'])}.", ops
+            ops = [("marcar/" + entrega, t("Resume delivery route")), ("renunciar", t("Cancel delivery"))]
+            return t("Current delivery"), t("Take the parcel to {place} for {price}.", place=l.nombre, price=euros(self.d["pago"])), ops
         destinos = [l for l in self._cercanos() if l.tipo not in ("salida", "tranvia") and self._distancia(l) > RADIO]
         ops = []
         for i in sorted({0, len(destinos) // 2, len(destinos) - 1}):
             l = destinos[i]
             pago = 10 + round(self._distancia(l) / 5)
-            ops.append((f"aceptar/{l.id}/{pago}", f"{l.nombre} for {euros(pago)}"))
-        return "Courier jobs", "Choose a parcel. Walk to its destination, then press Deliver parcel.", ops
+            ops.append((f"aceptar/{l.id}/{pago}", t("{place} for {price}", place=l.nombre, price=euros(pago))))
+        return t("Courier jobs"), t("Choose a parcel. Walk to its destination, then press Deliver parcel."), ops
 
     def _pantalla(self):
         d = self.d
@@ -254,42 +256,37 @@ class Paseo:
             return self._opciones_calle()
         clave, *partes = self.pantallas[-1].split("/")
         if clave == "lugares":
-            ops = [("lista/cerca/0", "Nearest places"), ("lista/todos/0", "All places A to Z")]
+            ops = [("lista/cerca/0", t("Nearest places")), ("lista/todos/0", t("All places A to Z"))]
             barrios = {self.ciudad.barrio(l.x, l.y)["id"] for l in self.ciudad.lugares.values()}
             for b in self.ciudad.barrios:
                 if b["id"] in barrios:
                     ops.append((f"lista/{b['id']}/0", b["nombre"]))
-            return "Places", "Browse nearby, alphabetically or by neighbourhood.", ops
+            return t("Places"), t("Browse nearby, alphabetically or by neighbourhood."), ops
         if clave == "lista":
             return self._lugares(partes[0], int(partes[1]))
         if clave == "trabajo":
             return self._trabajo()
         if clave == "entrar":
             l = self.ciudad.lugares[partes[0]]
-            ops = [("salir", "Return to the street")]
+            ops = [("salir", t("Return to the street"))]
             if l.id == d["encargo"]:
-                ops.insert(0, ("entregar", "Deliver parcel and collect " + euros(d["pago"])))
+                ops.insert(0, ("entregar", t("Deliver parcel and collect") + " " + euros(d["pago"])))
             return l.nombre, l.desc or self.ciudad.describir(l.x, l.y), ops
         if clave == "mochila":
-            texto = f"{euros(d['dinero'])}. Deliveries completed, {d['entregas']}. "
+            texto = euros(d["dinero"]) + ". " + t("Deliveries completed, {total}.", total=d["entregas"]) + " "
             if d["bicicleta"]:
-                return "Wallet and transport", texto + "On a bicycle. Nine metres per move.", [("bajar", "Return bicycle")]
-            return "Wallet and transport", texto + "On foot. Three metres per move.", [("alquilar", "Hire a bicycle for 10 euros")]
+                return t("Wallet and transport"), texto + t("On a bicycle. Nine metres per move."), [("bajar", t("Return bicycle"))]
+            return t("Wallet and transport"), texto + t("On foot. Three metres per move."), [("alquilar", t("Hire a bicycle for 10 euros"))]
         if clave == "trucos":
-            texto = "On" if d["trucos"] else "Off"
-            return "Cheats", "Use Teleport on the street after choosing a destination.", [("alternar", "Teleport, " + texto)]
+            texto = (t("on") if d["trucos"] else t("off")).capitalize()
+            return t("Cheats"), t("Use Teleport on the street after choosing a destination."), [("alternar", t("Teleport") + ", " + texto)]
         if clave == "viajar":
             if d["encargo"]:
-                return "Travel", "Finish or cancel your delivery before travelling.", [("trabajo", "Current delivery")]
-            return "Travel", "Choose another town. This trip is free.", [
+                return t("Travel"), t("Finish or cancel your delivery before travelling."), [("trabajo", t("Current delivery"))]
+            return t("Travel"), t("Choose another town. This trip is free."), [
                 ("ir/" + k, m.nombre) for k, m in self.mapas.items() if k != d["mapa"]]
         if clave == "ayuda":
-            return "Walking help", (
-                "Move north, east, south or west. Choose Places to change your destination. "
-                "Follow route advances one step towards the next turn. "
-                "The beacon sounds on the left for west and right for east. "
-                "Visit a place when you arrive. Choose Courier jobs to earn money and hire a bicycle in Wallet and transport. "
-                "Your walk saves automatically. Back returns to the previous menu."), [("salir", "Return to the street")]
+            return t("Walking help"), t("Choose Places for a destination. Follow route walks one step. The beacon sounds left for west and right for east. Visit a place on arrival. Earn money with Courier jobs and hire a bicycle in Wallet and transport. The walk saves automatically."), [("salir", "Return to the street")]
         raise ValueError("Unknown screen")
 
     def _hacer(self, clave):
@@ -305,11 +302,11 @@ class Paseo:
                 self.pantallas.append("ayuda")
             return "", "menu"
         if clave == "estado":
-            return self._estado() + f" {euros(d['dinero'])}. Deliveries completed, {d['entregas']}.", "objetivo"
+            return self._estado() + " " + euros(d["dinero"]) + ". " + t("Deliveries completed, {total}.", total=d["entregas"]), "objetivo"
         if not self.pantallas and clave in DIRECCIONES:
             return self._paso(clave)
         if clave not in dict(self._pantalla()[2]):
-            return "That action is unavailable here.", "error"
+            return t("That action is unavailable here."), "error"
         codigo, *partes = clave.split("/")
         if codigo in ("lista", "lugares", "trabajo", "viajar", "mochila", "entrar", "trucos"):
             if codigo == "lista" and self.pantallas[-1].startswith("lista/"):
@@ -326,7 +323,7 @@ class Paseo:
             return self._indicacion(), "llegada"
         if codigo == "alternar":
             d["trucos"] = not d["trucos"]
-            return "Teleport on." if d["trucos"] else "Teleport off.", "aceptar"
+            return t("Teleport on.") if d["trucos"] else t("Teleport off."), "aceptar"
         if codigo == "salir":
             self.pantallas.clear()
             return "", "cancelar"
@@ -335,33 +332,33 @@ class Paseo:
             self._marcar(l)
             if codigo == "aceptar":
                 d.update(encargo=l.id, pago=int(partes[1]))
-                return f"Parcel collected for {l.nombre}. {self._indicacion()}", "aceptar"
+                return t("Parcel collected for {place}.", place=l.nombre) + " " + self._indicacion(), "aceptar"
             return f"{l.nombre}. {self._indicacion()}", "objetivo"
         if codigo in ("renunciar", "entregar"):
             self.pantallas.clear()
             pago = d["pago"]
             d.update(encargo="", pago=0)
             if codigo == "renunciar":
-                return "Delivery cancelled.", "cancelar"
+                return t("Delivery cancelled."), "cancelar"
             d.update(dinero=d["dinero"] + pago, entregas=d["entregas"] + 1)
-            return f"Delivered. You earned {euros(pago)}. Balance, {euros(d['dinero'])}.", "dinero"
+            return t("Delivered. You earned {pay}. Balance, {balance}.", pay=euros(pago), balance=euros(d["dinero"])), "dinero"
         if codigo == "alquilar":
             if d["dinero"] < 10:
-                return "You need 10 euros. Try a courier job.", "error"
+                return t("You need 10 euros. Try a courier job."), "error"
             d.update(bicicleta=True, dinero=d["dinero"] - 10)
             self.pantallas.clear()
-            return "Bicycle hired. Nine metres per move.", "dinero"
+            return t("Bicycle hired. Nine metres per move."), "dinero"
         if codigo == "bajar":
             d.update(bicicleta=False)
             self.pantallas.clear()
-            return "On foot. Three metres per move.", "aceptar"
+            return t("On foot. Three metres per move."), "aceptar"
         if codigo == "ir":
             d["mapa"] = partes[0]
             l = next((l for l in self.ciudad.lugares.values() if l.tipo in ("estacion", "embarcadero")),
                      next(iter(self.ciudad.lugares.values())))
             d.update(x=l.x, y=l.y)
             self._marcar(l)
-            return f"Welcome to {self.ciudad.nombre}. {l.nombre}.", "agua" if self.ciudad.tipo == "isla" else "coche"
+            return t("Welcome to {place}.", place=self.ciudad.nombre) + " " + l.nombre + ".", "agua" if self.ciudad.tipo == "isla" else "coche"
         raise ValueError("Unknown action")
 
     def accion(self, clave):
@@ -376,7 +373,7 @@ class Paseo:
                 self.d = antes
                 self.pantallas.clear()
                 self._ruta()
-                texto, efecto = "Unable to save. Your last action was undone. Check free space.", "error"
+                texto, efecto = t("Unable to save. Your last action was undone. Check free space."), "error"
         titulo, mensaje, opciones = self._pantalla()
         balance = 0.0
         if self.puntos and efecto in ("objetivo", "paso") and self._distancia(self.destino) > RADIO:

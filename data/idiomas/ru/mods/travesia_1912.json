@@ -1,0 +1,21 @@
+{
+  "textos": {
+    "Diecisiete años después. New Calder, 1929. Conservas tu paga.": "Семнадцать лет спустя. Нью-Калдер, 1929 год. Заработок остаётся у вас.",
+    "RMS Titanic, 1912": "«Титаник», 1912 год",
+    "No tienes casa ni dinero. Conservas lo aprendido en tu infancia. Entradas del diario: {n}.": "У вас нет ни дома, ни денег. Вы помните всё, чему научились в детстве. Записей в дневнике: {n}.",
+    "Marinería. Has ganado una litera. Te ofrecen la guardia nocturna.": "Матрос. Вы заслужили койку. Вам предлагают ночную вахту.",
+    "Vigía. Lidia ha visto hielo. La tripulación necesita un simulacro.": "Вперёдсмотрящий. Лидия заметила лёд. Экипажу нужна учебная тревога.",
+    "Oficial. El capitán Vidal prohíbe a Lidia manejar las máquinas. Puedes pedir una votación para relevarlo.": "Офицер. Капитан Видаль запретил Лидии управлять машинами. Вы можете предложить голосование за его отстранение от командования.",
+    "Estás al mando. La tripulación ha elegido a Lidia por su experiencia. Inés cubre el puente cuando sales.": "Вы командуете кораблём. Экипаж выбрал Лидию за её опыт. Когда вы уходите, Инес дежурит на мостике.",
+    "RMS Titanic, 1912. {nombre}. {paso} Paga: {n}.": "«Титаник», 1912 год. {nombre}. {paso} Заработок: {n}.",
+    "Trabajar en cubierta": "Работать на палубе",
+    "Cubrir la guardia": "Заступить на вахту",
+    "Hacer un simulacro para todos": "Провести учения для всех",
+    "Reclamar el mando mediante una votación": "Предложить голосование о передаче вам командования",
+    "Completa este turno una sola vez. Tu paga pasa a la siguiente etapa.": "Эту смену можно отработать только один раз. Заработок переходит на следующий этап.",
+    "Recorrer el Titanic": "Осмотреть «Титаник»",
+    "Usa L para visitar las salas o responder a la alerta de hielo. F vuelve al diario.": "Нажмите L, чтобы посетить помещения или отреагировать на предупреждение о льде. F возвращает к дневнику.",
+    "Continuar en 1929": "Продолжить в 1929 году",
+    "Termina la travesía con tu cargo actual. Escape también pasa a 1929.": "Закончите плавание в нынешнем звании. Клавиша Escape также перенесёт вас в 1929 год."
+  }
+}

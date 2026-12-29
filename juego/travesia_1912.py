@@ -1,0 +1,116 @@
+"""Primera página del diario. Un solo cruce de época, un cuerpo y un pago por turno."""
+from . import ciclo_vida as C, espiritu_estado as E, pasaje, vidas_epocas as V
+from .entidades import Vehiculo
+from .i18n import tr
+from .menus import Menu, Opcion
+
+
+def comenzar(p):
+    linea = V.actual(p)
+    linea["titanic"] = {"cuerpo": C.cuerpo(p)["id"], "turno": 0, "litera": False,
+                        "mando": False, "terminada": False, "salvado": False}
+    p.j.dinero = p.j.banco = 0
+
+
+def pendiente(p):
+    if p.mundo.id != "new_calder" or not E.local(p):
+        return None
+    linea = V.actual(p)
+    d = linea.get("titanic") if linea else None
+    if (isinstance(d, dict) and not d.get("terminada") and d.get("cuerpo") == C.cuerpo(p)["id"]
+            and not E.observador(p)):
+        return d
+
+
+def abrir(p):
+    d = pendiente(p)
+    if not d or p.transicion or p.app.partida is not p or p.j.veh or p.app.pila[-1] is not p:
+        return False
+    app, j = p.app, p.j
+    barco = Vehiculo(p.modelos["fl_titanic"], *p.pos())
+    barco.salud = d.get("salud", barco.salud)
+    diario = len(V.actual(p).get("diario", ()))
+    viaje = [None]
+
+    def grabar():
+        s = viaje[0]
+        if s and s.salvamento:
+            e = s.salvamento
+            d.update(salvado=e.salvado, salud=barco.salud, fase=e.fase, evacuados=sorted(e.a_salvo),
+                     rescate_terminado=e.finalizado, salud_inicial=getattr(e, "salud", barco.salud_max))
+
+    def vigente():
+        return (app.partida is p and p.j is j and pendiente(p) is d and not p.transicion
+                and app.pila and app.pila[-1] is menu)
+
+    def finalizar():
+        if app.partida is not p or p.j is not j or pendiente(p) is not d or p.transicion:
+            return
+        grabar()
+        d["terminada"] = True
+        if not p.truco("inmortal"):
+            c = C.cuerpo(p)
+            c["edad_dias"] += 17 * C.ANIO
+            j.mente["edad"] = int(C.edad(p))
+            j.mente["edad_dia"] = p.dia
+        V.guardar_actual(p)
+        llegada = p.sis.historica.llegada_diario()
+        app.decir(tr("Diecisiete años después. New Calder, 1929. Conservas tu paga.") + " " + llegada, True)
+
+    def recorrer():
+        if not vigente():
+            return
+        s = viaje[0] = pasaje.abrir(p, "crucero", tr("RMS Titanic, 1912"), vehiculo=barco, mando=d["mando"])
+        personal = s.estado["equipo"]
+        if d["mando"]:
+            s.conductor = personal["oficial"]
+            s.posiciones[s.conductor] = (49., 60.)
+            s.rondas.pop(s.conductor, None)
+        elif s.conductor:
+            s.conductor.nombre = "Vidal"
+        if s.salvamento and "fase" in d:
+            e = s.salvamento
+            e.salvado, e.finalizado, e.salud = d["salvado"], d["rescate_terminado"], d["salud_inicial"]
+            e.a_salvo, e.fase = set(d["evacuados"]), d["fase"]
+        s.guardar_travesia = grabar
+
+    def trabajar(turno):
+        if not vigente() or d["turno"] != turno or d.get("rescate_terminado") and not d["salvado"]:
+            return
+        d["turno"] += 1
+        d["litera"] = True
+        d["mando"] = turno == 3
+        j.dinero += (6, 10, 14, 20)[turno]
+        menu.i = 0
+        menu.al_entrar()
+
+    def titulo():
+        grabar()
+        suceso = (
+            tr("No tienes casa ni dinero. Conservas lo aprendido en tu infancia. Entradas del diario: {n}.").format(n=diario),
+            tr("Marinería. Has ganado una litera. Te ofrecen la guardia nocturna."),
+            tr("Vigía. Lidia ha visto hielo. La tripulación necesita un simulacro."),
+            tr("Oficial. El capitán Vidal prohíbe a Lidia manejar las máquinas. Puedes pedir una votación para relevarlo."),
+            tr("Estás al mando. La tripulación ha elegido a Lidia por su experiencia. Inés cubre el puente cuando sales."))
+        return tr("RMS Titanic, 1912. {nombre}. {paso} Paga: {n}.").format(
+            nombre=(j.nombre + " " + j.apellido).strip(), paso=suceso[d["turno"]], n=j.dinero)
+
+    def opciones():
+        grabar()
+        turno = d["turno"]
+        ops = []
+        if turno < 4 and (not d.get("rescate_terminado") or d["salvado"]):
+            tarea = (tr("Trabajar en cubierta"), tr("Cubrir la guardia"), tr("Hacer un simulacro para todos"),
+                     tr("Reclamar el mando mediante una votación"))[turno]
+            ops.append(Opcion(tarea, lambda: trabajar(turno),
+                              ayuda=tr("Completa este turno una sola vez. Tu paga pasa a la siguiente etapa.")))
+        ops.append(Opcion(tr("Recorrer el Titanic"), recorrer,
+                          ayuda=tr("Usa L para visitar las salas o responder a la alerta de hielo. F vuelve al diario.")))
+        ops.append(Opcion(tr("Continuar en 1929"), lambda: app.cerrar(menu) if vigente() else None,
+                          ayuda=tr("Termina la travesía con tu cargo actual. Escape también pasa a 1929.")))
+        return ops
+
+    menu = Menu(app, titulo, opciones, al_cerrar=finalizar)
+    p.son("sirena_barco", cat="interfaz", vol=.4)
+    app.abrir(menu)
+    return True

@@ -1,0 +1,21 @@
+{
+  "textos": {
+    "Diecisiete años después. New Calder, 1929. Conservas tu paga.": "Siedemnaście lat później. New Calder, 1929. Zachowujesz zarobione pieniądze.",
+    "RMS Titanic, 1912": "RMS Titanic, 1912",
+    "No tienes casa ni dinero. Conservas lo aprendido en tu infancia. Entradas del diario: {n}.": "Nie masz domu ani pieniędzy. Pamiętasz to, czego nauczyło cię dzieciństwo. Wpisy w dzienniku: {n}.",
+    "Marinería. Has ganado una litera. Te ofrecen la guardia nocturna.": "Marynarz. Masz już własną koję. Proponują ci nocną wachtę.",
+    "Vigía. Lidia ha visto hielo. La tripulación necesita un simulacro.": "Obserwator. Lidia dostrzegła lód. Załoga potrzebuje ćwiczeń.",
+    "Oficial. El capitán Vidal prohíbe a Lidia manejar las máquinas. Puedes pedir una votación para relevarlo.": "Oficer. Kapitan Vidal zabrania Lidii obsługiwać maszyny. Możesz zażądać głosowania nad odebraniem mu dowództwa.",
+    "Estás al mando. La tripulación ha elegido a Lidia por su experiencia. Inés cubre el puente cuando sales.": "Dowodzisz statkiem. Załoga wybrała Lidię ze względu na jej doświadczenie. Inés przejmuje mostek, gdy wychodzisz.",
+    "RMS Titanic, 1912. {nombre}. {paso} Paga: {n}.": "RMS Titanic, 1912. {nombre}. {paso} Wynagrodzenie: {n}.",
+    "Trabajar en cubierta": "Pracuj na pokładzie",
+    "Cubrir la guardia": "Pełnij wachtę",
+    "Hacer un simulacro para todos": "Przeprowadź ćwiczenia dla wszystkich",
+    "Reclamar el mando mediante una votación": "Zarządź głosowanie nad przejęciem dowództwa",
+    "Completa este turno una sola vez. Tu paga pasa a la siguiente etapa.": "Tę zmianę możesz ukończyć tylko raz. Zarobki przechodzą do następnego etapu.",
+    "Recorrer el Titanic": "Zwiedź Titanica",
+    "Usa L para visitar las salas o responder a la alerta de hielo. F vuelve al diario.": "Naciśnij L, aby odwiedzić pomieszczenia lub zareagować na ostrzeżenie przed lodem. F wraca do dziennika.",
+    "Continuar en 1929": "Kontynuuj w 1929 roku",
+    "Termina la travesía con tu cargo actual. Escape también pasa a 1929.": "Zakończ rejs z obecnym stopniem. Escape również przenosi cię do 1929 roku."
+  }
+}

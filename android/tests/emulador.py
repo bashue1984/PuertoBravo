@@ -153,7 +153,7 @@ def probar_gestos():
         adb("shell", "input", "swipe", x, y, x, y, 1050)
 
     # Una exploración lenta cambia de selección sin pulsar el botón. Un barrido rápido
-    # a la derecha desde Guided city walk daría otro resultado (Help and credits).
+    # a la derecha desde Guided city walk daría otro resultado (Language).
     deslizar_dedo(1, 0)
     px, py = buscar(boton="Play Puerto Bravo", foco="Guided city walk", gestos=True, compacto=True)
     densidad = int(re.findall(r"(\d+)", adb("shell", "wm", "density"))[-1]) / 160

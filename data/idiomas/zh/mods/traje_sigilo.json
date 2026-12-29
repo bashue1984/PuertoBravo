@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Comprar y ponerte el traje de sigilo por {precio}": "花费{precio}购买并穿上隐身衣",
+    "Quitarte el traje de sigilo": "脱下隐身衣",
+    "Ponerte el traje de sigilo": "穿上隐身衣",
+    "{accion}. Autonomía: {minutos} minutos": "{accion}。剩余时间为{minutos}分钟",
+    "Traje de sigilo activado.": "隐身衣已启用。",
+    "Traje de sigilo guardado.": "隐身衣已收好。",
+    "Te oculta y evita que dejes huellas dactilares o pisadas. Dura 24 horas de uso. Puedes quitártelo en Inventario, Salud y protección. Cuando se agote, compra otro en una tienda de ropa.": "穿上后可以隐身，也不会留下指纹或脚印。累计可穿戴24小时。可在物品栏的“健康与防护”中脱下。耗尽后请到服装店购买新的一件。",
+    "El traje de sigilo se ha agotado. Vuelves a ser visible.": "隐身衣已耗尽，你重新显形了。",
+    "traje de sigilo": "隐身衣",
+    "Traje de sigilo sin desgaste": "隐身衣永不损耗",
+    "Tu traje y los del núcleo no se gastan mientras los lleváis puestos. Hace falta comprarlos en una tienda de ropa. Los demás siguen gastando los suyos. Solo sin conexión.": "你和核心帮派成员的隐身衣在穿戴时不会损耗。仍需到服装店购买。其他人的隐身衣照常损耗。仅限离线模式。"
+  }
+}

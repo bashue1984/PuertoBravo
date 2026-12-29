@@ -1,0 +1,9 @@
+{
+  "textos": {
+    "Guerra mundial": "世界大战",
+    "Si atacas varias veces a la misma banda rival, te perseguirá por distintos mapas en oleadas sucesivas hasta que mueras o se quede sin combatientes. Solo funciona sin conexión y sin pacifismo. No necesitas trucos ni activar la guerra de barrios. De serie, no.": "多次攻击同一个敌对帮派后，他们会跨地图一波接一波地追击你，直到你死亡或帮派无人可战。仅在离线游戏且关闭和平模式时生效。无需开启作弊或街头街区争夺战。默认关闭。",
+    "Guerra mundial. {banda} irá a por ti hasta que caigas o no le quede nadie.": "世界大战。{banda} 会一直追击你，直到你倒下或他们无人可战。",
+    "{banda} envía refuerzos. Quedan {n} combatientes.": "{banda} 派出了援军。还剩 {n} 名战斗人员。",
+    "Guerra mundial. A {banda} no le quedan combatientes.": "世界大战。{banda} 已无人可战。"
+  }
+}

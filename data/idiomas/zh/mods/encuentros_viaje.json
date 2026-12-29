@@ -1,0 +1,16 @@
+{
+  "textos": {
+    "{nombre} prefiere seguir charlando.": "{nombre}更想继续聊天。",
+    "Un frenazo os da un susto. Decidís dejarlo para otro día.": "突然的急刹车让你们吓了一跳。你们决定改天再约。",
+    "Tú y {nombre} compartís un momento de intimidad a bordo. El resto queda entre vosotros.": "你和{nombre}在旅途中享受了一段亲密时光。其他的事就留给彼此吧。",
+    "Parar primero y aceptar": "先停车再接受邀请",
+    "Aceptar la invitación": "接受邀请",
+    "Compartir un momento en privado sin saltar el viaje.": "享受两人的私密时光，不跳过旅程。",
+    "Seguir en marcha y aceptar": "接受邀请并继续行驶",
+    "Una distracción puede obligaros a frenar y cancelar el encuentro.": "分心可能会迫使你们急刹车，取消这次约会。",
+    "Cancelar sin perder afinidad.": "取消，不降低好感度。",
+    "{nombre} acepta. ¿Quieres seguir?": "{nombre}同意了。你想继续吗？",
+    "Proponer un encuentro a bordo con {nombre}": "邀请{nombre}在旅途中独处片刻",
+    "Solo entre adultos con interés mutuo. Quien conduce puede parar y cualquiera puede decir que no.": "仅限彼此有好感的成年人。驾驶员可以停车，双方都可以拒绝。"
+  }
+}

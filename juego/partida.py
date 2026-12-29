@@ -1009,7 +1009,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             self.decir(cerrada or self.aviso_sin_conexion(mapa_id))
             return
         from . import necesidades_npc, realismo_vehiculos, combate_interiores
-        self.sis.historica.preparar_mapa(mapa_id)
+        self.sis.historica.preparar_mapa(mapa_id, salida)
         gps_final, gps_marca, gps_auto, ruta_elegida = navegacion_partida.viaje_actual(self)
         self._puesto_fijo = None
         cruce = self.sis.interiores_fisicos.visitas.salir_mapa(salida, mapa_id) if salida else None
@@ -1340,9 +1340,9 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                     self.decir(tr("No hay ningún jugador al volante a tu lado."), True)
             elif simple and self.j.veh is None and puesto_fijo._ubicacion(self):
                 if getattr(ev, "nueva_pulsacion", True):
-                    self.entrar_salir(asiento=True)
+                    self.entrar_salir(asiento=True, eleccion=True)
             else:
-                self.entrar_salir()
+                self.entrar_salir(eleccion=simple and getattr(ev, "nueva_pulsacion", True))
         elif k in (pygame.K_RETURN, pygame.K_KP_ENTER):
             self.interactuar()
         elif k == pygame.K_h and mayus:

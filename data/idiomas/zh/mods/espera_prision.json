@@ -1,0 +1,10 @@
+{
+  "textos": {
+    "Espera en pausa. Pulsa I para ir al baño. Al volver, la espera continúa.": "已暂停等待。按 I 上厕所，回来后继续等待。",
+    "Esperando en prisión. I abre los baños. Escape interrumpe la espera.": "正在监狱中等待。按 I 打开厕所菜单，按 Escape 停止等待。",
+    "Usar el baño cuando haga falta durante esta espera": "本次等待期间在需要时自动上厕所",
+    "Solo durante esta espera. No cambia tus opciones de baño.": "仅限本次等待，不会更改厕所设置。",
+    "Seguir esperando sin más pausas": "继续等待，不再暂停",
+    "I sigue abriendo los baños. Si no vas a tiempo, puedes sufrir un accidente.": "仍可按 I 打开厕所菜单。如果没及时去厕所，可能会失禁。"
+  }
+}

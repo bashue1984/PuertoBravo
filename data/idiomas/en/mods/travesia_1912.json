@@ -1,0 +1,21 @@
+{
+  "textos": {
+    "Diecisiete años después. New Calder, 1929. Conservas tu paga.": "Seventeen years later. New Calder, 1929. You keep your pay.",
+    "RMS Titanic, 1912": "RMS Titanic, 1912",
+    "No tienes casa ni dinero. Conservas lo aprendido en tu infancia. Entradas del diario: {n}.": "You have no home or money. You remember what you learned as a child. Diary entries: {n}.",
+    "Marinería. Has ganado una litera. Te ofrecen la guardia nocturna.": "Deckhand. You have earned a bunk. You are offered the night watch.",
+    "Vigía. Lidia ha visto hielo. La tripulación necesita un simulacro.": "Lookout. Lidia has spotted ice. The crew needs a drill.",
+    "Oficial. El capitán Vidal prohíbe a Lidia manejar las máquinas. Puedes pedir una votación para relevarlo.": "Officer. Captain Vidal forbids Lidia from operating the engines. You can call a vote to relieve him of command.",
+    "Estás al mando. La tripulación ha elegido a Lidia por su experiencia. Inés cubre el puente cuando sales.": "You are in command. The crew chose Lidia for her experience. Inés takes the bridge when you leave.",
+    "RMS Titanic, 1912. {nombre}. {paso} Paga: {n}.": "RMS Titanic, 1912. {nombre}. {paso} Pay: {n}.",
+    "Trabajar en cubierta": "Work on deck",
+    "Cubrir la guardia": "Stand watch",
+    "Hacer un simulacro para todos": "Run a drill for everyone",
+    "Reclamar el mando mediante una votación": "Call a vote to take command",
+    "Completa este turno una sola vez. Tu paga pasa a la siguiente etapa.": "You can complete this shift once. Your pay carries over to the next stage.",
+    "Recorrer el Titanic": "Explore the Titanic",
+    "Usa L para visitar las salas o responder a la alerta de hielo. F vuelve al diario.": "Press L to visit the rooms or respond to the ice warning. F returns to the diary.",
+    "Continuar en 1929": "Continue in 1929",
+    "Termina la travesía con tu cargo actual. Escape también pasa a 1929.": "End the voyage at your current rank. Escape also takes you to 1929."
+  }
+}

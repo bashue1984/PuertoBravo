@@ -203,7 +203,7 @@
      "lineas": [
       [
        "Aurelio",
-       "Sale el último camión, por la carretera de Puerto Bravo. Si lo paras, se acabó. La Guardia Civil va a preguntar, así que no te quedes cerca."
+       "Sale el último camión, por la carretera de Puerto Bravo. Si lo paras, se acabó. La Guardia va a preguntar, así que no te quedes cerca."
       ]
      ]
     },
@@ -223,7 +223,7 @@
     },
     {
      "tipo": "policia",
-     "texto": "Han dado el aviso. Despista a la Guardia Civil.",
+     "texto": "Han dado el aviso. Despista a la Guardia.",
      "nivel": 2
     },
     {
@@ -415,7 +415,8 @@
    "valor": 900,
    "precio": 6000,
    "claxon": "claxon_camion",
-   "desc": "Lento como una procesión y duro como una piedra."
+   "desc": "Lento como una procesión y duro como una piedra.",
+   "aspecto": "Un tractor rojo de los antiguos, sin cabina, con el asiento de hierro y las ruedas de atrás enormes, que arrastra un remolque de madera de dos ejes. En las tablas siempre queda paja."
   },
   {
    "id": "vo_campero",
@@ -428,7 +429,8 @@
    "tono": 1.15,
    "valor": 1200,
    "precio": 7800,
-   "desc": "Un todoterreno viejo de los que arrancan siempre."
+   "desc": "Un todoterreno viejo de los que arrancan siempre.",
+   "aspecto": "Un todoterreno corto, de dos puertas y techo de lona, con el parabrisas que se abate y la rueda de repuesto en el capó. Es verde oliva descolorido, atado aquí y allá con alambre."
   }
  ],
  "carreras": [
@@ -527,6 +529,10 @@
    },
    "trafico": 1,
    "peatones": 3,
+   "policia": {
+    "vehiculo": "cuatrimoto",
+    "activa": true
+   },
    "casetes": [
     [
      60,

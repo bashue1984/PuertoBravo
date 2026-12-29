@@ -1,0 +1,16 @@
+{
+  "textos": {
+    "Recolectar de todos ({n})": "Coletar de todos ({n})",
+    "Pide confirmación antes de recolectar una vez de cada persona de la lista. Esta acción mata a quienes aún viven.": "Pede confirmação antes de coletar uma vez de cada pessoa da lista. Isso mata quem ainda está vivo.",
+    "¿Recolectar de todos? Total en la lista, {n}. Con vida, {vivas}. Quienes sigan con vida morirán.": "Coletar de todos? Total na lista, {n}. Com vida, {vivas}. Quem ainda estiver vivo morrerá.",
+    "Sí, recolectar de todos": "Sim, coletar de todos",
+    "Solo de los fallecidos": "Só de pessoas mortas",
+    "Respeta a quienes siguen vivos. No incluye a nadie que aparezca después de abrir la lista.": "Poupa quem ainda está vivo. Não inclui quem aparecer depois que você abrir a lista.",
+    "Has recolectado de {n} personas. Carne en el inventario, {carne}. Órganos, {organos}.": "Você coletou de {n} pessoas. Carne no inventário, {carne}. Órgãos, {organos}.",
+    "Vender carne recolectada: {cantidad} unidades, {precio} euros cada una": "Vender carne coletada, {cantidad} unidades a {precio} euros cada",
+    "Intro vende una unidad en el mercado negro. Mayúsculas e Intro permiten elegir cuántas vender.": "Pressione Enter para vender uma unidade no mercado negro. Pressione Shift e Enter para escolher a quantidade.",
+    "Has vendido {n} unidades por {precio} euros.": "Você vendeu {n} unidades por {precio} euros.",
+    "Activa el mercado negro en las opciones para vender carne u órganos.": "Ative o mercado negro nas opções para vender carne ou órgãos.",
+    "La comida y las ventas también están disponibles en esta lista cuando tienes existencias.": "Se tiver itens em estoque, você também pode comer e vender por esta lista."
+  }
+}

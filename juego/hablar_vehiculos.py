@@ -87,7 +87,22 @@ def _elegir(p, v, personas, trabajo):
 
 def hablar(p, peaton, trabajo):
     """Devuelve False para que sigan disponibles los demás usos de J."""
-    if not espiritu_estado.local(p) or getattr(p, "_combate_interior", None) is not None:
+    if not espiritu_estado.local(p):
+        return False
+    s = getattr(p, "_combate_interior", None)
+    if s is not None:
+        # En la cabina un ocupante real conserva q.veh. La búsqueda de peatones lo excluye.
+        if not getattr(s, "a_bordo", False) or s.terminal or s._contexto is None or not s.control_valido():
+            return False
+        xy = p.pos()
+        cerca = [q for q in s.gente if q in p.personas and q.dist(*xy) < AL_LADO_HABLAR
+                 and _disponible(p, q, s.vehiculo)]
+        if cerca:
+            p.hablar_con(p.objetivo if p.objetivo in cerca else min(cerca, key=lambda q: q.dist(*xy)))
+            return True
+        if peaton is not None:
+            p.decir(tr("Esa persona ya no está disponible para hablar."), True)
+            return True
         return False
     objetivo = seleccion_robo.obtener_seleccion(p)
     elegido = objetivo if isinstance(objetivo, Vehiculo) else None

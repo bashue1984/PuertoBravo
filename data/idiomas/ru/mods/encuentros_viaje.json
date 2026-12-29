@@ -1,0 +1,16 @@
+{
+  "textos": {
+    "{nombre} prefiere seguir charlando.": "{nombre} предпочитает продолжить беседу.",
+    "Un frenazo os da un susto. Decidís dejarlo para otro día.": "Резкое торможение пугает вас обоих. Вы решаете отложить встречу до другого дня.",
+    "Tú y {nombre} compartís un momento de intimidad a bordo. El resto queda entre vosotros.": "Вы с {nombre} проводите время наедине в дороге. Остальное останется между вами.",
+    "Parar primero y aceptar": "Сначала остановиться и принять приглашение",
+    "Aceptar la invitación": "Принять приглашение",
+    "Compartir un momento en privado sin saltar el viaje.": "Провести время наедине, не пропуская поездку.",
+    "Seguir en marcha y aceptar": "Принять приглашение на ходу",
+    "Una distracción puede obligaros a frenar y cancelar el encuentro.": "Если отвлечься, возможно, придётся резко затормозить и прервать встречу.",
+    "Cancelar sin perder afinidad.": "Отменить без потери симпатии.",
+    "{nombre} acepta. ¿Quieres seguir?": "{nombre} соглашается. Продолжить?",
+    "Proponer un encuentro a bordo con {nombre}": "Предложить провести время наедине в дороге. {nombre}",
+    "Solo entre adultos con interés mutuo. Quien conduce puede parar y cualquiera puede decir que no.": "Только для взрослых при взаимном интересе. Водитель может остановиться, а любой из вас вправе отказаться."
+  }
+}

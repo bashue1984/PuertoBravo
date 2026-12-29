@@ -1,0 +1,21 @@
+{
+  "textos": {
+    "Diecisiete años después. New Calder, 1929. Conservas tu paga.": "Dezessete anos depois. New Calder, 1929. Você fica com seu salário.",
+    "RMS Titanic, 1912": "RMS Titanic, 1912",
+    "No tienes casa ni dinero. Conservas lo aprendido en tu infancia. Entradas del diario: {n}.": "Você não tem casa nem dinheiro. Lembra do que aprendeu na infância. Registros no diário: {n}.",
+    "Marinería. Has ganado una litera. Te ofrecen la guardia nocturna.": "Marinheiro. Você ganhou um beliche. Oferecem a você o turno da noite.",
+    "Vigía. Lidia ha visto hielo. La tripulación necesita un simulacro.": "Vigia. Lidia avistou gelo. A tripulação precisa fazer um simulado.",
+    "Oficial. El capitán Vidal prohíbe a Lidia manejar las máquinas. Puedes pedir una votación para relevarlo.": "Oficial. O capitão Vidal proíbe Lidia de operar as máquinas. Você pode pedir uma votação para destituí-lo do comando.",
+    "Estás al mando. La tripulación ha elegido a Lidia por su experiencia. Inés cubre el puente cuando sales.": "Você está no comando. A tripulação escolheu Lidia pela experiência dela. Inés assume a ponte de comando quando você sai.",
+    "RMS Titanic, 1912. {nombre}. {paso} Paga: {n}.": "RMS Titanic, 1912. {nombre}. {paso} Salário: {n}.",
+    "Trabajar en cubierta": "Trabalhar no convés",
+    "Cubrir la guardia": "Fazer a vigia",
+    "Hacer un simulacro para todos": "Fazer um simulado com todos",
+    "Reclamar el mando mediante una votación": "Pedir uma votação para assumir o comando",
+    "Completa este turno una sola vez. Tu paga pasa a la siguiente etapa.": "Você só pode concluir este turno uma vez. Seu salário passa para a próxima etapa.",
+    "Recorrer el Titanic": "Explorar o Titanic",
+    "Usa L para visitar las salas o responder a la alerta de hielo. F vuelve al diario.": "Pressione L para visitar as salas ou responder ao alerta de gelo. F volta ao diário.",
+    "Continuar en 1929": "Continuar em 1929",
+    "Termina la travesía con tu cargo actual. Escape también pasa a 1929.": "Encerre a viagem no seu posto atual. Esc também leva você a 1929."
+  }
+}

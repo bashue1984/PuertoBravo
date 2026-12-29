@@ -1,0 +1,16 @@
+{
+  "textos": {
+    "Emisión de la Asamblea de la Aurora. Las flechas izquierda y derecha cambian de programa. Intro o punto actualizan el informe. El mundo sigue su curso. Escape o retroceso apagan el receptor.": "Audycja Zgromadzenia Aurory. Strzałki w lewo i w prawo zmieniają program. Enter lub kropka odświeża raport. Świat gry toczy się dalej. Escape lub Backspace wyłącza odbiornik.",
+    "Televisión Aurora": "Telewizja Aurora",
+    "Radio Aurora": "Radio Aurora",
+    "Boletín de {lugar}. Día {dia}, {hora}. Efectivos de la guardia de la Aurora en la calle, {n}.": "Wiadomości lokalne. {lugar}. Dzień {dia}, godzina {hora}. Liczba strażników Aurory na ulicach, {n}.",
+    "Frecuencia de rescate. Rescates, {rescates}. Entregas al laboratorio, {entregas}. Confianza en ti, {confianza}.": "Kanał ratunkowy. Akcje ratunkowe, {rescates}. Dostawy do laboratorium, {entregas}. Zaufanie do ciebie, {confianza}.",
+    "Crónica de la tripulación. Rescates registrados, {rescates}. Jornadas de apoyo, {n}.": "Kronika załogi. Odnotowane akcje ratunkowe, {rescates}. Dyżury w ramach wolontariatu, {n}.",
+    "Voces de la Asamblea de la Aurora. Jornadas que has dedicado a la comunidad, {n}.": "Głosy Zgromadzenia Aurory. Twoje dyżury na rzecz społeczności, {n}.",
+    "La última jornada se dedicó a la salud.": "Ostatni dyżur dotyczył opieki zdrowotnej.",
+    "La última jornada se dedicó al taller.": "Ostatni dyżur odbył się w warsztacie.",
+    "La última jornada se dedicó al archivo.": "Ostatni dyżur odbył się w archiwum.",
+    "Desde el cielo de {lugar}, a las {hora}. Naves de la Asamblea en la zona, {total}. En vuelo, {vuelo}.": "Widok z nieba. {lugar}, godzina {hora}. Statki Zgromadzenia w okolicy, {total}. W locie, {vuelo}.",
+    "En la sala de la Asamblea de la Aurora. Confianza en ti, {confianza}. Tripulantes en tu núcleo leal, {miembros}. De escolta, {escoltas}.": "W sali Zgromadzenia Aurory. Zaufanie do ciebie, {confianza}. Członkowie załogi w twoim najbliższym gronie, {miembros}. Na służbie w eskorcie, {escoltas}."
+  }
+}

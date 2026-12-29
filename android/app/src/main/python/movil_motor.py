@@ -8,16 +8,21 @@ import sys
 from types import SimpleNamespace
 
 import movil_entrada
+import movil_idioma
 from movil_medios import Biblioteca
 
 
 def preparar(carpeta):
-    os.environ["PUERTOBRAVO_IDIOMA"] = "en"
+    codigo = movil_idioma.actual()
+    os.environ["PUERTOBRAVO_IDIOMA"] = codigo
     from juego import rutas
     base = Path(rutas.base()) / "data"
     datos = Path(carpeta).resolve() / "data"
     # No trasladar perfiles ni escribir en los archivos extraídos por Chaquopy.
-    for sub in ("datos", "idiomas/en"):
+    carpetas = ["datos"]
+    if codigo != "es":
+        carpetas.append("idiomas/" + codigo)
+    for sub in carpetas:
         if not (base / sub).is_dir():
             raise FileNotFoundError(base / sub)
         for archivo in (base / sub).rglob("*.json"):
@@ -31,6 +36,9 @@ def preparar(carpeta):
         if clave.isupper() and isinstance(valor, str) and valor.startswith(anterior + os.sep):
             setattr(rutas, clave, str(datos / os.path.relpath(valor, anterior)))
     rutas.DATA = str(datos)
+    # Las ampliaciones integradas se leen en el paquete sin tocar descargas ni partidas.
+    rutas.MODS = str(base / "mods")
+    rutas.SONIDOS_MODS = str(base / "mods/sonidos")
     movil_entrada.aplicar()
     return Biblioteca(base / "medios.json", Path(carpeta) / "audio-movil.json")
 
@@ -66,9 +74,10 @@ def crear(carpeta, sonidos, ocultas):
     from juego.menus import Menu
     from juego.i18n import tr
     escritorio = {tr(t) for t in ocultas}
+    prefijo_idioma = tr("Idioma: {nombre}").partition("{nombre}")[0]
 
     def visible(o):
-        return o.texto not in escritorio and not o.texto.startswith("Language:")
+        return o.texto not in escritorio and not (prefijo_idioma and o.texto.startswith(prefijo_idioma))
 
     class MezcladorMovil(audio.Mezclador):
         def __init__(self):

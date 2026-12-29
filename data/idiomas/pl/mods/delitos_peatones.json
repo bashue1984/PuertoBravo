@@ -1,0 +1,6 @@
+{
+  "textos": {
+    "{autor} roba {objeto} de un vehículo aparcado.": "{autor} kradnie z zaparkowanego pojazdu przedmiot o nazwie {objeto}.",
+    "{autor} le quita {euros} euros a {victima}.": "{autor} kradnie {euros} euro. Ofiarą jest {victima}."
+  }
+}

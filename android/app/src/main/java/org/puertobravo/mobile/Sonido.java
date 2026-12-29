@@ -15,6 +15,7 @@ import android.speech.tts.Voice;
 import android.util.Log;
 import android.util.SparseArray;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.File;
 import java.io.FileDescriptor;
@@ -53,7 +54,7 @@ public final class Sonido {
     private final Handler principal = new Handler(Looper.getMainLooper());
     private final ArrayDeque<String> mensajes = new ArrayDeque<>();
     private TextToSpeech voz;
-    private boolean lista;
+    private boolean lista, motorListo;
     private final Runnable sinVoz;
     private boolean avisado;
 
@@ -74,6 +75,9 @@ public final class Sonido {
 
     private final SoundPool sonidos;
     private final Canales largos;
+    private final Motores motores;
+    private JSONArray paisaje;
+    private int portadaActual;
     private String subtitulo = "";
     private boolean escuchaCorta;
 
@@ -85,12 +89,57 @@ public final class Sonido {
         } else if (vista.has("opciones")) {
             subtitulo = "";
         }
-        largos.actualizar(vista.optJSONArray("entorno"));
+        if (vista.has("entorno")) {
+            paisaje = vista.optJSONArray("entorno");
+            aplicarPaisaje();
+        }
+        JSONArray lista = vista.optJSONArray("precarga");
+        if (lista != null) {
+            for (int i = 0; i < lista.length() && i < 6; ++i) {
+                String ruta = lista.optString(i);
+                if (Canales.valida(ruta)) pedirOriginal("pb/" + ruta);
+            }
+        }
+    }
+
+    void portada(File raiz) {
+        if (cerrado || pausa) return;
+        final int n = ++portadaActual;
+        generador.execute(() -> {
+            JSONArray lista = MusicaPortada.leer(recursos, raiz);
+            if (lista != null) principal.post(() -> {
+                if (!cerrado && !pausa && n == portadaActual) largos.actualizar(lista);
+            });
+        });
+    }
+
+    // Volver a aplicar la última selección al completar una carga, sin esperar otro paso.
+    private void aplicarPaisaje() {
+        if (paisaje == null) return;
+        motores.preparar();
+        JSONArray otros = new JSONArray();
+        for (int i = 0; i < paisaje.length() && i < CANALES; ++i) {
+            JSONArray fila = paisaje.optJSONArray(i);
+            if (fila == null) continue;
+            String ruta = fila.optString(1);
+            long id = fila.optLong(0, -1);
+            if (id > 0 && fila.optBoolean(5) && fila.optBoolean(6) && Canales.valida(ruta)
+                    && motores.poner(id, "pb/" + ruta, (float)fila.optDouble(2, 0.),
+                        (float)fila.optDouble(3, 0.), (float)fila.optDouble(4, 1.))) continue;
+            otros.put(fila);
+        }
+        motores.terminar();
+        largos.actualizar(otros);
     }
 
     public void detenerJuego() {
         subtitulo = "";
-        if (!cerrado) largos.detener();
+        ++portadaActual;
+        paisaje = null;
+        if (!cerrado) {
+            motores.detener();
+            largos.detener();
+        }
     }
 
     private final AssetManager recursos;
@@ -109,42 +158,72 @@ public final class Sonido {
         largos = new Canales(recursos, () -> principal.post(() -> {
             if (!subtitulo.isEmpty()) decir(subtitulo, true);
         }));
-        sonidos = new SoundPool.Builder().setMaxStreams(CANALES)
+        sonidos = new SoundPool.Builder().setMaxStreams(2 * CANALES)
             .setAudioAttributes(new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_GAME)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
             .build();
+        motores = new Motores(new Motores.Salida() {
+            public Integer pedir(String nombre) { return pedirOriginal(nombre); }
+            public int iniciar(int muestra, float izq, float der, float tono) {
+                return sonidos.play(muestra, izq, der, 2, -1, tono);
+            }
+            public void cambiar(int flujo, float izq, float der, float tono) {
+                sonidos.setVolume(flujo, izq, der);
+                sonidos.setRate(flujo, tono);
+            }
+            public void parar(int flujo) { sonidos.stop(flujo); }
+        });
         sonidos.setOnLoadCompleteListener((pool, id, estado) -> cargado(id, estado));
         generador.execute(() -> preparar(contexto.getCacheDir()));
         // Un motor ausente puede devolver el error desde el propio constructor.
         voz = new TextToSpeech(contexto, estado -> principal.post(() -> iniciarVoz(estado)));
     }
 
+    void cambiarIdioma() {
+        callar();
+        avisado = false;
+        if (motorListo) iniciarVoz(TextToSpeech.SUCCESS);
+    }
+
     private boolean vozLocal(Voice v) {
-        return v != null && !v.isNetworkConnectionRequired() && "en".equals(v.getLocale().getLanguage())
+        return v != null && !v.isNetworkConnectionRequired()
             && (v.getFeatures() == null || !v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED));
     }
 
     private void iniciarVoz(int estado) {
         if (cerrado) return;
-        if (estado == TextToSpeech.SUCCESS) {
+        motorListo = estado == TextToSpeech.SUCCESS;
+        if (motorListo) {
             // Puede faltar la voz por defecto aunque otra variante local ya esté instalada.
-            lista = voz.setLanguage(Locale.ENGLISH) >= 0 && vozLocal(voz.getVoice());
+            Voice anterior = voz.getVoice();
+            lista = voz.setLanguage(Idioma.locale()) >= 0 && vozLocal(voz.getVoice())
+                && Idioma.codigo().equals(voz.getVoice().getLocale().getLanguage());
             if (!lista) {
                 Set<Voice> opciones = voz.getVoices();
                 if (opciones != null) for (Voice v : opciones) {
-                    if (vozLocal(v) && voz.setVoice(v) == TextToSpeech.SUCCESS) {
+                    if (vozLocal(v) && Idioma.codigo().equals(v.getLocale().getLanguage()) && voz.setVoice(v) == TextToSpeech.SUCCESS) {
                         lista = true;
                         break;
                     }
                 }
+                // Conservar una voz local para que se pueda volver al selector.
+                if (!lista) {
+                    lista = vozLocal(anterior) && voz.setVoice(anterior) == TextToSpeech.SUCCESS;
+                    if (!lista && opciones != null) for (Voice v : opciones) {
+                        if (vozLocal(v) && voz.setVoice(v) == TextToSpeech.SUCCESS) {
+                            lista = true;
+                            break;
+                        }
+                    }
+                    avisarFallo();
+                }
             }
         }
-        Log.i(TAG, lista ? "English TTS initialized" : "English TTS unavailable");
+        Log.i(TAG, Idioma.locale().getDisplayLanguage(Locale.ENGLISH)
+            + (lista ? " TTS initialized" : " TTS unavailable"));
         if (!lista) {
             mensajes.clear();
-            voz.shutdown();
-            voz = null;
             avisarFallo();
             return;
         }
@@ -255,15 +334,30 @@ public final class Sonido {
             // El ID cero también se guarda para evitar abrir un archivo ausente a cada paso.
             originales.put(nombre, id);
             if (originales.size() > MAX_ORIGINALES) {
-                String antiguo = originales.keySet().iterator().next();
-                int anterior = originales.remove(antiguo);
-                if (anterior != 0) sonidos.unload(anterior);
+                for (java.util.Iterator<Map.Entry<String, Integer>> i = originales.entrySet().iterator(); i.hasNext();) {
+                    Map.Entry<String, Integer> antiguo = i.next();
+                    if (motores.ocupado(antiguo.getKey())) continue;
+                    if (antiguo.getValue() != 0) sonidos.unload(antiguo.getValue());
+                    i.remove();
+                    break;
+                }
             }
         } else {
             muestras.put(nombre, id);
         }
+        if (!pausa && motores.ocupado(nombre)) aplicarPaisaje();
         IntConsumer pendiente = pendientes.remove(nombre);
         if (!pausa && id != 0 && pendiente != null) pendiente.accept(id);
+    }
+
+    private Integer pedirOriginal(String clave) {
+        Integer id = originales.get(clave);
+        if (id == null && !pedidos.contains(clave)) {
+            if (pedidos.size() >= MAX_CARGAS) return 0;
+            pedidos.add(clave);
+            generador.execute(() -> cargarOriginal(clave));
+        }
+        return id;
     }
 
     public void efecto(String nombre, float volumen, float balance, float velocidad) {
@@ -280,12 +374,7 @@ public final class Sonido {
                 if (!coincidencia.matches()) return;
                 clave = "pb/" + coincidencia.group(1);
             }
-            id = originales.get(clave);
-            if (id == null && !pedidos.contains(clave)) {
-                if (pedidos.size() >= MAX_CARGAS) return;
-                pedidos.add(clave);
-                generador.execute(() -> cargarOriginal(clave));
-            }
+            id = pedirOriginal(clave);
             nombre = clave;
         } else {
             id = muestras.get(nombre);

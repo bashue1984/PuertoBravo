@@ -1,0 +1,9 @@
+{
+  "textos": {
+    "Guerra mundial": "Guerra mundial",
+    "Si atacas varias veces a la misma banda rival, te perseguirá por distintos mapas en oleadas sucesivas hasta que mueras o se quede sin combatientes. Solo funciona sin conexión y sin pacifismo. No necesitas trucos ni activar la guerra de barrios. De serie, no.": "Se você atacar a mesma gangue rival várias vezes, ela vai perseguir você em ondas sucessivas por vários mapas até você morrer ou ela ficar sem combatentes. Só funciona offline, com o pacifismo desligado. Dispensa trapaças e guerras de bairro. Por padrão, não.",
+    "Guerra mundial. {banda} irá a por ti hasta que caigas o no le quede nadie.": "Guerra mundial. {banda} vai perseguir você até você cair ou a gangue ficar sem combatentes.",
+    "{banda} envía refuerzos. Quedan {n} combatientes.": "{banda} envia reforços. Restam {n} combatentes.",
+    "Guerra mundial. A {banda} no le quedan combatientes.": "Guerra mundial. A gangue {banda} ficou sem combatentes."
+  }
+}

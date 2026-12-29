@@ -1,12 +1,20 @@
-# Puerto Bravo on Android, Preview 6
+# Puerto Bravo on Android, Preview 7
 
-This is an early, English-language community preview built from the 1.8.10.6 community codebase of **Puerto Bravo, Law of the Asphalt**. It runs offline, uses the community game's Python code and stores its own progress on the phone. The Windows release and its updates are independent.
+This is an eight-language development preview based on the community codebase of **Puerto Bravo, Law of the Asphalt**. It runs offline, uses the community game's Python code and stores its own progress on the phone. The Windows release and its updates are independent.
 
 ## Before you try it
 
-Use a 64-bit ARM phone running Android 8.0 or newer. The test package also includes x86-64 for the Android emulator. It does not need a Windows installation. Use headphones at a comfortable volume for the direction cues. For self-voicing, install an offline English voice in Android’s text-to-speech settings before playing. No screen reader or keyboard is required in this mode. TalkBack is still supported.
+Use a 64-bit ARM phone running Android 8.0 or newer. The test package also includes x86-64 for the Android emulator. It does not need a Windows installation. Use headphones at a comfortable volume for the direction cues. For self-voicing, install an offline voice for your chosen language in Android’s text-to-speech settings before playing. No screen reader or keyboard is required in this mode. TalkBack is still supported.
 
-The download is **PuertoBravo-Android-preview-6.apk**. Look for **Puerto Bravo Preview 6** on your phone. If you have the signed GitHub Preview 2, 3, 4 or 5, save your story and install Preview 6 over it to keep your progress. Preview 1 remains separate. Uninstalling or clearing the app's storage removes its saves. There is no supported way to transfer saves between this preview and Windows.
+The planned download is **PuertoBravo-Android-preview-7.apk**. Look for **Puerto Bravo Preview 7** on your phone. If you have the signed GitHub Preview 2 through 6, save your story and install Preview 7 over it to keep your progress. Preview 1 remains separate. Uninstalling or clearing the app's storage removes its saves. There is no supported way to transfer saves between this preview and Windows.
+
+## What to try in Preview 7
+
+- **Language** on the home screen switches the game, guided walk and gesture prompts between English, Spanish, Brazilian Portuguese, German, Polish, Russian, Vietnamese and Simplified Chinese. Save before switching. Changing language closes the current session. Recorded voices are available in four languages. For the others, install the matching Android speech voice. Some keyboard names and credits stay in English.
+- With TalkBack touch exploration off, choose **Use spoken gestures** in direct touch mode or hold still on the home screen. A swipe moves between choices and a double tap selects one. On the street in spoken gestures mode, swipe with two fingers to walk or steer, or tap with two fingers to interact. The direction can change without lifting. With touch exploration off, a physical alphabetic keyboard hides the on-screen direction pad until disconnected.
+- In **Game audio**, switch on **Background music** to hear the main menu theme. Radio music has its own switch. Both start off. Try starting the engine, accelerating and easing off. Engine pitch changes continuously and ticketed journeys have their own engine audio.
+- Use the vehicle control to **Drive** or **Board as a passenger**. Small vehicles have a passenger seat. On a bus, airliner or ship, choose **On board** for places to visit. Use the interaction command to sit or stand, or try a facility. **Return to controls or leave** exits. On supported ticketed trips choose **Walk around on board**. While in custody, open **Prison menu** from Pause to revisit prison activities.
+- The story now includes all 16 bundled Windows expansions. The first inheritance diary visit starts aboard RMS Titanic in 1912. Work on deck, stand watch and run a drill to challenge the fictional captain. Continue to New Calder in 1929 when ready. Existing historical characters skip the prologue. At a seaport or airport, visit a historic vehicle without buying it. In the on-board list, choose **Iceberg ahead** or **Engine failure**. You can avoid the danger, coordinate repairs or lead an evacuation. The emergencies are fictional scenarios.
 
 ## Getting around, talking and waiting
 
@@ -22,7 +30,7 @@ Gang bases are easier to find through the underworld menu. The list of downed pe
 
 ## Playing by ear
 
-On a fresh installation or an upgrade from Preview 4 or earlier, you start in spoken gesture mode if TalkBack touch exploration is off. Preview 6 keeps your touch preference from Preview 5. You can play by ear without finding a button. The screen shows up to three choices at once. The command bars and arrow pad stay hidden in this mode. Wait for the welcome message. **Play Puerto Bravo** is already selected. The gestures work anywhere inside the game. Start away from the very edges, where Android may handle the gesture.
+On a fresh installation or an upgrade from Preview 4 or earlier, you start in spoken gesture mode if TalkBack touch exploration is off. Preview 7 keeps your touch preference from Preview 5 or 6. You can play by ear without finding a button. The screen shows up to three choices at once. The command bars and arrow pad stay hidden in this mode. Wait for the welcome message. **Play Puerto Bravo** is already selected. The gestures work anywhere inside the game. Start away from the very edges, where Android may handle the gesture.
 
 - Swipe right or left to hear the next or previous control. Lists wrap. Keep swiping to hear all the choices. A single tap repeats the selection. Double-tap anywhere to choose it.
 - You can also drag a finger slowly across the visible choices to hear them. Lift your finger to leave a choice selected. Double-tap anywhere to activate it. A quick swipe moves through the list as usual.
@@ -30,7 +38,7 @@ On a fresh installation or an upgrade from Preview 4 or earlier, you start in sp
 - Swipe up for **Quick actions**, including **Repeat message**, **Keys** in a game, and **Gesture help**. The **Keys** panel includes recent messages and, in story mode, extra commands and keyboard shortcuts. Select a modifier such as Shift, then select a key. A swipe down closes the panel. For adjustable items, select the row by swiping to it, then swipe up and choose **Adjust left** or **Adjust right**.
 - On the street or in the guided walk, hold one finger still until you hear **Movement**. Now swipe in the direction you want to move. Swipe and keep your finger down to continue moving. Lift it to stop. A single tap repeats the last message. Double-tap to return to controls.
 - In a text field, choose **Next character**, **Previous character** or **Next group** and double-tap as often as needed. Return to **Add** to enter the selected character. You can add a space, delete, clear, review or **Submit**. For example, the first Add button inserts a lowercase A. Secret fields give a count when reviewed.
-- To use ordinary taps, hold one finger still on the home screen until you hear **Direct touch**. To restore spoken gestures, hold anywhere on the home screen. Preview 6 remembers this choice after a restart. With TalkBack touch exploration running, use TalkBack gestures instead. The game automatically yields touch control and speech to the screen reader.
+- To use ordinary taps, hold one finger still on the home screen until you hear **Direct touch**. To restore spoken gestures, hold anywhere on the home screen. Preview 7 remembers this choice after a restart. With TalkBack touch exploration running, use TalkBack gestures instead. The game automatically yields touch control and speech to the screen reader.
 
 In the steps below, **tap** means find the named control and double-tap in spoken mode, or touch it directly in direct mode.
 
@@ -96,7 +104,7 @@ In **Play Puerto Bravo**, open **Game audio** from the main menu or the street. 
 
 **Guided city walk** keeps its own directional cues and progress. This preview runs offline. The Android mixer uses stereo placement and up to eight long recordings or loops at once. Windows save transfers, the desktop updater, multiplayer and desktop voice generation are unavailable. Some inherited menus and instructions still mention desktop features.
 
-Preview 6 uses the 1.8.10.6 story, maps and English game data, including community translations. This preview is for testing on phones. Please report menus that still require a desktop key, lose focus or fail to speak.
+Preview 7 uses the Windows story, maps and language catalogues, including community translations. This preview is for testing on phones. Please report menus that still require a desktop key, lose focus or fail to speak.
 
 ## Feedback for testing
 

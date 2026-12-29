@@ -1,0 +1,29 @@
+{
+  "textos": {
+    "Esa persona no está disponible.": "此人目前无法与你互动。",
+    "Compartes una comida con {nombre}.": "你和{nombre}一起吃了顿饭。",
+    "Pasas un rato con {nombre}.": "你和{nombre}相处了一会儿。",
+    " Afinidad {n} de 100.": " 好感度 {n}，满分 100。",
+    "Podéis repetirlo para ganar afinidad. En Monteferro también aumenta la confianza. Pasan quince minutos, salvo con el reloj detenido.": "重复此活动可提升好感度。在蒙特费罗还能增加信任度。每次花费十五分钟，时钟暂停时不消耗时间。",
+    "Comer con {nombre}": "和{nombre}一起吃饭",
+    "Pasar tiempo con {nombre}": "和{nombre}共度时光",
+    "Cuerpos cercanos": "附近的倒地者",
+    "recolección ilícita de un cuerpo": "非法采集人体组织",
+    "Recoges una unidad de órganos y una de carne. Este cuerpo ya no puede aportar más.": "你获得了一份器官和一份肉。无法再次从此人身上采集。",
+    "¿Recolectar de {nombre}? Si sigue vivo, esta acción lo mata.": "要从{nombre}身上采集吗？如果此人还活着，采集会导致其死亡。",
+    "No cambias el cuerpo ni recibes objetos.": "此人的身体不会受到影响，你也不会获得物品。",
+    "Sí, recolectar una sola vez": "是，采集一次",
+    "Acción abstracta e irreversible sobre esta persona real. Si vive, causa su muerte por los mecanismos normales. Entrega una unidad de órganos y una de carne; nunca se repite con el mismo cuerpo.": "游戏以抽象方式处理这项操作，作用于游戏中实际存在的人物，且无法撤销。如果此人还活着，采集会按正常游戏机制导致其死亡。你将获得一份器官和一份肉。每人只能采集一次。",
+    "Selecciona a esta persona real, caída y a menos de tres metros y medio. Intro pide confirmación antes de recolectar.": "选择这名倒地的人物。此人距离你不到三米半。按回车键后，游戏会在采集前请你确认。",
+    "fallecido": "已死亡",
+    "incapacitado": "已失去行动能力",
+    "No hay cuerpos disponibles cerca": "附近没有可供采集的倒地者",
+    "Solo aparecen personas reales fallecidas o incapacitadas que todavía no se han recolectado. No se crean víctimas ni objetos al abrir este menú.": "这里只列出游戏中已经死亡或失去行动能力、且尚未被采集的人物。打开此菜单不会生成新的受害者或物品。",
+    "Consumes una unidad de carne recolectada.": "你吃了一份采集的肉。",
+    "Comer carne recolectada: {cantidad}": "吃采集的肉，剩余 {cantidad} 份",
+    "Consume una unidad real. Recupera diez puntos de salud y cuenta como comida normal. Puedes consumirla aunque no tengas hambre.": "从库存中消耗一份，恢复十点生命值，算作正常进食。即使不饿也可以吃。",
+    "Vendes una unidad de órganos por {precio} euros.": "你以 {precio} 欧元卖出了一份器官。",
+    "Vender órganos: {cantidad} unidades; {precio} euros cada una": "出售器官，共 {cantidad} 份，每份 {precio} 欧元",
+    "Comida y bebida": "食物和饮料"
+  }
+}

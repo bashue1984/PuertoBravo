@@ -1,0 +1,10 @@
+{
+  "textos": {
+    "Espera en pausa. Pulsa I para ir al baño. Al volver, la espera continúa.": "Wartezeit unterbrochen. Drücke I, um auf die Toilette zu gehen. Wenn du zurückkommst, geht die Wartezeit weiter.",
+    "Esperando en prisión. I abre los baños. Escape interrumpe la espera.": "Du wartest im Gefängnis. I öffnet das Menü Toiletten. Escape beendet das Warten.",
+    "Usar el baño cuando haga falta durante esta espera": "Während dieser Wartezeit bei Bedarf auf die Toilette gehen",
+    "Solo durante esta espera. No cambia tus opciones de baño.": "Gilt nur für diese Wartezeit. Deine Toiletteneinstellungen bleiben unverändert.",
+    "Seguir esperando sin más pausas": "Ohne weitere Pausen warten",
+    "I sigue abriendo los baños. Si no vas a tiempo, puedes sufrir un accidente.": "I öffnet weiterhin das Menü Toiletten. Wenn du nicht rechtzeitig gehst, kann ein Missgeschick passieren."
+  }
+}

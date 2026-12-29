@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "Pagas {pago} de tus estudios. Deuda pendiente: {saldo}.": "Spłacasz {pago} z długu za naukę. Do spłaty pozostaje {saldo}.",
+    "Deuda por estudios de infancia: {saldo}": "Dług za naukę w dzieciństwie, {saldo}",
+    "No llevas dinero para pagar tus estudios.": "Nie masz przy sobie gotówki na spłatę długu za naukę.",
+    "El dinero que te falte para estudiar durante la infancia queda a deber sin intereses. Se descuenta de tus premios, ganancias y nóminas, incluido el dinero de los trucos. Intro paga ahora con el efectivo disponible.": "Jeśli w dzieciństwie zabraknie ci pieniędzy na naukę, otrzymasz nieoprocentowaną pożyczkę. Gra automatycznie potrąca raty z nagród, dochodów, wypłat i pieniędzy uzyskanych dzięki kodom. Naciśnij Enter, by spłacić dług dostępną gotówką.",
+    "Aún no tienes el prestigio necesario para las carreras seleccionadas.": "Masz jeszcze za mało prestiżu, by studiować na wybranych kierunkach.",
+    "Todas las carreras pendientes: {estado}": "Wszystkie pozostałe kierunki studiów, {estado}",
+    "Marca o desmarca todas las carreras. Terminar turno te matricula en cada carrera disponible, conserva tus progresos y sigue con otra al graduarte. Si falta dinero, la escuela te presta la diferencia sin intereses.": "Zaznacz lub odznacz wszystkie kierunki. Opcja „Zakończ turę” zapisuje cię na każdy dostępny kierunek, zachowuje postępy i po uzyskaniu dyplomu rozpoczyna kolejny kierunek. Jeśli zabraknie ci pieniędzy, uczelnia pożyczy ci brakującą kwotę bez odsetek.",
+    "Terminar turno paga {precio} por asignatura, asiste a clase, guarda los apuntes, aprueba los exámenes con un diez y te gradúa. Si falta dinero, lo pagas al ganar más.": "Po wybraniu „Zakończ turę” płacisz {precio} za każdy przedmiot, bierzesz udział w zajęciach, zapisujesz notatki, zdajesz egzaminy z maksymalną liczbą punktów i zdobywasz dyplom. Brakującą kwotę spłacasz z kolejnych zarobków.",
+    "Terminar turno alterna los cursos marcados hasta el nivel diez, incluso mientras estudias otra carrera. Cada clase dura cuatro horas y cuesta {precio}.": "Po wybraniu „Zakończ turę” uczestniczysz na zmianę w wybranych kursach aż do osiągnięcia dziesiątego poziomu, nawet gdy studiujesz na innym kierunku. Każda lekcja trwa cztery godziny i kosztuje {precio}.",
+    "Elige una carrera o marca varias en Acciones automáticas. Puedes pedir una beca. Si te falta efectivo para estudiar, devuelves la diferencia sin intereses con tus ganancias.": "Wybierz jeden kierunek studiów lub zaznacz kilka w menu „Czynności automatyczne”. Możesz ubiegać się o stypendium. Jeśli zabraknie ci gotówki na studia, spłacisz różnicę z zarobków bez odsetek."
+  }
+}

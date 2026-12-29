@@ -1,0 +1,21 @@
+{
+  "textos": {
+    "Te enfrentas a los guardias del módulo. J sirve para hablar. Mayúsculas H pone fin al enfrentamiento.": "与监区的狱警对抗。按 J 交谈，按 Shift+H 结束冲突。",
+    "Consulta la condena y la conducta. Para rendirte usa Mayúsculas H.": "查看刑期和表现。按 Shift+H 投降。",
+    "En el módulo hay {presos} personas presas y {guardias} de vigilancia. L las enumera por distancia y permite hablar. J habla con una persona. Mayúsculas H pone fin al enfrentamiento con los guardias.": "监区内有 {presos} 名囚犯和 {guardias} 名狱警。按 L 按距离列出人员，按 J 交谈，按 Shift+H 结束与狱警的冲突。",
+    "Los guardias van a por ti. Mayúsculas H pone fin al enfrentamiento.": "狱警正冲你而来。按 Shift+H 结束冲突。",
+    "{nombre} te ordena que levantes las manos. Pulsa Mayúsculas H para rendirte.": "{nombre} 命令你举起双手。按 Shift+H 投降。",
+    "{nombre} grita: «¡Qué locura! ¡Pero sabemos que nos proteges del fuego!»": "{nombre} 喊道：“你疯了！不过我们知道你会保护我们，不让火烧伤我们！”",
+    "{nombre} grita: «¡Ahora la cancela!»": "{nombre} 喊道：“现在开外门！”",
+    "Personas que han escapado contigo: {n}.": "跟你一起逃出的人数为 {n}。",
+    "Consulta los servicios del módulo. Para rendirte usa Mayúsculas H.": "查看监区服务。按 Shift+H 投降。",
+    "De vuelta en Monteferro, sin reanudar la condena. L enumera a los presos y J habla con el elegido o el más cercano. G guía a las zonas. Intro en la entrada abre los servicios. Mayúsculas H pone fin al enfrentamiento con los guardias. Escape sale.": "你回到了蒙特费罗，刑期不会恢复。按 L 列出囚犯，按 J 与目标或附近的人交谈，按 G 获取路线指引。在正门按回车使用服务，按 Shift+H 结束与狱警的冲突，按 Escape 离开。",
+    "Los presos no hostiles están protegidos del combate y de los incendios. Con la puerta principal abierta, pulsa L para ayudar a alguien a escapar. Abrir una cancela deja salir a todos los que puedan moverse, incluso sin este truco. Si te descubren, Mayúsculas H pone fin al enfrentamiento. Solo en solitario.": "没有敌意的囚犯不会因战斗或火灾受伤。正门打开后，按 L 可单独帮助一名囚犯逃脱。即使不开启此作弊选项，打开任意一道外门后，所有能行动的囚犯都会逃走。被发现时可按 Shift+H 结束冲突。仅限单人游戏。",
+    "{nombre} te ha visto. Los guardias van a por ti. Pulsa Mayúsculas H para rendirte.": "{nombre} 发现了你。狱警正冲你而来。按 Shift+H 投降。",
+    "El favor ha quedado sin hacer. Puedes volver a intentarlo hoy.": "这件事还没办成。今天可以再试。",
+    "Reintentar el favor. {favor}": "重新尝试。{favor}",
+    "El intento anterior no cuenta como un favor terminado. El guardia puede volver a pillarte.": "上次尝试不算完成。狱警仍可能抓到你。",
+    "Puedes completar un favor al día por preso. Si fallas, vuelve a intentarlo. Ganas confianza sin reanudar la condena.": "每天可以为每名囚犯办成一件事。失败后可重试。你可以赢得信任，刑期不会恢复。",
+    "Puedes completar un favor al día por preso. Si fallas, vuelve a intentarlo. Los favores arriesgados pueden costarte conducta. Las buenas obras y las donaciones familiares pueden reducir la condena.": "每天可以为每名囚犯办成一件事。失败后可重试。冒险可能会扣表现分，做好事或给囚犯家属捐款则可能减刑。"
+  }
+}

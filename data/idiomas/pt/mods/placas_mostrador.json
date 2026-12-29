@@ -1,0 +1,9 @@
+{
+  "textos": {
+    "Confianza de la policía: {n} de 100.": "Confiança da polícia: {n} em 100.",
+    "Devuelve las placas sin esperar a un agente. Cada placa encontrada aumenta en un punto la confianza de la policía, hasta cien. No se anulan delitos.": "Devolva os distintivos sem esperar por um policial. Cada distintivo encontrado aumenta a confiança da polícia em um ponto, até 100. Os crimes não são perdoados.",
+    "Dejar las placas encontradas en el mostrador ({n})": "Deixar os distintivos encontrados no balcão ({n})",
+    "{nombre} recoge una placa. Pulsa Intro en una comisaría para dejarla en el mostrador.": "{nombre} recolhe um distintivo. Pressione Enter em uma delegacia para deixá-lo no balcão.",
+    "{nombre} deja las placas en el mostrador. Placas entregadas: {n}. Confianza de la policía: {valor} de 100.": "{nombre} deixa os distintivos no balcão. Distintivos devolvidos: {n}. Confiança da polícia: {valor} em 100."
+  }
+}

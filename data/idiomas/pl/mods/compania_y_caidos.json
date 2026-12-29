@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Esa persona no está disponible.": "Ta osoba jest teraz niedostępna.",
+    "Compartes una comida con {nombre}.": "{nombre} je z tobą wspólny posiłek.",
+    "Pasas un rato con {nombre}.": "{nombre} spędza z tobą trochę czasu.",
+    " Afinidad {n} de 100.": " Bliskość {n} na 100.",
+    "Podéis repetirlo para ganar afinidad. En Monteferro también aumenta la confianza. Pasan quince minutos, salvo con el reloj detenido.": "Możesz powtarzać tę czynność, aby zwiększyć bliskość. W Monteferro rośnie też zaufanie. Za każdym razem mija piętnaście minut, chyba że zegar jest zatrzymany.",
+    "Comer con {nombre}": "Zjedz wspólny posiłek ({nombre})",
+    "Pasar tiempo con {nombre}": "Spędźcie razem trochę czasu ({nombre})",
+    "Consume una unidad real. Recupera diez puntos de salud y cuenta como comida normal. Puedes consumirla aunque no tengas hambre.": "Zużywasz jedną jednostkę z ekwipunku i odzyskujesz dziesięć punktów zdrowia. Liczy się to jako zwykły posiłek. Możesz jeść również bez uczucia głodu."
+  }
+}

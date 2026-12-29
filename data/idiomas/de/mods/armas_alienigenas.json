@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Lanza del Alba": "Morgenlanze",
+    "Concentra la luz de una estrella en un pulso silencioso. Un disparo preciso y potente cada vez, hasta 120 metros.": "Bündelt Sternenlicht zu einem lautlosen Impuls. Feuert präzise, starke Einzelschüsse auf bis zu 120 Meter ab.",
+    "Repetidor de Nébula": "Nebelrepetierer",
+    "Mantén pulsado el disparo para lanzar pulsos de plasma hasta 36 metros. Se oyen a menos que instales un silenciador.": "Halte die Feuertaste gedrückt, um Plasmaimpulse bis zu 36 Meter weit abzufeuern. Ohne Schalldämpfer sind die Schüsse zu hören.",
+    "pulso|pulsos": "Impuls|Impulse",
+    "Pulsos en reserva para {nombre}: {n}.": "Die Impulsreserve für {nombre} beträgt jetzt {n}.",
+    "Comprar {nombre} con {n} pulsos de reserva por {precio} euros": "{nombre} mit {n} Impulsen in Reserve für {precio} Euro kaufen",
+    "Comprar {n} pulsos para {nombre} por {precio} euros. Reserva actual: {reserva}": "{n} Impulse für {nombre} zum Preis von {precio} Euro kaufen. Derzeit in Reserve sind {reserva}."
+  }
+}

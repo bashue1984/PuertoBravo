@@ -1,0 +1,21 @@
+{
+  "textos": {
+    "Diecisiete años después. New Calder, 1929. Conservas tu paga.": "十七年后。1929年，新卡尔德。你保留了自己的工钱。",
+    "RMS Titanic, 1912": "泰坦尼克号，1912年",
+    "No tienes casa ni dinero. Conservas lo aprendido en tu infancia. Entradas del diario: {n}.": "你没有家，也没有钱。你还记得童年学到的一切。日记条目：{n}。",
+    "Marinería. Has ganado una litera. Te ofrecen la guardia nocturna.": "水手。你争取到了一个铺位。有人请你值夜班。",
+    "Vigía. Lidia ha visto hielo. La tripulación necesita un simulacro.": "瞭望员。莉迪娅发现了浮冰。船员需要进行演练。",
+    "Oficial. El capitán Vidal prohíbe a Lidia manejar las máquinas. Puedes pedir una votación para relevarlo.": "高级船员。维达尔船长禁止莉迪娅操作轮机。你可以提议投票解除他的指挥权。",
+    "Estás al mando. La tripulación ha elegido a Lidia por su experiencia. Inés cubre el puente cuando sales.": "你接管了指挥权。船员们看中莉迪娅的经验，选中了她。你离开时，伊内斯在舰桥上值班。",
+    "RMS Titanic, 1912. {nombre}. {paso} Paga: {n}.": "泰坦尼克号，1912年。{nombre}。{paso} 工钱：{n}。",
+    "Trabajar en cubierta": "在甲板上工作",
+    "Cubrir la guardia": "值班",
+    "Hacer un simulacro para todos": "组织全员演练",
+    "Reclamar el mando mediante una votación": "提议投票接管指挥权",
+    "Completa este turno una sola vez. Tu paga pasa a la siguiente etapa.": "此班次只能完成一次。工钱会保留到下一阶段。",
+    "Recorrer el Titanic": "探索泰坦尼克号",
+    "Usa L para visitar las salas o responder a la alerta de hielo. F vuelve al diario.": "按 L 参观各个房间或应对冰情警报。按 F 返回日记。",
+    "Continuar en 1929": "继续到1929年",
+    "Termina la travesía con tu cargo actual. Escape también pasa a 1929.": "以当前职级结束航程。按 Escape 也能进入1929年。"
+  }
+}

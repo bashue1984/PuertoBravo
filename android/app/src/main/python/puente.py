@@ -1,14 +1,35 @@
 """Puente serializado entre la actividad y las dos partidas independientes."""
 import json
 import os
+import sys
 
-os.environ["PUERTOBRAVO_IDIOMA"] = "en"
+import movil_idioma as idioma
+
 _sesiones = {}
 
 
-def accion(modo, clave, raiz):
+def _iniciar_idioma(codigo):
+    if codigo != idioma.actual():
+        idioma.seleccionar(codigo)
+        # Los módulos del motor de escritorio resuelven numerosos textos al
+        # importarlos. La portada pide confirmar antes de cerrar ambas sesiones.
+        # Sólo se descartan los módulos propios, en el hilo único del motor.
+        _sesiones.clear()
+        for nombre in tuple(sys.modules):
+            if nombre.partition(".")[0] in ("juego", "paseo_pb", "paseo", "original", "enlace_frente"):
+                sys.modules.pop(nombre)
+        import gc
+        gc.collect()
+    os.environ["PUERTOBRAVO_IDIOMA"] = codigo
+
+
+def accion(modo, clave, raiz, codigo="en"):
     if modo not in ("original", "paseo"):
         raise ValueError("Unknown game mode")
+    if clave == "inicio":
+        _iniciar_idioma(codigo)
+    elif codigo != idioma.actual():
+        return ""
     if modo not in _sesiones:
         if clave != "inicio":
             return ""

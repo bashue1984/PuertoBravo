@@ -59,7 +59,9 @@ final class Canales {
                 lector.setAudioAttributes(new AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_GAME)
                     .setContentType(archivo.startsWith("media/voces/")
-                        ? AudioAttributes.CONTENT_TYPE_SPEECH : AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+                        ? AudioAttributes.CONTENT_TYPE_SPEECH
+                        : archivo.startsWith("media/musica/") || archivo.startsWith("media/radio/")
+                            ? AudioAttributes.CONTENT_TYPE_MUSIC : AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
                 lector.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
                 lector.setLooping(bucle);
                 lector.setOnErrorListener((mp, que, extra) -> { fallo(); return true; });

@@ -2,6 +2,7 @@
 from .ajustes import quien_es
 from . import afecto_cotidiano as AC, flota_local, menus_flota
 from .i18n import tr
+from . import pasaje, travesia_1912
 from . import pacifismo
 from . import estres_personas as EP
 from . import alivio_actividades as AA
@@ -47,6 +48,7 @@ def _menu(p, l, ops, intro=None, clase=Menu):
     ops = __import__("juego.golpes_oficios", fromlist=["x"]).con_lugar(p, l, ops)      # uniformes, retos a navaja, sitios, materiales, asignaturas (1.8.3)
     ops = oficios_jugados.con_lugar(p, l, ops)                   # los oficios, los deportes, los alquileres... como en menus_lugar._menu_lugar
     m = clase(p.app, lambda: tr('{nombre}. Tienes {dinero} euros').format(nombre=(l.nombre), dinero=(p.j.dinero)), ops, intro=intro)
+    pasaje.terminal(p, l, m)
     m._bano_en_menu = l   # golpes_oficios.con_lugar ya lo genera al refrescar
     p.app.abrir(m)
     return m
@@ -153,7 +155,7 @@ def _salida_a_pie(p, l, dest, mapa, horas):
             return
         if movilidad_personal.activo(p):
             if not movilidad_personal.viajar(p, mapa.id, dest.x, dest.y, horas=horas,
-                                            jugador=jugador, origen=origen):
+                                            jugador=jugador, origen=origen, salida=l):
                 return
         else:
             app.cerrar(m)
@@ -161,6 +163,8 @@ def _salida_a_pie(p, l, dest, mapa, horas):
             if not vigente():
                 return
             p.cambiar_mapa(mapa.id, dest.x, dest.y, salida=l)
+        if travesia_1912.abrir(p):
+            return
         p.son(l.get("sonido_paso") or "lugar_salida", cat="interfaz")
         llegada = epocas.destino_vuelta(p, p.lug(l.get("a_lugar")))[1] if l.get("a_lugar") else ""
         if not llegada:
@@ -200,13 +204,15 @@ def _cruzar(p, l, dest, mapa, horas):
         return
     if movilidad_personal.activo(p):
         if not movilidad_personal.viajar(p, mapa.id, dest.x, dest.y, horas=horas,
-                                        jugador=jugador, origen=origen):
+                                        jugador=jugador, origen=origen, salida=l):
             return
     else:
         p.pasar_horas(horas)
         if not vigente():
             return
         p.cambiar_mapa(mapa.id, dest.x, dest.y, salida=l)
+    if travesia_1912.abrir(p):
+        return
     p.son(l.get("sonido_paso") or "lugar_salida", cat="interfaz")
     llegada = epocas.destino_vuelta(p, p.lug(l.get("a_lugar")))[1] if l.get("a_lugar") else ""     # vuelves a tu casa, si el baúl está allí
     if not llegada:

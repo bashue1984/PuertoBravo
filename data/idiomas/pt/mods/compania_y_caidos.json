@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Esa persona no está disponible.": "Essa pessoa não está disponível.",
+    "Compartes una comida con {nombre}.": "Você faz uma refeição com {nombre}.",
+    "Pasas un rato con {nombre}.": "Você passa um tempo com {nombre}.",
+    " Afinidad {n} de 100.": " Afinidade {n} de 100.",
+    "Podéis repetirlo para ganar afinidad. En Monteferro también aumenta la confianza. Pasan quince minutos, salvo con el reloj detenido.": "Você pode repetir a atividade para aumentar a afinidade. Em Monteferro, a confiança também aumenta. A atividade leva quinze minutos, exceto quando o relógio está parado.",
+    "Comer con {nombre}": "Comer com {nombre}",
+    "Pasar tiempo con {nombre}": "Passar um tempo com {nombre}",
+    "Consume una unidad real. Recupera diez puntos de salud y cuenta como comida normal. Puedes consumirla aunque no tengas hambre.": "Consome uma unidade do inventário, recupera dez pontos de saúde e conta como uma refeição normal. Você pode comer mesmo sem fome."
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Lanza del Alba": "Копьё рассвета",
+    "Concentra la luz de una estrella en un pulso silencioso. Un disparo preciso y potente cada vez, hasta 120 metros.": "Собирает свет звезды в бесшумный импульс. Стреляет мощными и точными одиночными выстрелами на расстояние до 120 метров.",
+    "Repetidor de Nébula": "Автомат Туманности",
+    "Mantén pulsado el disparo para lanzar pulsos de plasma hasta 36 metros. Se oyen a menos que instales un silenciador.": "Удерживайте кнопку огня, чтобы выпускать плазменные импульсы на расстояние до 36 метров. Без глушителя выстрелы слышны окружающим.",
+    "pulso|pulsos": "импульс|импульсов",
+    "Pulsos en reserva para {nombre}: {n}.": "Теперь в запасе для оружия «{nombre}» {n} импульсов.",
+    "Comprar {nombre} con {n} pulsos de reserva por {precio} euros": "Купить оружие «{nombre}» с запасом в {n} импульсов за {precio} евро",
+    "Comprar {n} pulsos para {nombre} por {precio} euros. Reserva actual: {reserva}": "Купить {n} импульсов для оружия «{nombre}» за {precio} евро. Сейчас в запасе {reserva}."
+  }
+}

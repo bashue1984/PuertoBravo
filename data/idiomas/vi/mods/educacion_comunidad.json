@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "Pagas {pago} de tus estudios. Deuda pendiente: {saldo}.": "Bạn đã trả {pago} tiền học phí. Bạn còn nợ {saldo}.",
+    "Deuda por estudios de infancia: {saldo}": "Học phí còn nợ từ thời thơ ấu: {saldo}",
+    "No llevas dinero para pagar tus estudios.": "Bạn không có tiền mặt để trả khoản nợ học phí.",
+    "El dinero que te falte para estudiar durante la infancia queda a deber sin intereses. Se descuenta de tus premios, ganancias y nóminas, incluido el dinero de los trucos. Intro paga ahora con el efectivo disponible.": "Khoản học phí còn thiếu trong thời thơ ấu sẽ trở thành khoản vay không lãi. Trò chơi tự động trừ tiền thưởng, thu nhập, lương và cả tiền nhận được nhờ mã gian lận để trả nợ. Nhấn Enter để trả ngay bằng số tiền mặt bạn có.",
+    "Aún no tienes el prestigio necesario para las carreras seleccionadas.": "Bạn chưa có đủ uy tín để theo học các ngành đã chọn.",
+    "Todas las carreras pendientes: {estado}": "Tất cả các ngành chưa hoàn thành: {estado}",
+    "Marca o desmarca todas las carreras. Terminar turno te matricula en cada carrera disponible, conserva tus progresos y sigue con otra al graduarte. Si falta dinero, la escuela te presta la diferencia sin intereses.": "Chọn hoặc bỏ chọn tất cả các ngành. Khi chọn Kết thúc lượt, bạn sẽ tự động đăng ký lần lượt từng ngành đủ điều kiện, giữ nguyên tiến độ và chuyển sang ngành tiếp theo sau khi tốt nghiệp. Nếu bạn thiếu tiền, trường sẽ cho vay phần còn thiếu mà không tính lãi.",
+    "Terminar turno paga {precio} por asignatura, asiste a clase, guarda los apuntes, aprueba los exámenes con un diez y te gradúa. Si falta dinero, lo pagas al ganar más.": "Khi chọn Kết thúc lượt, bạn sẽ tự động trả {precio} cho mỗi môn, đi học, lưu ghi chép, thi đạt điểm tối đa và tốt nghiệp. Nếu thiếu tiền, bạn sẽ trả phần còn thiếu khi có thu nhập.",
+    "Terminar turno alterna los cursos marcados hasta el nivel diez, incluso mientras estudias otra carrera. Cada clase dura cuatro horas y cuesta {precio}.": "Khi chọn Kết thúc lượt, bạn sẽ học luân phiên các khóa đã đánh dấu cho đến khi đạt cấp 10 ở từng khóa, ngay cả khi đang theo học một ngành khác. Mỗi buổi học kéo dài 4 giờ và có giá {precio}.",
+    "Elige una carrera o marca varias en Acciones automáticas. Puedes pedir una beca. Si te falta efectivo para estudiar, devuelves la diferencia sin intereses con tus ganancias.": "Chọn một ngành hoặc đánh dấu nhiều ngành trong mục Hoạt động tự động. Bạn có thể xin học bổng. Nếu thiếu tiền mặt để đóng học phí, bạn sẽ trả phần còn thiếu bằng thu nhập của mình mà không phải trả lãi."
+  }
+}

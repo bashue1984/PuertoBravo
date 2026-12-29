@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "Platillo volante Centella": "闪电号飞碟",
+    "Platillo ligero de ascenso rápido y corto alcance. Despega y aterriza en vertical.": "轻型短程飞碟，爬升迅速，可垂直起降。",
+    "Un disco de cristal con tres aros que giran alrededor de la cabina.": "玻璃圆盘上有三道绕着驾驶舱旋转的圆环。",
+    "Lanzadera Horizonte": "地平线号航天飞机",
+    "Lanzadera pesada de gran autonomía y techo alto. En vuelo realista necesita pista para aterrizar sin daños.": "重型航天飞机，航程远，飞行上限高。在真实飞行模式下，需要跑道才能安全降落。",
+    "Una nave de alas plegables con dos motores bajo un casco de cerámica negra.": "这艘飞船配有折叠翼，黑色陶瓷船体下装有两台发动机。",
+    "La tripulación ya te entregó este modelo. No lo repone si lo vendes o lo pierdes.": "船员已经把这个型号交给你了。卖掉或丢失后不会补发。",
+    "Una sola entrega por modelo. Pídelo a pie al aire libre. F para subir y D para despegar.": "每个型号仅可领取一次。请在户外步行时申请。按 F 登机，按 D 起飞。",
+    "Pedir el platillo volante Centella": "申请闪电号飞碟",
+    "Pedir la lanzadera Horizonte": "申请地平线号航天飞机"
+  }
+}

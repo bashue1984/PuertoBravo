@@ -391,7 +391,8 @@
    "precio": 19000,
    "trabajo": "mensajeria",
    "barco": true,
-   "desc": "Dos cascos, mucha vela y casi nada de ruido. Con la tecla J haces mensajería entre muelles."
+   "desc": "Dos cascos, mucha vela y casi nada de ruido. Con la tecla J haces mensajería entre muelles.",
+   "aspecto": "Dos cascos estrechos de color rojo con una plataforma de madera entre ellos y una vela grande a rayas rojas y blancas. En la plataforma lleva cajones atados para los paquetes."
   },
   {
    "id": "iv_moto",
@@ -406,7 +407,8 @@
    "precio": 6800,
    "trabajo": "mensajeria",
    "barco": true,
-   "desc": "Rápida, nerviosa y frágil."
+   "desc": "Rápida, nerviosa y frágil.",
+   "aspecto": "Un casco corto y afilado con asiento de moto, blanco y naranja, con salpicaduras negras. Lleva un cordón de seguridad rojo en el manillar y el asiento cosido con cinta."
   }
  ],
  "mapas": [

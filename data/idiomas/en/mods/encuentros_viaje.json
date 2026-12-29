@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "{nombre} prefiere seguir charlando.": "{nombre} would rather keep chatting.",
+    "Un frenazo os da un susto. Decidís dejarlo para otro día.": "You both get a fright when the brakes slam on. You decide to leave it for another day.",
+    "Tú y {nombre} compartís un momento de intimidad a bordo. El resto queda entre vosotros.": "You and {nombre} share a private moment on board. The rest stays between you.",
+    "Parar primero y aceptar": "Stop first and accept",
+    "Aceptar la invitación": "Accept the invitation",
+    "Compartir un momento en privado sin saltar el viaje.": "Share a private moment without skipping the journey.",
+    "Seguir en marcha y aceptar": "Accept and keep moving",
+    "Una distracción puede obligaros a frenar y cancelar el encuentro.": "A distraction could force you to brake and call off the encounter.",
+    "{nombre} acepta. ¿Quieres seguir?": "{nombre} says yes. Do you want to go ahead?",
+    "Proponer un encuentro a bordo con {nombre}": "Invite {nombre} to share a private moment on board",
+    "Solo entre adultos con interés mutuo. Quien conduce puede parar y cualquiera puede decir que no.": "Only for adults with a mutual interest. The driver can stop and either person can say no."
+  }
+}

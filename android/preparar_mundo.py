@@ -57,14 +57,15 @@ def preparar(destino):
         ficha["lugares"] = [l for l in ficha["lugares"] if not l.get("adultos")]
         usadas.update(cadenas(ficha))
         (datos / (ficha["id"] + ".json")).write_text(json.dumps(ficha, ensure_ascii=False), encoding="utf-8")
-    # Solo los textos de las localidades y las reglas compartidas. El catálogo completo corresponde al juego de PC.
-    ruta = Path("data/idiomas/en/textos.json")
-    catalogo = json.loads((RAIZ / ruta).read_text(encoding="utf-8"))
-    textos = {k: v for k, v in catalogo.get("textos", catalogo).items() if k in usadas}
-    if not textos:
-        raise ValueError("No se encontró el catálogo inglés del juego")
-    (paquete / ruta).parent.mkdir(parents=True, exist_ok=True)
-    (paquete / ruta).write_text(json.dumps(textos, ensure_ascii=False), encoding="utf-8")
+    # Cada mapa del paseo usa las mismas traducciones que el modo historia.
+    for codigo in ("en", "pt", "de", "pl", "ru", "vi", "zh"):
+        ruta = Path("data/idiomas") / codigo / "textos.json"
+        catalogo = json.loads((RAIZ / ruta).read_text(encoding="utf-8"))
+        textos = {k: v for k, v in catalogo.get("textos", catalogo).items() if k in usadas}
+        if not textos:
+            raise ValueError(f"No se encontró el catálogo del juego para {codigo}")
+        (paquete / ruta).parent.mkdir(parents=True, exist_ok=True)
+        (paquete / ruta).write_text(json.dumps(textos, ensure_ascii=False), encoding="utf-8")
 
 
 if __name__ == "__main__":

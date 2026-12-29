@@ -1,0 +1,16 @@
+{
+  "textos": {
+    "Baños": "Toalety",
+    "Cómo funcionan las necesidades de ir al baño y las recargas en Vida realista.": "Potrzeby fizjologiczne i uzupełnianie zapasów w trybie Realistyczne życie.",
+    "Recargar el esparcidor o el pulverizador antes de un accidente": "Uzupełniaj rozrzutnik lub opryskiwacz przed wpadką",
+    "Activa Vida realista y elige realista en Ir al baño. Antes de un accidente, tanto el jugador como los NPC pueden recuperar una carga. Se recarga primero la herramienta equipada si tiene espacio. Si no, se usa el depósito menos lleno. Sin herramienta disponible, con los depósitos llenos o con munición infinita, ocurre lo habitual. De serie, no.": "Włącz Realistyczne życie i ustaw opcję Idź do toalety na realistyczne. Przed wpadką zarówno gracz, jak i inne postacie mogą odzyskać jeden ładunek. Pierwszeństwo ma używane narzędzie, o ile jest w nim miejsce. W przeciwnym razie ładunek trafi do mniej napełnionego zbiornika. Przy braku narzędzi, pełnych zbiornikach lub nieskończonej amunicji wszystko przebiega jak zwykle. Domyślnie wyłączone.",
+    "Gratis, cuando tengas ganas. Con la opción Ir al baño, en Baños.": "Za darmo, gdy poczujesz potrzebę. Włącz opcję Idź do toalety w sekcji Toalety.",
+    "Qué hacer cuando urge ir al baño": "Co robić w razie pilnej potrzeby",
+    "Por defecto": "Domyślnie",
+    "Ir siempre aquí": "Zawsze załatwiaj się tutaj",
+    "Buscar siempre un baño": "Zawsze szukaj toalety",
+    "Apuntar siempre a alguien": "Zawsze w kogoś celuj",
+    "Activa Vida realista y elige realista en Ir al baño. Todos reaccionan al aviso urgente. Por defecto se mantiene la conducta habitual. Buscar marca un baño gratuito en el GPS y debes ir hasta allí. Apuntar espera a que tengas seleccionada a una persona válida y cercana. Los NPC eligen según sus reglas habituales. Si llegas a 100 sin aliviarte, se aplica la recarga automática o el resultado normal.": "Włącz Realistyczne życie i ustaw opcję Idź do toalety na realistyczne. Wszyscy reagują na pilne ostrzeżenie. Domyślnie zachowują się jak zwykle. Wyszukanie toalety oznacza w GPS bezpłatną toaletę. Musisz tam dotrzeć. Celowanie czeka, aż wybierzesz odpowiednią osobę w pobliżu. Inne postacie wybierają cel jak zwykle. Gdy potrzeba osiągnie 100, nastąpi automatyczne uzupełnienie lub zwykły skutek.",
+    "Con la vida realista, el ritmo del cuerpo regula las ganas de ir al baño de todos. Beber las aumenta. El juego te avisa y ofrece Ir al baño en los sitios con servicio. En casa y en edificios públicos es gratis. En bares y otros locales pagas de dos a cinco euros. Si tienes un aspersor agrícola puedes recargarlo al ir al baño. Sin apuros solo da avisos. Con realista, un accidente puede ensuciarte y bajarte el ánimo. Nadie tiene la culpa de un accidente. Con no, se desactiva esta necesidad.": "W trybie Realistyczne życie rytm organizmu reguluje u wszystkich potrzebę skorzystania z toalety. Picie ją nasila. Gra ostrzega i udostępnia opcję Idź do toalety tam, gdzie jest toaleta. W domu i w budynkach publicznych jest to bezpłatne. W barach i innych lokalach kosztuje od dwóch do pięciu euro. Przy okazji możesz uzupełnić opryskiwacz rolniczy. Ustawienie bez wpadek daje tylko ostrzeżenia. Przy ustawieniu realistyczne wpadka może pogorszyć higienę i nastrój. Nikt nie ponosi za nią winy. Wybierz nie, aby wyłączyć tę potrzebę."
+  }
+}
