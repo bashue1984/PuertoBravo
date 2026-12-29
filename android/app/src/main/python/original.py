@@ -31,7 +31,7 @@ _ACCESOS = (
 
 
 def _paseo_interior(m):
-    return (m.mundo.plano is not None and not getattr(m, "a_bordo", False)
+    return (not getattr(m, "a_bordo", False) and m.mundo.plano is not None
             and m.control.host is None and m.control.vehiculo() is None)
 
 

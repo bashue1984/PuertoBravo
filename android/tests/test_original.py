@@ -227,8 +227,10 @@ class Historia(unittest.TestCase):
         eventos = []
         menu = SimpleNamespace(tecla=eventos.append)
         acciones = menus_justicia.opciones_personales(self.original.app.partida, lambda: menu)
-        for opcion in acciones[:2]:
-            opcion.accion()
+        from juego.i18n import tr
+        por_nombre = {opcion.texto: opcion for opcion in acciones}
+        for nombre in ("Teléfono (M)", "Abrir el ordenador portátil"):
+            por_nombre[tr(nombre)].accion()
         self.assertEqual([e.key for e in eventos], [ord("m"), ord("m")])
         self.assertTrue(eventos[1].mod)
         self.assertTrue(all(e.nueva_pulsacion for e in eventos))
@@ -386,7 +388,9 @@ class Historia(unittest.TestCase):
             self.ir("atras")
         self.assertIs(p.app.pila[-1], p)
         self.elegir("Inventory")
-        self.assertNotIn("Toilets", dict(self.vista["opciones"]).values())
+        # La opción permanece disponible aunque se desactiven las necesidades.
+        self.elegir("Toilets")
+        self.assertEqual(self.vista["titulo"], "Toilets")
 
     def test_guardia_invitacion_sin_pareja(self):
         p, s = self.monteferro()
