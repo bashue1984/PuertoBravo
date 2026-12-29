@@ -100,6 +100,8 @@ def _leche(app, pygame, recibo, comprobar, elegir, nativas):
     v.ia, v.vel = None, 0.0
     carga = copy.deepcopy(p.j.encima)
     app.inyectar(pygame.K_f)
+    if p.cfg["interiores_transporte"]:
+        elegir(app, pygame, "Conducir")
     subio = p.j.veh is v
     inicio = v.x, v.y
     app.inyectar(pygame.K_UP, soltar=False)
