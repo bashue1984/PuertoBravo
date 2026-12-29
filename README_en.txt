@@ -14,6 +14,8 @@ Use Visit at a modern port or airport to try RMS Titanic, RMS Olympic, Concorde 
 
 The first time you read the inheritance diary at the notary or at home, the ancestor's story opens in 1912 aboard RMS Titanic. The childhood record and skills carry over. There is no childhood replay. You begin without money or a home. Work on deck to earn a berth, stand watch, run a drill for everyone and call a vote to take command. Explore the Titanic at any rank. Choose Continue in 1929 or press Escape in the diary menu to finish the passage. The ancestor keeps the wages and ages 17 years unless immortality is active. Returning to New Calder later does not repeat the crossing.
 
+In the Titanic diary, choose Play through 1913 to 1928. Each year brings a transport contract. Press L to find the current task, Enter to do it and F to return to the diary. Complete two tasks to collect your pay. Do the optional third task for 50% more. Save between tasks or skip to 1929 without collecting any outstanding pay. On the phone, open Life and family in 1929 and choose Press clippings. People who followed the news may recognise you.
+
 While in custody choose Prison menu from Pause, including the Escape screen during your first sentence. Explore the prison on foot returns to the same place. Opening the menu does not reset your sentence.
 
 COMMUNITY 1.8.5.6

@@ -20,7 +20,7 @@ arbitra el servidor. El periódico de los trucos (El Faro) sigue en el quiosco c
 Todo el contenido está en data/datos/mundo_cuenta.json (secciones periodico_diario, titulares_diario, blancos_prensa,
 tertulia_radio y llamadas_tertulia).
 """
-from . import contenido
+from . import contenido, prensa_trayectoria
 from .i18n import tr
 import random
 
@@ -451,7 +451,7 @@ class Periodico:
         dd = self.mc().get("diario")
         if not isinstance(dd, dict) or dd.get("dia") != self.dia:
             dd = self.pe_hacer()
-        return dd
+        return prensa_trayectoria.portada(self, dd, AJ.entero("titulares_seccion"))
 
     def pe_comprado_hoy(self):
         return any(isinstance(x, dict) and x.get("dia") == self.dia for x in self.mcj().get("comprados") or [])

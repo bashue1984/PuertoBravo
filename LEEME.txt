@@ -2,6 +2,9 @@ PUERTO BRAVO: LEY DEL ASFALTO
 Audiojuego de mundo abierto, en español, en inglés, en vietnamita, en portugués de Brasil, en ruso, en polaco y en chino simplificado, y totalmente accesible. Edición comunitaria 1.8.10.6, basada en la versión oficial 1.8.10.
 Se juega con el oído, con teclado o con mando de Xbox o de PlayStation.
 
+En desarrollo
+En el diario del Titanic, elige Vivir los años de 1913 a 1928. Cada año trae un contrato de transporte. L señala la tarea, Intro la realiza y F vuelve al diario. Cumple dos tareas para cobrar y una tercera para ganar un 50 % más. Puedes guardar entre tareas o pasar a 1929 sin cobrar los años pendientes. En el móvil, abre Vida y familia de 1929 y luego Recortes de prensa. Quienes siguen las noticias pueden reconocerte.
+
 PARA JUGAR
   Ejecuta PuertoBravo.exe. No hay que instalar nada.
   Usa auriculares y ten abierto tu lector de pantalla (NVDA o JAWS).

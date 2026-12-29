@@ -1,5 +1,5 @@
 """Primera página del diario. Un solo cruce de época, un cuerpo y un pago por turno."""
-from . import ciclo_vida as C, espiritu_estado as E, pasaje, vidas_epocas as V
+from . import ciclo_vida as C, espiritu_estado as E, pasaje, trayectoria, vidas_epocas as V
 from .entidades import Vehiculo
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -48,14 +48,28 @@ def abrir(p):
             return
         grabar()
         d["terminada"] = True
-        if not p.truco("inmortal"):
-            c = C.cuerpo(p)
-            c["edad_dias"] += 17 * C.ANIO
-            j.mente["edad"] = int(C.edad(p))
-            j.mente["edad_dia"] = p.dia
+        anio = d.get("trayectoria", {}).get("anio", 1912)
+        trayectoria.avanzar_edad(p, 1929 - anio)
         V.guardar_actual(p)
         llegada = p.sis.historica.llegada_diario()
-        app.decir(tr("Diecisiete años después. New Calder, 1929. Conservas tu paga.") + " " + llegada, True)
+        aviso = (p.mundo.nombre + ", 1929. " + trayectoria.balance(d["trayectoria"]) if "trayectoria" in d
+                 else tr("Diecisiete años después. New Calder, 1929. Conservas tu paga."))
+        app.decir(aviso + " " + llegada, True)
+
+    def abrir_anuario():
+        def actual():
+            return app.partida is p and p.j is j and not p.transicion and pendiente(p) is d
+        app.abrir(trayectoria.Anuario(p, d, actual, finalizar))
+
+    def empezar():
+        grabar()
+        menu.al_cerrar = None
+        app.cerrar(menu)
+        abrir_anuario()
+
+    if "trayectoria" in d:
+        abrir_anuario()
+        return True
 
     def recorrer():
         if not vigente():
@@ -79,7 +93,7 @@ def abrir(p):
         s.guardar_travesia = grabar
 
     def trabajar(turno):
-        if not vigente() or d["turno"] != turno or d.get("rescate_terminado") and not d["salvado"]:
+        if not vigente() or "trayectoria" in d or d["turno"] != turno or d.get("rescate_terminado") and not d["salvado"]:
             return
         d["turno"] += 1
         d["litera"] = True
@@ -110,6 +124,7 @@ def abrir(p):
                               ayuda=tr("Completa este turno una sola vez. Tu paga pasa a la siguiente etapa.")))
         ops.append(Opcion(tr("Recorrer el Titanic"), recorrer,
                           ayuda=tr("Usa L para visitar las salas o responder a la alerta de hielo. F vuelve al diario.")))
+        ops.extend(trayectoria.opcion(p, d, vigente, empezar))
         ops.append(Opcion(tr("Continuar en 1929"), lambda: app.cerrar(menu) if vigente() else None,
                           ayuda=tr("Termina la travesía con tu cargo actual. Escape también pasa a 1929.")))
         return ops

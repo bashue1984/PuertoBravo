@@ -2,6 +2,9 @@ PUERTO BRAVO: LEY DEL ASFALTO
 Gra audio z otwartym światem, po polsku, po hiszpańsku, po angielsku, po wietnamsku, po portugalsku (Brazylia), po rosyjsku i po chińsku (uproszczonym), w pełni dostępna. Wersja społecznościowa 1.8.10.6, oparta na oficjalnej wersji 1.8.10.
 Gra się słuchem, na klawiaturze albo padzie Xbox lub PlayStation.
 
+W przygotowaniu
+W dzienniku Titanica wybierz „Rozegraj lata od 1913 do 1928”. Co rok czeka cię zlecenie transportowe. Klawisz L wskazuje zadanie, Enter je wykonuje, a F pozwala wrócić do dziennika. Dwa zadania wystarczą do wypłaty. Trzecie zwiększa ją o 50%. Możesz zapisać grę między zadaniami lub przejść do 1929 roku bez odbierania zaległych wypłat. W telefonie otwórz „Życie i rodzina w 1929 roku” i wybierz „Wycinki prasowe”. Osoby śledzące wiadomości mogą cię rozpoznać.
+
 JAK GRAĆ
   Uruchom PuertoBravo.exe. Niczego nie trzeba instalować.
   Używaj słuchawek i miej włączony czytnik ekranu (NVDA lub JAWS).

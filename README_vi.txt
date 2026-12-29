@@ -2,6 +2,9 @@ PUERTO BRAVO: LEY DEL ASFALTO
 Trò chơi âm thanh thế giới mở, bằng tiếng Việt, tiếng Anh, tiếng Tây Ban Nha, tiếng Bồ Đào Nha Brasil, tiếng Nga, tiếng Ba Lan và tiếng Trung giản thể, hoàn toàn tiếp cận. Bản cộng đồng 1.8.10.6, dựa trên phiên bản chính thức 1.8.10.
 Trải nghiệm hoàn toàn bằng thính giác, sử dụng bàn phím hoặc tay cầm Xbox / PlayStation.
 
+Đang phát triển
+Trong nhật ký trên tàu Titanic, chọn Trải qua những năm từ 1913 đến 1928. Mỗi năm có một hợp đồng vận tải. Nhấn L để tìm nhiệm vụ, Enter để thực hiện và F để trở về nhật ký. Làm hai nhiệm vụ để nhận tiền công. Làm thêm nhiệm vụ thứ ba để nhận thêm 50%. Bạn có thể lưu giữa các nhiệm vụ hoặc chuyển đến năm 1929 mà không nhận phần tiền còn lại. Trên điện thoại, mở Cuộc sống và gia đình năm 1929 rồi chọn Các mẩu báo. Những người theo dõi tin tức có thể nhận ra bạn.
+
 ĐỂ CHƠI
   Chạy tập tin PuertoBravo.exe. Không cần phải cài đặt bất cứ thứ gì.
   Hãy đeo tai nghe và mở sẵn trình đọc màn hình của bạn (NVDA hoặc JAWS).
