@@ -321,6 +321,76 @@
         "boutique"
       ],
       "desc": "La de esta temporada, con el escudo del ancla bordado y el dorsal que tú quieras. Con vaqueros, para ir al Municipal."
+    },
+    {
+      "id": "moda_piel",
+      "nombre": "Manto de piel",
+      "precio": 8,
+      "estilo": "abrigo",
+      "desc": "Prehistoria. Recreación imaginaria de una piel envolvente para las noches frías."
+    },
+    {
+      "id": "moda_bronce",
+      "nombre": "Capa de lana tejida",
+      "precio": 10,
+      "estilo": "abrigo",
+      "desc": "Edad del Bronce. Una aguja de madera sujeta la capa sobre el hombro."
+    },
+    {
+      "id": "moda_romana",
+      "nombre": "Túnica y capa romanas",
+      "precio": 12,
+      "estilo": "calle",
+      "desc": "Roma antigua. La capa cae sobre la túnica y protege del viento."
+    },
+    {
+      "id": "moda_medieval",
+      "nombre": "Saya medieval de lana",
+      "precio": 14,
+      "estilo": "trabajo",
+      "desc": "Edad Media. Una saya amplia de lana sobre una camisa de lino."
+    },
+    {
+      "id": "moda_xvi",
+      "nombre": "Jubón de cuero y calzas",
+      "precio": 42,
+      "estilo": "trabajo",
+      "desc": "Siglo XVI. Cuero entallado sobre camisa de lino, con calzas y capa corta."
+    },
+    {
+      "id": "moda_viaje",
+      "nombre": "Traje de viaje de 1912",
+      "precio": 16,
+      "estilo": "elegante",
+      "desc": "1912. Chaqueta larga, camisa de cuello alto y un bolsillo para el pasaje."
+    },
+    {
+      "id": "moda_trinchera",
+      "nombre": "Gabardina de trinchera",
+      "precio": 22,
+      "estilo": "abrigo",
+      "desc": "Primera Guerra Mundial. El cinturón ciñe la gabardina contra el viento del muelle."
+    },
+    {
+      "id": "moda_campana",
+      "nombre": "Vestido recto y sombrero de campana",
+      "precio": 28,
+      "estilo": "fiesta",
+      "desc": "1929. La falda cae recta y el ala corta del sombrero enmarca la cara."
+    },
+    {
+      "id": "moda_lana",
+      "nombre": "Traje de lana de los años cuarenta",
+      "precio": 32,
+      "estilo": "trabajo",
+      "desc": "Segunda Guerra Mundial. Un corte sencillo ahorra tela. Los remiendos van por dentro."
+    },
+    {
+      "id": "moda_actual",
+      "nombre": "Chaqueta reflectante y vaqueros",
+      "precio": 74,
+      "estilo": "calle",
+      "desc": "Actualidad. Bandas reflectantes en las mangas y bolsillos con cremallera."
     }
   ],
   "calzado": [
@@ -480,6 +550,8 @@
       "conjunto_afinidad": 1,
       "vendedor_elegante": 10,
       "estilo_se_sabe_citas": 2,
+      "plomo_punteria": 8,
+      "plomo_cansancio": 10,
       "frases_estilo_gusta": [
         "{n} se fija en cómo vas y sonríe: es justo su estilo.",
         "«Qué bien te queda eso», te dice {n}. Has acertado con la ropa."

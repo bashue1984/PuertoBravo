@@ -1,5 +1,5 @@
 """Turnos del diario histórico. La fecha pertenece al relato, la paga a la vida de New Calder."""
-from . import ciclo_vida as C, espiritu_estado as E, frentes_plano, menus_partidas, pacifismo, vidas_epocas as V
+from . import ciclo_vida as C, cronicas_mundo, espiritu_estado as E, frentes_plano, moda_historica, refugios_epocas, menus_partidas, pacifismo, vidas_epocas as V
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -149,6 +149,7 @@ class Pagina(Menu):
         def terminar():
             if valida() and self.activa() and turno.get("paso") == 2:
                 d.update(cumplido=True, paga=self.ficha["paga"])
+                refugios_epocas.servicio(self.p, int(self.anio))
                 self.p.j.dinero += d["paga"]
                 self.i = 0
                 self.al_entrar()
@@ -161,6 +162,12 @@ class Pagina(Menu):
             menus_partidas.menu_guardar(self.p)
 
     def filas(self):
+        yield from self.servicios()
+        yield from refugios_epocas.opciones(self.p, int(self.anio), lambda: self.vigente() and self in self.app.pila)
+        yield from moda_historica.opciones(self.p, int(self.anio))
+        yield from cronicas_mundo.equipo(self.p, int(self.anio), self, self.vigente)
+
+    def servicios(self):
         f, d = self.ficha, self.d
         guardar = Opcion(tr("Guardar partida"), self.guardar,
                          ayuda=tr("Guarda el año, el reparto y la posición del turno. Para retomarlo, abre la misma página del diario."))

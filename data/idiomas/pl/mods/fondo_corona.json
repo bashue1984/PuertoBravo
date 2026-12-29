@@ -1,0 +1,25 @@
+{
+  "textos": {
+    "{pais}. Escudo activo desde el primer día. Mes {mes}, día {dia}. Quedan {saldo}.": "{pais}. Tarcza działa od pierwszego dnia. Miesiąc {mes}, dzień {dia}. Do spłaty {saldo}.",
+    "Libro público del escudo": "Publiczna księga rozliczeń tarczy",
+    "El escudo cuesta {coste}. Está activo aunque el país no pueda pagar. Sin intereses ni sanciones. El libro tiene su propio calendario.": "Tarcza kosztuje {coste}. Działa nawet wtedy, gdy kraj nie może zapłacić. Bez odsetek i kar. Księga ma własny kalendarz.",
+    "No llevas suficiente efectivo para pagar todo el saldo.": "Nie masz przy sobie wystarczająco dużo gotówki, żeby spłacić całość.",
+    "¿Pagar {importe} de tu dinero en efectivo por el escudo de {pais}?": "Zapłacić {importe} z własnej gotówki za tarczę dla kraju {pais}?",
+    "Sí, pagar el saldo completo": "Tak, spłać całą należność",
+    "Al cerrar el mes entra la renta y se paga el 5 por ciento del dinero disponible, hasta {tope} o el saldo pendiente. Tras liquidarlo, el 5 por ciento va a los servicios si están activos.": "Pod koniec miesiąca do skarbu państwa wpływa dochód. Spłata wynosi 5 procent dostępnych środków, do wysokości {tope} lub pozostałej należności. Po spłacie te 5 procent trafia na usługi publiczne, jeśli są włączone.",
+    "Cada mes tiene 30 días. El cierre del mes también liquida el día de hoy. El tiempo de la partida no avanza.": "Każdy miesiąc ma 30 dni. Zamknięcie miesiąca rozlicza również bieżący dzień. Czas gry się nie zmienia.",
+    "Tesoro disponible {fondos}. Ingreso mensual {ingresos}.": "Środki w skarbie państwa {fondos}. Miesięczny dochód {ingresos}.",
+    "Pagos del tesoro {cuotas}. En especie {especie}. Funciones {funciones}. Patrocinio {patrocinio}.": "Wpłaty państwa {cuotas}. Pomoc rzeczowa {especie}. Występy {funciones}. Sponsoring {patrocinio}.",
+    "Vivienda {vivienda}. Suministros {suministros}. Sanidad {sanidad}.": "Mieszkania {vivienda}. Media {suministros}. Opieka zdrowotna {sanidad}.",
+    "Cerrar el día. Función pendiente de abono {pago}.": "Zamknij dzień. Do zaksięgowania z występów {pago}.",
+    "Cerrar el mes del libro": "Zamknij miesiąc w księdze",
+    "Organizar una función benéfica": "Zorganizuj występ charytatywny",
+    "Taquilla {venta}, gastos {gastos}. Al cerrar el día se abona el 10 por ciento del beneficio neto.": "Wpływy z biletów {venta}, wydatki {gastos}. Na koniec dnia księguje się 10 procent zysku netto.",
+    "La comunidad aporta hasta {importe} en cada categoría una vez al mes.": "Raz w miesiącu społeczność może przekazać do {importe} w każdej kategorii.",
+    "Ayuda local en alimentos": "Pomoc mieszkańców w postaci żywności",
+    "Ayuda local en conocimientos": "Dzielenie się wiedzą przez mieszkańców",
+    "Ayuda local en medicinas": "Pomoc mieszkańców w postaci leków",
+    "Pagar de mi bolsillo el saldo completo": "Spłać całość z własnej kieszeni",
+    "Pago voluntario en efectivo, previa confirmación. No se usa el banco ni el tesoro público.": "Dobrowolna wpłata gotówką po potwierdzeniu. Nie narusza środków w banku ani w skarbie państwa."
+  }
+}

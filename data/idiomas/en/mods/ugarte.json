@@ -23,12 +23,8 @@
     "Primero ganaste la confianza del puerto. Ahora tres familias te piden la venia. Y Chema sigue sin callarse.": "First you won the harbour’s trust. Now three families ask your blessing. And Chema still hasn’t stopped talking.",
     "Te vi llegar entre sirenas y ahora te despido con una tartera. Saluda a mi hermana, si sigue viva.": "I welcomed you with ships’ whistles and I’m seeing you off with a packed lunch. Give my sister my love if she’s still alive.",
     "Esta llave es tuya. Lo que guarda se queda entre tú y yo.": "This key is yours. What it guards stays between you and me.",
-    "Junto al pagaré hay un recibo firmado por Remedios. Pagado hasta el último céntimo.": "Beside the promissory note is a receipt signed by Remedios. Paid to the last penny.",
-    "El pagaré pertenece a otra versión de aquel viaje. En este diario Remedios escribió que nunca hubo préstamo.": "The note belongs to another version of that voyage. In this diary, Remedios wrote that there was never a loan.",
     "Brindemos por quien llevó el timón del Ciudad de Brava y por toda la gente que siguió su estela.": "Here’s to the one who took the helm of the Ciudad de Brava and to everyone who followed in their wake.",
     "Brindemos por las historias que llegaron al puerto antes que el barco.": "Here’s to the stories that reached the harbour before the ship.",
-    "El recibo y el pagaré vuelven al baúl, juntos esta vez.": "The receipt and the note go back into the trunk, together this time.",
-    "Vuelves a guardar el pagaré. Es el único recuerdo de la vida que pudo haber sido.": "You put the note away. It’s the last trace of the life that might have been.",
     "Pagaré de Remedios Ugarte. Confianza {confianza} de 100.": "Remedios Ugarte’s promissory note. Trust {confianza} out of 100.",
     "Devolver ahora los {n} euros del préstamo": "Repay the {n} euro loan now",
     "Honrar el antiguo pagaré con {n} euros": "Honour the old note with {n} euros",
@@ -40,7 +36,6 @@
     "Pagar ahora aumenta la confianza de Remedios en {n} puntos.": "Paying now raises Remedios’s trust by {n} points.",
     "El pagaré está saldado. Remedios ha firmado el recibo.": "The note is settled. Remedios has signed the receipt.",
     "Remedios te perdonó el préstamo.": "Remedios forgave the loan.",
-    "El pagaré se conserva como recuerdo de otra vida. No debes nada.": "The note is a keepsake from another life. You owe nothing.",
-    "Ese pagaré sin cobrar… Tal vez sea una reliquia de otra línea temporal. Solo el tiempo lo dirá.": "That unpaid promissory note… It might be a relic from another timeline. Only time will tell."
+    "El pagaré se conserva como recuerdo de otra vida. No debes nada.": "The note is a keepsake from another life. You owe nothing."
   }
 }

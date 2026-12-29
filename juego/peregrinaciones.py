@@ -3,7 +3,7 @@ from collections import deque
 
 import pygame
 
-from . import comunidades, ciclo_vida as C, estres_personas as EP, reloj_epocas as RE
+from . import permiso_comunidades, ciclo_vida as C, estres_personas as EP, reloj_epocas as RE
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -63,14 +63,14 @@ def ayuda():
 
 
 def disponible(p):
-    return not p.transicion and comunidades._activo(p)
+    return not p.transicion and permiso_comunidades.activo(p)
 
 
 def abrir(p):
     if not disponible(p):
         p.decir(tr("Para iniciar una peregrinación necesitas libertad de movimiento y las visitas comunitarias activadas."), True)
         return
-    permiso = comunidades._vigencia(p)
+    permiso = permiso_comunidades.vigencia(p)
 
     def caminar(ruta):
         if permiso(menu) and not p.transicion:

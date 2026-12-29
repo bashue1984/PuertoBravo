@@ -1,0 +1,24 @@
+{
+  "textos": {
+    "F para subir o bajar, flechas para conducir. El caballo propio conserva su nombre. La cuadra presta las demás monturas. El pienso y el agua se reponen en los abrevaderos.": "F pozwala wsiąść i zsiąść, strzałki sterują. Twój koń zachowuje imię. Pozostałe zwierzęta wypożycza stajnia. Paszę i wodę uzupełnisz przy poidłach.",
+    "Caballo de silla": "Koń wierzchowy",
+    "Camello del desierto": "Wielbłąd pustynny",
+    "Carruaje de paseo": "Powóz",
+    "Diligencia de posta": "Dyliżans",
+    "Para llamar a la cuadra tienes que estar a pie y en tierra firme.": "Aby wezwać zwierzę ze stajni, musisz stać pieszo na lądzie.",
+    "La montura está ocupada.": "Wierzchowiec jest zajęty.",
+    "Pulsa F para subir.": "Naciśnij F, aby wsiąść.",
+    "Caballos, camellos y carruajes": "Konie, wielbłądy i powozy",
+    "{nombre}. Pienso al {pienso} por ciento. Agua al {agua} por ciento.": "{nombre}. Pasza {pienso} procent. Woda {agua} procent.",
+    "Bajas al paso. Busca un abrevadero en el móvil.": "Zwalniasz do stępa. Znajdź poidło w telefonie.",
+    "La cuadra ha retirado a {nombre} para atender al animal.": "Stajnia odbiera zwierzę, by je opatrzyć. {nombre}.",
+    "Abrevaderos": "Poidła",
+    "En este mapa no hay abrevaderos.": "Na tej mapie nie ma poideł.",
+    "Elige uno para marcarlo en el GPS.": "Wybierz poidło, aby oznaczyć je w GPS.",
+    "{nombre}. A {metros} metros.": "{nombre}. Odległość w metrach: {metros}.",
+    "Dar pienso del comedero": "Podaj paszę ze żłobu",
+    "Dar agua del abrevadero": "Podaj wodę z poidła",
+    "Detente para usar el abrevadero.": "Zatrzymaj się przy poidle.",
+    "Llamar. {nombre}": "Przywołaj. {nombre}"
+  }
+}

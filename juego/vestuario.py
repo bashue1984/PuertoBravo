@@ -22,11 +22,12 @@ _ESTILOS = [tr("calle=de calle"), tr("deporte=deportivo"), tr("elegante=elegante
 
 AJ = Ajustes("vestuario", {
     "cita_estilo_afinidad": 2, "conjunto_afinidad": 1, "vendedor_elegante": 10, "estilo_se_sabe_citas": 2,
+    "plomo_punteria": 8, "plomo_cansancio": 10,
 }, {
     "estilos": list(_ESTILOS),
     "frases_estilo_gusta": [tr("{n} se fija en cómo vas y sonríe: es justo su estilo."), tr("«Qué bien te queda eso», te dice {n}. Has acertado con la ropa.")],
     "frases_conjunto": [tr("Y el calzado, a juego: se nota que te has arreglado."), tr("Todo conjuntado, hasta los zapatos.")],
-}, cero=("cita_estilo_afinidad", "conjunto_afinidad", "vendedor_elegante"))
+}, cero=("cita_estilo_afinidad", "conjunto_afinidad", "vendedor_elegante", "plomo_punteria", "plomo_cansancio"))
 
 
 class _Estilos(dict):
@@ -281,7 +282,8 @@ def menu_tienda(p, l, Menu, Opcion, menu_lugar):
 
     # Lo que se vende aquí (el campo «tiendas» de los datos; sin él, en todas). La ropa del Atlético va en su apartado, con su opción.
     def aqui(seccion):
-        return [x for x in _datos(p, seccion) if grada.en_tienda(x, l) and not grada.es_de_aficion(x)]
+        return [x for x in _datos(p, seccion) if grada.en_tienda(x, l) and not grada.es_de_aficion(x)
+                and (not str(x.get("id")).startswith("moda_") or p.cfg["epoca_moda"])]
     del_equipo = [dict(x, _tipo=t) for s_, t in (("prendas", "prenda"), ("complementos", "complemento"))
                   for x in _datos(p, s_) if grada.es_de_aficion(x) and grada.en_tienda(x, l)] if grada.aficion(p) else []
     prendas = aqui("prendas")

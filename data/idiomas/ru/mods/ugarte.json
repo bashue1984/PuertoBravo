@@ -23,12 +23,8 @@
     "Primero ganaste la confianza del puerto. Ahora tres familias te piden la venia. Y Chema sigue sin callarse.": "Сначала тебе доверился весь порт. Теперь три семьи просят твоего благословения. А Чема так и не замолчал.",
     "Te vi llegar entre sirenas y ahora te despido con una tartera. Saluda a mi hermana, si sigue viva.": "Встречала тебя под корабельные гудки, а провожаю с обедом в дорогу. Передай привет моей сестре, если она ещё жива.",
     "Esta llave es tuya. Lo que guarda se queda entre tú y yo.": "Этот ключ твой. Что он хранит, пусть останется между нами.",
-    "Junto al pagaré hay un recibo firmado por Remedios. Pagado hasta el último céntimo.": "Рядом с векселем лежит расписка с подписью Ремедиос. Уплачено всё до последнего цента.",
-    "El pagaré pertenece a otra versión de aquel viaje. En este diario Remedios escribió que nunca hubo préstamo.": "Вексель остался от другой версии того плавания. В этом дневнике Ремедиос написала, что денег в долг не давала.",
     "Brindemos por quien llevó el timón del Ciudad de Brava y por toda la gente que siguió su estela.": "Поднимем бокалы за капитана «Сьюдад-де-Брава» и за всех, кто шёл следом!",
     "Brindemos por las historias que llegaron al puerto antes que el barco.": "За истории, которые добрались до порта раньше корабля!",
-    "El recibo y el pagaré vuelven al baúl, juntos esta vez.": "Расписка и вексель возвращаются в сундук. На этот раз вместе.",
-    "Vuelves a guardar el pagaré. Es el único recuerdo de la vida que pudo haber sido.": "Вы убираете вексель обратно. Это единственное напоминание о жизни, которая могла бы сложиться иначе.",
     "Pagaré de Remedios Ugarte. Confianza {confianza} de 100.": "Вексель Ремедиос Угарте. Доверие {confianza} из 100.",
     "Devolver ahora los {n} euros del préstamo": "Вернуть долг в {n} евро сейчас",
     "Honrar el antiguo pagaré con {n} euros": "Выплатить {n} евро по старому векселю",
@@ -40,7 +36,6 @@
     "Pagar ahora aumenta la confianza de Remedios en {n} puntos.": "Если заплатить сейчас, доверие Ремедиос вырастет на {n}.",
     "El pagaré está saldado. Remedios ha firmado el recibo.": "Вексель погашен. Ремедиос подписала расписку.",
     "Remedios te perdonó el préstamo.": "Ремедиос простила вам долг.",
-    "El pagaré se conserva como recuerdo de otra vida. No debes nada.": "Вексель сохранён на память о другой жизни. Вы ничего не должны.",
-    "Ese pagaré sin cobrar… Tal vez sea una reliquia de otra línea temporal. Solo el tiempo lo dirá.": "Эта неоплаченная долговая расписка… Быть может, она осталась от другой временной линии. Время покажет."
+    "El pagaré se conserva como recuerdo de otra vida. No debes nada.": "Вексель сохранён на память о другой жизни. Вы ничего не должны."
   }
 }

@@ -1,0 +1,25 @@
+{
+  "textos": {
+    "{pais}. Escudo activo desde el primer día. Mes {mes}, día {dia}. Quedan {saldo}.": "{pais}. Lá chắn hoạt động từ ngày đầu tiên. Tháng {mes}, ngày {dia}. Còn phải trả {saldo}.",
+    "Libro público del escudo": "Sổ công khai về lá chắn",
+    "El escudo cuesta {coste}. Está activo aunque el país no pueda pagar. Sin intereses ni sanciones. El libro tiene su propio calendario.": "Lá chắn có giá {coste}. Lá chắn vẫn hoạt động khi quốc gia không đủ tiền chi trả. Không tính lãi hay phạt. Sổ có lịch riêng.",
+    "No llevas suficiente efectivo para pagar todo el saldo.": "Bạn không mang đủ tiền mặt để thanh toán toàn bộ số tiền còn lại.",
+    "¿Pagar {importe} de tu dinero en efectivo por el escudo de {pais}?": "Dùng {importe} tiền mặt của bạn để trả cho lá chắn của {pais}?",
+    "Sí, pagar el saldo completo": "Có, thanh toán toàn bộ số tiền còn lại",
+    "Al cerrar el mes entra la renta y se paga el 5 por ciento del dinero disponible, hasta {tope} o el saldo pendiente. Tras liquidarlo, el 5 por ciento va a los servicios si están activos.": "Cuối tháng, ngân khố nhận thu nhập rồi trả 5 phần trăm số tiền hiện có, tối đa {tope} và không quá số tiền còn nợ. Sau khi trả hết, khoản 5 phần trăm này dành cho dịch vụ công nếu đã bật.",
+    "Cada mes tiene 30 días. El cierre del mes también liquida el día de hoy. El tiempo de la partida no avanza.": "Mỗi tháng có 30 ngày. Khi chốt sổ tháng, các khoản hôm nay cũng được quyết toán. Thời gian trong trò chơi không đổi.",
+    "Tesoro disponible {fondos}. Ingreso mensual {ingresos}.": "Ngân khố hiện có {fondos}. Thu nhập hàng tháng {ingresos}.",
+    "Pagos del tesoro {cuotas}. En especie {especie}. Funciones {funciones}. Patrocinio {patrocinio}.": "Ngân khố đã trả {cuotas}. Hỗ trợ phi tiền mặt {especie}. Biểu diễn {funciones}. Tài trợ {patrocinio}.",
+    "Vivienda {vivienda}. Suministros {suministros}. Sanidad {sanidad}.": "Nhà ở {vivienda}. Điện nước {suministros}. Y tế {sanidad}.",
+    "Cerrar el día. Función pendiente de abono {pago}.": "Chốt sổ ngày. Tiền biểu diễn chờ ghi nhận {pago}.",
+    "Cerrar el mes del libro": "Chốt sổ tháng",
+    "Organizar una función benéfica": "Tổ chức buổi biểu diễn từ thiện",
+    "Taquilla {venta}, gastos {gastos}. Al cerrar el día se abona el 10 por ciento del beneficio neto.": "Tiền vé {venta}, chi phí {gastos}. Cuối ngày sẽ ghi nhận 10 phần trăm lợi nhuận ròng.",
+    "La comunidad aporta hasta {importe} en cada categoría una vez al mes.": "Mỗi tháng cộng đồng được đóng góp một lần cho mỗi hạng mục, tối đa {importe} mỗi hạng mục.",
+    "Ayuda local en alimentos": "Người dân hỗ trợ thực phẩm",
+    "Ayuda local en conocimientos": "Người dân chia sẻ kiến thức",
+    "Ayuda local en medicinas": "Người dân hỗ trợ thuốc men",
+    "Pagar de mi bolsillo el saldo completo": "Tự bỏ tiền túi trả toàn bộ số còn nợ",
+    "Pago voluntario en efectivo, previa confirmación. No se usa el banco ni el tesoro público.": "Bạn tự nguyện trả bằng tiền mặt sau khi xác nhận. Không dùng tiền trong ngân hàng hay ngân khố."
+  }
+}

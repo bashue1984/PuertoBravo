@@ -22,7 +22,7 @@
    ],
    "lado": "N",
    "pos": 62,
-   "desc": "El baúl que te dejó la herencia, guardado en la notaría de Pilar Ocaña: un diario, una llave de latón, una foto de un club con un piano, un mechero de plata con una V grabada y un pagaré sin cobrar. Al abrir el diario se viven sus memorias de 1929.",
+   "desc": "En la notaría de Pilar Ocaña se guarda el baúl de la herencia. Junto al diario, la llave de latón, la foto y el mechero de plata hay un estuche para un anillo rúnico con reloj.",
    "sonido": "nc_baul",
    "requiere": "nc00",
    "a_mapa": "new_calder",
@@ -115,15 +115,15 @@
       ],
       [
        "Pilar",
-       "Un mechero de plata con una V grabada. Y un pagaré firmado por su abuel[o|a] a nombre de una tal Remedios Ugarte. Nunca se cobró."
+       "Un mechero de plata con una V grabada. Y un anillo con tres runas y un reloj diminuto."
       ],
       [
        "Encarna",
-       "Remedios Ugarte. Ya te lo decía yo. Y una V en un mechero de plata no es letra de pescador, eso te lo digo gratis."
+       "¡Mira! Al acercar el anillo al diario, las agujas giran hacia atrás."
       ],
       [
        "Dani",
-       "Una llave sin puerta, un pagaré sin cobrar y un mechero que no es de la familia. Esta herencia tiene más preguntas que dinero."
+       "Una llave sin puerta y un reloj que anda al revés. ¿Qué hora será dentro de ese diario?"
       ]
      ]
     },
@@ -4194,7 +4194,7 @@
       ],
       [
        "Pilar",
-       "El pagaré de Remedios lleva escrito detrás, con su letra: perdonado el día de la mesa. Por lo visto lo rompió en broma y luego lo guardó de recuerdo."
+       "En el mantel de aquella mesa bordaron las tres runas del anillo."
       ],
       [
        "Encarna",
@@ -4222,7 +4222,7 @@
       ],
       [
        "Pilar",
-       "Y el pagaré de Remedios volvió por correo, sin cobrar, con una línea escrita detrás: de ti no quiero nada, ni siquiera lo que me debes."
+       "Hay una huella de lacre junto a la firma. Se ven las tres runas del anillo."
       ],
       [
        "Encarna",
@@ -4247,7 +4247,7 @@
       ],
       [
        "Pilar",
-       "El pagaré de Remedios lleva una nota: perdonado a cambio de una botella cada Navidad. Por lo visto se cumplió hasta el último año de su vida."
+       "La agente dibujó su anillo en el margen. Hasta puso la hora."
       ],
       [
        "Encarna",
@@ -4274,7 +4274,7 @@
       ],
       [
        "Pilar",
-       "El pagaré de Remedios está roto por la mitad y cosido con hilo de remendar redes. Lo devolvió así, para que no olvidara lo que costó aquella noche."
+       "En el sobre están las tres runas del anillo, cosidas con hilo de remendar redes."
       ],
       [
        "Encarna",
@@ -4299,7 +4299,7 @@
       ],
       [
        "Pilar",
-       "El pagaré de Remedios iba dentro de la tartera de la despedida, sin cobrar. Detrás pone: para la casa del puerto. Lo perdonó para que volviera."
+       "La familia Lago guardó hasta la cajita del anillo. Aún huele a sal."
       ],
       [
        "Encarna",
@@ -4327,7 +4327,7 @@
       ],
       [
        "Pilar",
-       "El pagaré de Remedios estaba atado a la llave de latón. Se lo devolvió con ella, sin cobrar: lo que se calla no se cobra, decía."
+       "En la última página solo hay tres signos. Son las runas del anillo."
       ],
       [
        "Encarna",
@@ -4349,7 +4349,7 @@
       ],
       [
        "Narrador",
-       "El pagaré de Remedios vuelve al fondo del baúl, junto al diario y la foto de Ottavio. Hay deudas que nunca se cobran, y por eso precisamente se guardan."
+       "Cierras el diario. El reloj del anillo da una última vuelta y vuelve a marcar la hora del puerto."
       ],
       [
        "Encarna",

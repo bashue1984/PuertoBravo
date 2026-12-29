@@ -1,0 +1,25 @@
+{
+  "textos": {
+    "{pais}. Escudo activo desde el primer día. Mes {mes}, día {dia}. Quedan {saldo}.": "{pais}. Schild seit dem ersten Tag aktiv. Monat {mes}, Tag {dia}. Restbetrag {saldo}.",
+    "Libro público del escudo": "Öffentliches Kassenbuch für den Schild",
+    "El escudo cuesta {coste}. Está activo aunque el país no pueda pagar. Sin intereses ni sanciones. El libro tiene su propio calendario.": "Der Schild kostet {coste}. Er bleibt aktiv, auch wenn das Land nicht zahlen kann. Es fallen weder Zinsen noch Strafen an. Das Kassenbuch hat einen eigenen Kalender.",
+    "No llevas suficiente efectivo para pagar todo el saldo.": "Du hast nicht genug Bargeld dabei, um den Restbetrag zu begleichen.",
+    "¿Pagar {importe} de tu dinero en efectivo por el escudo de {pais}?": "Für den Schild in {pais} aus eigener Tasche {importe} in bar zahlen?",
+    "Sí, pagar el saldo completo": "Ja, den gesamten Restbetrag zahlen",
+    "Al cerrar el mes entra la renta y se paga el 5 por ciento del dinero disponible, hasta {tope} o el saldo pendiente. Tras liquidarlo, el 5 por ciento va a los servicios si están activos.": "Am Monatsende erhält die Staatskasse ihre Einnahmen und zahlt 5 Prozent der verfügbaren Mittel, höchstens {tope} oder den Restbetrag. Nach der Tilgung gehen die 5 Prozent an die öffentlichen Dienste, sofern diese aktiviert sind.",
+    "Cada mes tiene 30 días. El cierre del mes también liquida el día de hoy. El tiempo de la partida no avanza.": "Jeder Monat hat 30 Tage. Der Monatsabschluss schließt auch den heutigen Tag ab. Die Spielzeit läuft dabei nicht weiter.",
+    "Tesoro disponible {fondos}. Ingreso mensual {ingresos}.": "Staatskasse {fondos}. Monatseinnahmen {ingresos}.",
+    "Pagos del tesoro {cuotas}. En especie {especie}. Funciones {funciones}. Patrocinio {patrocinio}.": "Zahlungen der Staatskasse {cuotas}. Sachspenden {especie}. Veranstaltungen {funciones}. Sponsoring {patrocinio}.",
+    "Vivienda {vivienda}. Suministros {suministros}. Sanidad {sanidad}.": "Wohnraum {vivienda}. Grundversorgung {suministros}. Gesundheitsversorgung {sanidad}.",
+    "Cerrar el día. Función pendiente de abono {pago}.": "Tag abschließen. Ausstehende Gutschrift der Veranstaltung {pago}.",
+    "Cerrar el mes del libro": "Monat im Kassenbuch abschließen",
+    "Organizar una función benéfica": "Benefizveranstaltung organisieren",
+    "Taquilla {venta}, gastos {gastos}. Al cerrar el día se abona el 10 por ciento del beneficio neto.": "Eintrittsgelder {venta}, Kosten {gastos}. Zum Tagesabschluss werden 10 Prozent des Reinerlöses gutgeschrieben.",
+    "La comunidad aporta hasta {importe} en cada categoría una vez al mes.": "Die Bevölkerung kann einmal im Monat bis zu {importe} pro Kategorie beisteuern.",
+    "Ayuda local en alimentos": "Lebensmittel aus der Region",
+    "Ayuda local en conocimientos": "Wissen aus der Region",
+    "Ayuda local en medicinas": "Medikamente aus der Region",
+    "Pagar de mi bolsillo el saldo completo": "Gesamten Restbetrag aus eigener Tasche zahlen",
+    "Pago voluntario en efectivo, previa confirmación. No se usa el banco ni el tesoro público.": "Freiwillige Barzahlung nach Bestätigung. Bankkonto und Staatskasse bleiben unberührt."
+  }
+}

@@ -127,7 +127,7 @@ class Espiritu(Subsistema):
         alma["mundo_compartido"] = MC.capturar(self.j)
         return copy.deepcopy(alma)
 
-    def cambiar(self, anterior, cuerpo_anterior=None):
+    def cambiar(self, anterior, cuerpo_anterior=None, *, id_origen=None):
         p = self.p
         if not E.local(p) or not isinstance(anterior, dict):
             return False
@@ -138,7 +138,18 @@ class Espiritu(Subsistema):
             if isinstance(vida, dict):
                 vida["cuerpo"] = copy.deepcopy(cuerpo_anterior)
         if anterior:
-            estado(p)
+            origen = anterior.get("formas", {}).get(id_origen or anterior.get("cuerpo"), {})
+            a = estado(p)
+            if p.truco("legado_epocas") and origen.get("ilimitados"):
+                forma = a["formas"][a["cuerpo"]]
+                forma["ilimitados"] = True
+                minimos = forma.setdefault("minimos", {})
+                for grupo, valores in origen.get("minimos", {}).items():
+                    if isinstance(valores, dict):
+                        m = minimos.setdefault(grupo, {})
+                        for clave, n in valores.items():
+                            if E.finito(n):
+                                m[clave] = max(m.get(clave, 0), n)
         if isinstance(cuerpo_anterior, dict):
             from . import carga_epocas
             carga_epocas.relevar(p, cuerpo_anterior.get("id"))
@@ -164,6 +175,11 @@ class Espiritu(Subsistema):
                     familiar.update(cuerpo=cuerpo_viejo, muerto=True, jugador=False)
         a["vidas"][viejo]["cuerpo"] = copy.deepcopy(cuerpo_viejo)
         nuevo = C.nuevo_cuerpo(p, edad_nueva())
+        fusion = cuerpo_viejo.get(PP.FUSION)
+        if (p.truco("legado_epocas") and isinstance(fusion, dict)
+                and fusion.get("persona") == viejo and fusion.get("v") == 1):
+            # Cambia el titular sin volver a cobrar una mejora por la misma prenda.
+            nuevo[PP.FUSION] = dict(copy.deepcopy(fusion), persona=nuevo["id"])
         C.estado(p)["jugador"] = nuevo
         C.estado(p).pop("muerte_pendiente", None)
         a["cuerpo"] = nuevo["id"]

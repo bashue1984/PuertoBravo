@@ -2,7 +2,7 @@
 from . import traje_sigilo_estado as TS
 from .antichauvinismo import ataque
 from .menus import Menu, Opcion
-from . import aspersores, implementos_montados, pacifismo
+from . import aspersores, equitacion, implementos_montados, pacifismo
 from . import proteccion_jugador as PJ, continuacion_vida, espiritu, posesion_estado as PE, inventario_npc as IN, control_actor as CA
 from .i18n import tr
 from . import ediciones_frente, puesto_fijo, retransmisiones
@@ -967,6 +967,10 @@ class Combate:
         if v is self.j.veh:                                      # el tuyo aguanta más en fácil y en normal: de un par de golpes no arde
             dano *= {"facil": 0.5, "normal": 0.75}.get(self.cfg["dificultad"], 1.0)
         v.salud -= dano
+        if equitacion.tipo(v):
+            if v.salud <= 0:
+                equitacion.retirada(self, v)
+            return
         ahora = v.salud / v.salud_max
         if v is self.j.veh:
             for u in (0.5, 0.25):
@@ -996,6 +1000,8 @@ class Combate:
     def explotar(self, v):
         if self.truco_veh_intacto(v):
             return
+        if equitacion.tipo(v):
+            return equitacion.retirada(self, v)
         if getattr(self, "_tr_area_vehiculo", None) is not v:
             return A.con_vehiculo(self, v, self.explotar, v)
         if getattr(v, "_world_fire_blame", True) is False and not getattr(self, "_riesgo_sin_testigo", False):

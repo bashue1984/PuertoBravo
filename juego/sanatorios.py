@@ -2,7 +2,7 @@
 import math
 
 from . import cabildos, ciclo_vida as C, epocas, espiritu_estado as E, estres_personas as EP
-from . import posesion_estado, sanatorios_datos as SD
+from . import posesion_estado, refugios_epocas, sanatorios_datos as SD
 from .i18n import tr
 from .menus import Menu, Opcion
 from .sanatorios_datos import es_centro
@@ -140,6 +140,7 @@ def recepcion(p, l, abrir, permiso=None):
     if p.cfg["politica_municipal"] != "no":
         filas.append(Opcion(tr("Asamblea y crónica local"), acceder(lambda: cabildos.menu(p)),
                             ayuda=tr("Consulta las peticiones de esta localidad. La primera trata del sanatorio en 1929 y del refugio en el presente.")))
+    filas.extend(refugios_epocas.opciones(p, permiso=permiso))
     m = abrir(p, l, filas, intro=l.desc)
 
 

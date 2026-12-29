@@ -26,7 +26,7 @@ from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .menus import Opcion
 from .formato import euros
-from . import ocio, cruces, enfermedades_cronicas
+from . import ocio, cruces, enfermedades_cronicas, moda_historica
 from .opciones_dep import Depende
 
 AJ = Ajustes("salud_vida", {
@@ -188,6 +188,7 @@ class Salud(Subsistema):
             return
         if self.inmune():
             self.curar(hablar=False)
+        moda_historica.al_dia(p, dia)
         if st.enferma and int(st.enferma.get("hasta", 0)) <= dia:
             self.curar()
         if st.muletas and int(st.muletas) <= dia:
@@ -259,12 +260,13 @@ class Salud(Subsistema):
         if E.en_espiritu(self.p) or not self.activo():
             return 1.0
         f = 0.7 if int(self.st().muletas or 0) > self.p.dia else 1.0
+        f *= moda_historica.paso(self.p)
         e = self.actual()
         return f * (float(e.get("velocidad", 1.0)) if e else 1.0) * self.p.sis.farmacia_clinica.factor_velocidad()      # el sueño de un remedio
 
     def mod_punteria(self):
         e = self.actual()
-        return float(e.get("punteria", 0.0)) if e else 0.0
+        return (float(e.get("punteria", 0.0)) if e else 0.0) + moda_historica.punteria(self.p)
 
     def estado_txt(self):
         """Para la ficha de salud: lo que tienes ahora."""
@@ -278,12 +280,16 @@ class Salud(Subsistema):
             partes.append(tr("Cicatrices: {l}.").format(l=", ".join(self.st().cicatrices)))
         if self.st().seguro:
             partes.append(tr("Tienes seguro médico."))
+        efecto = moda_historica.estado(self.p)
+        if efecto:
+            partes.append(efecto)
         return " ".join(partes)
 
     def aspecto_txt(self):
-        """Lo que se ve de ti: las cicatrices (vida_protagonista.vp_aspecto_corto)."""
+        """Detalles de la cara que se ven en la descripción de la persona."""
         c = self.st().cicatrices
-        return tr("con una cicatriz {donde}").format(donde=c[-1]) if c and self.activo() else ""
+        marca = tr("con una cicatriz {donde}").format(donde=c[-1]) if c and self.activo() else ""
+        return ", ".join(filter(None, (marca, moda_historica.aspecto(self.p))))
 
     # ------------------------------------------------------------------ lo que la provoca
     def al_comer(self, c, lugar=None, justo=False, azar=_AZAR):
@@ -436,7 +442,7 @@ class Salud(Subsistema):
                       ayuda=tr("Con seguro, el médico de cabecera es gratis, el dentista cuesta la mitad y aquí te curan por menos. Intro para darte de alta o de baja."))]
         if int(st.muletas or 0) > p.dia:
             ops.append(Opcion(tr("Rehabilitación: {e}").format(e=euros(AJ.entero("rehab_precio"))), rehab, ayuda=tr("Una sesión: dejas antes las muletas.")))
-        return ops
+        return ops + moda_historica.opciones_hospital(p)
 
     # ------------------------------------------------------------------ tu familia
     def _familia(self, azar):

@@ -1,0 +1,24 @@
+{
+  "textos": {
+    "F para subir o bajar, flechas para conducir. El caballo propio conserva su nombre. La cuadra presta las demás monturas. El pienso y el agua se reponen en los abrevaderos.": "F para subir ou descer, setas para guiar. Seu cavalo mantém o nome. O estábulo empresta as outras montarias. Reponha a ração e a água nos bebedouros.",
+    "Caballo de silla": "Cavalo de sela",
+    "Camello del desierto": "Camelo do deserto",
+    "Carruaje de paseo": "Carruagem",
+    "Diligencia de posta": "Diligência",
+    "Para llamar a la cuadra tienes que estar a pie y en tierra firme.": "Para chamar o estábulo, você precisa estar a pé em terra firme.",
+    "La montura está ocupada.": "A montaria está ocupada.",
+    "Pulsa F para subir.": "Pressione F para subir.",
+    "Caballos, camellos y carruajes": "Cavalos, camelos e carruagens",
+    "{nombre}. Pienso al {pienso} por ciento. Agua al {agua} por ciento.": "{nombre}. Ração em {pienso} por cento. Água em {agua} por cento.",
+    "Bajas al paso. Busca un abrevadero en el móvil.": "Você passa a andar a passo. Procure um bebedouro no celular.",
+    "La cuadra ha retirado a {nombre} para atender al animal.": "O estábulo levou {nombre} de volta para cuidar do animal.",
+    "Abrevaderos": "Bebedouros",
+    "En este mapa no hay abrevaderos.": "Não há bebedouros neste mapa.",
+    "Elige uno para marcarlo en el GPS.": "Escolha um para marcar no GPS.",
+    "{nombre}. A {metros} metros.": "{nombre}. A {metros} metros de distância.",
+    "Dar pienso del comedero": "Dar ração do cocho",
+    "Dar agua del abrevadero": "Dar água do bebedouro",
+    "Detente para usar el abrevadero.": "Pare para usar o bebedouro.",
+    "Llamar. {nombre}": "Chamar. {nombre}"
+  }
+}

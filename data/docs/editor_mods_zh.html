@@ -249,6 +249,7 @@ li { margin-bottom: .3em; }
 <p>同样自 1.8.4 起：</p>
 <ul>
 <li>年代：每件武器、载具和贵重物品都可以标注自己的年代（一个年份，例如 1929，或“总是”），每个帮派也可以。没有标注时，近战武器适用于任何年代，其他东西都属于现代。每张地图都可以附带到达指南，也就是第一次到达时日记说的话。“年代：数值与台词”部分包含箱子的台词、路人的反应和收藏家的台词。</li>
+<li id="vida-epocas-editor">在 <code>historica.json</code> 编辑 <code>paisajes</code> 可设置不同气候的路线，编辑 <code>cuidados</code> 可设置战时照护和避难所。每条路线需要连通的网格，起点为 0，三个站点依次为 1 到 3。请按顺序填写三个站名及对应的故事。在 <code>vida.json</code> 中编辑以 <code>moda_</code> 开头的服装，位于 <code>prendas</code>。瞄准惩罚 <code>plomo_punteria</code> 和步行减速 <code>plomo_cansancio</code> 位于 <code>vestuario</code>。两项均可设为 0 到 25。 在本地游戏中，为设有相关标记的地点添加水槽。标记为 <code>cuadra_caballos</code> 或 <code>montar_caballo</code>。 使用 <code>viajes</code> 编辑历史旅程。每条路线在 <code>paradas</code>、<code>relatos</code> 和 <code>acciones</code> 中各有三个对应条目。</li>
 <li id="diario-guerras-editor">编辑战争日记时，请在 <code>guerras</code> 中填写内容。该字段位于 <code>historica.json</code> 文件中。1914 至 1918 年以及 1939 至 1945 年每年一条。选择港口或战地铁路，填写新闻标题、报酬、食物和配给券数量。零张券表示自由市场。每种身份写三行，前两行分别是两站的任务，第三行是结局。运输合同仍放在 <code>trayectos</code> 中。</li>
 <li>珠宝店：地点类型“珠宝店：估价、出售、购买、订做和手艺作坊；可以抢劫”，带有安保等级（1 到 3）和接待人的名字；还有珠宝店的几个部分：数值与台词、材料和首饰。</li>
 <li>车辆被盗和反帮派小组：它们的数值与台词、各街区的被盗风险以及有人看守的停车场。</li>

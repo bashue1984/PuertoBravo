@@ -1,0 +1,24 @@
+{
+  "textos": {
+    "F para subir o bajar, flechas para conducir. El caballo propio conserva su nombre. La cuadra presta las demás monturas. El pienso y el agua se reponen en los abrevaderos.": "按 F 上下，方向键控制路线。自己的马会保留名字，其他坐骑可以向马厩借用。到饮水槽旁补充饲料和水。",
+    "Caballo de silla": "鞍马",
+    "Camello del desierto": "沙漠骆驼",
+    "Carruaje de paseo": "马车",
+    "Diligencia de posta": "驿站马车",
+    "Para llamar a la cuadra tienes que estar a pie y en tierra firme.": "请先下车或下马，站在陆地上再联系马厩。",
+    "La montura está ocupada.": "这匹坐骑已有主人在骑。",
+    "Pulsa F para subir.": "按 F 上去。",
+    "Caballos, camellos y carruajes": "马、骆驼和马车",
+    "{nombre}. Pienso al {pienso} por ciento. Agua al {agua} por ciento.": "{nombre}。饲料剩余百分之{pienso}。水剩余百分之{agua}。",
+    "Bajas al paso. Busca un abrevadero en el móvil.": "只能慢行了。用手机找饮水槽。",
+    "La cuadra ha retirado a {nombre} para atender al animal.": "马厩已接回{nombre}，为动物提供照料。",
+    "Abrevaderos": "饮水槽",
+    "En este mapa no hay abrevaderos.": "这张地图上没有饮水槽。",
+    "Elige uno para marcarlo en el GPS.": "选择一个饮水槽，在 GPS 上标记。",
+    "{nombre}. A {metros} metros.": "{nombre}。距离{metros}米。",
+    "Dar pienso del comedero": "用食槽喂食",
+    "Dar agua del abrevadero": "用饮水槽喂水",
+    "Detente para usar el abrevadero.": "请先停下，再使用饮水槽。",
+    "Llamar. {nombre}": "呼叫。{nombre}"
+  }
+}

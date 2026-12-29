@@ -1,6 +1,6 @@
 """Vehículos: conducción del jugador (asistida o libre), tráfico, policía motorizada."""
 from .i18n import tr
-from . import pasaje
+from . import equitacion, pasaje
 from . import puesto_fijo, retransmisiones, pacifismo, implementos_montados
 from . import espiritu_estado as espiritu
 import math
@@ -182,6 +182,8 @@ class Conduccion:
         self.decir(tr("Motor en marcha."), True)
 
     def _motor(self, v, propio):
+        if equitacion.tipo(v):                             # los cascos solo suenan al avanzar
+            return
         if v.canal is None:
             if propio:
                 v.canal = self.son(v.modelo["motor"], bucle=True, vol=0.42 * sistemas.factor_motor_volumen(v), tono=v.modelo["tono"] * 0.6)
@@ -508,6 +510,8 @@ class Conduccion:
         from .motos import dos_ruedas
         motor = modelo.get("motor", "")
         kw = {"xy": xy} if xy else {}
+        if modelo.get("montura"):
+            return self.son(modelo["claxon"], vol=.55, **kw)
         if self.pas_puerta_autobus(modelo, xy):                 # la puerta neumática de los autobuses (pasajeros.py, issue 169)
             return None
         if dos_ruedas(modelo):
@@ -639,11 +643,15 @@ class Conduccion:
             v.arranque_hasta = self.t + _ajustes_motor(self.datos)["puente"]
             self.son("ganzua", vol=0.5)
         self.piloto_en_pausa = False
-        self.rodadura = self.son("rodadura", bucle=True, vol=0.0)
+        self.rodadura = None if equitacion.tipo(v) else self.son("rodadura", bucle=True, vol=0.0)
         self.preparar_conduccion()
         self.sv_subido(v)
         radio = self.app.radio
         self._hilo = False
+        if equitacion.tipo(v):
+            if not callar:
+                self.decir(equitacion.resumen(self, v) + " " + equitacion.ayuda(), True)
+            return
         if self.j.walkman and radio.sonando_ahora() and radio.actual == self.cfg["emisora"] % len(radio.emisoras):
             radio.poner_nivel(1.0)                               # ya la venías oyendo por los auriculares: sigue sin cortarse
             r = radio.nombre()
@@ -1160,6 +1168,8 @@ class Conduccion:
     def velocidad_maxima(self, v):
         """Lo más que puede ir este vehículo ahora: el modelo, sus mejoras de motor, sus averías, cómo está y tu habilidad.
         Es el tope al conducir tú y el objetivo del piloto cuando va a toda velocidad."""
+        if equitacion.tipo(v):
+            return equitacion.limite(self, v)
         return (v.modelo["vel_max"] * self.factor_averia_velocidad(v) * sistemas.factor_velocidad(v)
                 * (0.55 + 0.45 * min(1.0, v.salud / (0.5 * v.salud_max))) * (1 + 0.01 * self.nivel("conduccion") + self.sis.habilidades.extra("velocidad")) * self.factor_nitro(v) * self.sis.desgaste.factor_vel(v) * self.sis.vehiculos_mas.factor_vel(v))
 
@@ -1249,6 +1259,10 @@ class Conduccion:
             v._vl_aterrizar_aqui = False  # explicit ground movement resumes ordinary driving
         j.stats["metros_coche"] += math.hypot(v.x - x0, v.y - y0)
         self.ganar_xp("conduccion", math.hypot(v.x - x0, v.y - y0) / 60.0)
+        if equitacion.tipo(v):
+            equitacion.paso(self, v, math.hypot(v.x - x0, v.y - y0))
+            self._choques_jugador(v)
+            return self._sonar(v, dt)
         ruedas = not (mo.get("vuela") or mo.get("barco") or mo["motor"] == "motor_bici")
         velocidad = abs(v.vel)
         carga = min(1., max(0., (velocidad - velocidad_anterior) / max(.01, dt * mo["acel"])))

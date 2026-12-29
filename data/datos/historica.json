@@ -605,6 +605,316 @@
           "cupos": 4,
           "alimento": "carne"
         }
+      ],
+      "paisajes": [
+        {
+          "id": "desierto",
+          "nombre": "Desierto de las Dos Lunas",
+          "descripcion": "Entre las dunas, las huellas de camello conducen al pozo.",
+          "filas": [
+            "0...#..1",
+            "###.#.#.",
+            "2...#.#.",
+            "..#...#.",
+            "..###..3"
+          ],
+          "paradas": [
+            "Pozo de la caravana",
+            "Arco de arenisca",
+            "Mercado de dátiles"
+          ],
+          "relatos": [
+            "Los arrieros llenan los abrevaderos bajo un toldo.",
+            "Un silbido atraviesa el arco de piedra.",
+            "Una campana marca la llegada de la caravana."
+          ],
+          "suelo": "arena",
+          "ambiente": "viento_playa"
+        },
+        {
+          "id": "tropical",
+          "nombre": "Selva tropical del Río Verde",
+          "descripcion": "Sigue las pasarelas entre el río y el dosel de la selva.",
+          "filas": [
+            "1#..2..",
+            "...##.#",
+            ".#.0..#",
+            ".###.#.",
+            "...3..."
+          ],
+          "paradas": [
+            "Muelle del río",
+            "Cascada",
+            "Casa del cacao"
+          ],
+          "relatos": [
+            "Una canoa trae sacos de forraje al muelle.",
+            "El agua se pulveriza al caer sobre los helechos.",
+            "Las semillas de cacao se secan en mesas al sol."
+          ],
+          "suelo": "muelle",
+          "ambiente": "amb_tm_selva"
+        },
+        {
+          "id": "subtropical",
+          "nombre": "Costa subtropical de los Naranjos",
+          "descripcion": "Un camino bordea la acequia y baja hasta la costa.",
+          "filas": [
+            "...0#..3",
+            ".##.#.#.",
+            "1...#...",
+            ".##...#.",
+            "..2.#..."
+          ],
+          "paradas": [
+            "Acequia",
+            "Patio de los naranjos",
+            "Faro del cabo"
+          ],
+          "relatos": [
+            "El agua de la acequia llena una pila de piedra.",
+            "Las ramas casi rozan el suelo bajo el peso de las naranjas.",
+            "Un pescador cuenta los destellos del faro."
+          ],
+          "suelo": "hierba",
+          "ambiente": "viento_playa"
+        },
+        {
+          "id": "templado",
+          "nombre": "Valle templado del Molino",
+          "descripcion": "Cruza los prados entre setos y caminos de herradura.",
+          "filas": [
+            "2...#..1",
+            ".#..#.#.",
+            "...0..#.",
+            "#.###...",
+            "..3...#."
+          ],
+          "paradas": [
+            "Establo del valle",
+            "Molino de agua",
+            "Puente de los olmos"
+          ],
+          "relatos": [
+            "Hay heno fresco junto al abrevadero.",
+            "La rueda del molino cruje con cada vuelta.",
+            "Los cascos resuenan en el puente de madera."
+          ],
+          "suelo": "hierba",
+          "ambiente": "lugar_rio"
+        },
+        {
+          "id": "nieve",
+          "nombre": "Paso nevado de la Aguja",
+          "descripcion": "Las balizas marcan el camino entre los ventisqueros.",
+          "filas": [
+            "1..#...2",
+            "##...#.#",
+            "...#...#",
+            ".####.#.",
+            "0....3.."
+          ],
+          "paradas": [
+            "Refugio de invierno",
+            "Bosque de abetos",
+            "Collado de la Aguja"
+          ],
+          "relatos": [
+            "La guarda mantiene el agua sin hielo y el heno seco.",
+            "Una rama descarga su nieve con un golpe sordo.",
+            "Entre dos ráfagas se oye la campana del valle."
+          ],
+          "suelo": "arena",
+          "ambiente": "viento_playa"
+        }
+      ],
+      "cuidados": [
+        {
+          "anio": 1914,
+          "acto": "Escribir con el capellán",
+          "culto": "El capellán responde a una familia. Puedes acompañarle en la oración o ayudarle a escribir sin rezar.",
+          "visita": "Visitar la sala de neurosis de guerra",
+          "sala": "Una enfermera ofrece descanso. Un médico escucha a un soldado que aún oye el bombardeo. Otros le exigían volver a filas.",
+          "paciente": "Adela",
+          "testigo": "Simón"
+        },
+        {
+          "anio": 1929,
+          "acto": "Velar a los ausentes",
+          "culto": "Las familias leen nombres a la luz de las velas. Puedes rezar o guardar silencio con ellas.",
+          "visita": "Visitar el taller del sanatorio",
+          "sala": "Una paciente elige encuadernar libros. Su compañera prefiere hablar en el patio. Ambas pueden dejar el taller.",
+          "paciente": "Elvira",
+          "testigo": "Gaspar"
+        },
+        {
+          "anio": 1939,
+          "acto": "Abrir el refugio bajo el templo",
+          "culto": "Durante la alarma, las familias se cobijan bajo las bóvedas. Hay un espacio para rezar y otro para descansar en silencio.",
+          "visita": "Visitar el puesto de agotamiento de combate",
+          "sala": "Un sanitario anota «agotamiento de combate». La radio inquieta al herido. Le buscan una cama tranquila y escuchan su relato.",
+          "paciente": "Celia",
+          "testigo": "Bruno"
+        }
+      ],
+      "viajes": [
+        {
+          "anio": -4400000,
+          "nombre": "Antes de la talla. Hace 4,4 millones de años",
+          "descripcion": "África oriental. Ardipithecus ramidus se desplazaba por el suelo y trepaba. No conocemos sus creencias. Esta ruta es una reconstrucción.",
+          "filas": [
+            "0..#.3",
+            ".#...#",
+            "1..#..",
+            "##..2."
+          ],
+          "paradas": [
+            "Ribera arbolada",
+            "Higuera",
+            "Ramas altas"
+          ],
+          "relatos": [
+            "Huellas cruzan el barro y desaparecen entre las raíces.",
+            "Hay fruta en el suelo y en las ramas bajas.",
+            "Desde la copa ves el borde del bosque. Aquí no se atribuyen armas ni ropa a estos homininos."
+          ],
+          "acciones": [
+            "Seguir las huellas",
+            "Buscar fruta",
+            "Observar el bosque"
+          ]
+        },
+        {
+          "anio": -300000,
+          "nombre": "Edad de Piedra. El hogar del lago",
+          "descripcion": "Un campamento imaginado hace unos 300 000 años. Los restos de hogares nos hablan de la vida en común, pero no conservan las voces de quienes se reunían allí.",
+          "filas": [
+            "1.#..3",
+            "#...#.",
+            "..0...",
+            "2.#.#."
+          ],
+          "paradas": [
+            "Orilla del lago",
+            "Taller de piedra",
+            "Hogar compartido"
+          ],
+          "relatos": [
+            "Los recolectores vuelven con frutos y raíces.",
+            "Se conservan las piezas útiles para la próxima salida.",
+            "La comida pasa de mano en mano. Alguien guarda una porción para quien no ha vuelto."
+          ],
+          "acciones": [
+            "Recoger alimentos",
+            "Clasificar herramientas",
+            "Repartir la comida"
+          ]
+        },
+        {
+          "anio": -1200,
+          "nombre": "Edad del Bronce. Hacia 1200 a. C.",
+          "descripcion": "En el norte de Europa el metal llega por redes de intercambio. Aquí una tejedora quiere lana para toda su familia y un mercader prefiere ofrecerla a los viajeros.",
+          "filas": [
+            "..1.#..",
+            ".##...2",
+            ".0..##.",
+            "##.3..."
+          ],
+          "paradas": [
+            "Pastos comunales",
+            "Telar de lana",
+            "Embarcadero de trueque"
+          ],
+          "relatos": [
+            "Un pastor busca una oveja con su cría.",
+            "La tejedora reserva un paño para el invierno.",
+            "Una barca descarga metal traído de lejos. Los vecinos negocian el intercambio."
+          ],
+          "acciones": [
+            "Ayudar al pastor",
+            "Tejer una manta",
+            "Intercambiar el excedente"
+          ]
+        },
+        {
+          "anio": 410,
+          "nombre": "Roma, año 410",
+          "descripcion": "En 410, los godos de Alarico saquearon Roma. Aquí empieza una historia alternativa. Quienes reparten pan y quienes guardan las puertas discrepan sobre a quién confiar la ciudad.",
+          "filas": [
+            "1...#...2",
+            ".##...##.",
+            "...#0#...",
+            ".#.....#.",
+            "...#3#..."
+          ],
+          "paradas": [
+            "Muelles del Tíber",
+            "Hornos del barrio",
+            "Foro romano"
+          ],
+          "relatos": [
+            "Los barqueros necesitan manos para descargar el grano.",
+            "Una panadera quiere alimentar también a quienes no figuran en las listas.",
+            "Las familias piden garantías para el reparto. La guarnición espera tu decisión."
+          ],
+          "acciones": [
+            "Descargar el grano",
+            "Abrir el reparto de pan",
+            "Escuchar a la asamblea"
+          ]
+        },
+        {
+          "anio": 1250,
+          "nombre": "Inglaterra, año 1250",
+          "descripcion": "Una familia trabaja tierras del señor a cambio de rentas y jornadas de trabajo. El administrador exige lo acordado. Los vecinos piden tiempo para cosechar antes de la lluvia.",
+          "filas": [
+            ".#..1..",
+            "...#.#.",
+            "2#.0.#.",
+            "...#..3"
+          ],
+          "paradas": [
+            "Campo de centeno",
+            "Granero del señor",
+            "Casa de la aldea"
+          ],
+          "relatos": [
+            "La siega reúne a varias familias.",
+            "El escribano anota lo que se debe en grano y trabajo.",
+            "Una vecina propone turnarse en los campos para que nadie pierda la cosecha."
+          ],
+          "acciones": [
+            "Ayudar con la siega",
+            "Revisar las rentas",
+            "Organizar los turnos"
+          ]
+        },
+        {
+          "anio": 1521,
+          "nombre": "Tlatelolco, año 1521",
+          "descripcion": "Durante el sitio de México-Tenochtitlan llegan familias desplazadas. En este relato de ficción, dos hermanas debaten si quedarse para ayudar o buscar refugio.",
+          "filas": [
+            "2...#1.",
+            "#.0.#.#",
+            "..#...#",
+            ".##.#.3"
+          ],
+          "paradas": [
+            "Canal",
+            "Patio de las familias",
+            "Azotea"
+          ],
+          "relatos": [
+            "Una familia llega en canoa.",
+            "Se reparte el espacio entre las familias que han llegado.",
+            "En la azotea, una mujer recuerda a quienes abrieron sus casas. En la sala de lectura puedes consultar un relato nahua."
+          ],
+          "acciones": [
+            "Recibir a la familia",
+            "Hacer sitio en el patio",
+            "Escuchar a las hermanas"
+          ]
+        }
       ]
     }
   ]

@@ -82,6 +82,7 @@ TIPOS = {
     "vehiculos_delincuentes": (I, "solo"),
     "robar_agresores": (I, "solo"), "robar_objetivo": (I, "solo"),
     "inventario_epocas": (I, "solo"),
+    "legado_epocas": (I, "solo"),
     "baterias_infinitas": (I, "solo"),
     "herramientas_indestructibles": (I, "solo"),
     "armas_limpias": (I, "solo"),

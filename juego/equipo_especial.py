@@ -3,7 +3,7 @@ import copy
 import math
 
 from . import traje_sigilo_estado as TS
-from . import armas_alienigenas, aspersores, implementos_obra, pacifismo
+from . import armas_alienigenas, armas_epocas, aspersores, implementos_obra, pacifismo
 from . import nucleo_estado as NE, nucleo_combate as NC
 import uuid
 
@@ -47,6 +47,7 @@ def registrar(p):
     aspersores.registrar(p)
     implementos_obra.registrar(p)
     armas_alienigenas.registrar(p)
+    armas_epocas.registrar(p)
     nuevas = [copy.deepcopy(a) for a in ARMAS if a["id"] not in p.armas_d]
     if not nuevas:
         return

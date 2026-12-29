@@ -44,6 +44,44 @@ def aplicar(esquemas, secciones):
             dict(k="alimento", e=tr("Alimento disponible"), t="texto", req=True),
         ],
     }
+    esquemas["paisaje_epoca"] = {
+        "titulo": tr("Sendero climático"), "resumen": lambda d: d.get("nombre", ""),
+        "campos": [
+            dict(k="id", e=tr("Identificador"), t="texto", req=True),
+            dict(k="nombre", e=tr("Nombre"), t="texto", req=True),
+            dict(k="descripcion", e=tr("Descripción"), t="texto", req=True),
+            dict(k="filas", e=tr("Plano de 0 a 3"), t="textos", req=True),
+            dict(k="paradas", e=tr("Tres paradas"), t="textos", req=True),
+            dict(k="relatos", e=tr("Tres relatos"), t="textos", req=True),
+            dict(k="suelo", e=tr("Suelo"), t="opcion", req=True,
+                 ops=[("arena", tr("Arena")), ("hierba", tr("Hierba")), ("muelle", tr("Muelle"))]),
+            dict(k="ambiente", e=tr("Sonido de llegada"), t="texto", req=True),
+        ],
+    }
+    esquemas["viaje_historico"] = {
+        "titulo": tr("Viajes por la historia"), "resumen": lambda d: d.get("nombre", ""),
+        "campos": [
+            dict(k="anio", e=tr("Año inicial"), t="entero", minimo=-5000000, maximo=1945, req=True),
+            dict(k="nombre", e=tr("Nombre"), t="texto", req=True),
+            dict(k="descripcion", e=tr("Descripción"), t="texto", req=True),
+            dict(k="filas", e=tr("Plano de 0 a 3"), t="textos", req=True),
+            dict(k="paradas", e=tr("Tres paradas"), t="textos", req=True),
+            dict(k="relatos", e=tr("Tres relatos"), t="textos", req=True),
+            dict(k="acciones", e=tr("Tres decisiones"), t="textos", req=True),
+        ],
+    }
+    esquemas["cuidados_epoca"] = {
+        "titulo": tr("Cuidados y refugios"), "resumen": lambda d: str(d.get("anio", "")),
+        "campos": [
+            dict(k="anio", e=tr("Año inicial"), t="entero", minimo=1914, maximo=1945, req=True),
+            dict(k="acto", e=tr("Acto comunitario"), t="texto", req=True),
+            dict(k="culto", e=tr("Descripción del acto"), t="texto", req=True),
+            dict(k="visita", e=tr("Visita al sanatorio"), t="texto", req=True),
+            dict(k="sala", e=tr("Relato de la visita"), t="texto", req=True),
+            dict(k="paciente", e=tr("Paciente"), t="texto", req=True),
+            dict(k="testigo", e=tr("Testigo"), t="texto", req=True),
+        ],
+    }
     esquemas["historica"] = {
         "titulo": tr("Vidas y familia de 1929"),
         "resumen": lambda d: d.get("id", ""),
@@ -69,6 +107,9 @@ def aplicar(esquemas, secciones):
             dict(k="lugares_hogar", e=tr("Solares familiares históricos"), t="textos"),
             dict(k="lugares_vecinos", e=tr("Casas de la otra familia"), t="textos"),
             dict(k="hospitales", e=tr("Hospitales históricos"), t="textos"),
+            dict(k="viajes", e=tr("Rutas de otras épocas"), t="lista", sub="viaje_historico"),
+            dict(k="paisajes", e=tr("Senderos y climas"), t="lista", sub="paisaje_epoca"),
+            dict(k="cuidados", e=tr("Cuidados y refugios"), t="lista", sub="cuidados_epoca"),
             dict(k="trayectos", e=tr("Contratos de transporte de 1913 a 1928"), t="lista", sub="trayecto_historico"),
             dict(k="guerras", e=tr("Servicios de las dos guerras mundiales"), t="lista", sub="servicio_historico",
                  ayuda=tr("Una entrada por año de 1914 a 1918 y de 1939 a 1945.")),

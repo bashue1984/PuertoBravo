@@ -539,6 +539,8 @@ ESQUEMAS = {
         c("conjunto_afinidad", tr("Y si además el calzado va a juego"), "entero", minimo=0, maximo=30, defecto=1),
         c("vendedor_elegante", tr("Con ropa elegante, cuánto más vendes en el concesionario, en puntos de cada cien"), "entero", minimo=0, maximo=50, defecto=10),
         c("estilo_se_sabe_citas", tr("Citas que hacen falta para saber qué estilo le gusta"), "entero", tr("Después, su ficha lo dice."), minimo=0, maximo=20, defecto=2),
+        c("plomo_punteria", tr("Puntos de puntería que resta el dolor de cabeza por albayalde"), "entero", minimo=0, maximo=25, defecto=8),
+        c("plomo_cansancio", tr("Porcentaje de lentitud por el cansancio del albayalde"), "entero", minimo=0, maximo=25, defecto=10),
         c("frases_estilo_gusta", tr("Lo que se dice cuando vas con su estilo"), "textos", tr("Una por línea, con {n}."), grupo=tr("Frases")),
         c("frases_conjunto", tr("Y si vas conjuntado"), "textos", tr("Una por línea."), grupo=tr("Frases"))]},
     "complemento": {"titulo": tr("Complemento"), "resumen": lambda d: tr('{get} ({get2}): {get3} euros').format(get=(d.get('nombre', '?')), get2=(d.get('clase', '?')), get3=(d.get('precio', '?'))), "campos": [

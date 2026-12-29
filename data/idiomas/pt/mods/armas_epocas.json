@@ -1,0 +1,29 @@
+{
+  "textos": {
+    "Ya recogiste el equipo de esta época.": "Você já retirou o equipamento desta época.",
+    "Ya tienes el equipo de esta época.": "Você já tem o equipamento desta época.",
+    "Armas históricas": "Armas históricas",
+    "Piedra de mano": "Pedra de mão",
+    "Una piedra de río que cabe en la palma. Golpe corto, sin filo.": "Uma pedra de rio que cabe na palma da mão. Golpe curto, sem corte.",
+    "Lanza de caza de madera": "Lança de caça de madeira",
+    "Una antigua lanza de madera. Tiene más alcance que la piedra.": "Uma antiga lança de madeira com mais alcance que a pedra.",
+    "Lanza de bronce": "Lança de bronze",
+    "Punta de bronce de la última Edad del Bronce sobre un asta larga.": "Ponta do fim da Idade do Bronze em uma haste longa.",
+    "Gladius romano": "Gládio romano",
+    "Espada corta de una legión antigua, conservada como reliquia familiar.": "Espada curta de uma antiga legião, guardada como relíquia de família.",
+    "Maza medieval": "Maça medieval",
+    "El peso de la cabeza hace que tardes en recuperar la guardia.": "O peso da cabeça atrasa a volta à posição de guarda.",
+    "Espada ropera": "Rapieira",
+    "Espada civil del siglo XVI. Estocadas rápidas.": "Espada civil do século XVI para estocadas rápidas.",
+    "Bayoneta de 1907": "Baioneta modelo 1907",
+    "Bayoneta de la Gran Guerra. Se usa en la mano, separada del fusil.": "Baioneta da Grande Guerra. Usada na mão, separada do fuzil.",
+    "Fusil Lee-Enfield SMLE Mk III": "Fuzil Lee-Enfield SMLE Mk III",
+    "Fusil de la Primera Guerra Mundial. Diez disparos por cargador.": "Fuzil da Primeira Guerra Mundial. Dez tiros por carregador.",
+    "Fusil MAS-36": "Fuzil MAS-36",
+    "Fusil francés de la Segunda Guerra Mundial. Cinco disparos por cargador.": "Fuzil francês da Segunda Guerra Mundial. Cinco tiros por carregador.",
+    "Equipo histórico recibido. {lista}.": "Equipamento histórico recebido. {lista}.",
+    "Compra piezas históricas para el inventario o repón la munición de tus fusiles.": "Compre armas históricas para o inventário ou reponha a munição dos fuzis.",
+    "{nombre}. Precio: {precio}.": "{nombre}. Preço {precio}.",
+    "Munición para {nombre}": "Munição para {nombre}"
+  }
+}

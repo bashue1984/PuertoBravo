@@ -5,7 +5,8 @@ import webbrowser
 
 from . import acceso_vehiculo, ciclo_vida as C, comunidades_datos as CD, encuentros, epocas
 from . import espiritu_estado as E, estado_infancia, estres_personas as EP, iglesias, posesion_estado, reloj_epocas
-from . import programa_diario as PD, llamadas_comunidad as LC
+from . import refugios_epocas, programa_diario as PD, llamadas_comunidad as LC
+from .permiso_comunidades import activo as _activo, vigencia as _vigencia
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -22,12 +23,6 @@ LECTURAS = MappingProxyType({
 })
 
 
-def _activo(p):
-    return (E.local(p) and p.cfg["vida_comunidades"] and E.puede_actuar(p)
-            and not posesion_estado.activa(p) and not estado_infancia.en_curso(p)
-            and not p.jus_preso() and p.j.salud > 0 and not p.j.ciclo_vida.get("muerte_pendiente"))
-
-
 def sede(p, l):
     """Las iglesias existentes conservan su entrada y su horario propios."""
     return bool(l.get("sede_comunitaria") and _activo(p))
@@ -35,15 +30,6 @@ def sede(p, l):
 
 def _sedes(p):
     return PD.sedes(p)
-
-
-def _vigencia(p):
-    j, c, mapa = p.j, C.cuerpo(p), p.mundo
-
-    def vigente(menu):
-        return (p.app.pila and p.app.pila[-1] is menu and p.j is j and p.mundo is mapa
-                and _activo(p) and C.cuerpo(p) is c and not c.get("muerto") and not c.get("pendiente"))
-    return vigente
 
 
 def _aqui(p, l, radio_pie=7):
@@ -257,6 +243,8 @@ def opciones_lugar(p, l, menu, comprar):
         return filas
     grupo = next((f for f, lugar in _sedes(p) if lugar is l), None)
     vigente = _vigencia(p)
+    if l.get("sede_comunitaria") or iglesias.templo(l):
+        filas.extend(refugios_epocas.opciones(p, permiso=lambda: _activo(p) and _aqui(p, l)))
     diaria = grupo or PD.grupo_de(p, l)
     if diaria and diaria["id"] in LECTURAS:
         def aqui(m):

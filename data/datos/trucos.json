@@ -1418,6 +1418,14 @@
       "ayuda": "Al cambiar entre 1929 y el presente, ambas vidas usan lo que llevas sin tener que empaquetarlo. Si lo desactivas, los objetos se quedan con quien los lleva. El dinero, las casas y las relaciones siguen separados. Solo sin conexión."
     },
     {
+      "id": "legado_epocas",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Llevarlo todo entre vidas",
+      "ayuda": "Viaja con tus recuerdos, inventario, equipo, dinero, ahorros y progreso entre el presente y el pasado. Incluye el inventario compartido. Cada cuerpo conserva su identidad y su historia. Al desactivarlo, los bienes se quedan con quien los lleva. Solo sin conexión."
+    },
+    {
       "id": "herramientas_indestructibles",
       "categoria": "dinero",
       "tipo": "interruptor",

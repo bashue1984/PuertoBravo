@@ -1,0 +1,25 @@
+{
+  "textos": {
+    "{pais}. Escudo activo desde el primer día. Mes {mes}, día {dia}. Quedan {saldo}.": "{pais}. Щит действует с первого дня. Месяц {mes}, день {dia}. Осталось выплатить {saldo}.",
+    "Libro público del escudo": "Открытая книга расчётов за щит",
+    "El escudo cuesta {coste}. Está activo aunque el país no pueda pagar. Sin intereses ni sanciones. El libro tiene su propio calendario.": "Щит стоит {coste}. Он действует, даже если страна не может заплатить. Проценты и штрафы не начисляются. У книги свой календарь.",
+    "No llevas suficiente efectivo para pagar todo el saldo.": "У тебя не хватает наличных, чтобы погасить весь долг.",
+    "¿Pagar {importe} de tu dinero en efectivo por el escudo de {pais}?": "Заплатить {importe} из своих наличных за щит страны {pais}?",
+    "Sí, pagar el saldo completo": "Да, погасить весь долг",
+    "Al cerrar el mes entra la renta y se paga el 5 por ciento del dinero disponible, hasta {tope} o el saldo pendiente. Tras liquidarlo, el 5 por ciento va a los servicios si están activos.": "В конце месяца казна получает доход и платит 5 процентов от доступных средств в пределах {tope} и остатка долга. После погашения долга эти 5 процентов идут на общественные нужды, если эта опция включена.",
+    "Cada mes tiene 30 días. El cierre del mes también liquida el día de hoy. El tiempo de la partida no avanza.": "В каждом месяце 30 дней. При закрытии месяца подводятся и итоги текущего дня. Игровое время не меняется.",
+    "Tesoro disponible {fondos}. Ingreso mensual {ingresos}.": "В казне {fondos}. Доход за месяц {ingresos}.",
+    "Pagos del tesoro {cuotas}. En especie {especie}. Funciones {funciones}. Patrocinio {patrocinio}.": "Выплаты из казны {cuotas}. Натуральная помощь {especie}. Выступления {funciones}. Спонсорство {patrocinio}.",
+    "Vivienda {vivienda}. Suministros {suministros}. Sanidad {sanidad}.": "Жильё {vivienda}. Коммунальные услуги {suministros}. Здравоохранение {sanidad}.",
+    "Cerrar el día. Función pendiente de abono {pago}.": "Закрыть день. Ожидается зачисление за выступление {pago}.",
+    "Cerrar el mes del libro": "Закрыть месяц в книге",
+    "Organizar una función benéfica": "Организовать благотворительное выступление",
+    "Taquilla {venta}, gastos {gastos}. Al cerrar el día se abona el 10 por ciento del beneficio neto.": "Сборы {venta}, расходы {gastos}. В конце дня зачисляется 10 процентов чистой прибыли.",
+    "La comunidad aporta hasta {importe} en cada categoría una vez al mes.": "Местные жители могут вносить до {importe} по каждой категории раз в месяц.",
+    "Ayuda local en alimentos": "Помощь продуктами от жителей",
+    "Ayuda local en conocimientos": "Обмен знаниями с жителями",
+    "Ayuda local en medicinas": "Помощь лекарствами от жителей",
+    "Pagar de mi bolsillo el saldo completo": "Полностью погасить долг за свой счёт",
+    "Pago voluntario en efectivo, previa confirmación. No se usa el banco ni el tesoro público.": "Добровольная оплата наличными после подтверждения. Деньги из банка и казны не списываются."
+  }
+}

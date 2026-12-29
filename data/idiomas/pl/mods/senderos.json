@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "Caminos hacia el {salidas}.": "Dostępne kierunki: {salidas}.",
+    "Inicio del recorrido": "Początek trasy",
+    "Intro activa la guía a pie para esta parada.": "Naciśnij Enter, aby włączyć wskazówki dojścia do tego przystanku.",
+    "Intro para visitar.": "Naciśnij Enter, aby odwiedzić.",
+    "Parada visitada.": "Przystanek odwiedzony.",
+    "Paradas del recorrido": "Przystanki na trasie",
+    "{nombre}. Estás aquí.": "{nombre}. Jesteś na miejscu.",
+    "{nombre}. Pasos restantes, {pasos}. Sigue hacia el {rumbo}.": "{nombre}. Pozostało kroków: {pasos}. Kierunek: {rumbo}.",
+    "Recorrido completo. Puedes seguir paseando o pulsar Escape para volver.": "Trasa ukończona. Możesz spacerować dalej lub nacisnąć Escape, aby wrócić.",
+    "Ese destino no está disponible.": "Ten cel podróży jest niedostępny."
+  }
+}

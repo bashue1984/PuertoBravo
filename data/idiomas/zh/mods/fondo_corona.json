@@ -1,0 +1,25 @@
+{
+  "textos": {
+    "{pais}. Escudo activo desde el primer día. Mes {mes}, día {dia}. Quedan {saldo}.": "{pais}。护盾从第一天起生效。第{mes}月，第{dia}天。尚欠{saldo}。",
+    "Libro público del escudo": "护盾公共账本",
+    "El escudo cuesta {coste}. Está activo aunque el país no pueda pagar. Sin intereses ni sanciones. El libro tiene su propio calendario.": "护盾费用为{coste}。即使国家无力付款，护盾也会持续生效。不计利息，不收罚金。账本使用独立日历。",
+    "No llevas suficiente efectivo para pagar todo el saldo.": "你身上的现金不足以付清余款。",
+    "¿Pagar {importe} de tu dinero en efectivo por el escudo de {pais}?": "要用自己的现金为{pais}的护盾支付{importe}吗？",
+    "Sí, pagar el saldo completo": "是，付清余款",
+    "Al cerrar el mes entra la renta y se paga el 5 por ciento del dinero disponible, hasta {tope} o el saldo pendiente. Tras liquidarlo, el 5 por ciento va a los servicios si están activos.": "月底先将收入记入国库，再按可用资金的百分之五还款，金额不超过{tope}，也不超过所欠余款。付清后，如果已启用公共服务，这百分之五将用于公共服务。",
+    "Cada mes tiene 30 días. El cierre del mes también liquida el día de hoy. El tiempo de la partida no avanza.": "每月有30天。月末结算时也会结算当天的账目。游戏时间保持不变。",
+    "Tesoro disponible {fondos}. Ingreso mensual {ingresos}.": "国库可用资金{fondos}。月收入{ingresos}。",
+    "Pagos del tesoro {cuotas}. En especie {especie}. Funciones {funciones}. Patrocinio {patrocinio}.": "国库付款{cuotas}。实物及技术援助{especie}。义演{funciones}。赞助{patrocinio}。",
+    "Vivienda {vivienda}. Suministros {suministros}. Sanidad {sanidad}.": "住房{vivienda}。水电等公共设施{suministros}。医疗{sanidad}。",
+    "Cerrar el día. Función pendiente de abono {pago}.": "结算当天账目。义演待入账金额{pago}。",
+    "Cerrar el mes del libro": "结算本月账目",
+    "Organizar una función benéfica": "组织义演",
+    "Taquilla {venta}, gastos {gastos}. Al cerrar el día se abona el 10 por ciento del beneficio neto.": "票房收入{venta}，支出{gastos}。当天结算时会将净收益的百分之十记入账本。",
+    "La comunidad aporta hasta {importe} en cada categoría una vez al mes.": "当地居民每月可以为每个类别提供一次援助，每类最高{importe}。",
+    "Ayuda local en alimentos": "当地居民提供食物",
+    "Ayuda local en conocimientos": "当地居民传授知识",
+    "Ayuda local en medicinas": "当地居民提供药品",
+    "Pagar de mi bolsillo el saldo completo": "自掏腰包付清余款",
+    "Pago voluntario en efectivo, previa confirmación. No se usa el banco ni el tesoro público.": "自愿用现金支付，需要确认。不会动用银行存款或国库资金。"
+  }
+}

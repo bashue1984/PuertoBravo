@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "Caminos hacia el {salidas}.": "可通行的方向有{salidas}。",
+    "Inicio del recorrido": "路线起点",
+    "Intro activa la guía a pie para esta parada.": "按回车键开启前往本站的步行导航。",
+    "Intro para visitar.": "按回车键参观。",
+    "Parada visitada.": "已到访本站。",
+    "Paradas del recorrido": "沿途各站",
+    "{nombre}. Estás aquí.": "{nombre}。你已到达。",
+    "{nombre}. Pasos restantes, {pasos}. Sigue hacia el {rumbo}.": "{nombre}。还需走{pasos}步。请向{rumbo}走。",
+    "Recorrido completo. Puedes seguir paseando o pulsar Escape para volver.": "行程已完成。你可以继续散步，也可以按 Escape 键返回。",
+    "Ese destino no está disponible.": "该目的地不可用。"
+  }
+}

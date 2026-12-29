@@ -114,10 +114,10 @@ def test_epilogo_en_el_presente_y_recibo_en_la_pension(robot, pagar):
     epilogo = ficha(p, "nce1")
     for k in range(1, 7):
         linea = reparto.dialogo(p, epilogo, k, epilogo["pasos"][k])[0][2][1]
-        assert ("recibo" if pagar else "otra versión") in linea
+        assert "anillo" in linea and ("cumplías tu palabra" if pagar else "antes de conocerte") in linea
     brindis = reparto.dialogo(p, epilogo, 8, epilogo["pasos"][8])[0]
     assert "timón" in brindis[0][1]
-    assert ("recibo" if pagar else "pudo haber sido") in brindis[1][1]
+    assert "reloj del anillo" in brindis[1][1]
     menus_historica.abrir(p.sis.historica)
     assert not any(o.texto.startswith("Pagaré de Remedios") for o in p.app.pila[-1].opciones)
 
@@ -156,7 +156,7 @@ def test_sin_pagar_el_prestamo_se_perdona_y_no_se_cobra_en_el_epilogo(robot):
         assert reparto.dialogo(p, m, k, paso)[0][2][1] == paso["lineas"][2][1]
 
 
-def test_encarna_sopesa_otra_linea_antes_de_abrir_el_diario(robot, monkeypatch):
+def test_encarna_presenta_el_anillo_antes_de_abrir_el_diario(robot, monkeypatch):
     p = partida(robot)
     m = ficha(p, "nc00")
     paso = m["pasos"][5]
@@ -166,10 +166,10 @@ def test_encarna_sopesa_otra_linea_antes_de_abrir_el_diario(robot, monkeypatch):
     for _ in range(2):
         frases, voces = reparto.dialogo(p, m, 5, paso)
         assert [q for q, _ in frases] == ["Pilar", "Encarna", "Encarna", "Pilar"]
-        assert "otra línea temporal" in frases[2][1] and frases[2][1].endswith("Solo el tiempo lo dirá.")
+        assert "anillo rúnico" in frases[2][1] and "móvil" in frases[2][1]
         assert voces == ["pilar1", "encarna", None, "pilar2"]
     monkeypatch.setattr(p, "voces_activas", lambda: False)
     assert reparto.dialogo(p, m, 5, paso) == (frases, None)
     monkeypatch.setattr(reparto.ugarte, "linea", lambda *a, **kw: {"pagare_ugarte": {"pagado": True}})
-    assert reparto.dialogo(p, m, 5, paso) == (frases[:2] + frases[3:], None)
+    assert reparto.dialogo(p, m, 5, paso) == (frases, None)
     assert paso == original
