@@ -67,6 +67,15 @@ def recuperar(p, l):
     return l.get("pagare_ugarte")
 
 
+def aviso_encarna(p):
+    """En la notaría aún puede no haberse creado la primera vida del diario."""
+    if not E.local(p) or V.epoca(p) != V.PRESENTE:
+        return None
+    nota = (linea(p, presente=True) or {}).get("pagare_ugarte", {})
+    if not nota.get("pagado"):
+        return tr("Ese pagaré sin cobrar… Tal vez sea una reliquia de otra línea temporal. Solo el tiempo lo dirá.")
+
+
 def cambios(p, m, k):
     ident = m.get("id")
     if ident not in ("nc01", "nc02", "ncf1", "ncf5", "ncf6", "nce1"):
