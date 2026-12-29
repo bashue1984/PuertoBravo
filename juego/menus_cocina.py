@@ -8,6 +8,7 @@ import pygame
 
 from . import aspersores, cocina_pasos, compra as C
 from . import alimentos_infinitos as AI, comida_lotes as CL
+from . import recursos_infinitos as RI, espiritu_estado as EE
 from . import trucos_supervivencia as TS
 from .compra import AJ, _cuantos, _junta
 from .menus import Menu, Opcion
@@ -105,6 +106,20 @@ def menu_encima(p):
     app, j = p.app, p.j
     aviso = p.aviso_caducidad(p.j.encima)
 
+    def agua():
+        return (RI.agua(p) and EE.puede_actuar(p) and not IP.menor(p) and not p.sis.infancia.activa()
+                and p.j.salud > 0 and p.producto("agua_botella"))
+
+    def beber():
+        if p.j is not j or app.partida is not p or not app.pila or app.pila[-1] is not m:
+            return
+        producto = agua()
+        if producto:
+            lote = p._lote_de(producto)
+            frase = p.comer_lote([lote], lote)
+            if frase:
+                app.decir(frase, True)
+
     def usar(lote):
         def f():
             if p.j is not j or p.app.partida is not p or IP.bloquear(p):
@@ -126,6 +141,9 @@ def menu_encima(p):
         if AI.estados(p):
             lista.append(Opcion(tr("Alimentos infinitos"), lambda: _reserva(p, m),
                                 ayuda=tr("Elige una ración gratis de la reserva. Lo fresco no caduca. Puedes mover o tirar lo que llevas.")))
+        if agua():
+            lista.append(Opcion(tr("Beber agua de la reserva"), beber, callado=True,
+                                ayuda=tr("Bebe agua sin gastar dinero ni usar las botellas que llevas.")))
         for numero, lote in enumerate(p.encima(), 1):
             info = p.lote_info(lote)
             lista.append(Opcion(lambda lote=lote, info=info: p.lote_txt(lote) + (tr(". Intro para ") + C.verbo_txt(info) if info["comestible"] else tr(". Para cocinar")),

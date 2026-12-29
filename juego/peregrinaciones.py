@@ -105,12 +105,15 @@ class Camino(Menu):
                 yield tecla, xy
 
     def camino(self, n):
+        return self.camino_hasta(self.puntos[n])
+
+    def camino_hasta(self, destino):
         """Camino más corto entre puntos transitables, también al rodear una barrera."""
         cola = deque([(self.pos, ())])
         vistos = {self.pos}
         while cola:
             pos, pasos = cola.popleft()
-            if pos == self.puntos[n]:
+            if pos == destino:
                 return pasos
             for tecla, xy in self.salidas(pos):
                 if xy not in vistos:

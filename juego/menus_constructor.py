@@ -275,7 +275,7 @@ def menu_materiales(p, l):
                             ayuda=tr("Lo cargado se descarga en tu obra, desde el menú de la parcela. Cargan una furgoneta, una pick-up, un camión, un tractor y otros vehículos de trabajo.")))
         obras = [(pid, pr) for pid, pr in sorted(C.proyectos(p).items()) if pr.get("obra") and C.es_propia(pr)]
         for pid, pr in obras:
-            lista.append(Opcion(lambda pr=pr: tr("Material para {n}. Falta para esta fase: {f}").format(n=C.nombre_obra(pr), f=C.materiales_txt(C.falta_fase(pr))),
+            lista.append(Opcion(lambda pr=pr: tr("Material para {n}. Falta para esta fase: {f}").format(n=C.nombre_obra(pr), f=C.materiales_txt(C.falta_fase(pr, p=p))),
                                 lambda pid=pid: menu_compra(p, l, pid),
                                 ayuda=tr("Lo que falta para la fase de ahora, para toda la obra o un material suelto. Te lo lleva su camión mañana, con los portes, o lo cargas tú.")))
         lista.append(Opcion(tr("Comprar material suelto para cargarlo"), lambda: menu_compra(p, l, None),
@@ -318,11 +318,11 @@ def menu_compra(p, l, pid):
     def ops():
         lista = []
         if pr is not None and pr.get("obra"):
-            f = C.falta_fase(pr)
+            f = C.falta_fase(pr, p=p)
             if f:
                 lista.append(Opcion(tr("Lo que falta para la fase de ahora: {m}, {e}").format(m=C.materiales_txt(f), e=C.euros(C.coste_materiales(p, f))), lambda: entregar(C.falta_fase(pr)),
                                     ayuda=tr("Lo justo para seguir.")))
-            t = C.falta_total(pr)
+            t = C.falta_total(pr, p=p)
             if t:
                 lista.append(Opcion(tr("Todo lo que falta hasta acabar: {m}, {e}").format(m=C.materiales_txt(t), e=C.euros(C.coste_materiales(p, t))), lambda: entregar(C.falta_total(pr)),
                                     ayuda=tr("Así la obra no se para por falta de material. Ojo con los robos de noche si no hay vigilante.")))

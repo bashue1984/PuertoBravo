@@ -20,7 +20,7 @@ el editor. Opción «El taller de ataúdes». Subsistema p.sis.carpinteria; lo t
 """
 import random
 
-from . import contenido
+from . import contenido, recursos_infinitos as RI
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -293,6 +293,8 @@ class Carpinteria(Subsistema):
     def _precio_madera(self, x):
         if self.obra is None or self.obra.para == "funeraria":
             return ""
+        if RI.materiales(self.p):
+            return ". " + tr("Materiales de construcción infinitos")
         kg = self._tablones(x)
         if kg:
             return tr(", con {kg} kilos de tus tablones").format(kg=int(round(kg)))
@@ -305,7 +307,9 @@ class Carpinteria(Subsistema):
         if o is None or x is None:
             return
         kg, antes = self._tablones(x), ""
-        if kg:
+        if o.para != "funeraria" and RI.materiales(p):
+            antes = tr("Materiales de construcción infinitos") + ". "
+        elif kg:
             p.sis.bosque.usar_tablones(x["id"], kg)
             antes = tr("Usas {kg} kilos de tus tablones de {madera}: esta vez la madera no la pagas.").format(kg=int(round(kg)), madera=x["nombre"].lower()) + " "
         elif o.para != "funeraria" and _n(x, "coste") and not p.pagar(int(_n(x, "coste"))):

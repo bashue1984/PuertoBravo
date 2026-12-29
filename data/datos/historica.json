@@ -50,6 +50,40 @@
       "hospitales": [
         "pb1929_hospital"
       ],
+      "asedio": [
+        {
+          "id": "hist_arco",
+          "nombre": "Arco de caza",
+          "desc": "Arco de la Edad del Bronce. Dispara una flecha silenciosa cada vez.",
+          "unidad": "flecha|flechas",
+          "dano": 42, "alcance": 38, "cadencia": 1, "precision": 0.93, "ruido": 0,
+          "balas": 16, "precio": 650, "precio_balas": 40
+        },
+        {
+          "id": "hist_balista",
+          "nombre": "Balista",
+          "desc": "Máquina romana de tiro preciso. Lanza un virote pesado.",
+          "unidad": "virote|virotes",
+          "dano": 96, "alcance": 75, "cadencia": 3, "precision": 0.95, "ruido": 1,
+          "balas": 8, "precio": 1800, "precio_balas": 80
+        },
+        {
+          "id": "hist_catapulta",
+          "nombre": "Catapulta",
+          "desc": "Máquina romana que lanza una piedra. Dispara más a menudo que el trabuquete.",
+          "unidad": "piedra|piedras",
+          "dano": 130, "alcance": 85, "cadencia": 4, "precision": 0.82, "ruido": 2,
+          "balas": 6, "precio": 2600, "precio_balas": 90
+        },
+        {
+          "id": "hist_trabuquete",
+          "nombre": "Trabuquete",
+          "desc": "Máquina medieval de gran alcance. Lanza una piedra pesada y tarda en volver a disparar.",
+          "unidad": "piedra|piedras",
+          "dano": 185, "alcance": 120, "cadencia": 6, "precision": 0.76, "ruido": 3,
+          "balas": 4, "precio": 3900, "precio_balas": 120
+        }
+      ],
       "hechizos": [
         {
           "id": "magia_sutura",

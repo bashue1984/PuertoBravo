@@ -1,0 +1,20 @@
+{
+  "textos": {
+    "Arco de caza": "Jagdbogen",
+    "Arco de la Edad del Bronce. Dispara una flecha silenciosa cada vez.": "Ein Bogen aus der Bronzezeit. Verschießt lautlos einen Pfeil nach dem anderen.",
+    "flecha|flechas": "Pfeil|Pfeile",
+    "Balista": "Balliste",
+    "Máquina romana de tiro preciso. Lanza un virote pesado.": "Eine treffsichere römische Belagerungswaffe. Verschießt einen schweren Bolzen.",
+    "virote|virotes": "Bolzen|Bolzen",
+    "Catapulta": "Katapult",
+    "Máquina romana que lanza una piedra. Dispara más a menudo que el trabuquete.": "Eine römische Belagerungswaffe, die einen Stein schleudert. Feuert schneller als der Tribok.",
+    "piedra|piedras": "Stein|Steine",
+    "Trabuquete": "Tribok",
+    "Máquina medieval de gran alcance. Lanza una piedra pesada y tarda en volver a disparar.": "Eine mittelalterliche Schleuder mit großer Reichweite. Sie wirft einen schweren Stein und braucht lange bis zum nächsten Schuss.",
+    "Arco y armas de asedio": "Bogen und Belagerungswaffen",
+    "Proyectiles de reserva por lote": "Reservegeschosse pro Paket",
+    "Compra piezas históricas o repón flechas, virotes, piedras y munición de fusil.": "Kaufe historische Waffen oder fülle deinen Vorrat an Pfeilen, Bolzen, Steinen und Gewehrmunition auf.",
+    "Ya hay un proyectil preparado.": "Ein Geschoss ist bereits geladen.",
+    "Daño: {dano}. Alcance: {alcance} metros. Tiempo entre disparos: {cadencia} s. Q fija el objetivo, Espacio dispara y R recarga.": "Schaden {dano}. Reichweite {alcance} Meter. Zeit zwischen Schüssen {cadencia} s. Mit Q erfasst du das Ziel, mit der Leertaste schießt du und mit R lädst du nach."
+  }
+}

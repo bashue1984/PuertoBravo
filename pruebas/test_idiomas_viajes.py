@@ -7,7 +7,8 @@ from pruebas.test_idiomas_familia_diario import _fragmento, _huecos
 FRAGMENTOS = ("anillo_tiempo", "archivo_epocas", "armas_epocas", "corona_vidas", "corte_real",
               "cronicas_mundo", "equitacion", "fondo_corona", "moda_historica", "senderos", "viajes_epoca",
               "alimentos_infinitos", "cesta_familiar", "magia", "mesa_y_magia", "maestra",
-              "amistad_maestra", "infancia_compartida")
+              "amistad_maestra", "infancia_compartida", "orbita", "asedio", "poderes_orbita",
+              "recursos_infinitos")
 
 
 @pytest.mark.parametrize("idioma", ("en", "de", "pl", "pt", "ru", "vi", "zh"))

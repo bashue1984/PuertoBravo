@@ -1,0 +1,76 @@
+{
+  "poderes_orbita": [
+    {
+      "id": "tobillos",
+      "nombre": "Tobillos de muelle",
+      "fuerza": 1,
+      "aprendizaje": 1,
+      "coste": 0,
+      "duracion": 0
+    },
+    {
+      "id": "coraza",
+      "nombre": "Coraza alveolar",
+      "fuerza": 4,
+      "aprendizaje": 3,
+      "coste": 0,
+      "duracion": 0
+    },
+    {
+      "id": "brazo",
+      "nombre": "Brazo de percusión",
+      "fuerza": 5,
+      "aprendizaje": 2,
+      "coste": 0,
+      "duracion": 0
+    },
+    {
+      "id": "pantalla",
+      "nombre": "Pantalla de inercia",
+      "fuerza": 8,
+      "aprendizaje": 14,
+      "coste": 16,
+      "duracion": 3
+    },
+    {
+      "id": "senda",
+      "nombre": "Senda improbable",
+      "fuerza": 1,
+      "aprendizaje": 16,
+      "coste": 20,
+      "duracion": 2
+    },
+    {
+      "id": "pulso",
+      "nombre": "Pulso vectorial",
+      "fuerza": 9,
+      "aprendizaje": 18,
+      "coste": 18,
+      "duracion": 3
+    },
+    {
+      "id": "remiendo",
+      "nombre": "Remiendo de aurora",
+      "fuerza": 30,
+      "aprendizaje": 12,
+      "coste": 20,
+      "duracion": 0
+    },
+    {
+      "id": "zancada",
+      "nombre": "Zancada orbital",
+      "fuerza": 2,
+      "aprendizaje": 14,
+      "coste": 16,
+      "duracion": 4
+    },
+    {
+      "id": "cometa",
+      "nombre": "Lanza de cometa",
+      "fuerza": 12,
+      "aprendizaje": 20,
+      "coste": 24,
+      "duracion": 3
+    }
+  ]
+}

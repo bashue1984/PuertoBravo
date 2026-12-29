@@ -5,7 +5,7 @@ from . import asamblea_aurora, equipo_especial, traje_sigilo, servicios_calle
 from . import menus_cocina, recoleccion_cuerpos
 from . import retransmisiones
 from . import menus_trucos, trucos_robo
-from . import menus_joyeria
+from . import menus_joyeria, recursos_infinitos as RI
 from . import infancia_pertenencias as P
 from .menus_pertenencias_infancia import desviar
 
@@ -15,6 +15,10 @@ def _objetos(p):
 
 
 def _cantidad(p, ident, nombre):
+    if ident == RI.MATERIAL and RI.materiales(p):
+        return tr("Materiales de construcción infinitos")
+    if ident == RI.COMPONENTES and RI.piezas(p):
+        return nombre + ". " + tr("Piezas de máquinas y tecnología infinitas")
     return tr("{nombre}: {cantidad}").format(nombre=nombre, cantidad=p.j.objetos.get(ident, 0))
 
 
@@ -76,15 +80,21 @@ def herramientas(p):
         if p.averias_activas() or getattr(v, "pinchos", False):
             acciones["rueda"] = p.cambiar_rueda
         nombres = {"bidon": tr("Bidones de gasolina"), "rueda": tr("Ruedas de repuesto"),
-                   rehabilitacion.COMPONENTES: tr("Componentes de vehículos")}
+                   rehabilitacion.COMPONENTES: tr("Componentes de vehículos"), RI.MATERIAL: tr("Materiales de construcción")}
         ayudas = {"bidon": tr("Con el combustible activado, Intro vierte un bidón en tu vehículo o en el que has dejado cerca. Conserva las condiciones normales para repostar."),
                   rehabilitacion.COMPONENTES: tr("Consulta los componentes recuperados y utilízalos para reparar un vehículo."),
                   "rueda": tr("Con las averías activadas o una rueda pinchada por pinchos, Intro cambia la rueda usando el repuesto. El vehículo debe estar parado y cerca; tarda el tiempo habitual.")}
         excluidos = {"botiquin", "chaleco", "walkman", "televisor_portatil", "mascara_gas", "tapones_oidos", "organos_recolectados", "carne_recolectada", "jetpack", hiperimpulso.OBJETO}
         if p.j.perro:
             excluidos.add("pienso")
-        for ident in sorted(p.j.objetos):
-            if ident in excluidos or p.j.objetos[ident] <= 0:
+        visibles = {ident for ident, n in p.j.objetos.items() if n > 0}
+        if RI.materiales(p):
+            visibles.add(RI.MATERIAL)
+            ayudas[RI.MATERIAL] = RI.ayuda(p, "materiales_infinitos")
+        if RI.piezas(p):
+            visibles.add(RI.COMPONENTES)
+        for ident in sorted(visibles):
+            if ident in excluidos:
                 continue
             o = catalogo.get(ident, {})
             nombre = o.get("nombre", nombres.get(ident, ident))

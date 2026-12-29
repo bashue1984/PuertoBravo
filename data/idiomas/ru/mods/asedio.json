@@ -1,0 +1,20 @@
+{
+  "textos": {
+    "Arco de caza": "Охотничий лук",
+    "Arco de la Edad del Bronce. Dispara una flecha silenciosa cada vez.": "Лук бронзового века. Бесшумно выпускает по одной стреле.",
+    "flecha|flechas": "стрела|стрелы",
+    "Balista": "Баллиста",
+    "Máquina romana de tiro preciso. Lanza un virote pesado.": "Точное римское осадное орудие. Выпускает тяжёлый болт.",
+    "virote|virotes": "болт|болты",
+    "Catapulta": "Катапульта",
+    "Máquina romana que lanza una piedra. Dispara más a menudo que el trabuquete.": "Римское орудие, которое метает камни. Стреляет чаще требушета.",
+    "piedra|piedras": "камень|камни",
+    "Trabuquete": "Требушет",
+    "Máquina medieval de gran alcance. Lanza una piedra pesada y tarda en volver a disparar.": "Дальнобойное средневековое орудие. Метает тяжёлый камень. До следующего выстрела придётся подождать.",
+    "Arco y armas de asedio": "Лук и осадные орудия",
+    "Proyectiles de reserva por lote": "Запас снарядов в наборе",
+    "Compra piezas históricas o repón flechas, virotes, piedras y munición de fusil.": "Купите историческое оружие или пополните запас стрел, болтов, камней и винтовочных патронов.",
+    "Ya hay un proyectil preparado.": "Снаряд уже заряжен.",
+    "Daño: {dano}. Alcance: {alcance} metros. Tiempo entre disparos: {cadencia} s. Q fija el objetivo, Espacio dispara y R recarga.": "Урон {dano}. Дальность {alcance} м. Интервал между выстрелами {cadencia} с. Нажмите Q для захвата цели, пробел для выстрела и R для перезарядки."
+  }
+}

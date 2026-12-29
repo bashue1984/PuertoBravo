@@ -4,7 +4,7 @@ import math
 from weakref import WeakSet
 
 from . import empresa_temporal as ET, espiritu_estado as E, epocas, movilidad_personal as MP
-from . import negocio_legalidad as NL
+from . import negocio_legalidad as NL, recursos_infinitos as RI
 from . import produccion_anexos as A, produccion_muestras as M
 from .estado_infancia import activa as infancia_activa
 from .i18n import tr
@@ -190,7 +190,8 @@ def fabricar(p, l, categoria, ident, n=1):
             or d is None or receta is None or not ET.conocido(p, categoria, ident)
             or not _cantidad(n, A.AJ.entero("lote_tope")) or p.ritmo_reloj() <= 0):
         return False
-    coste = receta["material"] * n
+    reserva = RI.materiales(p)
+    coste = 0 if reserva else receta["material"] * n
     if not isinstance(d.get("material"), int) or d["material"] < coste or not isinstance(d.get("stock"), list):
         return False
     operacion = NL.firma(p, l)
@@ -205,7 +206,7 @@ def fabricar(p, l, categoria, ident, n=1):
     try:
         if not _esperar(p, l, recibo, receta["horas"] * n,
                         lambda: A.taller(p, l) is d and d == estado and A.receta(p, categoria, ident) == receta
-                        and NL.firma(p, l) == operacion):
+                        and NL.firma(p, l) == operacion and RI.materiales(p) == reserva):
             return False
         salida = {"categoria": categoria, "id": ident, "n": n}
         if categoria == "producto":
@@ -214,7 +215,7 @@ def fabricar(p, l, categoria, ident, n=1):
             salida["procedencia_negocio"] = NL.procedencia(p, l)
             if "lote" in salida:
                 salida["lote"]["procedencia_negocio"] = NL.procedencia(p, l)
-            if marcado and NL.criminal(p, l):
+            if coste and marcado and NL.criminal(p, l):
                 d["material_delictivo"] = max(0, marcado - coste)
         d["material"] -= coste
         d["stock"].append(salida)
@@ -301,8 +302,9 @@ class MenuProduccion(Menu):
                               hacer(lambda m=m: introducir(p, l, m)),
                               ayuda=tr("Consume esta muestra real y paga el estudio solo al completarse. Un arma habilita el banco nativo por modelos.")))
         if d:
-            ops.append(Opcion(tr("Material del anexo: {n}").format(n=d["material"]),
-                              ayuda=tr("Material finito compartido por este edificio, conservado al cambiar de época o cuerpo.")))
+            ops.append(Opcion(tr("Materiales de construcción infinitos") if RI.materiales(p) else tr("Material del anexo: {n}").format(n=d["material"]),
+                              ayuda=RI.ayuda(p, "materiales_infinitos") if RI.materiales(p) else
+                              tr("Material finito compartido por este edificio, conservado al cambiar de época o cuerpo.")))
             for n in (1, 10, 100):
                 ops.append(Opcion(tr("Comprar {n} lotes de material: {precio}").format(
                     n=n, precio=euros(n * A.AJ.entero("material_precio"))),

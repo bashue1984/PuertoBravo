@@ -9,11 +9,12 @@ from types import SimpleNamespace
 
 from . import ciclo_vida, infancia_pertenencias as IP, mochila, navegacion_interiores as N
 from . import social_red, honrado, mercado_vivo, muebles_portatiles as MP
+from . import recursos_infinitos as RI
 from .recursos_oficios import AJ as RECURSOS
 from .i18n import tr
 from .subsistemas import Subsistema, registrar
 
-COMPONENTES = "componentes_vehiculo"
+COMPONENTES = RI.COMPONENTES
 
 
 def entero(n, minimo=0, maximo=10**9):
@@ -344,7 +345,7 @@ class Trapero(Subsistema):
         base = mochila.CATALOGO.get(o["id"], {}).get("valor", 0)
         desgaste = (100 - MP.condicion(o["objeto"])) / 100
         return {"precio": max(1, math.ceil(base * desgaste * RECURSOS("reparacion_pct") / 100)),
-                "componentes": max(1, math.ceil(desgaste * 100 / max(1., RECURSOS("componentes_reparacion"))))}
+                "componentes": 0 if RI.piezas(self.p) else max(1, math.ceil(desgaste * 100 / max(1., RECURSOS("componentes_reparacion"))))}
 
     def reparar(self, l, s):
         if not self._contexto(l, s) or self._firma(s) != self._solicitudes.get(s):
@@ -369,7 +370,7 @@ class Trapero(Subsistema):
         firma, dinero = self._firma(s), self.j.dinero
         estado_objeto, estado_datos = copy.deepcopy(objeto), copy.deepcopy(self.datos)
         if (not self._contexto(l, s) or self._firma(s) != firma or self.j.dinero != dinero
-                or self.j.objetos.get(COMPONENTES) != n or self.datos != estado_datos
+                or self.j.objetos.get(COMPONENTES, 0) != n or self.datos != estado_datos
                 or self.datos is not s.datos or self.j.mochila is not s.bolsa or self.j.objetos is not s.objetos
                 or not any(x is objeto for x in self.j.mochila) or objeto != estado_objeto):
             return resultado("contexto")
@@ -382,7 +383,8 @@ class Trapero(Subsistema):
                      euros=precio, piezas=componentes))
         d["recibos"][s.ident] = dict(firma=firma, resultado=r, tipo="reparacion")
         self.j.dinero -= precio
-        self.j.objetos[COMPONENTES] -= componentes
+        if componentes:
+            self.j.objetos[COMPONENTES] -= componentes
         objeto["condicion"] = 100
         self.j.trapero.datos = d
         self._solicitudes.pop(s, None)

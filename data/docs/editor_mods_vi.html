@@ -16,6 +16,8 @@ li { margin-bottom: .3em; }
 <h1>Cẩm nang trình chỉnh sửa mod Puerto Bravo</h1>
 <p>Trình chỉnh sửa mod là một chương trình riêng biệt, có các cửa sổ và điều khiển thông thường của Windows, được thiết kế để sử dụng với trình đọc màn hình và bàn phím. Với chương trình này, bạn có thể tạo mọi thứ mà một bản mod hỗ trợ mà không cần phải viết thủ công một dòng mã nào. Cẩm nang này được sắp xếp theo các đề mục.</p>
 
+<p>Trong orbita.json, mục orbitas chứa bốn bản đồ nối liền nhau. Trong filas, dấu # là tường, dấu . là lối đi, 0 là lối vào và các số từ 1 đến 4 tương ứng với các điểm dừng trong paradas theo thứ tự. Đặt enemigos bằng 0 nếu không có đội tuần tra, 1 nếu là loài người, 2 nếu là người ngoài hành tinh hoặc 3 nếu có cả hai. Mục equipo_orbital quy định các thông số chiến đấu, giá gói tiếp tế và lòng tin. Chỉnh sửa ba chuyên môn trong poderes_orbita.json. Khi thay thế các quy tắc trong historica, hãy thêm mục asedio để khai báo cung và vũ khí công thành.</p>
+
 <section id="community-next-movement-data">
 <h2>Đang phát triển. Sách phép</h2>
 <p>Trong <code>data/datos/historica.json</code>, chỉnh sửa mục <code>hechizos</code>. Giữ nguyên ba mã <code>magia_sutura</code>, <code>magia_paso</code> và <code>magia_rayo</code>. Giá trị <code>fuerza</code> của từng phép lần lượt quy định lượng máu hồi phục, quãng đường di chuyển tính bằng mét và sát thương. Đặt <code>coste</code> theo số điểm tập trung tiêu hao, <code>cadencia</code> theo số giây giữa hai lần thi triển và <code>alcance</code> theo tầm sét tính bằng mét. Dùng số nguyên từ 1 đến 100. Giữ vị trí các dòng chữ khắc trong <code>lugares</code>. Người chơi học những phép này qua Sách phép.</p>

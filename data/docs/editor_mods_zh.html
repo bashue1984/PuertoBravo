@@ -16,6 +16,8 @@ li { margin-bottom: .3em; }
 <body>
 <h1>《布拉沃港·沥青法则》模组编辑器手册</h1>
 <p>模组编辑器是一款独立程序，采用标准的 Windows 窗口和控件设计，专为屏幕阅读器用户和键盘操作而开发。使用它，你无需手动编写任何代码，就能创建模组所支持的全部内容。本手册按标题分节编排。</p>
+<p>orbita.json 中的 orbitas 包含四张相连的地图。在 filas 中，# 表示墙壁，. 表示可通行地面，0 表示入口，1 到 4 依次对应 paradas 中的四个停靠点。将 enemigos 设为 0 表示没有巡逻队，1 表示只有人类，2 表示只有外星人，3 表示两者都有。equipo_orbital 用于设置战斗数值、补给包价格和信任度。可在 poderes_orbita.json 中编辑三种专精。替换 historica 的规则时，请保留 asedio 字段，用来定义弓和攻城武器。</p>
+
 <section id="community-next-movement-data">
 <h2>开发中。魔法书</h2>
 <p>在 <code>data/datos/historica.json</code> 中编辑 <code>hechizos</code>。保留 <code>magia_sutura</code>、<code>magia_paso</code> 和 <code>magia_rayo</code> 这三个标识符。它们的 <code>fuerza</code> 分别设置恢复的生命值、移动距离（米）和伤害值。<code>coste</code> 设置消耗的专注点数，<code>cadencia</code> 设置施法间隔（秒），<code>alcance</code> 设置闪电射程（米）。请使用 1 到 100 之间的整数。铭文地点保存在 <code>lugares</code> 中。玩家通过魔法书学习这些法术。</p>

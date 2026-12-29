@@ -1,7 +1,7 @@
 """Señales de auxilio, aliados y naves. Los rumores del Círculo OVNI siguen siendo independientes."""
 import math
 
-from . import asamblea_aurora, armas_alienigenas, emisiones_alienigenas
+from . import asamblea_aurora, armas_alienigenas, emisiones_alienigenas, orbita
 from . import traje_sigilo_estado as TS
 from . import espiritu_estado as EE, nucleo_estado as NE, pacifismo
 from . import escolta_alienigena as escolta, nave_alienigena as nave
@@ -201,6 +201,22 @@ def interactuar(p):
     return True
 
 
+def agradecer_orbita(p, enemigo, puntos):
+    a = estado(p)
+    contactos = [k for k in a.get("rescatados", ()) if k in TRIPULACION]
+    if not contactos:
+        return ""
+    a["confianza"] += puntos
+    mensaje = (tr("{nombre} te da las gracias por detener a los corsarios humanos. Confianza, {n}.")
+               if enemigo == "humano" else
+               tr("{nombre} te da las gracias. Los alienígenas de la Flota Sable también son nuestros enemigos. Confianza, {n}."))
+    return mensaje.format(nombre=TRIPULACION[contactos[0]], n=a["confianza"])
+
+
+def opciones_orbita(p):
+    return orbita.opciones(p, agradecer_orbita)
+
+
 def opcion(p):
     op = Opcion(tr("Contacto alienígena"), lambda: menu(p),
                 ayuda=tr("Sigue una señal de auxilio con el GPS. Rescata a la tripulación, consulta su confianza y pide escolta o una nave."))
@@ -295,6 +311,8 @@ def menu(p, contacto=None):
         ops.append(asamblea_aurora.opcion(p, lambda: _unir(p, estado(p)), valido))
         ops.extend(armas_alienigenas.opciones(p, valido))
         ops.extend(emisiones_alienigenas.opciones(p))
+        if contacto is None:
+            ops.extend(opciones_orbita(p))
         return ops
 
     titulo = tr("Contacto alienígena") if contacto is None else tr("Hablar con {nombre}").format(nombre=contacto.nombre)

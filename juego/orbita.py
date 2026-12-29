@@ -1,0 +1,302 @@
+"""Meridiano, 2186. La partida de la calle se suspende durante la expedición por turnos."""
+import pygame
+
+from . import ciclo_vida as C, equipo_especial, espiritu, espiritu_estado as E, pacifismo
+from . import poderes_orbita as PO, recursos_infinitos as RI, senderos, taller_epocas
+from .i18n import tr
+from .menus import Opcion
+from .trucos_ajustes import umbral_espiritu
+
+
+SECTORES = ("aduana", "remolcador", "refugio", "puerto")
+REGLAS = ("salud", "dano", "alcance", "ataque", "distancia", "precio", "confianza")
+
+
+def _datos(p):
+    planos = p.datos.get("orbitas")
+    fichas = p.datos.get("equipo_orbital")
+    if not isinstance(planos, list) or not isinstance(fichas, list):
+        return
+    reglas = next((f for f in fichas if isinstance(f, dict) and f.get("id") == "expedicion"), {})
+    if not all(type(reglas.get(k)) is int and 1 <= reglas[k] <= 10000 for k in REGLAS):
+        return
+    mapas = {}
+    for m in planos:
+        if not isinstance(m, dict) or m.get("id") not in SECTORES or m["id"] in mapas:
+            return
+        paradas = m.get("paradas")
+        if not (isinstance(paradas, list) and len(paradas) == 4
+                and all(isinstance(s, str) and s.strip() for s in [m.get("nombre"), *paradas])
+                and type(m.get("enemigos")) is int and 0 <= m["enemigos"] <= 3
+                and senderos.plano_valido(m.get("filas"), 4)):
+            return
+        mapas[m["id"]] = m
+    if len(mapas) == len(SECTORES):
+        return mapas, reglas
+
+
+def _adulto(p):
+    return (C.adulto(p) and not E.en_espiritu(p) and not equipo_especial.incapacitado(p, p.j))
+
+
+def opciones(p, agradecer):
+    permiso = senderos.permiso(p, "epoca_orbita")
+    if not permiso() or not _adulto(p) or not (datos := _datos(p)):
+        return []
+    mapas, reglas = datos
+
+    def vigente():
+        return permiso() and _adulto(p)
+
+    def abrir(taller):
+        origen = p.app.pila[-1] if p.app.pila else None
+        if not vigente() or (banco if taller else visita) not in getattr(origen, "opciones", ()):
+            return
+        d = espiritu.estado(p).setdefault("meridiano", {"v": 1, "salud": 100, "energia": 100, "sector": 0})
+        if not isinstance(d, dict) or d.get("v") != 1:
+            return
+        if taller:
+            return taller_epocas.abrir(p, d, reglas, vigente)
+        p.app.abrir(Expedicion(p, d, mapas, reglas, vigente, agradecer))
+
+    visita = Opcion(tr("Estación Meridiano, 2186"), lambda: abrir(False), ayuda=_ayuda())
+    banco = Opcion(taller_epocas.titulo(), lambda: abrir(True))
+    return [visita, banco]
+
+
+def _ayuda():
+    return senderos.ayuda() + " " + tr("Mayús y flecha para usar la zancada. Q elige enemigo. Espacio dispara. T pacta una tregua. I abre los poderes.")
+
+
+def _casilla(xy, mapa, inicio):
+    if isinstance(xy, list) and len(xy) == 2 and all(type(n) is int for n in xy) and tuple(xy) in mapa:
+        return tuple(xy)
+    return inicio
+
+
+class Expedicion(senderos.Senda):
+    def __init__(self, p, d, mapas, reglas, vigente, agradecer):
+        self.d, self.mapas, self.reglas, self.agradecer = d, mapas, reglas, agradecer
+        self.p, self.vigente = p, vigente
+        for k, minimo in (("salud", 1), ("energia", 0)):
+            if type(d.get(k)) is not int or not minimo <= d[k] <= 100:
+                d[k] = 100
+        sector = d.get("sector")
+        self.cargar(sector if type(sector) is int and 0 <= sector < len(SECTORES) else 0)
+
+    def cargar(self, sector):
+        m = self.mapas[SECTORES[sector]]
+        misiones = (tr("Una señal se apaga entre los asteroides. Activa la radio de socorro."),
+                    tr("El remolcador ha perdido presión. Abre la cabina de rescate."),
+                    tr("La última cosecha se seca. Lleva dos unidades de agua al invernadero."),
+                    tr("El convoy espera en la oscuridad. Repara el faro con dos materiales y dos piezas."))
+        ruta = (m["id"], tr(m["nombre"]), misiones[sector], m["filas"], [(tr(s), "") for s in m["paradas"]])
+        super().__init__(self.p, ruta, self.vigente)
+        d = self.d
+        d["sector"] = sector
+        self.pos = _casilla(d.get("pos"), self.mapa, self.pos)
+        paradas = d.get("paradas")
+        self.visitados = {n for n in (1, 2) if n in paradas} if isinstance(paradas, list) else set()
+        self.destino = 4 if 1 in self.visitados else 1
+        patrulla = d.get("patrulla")
+        if not isinstance(patrulla, dict):
+            patrulla = d["patrulla"] = {}
+        self.patrulla = {}
+        for k, bit, n in (("humano", 1, 3), ("sable", 2, 2)):
+            if not m["enemigos"] & bit:
+                continue
+            enemigo = patrulla.get(k)
+            if not isinstance(enemigo, dict) or type(enemigo.get("salud")) is not int:
+                enemigo = patrulla[k] = {"salud": self.reglas["salud"]}
+            enemigo["pos"] = list(_casilla(enemigo.get("pos"), self.mapa, self.puntos[n]))
+            if enemigo["salud"] > 0:
+                self.patrulla[k] = enemigo
+        self.blanco = None
+
+    def al_entrar(self):
+        if not self.vigente():
+            return self.app.cerrar(self)
+        if self.primera:
+            self.primera = False
+            self.leer(self.titulo + ". " + self.introduccion + " " + _ayuda())
+        else:
+            self.leer()
+
+    def anunciar(self, texto):
+        self.app.decir(texto, True, entero=texto)
+
+    def leer(self, texto=""):
+        self.d["pos"] = list(self.pos)
+        self.anunciar(" ".join(s for s in (texto, self.posicion(), self.informe()) if s))
+
+    def informe(self):
+        resumen = tr("Traje, {s}. Energía, {e}. Patrulla, {n}.").format(
+            s=self.d["salud"], e=self.d["energia"], n=len(self.patrulla))
+        if self.patrulla:
+            cercano = min(self.patrulla, key=lambda k: len(self.ruta(k)))
+            if len(self.ruta(cercano)) <= self.alcance("alcance"):
+                resumen += " " + self.contacto(cercano)
+        return resumen
+
+    def tecla(self, ev):
+        if not self.app.pila or self.app.pila[-1] is not self:
+            return
+        if not self.vigente():
+            return self.app.cerrar(self)
+        k, mod = ev.key, getattr(ev, "mod", 0)
+        if mod & (pygame.KMOD_CTRL | pygame.KMOD_ALT):
+            return
+        if k in self.direcciones and mod & pygame.KMOD_SHIFT:
+            self.pasos.clear()
+            return self.mover(k, True)
+        if k not in (pygame.K_q, pygame.K_SPACE, pygame.K_t, pygame.K_i, pygame.K_F1):
+            return super().tecla(ev)
+        if not getattr(ev, "nueva_pulsacion", not getattr(ev, "repeat", False)):
+            return
+        self.pasos.clear()
+        if k == pygame.K_F1:
+            return self.anunciar(self.introduccion + " " + _ayuda())
+        if k == pygame.K_i:
+            return PO.abrir(self.p, self.d, lambda: self.vigente() and self in self.app.pila, self.anunciar)
+        if not self.patrulla:
+            return self.anunciar(tr("Sector despejado."))
+        if k == pygame.K_t:
+            for enemigo in self.patrulla.values():
+                enemigo["salud"] = 0
+            self.patrulla.clear()
+            self.blanco = None
+            return self.anunciar(tr("Compartes la frecuencia de rescate. La patrulla acepta la tregua y se retira."))
+        if k == pygame.K_q:
+            claves = sorted(self.patrulla, key=lambda c: len(self.ruta(c)))
+            self.blanco = claves[(claves.index(self.blanco) + 1) % len(claves)] if self.blanco else claves[0]
+            return self.anunciar(self.contacto(self.blanco))
+        self.disparar()
+
+    def mover(self, tecla, rapido=False):
+        salida = self.pos
+        for _ in range(1 + (PO.paso(self.p, self.d) if rapido else 0)):
+            xy = dict(self.salidas(self.pos)).get(tecla)
+            if not xy:
+                break
+            self.pos = xy
+            if self.mapa[xy].isdigit():
+                break
+        if salida == self.pos:
+            self.app.son("menu_borde")
+            return self.leer()
+        self.pie = 1 - self.pie
+        self.app.son("paso_acera" + str(self.pie), vol=.55)
+        self.turno("")
+
+    def ruta(self, clave):
+        return self.camino_hasta(tuple(self.patrulla[clave]["pos"]))
+
+    def contacto(self, clave):
+        nombre = tr("Corsario humano") if clave == "humano" else tr("Corsario de la Flota Sable")
+        ruta = self.ruta(clave)
+        rumbo = self.direcciones[ruta[0]][2] if ruta else tr("Aquí")
+        return tr("{nombre}. Salud, {s}. Distancia, {d}. {rumbo}.").format(
+            nombre=nombre, s=self.patrulla[clave]["salud"], d=len(ruta), rumbo=rumbo)
+
+    def alcance(self, k):
+        return self.reglas[k] + (2 if self.d.get("radar") else 0)
+
+    def disparar(self):
+        p = self.p
+        if pacifismo.activo(p) or (p.mision and p.mision.get("def", {}).get("solo_punos")):
+            return self.anunciar(tr("Pulsa T para negociar sin disparar."))
+        if not self.blanco:
+            self.blanco = min(self.patrulla, key=lambda c: len(self.ruta(c)))
+        k = self.blanco
+        if len(self.ruta(k)) > self.alcance("distancia"):
+            return self.anunciar(tr("Fuera del alcance del emisor.") + " " + self.contacto(k))
+        enemigo = self.patrulla[k]
+        dano = self.reglas["ataque"] + PO.ataque(p, self.d)
+        if p.truco("espiritu_letal") and p.truco_espiritu() >= umbral_espiritu():
+            dano = enemigo["salud"]
+        self.app.son("disparo_fusil", vol=.5)
+        enemigo["salud"] = max(0, enemigo["salud"] - dano)
+        if enemigo["salud"]:
+            return self.turno(self.contacto(k))
+        del self.patrulla[k]
+        self.blanco = None
+        self.turno(tr("Corsario abatido.") + " " + self.agradecer(p, k, self.reglas["confianza"]))
+
+    def turno(self, texto):
+        d, p = self.d, self.p
+        avisos = [texto] if texto else []
+        for clave, enemigo in self.patrulla.items():
+            pasos = self.ruta(clave)
+            if len(pasos) > self.reglas["alcance"]:
+                continue
+            if len(pasos) > 1:
+                dx, dy, _ = self.direcciones[pasos[-1]]
+                x, y = enemigo["pos"]
+                enemigo["pos"] = [x - dx, y - dy]
+                if len(pasos) == 2:
+                    avisos.append(self.contacto(clave))
+            elif not (p.truco("invencible") or PO.evadir(p, d)):
+                dano = max(0, self.reglas["dano"] - PO.blindaje(p, d))
+                d["salud"] = max(0, d["salud"] - dano)
+                avisos.append(tr("Impacto, {d}.").format(d=dano))
+        PO.gastar_turno(d)
+        if not d["salud"]:
+            self.pos = self.puntos[0]
+            d.update(salud=100, energia=100)
+            avisos.append(tr("Rescate de emergencia. Vuelves a la entrada del sector."))
+        d["pos"] = list(self.pos)
+        if avisos:
+            self.pasos.clear()
+        if not self.pasos:
+            self.leer(" ".join(avisos))
+
+    def visitar(self):
+        n = self.mapa[self.pos]
+        if n in (".", "0"):
+            return self.leer()
+        n = int(n)
+        p, d = self.p, self.d
+        if n == 3:
+            return taller_epocas.abrir(p, d, self.reglas, lambda: self.vigente() and self in self.app.pila)
+        if n in self.visitados:
+            return self.leer(tr("Parada visitada."))
+        if n == 4:
+            if 1 not in self.visitados:
+                self.destino = 1
+                return self.leer(self.introduccion)
+            return self.siguiente()
+        if n == 2:
+            if not RI.abastecer(p, agua=3, materiales=3, piezas=3):
+                return self.leer()
+            d.update(salud=100, energia=100)
+            mensaje = tr("Traje reparado. Energía al máximo. Recibes tres unidades de cada recurso.")
+        else:
+            coste = ({}, {}, {"agua": 2}, {"materiales": 2, "piezas": 2})[d["sector"]]
+            if not RI.gastar(p, **coste):
+                self.destino = 2 if 2 not in self.visitados else 3
+                return self.leer(tr("Faltan recursos. Recoge o compra un lote."))
+            mensaje = (tr("La radio capta los golpes de un piloto atrapado en el Sol de Sal."),
+                       tr("Liberas al piloto. Te da las coordenadas de un refugio."),
+                       tr("Vuelve el riego. La cosecha alimentará al convoy."),
+                       tr("El faro ilumina los muelles. El convoy puede partir."))[d["sector"]]
+        self.visitados.add(n)
+        d["paradas"] = sorted(self.visitados)
+        self.destino = 4 if 1 in self.visitados else 1
+        self.leer(mensaje)
+
+    def siguiente(self):
+        d = self.d
+        sector = d["sector"] + 1
+        if sector == len(SECTORES):
+            if not RI.abastecer(self.p, agua=5, materiales=5, piezas=5):
+                return
+            n = d.get("convoyes")
+            d["convoyes"] = n + 1 if type(n) is int and n > 0 else 1
+        for k in ("paradas", "pos", "patrulla"):
+            d.pop(k, None)
+        d.update(salud=100, energia=100, sector=sector % len(SECTORES))
+        if sector == len(SECTORES):
+            self.app.cerrar(self)
+            return self.anunciar(tr("Convoy a salvo. Recibes cinco unidades de cada recurso. Puedes iniciar otra expedición."))
+        self.cargar(sector)
+        self.al_entrar()

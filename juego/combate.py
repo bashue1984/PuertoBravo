@@ -2,7 +2,7 @@
 from . import traje_sigilo_estado as TS
 from .antichauvinismo import ataque
 from .menus import Menu, Opcion
-from . import aspersores, equitacion, implementos_montados, magia, magia_combate, pacifismo
+from . import armas_epocas, aspersores, equitacion, implementos_montados, magia, magia_combate, pacifismo
 from . import proteccion_jugador as PJ, continuacion_vida, espiritu, posesion_estado as PE, inventario_npc as IN, control_actor as CA
 from .i18n import tr
 from . import ediciones_frente, puesto_fijo, retransmisiones
@@ -51,6 +51,9 @@ def ficha_corta(a):
 
 def ficha_arma(a):
     """Daño, alcance, cadencia y precisión de un arma, con palabras y con cifras. Sale de los datos del arma, así que vale para las de los mods."""
+    if a.get("proyectil_historico"):
+        return tr("Daño: {dano}. Alcance: {alcance} metros. Tiempo entre disparos: {cadencia} s. Q fija el objetivo, Espacio dispara y R recarga.").format(
+            dano=a["dano"], alcance=a["alcance"], cadencia=a["cadencia"])
     if a.get("vigilancia"):
         return tr("No dispara ni explota. Cada objetivo nuevo utiliza un dispositivo. El micrófono y el localizador se consultan desde el móvil.")
     dano, alcance, cad, prec = float(a.get("dano", 0)), float(a.get("alcance", 0)), float(a.get("cadencia", 1) or 1), float(a.get("precision", 1))
@@ -241,10 +244,13 @@ class Combate:
         a = self.arma()
         if a["tipo"] not in ("fuego", "explosivo"):
             return
+        proyectil = a.get("proyectil_historico")
+        if proyectil and not armas_epocas.disponible(self):
+            return
         m = j.armas[j.arma]
         falta = self.capacidad(j.arma) - m["cargador"]
         if falta <= 0:
-            self.decir(tr("El cargador está lleno."), True)
+            self.decir(tr("Ya hay un proyectil preparado.") if proyectil else tr("El cargador está lleno."), True)
         elif m["reserva"] <= 0:
             self.app.son("error")
             self.decir(tr("No te queda munición de reserva."), True)
@@ -252,8 +258,10 @@ class Combate:
             n = min(falta, m["reserva"])
             m["cargador"] += n
             m["reserva"] -= n
-            j.t_ataque = 0.9
+            j.t_ataque = max(j.t_ataque, 0.9) if proyectil else 0.9
             self.son(a.get("sonido_recarga", "recarga"), vol=0.7)
+            if proyectil:
+                self.decir(municion_txt(a, m), True)
 
     # --------------------------------------------------------------- objetivos
     def alcance_avistar(self):
@@ -369,6 +377,8 @@ class Combate:
         puesto = puesto_fijo.perfil(self)
         if puesto is None and vigilancia_armas.atacar(self):
             return
+        if puesto is None and self.arma().get("proyectil_historico") and not armas_epocas.disponible(self):
+            return
         if puesto is None and j.veh is not None and self.arma()["tipo"] == "fuego" and not self.sis.ventanillas.antes_de_disparar():
             return                                               # con la ventanilla subida, no a través del cristal (1.8.6, foro 1073)
         if puesto is None and self.arma().get("especial") == "aspersor":
@@ -418,8 +428,9 @@ class Combate:
             if not self.truco_municion(a):
                 m["cargador"] -= 1
             desgaste = self.sis.desgaste.disparo(j.arma)
-            self.cm_disparo(x, y)                                # los casquillos quedan en el suelo (pruebas_crimen.py)
-            self.sis.heridas.al_disparar(m, a)                   # el silenciador que se gasta, la munición y la pólvora (heridas.py)
+            if not a.get("proyectil_historico"):
+                self.cm_disparo(x, y)                            # los casquillos quedan en el suelo (pruebas_crimen.py)
+                self.sis.heridas.al_disparar(m, a)               # el silenciador que se gasta, la munición y la pólvora (heridas.py)
             self.app.vibrar(0.35, 0.1, 70)                       # el retroceso en el mando, se acierte o no
             if m.get("silenciador") or self.sis.heridas.silenciosa(a):      # con silenciador o subsónica: un chasquido seco, y nadie se entera
                 self.son(a["sonido"], vol=0.3, tono=random.uniform(1.5, 1.6))
@@ -491,17 +502,22 @@ class Combate:
         if getattr(self, "cubierto", None):
             prob *= 0.85                                         # desde detrás de algo se apunta peor
         if random.random() > prob:
-            if fuego:
+            if a.get("proyectil_historico"):
+                self.son("golpe", xy=(o.x, o.y), ref=8, maxd=120, vol=.35)
+            elif fuego:
                 self.son("bala_impacto", xy=(o.x + random.uniform(-2, 2), o.y + random.uniform(-2, 2)), ref=8, maxd=120, vol=0.6)
                 self.sis.heridas.al_fallar(o, a)                 # rebotes y fuego de supresión (heridas.py)
             return
         if self.cfg["aviso_acierto"]:                        # has dado: un toque agudo y un golpe corto en el mando
             self.son("tono_objetivo", cat="interfaz", vol=0.45, tono=self.tono_acierto(o, a["dano"]))      # más agudo cuanto menos le queda, con su opción
             self.app.vibrar(0.15, 0.8, 90)
+        if a.get("proyectil_historico"):
+            self.son("golpe", xy=(o.x, o.y), ref=10, maxd=150)
         if isinstance(o, Vehiculo) and caos.vehiculo_herido(self, o, a, fuego):      # uno de la calle: chapa, cristales, quien va dentro y la ley (caos.py)
             pass
         elif isinstance(o, Vehiculo):
-            self.son("bala_impacto", xy=(o.x, o.y), ref=10, maxd=150)
+            if not a.get("proyectil_historico"):
+                self.son("bala_impacto", xy=(o.x, o.y), ref=10, maxd=150)
             self.danar_vehiculo(o, a.get("contra_fs", a["dano"] * 0.55) * self.sis.heridas.factor_vehiculo(a), arma_jugador=True)
         else:
             if not fuego:

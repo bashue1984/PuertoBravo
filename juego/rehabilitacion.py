@@ -7,10 +7,10 @@ import math
 
 from .i18n import tr
 from .menus import Menu, Opcion
-from . import fabricacion_vehiculos
+from . import fabricacion_vehiculos, recursos_infinitos as RI
 
 
-COMPONENTES = "componentes_vehiculo"
+COMPONENTES = RI.COMPONENTES
 EDIFICIOS = {
     "fabrica": {"precio": 125000, "obras": 45000, "horas": 8, "ingresos": 600, "reciclaje": True},
     "pl_control": {"precio": 200000, "obras": 80000, "horas": 12, "ingresos": 800, "reciclaje": False},
@@ -197,9 +197,11 @@ def menu_componentes(p):
         if resultado.get("texto"):
             p.decir(resultado["texto"], True)
         m.refrescar()
-    m = Menu(p.app, lambda: tr("Componentes de vehículos: {cantidad}").format(cantidad=_entero(p.j.objetos.get(COMPONENTES))), [
+    m = Menu(p.app, lambda: tr("Piezas de máquinas y tecnología infinitas") if RI.piezas(p) else
+             tr("Componentes de vehículos: {cantidad}").format(cantidad=_entero(p.j.objetos.get(COMPONENTES))), [
         Opcion(tr("Reparar el vehículo que ocupas o acabas de dejar cerca"), reparar,
-               ayuda=tr("Consume componentes reales según los daños, el pinchazo y la revisión pendiente. No añade combustible. El truco de vehículo indestructible exime solo al vehículo que ocupas."))])
+               ayuda=RI.ayuda(p, "piezas_infinitas") if RI.piezas(p) else
+               tr("Consume componentes reales según los daños, el pinchazo y la revisión pendiente. No añade combustible. El truco de vehículo indestructible exime solo al vehículo que ocupas."))])
     p.app.abrir(m)
 
 

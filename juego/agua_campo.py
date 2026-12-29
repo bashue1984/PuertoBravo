@@ -23,7 +23,7 @@ Subsistema p.sis.agua_campo; el estado en j.agua_campo (estado_campo.py). Su men
 """
 import random
 
-from . import contenido, cultivo, huerto, ocio
+from . import contenido, cultivo, huerto, ocio, recursos_infinitos as RI
 from . import trabajos_mundo as TM
 from .ajustes import Ajustes
 from .formato import euros
@@ -117,10 +117,12 @@ class AguaCampo(Subsistema):
         """La parcela va a regar: gasta el agua de un riego. Devuelve por qué no se puede, o nada si se ha podido."""
         if not self.riego_si():
             return ""
-        hay, pide = self.dotacion(), self.m3_riego()
-        if hay < pide:
-            return AJ.frase("frases_sin_agua", m3=hay, riego=pide)
-        self.st.dotacion = hay - pide
+        pide = self.m3_riego()
+        if not RI.agua(self.p):
+            hay = self.dotacion()
+            if hay < pide:
+                return AJ.frase("frases_sin_agua", m3=hay, riego=pide)
+            self.st.dotacion = hay - pide
         self._stat("m3_regados", pide)
         return ""
 
@@ -340,7 +342,8 @@ class AguaCampo(Subsistema):
     def estado_txt(self):
         partes = []
         if self.riego_si():
-            partes.append(tr("Agua de riego de tu parcela: te quedan {m3} metros cúbicos esta estación; un riego gasta {r}").format(m3=self.dotacion(), r=self.m3_riego()))
+            partes.append(tr("Agua infinita") if RI.agua(self.p) else
+                          tr("Agua de riego de tu parcela: te quedan {m3} metros cúbicos esta estación; un riego gasta {r}").format(m3=self.dotacion(), r=self.m3_riego()))
         if self.st.sequia:
             partes.append(tr("hay sequía declarada"))
         if self.st.seguro:

@@ -228,6 +228,14 @@
       "ayuda": "Recibes las armas que te falten, cargadas y con munición. Se añaden todas las mejoras compatibles a las nuevas y a las que ya tienes, sin cambiar su munición ni tu selección. En solitario también se incluye el equipo especial registrado, sin activar otros trucos. Abre I y elige Armas."
     },
     {
+      "id": "poderes_compatibles",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Poderes compatibles",
+      "ayuda": "Combina mejoras biónicas, poderes psiónicos y magia estelar sin excluir especialidades. Solo sin conexión."
+    },
+    {
       "id": "todos_hechizos",
       "categoria": "dinero",
       "tipo": "interruptor",
@@ -1544,6 +1552,30 @@
       "donde": "solo",
       "nombre": "Alimentos infinitos",
       "ayuda": "En Inventario, Comida y bebida, Comida y compra que llevas, elige comida fresca, podrida, envenenada o podrida y envenenada. Tu bolsa y tus cocinas no se quedan sin comida y lo fresco no caduca. Se mantienen los límites de la bolsa y las reglas de comida peligrosa. Solo sin conexión."
+    },
+    {
+      "id": "agua_infinita",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Agua infinita",
+      "ayuda": "Riega tu parcela, construye y usa la manguera de bomberos incluso sin agua. Para beber, abre Comida y compra que llevas en el inventario. Solo sin conexión."
+    },
+    {
+      "id": "materiales_infinitos",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Materiales de construcción infinitos",
+      "ayuda": "Construye, trabaja la madera y fabrica productos en tus anexos sin gastar materiales, aunque no tengas existencias. Se mantienen los permisos, planos y tiempos habituales. Solo sin conexión."
+    },
+    {
+      "id": "piezas_infinitas",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Piezas de máquinas y tecnología infinitas",
+      "ayuda": "Construye máquinas y tecnología, fabrica vehículos y repara con componentes sin gastar piezas, aunque no tengas ninguna. Los demás costes se mantienen. Solo sin conexión."
     },
     {
       "id": "baterias_infinitas",

@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "Agua infinita": "无限用水",
+    "Riega tu parcela, construye y usa la manguera de bomberos incluso sin agua. Para beber, abre Comida y compra que llevas en el inventario. Solo sin conexión.": "即使水已用完，也能灌溉农田、建造和使用消防水带。要喝水，请在物品栏中打开“随身携带的食物与食材”。仅限离线使用。",
+    "Materiales de construcción infinitos": "无限建筑材料",
+    "Construye, trabaja la madera y fabrica productos en tus anexos sin gastar materiales, aunque no tengas existencias. Se mantienen los permisos, planos y tiempos habituales. Solo sin conexión.": "建造、做木工或在附属车间生产商品时不消耗材料，即使库存为空也能动工。许可、图纸和工时要求照常生效。仅限离线使用。",
+    "Piezas de máquinas y tecnología infinitas": "无限机械与科技零件",
+    "Construye máquinas y tecnología, fabrica vehículos y repara con componentes sin gastar piezas, aunque no tengas ninguna. Los demás costes se mantienen. Solo sin conexión.": "制造机械、科技设备和载具或用零件维修时不消耗零件，即使没有零件也能进行。其他费用照常收取。仅限离线使用。",
+    "Beber agua de la reserva": "喝储备水",
+    "Bebe agua sin gastar dinero ni usar las botellas que llevas.": "喝水时无需花钱，也不会用掉随身携带的瓶装水。",
+    "Materiales de construcción": "建筑材料",
+    "Manguera abierta. Agua infinita.": "消防水带已开启。无限用水。"
+  }
+}

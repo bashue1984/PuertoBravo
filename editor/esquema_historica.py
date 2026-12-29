@@ -82,6 +82,26 @@ def aplicar(esquemas, secciones):
             dict(k="testigo", e=tr("Testigo"), t="texto", req=True),
         ],
     }
+    esquemas["arma_asedio"] = {
+        "titulo": tr("Arco y armas de asedio"), "resumen": lambda d: d.get("nombre", ""),
+        "campos": [
+            dict(k="id", e=tr("Identificador"), t="opcion", req=True,
+                 ops=[("hist_arco", tr("Arco de caza")), ("hist_balista", tr("Balista")),
+                      ("hist_catapulta", tr("Catapulta")), ("hist_trabuquete", tr("Trabuquete"))]),
+            dict(k="nombre", e=tr("Nombre"), t="texto", req=True),
+            dict(k="desc", e=tr("Descripción"), t="texto", req=True),
+            dict(k="unidad", e=tr("Cómo se dice su munición"), t="texto", req=True,
+                 ayuda=tr("En singular y en plural, separados por una barra: granada|granadas, cohete|cohetes. Vacío, bala|balas.")),
+            dict(k="dano", e=tr("Daño"), t="entero", minimo=1, maximo=1000, req=True),
+            dict(k="alcance", e=tr("Alcance en metros"), t="entero", minimo=1, maximo=1000, req=True),
+            dict(k="cadencia", e=tr("Segundos entre ataques"), t="entero", minimo=1, maximo=100, req=True),
+            dict(k="precision", e=tr("Precisión, de 0 a 1"), t="decimal", minimo=0, maximo=1, req=True),
+            dict(k="ruido", e=tr("Ruido, de 0 a 3"), t="entero", minimo=0, maximo=3, req=True),
+            dict(k="balas", e=tr("Proyectiles de reserva por lote"), t="entero", minimo=1, maximo=1000, req=True),
+            dict(k="precio", e=tr("Precio"), t="entero", minimo=1, maximo=1000000, req=True),
+            dict(k="precio_balas", e=tr("Precio de la munición"), t="entero", minimo=1, maximo=1000000, req=True),
+        ],
+    }
     esquemas["hechizo_historico"] = {
         "titulo": tr("Hechizo"), "resumen": lambda d: d.get("nombre", ""),
         "campos": [
@@ -121,6 +141,7 @@ def aplicar(esquemas, secciones):
             dict(k="lugares_hogar", e=tr("Solares familiares históricos"), t="textos"),
             dict(k="lugares_vecinos", e=tr("Casas de la otra familia"), t="textos"),
             dict(k="hospitales", e=tr("Hospitales históricos"), t="textos"),
+            dict(k="asedio", e=tr("Arco y armas de asedio"), t="lista", sub="arma_asedio"),
             dict(k="hechizos", e=tr("Grimorio"), t="lista", sub="hechizo_historico"),
             dict(k="viajes", e=tr("Rutas de otras épocas"), t="lista", sub="viaje_historico"),
             dict(k="paisajes", e=tr("Senderos y climas"), t="lista", sub="paisaje_epoca"),

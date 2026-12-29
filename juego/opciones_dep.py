@@ -281,7 +281,7 @@ def menu_buscar(app, registro):
 # otras o se ponen las suyas (Opciones, Partidas guardadas). Las de sonido, voz, orientación y teclas son de cada jugador.
 FOTO = ("dificultad", "velocidad_juego", "tiempo_extra", "reflejos_solos", "punteria", "pacifismo", "antichauvinismo", "invulnerable", "sin_policia", "fuego_amigo", "escolta_misiones", "ayuda_persecucion", "guardias_robo",
         "velocidad_edad", "brotes_ficticios", "brotes_delictivos",
-        "comida_peligrosa", "compartir_nevera", "epoca_magia", "heredar_viviendas_familia", "vida_comunidades",
+        "comida_peligrosa", "compartir_nevera", "epoca_magia", "epoca_orbita", "heredar_viviendas_familia", "vida_comunidades",
         "patrimonio_visitas", "ayudas_movilidad", "servicios_mayores", "instalaciones_ocio", "emisoras_locales",
         "mod_enemigos", "mod_policia", "mod_dinero", "vida_realista", "ritmo_necesidades", "ir_al_bano",
         "bano_reaccion", "bano_recarga_auto", "elecciones_votar", "muelle_gente", "persona_esquiva",

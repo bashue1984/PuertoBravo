@@ -1,0 +1,20 @@
+{
+  "textos": {
+    "Arco de caza": "Arco de caça",
+    "Arco de la Edad del Bronce. Dispara una flecha silenciosa cada vez.": "Arco da Idade do Bronze. Dispara uma flecha por vez, em silêncio.",
+    "flecha|flechas": "flecha|flechas",
+    "Balista": "Balista",
+    "Máquina romana de tiro preciso. Lanza un virote pesado.": "Máquina romana de grande precisão. Dispara um virote pesado.",
+    "virote|virotes": "virote|virotes",
+    "Catapulta": "Catapulta",
+    "Máquina romana que lanza una piedra. Dispara más a menudo que el trabuquete.": "Máquina romana que lança uma pedra. Dispara com mais frequência que o trabuco.",
+    "piedra|piedras": "pedra|pedras",
+    "Trabuquete": "Trabuco",
+    "Máquina medieval de gran alcance. Lanza una piedra pesada y tarda en volver a disparar.": "Máquina medieval de longo alcance. Lança uma pedra pesada e demora a disparar de novo.",
+    "Arco y armas de asedio": "Arco e armas de cerco",
+    "Proyectiles de reserva por lote": "Projéteis de reserva por pacote",
+    "Compra piezas históricas o repón flechas, virotes, piedras y munición de fusil.": "Compre armas históricas ou reponha flechas, virotes, pedras e munição de fuzil.",
+    "Ya hay un proyectil preparado.": "Já há um projétil carregado.",
+    "Daño: {dano}. Alcance: {alcance} metros. Tiempo entre disparos: {cadencia} s. Q fija el objetivo, Espacio dispara y R recarga.": "Dano de {dano}. Alcance de {alcance} metros. Intervalo de {cadencia} s entre disparos. Pressione Q para fixar o alvo, Espaço para disparar e R para recarregar."
+  }
+}

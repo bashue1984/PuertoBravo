@@ -1,8 +1,12 @@
-# Propuesta para el futuro extraterrestre de Puerto Bravo
+# Estación Meridiano, 2186
 
-Documento de diseño para una entrega posterior. Los lugares y el encargo que siguen son propuestas originales. No hay cambios de mapas ni archivos de audio en esta entrega.
+La expedición de Puerto Bravo se juega desde el teléfono. En Vida de otras épocas o Contacto alienígena se abre un recorrido por cuatro mapas originales. Las flechas recorren los pasillos, las paradas se eligen con L o G, y el emisor, las patrullas y los poderes se resuelven por turnos. El diseño usa la navegación y los sonidos ya presentes en Puerto Bravo.
 
-## Un rescate que cambia las rutas
+La radio de la aduana conduce al piloto del Sol de Sal. Después de rescatarlo, el jugador puede reactivar el riego del refugio y reparar el faro de Puerto Eclipse. Cada sector dispone de suministros y un taller. La tregua permite completar el viaje sin bajas. Los aliados rescatados en la ciudad reconocen las victorias sobre los corsarios humanos y alienígenas. La partida guarda el sector, la posición, el estado de la patrulla, el equipo y las paradas completadas.
+
+## Posibles ampliaciones del rescate
+
+Las siguientes rutas alternativas y las grabaciones propuestas al final quedan pendientes de estudio.
 
 1. En la aduana del asteroide se oyen dos peticiones de ayuda a la vez. La radio permite repetir cada una por separado. El jugador puede intervenir, pedir mediación o seguir de viaje.
 2. En el remolcador civil, el piloto ofrece llevar a los pasajeros al refugio orbital o a un puerto neutral. Los pasajeros tienen voz y voto. Se puede negociar una tercera ruta y terminar el rescate sin disparar.

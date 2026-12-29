@@ -432,6 +432,13 @@ def test_arma_introducida_llega_al_npc_por_el_arsenal_real(robot, monkeypatch):
     a, blanco = p.crear_aliado(), p.crear_aliado()
     a.bid, a.de_banda, a.arma = f["id"], True, ident
     blanco.x, blanco.y = a.x + 5, a.y
+    # La única bala llegó al armero después de entregar el arma vacía.
+    equipo = p.sis.arsenal.equipo(f["id"])
+    assert p.sis.arsenal.lleva(equipo, ident) == 0
+    dano, sonido, _ = p.sis.arsenal.ataque(a, blanco, 0.1)
+    assert (dano, sonido) == (0, "recarga")
+    assert p.sis.arsenal.lleva(equipo, ident) == 1 and p.j.arsenal.municion[ident] == 0
     dano, sonido, _ = p.sis.arsenal.ataque(a, blanco, 0.1)
     assert dano > 0 and sonido == p.armas_d[ident]["sonido"]
+    assert p.sis.arsenal.lleva(equipo, ident) == 0
     assert p.j.arsenal.municion[ident] == 0
