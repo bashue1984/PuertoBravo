@@ -153,6 +153,8 @@ def vida_social(p, directo=None):
                         app.son("error")
                         app.decir(tr("Estás en mitad de una misión. La cita, mejor cuando acabes."), True)
                         return
+                    if encuentros.aplazar_pareja(p, pers):
+                        return
                     if j.estrellas:
                         app.son("error")
                         app.decir(tr("Con la policía detrás no es momento de citas."), True)
@@ -179,6 +181,8 @@ def vida_social(p, directo=None):
                     return
                 if not en_mi_mapa():
                     return lejos()
+                if encuentros.aplazar_pareja(p, pers):
+                    return
                 if j.estrellas:
                     app.son("error")
                     app.decir(tr("Con la policía detrás no es momento de citas."), True)
@@ -291,6 +295,8 @@ def vida_social(p, directo=None):
                 app.decir(tr('{nombre} te dice que prefiere ir despacio.').format(nombre=(pers['nombre'])), True)
                 return
             if p.sis.esquiva.veto_decir(pid, "noche"):           # con ella, solo siendo pareja y tras unos días (esquiva.py)
+                return
+            if encuentros.aplazar_pareja(p, pers, noche=True):
                 return
             if j.estrellas:
                 app.son("error")

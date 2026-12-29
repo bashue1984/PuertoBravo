@@ -373,7 +373,7 @@ def _planear(p, q, destino=None, *, sin_ofertas=None):
         return False                 # no abandonar una proyección interior todavía activa
     necesidad = max(CAMPOS, key=lambda k: getattr(q, k))
     ganas = getattr(q, "ganas_bano", 0)
-    if ganas >= bano.AJ("aviso") and ganas >= getattr(q, necesidad) and SC.activo_npc(p, q):
+    if ganas >= SC.umbral_busqueda(p) and ganas >= getattr(q, necesidad) and SC.activo_npc(p, q):
         necesidad = "ganas_bano"
     elif necesidad == "suciedad" and (getattr(q, "ciclo_vida", None) or {}).get("aseo_cuidadoso"):
         if q.suciedad < 45:

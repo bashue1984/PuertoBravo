@@ -597,6 +597,7 @@ class Cabina:
         self.tipo_linea = self.linea.get("tipo", "pasajeros")
         self.R = servicio["R"]
         self.mod = self.R["modelo"]
+        self.sanitario_a_bordo = self.mod
         self.tranvia = self.R["tranvia"]
         self.mercancias = self.tipo_linea == "mercancias"
         self.viajeros = self.modo == "trabajo" and not self.mercancias

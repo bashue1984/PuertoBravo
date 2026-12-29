@@ -87,12 +87,17 @@ from . import bingo, menus_contrabando, venta_lugares, taxi_alquilado
 cerrado_hasta = epocas.cerrado_hasta
 
 
-def _ampliar_edificio(p, l, menu):
+def _ampliar_edificio(p, l, menu, *, ocio_abierto=False):
     if not isinstance(menu, Menu):
         return
     rehabilitacion.opciones_lugar(p, l, menu)
     combate_interiores.con_menu(p, l, menu)
     ciclo_vida.opciones_lugar(p, l, menu)
+    # Las iglesias y otros locales abren su propio menú. Ocio entra antes de fijar _local.
+    # Solo se añade el servicio al menú de una visita, nunca se abre una puerta para ofrecerlo.
+    if (menu.escapable and getattr(menu, "_bano_en_menu", None) is not l
+            and (getattr(p, "_local", None) is l or ocio_abierto) and p.sis.bano.tiene(l)):
+        ampliar_menu(menu, "bano", lambda: p.sis.bano.opciones_lugar(l))
     ampliar_menu(menu, "cuidados_mayores", lambda: menus_cuidados_mayores.opciones_lugar(p, l, menu))
     ampliar_menu(menu, "patrimonio", lambda: p.sis.patrimonio.opciones_lugar(l, menu))
     # Los turnos de las áreas ya los aporta oficios_jugados.extras, incluso al refrescar el menú.
@@ -253,7 +258,7 @@ def lugar(p, l, *, ampliar_sin_menu=False, pasajero=False):
         if not solo_vehiculo and ocio.menu_lugar(p, l, mas=bool(oficios_jugados.extras(p, l))):              # la bolera, el club deportivo, el hipódromo, el coto o el campo de golf (1.8.0)
             if app.pila:
                 oficios_jugados.en_menu(p, l, app.pila[-1])
-                _ampliar_edificio(p, l, app.pila[-1])
+                _ampliar_edificio(p, l, app.pila[-1], ocio_abierto=True)
             return
         if ((ampliar_sin_menu or j.veh and not solo_vehiculo) and rehabilitacion.local(p)
                 and (rehabilitacion.ficha(l) or combate_interiores.es_edificio(l))
@@ -416,6 +421,7 @@ def _menu_lugar(p, l, ops, intro=None):
     ops = __import__("juego.golpes_oficios", fromlist=["x"]).con_lugar(p, l, ops)      # uniformes, retos a navaja, sitios, materiales, asignaturas (1.8.3)
     ops = oficios_jugados.con_lugar(p, l, ops)                   # trabajar de enfermero, abogado, socorrista... (1.8.6, issue 141)
     m = Menu(p.app, lambda: tr('{nombre}. Tienes {dinero} euros').format(nombre=(l.nombre), dinero=(p.j.dinero)), ops, intro=intro)
+    m._bano_en_menu = l   # golpes_oficios.con_lugar ya lo genera al refrescar
     p.app.abrir(m)
     return m
 

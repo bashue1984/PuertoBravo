@@ -4,7 +4,7 @@ import uuid
 from random import random
 
 from . import bano, ciclo_vida, delitos_peatones as calle, espiritu_estado, estres_personas
-from . import justicia_npc as J, necesidades_npc as N, posesion_estado, traje_sigilo_estado
+from . import justicia_npc as J, necesidades_npc as N, pacifismo, posesion_estado, traje_sigilo_estado
 from . import trato_privado, trucos_armas, trucos_policia, trucos_robo, trucos_supervivencia
 from .i18n import tr
 
@@ -44,14 +44,17 @@ def _blanco(p, q):
     return elegido
 
 
-def decidir(p, q, *, al_buscar=False):
+def decidir(p, q, *, al_buscar=False, reaccion="normal"):
     """Una sola decisión al cruzar el aviso. Si no actúa, sigue su rutina normal."""
     if (not N.humano(q) or p.interior or not p.vida_realista() or bano.modo(p) != "realista"
             or getattr(q, "ganas_bano", 0) < bano.AJ("aviso" if al_buscar else "urge") or not calle._calle(p)
-            or not _autor(p, q) or random() >= .08):
+            or not _autor(p, q) or (reaccion == "normal" and random() >= .08)):
         return False
-    victima = _blanco(p, q) if random() < .2 else None
-    if victima is not None and trato_privado.iniciativa_npc(p, q, victima):
+    dirigida = reaccion == "dirigir"
+    victima = _blanco(p, q) if dirigida or (reaccion == "normal" and random() < .2) else None
+    if dirigida and (victima is None or pacifismo.activo(p)):
+        return False
+    if reaccion == "normal" and victima is not None and trato_privado.iniciativa_npc(p, q, victima):
         return True
     q.ganas_bano = 0.
     visto = not traje_sigilo_estado.activo(p, q) and J.observado(p, q, victima)

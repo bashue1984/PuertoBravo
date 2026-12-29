@@ -94,7 +94,14 @@ def _marcar_otra(p, modelo):
     datos = dict(modelo=modelo["nombre"], localidad=mapa.nombre)
     if estacion is not None:
         _cerrar_menus(p)
-        p.fijar_gps(estacion.x, estacion.y, estacion.nombre, radio=6)
+        g = p.fijar_gps(estacion.x, estacion.y, estacion.nombre, radio=6)
+        # Mantén la estación de salida para el viaje normal y la plaza como destino final.
+        llegada = _estacion(mapa, estacion.tipo)
+        if llegada is not None:
+            xy = mas_cercano(plazas(p, mapa, modelo["id"]), (llegada.x, llegada.y))
+            if xy is not None:
+                g["final"] = llegada.id
+                g["final_marca"] = dict(mapa=mapa.id, nombre=modelo["nombre"], x=xy[0], y=xy[1])
         if medio == "tren":
             texto = tr("Según las plazas de hoy, en {localidad} hay aparcado un vehículo del modelo {modelo}. GPS marcado a {estacion}: toma el tren.")
         else:

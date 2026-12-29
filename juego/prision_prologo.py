@@ -12,6 +12,7 @@ from . import posesion_estado as PE, nucleo_estado as NE
 from . import identidad_prision as IP, espiritu_estado, custodia_prision, guardias_prision
 from . import seleccion_robo, vehicle_conversion, pactos_penal as pactos, ronda_social
 from . import menus_infancia_diario as expediente
+from . import espera_prision
 from .entidades import Persona
 from .estado_infancia import prision
 from . import estres_personas as EP
@@ -149,7 +150,15 @@ def pedir_rapido(p):
             datos(p)["prision_rapida"] = True
             while p.app.pila and p.app.pila[-1] is not getattr(p, "_combate_interior", None):
                 p.app.cerrar(p.app.pila[-1])
-    m = Menu(p.app, aviso, [
+            if espera_prision.disponible(p):
+                d = datos(p)
+
+                def avanzar():
+                    return paso_rapido(p) and d.get("prision_rapida")
+
+                p.app.abrir(espera_prision.Espera(p, avanzar, al_cerrar=lambda: d.update(prision_rapida=False),
+                                                  con_comidas=True))
+    m = MJ.MenuPrision(p, aviso, [
         Opcion(tr("Seguir jugando sin adelantar el tiempo"), lambda: p.app.cerrar(m)),
         Opcion(tr("Cumplir la condena más deprisa"), confirmar,
                ayuda=tr("Confirma el avance automático del calendario hasta cumplir la condena. Respeta la velocidad de envejecimiento y la inmortalidad elegidas; puedes pausarlo desde el menú de prisión."))])
@@ -596,7 +605,7 @@ class Escena(CI.Escena):
             self.acatar()
         return True
 
-    def conversar(self, q, desde_lista=False):
+    def conversar(self, q):
         p = self.p
         if not self.vigente_en(self):
             return
@@ -605,8 +614,7 @@ class Escena(CI.Escena):
                 p.decir(tr("Esa persona no está disponible."), True)
                 return
             if q.prision_guardia:
-                dialogo = not desde_lista or p.modo_adulto() or NE.miembro(p, q) or p.sis.nucleo.acepta(q)
-                if not q.hostil and dialogo and self.guardado(lambda: pactos.conversar(self, q)):
+                if not q.hostil and self.guardado(lambda: pactos.conversar(self, q)):
                     return
                 if self.visita is not None and not q.hostil:
                     return self.menu_estado(p)
@@ -691,7 +699,7 @@ class Escena(CI.Escena):
         def elegir(q):
             if self.vigente_en(m):
                 self.app.cerrar(m)
-                self.conversar(q, desde_lista=True)
+                self.conversar(q)
 
         opciones = []
         with self.contexto():
@@ -874,7 +882,7 @@ class Escena(CI.Escena):
         with self.contexto():
             if ev.mod & pygame.KMOD_SHIFT:
                 # Sin una elección expresa, el atajo de la calle vendería el vehículo ocupado.
-                if p.j.veh is not None and seleccion_robo.obtener_seleccion(p) not in self.gente:
+                if p.j.veh is not None and seleccion_robo.obtener_seleccion(p) not in self.gente + self.perseguidores:
                     if vehicle_conversion.enabled(p):
                         p.decir(tr("No tienes un objetivo real disponible fijado con la Q."), True)
                     return
@@ -882,7 +890,8 @@ class Escena(CI.Escena):
             if not p.truco("teletransporte_u"):
                 return
             q = seleccion_robo.obtener_seleccion(p) or self.objetivo
-            if not self.disponible(q) or not self.mundo.transitable(q.x, q.y):
+            perseguidor = q in self.perseguidores and seleccion_robo.registrada(p, q) and not A.inmovil(p, q)
+            if not (perseguidor or self.disponible(q)) or not self.mundo.transitable(q.x, q.y):
                 p.app.son("error")
                 p.decir(tr("No tienes un objetivo real disponible fijado con la Q."), True)
                 return
@@ -943,7 +952,8 @@ class Escena(CI.Escena):
             CI.antes_transicion(self.p)
             return
         if self.prologo and datos(self.p).get("prision_rapida"):
-            self.guardado(lambda: paso_rapido(self.p))
+            if self.app.pila and self.app.pila[-1] is self:
+                self.guardado(lambda: paso_rapido(self.p))
             return
         antes_y = self.xy[1]
         super().actualizar(dt)

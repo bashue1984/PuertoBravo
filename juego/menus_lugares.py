@@ -47,6 +47,7 @@ def _menu(p, l, ops, intro=None, clase=Menu):
     ops = __import__("juego.golpes_oficios", fromlist=["x"]).con_lugar(p, l, ops)      # uniformes, retos a navaja, sitios, materiales, asignaturas (1.8.3)
     ops = oficios_jugados.con_lugar(p, l, ops)                   # los oficios, los deportes, los alquileres... como en menus_lugar._menu_lugar
     m = clase(p.app, lambda: tr('{nombre}. Tienes {dinero} euros').format(nombre=(l.nombre), dinero=(p.j.dinero)), ops, intro=intro)
+    m._bano_en_menu = l   # golpes_oficios.con_lugar ya lo genera al refrescar
     p.app.abrir(m)
     return m
 

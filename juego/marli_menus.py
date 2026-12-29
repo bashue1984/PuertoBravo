@@ -7,7 +7,7 @@ mientras su menú está abierto y se calla al salir (PaisajeCabana, en app.tarea
 """
 import random
 
-from . import contenido, joyeria
+from . import contenido, joyeria, tiempo_juntos
 from . import marli as MR
 from .ajustes import quien_es
 from .formato import euros
@@ -232,6 +232,13 @@ def opciones_cabana(p, caja):
            Opcion(tr("Preparar algo de lo que te ha enseñado"), lambda: menu_preparar(p),
                   ayuda=tr("Con lo que sabes y los ingredientes, preparas pociones y amuletos que se usan desde el móvil.")),
            ]
+    def amistad():
+        if st.amistad < 100:
+            _sumar_amistad(p, 10)
+        return st.amistad
+
+    ops.extend(tiempo_juntos.en_visita(p, lambda: caja[0], p.lugares[MR.LUGAR], tr("Marli"),
+               lambda: p.j.marli is st and st.conocida and MR.activo(p) and contenido.permite(p, "marli"), amistad))
     if puede_coquetear(p):
         ops.append(Opcion(tr("Coquetear con Marli"), lambda: coquetear(p),
                           ayuda=tr("Si os conocéis lo bastante, le gusta; si vas deprisa, te frena. Una vez al día. Decide ella.")))

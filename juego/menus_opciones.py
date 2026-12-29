@@ -797,7 +797,7 @@ def opciones(app, abrir=True, construir=False):
                        "del juego más corto de lo normal no suben más deprisa en tiempo real: realista, pero sin agobiar. Con muy suave, más despacio todavía. Con "
                        "realista, al ritmo del reloj del juego, como antes: con un día corto, se nota mucho. Dormir repara igual con cualquiera: siete horas."),
                     depende=D("vida_realista")),
-            *bano.opciones(lista_p, D), *menus_cocina.opciones(lista_p),      # ir al baño (1.8.5, issue 114); la cocina con la nevera vacía
+            *menus_cocina.opciones(lista_p),      # la cocina con la nevera vacía
             *cafeina.opciones(lista_p, D),      # el café y las bebidas energéticas contra el sueño (1.8.4, foro)
             *caos.opciones(lista_p, si_no, D),      # atacar a la gente y destrozar vehículos, con consecuencias (1.8.4, issue 92)
             *desarme.opciones(lista_p, D),      # desarmar con los puños (1.8.5, foro 976)
@@ -805,6 +805,8 @@ def opciones(app, abrir=True, construir=False):
             *combate_mas.opciones(si_no),      # rehenes y remates (1.8.6, issue 143)
             *heridas.opciones(si_no, lista_p), *proteccion_piezas.opciones(lista_p, D),      # la protección por piezas; dónde te dan, hemorragias, munición, rebotes, supresión... (1.8.6, issue 143)
         ], tr("Dificultad, puntería y asistencias.")),
+        seccion(tr("Baños"), bano.opciones(lista_p, si_no),
+                tr("Cómo funcionan las necesidades de ir al baño y las recargas en Vida realista.")),
         seccion(tr("La calle: gente, policía y bandas"), [
             si_no("sucesos", tr("Sucesos callejeros al azar"), tr("Atracos, pandilleros y maletines perdidos que aparecen de vez en cuando por la calle.")),
             *robo_casas.opciones(si_no),                 # robar en casas con sigilo y de oído (issue 143)
@@ -990,6 +992,9 @@ def opciones(app, abrir=True, construir=False):
                   tr("Con no, que es lo de siempre, los barrios se conquistan y se defienden desde el móvil, en Territorios. Con sí, cada barrio de las ciudades es de una banda y los suyos andan por sus calles. "
                   "Un barrio se conquista yendo allí: al tumbar a dos de los suyos, o plantándoles cara desde el móvil cuando ya estás dentro, la banda viene a por ti en tres oleadas. Tu propia banda acude a ayudarte. "
                   "No hay que salir del barrio hasta acabar. Y cuando ataquen un barrio tuyo, lo defiendes entrando en él. En un servidor en línea no cuenta: allí los barrios son de las bandas de los jugadores.")),
+            si_no("guerra_mundial", tr("Guerra mundial"),
+                  tr("Si atacas varias veces a la misma banda rival, te perseguirá por distintos mapas en oleadas sucesivas hasta que mueras o se quede sin combatientes. "
+                     "Solo funciona sin conexión y sin pacifismo. No necesitas trucos ni activar la guerra de barrios. De serie, no.")),
             lista("reconquista", tr("Las bandas intentan reconquistar tus barrios"),
                   tr('Jugando sin conexión, conquistar no es el final: cuando tienes todos los barrios de una ciudad, o muchos sin tenerlos todos, las bandas vencidas se rehacen y, pasados unos días de calma, intentan recuperarlos. Te avisan del asalto y tienes unas horas para ir a defender el barrio en persona o para enviar a tu gente desde el móvil; si no haces nada, lo pierdes. Te preparas en el móvil, en Territorios, Defensa de tus barrios: guardias, refuerzos, informantes, treguas y golpes a sus escondites. Elige cuánto aprietan: apagado, y nadie te los disputa de esta manera; tranquilo, con pocos asaltos y {entero} horas para responder; normal, que es lo de serie, con {entero2} horas; o duro, con asaltos más seguidos, más fuertes y {entero3} horas. Nunca hay dos asaltos a la vez. En un servidor en línea y jugando con amigos no ocurre.').format(entero=(REC.entero('plazo_tranquilo')), entero2=(REC.entero('plazo_normal')), entero3=(REC.entero('plazo_duro')))),
             lista_p("testigos", tr("Los testigos"),

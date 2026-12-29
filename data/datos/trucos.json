@@ -1482,6 +1482,14 @@
       "ayuda": "Evita las ganas de ir al baño y los accidentes, incluso después de beber. El hambre, la sed y el sueño conservan sus propios ajustes. Solo sin conexión."
     },
     {
+      "id": "bano_recarga_auto",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Recarga automática antes de un accidente",
+      "ayuda": "Antes de un accidente, aprovechas una carga para el esparcidor o el pulverizador si hay espacio. Requiere vida realista, el baño en modo realista y maquinaria de campo. Sin necesidad de ir al baño evita los accidentes. Con munición infinita no hace falta recargar. Solo sin conexión."
+    },
+    {
       "id": "sin_averias_locales",
       "categoria": "propiedades",
       "tipo": "interruptor",

@@ -292,7 +292,7 @@ def tecla(p, ev, pantalla=None):
     if not vender:
         if pantalla is None:
             p.truco_u()
-        elif elegida:
+        elif elegida and not seleccion_robo.ruta_elegida(p):
             # Salir sin disparar la llegada al destino anterior, solo tras éxito.
             p.truco_u(al_teletransportar=pantalla.salir_teletransporte)
         elif getattr(pantalla, "v", None) is p.j.veh and p.j.veh is not None:

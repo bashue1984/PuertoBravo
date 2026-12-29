@@ -1,0 +1,9 @@
+{
+  "textos": {
+    "Guerra mundial": "World war",
+    "Si atacas varias veces a la misma banda rival, te perseguirá por distintos mapas en oleadas sucesivas hasta que mueras o se quede sin combatientes. Solo funciona sin conexión y sin pacifismo. No necesitas trucos ni activar la guerra de barrios. De serie, no.": "If you repeatedly attack the same rival gang, it sends wave after wave across maps until you die or the gang runs out of fighters. This works offline with pacifism off. Cheats and neighborhood wars are optional. Off by default.",
+    "Guerra mundial. {banda} irá a por ti hasta que caigas o no le quede nadie.": "World war. {banda} will come after you until you fall or they run out of fighters.",
+    "{banda} envía refuerzos. Quedan {n} combatientes.": "{banda} sends reinforcements. They have {n} fighters left.",
+    "Guerra mundial. A {banda} no le quedan combatientes.": "World war. {banda} has no fighters left."
+  }
+}

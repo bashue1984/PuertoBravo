@@ -93,8 +93,10 @@ class ExploradorMapa:
         elif k in (pygame.K_RETURN, pygame.K_KP_ENTER):
             self.app.son("menu_ok")
             self.app.cerrar(self)
-            if self.foco:
-                self.p.gps_a_lugar(self.foco)
+            if getattr(self.foco, "tipo", "") == "marcador":
+                self.p.gps_a_marcador(self.foco.d)
+            elif self.foco:
+                self.p.gps_a_lugar(self.foco, elegido=True)
             else:
                 x, y = self._xy()
                 nombre = tr("el punto marcado") if self.mar else tr('el cruce de {v} con {v2}').format(v=(self.m.calles[self.j]), v2=(self.m.avenidas[self.i]))

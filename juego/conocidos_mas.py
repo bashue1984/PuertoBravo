@@ -20,7 +20,7 @@ Subsistema p.sis.conocidos_mas; lo suyo, en cada conocido (j.conocidos). Solo si
 """
 import random
 
-from . import relaciones_comun as RC
+from . import relaciones_comun as RC, tiempo_juntos
 from .ajustes import Ajustes
 from .formato import euros
 from .i18n import tr
@@ -225,6 +225,7 @@ def menu(p, k):
                                 ayuda=RC.frase([fv.get("ayuda") or tr("Un favor de amigo.")], k) + " "
                                 + (tr("Gasta {c} de amistad y hay que dejar pasar unos días antes de pedirle otro.").format(c=_n(fv.get("coste"))) if _n(fv.get("coste"))
                                    else tr("No gasta amistad."))))
+        lista.extend(tiempo_juntos.con_contacto(p, lambda: m, k))
         return lista + [Opcion(tr("Volver"), lambda: app.cerrar(m))]
     m = Menu(app, tr("Más con {n}").format(n=k.get("nombre", "")), ops)
     app.abrir(m)

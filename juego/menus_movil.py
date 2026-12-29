@@ -464,7 +464,7 @@ def movil(p, aparato="movil", enchufe=None):
                  *p.sis.negocios_vivos.opciones_movil(Opcion),          # las reseñas de tus negocios (negocios_vivos.py, issue 144)
                  *p.sis.vehiculos_mas.opciones_movil(Opcion),           # la marcha, el localizador, el ancla (vehiculos_mas.py, issue 143)
                  *p.sis.furgon.opciones_movil(Opcion),                  # el furgón blindado robado: abrirlo y la baliza (furgon_blindado.py)
-                 *p.sis.bajos_fondos.opciones_movil(Opcion),            # la clínica clandestina, condenas por otro e infiltrados (bajos_fondos.py, issue 143)
+                 *p.sis.bajos_fondos.opciones_movil(Opcion, lambda: lista_lugares(p, solo_bases=True)),  # la clínica clandestina, condenas por otro e infiltrados (bajos_fondos.py, issue 143)
                  *_grupo_movil(p.sis.tratos_hampa.opciones_movil(Opcion), "calle"),      # el infiltrado en la comisaría, el abogado, el casino y los golpes (tratos_hampa.py)
                  *p.sis.suenos_noche.opciones_movil(Opcion),            # tu diario de sueños (suenos_noche.py)
                  *p.sis.marli.opciones_movil(Opcion),                   # Marli, la curandera (marli.py)

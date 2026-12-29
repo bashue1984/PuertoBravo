@@ -1,5 +1,5 @@
 """Patrullas humanas de dos facciones ficticias. La creencia y el diagnóstico no eligen bando."""
-from . import cabildos as C, choques_cabildo, epocas, seguimiento_remoto
+from . import cabildos as C, choques_cabildo, epocas, seguimiento_remoto, tiempo_juntos
 from . import conflictos_barrios as CB, espiritu_estado, equipo_especial, pacifismo, traje_sigilo_estado
 from .charla import AL_LADO_HABLAR
 from .entidades import Persona
@@ -284,7 +284,7 @@ class Rondas:
                 if not d["tregua"] and not pacifismo.activo(p):
                     filas.append(accion(tr("Rechazar la citación y marcharte"), "rechazar",
                                         tr("Intentarán seguirte durante un rato mientras estés a la vista.")))
-            return filas
+            return filas + tiempo_juntos.con_persona(p, lambda: m, q, vigente=lambda: sello == C.ficha(p) and self.cerca(d, q))
 
         m = Menu(p.app, grupo, opciones)
         p.app.abrir(m)

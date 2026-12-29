@@ -6,7 +6,7 @@ Intro adelanta, N repite, Tabulador dice el momento y Escape sale.
 from .i18n import tr
 import random
 
-from . import aspecto_gente
+from . import aspecto_gente, tiempo_juntos
 from . import embarazo_imprevisto as EI
 from . import familia as F
 from .familia import AJ, huecos
@@ -372,6 +372,18 @@ def menu_hijo(p, h, l=None):
         if not h.get("nombre"):
             lista.append(Opcion(tr("Ponerle nombre"), lambda: pedir_nombre(p, h.get("genero"), lambda n: (h.update(nombre=n), app.decir(huecos(tr("Se llamará {n}."), h), True), mh.refrescar(False))),
                                 ayuda=tr("Lo eliges tú. Tabulador propone nombres.")))
+        if en_casa:
+            def presente():
+                return (F.activo(p) and any(x is h for x in p.fam_hijos()) and p.fam_en_casa(h, l)
+                        and not h.get("muerto") and not h.get("desaparecido"))
+
+            def acercar():
+                h["ultimo"] = p.dia
+                if h["carino"] < 100:
+                    h["carino"] = min(100, h["carino"] + 10)
+                return h["carino"]
+
+            lista.extend(tiempo_juntos.en_visita(p, lambda: mh, l, h.get("nombre") or tr("Tu bebé"), presente, acercar))
         for m, motivo in p.fam_momentos(h, en_casa=en_casa, en_hospital=en_hospital):
             lista.append(Opcion(nombre_de(m, h) + (": " + motivo if motivo else "") + (tr(", {e} euros").format(e=m["coste"]) if m["coste"] and not motivo else ""),
                                 (lambda m=m, motivo=motivo: app.decir(motivo.capitalize(), True) if motivo else momento(p, h, m, al_acabar=lambda: mh.refrescar(False))),

@@ -204,7 +204,7 @@ def _cambiar_salida(app, clave, d):
     app.son("menu_ok")                                   # la muestra, ya por la salida nueva
 
 
-def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True):
+def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True, *, solo_bases=False):
     from . import encuentros, mando as mando_
     app = p.app
     mundo = mapa or p.mundo
@@ -281,6 +281,8 @@ def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True):
 
         def situar(self):
             l = self.lugar
+            if l.mapa != mundo.id:
+                return p.nombre_lugar(l)
             texto = p.situar(l.x, l.y, l.nombre) if aqui and p.mundo is mundo else l.nombre
             return texto if l.id in p.j.visitados else texto + tr(", sin visitar")
 
@@ -345,33 +347,66 @@ def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True):
     por_grupo = categorias_lugar.agrupar(p, mundo.lugares.values(), cats)
     informatica_comunidad.agrupar(p, mundo, cats, por_grupo)
 
+    def lugares_grupo(cat):
+        sitios = por_grupo.get(cat["id"], ())
+        if solo_bases:
+            return p.sis.sedes.directorio()
+        if (al_elegir is None and cat["id"] == "bajos_fondos" and "base_rival" in categorias_lugar.tipos(cat)
+                and p.sis.sedes.activo()):
+            bases = p.sis.sedes.directorio(mapa)
+            return [l for l in sitios if l.tipo not in ("base_rival", "sede_banda") and l not in bases] + bases
+        return sitios
+
     def abrir_grupo(nombre, cat):
         if app.partida is not p or p.mundo is not actual or not app.pila or app.pila[-1] is not mp:
             return
 
+        sitios = lugares_grupo(cat)
+        locales = [l for l in sitios if l.mapa == mundo.id]
+        lejanos = sorted((l for l in sitios if l.mapa != mundo.id), key=lambda l: p.nombre_lugar(l).casefold())
+
         def existe(l):
-            return p.mundo is actual and p.mapas.get(mundo.id) is mundo and mundo.lugares.get(l.id) is l
+            if p.mundo is not actual or p.mapas.get(mundo.id) is not mundo:
+                return False
+            if al_elegir is None and l.tipo == "base_rival":
+                if not p.sis.sedes.marca_vigente(p.sis.sedes.marca_base(l)):
+                    return False
+                if l.mapa != actual.id:
+                    return True
+            m = p.mapas.get(l.mapa)
+            return m is not None and m.lugares.get(l.id) is l
 
         def ops():
             lista = []
-            for l in ordenados(por_grupo[cat["id"]]):
+            for l in ordenados(locales) + lejanos:
                 def ir(l=l):
-                    if not existe(l) or not cerrar_lista(mg) or not existe(l):
+                    if not existe(l):
+                        app.decir(tr("Ese destino no está disponible."), True)
+                        return
+                    if not cerrar_lista(mg) or not existe(l):
                         return
                     if al_elegir:
                         al_elegir(l)
+                    elif l.tipo == "base_rival":
+                        p.sis.sedes.marcar_base(l)
                     else:
                         p.gps_a_lugar(l, elegido=True)
                 lista.append(OpcionLugar(l, ir))
             return lista or [Opcion(tr("No hay ningún lugar en esta lista"), ayuda=tr("En este grupo no hay nada ahora mismo. Prueba con otro grupo o con Todos los lugares."))]
         mg = MenuLugares(app, nombre, ops, intro=orden_txt() + tr(". Pulsa una letra para saltar, Intro para elegir, F1 para la descripción y Tabulador para cambiar el orden"))
         app.abrir(mg)
+
+    if solo_bases:
+        mp = origen[-1]
+        abrir_grupo(tr("Bases de las bandas"), {"id": "bajos_fondos"})
+        return
+
     ayuda_grupo = tr("Los lugares de este grupo, con dónde está cada uno, en orden alfabético o de más cerca a más lejos, según Opciones, Orientación y avisos. "
                      "Dentro, el Tabulador cambia el orden. Sobre un lugar, F1 dice cómo es.")
     grupos = []
     for c in cats:
         nombre = str(c.get("nombre") or c["id"])
-        cuantos = len(por_grupo[c["id"]])
+        cuantos = len(lugares_grupo(c)) if p.cfg["cuenta_lugares"] or c.get("ocultar_vacia") else 0
         if c.get("ocultar_vacia") and not cuantos:
             continue
         texto = tr("{grupo}, {n}").format(grupo=nombre, n=cuantos) if p.cfg["cuenta_lugares"] else nombre

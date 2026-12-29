@@ -748,6 +748,17 @@ class MisVehiculos:
         self.gps_tras_traer(cosa, v)
         return v
 
+    def gps_vehiculo_lejos(self, d):
+        """La misma plaza exacta para Mayúsculas L y Mis vehículos."""
+        if d.get("mapa") not in self.mapas or d.get("x") is None or d.get("y") is None:
+            return False
+        nombre = d.get("nombre") or _modelo_nombre(self, d["modelo"])
+        marca = dict(mapa=d["mapa"], x=float(d["x"]), y=float(d["y"]), nombre=nombre)
+        if not self.gps_a_marcador(marca, desvio=True):
+            return False
+        self.gps["para"] = d
+        return True
+
     def gps_tras_traer(self, cosa, v):
         """Te han traído el vehículo al que te llevaba el GPS: ya no hay que ir a buscarlo. Si el destino era el propio
         vehículo, pasa a donde lo han dejado (y se acaba al subir); si era la casa de su garaje o su localidad, se quita."""
@@ -1293,15 +1304,8 @@ def menu_mis_vehiculos(p):
                         p.gps["para"] = cosa                     # se va a por este vehículo: si te lo traen, sobra
 
             def gps_lejos():
-                mapa = p.mapas.get(d.get("mapa"))
-                if mapa is None or not mapa.lugares:
-                    return
-                l = min(mapa.lugares.values(), key=lambda q: math.hypot(q.x - float(d.get("x", 0)), q.y - float(d.get("y", 0))))
                 _volver_al_juego(p)
-                anterior = p.gps
-                p.gps_a_lugar(l)                                 # el GPS dice cómo se llega a esa localidad; allí, Mayúsculas L o esta lista
-                if p.gps is not None and p.gps is not anterior:
-                    p.gps["para"] = cosa
+                p.gps_vehiculo_lejos(d)
 
             def traer():
                 if p.traer_mi_vehiculo(cosa, f.get("garaje")) is not None:
@@ -1432,7 +1436,7 @@ def menu_mis_vehiculos(p):
                                   ayuda=tr("El GPS te lleva hasta la casa de ese garaje. Allí lo sacas y te lo llevas.")))
             if tipo == "lejos":
                 ops.append(Opcion(tr("Marcar en el GPS el camino hasta su localidad"), gps_lejos,
-                                  ayuda=tr("El GPS te guía hasta el sitio más cercano a donde lo dejaste. Cuando estés en esa localidad, márcalo otra vez desde esta lista y te lleva hasta el vehículo.")))
+                                  ayuda=tr("El GPS te lleva hasta él. Sin abrir el móvil, Mayúsculas L hace lo mismo con el último que has usado.")))
             if tipo in ("calle", "lejos", "garaje") and not aerea:
                 ops.append(Opcion(tr('Pedir que te lo traigan: {precio} euros').format(precio=(p.precio('traer_vehiculo', 150))), traer,
                                   ayuda=tr("Tu mecánico lo deja aparcado en la calle, a tu lado, esté donde esté. No viene si te busca mucho la policía.")))

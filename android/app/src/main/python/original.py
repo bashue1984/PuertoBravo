@@ -76,6 +76,9 @@ class Original:
         self.sonidos = []
         self.app = crear(carpeta, self.sonidos, _ESCRITORIO)
         from juego import menus, prision_prologo, cerraduras, ventanillas, combate_interiores, mejoras_automaticas
+        from juego import espera_prision, sistemas
+        self.espera = espera_prision.Espera
+        self.casa = sistemas.Interior
         self.interior = combate_interiores.Escena
         self.revisar_mejoras = mejoras_automaticas.actualizar
         self.menus = menus
@@ -198,12 +201,19 @@ class Original:
                 botones.append(["tecla:" + k, nombre])
                 if k == "j" and self.ventanillas.tiene(m):
                     botones.append(["tecla:shift+p", "Vehicle windows"])
+            if m.truco("teletransporte_u"):
+                botones.append(["tecla:backquote", "Teleport to target"])
+            if m.truco("convertir_vehiculo"):
+                botones.append(["tecla:shift+backquote", "Convert target to money"])
             botones.append(["tecla:lctrl", "Fire from vehicle"] if m.j.veh else ["tecla:space", "Attack"])
             botones.append(["tecla:0", "Holster or draw weapon"])
             if self.medios.fichas:
                 botones.append(["audio", "Game audio"])
             return "Puerto Bravo", botones
-        return "Puerto Bravo", [["repetir", "Repeat"], ["tecla:space", "Space"]]
+        botones = [["repetir", "Repeat"], ["tecla:space", "Space"]]
+        if isinstance(m, self.casa) or getattr(m, "sanitario_a_bordo", None) is not None:
+            botones.append(["tecla:i", "Inventory"])
+        return "Puerto Bravo", botones
 
     def accion(self, clave):
         a = self.app
@@ -259,7 +269,8 @@ class Original:
         datos = dict(titulo=titulo, texto=texto, opciones=opciones, sonidos=sonidos,
                      caminar=not (entrada or isinstance(m, self.menus.Dialogo)),
                      calle=m is a.partida or isinstance(m, (self.prision, self.interior)), escribir=entrada,
-                     reloj=isinstance(m, self.cerradura) or not (menu or entrada))
+                     # La espera avanza en primer plano. Su menú ya ofrece Baños como fila hablada.
+                     reloj=isinstance(m, (self.cerradura, self.espera)) or not (menu or entrada))
         datos.update(entorno)
         if (isinstance(m, self.menus.Dialogo) and getattr(m, "canal", None) and m.canal.activo
                 and self.medios.ajustes["dialogo"] and self.medios.fichas and clave != "repetir"):

@@ -1,16 +1,28 @@
-# Puerto Bravo on Android, Preview 5
+# Puerto Bravo on Android, Preview 6
 
-This is an early, English-language community preview built from the 1.8.10.5 community codebase of **Puerto Bravo, Law of the Asphalt**. It runs offline, uses the community game's Python code and stores its own progress on the phone. The Windows release and its updates are independent.
+This is an early, English-language community preview built from the 1.8.10.6 community codebase of **Puerto Bravo, Law of the Asphalt**. It runs offline, uses the community game's Python code and stores its own progress on the phone. The Windows release and its updates are independent.
 
 ## Before you try it
 
 Use a 64-bit ARM phone running Android 8.0 or newer. The test package also includes x86-64 for the Android emulator. It does not need a Windows installation. Use headphones at a comfortable volume for the direction cues. For self-voicing, install an offline English voice in Android’s text-to-speech settings before playing. No screen reader or keyboard is required in this mode. TalkBack is still supported.
 
-The download is **PuertoBravo-Android-preview-5.apk**. Look for **Puerto Bravo Preview 5** on your phone. If you have the signed GitHub Preview 2, 3 or 4, save your story and install Preview 5 over it to keep your progress. Preview 1 remains separate. Uninstalling or clearing the app's storage removes its saves. There is no supported way to transfer saves between this preview and Windows.
+The download is **PuertoBravo-Android-preview-6.apk**. Look for **Puerto Bravo Preview 6** on your phone. If you have the signed GitHub Preview 2, 3, 4 or 5, save your story and install Preview 6 over it to keep your progress. Preview 1 remains separate. Uninstalling or clearing the app's storage removes its saves. There is no supported way to transfer saves between this preview and Windows.
+
+## Getting around, talking and waiting
+
+When a portable toilet is out of reach, mark it in **Inventory** under **Toilets**. With the teleport cheat on, choose **Teleport to target** from the street controls. The game tries to reach your destination directly. If it needs a waypoint, use the same command again to continue along the route.
+
+In Monteferro, **Toilets** is a spoken choice during a wait when bathroom needs are active. Swipe right or left to hear the choices, then double-tap to open one. You can also press **I** on a keyboard. The wait pauses when you need the toilet. After using it, return to the wait to continue. You can also choose automatic breaks for this wait only.
+
+Buildings and vehicles have facilities or a portable kit. Bathroom settings let you decide what happens as a need becomes urgent. Check **Inventory** for refilling options.
+
+Use **Talk or vehicle jobs** to share a meal or spend time with an available friend. During a pursuit, a partner can ask you to come back once the police have gone.
+
+Gang bases are easier to find through the underworld menu. The list of downed people includes casualties of fights between other characters. The new gang war option lets a feud escalate into a sustained pursuit.
 
 ## Playing by ear
 
-The first time you open Preview 5 with TalkBack touch exploration off, the game starts with spoken gestures, even if you used direct touch in an older preview. You can play by ear without finding a button. The screen shows up to three choices at once. The command bars and arrow pad stay hidden in this mode. Wait for the welcome message. **Play Puerto Bravo** is already selected. The gestures work anywhere inside the game. Start away from the very edges, where Android may handle the gesture.
+On a fresh installation or an upgrade from Preview 4 or earlier, you start in spoken gesture mode if TalkBack touch exploration is off. Preview 6 keeps your touch preference from Preview 5. You can play by ear without finding a button. The screen shows up to three choices at once. The command bars and arrow pad stay hidden in this mode. Wait for the welcome message. **Play Puerto Bravo** is already selected. The gestures work anywhere inside the game. Start away from the very edges, where Android may handle the gesture.
 
 - Swipe right or left to hear the next or previous control. Lists wrap. Keep swiping to hear all the choices. A single tap repeats the selection. Double-tap anywhere to choose it.
 - You can also drag a finger slowly across the visible choices to hear them. Lift your finger to leave a choice selected. Double-tap anywhere to activate it. A quick swipe moves through the list as usual.
@@ -18,7 +30,7 @@ The first time you open Preview 5 with TalkBack touch exploration off, the game 
 - Swipe up for **Quick actions**, including **Repeat message**, **Keys** in a game, and **Gesture help**. The **Keys** panel includes recent messages and, in story mode, extra commands and keyboard shortcuts. Select a modifier such as Shift, then select a key. A swipe down closes the panel. For adjustable items, select the row by swiping to it, then swipe up and choose **Adjust left** or **Adjust right**.
 - On the street or in the guided walk, hold one finger still until you hear **Movement**. Now swipe in the direction you want to move. Swipe and keep your finger down to continue moving. Lift it to stop. A single tap repeats the last message. Double-tap to return to controls.
 - In a text field, choose **Next character**, **Previous character** or **Next group** and double-tap as often as needed. Return to **Add** to enter the selected character. You can add a space, delete, clear, review or **Submit**. For example, the first Add button inserts a lowercase A. Secret fields give a count when reviewed.
-- To use ordinary taps, hold one finger still on the home screen until you hear **Direct touch**. To restore spoken gestures, hold anywhere on the home screen. Preview 5 remembers this choice after a restart. With TalkBack touch exploration running, use TalkBack gestures instead. The game automatically yields touch control and speech to the screen reader.
+- To use ordinary taps, hold one finger still on the home screen until you hear **Direct touch**. To restore spoken gestures, hold anywhere on the home screen. Preview 6 remembers this choice after a restart. With TalkBack touch exploration running, use TalkBack gestures instead. The game automatically yields touch control and speech to the screen reader.
 
 In the steps below, **tap** means find the named control and double-tap in spoken mode, or touch it directly in direct mode.
 
@@ -84,7 +96,7 @@ In **Play Puerto Bravo**, open **Game audio** from the main menu or the street. 
 
 **Guided city walk** keeps its own directional cues and progress. This preview runs offline. The Android mixer uses stereo placement and up to eight long recordings or loops at once. Windows save transfers, the desktop updater, multiplayer and desktop voice generation are unavailable. Some inherited menus and instructions still mention desktop features.
 
-Preview 5 uses the 1.8.10.5 story, maps and English game data, including community translations. This preview is for testing on phones. Please report menus that still require a desktop key, lose focus or fail to speak.
+Preview 6 uses the 1.8.10.6 story, maps and English game data, including community translations. This preview is for testing on phones. Please report menus that still require a desktop key, lose focus or fail to speak.
 
 ## Feedback for testing
 
@@ -94,7 +106,7 @@ Please include your phone model, Android version, screen reader and speech engin
 
 ### Building the community APK with the local recording library
 
-The public APK uses the same local media as the Windows community edition. For a matching build, start with a fresh Android checkout, Python 3.12, soundfile 0.13.1 and the toolchain above. Set `WINDOWS_REPO` to the path of an existing, complete community Windows Git checkout containing commit `6618b19725633434afafe8042ec60fa34a1133de`. The extraction script reads that commit without changing the checkout or contacting any server. It checks the versioned files and component hashes and rejects personal folders. Use an empty output location outside the repository.
+The public APK uses the same local media as the Windows community edition. For a matching build, start with a fresh Android checkout, Python 3.12, soundfile 0.13.1 and the toolchain above. Set `WINDOWS_REPO` to the path of an existing, complete community Windows Git checkout containing commit `8b3a1e381830379b1f3a4bb57287a6094391642b`. The extraction script reads that commit without changing the checkout or contacting any server. It checks the versioned files and component hashes and rejects personal folders. Use an empty output location outside the repository.
 
 ```sh
 python android/recursos_locales.py "$WINDOWS_REPO" ../media

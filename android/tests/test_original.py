@@ -307,6 +307,49 @@ class Historia(unittest.TestCase):
         self.elegir("Surrender")
         self.assertFalse(any(q.hostil for q in guardias))
 
+    def test_espera_bano_desde_la_lista_y_tecla_i(self):
+        p, _ = self.monteferro()
+        from juego import espera_prision as EP
+        p.cfg["vida_realista"] = True
+        p.cfg["ir_al_bano"] = "realista"
+        p.cfg["bano_reaccion"] = "normal"
+        p.j.bano.ganas = 94
+        pasos = []
+        espera = EP.Espera(p, lambda: pasos.append(1) or True)
+        p.app.abrir(espera)
+        self.ir("inicio")
+        self.assertTrue(self.vista["reloj"])
+        self.ir("tick")
+        self.assertTrue(espera.pausa)
+        self.assertFalse(pasos)
+        self.assertEqual(sum(n == "Toilets" for _, n in self.vista["opciones"]), 1)
+        self.elegir("Toilets")
+        self.assertEqual(self.vista["titulo"], "Toilets")
+        self.assertFalse(self.vista["reloj"])
+        self.ir("atras")
+        self.ir("tecla:i")
+        self.assertEqual(self.vista["titulo"], "Toilets")
+        self.ir("aceptar")
+        self.assertLess(p.j.bano.ganas, 10)
+        if p.app.pila[-1] is not espera:
+            self.ir("atras")
+        self.assertIs(p.app.pila[-1], espera)
+        self.assertTrue(self.vista["reloj"])
+        self.ir("tick")
+        self.assertTrue(pasos)
+
+    def test_atajos_en_calle_segun_los_trucos(self):
+        self.empezar()
+        p = self.original.app.partida
+        p.cfg["permitir_trucos"] = True
+        for truco, tecla, nombre in (("teletransporte_u", "backquote", "Teleport to target"),
+                                     ("convertir_vehiculo", "shift+backquote", "Convert target to money")):
+            orden = ["tecla:" + tecla, nombre]
+            self.assertNotIn(orden, self.vista["opciones"])
+            p.truco_alternar(truco)
+            self.ir("inicio")
+            self.assertIn(orden, self.vista["opciones"])
+
     def test_atajos_de_objetivo_en_prision(self):
         p, s = self.monteferro()
         for nombre in ("Teleport to target", "Convert target to money"):

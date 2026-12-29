@@ -1,7 +1,9 @@
-"""Baños de la vía pública. Las cabinas están fuera de los locales y no dependen del horario."""
+"""Servicios en edificios y vehículos y baños de la vía pública. Las cabinas están fuera de los locales y no dependen del horario."""
 import math
 
-from . import bano, espiritu_estado, estado_infancia, nucleo_estado as NE, pacifismo
+from . import aspersores, bano, bano_reaccion, espiritu_estado, estado_infancia, nucleo_estado as NE, pacifismo, seleccion_robo
+from . import identidad_prision, justicia_npc, sanitarios_vehiculos
+from .edificios import es_edificio
 from .partida_local import local
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -16,30 +18,56 @@ def cabina(l):
 
 
 def publico(l):
-    return cabina(l) or (l.tipo not in ("casa", "casa_pareja") and
-                         (l.tipo in bano.AJ.lista("tipos_gratis") or l.tipo in bano.AJ.lista("tipos_pago")))
+    return cabina(l) or (l.tipo not in ("casa", "casa_pareja") and l.id != "mf_prision"
+                         and (es_edificio(l) or l.tipo in bano.AJ.lista("tipos_gratis") or l.tipo in bano.AJ.lista("tipos_pago")))
 
 
 def activo_npc(p, q):
     return p.vida_realista() and bano.modo(p) != "no" and not NE.compartido(p, q, "sin_bano")
 
 
+def umbral_busqueda(p):
+    # Si se ha elegido actuar al llegar la urgencia, no salir antes de camino al baño.
+    if bano.modo(p) == "realista" and bano_reaccion.modo(p) in ("aqui", "dirigir"):
+        return bano.AJ("urge")
+    return bano.AJ("aviso")
+
+
 def _sumar(p, q, suma, duerme=False, decide=False):
-    antes = getattr(q, "ganas_bano", 0.)
-    q.ganas_bano = min(bano.AJ("urge") if duerme else 100., antes + suma)
-    if duerme or bano.modo(p) != "realista":
+    antes, limite = getattr(q, "ganas_bano", 0.), bano.AJ("urge")
+    ganas = antes + suma
+    realista = bano.modo(p) == "realista"
+    if not duerme and realista and limite < ganas < 100 and not NE.miembro(p, q):
+        # Solo el tramo tras el aviso. Un salto de reloj equivale a varios pasos cortos.
+        exceso = ganas - max(limite, antes)
+        ganas += exceso * (p.sis.apoyos_movilidad.urgencia(q) - 1.)
+    q.ganas_bano = min(limite if duerme else 100., ganas)
+    if duerme or not realista:
         return
-    # Una persona libre puede decidir antes de que el planificador la mande a un local.
-    # Si no encontró servicio hay otra oportunidad al llegar a la urgencia.
-    aviso = antes < bano.AJ("aviso") <= q.ganas_bano
-    if decide and (aviso or antes < bano.AJ("urge") <= q.ganas_bano):
-        from . import incivismo_npc
-        if incivismo_npc.decidir(p, q, al_buscar=aviso):
-            return
-    if q.ganas_bano >= 100:
+    reaccion = bano_reaccion.modo(p)
+    # De serie se conserva el azar al cruzar los avisos. Solo se decide estando libre.
+    aviso = antes < bano.AJ("aviso") <= ganas
+    urgente = ganas >= limite
+    if urgente and reaccion == "buscar" and getattr(q, "veh", None):
         q.ganas_bano = 0.
-        if not NE.compartido(p, q, "sin_suciedad"):
-            q.suciedad = 100.
+        return
+    normal = reaccion == "normal" and (aviso or antes < limite <= ganas)
+    if reaccion == "normal" and ganas >= 100 and aspersores.recarga_automatica_npc(p, q):
+        return
+    if decide and (normal or urgente and reaccion in ("aqui", "dirigir")):
+        from . import incivismo_npc
+        if incivismo_npc.decidir(p, q, al_buscar=aviso, reaccion=reaccion):
+            return
+    if ganas < 100 or (reaccion != "normal" and aspersores.recarga_automatica_npc(p, q)):
+        return
+    q.ganas_bano = 0.
+    if NE.compartido(p, q, "sin_suciedad"):
+        return
+    q.suciedad = 100.
+    if (q in p.personas and not p.interior and not getattr(q, "veh", None)
+            and not getattr(q, "muerto", False) and q.salud > 0 and getattr(q, "mapa", p.mundo.id) == p.mundo.id
+            and math.dist(p.pos(), (q.x, q.y)) <= 10 and justicia_npc._ve(p, p.j, q)):
+        p.sis.avisos_voz.entorno(tr("{n} no ha llegado al baño a tiempo.").format(n=q.nombre), q.x, q.y)
 
 
 def avanzar_npc(p, q, minutos, duerme, accion):
@@ -61,16 +89,65 @@ def cerca(p):
 
 def _disponible(p):
     return (local(p) and bano.activo(p) and not p.transicion and p.j.salud > 0
-            and not espiritu_estado.en_espiritu(p) and not estado_infancia.en_curso(p))
+            and not espiritu_estado.en_espiritu(p) and not estado_infancia.activa(p))
+
+
+def instalacion(p):
+    """Tipo, objeto que acredita la presencia y, solo en un local, lugar para la tarifa."""
+    preso = identidad_prision.actividad(p)
+    if preso is not None:
+        return "prision", preso, None
+    for pantalla in reversed(p.app.pila):
+        if pantalla is p:
+            break
+        casa = getattr(pantalla, "_hogar_compartido", None)
+        if casa is not None and getattr(pantalla, "p", None) is p:
+            return "local", casa, casa
+        veh = getattr(pantalla, "sanitario_a_bordo", None)
+        if veh is not None and pantalla.p is p:
+            return "vehiculo", veh, None
+    veh = p.j.veh
+    if veh is not None and not getattr(veh, "muerto", False):
+        return "vehiculo", veh, None
+    escena = getattr(p, "_combate_interior", None)
+    l = escena.l if escena and escena in p.app.pila else getattr(p, "_local", None)
+    if l is not None and p.sis.bano.tiene(l):
+        if l.id == "mf_prision":
+            return "prision", l, None
+        return "local", l, l
+    return None
+
+
+def _opciones_instalacion(p, sitio, vigente):
+    tipo, objeto, lugar = sitio
+    servicio = p.sis.bano
+    euros = servicio.precio(lugar)
+    if tipo == "vehiculo":
+        texto = sanitarios_vehiculos.nombre(p, objeto)
+    elif tipo == "prision":
+        texto = tr("Usar el baño de la prisión")
+    else:
+        texto = tr("Ir al baño: {euros} euros").format(euros=euros) if euros else tr("Ir al baño")
+
+    def presente():
+        actual = instalacion(p) if vigente() else None
+        return (actual is not None and actual[0] == tipo and actual[1] is objeto
+                and servicio.precio(lugar) == euros)
+
+    def usar():
+        if presente():
+            servicio._ir_desde_menu(lugar)
+
+    return [Opcion(texto, usar)] + servicio.opciones_recarga(lugar, vigente=presente)
 
 
 def _alcance(p, l):
-    return (l is not None and not p.interior and p.vuelo_alt() <= 2
+    return (l is not None and p.mundo.lugares.get(l.id) is l and cabina(l) and not p.interior and p.vuelo_alt() <= 2
             and math.dist(p.pos(), (l.x, l.y)) <= _RADIO)
 
 
 def _elegido(p):
-    from . import delitos_peatones, justicia_npc, necesidades_npc as N, seleccion_robo, trucos_armas
+    from . import delitos_peatones, justicia_npc, necesidades_npc as N, trucos_armas
     q = seleccion_robo.obtener_seleccion(p)
     if (not N.humano(q) or q not in p.personas or N.oculto(p, q) or delitos_peatones.protegido(p, q)
             or math.dist(trucos_armas.posicion(p), trucos_armas.posicion(p, q)) > 3
@@ -89,7 +166,7 @@ def _publico(p):
             or any(p.es_patrulla(v) and p.tm_ve(v, x, y, 80) for v in p.vehiculos) or p.vg_te_ve(x, y))
 
 
-def _aqui(p, q):
+def _aqui(p, q, *, automatico=False):
     if p.j.bano.ganas < 1:
         p.decir(bano.AJ.frase("frases_sin_ganas"), True)
         return
@@ -107,12 +184,16 @@ def _aqui(p, q):
         texto = tr("Has hecho tus necesidades aquí.")
     p.j.bano.ganas = 0.
     p.j.stats["banos"] = p.j.stats.get("banos", 0) + 1
-    p.pasar_horas(bano.AJ("minutos") / 60.)
-    p.j.bano.ganas = 0.
+    bano_reaccion.fin_busqueda(p)
+    if not automatico:
+        p.pasar_horas(bano.AJ("minutos") / 60.)
+        p.j.bano.ganas = 0.
     p.decir(texto, True)
+    return True
 
 
-def _abrir(p):
+def _abrir(p, cerrar_inventario):
+    inventario = p.app.pila[-1]
     from . import trato_privado
     j, mapa = p.j, p.mundo
 
@@ -120,7 +201,7 @@ def _abrir(p):
         return p.j is j and p.mundo is mapa and _disponible(p) and p.app.pila and p.app.pila[-1] is m
 
     def usar(l):
-        if vigente() and _alcance(p, l):
+        if vigente() and not instalacion(p) and _alcance(p, l):
             p.sis.bano._ir_desde_menu(None)
 
     def dirigir(q=None):
@@ -130,16 +211,24 @@ def _abrir(p):
                 m.refrescar(False)
 
     def marcar(l):
-        if vigente():
-            p.fijar_gps(l.x, l.y, tr("Baño portátil junto a {n}").format(n=l.nombre), radio=_RADIO)
+        if not vigente() or instalacion(p) or mapa.lugares.get(l.id) is not l or not cabina(l):
+            return
+        p.app.cerrar(m)
+        if cerrar_inventario and p.app.pila and p.app.pila[-1] is inventario:
+            cerrar_inventario()
+        if p.j is j and p.mundo is mapa and _disponible(p):
+            g = p.fijar_gps(l.x, l.y, tr("Baño portátil junto a {n}").format(n=l.nombre), radio=_RADIO)
+            if g is not None and g is p.gps:
+                g["cabina"] = l.id
 
     def lista():
-        l = cerca(p)
-        ops = []
+        sitio = instalacion(p)
+        l = None if sitio or p.interior else cerca(p)
+        ops = _opciones_instalacion(p, sitio, vigente) if sitio else []
         if _alcance(p, l):
             ops.append(Opcion(tr("Usar el baño portátil junto a {n}").format(n=l.nombre), lambda: usar(l),
                               ayuda=tr("Gratis para todos a cualquier hora. No es una infracción.")))
-            ops.extend(p.sis.bano.opciones_recarga(None, vigente=lambda: vigente() and _alcance(p, l)))
+            ops.extend(p.sis.bano.opciones_recarga(None, vigente=lambda: vigente() and not instalacion(p) and _alcance(p, l)))
         elif l:
             ops.append(Opcion(tr("Marcar baño portátil junto a {n}, a {m} metros").format(n=l.nombre, m=round(math.dist(p.pos(), (l.x, l.y)))),
                               lambda: marcar(l), ayuda=tr("El GPS te guía a la cabina gratuita más cercana. Úsala a cinco metros o menos.")))
@@ -156,8 +245,15 @@ def _abrir(p):
     p.app.abrir(m)
 
 
-def opciones(p):
+def opciones(p, cerrar_inventario=None):
     if not _disponible(p):
         return []
-    return [Opcion(tr("Baños"), lambda: _abrir(p),
-                   ayuda=tr("Busca un baño portátil, responde a una invitación o elige dónde hacer tus necesidades."))]
+
+    def ayuda():
+        texto = tr("Hay baños en todos los edificios, incluida la prisión. En los vehículos hay un baño o un kit portátil. En la calle puedes marcar una cabina en el GPS.")
+        recarga = tr("Ganas de ir al baño, {actual} de 100. A partir de {minimo}, elige Recargar en el baño o en tu vehículo. En la calle, acércate a cinco metros o menos de una cabina. "
+                     "Necesitas el esparcidor o el pulverizador, espacio en el depósito y la maquinaria de campo activa. Con munición infinita no hace falta recargar. "
+                     "También puedes recargar en la cooperativa o con comida caducada para el esparcidor y bebidas caducadas para el pulverizador.")
+        return texto + " " + recarga.format(actual=int(p.j.bano.ganas), minimo=max(1, bano.AJ("muestra")))
+
+    return [Opcion(tr("Baños"), lambda: _abrir(p, cerrar_inventario), ayuda=ayuda)]

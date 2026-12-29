@@ -487,5 +487,8 @@ class RepartoLeche(Subsistema):
         if not self._vigente(l, s) or (destino := self.siguiente()) is None:
             return self._resultado(False, "contexto")
         self._solicitudes[s] = True
-        self.p.fijar_gps(destino)
+        anterior = self.p.gps
+        self.p.gps_a_lugar(destino, elegido=True)
+        if self.p.gps is anterior:
+            return self._resultado(False, "contexto")
         return self._resultado(True, "gps")

@@ -44,7 +44,8 @@ def salud(p):
 def comida(p):
     if desviar(p):
         return
-    p.app.abrir(Menu(p.app, tr("Comida y bebida"), lambda: menus_cocina.opciones_movil(p)+recoleccion_cuerpos.opcion_comida(p)))
+    m = Menu(p.app, tr("Comida y bebida"), lambda: menus_cocina.opciones_movil(p) + recoleccion_cuerpos.opcion_comida(p, lambda: m))
+    p.app.abrir(m)
 
 
 def herramientas(p):
@@ -147,7 +148,7 @@ def abrir(p):
                         ayuda=tr("Usar los repuestos y el pienso disponibles, y consultar las ganzúas y el equipo que actúa en su situación habitual.")),
                  Opcion(tr("Objetos de valor y mercancía"), lambda: mochila.menu_mochila(p),
                         ayuda=tr("Abre la mochila real. Puedes consultar su espacio y dejar un objeto en el suelo; el armario se usa desde una casa o tu tienda."))]
-        lista.extend(servicios_calle.opciones(p))
+        lista.extend(servicios_calle.opciones(p, lambda: p.app.cerrar(m)))
         lista.extend(asamblea_aurora.suministros(p))
         lista.extend(menus_joyeria.opciones_inventario(p))
         if p.j.objetos.get("walkman", 0) or p.j.objetos.get(retransmisiones.TELEVISOR, 0):
@@ -159,8 +160,9 @@ def abrir(p):
                                 ayuda=tr("Abre el menú habitual de las sustancias que llevas y sus efectos.")))
         if equipo_especial.local(p):
             lista.append(Opcion(lambda: recoleccion_cuerpos.titulo(p), lambda: recoleccion_cuerpos.menu(p),
-                                ayuda=lambda: recoleccion_cuerpos.ayuda_mapa() if recoleccion_cuerpos.todo_el_mapa(p)
-                                else tr("Selecciona una persona real caída o fallecida cercana. La recolección requiere confirmación, es letal si vive y no se puede repetir.")))
+                                ayuda=lambda: (recoleccion_cuerpos.ayuda_mapa() if recoleccion_cuerpos.todo_el_mapa(p)
+                                else tr("Selecciona una persona real caída o fallecida cercana. La recolección requiere confirmación, es letal si vive y no se puede repetir."))
+                                + " " + tr("La comida y las ventas también están disponibles en esta lista cuando tienes existencias.")))
         lista.append(Opcion(tr("Volver"), lambda: p.app.cerrar(m), ayuda=tr("Vuelve a la pantalla anterior. También sirve Escape.")))
         return lista
     m = Menu(p.app, tr("Inventario"), opciones, intro=tr("Elige una categoría con las flechas y ábrela con Intro. F1 explica cada opción; Escape vuelve"))

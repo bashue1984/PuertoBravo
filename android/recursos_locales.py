@@ -73,6 +73,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("windows", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--commit", default="6618b19725633434afafe8042ec60fa34a1133de")
+    parser.add_argument("--commit", default="8b3a1e381830379b1f3a4bb57287a6094391642b")
     args = parser.parse_args()
     extraer(args.windows.resolve(), args.output.resolve(), args.commit)

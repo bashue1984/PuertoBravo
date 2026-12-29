@@ -1,12 +1,10 @@
-"""Ir al baño, con la vida realista (1.8.5, issue 114). Opción «ir_al_bano» (Opciones, Vida realista).
+"""Ir al baño, con la vida realista (1.8.5, issue 114). Opción «ir_al_bano» (Opciones, Baños).
 
 Las ganas suben poco a poco, más deprisa después de beber, y al ritmo de las demás necesidades (necesidades.py: con un
 día corto o con el ritmo suave, igual de despacio en tiempo real). El juego avisa al tener ganas y al tener muchas.
 
-- Dónde: en casa (en el baño, gratis), en las casas de tu pareja y de tu familia, en el hotel, el hospital, el gimnasio,
-  el ayuntamiento, la biblioteca, el museo, las estaciones y el aeropuerto, gratis; en los bares, restaurantes, cines y
-  demás locales, el servicio cuesta algo, de dos a cinco euros según el sitio. Con ganas, «Ir al baño» sale en el menú
-  del sitio.
+- Dónde: en todos los edificios, en la prisión y en cualquier vehículo. El servicio es gratuito salvo en los
+  locales de pago, que conservan su tarifa. Las cabinas exteriores y el equipo de a bordo se usan desde el inventario.
 - Con «sin apuros», que es lo de serie, solo los avisos: nunca se te escapa. Con «realista», si llegas al límite se te
   escapa: te quedas sucio, de mal humor, y la gente lo nota hasta que te duchas. Con «no», nada de esto.
 
@@ -15,8 +13,9 @@ Los números, las frases y los tipos de sitio están en los datos (vida_cotidian
 """
 import random
 
-from . import aspersores, trucos_supervivencia as TS
+from . import aspersores, bano_reaccion, trucos_supervivencia as TS
 from .i18n import tr
+from .edificios import es_edificio
 from .menus import Opcion
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -61,7 +60,7 @@ class Bano(Subsistema):
         st.ganas = min(100.0, st.ganas + minutos * 100.0 / (max(1.0, AJ("horas")) * 60) * (AJ("durmiendo") if durmiendo else 1.0))
         if durmiendo:
             st.ganas = min(st.ganas, AJ("urge"))                 # en la cama no se escapa: te despiertas con ganas
-        self._avisar(antes)
+        self._avisar(antes, durmiendo)
 
     def bebe(self, sed):
         """Beber llena antes: lo llama necesidades.py con la sed que se ha quitado."""
@@ -72,7 +71,7 @@ class Bano(Subsistema):
         st.ganas = min(100.0, st.ganas + float(sed) * AJ("beber_suma") / 100.0)
         self._avisar(antes)
 
-    def _avisar(self, antes):
+    def _avisar(self, antes, durmiendo=False):
         p, st = self.p, self.j.bano
         if antes < AJ("aviso") <= st.ganas:
             p.son("animo_baja", cat="interfaz", vol=0.5)
@@ -80,7 +79,11 @@ class Bano(Subsistema):
         if antes < AJ("urge") <= st.ganas:
             p.son("animo_baja", cat="interfaz", vol=0.7)
             p.decir(AJ.frase("frases_urge"))
-        if st.ganas >= 100 and modo(p) == "realista":
+        if durmiendo or modo(p) != "realista":
+            return
+        if st.ganas >= AJ("urge") and bano_reaccion.jugador(p, antes, st.ganas):
+            return
+        if st.ganas >= 100 and not aspersores.recarga_automatica(p):
             self._accidente()
 
     def _accidente(self):
@@ -97,15 +100,17 @@ class Bano(Subsistema):
     # ------------------------------------------------------------------ ir
     def precio(self, l, *, jugador=True):
         """Lo que cuesta el servicio de este sitio: nada en los de tipos_gratis y en lo tuyo; en los de pago, siempre lo mismo en cada sitio."""
-        if l is None or (jugador and l.id in self.j.propiedades) or l.tipo in AJ.lista("tipos_gratis"):
+        if (l is None or (jugador and l.id in self.j.propiedades) or l.tipo in AJ.lista("tipos_gratis")
+                or l.tipo not in AJ.lista("tipos_pago")):
             return 0
         a, b = sorted((AJ.entero("precio_min"), AJ.entero("precio_max")))
         return random.Random(f"bano-{l.id}").randint(a, b)
 
     def tiene(self, l):
-        return l is not None and (l.id in self.j.propiedades or l.tipo in AJ.lista("tipos_gratis") or l.tipo in AJ.lista("tipos_pago"))
+        return l is not None and (l.id in self.j.propiedades or l.tipo in AJ.lista("tipos_gratis")
+                                  or l.tipo in AJ.lista("tipos_pago") or es_edificio(l))
 
-    def ir(self, l=None):
+    def ir(self, l=None, *, automatico=False):
         p, st = self.p, self.j.bano
         if st.ganas < 1:
             return AJ.frase("frases_sin_ganas")
@@ -114,9 +119,10 @@ class Bano(Subsistema):
             return ""
         alivio = st.ganas >= AJ("urge")
         st.ganas = 0.0  # Ya has llegado. No puede ocurrir un accidente mientras usas el baño.
-        if AJ("minutos"):
+        bano_reaccion.fin_busqueda(p)
+        if not automatico and AJ("minutos"):
             p.pasar_horas(AJ("minutos") / 60.0)
-        st.ganas = 0.0
+            st.ganas = 0.0
         if alivio and AJ.entero("alivio_animo"):
             p.cambiar_animo(AJ.entero("alivio_animo"))
         p.son("cisterna", cat="interfaz", vol=0.6)
@@ -169,7 +175,7 @@ class Bano(Subsistema):
 
     def opciones_lugar(self, l):
         """«Ir al baño» en el menú de un sitio con servicio, cuando hay ganas."""
-        if not activo(self.p) or not self.tiene(l) or self.j.bano.ganas < AJ("muestra"):
+        if not activo(self.p) or not self.tiene(l) or self.j.bano.ganas < 1:
             return []
         euros = self.precio(l)
         texto = tr("Ir al baño: {euros} euros").format(euros=euros) if euros else tr("Ir al baño")
@@ -180,16 +186,25 @@ class Bano(Subsistema):
         """«Usar el váter», en el baño de casa."""
         if not activo(self.p):
             return []
-        normal = Opcion(tr("Usar el váter"), lambda: self._ir_desde_menu(None), ayuda=tr("Gratis, cuando tengas ganas. Con la opción Ir al baño, en Vida realista."))
+        normal = Opcion(tr("Usar el váter"), lambda: self._ir_desde_menu(None), ayuda=tr("Gratis, cuando tengas ganas. Con la opción Ir al baño, en Baños."))
         return [normal] + self.opciones_recarga()
 
 
-def opciones(lista_p, D):
-    """La opción, con la vida realista (menus_opciones.py)."""
+def opciones(lista_p, si_no):
+    """Sección Baños. Puede prepararse antes de activar Vida realista."""
     return [lista_p("ir_al_bano", tr("Ir al baño"),
                     {"sin_apuros": tr("sí, sin apuros"), "realista": tr("realista"), "no": tr("no")},
                     tr("Con la vida realista, el ritmo del cuerpo regula las ganas de ir al baño de todos. Beber las aumenta. "
                        "El juego te avisa y ofrece Ir al baño en los sitios con servicio. En casa y en edificios públicos es gratis. En bares y otros locales pagas de dos a cinco euros. "
                        "Si tienes un aspersor agrícola puedes recargarlo al ir al baño. Sin apuros solo da avisos. Con realista, un accidente puede ensuciarte y bajarte el ánimo. "
-                       "Nadie tiene la culpa de un accidente. Con no, se desactiva esta necesidad."),
-                    depende=D("vida_realista"))]
+                       "Nadie tiene la culpa de un accidente. Con no, se desactiva esta necesidad.")),
+            lista_p("bano_reaccion", tr("Qué hacer cuando urge ir al baño"),
+                    {"normal": tr("Por defecto"), "aqui": tr("Ir siempre aquí"),
+                     "buscar": tr("Buscar siempre un baño"), "dirigir": tr("Apuntar siempre a alguien")},
+                    tr("Activa Vida realista y elige realista en Ir al baño. Todos reaccionan al aviso urgente. Por defecto se mantiene la conducta habitual. "
+                       "Buscar marca un baño gratuito en el GPS y debes ir hasta allí. Apuntar espera a que tengas seleccionada a una persona válida y cercana. "
+                       "Los NPC eligen según sus reglas habituales. Si llegas a 100 sin aliviarte, se aplica la recarga automática o el resultado normal.")),
+            si_no("bano_recarga_auto", tr("Recargar el esparcidor o el pulverizador antes de un accidente"),
+                  tr("Activa Vida realista y elige realista en Ir al baño. Antes de un accidente, tanto el jugador como los NPC pueden recuperar una carga. "
+                     "Se recarga primero la herramienta equipada si tiene espacio. Si no, se usa el depósito menos lleno. "
+                     "Sin herramienta disponible, con los depósitos llenos o con munición infinita, ocurre lo habitual. De serie, no."))]

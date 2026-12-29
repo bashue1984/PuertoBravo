@@ -290,6 +290,7 @@ def _medical(p, dt):
             for npc in list(p.personas):
                 if npc.muerto and (not npc.tag) and not NN.oculto(p, npc) and (npc.dist(x, y) < 30):
                     p.personas.remove(npc)
+            p.sis.caidos.atendidos(x, y)
             p.son('curar', xy=(v.x, v.y), ref=8, maxd=60)
             flight.update(phase='leave', remaining=12.0, destination=(v.x + 400, v.y + 400))
             v.ocupado = v.volando = True

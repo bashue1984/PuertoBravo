@@ -16,7 +16,7 @@ import math
 
 from .i18n import tr
 from .ajustes import Ajustes
-from . import mundo as M
+from . import mundo as M, seleccion_robo
 
 AJ = Ajustes("marcadores_personales", {"radar_metros": 250, "maximo": 100, "ofertas_max": 10}, {
     "frases_recibido": [tr("{nombre} te pasa un marcador: {marca}. Para aceptarlo, abre el móvil con M y entra en Marcadores personales.")],
@@ -86,23 +86,26 @@ class Marcadores:
         lista.append(mk)
         return mk
 
-    def gps_a_marcador(self, mk):
+    def gps_a_marcador(self, mk, desvio=False):
         """El GPS hasta un marcador, también en otra localidad: primero a la salida, y al llegar, hasta el marcador."""
         if mk["mapa"] == self.mundo.id:
-            self.fijar_gps(mk["x"], mk["y"], mk["nombre"], radio=6)
+            g = self.fijar_gps(mk["x"], mk["y"], mk["nombre"], radio=6, desvio=desvio)
+            g["final_marca"] = dict(mk)
             return True
         m = self.mapas.get(mk["mapa"])
         if m is None:
             self.app.son("error")
             self.decir(tr("Ese marcador es de una localidad que ahora no está en tu juego."), True)
             return False
-        cerca = min(m.lugares.values(), key=lambda l: math.hypot(l.x - mk["x"], l.y - mk["y"]), default=None)
+        # La referencia para la conexión no debe ser un edificio aún cerrado por la historia.
+        cerca = min(m.lugares.values(), key=lambda l: (not self.lugar_abierto(l),
+                    math.hypot(l.x - mk["x"], l.y - mk["y"])), default=None)
         if cerca is None:
             self.app.son("error")
             self.decir(tr("No encuentro cómo llegar a {n}.").format(n=m.nombre), True)
             return False
         anterior = self.gps
-        self.gps_a_lugar(cerca)
+        self.gps_a_lugar(cerca, elegido=True, desvio=desvio)
         if self.gps is None or self.gps is anterior:
             return False
         self.gps["final_marca"] = dict(mk)
@@ -110,9 +113,16 @@ class Marcadores:
 
     def marc_al_cambiar_mapa(self, marca):
         """Llegas a la localidad de un marcador al que ibas: el GPS sigue hasta él."""
-        if not isinstance(marca, dict) or marca.get("mapa") != self.mundo.id:
+        if not isinstance(marca, dict) or not self.gps:
             return
-        self.fijar_gps(marca["x"], marca["y"], marca["nombre"], radio=6, callar=True)
+        if marca.get("mapa") != self.mundo.id:
+            self.gps["final_marca"] = marca
+            return
+        eleccion = seleccion_robo.ruta_elegida(self)
+        g = self.fijar_gps(marca["x"], marca["y"], marca["nombre"], radio=6, callar=True)
+        g["final_marca"] = marca
+        if eleccion:
+            seleccion_robo.marcar_ruta(self, g, eleccion)
         self.decir(AJ.frase("frases_llegas", localidad=self.mundo.nombre, marca=marca["nombre"]))
 
     # ------------------------------------------------------------------ pasarlos a otro jugador

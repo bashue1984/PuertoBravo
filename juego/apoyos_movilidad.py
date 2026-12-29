@@ -89,6 +89,13 @@ class ApoyosMovilidad(Subsistema):
             alivio, velocidad = .6, .65
         return max(.05, min(1.5, (base + (1 - base) * alivio) * velocidad))
 
+    def urgencia(self, q):
+        """Solo la parte final del trayecto al servicio, sin anular la ayuda ni el tratamiento."""
+        if not self.local() or not self.elegible(q):
+            return 1.
+        mayor = C.edad(self.p, q) >= 65
+        return 1. + (.5 if mayor else 0.) + 2. * max(0., 1. - self.factor(q))
+
     def descripcion(self, q=None):
         if not self.local():
             return ""

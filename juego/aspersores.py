@@ -1,5 +1,6 @@
 """Útiles agrícolas locales. Los menús de cultivo nunca apuntan a una persona."""
 from . import comida_lotes, defensa_propia, efectos_personales, espiritu_estado, estado_infancia, posesion_estado
+from . import nucleo_estado as NE
 from .formato import euros
 from .i18n import tr
 from .maquinaria_campo import AJ
@@ -67,6 +68,46 @@ def admite_recarga(p, ident):
             and 0 <= deposito.get("cargador", 0) < a["cargador"] and disponible(p) and not p.truco("municion_infinita"))
 
 
+def _avisar_recarga(p, a, deposito, mensaje):
+    p.son("recarga", cat="interfaz", vol=0.5)
+    aviso = tr("{nombre} gana una carga. Depósito, {n} de {maximo}.").format(
+        nombre=a["nombre"], n=deposito["cargador"], maximo=a["cargador"])
+    p.decir(" ".join(t for t in (mensaje, aviso) if t), True)
+
+
+def recarga_automatica(p):
+    """Una sola carga antes del accidente. No se vuelve a avanzar el reloj desde necesidades."""
+    if not (p.cfg.v.get("bano_recarga_auto", False) or p.truco("bano_recarga_auto")):
+        return False
+    candidatos = [i for i in (ABONO, HIERBA) if admite_recarga(p, i)]
+    if not candidatos:
+        return False
+    j = p.j
+    ident = j.arma if j.arma in candidatos else min(candidatos, key=lambda i: j.armas[i].get("cargador", 0))
+    j.bano.ganas = 0.
+    deposito = j.armas[ident]
+    deposito["cargador"] = deposito.get("cargador", 0) + 1
+    _avisar_recarga(p, p.armas_d[ident], deposito, tr("Evitas un accidente."))
+    return True
+
+
+def recarga_automatica_npc(p, q):
+    """Solo el depósito que lleva esta persona. Nunca se genera equipo ni se usa el del jugador."""
+    ident = getattr(q, "arma", None)
+    if (ident not in (ABONO, HIERBA) or not NE.local(p) or q.muerto or q.salud <= 0
+            or p.sis.maquinaria_campo.grado() == "no" or NE.compartido(p, q, "municion_infinita")
+            or not (p.cfg.v.get("bano_recarga_auto", False) or NE.compartido(p, q, "bano_recarga_auto"))):
+        return False
+    a = p.armas_d.get(ident)
+    bolsillo = getattr(q, "tr_bolsillo", None)
+    n = bolsillo.get("municion") if isinstance(bolsillo, dict) else None
+    if not a or a.get("especial") != "aspersor" or type(n) is not int or not 0 <= n < a["cargador"]:
+        return False
+    bolsillo["municion"] = n + 1
+    q.ganas_bano = 0.
+    return True
+
+
 def opcion_recarga(p, ident, texto, ayuda, consumir, *, cerrar=False):
     """La fila pertenece a un único depósito y solo vale en su menú original."""
     j, mapa = p.j, p.mundo
@@ -90,10 +131,7 @@ def opcion_recarga(p, ident, texto, ayuda, consumir, *, cerrar=False):
             p.app.cerrar(menu)
         elif menu in p.app.pila:
             menu.refrescar(False)
-        p.son("recarga", cat="interfaz", vol=0.5)
-        aviso = tr("{nombre} gana una carga. Depósito, {n} de {maximo}.").format(
-            nombre=a["nombre"], n=deposito["cargador"], maximo=a["cargador"])
-        p.decir(" ".join(t for t in (mensaje, aviso) if t), True)
+        _avisar_recarga(p, a, deposito, mensaje)
 
     fila = Opcion(texto, hacer, ayuda=ayuda, callado=True)
     return fila

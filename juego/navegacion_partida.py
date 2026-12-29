@@ -82,7 +82,10 @@ def _volver_del_desvio(self, texto=""):
         return False
     if self.piloto_completo() and self._llegado_a(self.gps):
         self.pausar_piloto(antes["nombre"])                   # llegado al desvío: el piloto no se va solo a lo de antes (issue 62)
+    eleccion = seleccion_robo.ruta_elegida(self)
     self.gps = antes
+    if eleccion:
+        seleccion_robo.marcar_ruta(self, antes, eleccion)
     antes["clave"] = None
     self.t_gps = 0.0
     self.app.son("notificacion")
@@ -162,6 +165,10 @@ def fijar_gps(self, x, y, nombre, sigue=None, auto=False, radio=None, callar=Fal
     if callar:
         g["clave"] = self._instruccion()[0]
     else:
+        # Una marca expresa sustituye a una selección anterior solo para viajar.
+        # Las rutas automáticas y el seguimiento del mismo blanco no cambian la prioridad.
+        if not auto and (cosa is None or cosa is not seleccion_robo.obtener_seleccion(self)):
+            seleccion_robo.marcar_ruta(self, g)
         self.app.son("notificacion")
         if g.get("anterior") is not None and not desvio:
             self.decir(tr('Desvío a {nombre}. Al llegar, el GPS vuelve a {nombre2}.').format(nombre=(nombre), nombre2=(g['anterior']['nombre'])))
@@ -252,8 +259,8 @@ def gps_a_lugar(self, lugar, auto=False, callar=False, desvio=False, elegido=Fal
             como = tr("Ve") if con.get("a_pie") else tr("Toma la carretera a pie")
         g = self.fijar_gps(con.x, con.y, con.nombre, auto=auto, callar=True, radio=6 if con.tipo != "salida" else None, desvio=desvio)
         g["final"] = lugar.id
-        if elegido:
-            seleccion_robo.marcar_ruta(self, g, elegido)
+        if elegido or (not auto and not callar):
+            seleccion_robo.marcar_ruta(self, g, elegido or True)
         if not callar:
             self.app.son("notificacion")
         self.decir(tr('{nombre} está en {destino}. {como}: te guío hasta {nombre2}.').format(nombre=(lugar.nombre), destino=(destino), como=(como), nombre2=(con.nombre)))
