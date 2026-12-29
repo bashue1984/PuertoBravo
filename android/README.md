@@ -106,7 +106,7 @@ Please include your phone model, Android version, screen reader and speech engin
 
 ### Building the community APK with the local recording library
 
-The public APK uses the same local media as the Windows community edition. For a matching build, start with a fresh Android checkout, Python 3.12, soundfile 0.13.1 and the toolchain above. Set `WINDOWS_REPO` to the path of an existing, complete community Windows Git checkout containing commit `8b3a1e381830379b1f3a4bb57287a6094391642b`. The extraction script reads that commit without changing the checkout or contacting any server. It checks the versioned files and component hashes and rejects personal folders. Use an empty output location outside the repository.
+The public APK uses the same local media as the Windows community edition. For a matching build, start with a fresh Android checkout, Python 3.12, soundfile 0.13.1 and the toolchain above. Set `WINDOWS_REPO` to the path of an existing, complete community Windows Git checkout containing commit `de2925eb549ace279ec253b7c06b9ed12dd7b141`. The extraction script reads that commit without changing the checkout or contacting any server. It checks the versioned files and component hashes and rejects personal folders. Use an empty output location outside the repository.
 
 ```sh
 python android/recursos_locales.py "$WINDOWS_REPO" ../media
