@@ -5,7 +5,7 @@ import weakref
 import pygame
 
 from . import alivio_actividades as AA, combate_interiores as CI, control_recinto as CR
-from . import movimiento_modos as MM, encuentros_viaje, salvamento
+from . import movimiento_modos as MM, charla, encuentros_viaje, salvamento
 from .entidades import Persona
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -90,6 +90,8 @@ class Cubierta(CI.Escena):
     def __init__(self, p, tipo, nombre, *, vehiculo=None, viaje=None, lugar=None, tren=None, mando=False):
         self.tipo, self.vehiculo, self.viaje, self.mando = tipo, vehiculo, viaje, mando
         self.terminal = lugar is not None
+        self.litera_disponible = True
+        self.travesia_vigente = None
         self.zonas = estancias(tipo)
         self.sentado = tipo == "asiento"
         self.exterior, self._apartado = p.j.veh, False
@@ -113,6 +115,15 @@ class Cubierta(CI.Escena):
         self.tiempo = self._dt_calle = 0.
         self._en_trafico = bool(vehiculo and vehiculo.ia == "trafico" and not mando and
                                 not vehiculo.modelo.get("barco") and not vehiculo.modelo.get("vuela"))
+
+    @staticmethod
+    def identificar(q, nombre, genero, edad, oficio):
+        # Una sola ficha por tripulante. Volver a cubierta conserva su confianza y sus decisiones.
+        if not getattr(q, "ficha", None):
+            q.nombre = nombre
+            if (q.tono > 1.1) != (genero == "m"):
+                q.tono = 1.28 if genero == "m" else .94
+            charla.ficha(q).update(nombre=nombre, apellido="", genero=genero, edad=edad, oficio=oficio)
 
     def _poblar(self):
         tipo = self.tipo
@@ -157,9 +168,12 @@ class Cubierta(CI.Escena):
                    "asientos", "ocio", "comer", dx=-1.)
             puesto("servicio", tr("Camarera"), "ocio", "comer")
         if self.vehiculo and self.vehiculo.modelo.get("familia_local") in salvamento.HISTORICOS:
-            puesto("tecnica", "Lidia", "tienda", "mando", dx=-1.)
-            puesto("musico", "Bruno", "ocio", "asientos", dx=1.)
-            puesto("oficial", "Inés", "mando", "comer", dx=2.)
+            tecnica = puesto("tecnica", "Lidia", "tienda", "mando", dx=-1.)
+            musico = puesto("musico", "Bruno", "ocio", "asientos", dx=1.)
+            oficial = puesto("oficial", "Inés", "mando", "comer", dx=2.)
+            self.identificar(tecnica, "Lidia", "m", 31, tr("mecánica"))
+            self.identificar(musico, "Bruno", "h", 36, tr("músico"))
+            self.identificar(oficial, "Inés", "m", 38, tr("primera oficial"))
         if tipo != "caravana":
             puesto("pasaje", tr("Viajera"), "asientos", "camas" if "camas" in self.zonas else "mando", dx=1.)
             puesto("viajero", tr("Viajero"), "asientos", "tienda" if "tienda" in self.zonas else "aseos", dx=2.)
@@ -272,6 +286,8 @@ class Cubierta(CI.Escena):
         self.app.abrir(menu)
 
     def descripcion(self, k):
+        if k == "camas" and not self.litera_disponible:
+            return tr("Aún no tienes litera. Pulsa F para volver al diario y elige Trabajar en cubierta.")
         if k == "asientos":
             return self.ayuda() if self.tipo == "asiento" else tr("Intro para sentarte o levantarte.")
         if k == "tienda":
@@ -299,6 +315,8 @@ class Cubierta(CI.Escena):
                 j.objetos["botiquin"] = j.objetos.get("botiquin", 0) + 1
                 p.decir(tr("Guardas el botiquín."), True)
             return
+        if k == "camas" and not self.litera_disponible:
+            return self.app.decir(self.descripcion(k), True)
         recibo = AA.preparar(p)
         if k == "comer":
             if not p.pagar(8):
