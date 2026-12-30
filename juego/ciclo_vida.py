@@ -93,6 +93,11 @@ def estado(p):
     return e
 
 
+def _clave_social(ident):
+    # El registro civil y la agenda usan la misma persona que el expediente de Monteferro.
+    return ident if isinstance(ident, str) and ident.startswith("prision:") else "social:" + str(ident)
+
+
 def cuerpo(p, q=None):
     if q is None or q is p.j:
         return estado(p)["jugador"]
@@ -113,7 +118,7 @@ def cuerpo(p, q=None):
     ficha = getattr(q, "ficha", {})
     ident = getattr(q, "_vida_social_id", None) or (ficha.get("contacto_id") if isinstance(ficha, dict) else None)
     if ident:
-        anterior = getattr(p.j, "ciclo_vida", {}).get("sociales", {}).get("social:" + str(ident))
+        anterior = getattr(p.j, "ciclo_vida", {}).get("sociales", {}).get(_clave_social(ident))
         r = social(p, ident)
         if r is not None:
             previo = getattr(q, "ciclo_vida", None)
@@ -165,7 +170,9 @@ def social(p, ident):
     if ficha is None:
         return None
     e = estado(p)
-    clave = "social:" + str(ident)
+    clave = _clave_social(ident)
+    if clave.startswith("prision:"):
+        return e["sociales"].get(clave)
     if clave not in e["sociales"]:
         e["sociales"][clave] = {"id": clave, "nombre": ficha.get("nombre", ""),
             "apellido": ficha.get("apellido", ""), "genero": ficha.get("genero", "h"),
@@ -190,7 +197,7 @@ def _registros(p):
     # Vincular primero avatares ya existentes conserva su edad y enfermedad
     # al registrar por primera vez una identidad del catálogo adulto.
     for f in p.dato_adulto("personas"):
-        r = e["sociales"].get("social:" + str(f.get("id")))
+        r = e["sociales"].get(_clave_social(f.get("id")))
         if isinstance(r, dict):
             r.setdefault("lugar", f.get("lugar"))
         if CE.vigente(p, f):

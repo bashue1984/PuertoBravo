@@ -1,6 +1,6 @@
 """Menús de la segunda ampliación: helipuertos, ruleta, marcadores, servicios, habilidades y logros."""
 from .i18n import tr
-from . import acceso_propietarios, acceso_transporte
+from . import acceso_propietarios, acceso_transporte, identidad_prision as IP
 import math
 import random
 
@@ -189,9 +189,12 @@ def servicios(p):
         app.abrir(Menu(app, tr('Mandar {nombre} a un garaje: {precio} euros').format(nombre=(v.nombre), precio=(p.precio('mandar_vehiculo', 100))), ops or [Opcion(tr("No tienes ninguna casa con garaje"),
                                                                                                                                                               ayuda=tr("Hace falta una casa tuya con garaje, comprada y no alquilada."))]))
 
+    def contratados():
+        return [e for e in p.personas if e.tipo == "aliado" and not e.muerto and not getattr(e, "de_banda", False)
+                and not IP.escolta_voluntaria(p, e)]
+
     def guardaespaldas():
-        n = sum(1 for e in p.personas if e.tipo == "aliado" and not e.muerto and not getattr(e, "de_banda", False))      # los de tu banda no cuentan
-        if n >= 2:
+        if len(contratados()) >= 2:
             app.decir(tr("Ya llevas dos guardaespaldas."), True)
         elif p.pagar(p.precio("guardaespaldas", 350)):
             p.crear_aliado()
@@ -237,11 +240,10 @@ def servicios(p):
             _volver_al_juego(p)
             menus_juego.menu_viaje(p)
     def despedir():
-        n = 0
-        for e in list(p.personas):
-            if e.tipo == "aliado" and not e.muerto and not getattr(e, "de_banda", False):
-                p.personas.remove(e)
-                n += 1
+        suyos = contratados()
+        n = len(suyos)
+        for e in suyos:
+            p.personas.remove(e)
         app.decir(tr('Despides a {v}. Ya no te cobrarán.').format(v=(tr('tu guardaespaldas') if n == 1 else tr('tus {n} guardaespaldas').format(n=(n)))) if n else tr("No llevas guardaespaldas."), True)
 
     app.abrir(Menu(app, lambda: tr('Servicios por teléfono. Tienes {dinero} euros').format(dinero=(j.dinero)), [
@@ -255,7 +257,7 @@ def servicios(p):
                      "Tú vas de pasajero y puedes disparar. Hace falta tener a alguien reclutado. Desde aquí también lo despides.")),
         Opcion(tr('Llamar a un guardaespaldas: {precio} euros').format(precio=(p.precio('guardaespaldas', 350))), guardaespaldas,
                ayuda=tr('Llega uno armado con pistola, te sigue y pelea a tu lado. Además cobra {precio} euros cada medianoche. Puedes llevar dos como mucho.').format(precio=(p.precio('guardaespaldas_sueldo', 200)))),
-        Opcion(lambda: tr('Despedir a tus guardaespaldas: llevas {sum}').format(sum=(sum(1 for e in p.personas if e.tipo == 'aliado' and not e.muerto and not getattr(e, 'de_banda', False)))), despedir,
+        Opcion(lambda: tr('Despedir a tus guardaespaldas: llevas {sum}').format(sum=len(contratados())), despedir,
                ayuda=tr('Se marchan y dejan de cobrarte los {precio} euros de cada medianoche.').format(precio=(p.precio('guardaespaldas_sueldo', 200)))),
         Opcion(tr('Pedir una ambulancia: {precio} euros').format(precio=(p.precio('ambulancia', 200))), ambulancia,
                ayuda=tr("Llega la ambulancia y los sanitarios te estabilizan: salud al máximo. Si tienes una lesión, un hueso roto o una herida que sangra, "

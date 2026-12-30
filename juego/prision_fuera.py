@@ -16,6 +16,7 @@ prision_fuera). Solo sin conexión: en un servidor no hay condenas que se cumpla
 import random
 
 from .ajustes import Ajustes
+from . import identidad_prision as IP
 from .familia import huecos
 from .i18n import tr
 from .justicia import dias_txt, lista_txt
@@ -109,6 +110,7 @@ class PrisionFuera(Subsistema):
 
     def sales(self, fuga=False):
         """Se acaba la condena: lo que ha pasado se cuenta en cuanto vuelves a la calle, y tu gente te da unos días."""
+        IP.acompanar_salida(self.p)
         if self.p.en_servidor or not self.st.foto:
             return
         self.st.resumen = self._resumen()

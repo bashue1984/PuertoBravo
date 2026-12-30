@@ -1056,10 +1056,10 @@ def menu_congregacion(p, l):
         frase = hueco(random.choice(c["frases"]["donativo"]), nombre=c["nombre"], fundador=fundador) + " " if c["frases"]["donativo"] else ""
         if random.random() * 100 < c["inspeccion_pct"]:
             app.son("inspeccion")
-            p.imp_multa(c["multa"])
+            multa = p.imp_multa(c["multa"])
             p.imp_pillado(tr("Blanqueo de dinero con donativos a una falsa congregación"), 2, c["prestigio_pillado"])
             p.igl()["cerradas"][c["id"]] = p.dia + c["cierre_dias"]
-            ins = hueco(random.choice(c["frases"]["inspeccion"]) if c["frases"]["inspeccion"] else "", nombre=c["nombre"], multa=c["multa"], dias=c["cierre_dias"])
+            ins = hueco(random.choice(c["frases"]["inspeccion"]) if c["frases"]["inspeccion"] else "", nombre=c["nombre"], multa=multa, dias=c["cierre_dias"])
             app.cerrar(mc)
             app.decir(frase + texto + " " + ins, True)
             return

@@ -20,6 +20,7 @@ no se puede esperar a que abra. En un servidor anterior se escucha y se estudia 
 préstamos, ni multas.
 """
 from .i18n import tr
+from . import hacienda_local as HL
 from . import tipos_lugar
 
 from .ajustes import Ajustes
@@ -227,7 +228,7 @@ class Biblioteca:
 
     def bib_multa_de(self, x):
         tarde = max(0, self.dia - int(x.get("hasta", self.dia)))
-        return int(min(AJ("multa_max"), tarde * AJ("multa_dia"))), tarde
+        return HL.multa(self, int(min(AJ("multa_max"), tarde * AJ("multa_dia")))), tarde
 
     def bib_devolver(self, ident):
         d = self.bib()

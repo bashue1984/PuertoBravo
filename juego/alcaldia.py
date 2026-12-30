@@ -1294,12 +1294,12 @@ class Alcaldia:
 
     # ------------------------------------------------------------------ el presupuesto
     def alc_nivel_partida(self, mid, pid):
-        if pid == "impuestos" and HL.voluntaria(self, mid):
+        if HL.suspendida(self, mid, pid):
             return 0
         return int(self.alc_l(mid)["niveles"].get(pid, 0))
 
     def alc_cambiar_partida(self, mid, pid, d):
-        if not self.alc_gobiernas(mid) or not gobierno(self) or not partida_def(pid) or (pid == "impuestos" and HL.voluntaria(self, mid)):
+        if not self.alc_gobiernas(mid) or not gobierno(self) or not partida_def(pid) or HL.suspendida(self, mid, pid):
             return None
         n = max(-2, min(2, self.alc_nivel_partida(mid, pid) + int(d)))
         self.alc_l(mid)["niveles"][pid] = n
@@ -1899,7 +1899,7 @@ class Alcaldia:
             self.son("mazo_juez", cat="interfaz")
             self.decir(t)
             return t
-        euros = AJ.entero("multa_corrupcion")
+        euros = HL.multa(self, AJ.entero("multa_corrupcion"))
         pago = min(self.j.dinero + self.j.banco, euros)
         del_bolsillo = min(self.j.dinero, pago)
         self.j.dinero -= del_bolsillo

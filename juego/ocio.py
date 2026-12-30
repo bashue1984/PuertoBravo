@@ -18,6 +18,7 @@ el perro (rastreo_caza.py), los animales jefe, las batidas, las embestidas, los 
 caza furtiva con su mercado negro (caza_furtiva.py). La caseta del coto (menu_coto) junta lo de todos.
 """
 from .i18n import tr
+from . import hacienda_local as HL
 from . import alivio_actividades as AA, contactos_vivos as CV
 from .formato import euros
 import random
@@ -829,6 +830,7 @@ def _tipo_txt(t):
 def cobrar_multa(p, importe):
     """Cobra una multa de lo que llevas y, si no llega, del banco. Devuelve lo que se ha podido cobrar."""
     j = p.j
+    importe = HL.multa(p, importe)
     pagado = min(max(0, j.dinero), importe)
     j.dinero -= pagado
     resto = importe - pagado
@@ -842,6 +844,8 @@ def cobrar_multa(p, importe):
 
 def multa_txt(p, importe, pagado):
     """La multa dicha con lo que de verdad se ha cobrado. Si no llega, se dice lo que pagas y lo mal que queda."""
+    if not HL.multa(p, importe):
+        return tr("Sin multa.")
     if pagado >= importe:
         return tr("Multa de {v}.").format(v=euros(importe))
     p.cambiar_ciudadania(-1.0)

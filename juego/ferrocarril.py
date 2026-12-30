@@ -19,7 +19,7 @@ Todo lo que es un número, una frase, una línea, una parada, un límite, un hor
 datos (data/datos/ferrocarril.json: ferrocarril, trenes, lineas_tren y sucesos_tren), que los mods amplían con el editor.
 En un servidor en línea y jugando con amigos no se conduce: el mundo se para mientras vas en la cabina.
 """
-from . import acceso_vehiculo
+from . import acceso_vehiculo, hacienda_local as HL
 from .i18n import tr
 from . import acceso_propietarios
 from . import pasaje
@@ -1036,7 +1036,7 @@ class Cabina:
     def _multa(self, n, que):
         if self.modo != "trabajo":
             return
-        self.multas += int(n)
+        self.multas += HL.multa(self.p, int(n))
         self.faltas.append(que)
 
     # ------------------------------------------------------------- por fotograma

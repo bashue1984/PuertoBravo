@@ -1,6 +1,6 @@
 """Implementos del conductor. El montaje depende del vehículo y del arma activa, sin copias ni cambios de dueño."""
 from . import caos, espiritu_estado, implementos_obra, infancia_pertenencias, nucleo_estado, puesto_fijo, trucos_armas
-from . import maquinas_limpieza
+from . import maquinas_limpieza, nucleo_combate
 from .entidades import Persona, Vehiculo
 from .i18n import tr
 
@@ -72,7 +72,7 @@ def blanco(p, a, mapa, *, elegido=None):
     x, y = p.pos()
 
     def vale(q):
-        if not trucos_armas.valido(p, q) or q.salud <= 0:
+        if not trucos_armas.valido(p, q) or q.salud <= 0 or nucleo_combate.blanco_protegido(p, q):
             return False
         if not mapa and p.dist_tiro(q, x, y) > a["alcance"]:
             return False
@@ -80,7 +80,7 @@ def blanco(p, a, mapa, *, elegido=None):
             if v and (getattr(q, "veh", None) is v or q in getattr(v, "pasajeros", ()) or p._va_contigo(q)):
                 return False
             return (q.tipo != "jugador" and not caos.excluir_peaton(p, q)
-                    and not nucleo_estado.unidos(p, p.j, q) and not nucleo_estado.espiritual(p, q)
+                    and not nucleo_estado.espiritual(p, q)
                     and (q.tipo not in ("aliado", "perro") or p.cfg["fuego_amigo"]))
         return isinstance(q, Vehiculo) and (q.hostil or q.tag == "objetivo" or caos.vehiculos_ok(p))
 

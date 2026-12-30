@@ -62,7 +62,10 @@
         "casa_encargo",
         "antiguo_dueno",
         "casa_limpia",
-        "patio_casa"
+        "patio_casa",
+        "patrimonio",
+        "patrimonio_epocas",
+        "propiedades_pausa"
       ],
       "funciones": []
     },
@@ -99,7 +102,18 @@
         "coche_pareja",
         "motos",
         "parque_rampas",
-        "prestamo_vehiculos"
+        "prestamo_vehiculos",
+        "botin_vehiculos",
+        "energia_vehiculos",
+        "equipo_aereo_actor",
+        "fabricacion_vehiculos",
+        "hiperimpulso",
+        "moto_actor",
+        "movilidad_personal",
+        "rutinas_vehiculos",
+        "servicios_carretera",
+        "servicio_conductor",
+        "socorro_vial"
       ],
       "funciones": []
     },
@@ -153,7 +167,10 @@
       "id": "cuentas",
       "nombre": "Facturas, impuestos y cobros de tus cuentas",
       "modulos": [
-        "honrado"
+        "honrado",
+        "honrado_cuentas",
+        "proveedores",
+        "rentas_contables"
       ],
       "funciones": []
     },
@@ -180,7 +197,16 @@
         "carpinteria_ataudes",
         "ceder",
         "constructor",
-        "recuperar_regalo"
+        "recuperar_regalo",
+        "industrias",
+        "mejoras_automaticas",
+        "menus_industrias",
+        "negocio_legalidad",
+        "produccion_alimentos",
+        "produccion_sustancias",
+        "propietarios_contratados",
+        "recompra_encargado",
+        "recursos_mineros"
       ],
       "funciones": [
         "_cobrar_negocios",
@@ -208,7 +234,14 @@
         "emergencias_campo",
         "bosque",
         "silvicultura",
-        "campo_conflictos"
+        "campo_conflictos",
+        "comercio_fauna",
+        "ecologia_local",
+        "envases_leche",
+        "fauna_poblados",
+        "habitats",
+        "oficios_fauna",
+        "reservas_locales"
       ],
       "funciones": []
     },
@@ -220,7 +253,8 @@
         "conservera",
         "litoral",
         "pesca_mas",
-        "limpieza"
+        "limpieza",
+        "venta_marisco"
       ],
       "funciones": []
     },
@@ -267,7 +301,15 @@
         "policia_pruebas",
         "reserva_policia",
         "recompensas",
-        "informante"
+        "informante",
+        "casas_trabajo",
+        "implementos_obra",
+        "maquinas_limpieza",
+        "reparto_leche",
+        "sucesion_laboral",
+        "trapero",
+        "trayectoria",
+        "turnos_peatones"
       ],
       "funciones": []
     },
@@ -280,7 +322,8 @@
         "mecanico_mas",
         "taller_restaurar",
         "taller_red",
-        "taller_modelos"
+        "taller_modelos",
+        "taller_epocas"
       ],
       "funciones": []
     },
@@ -310,7 +353,9 @@
         "botin_companeros",
         "funeraria",
         "detenidos",
-        "coaliciones"
+        "coaliciones",
+        "nucleo_combate",
+        "veteranos_campanas"
       ],
       "funciones": []
     },
@@ -359,7 +404,19 @@
         "contactos_carcel",
         "capo",
         "suenos_noche_mundo",
-        "mascaras"
+        "mascaras",
+        "acciones_jugador",
+        "armas_alienigenas",
+        "aspersores",
+        "comida_peligrosa",
+        "delitos_peatones",
+        "ediciones_frente",
+        "equipo_especial",
+        "inventario_npc",
+        "materiales_inventario",
+        "recoleccion_cuerpos",
+        "traje_sigilo",
+        "vigilancia_bugs"
       ],
       "funciones": []
     },
@@ -371,7 +428,10 @@
         "menus_justicia",
         "pruebas_crimen",
         "testigos",
-        "vigilancia"
+        "vigilancia",
+        "favores_prision",
+        "plan_prision",
+        "prision_prologo"
       ],
       "funciones": []
     },
@@ -399,7 +459,11 @@
         "ninera",
         "ropa_hijos",
         "casa_hijos",
-        "vida_en_casa"
+        "vida_en_casa",
+        "ciclo_vida",
+        "familia_cuidados",
+        "familia_historica",
+        "juguetes_infancia"
       ],
       "funciones": []
     },
@@ -450,7 +514,13 @@
         "salud",
         "enfermedades_cronicas",
         "vida_mas",
-        "mente"
+        "mente",
+        "apoyos_movilidad",
+        "bienestar",
+        "cuidados_mayores",
+        "necesidades_npc",
+        "salud_social",
+        "terapia"
       ],
       "funciones": []
     },
@@ -460,7 +530,9 @@
       "modulos": [
         "menus_vida_prot",
         "vida_protagonista",
-        "bano"
+        "bano",
+        "comedor_local",
+        "productos_limpieza"
       ],
       "funciones": []
     },
@@ -496,7 +568,13 @@
         "grada",
         "espectaculos",
         "biblioteca",
-        "pantallas"
+        "pantallas",
+        "arena_aurora",
+        "carreras_epocas",
+        "ferias_vivas",
+        "festival",
+        "ingresos_juegos",
+        "ocio_instalaciones"
       ],
       "funciones": []
     },
@@ -510,7 +588,12 @@
         "fiestas_mas",
         "iglesias",
         "museos",
-        "criptas_museo"
+        "criptas_museo",
+        "colecciones_vivas",
+        "cuaderno_campo",
+        "diario_guerra",
+        "discos",
+        "moda_historica"
       ],
       "funciones": []
     },
@@ -530,7 +613,22 @@
         "vida_sigue",
         "extras",
         "mundo_abierto",
-        "clima"
+        "clima",
+        "alumbrado",
+        "aparatos_casa",
+        "caja_articulos",
+        "cesta_compras",
+        "comercio_local",
+        "compra_actor",
+        "control_actor",
+        "informatica_comunidad",
+        "infraestructura_epocas",
+        "interior_compra",
+        "menus_conservacion",
+        "redes_urbanas",
+        "saneamiento",
+        "servicios_urbanos",
+        "world_news"
       ],
       "funciones": []
     },
@@ -559,7 +657,12 @@
       "id": "viajes",
       "nombre": "Taxis y viajes",
       "modulos": [
-        "menus_movil"
+        "menus_movil",
+        "areas_servicio",
+        "cubiertas",
+        "flota_viajera",
+        "travesia_1912",
+        "trayecto_actor"
       ],
       "funciones": []
     },
@@ -580,7 +683,8 @@
         "contenido_red",
         "contenido_arbitro",
         "arsenal_red",
-        "encargos_red"
+        "encargos_red",
+        "enlace_personaje"
       ],
       "funciones": []
     },
@@ -590,7 +694,38 @@
       "modulos": [
         "trucos",
         "trucos_mundo",
-        "menus_trucos"
+        "menus_trucos",
+        "target_conversion",
+        "trucos_juegos",
+        "trucos_policia",
+        "trucos_robo",
+        "trucos_trabajos",
+        "vehicle_conversion"
+      ],
+      "funciones": []
+    },
+    {
+      "id": "artes",
+      "nombre": "Actuaciones y concursos de arte",
+      "modulos": [
+        "arte_musica",
+        "cartelera_artes"
+      ],
+      "funciones": []
+    },
+    {
+      "id": "academico",
+      "nombre": "Deuda de estudios",
+      "modulos": [
+        "credito_estudios"
+      ],
+      "funciones": []
+    },
+    {
+      "id": "municipio",
+      "nombre": "Obras y donativos municipales",
+      "modulos": [
+        "hacienda_local"
       ],
       "funciones": []
     }

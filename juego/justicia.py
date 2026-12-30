@@ -23,6 +23,7 @@ frases, los cargos, los abogados, los jueces, los juzgados, los presos, las band
 familias que visitan están en los datos (justicia.json); las pantallas, en menus_justicia.py.
 """
 from .i18n import tr
+from . import hacienda_local as HL
 from .estado_infancia import prision as _prision_prologo
 import math
 import random
@@ -572,7 +573,7 @@ class Justicia:
             pena *= AJ("perdon_pct") / 100.0
         pena = min(AJ("pena_max"), pena)
         if pena < AJ("pena_minima"):
-            return "multa", int(max(1, round(pena * AJ("multa_dia") / 10.0)) * 10)
+            return "multa", HL.multa(self, int(max(1, round(pena * AJ("multa_dia") / 10.0)) * 10))
         return "carcel", int(math.ceil(pena))
 
     # ------------------------------------------------------------------ la fianza y el abogado
@@ -700,7 +701,7 @@ class Justicia:
             return " ".join(partes)
         d["condenas"] = int(d.get("condenas", 0)) + 1
         if veredicto == "multa":
-            pagado = min(j.dinero, int(dias))
+            pagado = min(j.dinero, HL.multa(self, int(dias)))
             j.dinero -= pagado
             self.hon_antecedente(1 if culpable else 2, tr("Condena a una multa por {cargo}").format(cargo=principal))
             d["causa"] = None

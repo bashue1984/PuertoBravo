@@ -25,7 +25,7 @@ Con «como antes», la sede es un nombre, como antes de la 1.8.5. Subsistema p.s
 """
 import random
 
-from . import contenido, espiritu_estado, frente_instalar, frente_sonoro
+from . import contenido, espiritu_estado, frente_instalar, frente_sonoro, hacienda_local as HL
 from .i18n import tr
 from . import puesto_fijo
 from . import ediciones_frente
@@ -718,7 +718,7 @@ class Sedes(Subsistema):
             quita += k
             if ars[ident] <= 0:
                 ars.pop(ident)
-        multa = AJ.entero("registro_multa") if quita else 0
+        multa = HL.multa(p, AJ.entero("registro_multa")) if quita else 0
         if multa:
             p.j.dinero = max(0, p.j.dinero - multa)
         p.son("redada", cat="interfaz")
@@ -866,7 +866,7 @@ class Sedes(Subsistema):
             if random.random() * 100 < AJ("fiesta_policia_pct"):
                 if hasattr(p, "imp_multa"):
                     p.imp_multa(AJ.entero("fiesta_multa"))
-                t += " " + AJ.frase("frases_fiesta_policia", multa=AJ.entero("fiesta_multa"))
+                t += " " + AJ.frase("frases_fiesta_policia", multa=HL.multa(p, AJ.entero("fiesta_multa")))
             p.pasar_horas(3)
             hablar(t)
 

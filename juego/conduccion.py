@@ -426,7 +426,7 @@ class Conduccion:
 
     def _tomar_mandos(self, v):
         j = self.j
-        if self.sis.rutinas_vehiculos.rechazar(v):
+        if self.sis.rutinas_vehiculos.rechazar(v, tomar_mandos=True):
             return
         if RV.consentimiento(self, v):
             if pacifismo.activo(self) and not self._vehiculo_autorizado(v):
@@ -561,7 +561,7 @@ class Conduccion:
             if not self._vehiculo_autorizado(v):
                 return pacifismo.avisar(self)
             robado = False
-        if self.sis.rutinas_vehiculos.rechazar(v):
+        if self.sis.rutinas_vehiculos.rechazar(v, tomar_mandos=robado):
             return
         if espiritu.observador(self):
             return

@@ -1,0 +1,27 @@
+{
+  "textos": {
+    "Conservar las placas encontradas": "Keep found badges",
+    "Impide que los policías y guardias de tu núcleo devuelvan automáticamente las placas encontradas. Aún puedes entregarlas en persona. Solo sin conexión.": "Stop police officers and guards in your core gang from automatically returning found badges. You can still hand them in yourself. Offline only.",
+    "{nombre} devuelve las placas que encontraste. Placas entregadas: {n}.": "{nombre} returns the badges you found. Badges returned: {n}.",
+    "No puedes actuar contra alguien de tu núcleo leal.": "You can’t take hostile action against a member of your core gang.",
+    "Acércate para compartir una comida o pasar tiempo juntos.": "Meet in person to share a meal or spend time together.",
+    "Llamada del núcleo leal con {nombre}": "Core gang call with {nombre}",
+    ". Intro para llamar.": ". Press Enter to call.",
+    "Esta persona decide si deja su puesto para acompañarte cuando salgas o si prefiere seguir trabajando aquí. Conservará su lealtad y sus pertenencias.": "The guard decides whether to leave with you or keep working here. They stay loyal and keep their belongings either way.",
+    "Pedirle que salga contigo de la prisión": "Ask the guard to leave prison with you",
+    "{nombre} dice: «Dejaré mi puesto. Cuando salgas, me iré contigo».": "{nombre} says, “I’ll leave my post. When you go, I’m coming with you.”",
+    "{nombre} dice: «Me gusta mi trabajo. Me quedo aquí, pero sigo de tu lado».": "{nombre} says, “I like my job. I’ll stay here, but I’m still on your side.”",
+    "{nombre} prefiere seguir trabajando aquí.": "{nombre} prefers to keep working here.",
+    "{nombre} saldrá contigo.": "{nombre} will leave with you.",
+    " Tenéis un matrimonio registrado.": " You’re married.",
+    "Celebrar la boda en el módulo.": "Hold the wedding in the prison wing.",
+    "El registro civil recoge vuestros votos. {nombre} y tú ya estáis casados.": "The registrar witnesses your vows. You and {nombre} are now married.",
+    "Pedir una boda en prisión con {nombre}": "Ask to marry {nombre} in prison",
+    "Si ambos aceptáis, una persona del registro civil vendrá al módulo para celebrar la boda. No cambia la condena ni el puesto de trabajo.": "If you both agree, a registrar will come to the prison wing to marry you. The ceremony leaves your sentence and your partner’s job unchanged.",
+    "Pedir una boda civil con {nombre}": "Ask to marry {nombre} in a civil ceremony",
+    "Si ambos aceptáis, una persona del registro civil vendrá a celebrar vuestra boda aquí.": "If you both agree, a registrar will come here to marry you.",
+    "Celebrar la boda aquí.": "Hold the wedding here.",
+    "Sí, acepto": "Yes, I do",
+    "¿Aceptas casarte con {nombre} aquí, ante el registro civil?": "Do you agree to marry {nombre} here in front of the registrar?"
+  }
+}

@@ -2,6 +2,7 @@
 import pygame
 
 from . import festival, menus_fauna, trabajo_campo, arena_aurora, carreras_epocas, nave_alienigena as nave, orbita, senderos
+from . import cartelera_artes
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -127,6 +128,7 @@ def _abrir(p, a):
             if p.cfg["arena_aurora"]:
                 yield from arena_aurora.opciones(p, lambda: juegos() and p.cfg["arena_aurora"])
             yield from festival.opciones(p, 2186, juegos, aurora=True)
+            yield from cartelera_artes.opciones(p, 2186, juegos)
             if p.cfg["carreras_epocas"]:
                 yield from carreras_epocas.opciones(p, 2186, juegos, hogar=True)
             for k in DISTRITOS:

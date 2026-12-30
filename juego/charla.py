@@ -122,10 +122,29 @@ AL_LADO_HABLAR = 5.0               # metros a los que alguien está a tu lado pa
 AL_LADO_TUYOS = 6.0                # y los tuyos, que te siguen a unos pasos (1.8.4, foro)
 
 
+HOSTILES = ("insultar", "amenazar")
+
+
+def sin_agresion():
+    return tr("No puedes actuar contra alguien de tu núcleo leal.")
+
+
+def _hostil_libre(texto, intencion):
+    # El catálogo puede estar en español aunque se escriba en inglés a la IA.
+    if intencion in HOSTILES:
+        return True
+    palabras = " ".join("".join(c if c.isalnum() else " " for c in (texto or "").casefold()).split())
+    return any(" " + frase + " " in " " + palabras + " " for frase in (
+        "insult", "threaten", "idiot", "you moron", "you fool", "give me your money", "hand over your money",
+        "give me your wallet", "your money or your life", "i ll kill you", "i will kill you", "i ll hurt you"))
+
+
 def conversable(p, q):
     """En local la profesión o la banda no hacen hostil a una persona."""
     if q.tipo == "civil":
         return True
+    if q.tipo == "aliado" and not getattr(q, "de_banda", False) and nucleo_estado.miembro(p, q):
+        return not q.hostil and q.estado not in ("ataca", "huye") and necesidades_npc.humano(q)
     return (q.tipo in ("policia", "banda") and espiritu_estado.local(p)
             and (q.tipo != "policia" or not p.j.estrellas or policia_personal.pacifico(p, q)
                  or nucleo_estado.unidos(p, p.j, q))
@@ -192,6 +211,9 @@ class Charla:
         if familia_cuidados.protegido(self, q):
             return familia_cuidados.menu_persona(self, q)
         f = ficha(q)
+        if f.get("ofendido") and nucleo_estado.interlocutor(self, q):
+            # Una ofensa guardada antes de la unión no bloquea las conversaciones.
+            f["ofendido"] = False
         if self.sis.gente_conocida.hablar(q):
             return
         if f["ofendido"]:
@@ -250,7 +272,9 @@ class Charla:
         """Lo que contesta una persona a una intención. Devuelve el texto y aplica las consecuencias."""
         if familia_cuidados.protegido(self, q):
             return tr("Puedes saludar y ocuparte de sus cuidados desde Familia y cuidados.")
-        if q.tipo == "policia" and intencion in ("insultar", "amenazar") and espiritu_estado.local(self):
+        if intencion in HOSTILES and nucleo_estado.interlocutor(self, q):
+            return sin_agresion()
+        if q.tipo == "policia" and intencion in HOSTILES and espiritu_estado.local(self):
             policia_personal.provocar(self, q)
             if policia_personal.provocado(self, q):
                 f = ficha(q)
@@ -440,19 +464,24 @@ class Charla:
         """Respuesta a un texto libre: con el modo IA si está activo; si no, con el motor propio."""
         if familia_cuidados.protegido(self, q):
             return tr("Puedes saludar y ocuparte de sus cuidados desde Familia y cuidados.")
+        intencion, dato = interpretar(texto)
+        leal = nucleo_estado.interlocutor(self, q)
+        if leal and _hostil_libre(texto, intencion):
+            return sin_agresion()
         f = ficha(q)
         if self.ia_disponible():
-            if q.tipo == "policia" and interpretar(texto)[0] in ("insultar", "amenazar"):
-                return self.responder(q, *interpretar(texto))
+            if q.tipo == "policia" and intencion in HOSTILES:
+                return self.responder(q, intencion, dato)
             r = ia.responder(self, q, texto)
             if r is not None:
+                if leal and (r.get("accion") == "se_enfada" or int(r.get("confianza", 0)) < 0):
+                    return sin_agresion()
                 self.son("murmullo", xy=(q.x, q.y), vol=0.5)
                 self._trato(f, max(-15, min(15, int(r.get("confianza", 0)))))
                 hecho = self.decidir_accion_ia(q, r.get("accion"))      # el modelo propone; lo que pasa lo decide el juego
                 f.setdefault("memoria", []).append((texto, r["respuesta"]))
                 del f["memoria"][:-6]
                 return f"{f['nombre']}: {r['respuesta']}" + (" " + hecho if hecho else "")
-        intencion, dato = interpretar(texto)
         if intencion == "nada":
             return tr("No has dicho nada.")
         if intencion in ("otra", "saludar", "cumplido", "barrio", "invitar", "limosna") or (intencion == "sitio" and dato is None):
@@ -462,6 +491,8 @@ class Charla:
                 x, y = self.pos()
                 frase, cambio, _ = respuestas.responder(texto, f, {"barrio": self.mundo.barrio(x, y)["nombre"], "ciudad": self.mundo.nombre,
                                                                     "hora": self.hora_txt(), "tu": self.j.nombre})
+                if leal and cambio < 0:
+                    return sin_agresion()
                 f["frases"] += 1
                 self.son("murmullo", xy=(q.x, q.y), vol=0.5)
                 if cambio:

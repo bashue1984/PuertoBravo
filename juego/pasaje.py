@@ -109,7 +109,7 @@ def viaje(p, pantalla, tipo):
 
 
 def terminal(p, l, menu, *, ferry=False):
-    if not habilitado(p) or not (ferry or l.tipo in ("aeropuerto", "muelle", "embarcadero", "puerto")):
+    if not (ferry or l.tipo in ("aeropuerto", "muelle", "embarcadero", "puerto")) or not habilitado(p):
         return
 
     def entrar():

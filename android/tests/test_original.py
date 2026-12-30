@@ -479,6 +479,78 @@ class Historia(unittest.TestCase):
         self.elegir("Toilets")
         self.assertEqual(self.vista["titulo"], "Toilets")
 
+    def test_tribuna_tema_libre_pregunta_y_repeticion(self):
+        self.empezar()
+        p = self.original.app.partida
+        self.elegir("Inventory")
+        self.elegir("Music, art and gardens")
+        self.elegir("Give or hear a talk")
+        self.elegir("Give a talk")
+        self.assertTrue(self.vista["escribir"])
+        self.assertEqual(self.vista["maximo"], 120)
+        self.elegir("Suggestion")
+        self.assertEqual(self.vista["valor"], "The sound of rain")
+        self.ir("texto:Our café in the rain")
+        self.assertTrue(self.vista["escribir"])
+        self.assertEqual(self.vista["maximo"], 1200)
+        self.ir("texto:My sister and I met on the terrace.")
+        self.assertIn("Our café in the rain", self.vista["texto"])
+        self.elegir("Answer the audience")
+        self.ir("texto:Listen to the roof.")
+        self.ir("atras")
+        self.elegir("Talk history")
+        self.elegir(p.j.nombre)
+        self.assertIn("Listen to the roof.", self.vista["texto"])
+        self.assertEqual(p.j.stats["charlas_dadas"], 1)
+
+    def test_estudio_y_jardines_en_inventario(self):
+        from juego import arte_paisaje
+        self.empezar("As male")
+        self.elegir("Inventory")
+        self.elegir("Music, art and gardens")
+        filas = dict(self.vista["opciones"]).values()
+        for nombre in ("Gardening", "Landscaping", "Competitions and prizes", "Busk here and collect tips"):
+            self.assertTrue(any(t.startswith(nombre) for t in filas), nombre)
+        self.elegir("Art studio")
+        self.elegir("Harbour mist")
+        self.elegir("Paint in watercolour")
+        self.elegir("Leave the white paper showing")
+        self.assertIn("100 out of 100", self.vista["texto"])
+        self.assertEqual(arte_paisaje.nivel(self.original.app.partida, "arte"), 33)
+
+    def test_devolucion_placas_nucleo_y_conservar(self):
+        from juego import menus_trucos, trucos
+        from juego.entidades import Objeto, Persona
+        self.empezar()
+        p = self.original.app.partida
+        p.cfg["sin_policia"], p.cfg["placa_policia"] = False, "normal"
+        p.cfg["permitir_trucos"] = True
+        q = Persona("policia", *p.pos(), "Vicente")
+        q.ficha = {"confianza": 100}
+        p.personas.append(q)
+        self.assertTrue(p.sis.nucleo.agregar(q))
+        p.personas.remove(q)
+        p.j.objetos["guitarra"] = 1
+        p.j.estrellas = 2
+        categoria = next(c for c in trucos.categorias_con_trucos() if c["id"] == "dinero")
+        menus_trucos.menu_categoria(p, categoria)
+        self.ir("inicio")
+        while not any(v.startswith("Keep found badges") for k, v in self.vista["opciones"]):
+            self.elegir("Next page")
+        self.elegir("Keep found badges")
+        self.assertTrue(p.truco("conservar_placas"))
+        o = Objeto("placa_policia", "Badge", *p.pos())
+        o.tag = {"agente": "Sara", "g": "m", "culpa": False}
+        p.objetos.append(o)
+        p.recoger(o)
+        self.assertTrue(p.sup_tiene_placa())
+        self.elegir("Keep found badges")
+        self.ir("atras")
+        p._sup_placa(.2)
+        self.assertFalse(p.sup_tiene_placa())
+        self.assertEqual(p.j.stats["placas_devueltas"], 1)
+        self.assertEqual((p.j.estrellas, p.j.objetos["guitarra"]), (2, 1))
+
     def test_guardia_invitacion_sin_pareja(self):
         p, s = self.monteferro()
         from juego import identidad_prision as IP
@@ -502,6 +574,7 @@ class Historia(unittest.TestCase):
         self.assertTrue(IP.del_nucleo(p, g.prision_id))
         self.assertFalse(IP.del_nucleo(p, otro.prision_id))
         self.assertNotIn(invitar, dict(self.vista["opciones"]).values())
+        self.assertIn("Ask the guard to leave prison with you", dict(self.vista["opciones"]).values())
         self.ir("atras")
         self.assertTrue(s.alertar_guardias(otro))
         self.assertFalse(g.hostil)

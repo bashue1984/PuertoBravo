@@ -25,7 +25,7 @@ En un servidor en línea no hay nada de esto: el dinero lo arbitra el servidor. 
 rutas, las bandas que piden armas y las opciones de la discoteca están en los datos (vida.json: exportacion,
 encargos_exportacion, contrabando, rutas_contrabando, taller_armas, pedidos_armas, discoteca y discoteca_opciones).
 """
-from . import traje_sigilo_estado as TS
+from . import traje_sigilo_estado as TS, hacienda_local as HL
 from .i18n import tr
 from . import pacifismo
 from . import negocio_legalidad as NL
@@ -258,13 +258,15 @@ class Imperio:
         if dias > 0:
             self.imp()["precinto"][l.id] = self.dia + int(dias)
 
-    def imp_multa(self, euros):
+    def imp_multa(self, euros, mapa=None):
         """Una multa que se paga sí o sí: de lo que llevas y, lo que falte, del banco."""
         j = self.j
+        euros = HL.multa(self, euros, mapa)
         de_mano = min(j.dinero, int(euros))
         j.dinero -= de_mano
         j.banco -= int(euros) - de_mano
         self.son("multa", cat="interfaz")
+        return euros
 
     def imp_pillado(self, texto_antecedente, gravedad, prestigio):
         """Lo que trae que te pillen: antecedente, prestigio entre los vecinos y fama en la calle."""
@@ -673,8 +675,7 @@ class Imperio:
             g["canal"].mover(g["x"], g["y"])
         if d <= AJ_CON("gc_atrapa"):
             self._gc_fin()
-            multa = AJ_CON.entero("decomiso_multa")
-            self.imp_multa(multa)
+            multa = self.imp_multa(AJ_CON.entero("decomiso_multa"))
             self.imp_pillado(tr("Contrabando por mar"), 1, 0)
             self.j.stats["decomisos"] = self.j.stats.get("decomisos", 0) + 1
             self.fallar_mision(AJ_CON.frase("frases_gc_atrapa", multa=multa))
@@ -914,8 +915,7 @@ class Imperio:
         caja = max(0, int(base * (1 + extra)))
         euros = int(base * extra) - costes                       # lo de más (o de menos) sobre lo que da el negocio cada medianoche
         if not NL.legalizado(self, l) and _prob(AJ_DIS("redada_prob") * (1 - seguridad / 200.0)) and not self.sis.tratos_hampa.avisa_redada(l.nombre, avisos):      # tu infiltrado avisa (tratos_hampa.py)
-            multa = AJ_DIS.entero("redada_multa")
-            self.imp_multa(multa)
+            multa = self.imp_multa(AJ_DIS.entero("redada_multa"), l.mapa)
             euros, caja = -costes, 0
             texto = AJ_DIS.frase("frases_redada", lugar=l.nombre, multa=multa)
             if int(d["cajas"]) or int(d["armas"]):
@@ -957,9 +957,8 @@ class Imperio:
                 continue
             cajas = int(con["cajas"])
             if cajas and _prob(AJ_CON("redada_base") + cajas * AJ_CON("redada_caja") + float(con["calor"]) * AJ_CON("redada_calor")) and not self.sis.tratos_hampa.avisa_redada(l.nombre, avisos):
-                multa = AJ_CON.entero("redada_multa")
+                multa = self.imp_multa(AJ_CON.entero("redada_multa"), l.mapa)
                 con["cajas"], con["valor"], con["calor"] = 0, 0.0, 0.0
-                self.imp_multa(multa)
                 self.son("redada", cat="interfaz")
                 avisos.append(AJ_CON.frase("frases_redada", lugar=l.nombre, n=cajas, multa=multa))
                 self.imp_pillado(tr("Contrabando en un almacén"), 2, AJ_CON("prestigio_redada"))
@@ -983,9 +982,8 @@ class Imperio:
             return avisos
         if (int(arm["armas"]) or int(arm["material"])) and _prob(self.arm_riesgo()):
             n = int(arm["armas"])
-            multa = AJ_ARM.entero("redada_multa")
+            multa = self.imp_multa(AJ_ARM.entero("redada_multa"), l.mapa)
             arm["armas"], arm["material"], arm["calor"] = 0, 0, 0.0
-            self.imp_multa(multa)
             self.imp_precintar(l, AJ_ARM.entero("precinto_dias"))
             self.son("redada", cat="interfaz")
             avisos.append(AJ_ARM.frase("frases_redada", lugar=l.nombre, n=n, multa=multa))

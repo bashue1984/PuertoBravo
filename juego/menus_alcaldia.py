@@ -423,16 +423,18 @@ def menu_presupuesto(p, mid):
     def ops():
         ayuda = (tr("Entran donativos, licencias y multas. Los gastos incluyen personal, servicios y tu sueldo. Las obras se pagan al contratarlas.")
                  if HL.voluntaria(p, mid) else tr("Lo que entra: impuestos, licencias y multas. Lo que sale: el personal, los servicios y tu sueldo. Las obras se pagan al contratarlas."))
+        if HL.suspendida(p, mid, "multas"):
+            ayuda = tr("No se cobran multas. El ayuntamiento recibe licencias y, según tu elección, impuestos o donativos. Incluye gastos de personal, servicios y tu sueldo.")
         lista = [Opcion(cuentas, ayuda=ayuda)]
         if HL.vigente(p, mid):
             lista.append(Opcion(tr("Hacienda municipal y donativos"), lambda: HL.abrir(p, mid),
-                                ayuda=tr("Consulta los precios, elige entre impuestos y donativos o aporta dinero de tu bolsillo.")))
+                                ayuda=tr("Consulta los precios, elige entre impuestos y donativos, regula las multas, los intereses y la inflación o aporta dinero de tu bolsillo.")))
         if HL.mandato(p) == mid and menus_conservacion.disponible(p):
             lista.append(menus_conservacion.opcion(p))
         if HL.mandato(p) == mid and proveedores.activo(p):
             lista.append(menus_proveedores.opcion(p))
         for pa in AL.PARTIDAS:
-            if pa["id"] == "impuestos" and HL.voluntaria(p, mid):
+            if HL.suspendida(p, mid, pa["id"]):
                 continue
             def txt(pa=pa):
                 return tr("{n}: {v}").format(n=pa["nombre"], v=AL.niveles_txt(p.alc_nivel_partida(mid, pa["id"])))

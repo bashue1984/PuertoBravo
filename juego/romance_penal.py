@@ -2,7 +2,7 @@
 import math
 
 from . import ciclo_vida, equipo_especial, espiritu_estado, familia_cuidados, identidad_prision as IP
-from . import higiene_citas, noches, nucleo_estado
+from . import bodas_nucleo, higiene_citas, noches, nucleo_estado
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -48,9 +48,121 @@ def _acepta(p, q):
     return isinstance(perfil["le_atraen"], (str, list, tuple)) and bool(perfil["le_atraen"]) and p._interes_mutuo(perfil)
 
 
-def _descansa(p, q):
-    libre = sum(i * ord(c) for i, c in enumerate(q.prision_id, 1)) % 7
+def _descansa(p, q, ident=None):
+    libre = sum(i * ord(c) for i, c in enumerate(ident or q.prision_id, 1)) % 7
     return p.dia % 7 == libre
+
+
+def _pueden_casarse(p, q, pid, r):
+    if (r.get("vinculo_penal") != "amor" or r.get("estado") == "ex" or r.get("sep")
+            or r.get("compromiso") == "casados" or not bodas_nucleo.permite(p, pid, q)
+            or q.ficha.get("solo_amigos") or p.sis.amistades.solo_amigos(pid) or not _acepta(p, q)):
+        return False
+    pers = r.get("contacto")
+    return pers is None or (isinstance(pers, dict) and pers.get("id") == pid and noches.atraccion_contacto(p, pers))
+
+
+def _contacto(p, q, pid, r, escena=None):
+    """La ficha de la agenda conserva el expediente, su afinidad y la misma identidad al salir."""
+    from . import vinculos_encuentros
+    pers = r.get("contacto")
+    if pers is None:
+        oficio = tr("Guardia del módulo") if not escena or q.prision_guardia else tr("Persona presa")
+        ficha = dict(nombre=q.nombre, apellido="", genero=q.genero, edad=int(ciclo_vida.edad(p, q.ciclo_vida)),
+                     oficio=oficio, caracter=q.ficha.get("caracter") or "amable", confianza=r["afinidad"],
+                     le_atraen="".join(q.ficha.get("le_atraen", "hm")))
+        lugar = escena.l if escena else q
+        pers = vinculos_encuentros.crear_ficha(p, pid, ficha, lugar.x, lugar.y)
+        if not pers:
+            return None
+        r["afinidad"] = ficha["confianza"]
+        if escena:
+            r["lugar_salida_prision"] = pers["lugar"]
+            pers["lugar"] = escena.l.id
+    q._vida_social_id = q.ficha["contacto_id"] = pid
+    miembro = nucleo_estado.ficha(p, q)
+    if miembro:
+        miembro["social"] = pid
+    return pers
+
+
+def contacto_salida(p, q, pid, relacion):
+    """Una pareja que sale sin casarse también puede seguir viéndose en libertad."""
+    if (p.vida_sentimental() and relacion.get("vinculo_penal") == "amor"
+            and familia_cuidados.romance_permitido(p, q) and ciclo_vida.adulto(p, q)
+            and _acepta(p, q) and not relacion.get("solo_amigos") and not q.ficha.get("solo_amigos")):
+        _contacto(p, q, pid, relacion)
+
+
+def _casar(p, escena, q, pid, r):
+    """La persona del registro civil se desplaza al encuentro. No hay salida ni permiso judicial."""
+    pers = _contacto(p, q, pid, r, escena)
+    if not pers:
+        return p.decir(tr("Esa persona no está disponible."), True)
+    frase = tr("El registro civil recoge vuestros votos. {nombre} y tú ya estáis casados.").format(nombre=q.nombre)
+    bodas_nucleo.celebrar(p, pers, frase)
+    p.app.pila[-1].refrescar(False)
+
+
+def _opcion_boda(p, q, ident, actual, escena=None, turno=""):
+    pid = IP.clave(ident)
+    r = p.j.relaciones.get(pid, {})
+    if not _pueden_casarse(p, q, pid, r):
+        return []
+
+    def boda(confirmada=False):
+        if not actual() or p.j.relaciones.get(pid) is not r or not _pueden_casarse(p, q, pid, r):
+            return p.decir(tr("Esa persona no está disponible."), True)
+        if escena and q.prision_guardia and en_servicio(p, ident):
+            return p.decir(tr("Ahora estoy de servicio.") + turno, True)
+        if p.sin_consentimiento(q.nombre):
+            return
+        if _descansa(p, q, ident):
+            return p.decir(tr("{nombre} necesita un día de descanso. Puedes volver a preguntar mañana.").format(nombre=q.nombre), True)
+        motivo = p.sep_motivo_boda(pid)
+        if motivo:
+            return p.decir(motivo, True)
+        if confirmada:
+            return _casar(p, escena, q, pid, r)
+
+        def confirmar():
+            if p.app.pila and p.app.pila[-1] is aviso:
+                p.app.cerrar(aviso)
+                boda(True)
+
+        ayuda = tr("Celebrar la boda en el módulo.") if escena else tr("Celebrar la boda aquí.")
+        aviso = Menu(p.app, tr("¿Aceptas casarte con {nombre} aquí, ante el registro civil?").format(nombre=q.nombre), [
+            Opcion(tr("No, volver"), lambda: p.app.cerrar(aviso), ayuda=tr("Conserva la relación.")),
+            Opcion(tr("Sí, acepto"), confirmar, ayuda=ayuda)])
+        p.app.abrir(aviso)
+
+    if escena:
+        texto = tr("Pedir una boda en prisión con {nombre}")
+        ayuda = tr("Si ambos aceptáis, una persona del registro civil vendrá al módulo para celebrar la boda. No cambia la condena ni el puesto de trabajo.")
+    else:
+        texto = tr("Pedir una boda civil con {nombre}")
+        ayuda = tr("Si ambos aceptáis, una persona del registro civil vendrá a celebrar vuestra boda aquí.")
+    return [Opcion(texto.format(nombre=q.nombre), boda, ayuda=ayuda + turno)]
+
+
+def boda_fuera(p, q, vigente):
+    """Junto a la escolta que dejó su puesto. La llamada a distancia no sirve para firmar."""
+    miembro = nucleo_estado.ficha(p, q)
+    ident = miembro.get("prision_id") if miembro else None
+    if not ident or _turno(p, ident) is None:
+        return []
+
+    def presente():
+        return (p.vida_sentimental() and not espiritu_estado.en_espiritu(p)
+                and q.tipo == "aliado" and nucleo_estado.ficha(p, q) is miembro
+                and IP.escolta_voluntaria(p, q) and ciclo_vida.adulto(p, q)
+                and familia_cuidados.romance_permitido(p, q)
+                and getattr(q, "_vida_social_id", None) in (None, IP.clave(ident))
+                and q.ficha.get("contacto_id") in (None, IP.clave(ident)))
+
+    if not presente():
+        return []
+    return _opcion_boda(p, q, ident, lambda: vigente() and presente())
 
 
 def opciones(p, ident, vigente, *, solo_privado=False):
@@ -169,7 +281,9 @@ def opciones(p, ident, vigente, *, solo_privado=False):
         ayuda += tr(" Con 25 de afinidad puedes proponer un encuentro privado.")
     ayuda += tr(" Con 45 puedes proponer una relación. Con 100 el vínculo es permanente.")
     texto = tr("Invitar a dar un paseo con {nombre}. Afinidad {n} de 100.").format(nombre=q.nombre, n=afinidad)
-    if estado == "amor":
+    if estado == "amor" and bodas_nucleo.conyuge(p, pid):
+        texto += tr(" Tenéis un matrimonio registrado.")
+    elif estado == "amor":
         texto += tr(" Tenéis una relación.")
     compatible = p.me_atrae(q.genero)
     filas = [Opcion(texto, lambda: invitar("paseo"), ayuda=ayuda + turno)] if compatible else []
@@ -179,7 +293,8 @@ def opciones(p, ident, vigente, *, solo_privado=False):
     if compatible and noches.activo(p) and afinidad >= 25:
         filas.append(Opcion(tr("Proponer un encuentro privado"), lambda: invitar("privado"),
                             ayuda=tr("Acércate a menos de tres metros y medio. Si ambos aceptáis, compartiréis un momento íntimo sin obligación de empezar una relación.") + turno))
-    if estado == "amor" and afinidad < 100:
+    filas.extend(_opcion_boda(p, q, ident, actual, escena, turno))
+    if estado == "amor" and afinidad < 100 and r.get("compromiso") != "casados":
         filas.append(Opcion(tr("Terminar la relación"), terminar,
                             ayuda=tr("Confirma la ruptura definitiva. Si prefieres no quedar hoy, vuelve atrás sin romper.")))
     return filas

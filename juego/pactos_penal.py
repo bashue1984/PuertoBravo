@@ -109,6 +109,22 @@ def conversar(s, q):
         else:
             p.decir(tr("Esa persona todavía no acepta incorporarse al núcleo."), True)
 
+    def pedir_salida():
+        if not vigente() or not q.prision_guardia or not NE.miembro(p, q):
+            return
+        r = IP.expediente(p, ident)
+        if r.get("decision_guardia") or not IP.del_nucleo(p, ident):
+            return
+        # Un turno prefiere conservar su empleo. La preferencia es propia de la partida.
+        if romance_penal._turno(p, ident) == p.j.semilla % 2:
+            r["decision_guardia"] = "sale"
+            texto = tr("{nombre} dice: «Dejaré mi puesto. Cuando salgas, me iré contigo».")
+        else:
+            r["decision_guardia"] = "se_queda"
+            texto = tr("{nombre} dice: «Me gusta mi trabajo. Me quedo aquí, pero sigo de tu lado».")
+        m.refrescar(False)
+        p.decir(texto.format(nombre=q.nombre), True)
+
     def hablar():
         if not vigente():
             return
@@ -155,6 +171,14 @@ def conversar(s, q):
                  Opcion(tr("Consultar los servicios del módulo") if s.visita is not None else tr("Consultar tu condena y conducta"),
                         estado, ayuda=tr("Accede a las opciones habituales de Monteferro."))]
         lista.extend(tiempo_juntos.opciones(p, lambda: m, q.nombre, ident=ident))
+        if miembro and q.prision_guardia:
+            decision = IP.expediente(p, ident).get("decision_guardia")
+            if decision:
+                texto = tr("{nombre} saldrá contigo.") if decision == "sale" else tr("{nombre} prefiere seguir trabajando aquí.")
+                lista.append(Opcion(texto.format(nombre=q.nombre)))
+            else:
+                lista.append(Opcion(tr("Pedirle que salga contigo de la prisión"), pedir_salida,
+                                    ayuda=tr("Esta persona decide si deja su puesto para acompañarte cuando salgas o si prefiere seguir trabajando aquí. Conservará su lealtad y sus pertenencias.")))
         if not miembro and p.sis.nucleo.acepta(q):
             lista.append(Opcion(tr("Invitar al núcleo: {nombre}").format(nombre=q.nombre), invitar,
                                 ayuda=tr("Conservará su puesto y sus pertenencias. Si se une a tu núcleo, nunca se volverá contra ti, ni siquiera durante una fuga.")))

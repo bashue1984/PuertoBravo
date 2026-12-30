@@ -2,7 +2,7 @@
 import math
 from . import necesidades_npc, espiritu_estado as espiritu, posesion_estado
 from . import acceso_vehiculo, noqueo, retransmisiones, traje_sigilo_estado
-from . import justicia_entrega
+from . import justicia_entrega, nucleo_estado as NE
 from . import trucos_armas as A
 from .menus import Menu, Opcion
 from . import gente as G, justicia_npc
@@ -51,18 +51,55 @@ def _anotar(datos, n):
     return datos["confianza_policia"] - antes
 
 
-def _entrega(p, pl):
+def responsable(p):
+    """El núcleo puede tramitar una devolución incluso desde otro mapa."""
+    miembros = NE.miembros(p)
+    if (not miembros or not NE.local(p) or p.transicion or p.j.salud <= 0
+            or posesion_estado.activa(p) or p.truco("conservar_placas")):
+        return None
+    # En partidas anteriores, la profesión de los agentes solo se ve en su actor.
+    # Guarda el dato al reconocer su cuerpo, nunca por el nombre o el uniforme.
+    for q in necesidades_npc.actores(p):
+        if q.tipo == "policia" or getattr(q, "prision_guardia", False):
+            miembro = NE.ficha(p, q)
+            if miembro:
+                miembro["recoge_placas"] = True
+    for clave, r in miembros.items():
+        if not isinstance(r, dict) or r.get("id") != clave:
+            continue
+        if not (r.get("recoge_placas") or r.get("prision_id") in ("guardia_galeria", "guardia_patio")):
+            continue
+        cuerpo = r.get("vida") or {}
+        if (cuerpo.get("id") == r.get("cuerpo") and not cuerpo.get("muerto")
+                and not cuerpo.get("desaparecido") and r.get("nombre")):
+            return r["nombre"]
+    return None
+
+
+def devolver_nucleo(p, pl):
+    if (not encontrada(pl) or p.sup().get("placa") is not pl or not p.sup_tiene_placa()
+            or p.sup().get("caza")):
+        return False
+    nombre = responsable(p)
+    return bool(nombre and _entrega(p, pl, nombre))
+
+
+def _entrega(p, pl, nombre=None):
     # Retirar el lote antes del primer sonido o aviso. Un segundo Intro, o una
     # conversación pendiente con otro agente, ya no puede cobrarlo de nuevo.
     p.sup()["placa"] = None
     p._sup_rt().pop("agente_placas", None)
-    n = _cantidad(pl)
+    return anotar_entrega(p, _cantidad(pl), nombre)
+
+
+def anotar_entrega(p, n, nombre=None):
     subida = _anotar(p.j.stats, n)
     if subida:
         p.cambiar_ciudadania(subida)
     p.son("recoger", cat="interfaz")
-    p.decir(tr("Gracias por devolver las placas. No hay cargos por recogerlas. Placas entregadas: {n}.").format(n=n)
-            + " " + _confianza(p), True)
+    texto = (tr("{nombre} devuelve las placas que encontraste. Placas entregadas: {n}.").format(nombre=nombre, n=n)
+             if nombre else tr("Gracias por devolver las placas. No hay cargos por recogerlas. Placas entregadas: {n}.").format(n=n))
+    p.decir(texto + " " + _confianza(p), True)
     return True
 
 

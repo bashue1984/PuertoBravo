@@ -402,7 +402,8 @@ public final class PuertoBravo extends Activity {
         ui.removeCallbacks(pulso);
         raiz.removeAllViews();
         nuevaPagina();
-        TextView marca=c.texto("LEY DEL ASFALTO     /     ANDROID PREVIEW 10",13,MENTA,true);
+        CharSequence etiqueta = getApplicationInfo().loadLabel(getPackageManager());
+        TextView marca=c.texto("LEY DEL ASFALTO     /     " + etiqueta,13,MENTA,true);
         marca.setLetterSpacing(.08f);
         c.poner(zona,marca,15);
         TextView principal=c.texto("Puerto Bravo",40,TEXTO,true);

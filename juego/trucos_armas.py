@@ -8,7 +8,7 @@ from .entidades import Persona, Vehiculo, Objeto
 from .i18n import tr
 from .trucos_ajustes import AJ
 from . import posesion_estado as PE
-from . import pacifismo
+from . import pacifismo, nucleo_combate
 
 
 def local(p):
@@ -226,7 +226,7 @@ def paso(p, dt):
             f["estado"] = "suelo"
             o = getattr(p, "_tr_arrojados_objetivos", {}).pop(f["id"], None)
             # Si se activó durante el vuelo, el arma cae y se puede recuperar sin hacer daño.
-            if (not pacifismo.activo(p) and valido(p, o) and math.dist(posicion(p, o), f["destino"]) <= 2.5
+            if (not pacifismo.activo(p) and valido(p, o) and not nucleo_combate.blanco_protegido(p, o) and math.dist(posicion(p, o), f["destino"]) <= 2.5
                     and random.random() <= f["precision"]):
                 p.son(f["sonido"], xy=(f["x"], f["y"]), ref=6)
                 if isinstance(o, Vehiculo):

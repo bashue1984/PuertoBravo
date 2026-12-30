@@ -373,6 +373,14 @@
       "ayuda": "Al recoger todo el mapa, dejas las placas de policía en el suelo. Puedes recogerlas a mano. El resto del botín se recoge como siempre. Solo sin conexión."
     },
     {
+      "id": "conservar_placas",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Conservar las placas encontradas",
+      "ayuda": "Impide que los policías y guardias de tu núcleo devuelvan automáticamente las placas encontradas. Aún puedes entregarlas en persona. Solo sin conexión."
+    },
+    {
       "id": "conservar_inventario",
       "categoria": "dinero",
       "tipo": "interruptor",
@@ -1605,6 +1613,14 @@
       "donde": "solo",
       "nombre": "Electricidad infinita",
       "ayuda": "Tienes corriente durante los cortes, sin cambiar la red pública. Solo sin conexión."
+    },
+    {
+      "id": "banda_solista",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Banda de una sola persona",
+      "ayuda": "Toca todos los instrumentos de tu grupo a la vez. Solo sin conexión."
     },
     {
       "id": "internet_infinito",

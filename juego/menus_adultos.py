@@ -1,5 +1,5 @@
 """Menús del contenido para adultos: activación, vida social, sustancias, clubes y proveedores."""
-from . import citas_entorno, efectos_personales, pacifismo, vinculos_encuentros as VE, higiene_citas
+from . import citas_entorno, efectos_personales, pacifismo, vinculos_encuentros as VE, higiene_citas, hacienda_local as HL
 from . import calidad_laboratorio as CL, materiales_inventario as MI
 from .i18n import tr
 from . import identidad_hablada as IH
@@ -13,7 +13,7 @@ from .adultos import FASES
 from .menus import Dialogo, Menu, Opcion
 from . import encuentros
 from . import noches
-from . import familia_cuidados
+from . import familia_cuidados, bodas_nucleo
 from . import sistemas
 from . import menus_familia
 from . import estadio
@@ -623,6 +623,9 @@ def vida_social(p, directo=None):
                                     ayuda=tr("Lo dejáis al momento, sin pedir confirmación. La relación cae mucho, tu ánimo baja y, si vivíais juntos, se va de casa.")))
             elif r.get("sep"):                                   # separados: reconciliarse o divorciarse (divorcio.py)
                 lista += menus_mejoras.opciones_separados(p, pers, lambda: mf.refrescar(False))
+            elif bodas_nucleo.conyuge(p, pid):
+                lista.append(Opcion(tr("Matrimonios del núcleo"), lambda: bodas_nucleo.menu(p),
+                                    ayuda=tr("La boda no sustituye a ningún cónyuge anterior.")))
             elif atrae:
                 lista.append(Opcion(tr("Pedirle que sea tu pareja"), pedir, ayuda=tr("Hace falta mucha química. Tener pareja sube tu ánimo cada día, pero hay que cuidarla.")))
             if j.pareja != pid and p.fam_hijos(pid):
@@ -960,7 +963,7 @@ def club(p, l):
             j.its = p.dia
         azar = random.random()
         if azar < 0.08 and p.mundo.policia:
-            multa = min(j.dinero, p.precio("club_redada", 300))
+            multa = HL.multa(p, min(j.dinero, p.precio("club_redada", 300)))
             j.dinero -= multa
             p.decir(tr('¡Redada! La policía entra en el club y te cae una multa de {multa} euros.').format(multa=(multa)))
             p.poner_busqueda(1)

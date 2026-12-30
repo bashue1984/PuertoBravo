@@ -147,7 +147,7 @@ def responsabilidad_jugador(e):
 
 
 def _amigos(p, e, q):
-    if NE.unidos(p, _autor(p, e), q):
+    if NE.unidos(p, _autor(p, e), q) or (responsabilidad_jugador(e) and NC.blanco_protegido(p, q)):
         return True
     ident, cuerpo = e.get("autor_nucleo"), e.get("cuerpo_nucleo")
     r = NE.miembros(p).get(ident) if isinstance(ident, str) else None
@@ -158,6 +158,8 @@ def _amigos(p, e, q):
 
 
 def _vehiculo_amigo(p, v, e):
+    if p.sis.rutinas_vehiculos.no_danar(v, p.j if responsabilidad_jugador(e) else _autor(p, e)):
+        return True
     if v is p.j.veh and _amigos(p, e, p.j):
         return True
     ocupantes = list(getattr(v, "pasajeros", ())) + [getattr(v, "conductor", None)]

@@ -15,7 +15,7 @@ from .i18n import tr
 import random
 
 from . import gente as G
-from . import sistemas, policia_personal
+from . import sistemas, policia_personal, nucleo_estado, charla, nucleo_lealtad, nucleo_banda
 from .ajustes import Ajustes
 
 AJ = Ajustes("reacciones", {
@@ -68,8 +68,7 @@ class Reacciones:
         `antes` es la confianza que te tenía antes de lo que le has dicho."""
         if not self.gente_actua() or q.muerto or q.hostil or q not in self.personas:
             return ""
-        from .charla import ficha
-        f = ficha(q)
+        f = charla.ficha(q)
         c = G.caracter(f["caracter"])
         if intencion == "insultar" and q.estado == "huye" and self.mundo.policia and random.random() * 100 < AJ("denuncia_prob") * (1.2 - c["valor"]):
             return self.denunciar(q)
@@ -82,10 +81,9 @@ class Reacciones:
     def insistir(self, q):
         """Le hablas a alguien que ya no quiere saber nada de ti. Según su carácter, se aguanta, te pega o quiere pelea.
         Devuelve la frase, o cadena vacía si se limita a ignorarte."""
-        if not self.gente_actua() or q.muerto or q.hostil:
+        if not self.gente_actua() or q.muerto or q.hostil or nucleo_estado.interlocutor(self, q):
             return ""
-        from .charla import ficha
-        f = ficha(q)
+        f = charla.ficha(q)
         valor = G.caracter(f["caracter"])["valor"]
         f["insistencias"] = f.get("insistencias", 0) + 1
         if f.get("ha_pegado") or random.random() * 100 >= AJ("pegar_prob") * (0.3 + valor) * min(2, f["insistencias"]):
@@ -94,8 +92,7 @@ class Reacciones:
 
     # ------------------------------------------------------------------ las acciones
     def seguirte(self, q):
-        from .charla import ficha
-        f = ficha(q)
+        f = charla.ficha(q)
         if self.j.veh or q.estado == "huye" or q.hostil:
             return ""
         f["ha_seguido"] = True
@@ -107,19 +104,18 @@ class Reacciones:
         return AJ.frase("frases_sigue", nombre=f["nombre"])
 
     def dejar_de_seguir(self, q, frase="frases_sigue_fin", callar=False):
-        from .charla import ficha
         if q.estado == "sigue":
             q.estado = "pasea" if q.bloque is not None else "quieto"
         q.sigue_hasta = None
         if not callar and not q.muerto:
-            self.decir(AJ.frase(frase, nombre=ficha(q)["nombre"]))
+            self.decir(AJ.frase(frase, nombre=charla.ficha(q)["nombre"]))
 
     def paso_seguidor(self, q, dt):
         """Cada fotograma, quien te acompaña: camina a tu lado, comenta algo de vez en cuando y al rato se despide."""
         j = self.j
         x, y = self.pos()
         d = q.dist(x, y)
-        asustado = j.estrellas and not policia_personal.leal(self, q)
+        asustado = j.estrellas and not nucleo_estado.interlocutor(self, q)
         if j.veh or asustado or d > 45 or self.t > (getattr(q, "sigue_hasta", None) or 0) or self.mundo.tipo == "mar":
             self.dejar_de_seguir(q, "frases_sigue_susto" if asustado else "frases_sigue_fin", callar=d > 45)
             return
@@ -130,17 +126,15 @@ class Reacciones:
                 q.t_paso = 0.45
                 self.son("paso_npc", xy=(q.x, q.y), ref=3, maxd=28, vol=0.7)
         if self.t > getattr(q, "t_comenta", 1e18):
-            from .charla import ficha
             q.t_comenta = self.t + random.uniform(18, 35)
             self.son("murmullo", xy=(q.x, q.y), vol=0.4)
-            self.decir(AJ.frase("frases_comentario", nombre=ficha(q)["nombre"]), prioridad="secundario")
+            self.decir(AJ.frase("frases_comentario", nombre=charla.ficha(q)["nombre"]), prioridad="secundario")
             self.cambiar_animo(1)
 
     def pegarte(self, q):
-        if policia_personal.leal(self, q):
+        if nucleo_estado.interlocutor(self, q):
             return ""
-        from .charla import ficha
-        f = ficha(q)
+        f = charla.ficha(q)
         valor = G.caracter(f["caracter"])["valor"]
         f["ha_pegado"] = True
         from . import trucos_robo
@@ -156,10 +150,9 @@ class Reacciones:
         return AJ.frase("frases_pega", nombre=f["nombre"]) + tr(" Y se marcha.")
 
     def denunciar(self, q):
-        if policia_personal.leal(self, q):
+        if nucleo_estado.interlocutor(self, q):
             return ""
-        from .charla import ficha
-        f = ficha(q)
+        f = charla.ficha(q)
         self.j.stats["denuncias"] = self.j.stats.get("denuncias", 0) + 1
         if AJ("denuncia_puntos") > 0:
             self.delito(AJ("denuncia_puntos"), tr("insultos y amenazas"), siempre=True)
@@ -168,8 +161,7 @@ class Reacciones:
     def pedir_favor(self, q):
         """Le pides un favor. Lo que hace depende de cómo estés tú: te tapa de la policía, te apaña una herida, te da una
         pista o habla bien de ti. Una vez al día por persona, y con confianza."""
-        from .charla import ficha
-        f = ficha(q)
+        f = charla.ficha(q)
         n = f["nombre"]
         j = self.j
         self.son("murmullo", xy=(q.x, q.y), vol=0.5)
@@ -211,11 +203,12 @@ class Reacciones:
     def recluta_motivo(self, q):
         """Por qué esta persona no se une a tu banda: ("", "") si se uniría, o (clave de la frase, explicación para ti)."""
         from . import familia_cuidados
+        if q.tipo == "aliado" and nucleo_estado.interlocutor(self, q):
+            return "x", tr("Lealtad permanente.")
         if familia_cuidados.protegido(self, q):
             return "x", tr("Esta relación solo permite conversaciones familiares y cuidados.")
-        from .charla import ficha
         j = self.j
-        f = ficha(q)
+        f = charla.ficha(q)
         if self.en_servidor:
             return "x", tr("En un servidor en línea la banda es de jugadores: no se recluta a la gente de la calle.")
         if not j.territorios:
@@ -236,9 +229,8 @@ class Reacciones:
 
     def reclutar_persona(self, q, cobrar=True):
         """Le propones a alguien de la calle que se una a tu banda. Devuelve (se ha unido, frase)."""
-        from .charla import ficha
         j = self.j
-        f = ficha(q)
+        f = charla.ficha(q)
         n = f["nombre"]
         clave, explicacion = self.recluta_motivo(q)
         if clave:
@@ -265,6 +257,8 @@ class Reacciones:
         q.sigue_hasta = None
         nuevo = self.banda_alta(completo, f.get("genero"), nervios=30 + 60 * G.caracter(f["caracter"])["valor"], lealtad=min(95, 50 + f["confianza"] / 2))
         q.bid = nuevo["id"] if nuevo else None
+        if nucleo_lealtad.vincular(self, q):
+            nucleo_banda.guardar_actor(self, q)
         self.bp_al_crecer()
         self.son("pareja", cat="interfaz", vol=0.5)
         from .sistemas import alias_de
@@ -278,14 +272,15 @@ class Reacciones:
     def decidir_accion_ia(self, q, accion):
         """El modelo ha propuesto una acción de la lista cerrada. El juego decide si pasa, con sus reglas de siempre.
         Devuelve la frase que cuenta lo que ha pasado, o cadena vacía si no pasa nada."""
-        from .charla import ficha
-        f = ficha(q)
+        f = charla.ficha(q)
         if accion not in ACCIONES_IA or accion == "nada":
             return ""
         if accion == "se_va":
             q.estado, q.t_estado = "huye", 6
             return ""
         if accion == "se_enfada":
+            if nucleo_estado.interlocutor(self, q):
+                return ""
             f["ofendido"] = True
             return self.insistir(q) if self.ia_acciones() else ""
         if not self.ia_acciones():                               # sin la opción, la IA solo puede irse o enfadarse, como siempre

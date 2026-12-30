@@ -2,7 +2,7 @@
 from collections import deque
 import math
 
-from . import pacifismo
+from . import pacifismo, nucleo_combate
 
 OPTION = "minas"
 TELEPORT = "minas_teletransporte"
@@ -177,6 +177,8 @@ def attack(p, a):
         elif p.j.veh in p.vehiculos and not p.j.veh.muerto:
             carrier = p.j.veh
         if carrier is not None:
+            if nucleo_combate.blanco_protegido(p, carrier):
+                return True
             x, y, z = carrier.x, carrier.y, altitude(p, carrier)
     if not (0 <= x <= p.mundo.ancho and 0 <= y <= p.mundo.alto):
         return _blocked(p, "No hay una superficie válida aquí.", "There is no valid surface here.")
@@ -380,6 +382,11 @@ def _detonate(p, state, ident, target=None, contact=None, crossed=None):
                 or state["clock"] + 1e-9 < row["fuse_at"]):
             return False
         target = carrier  # Never teleport an attached bomb away from its actual carrier.
+    if nucleo_combate.blanco_protegido(p, target if target is not None else crossed):
+        if carrier is not None:
+            # Si cambió la lealtad durante la cuenta atrás, se desarma la bomba.
+            state["mines"].pop(ident)
+        return False
     state["mines"].pop(ident)
     state["detonations"] += 1
     from .riesgos_persistentes import explosion_mina, altitude

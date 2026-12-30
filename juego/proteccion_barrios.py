@@ -22,6 +22,7 @@ números, las frases y los precios están en data/datos/foro_banda.json (seccion
 niveles_proteccion), que un mod puede cambiar.
 """
 from .i18n import tr
+from . import hacienda_local as HL
 import random
 
 from .ajustes import Ajustes
@@ -312,7 +313,7 @@ class ProteccionBarrios:
             texto = AJ.frase("frases_denuncia_detenido", azar, barrio=barrio, n=f["n"])
             self.det_detener(f, "proteccion")
             return texto
-        multa = min(self.j.dinero, AJ.entero("denuncia_multa"))
+        multa = HL.multa(self, min(self.j.dinero, AJ.entero("denuncia_multa")))
         self.j.dinero -= multa
         self.son("multa", cat="interfaz")
         if hasattr(self, "hon_antecedente"):

@@ -55,7 +55,8 @@ SITIOS = ("alcantarilla", "registro", "depuradora", "basura", "contenedor", "con
           "montana", "cueva", "polar", "estanque", "lago", "volcan", "reserva_natural",
           "museo_historia", "museo_tecnologia", "museo_vehiculos", "museo_extincion",
           "parque_marino", "zoo_safari", "zoo_montana", "parque_tematico", "atracciones", "recinto_ferial",
-          "circo", "feria_itinerante", "circo_itinerante", "caravanas", "calzada", "nudo")
+          "circo", "feria_itinerante", "circo_itinerante", "caravanas", "calzada", "nudo",
+          "conservatorio", "auditorio", "pinacoteca", "jardin_exposicion", "tribuna_abierta")
 
 
 def respaldo(p, servicio):

@@ -21,7 +21,7 @@ Subsistema p.sis.banda_tareas; lo que guarda, en j.banda_viva (estado_evolucion.
 """
 import random
 
-from . import contenido, tareas_grupo as TG
+from . import contenido, tareas_grupo as TG, hacienda_local as HL
 from .i18n import tr
 from . import nucleo_lealtad as NL, nucleo_banda as NB, nucleo_baja as NM
 from .ajustes import Ajustes
@@ -375,7 +375,7 @@ class BandaTareas(Subsistema):
     def _carteles(self, f, arg, azar):
         p = self.p
         if azar.random() * 100 < AJ("carteles_multa_prob"):
-            multa = AJ.entero("carteles_multa")
+            multa = HL.multa(p, AJ.entero("carteles_multa"))
             _cobrar(p, multa)
             return AJ.frase("frases_carteles_multa", n=f["n"], euros=euros(multa))
         ca = p.poc().get("campana") if arg and hasattr(p, "poc") and hasattr(p, "po_en_campana") and p.po_en_campana() else None

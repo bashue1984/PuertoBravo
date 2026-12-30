@@ -14,6 +14,7 @@ guarda con la partida y con el personaje en línea). Los números y la frase est
 intereses_banco).
 """
 from .i18n import tr
+from . import hacienda_local as HL
 from .ajustes import Ajustes
 from .formato import euros
 
@@ -37,7 +38,7 @@ def modo(p):
 
 def interes(p, saldo, prestigio):
     """Lo que da el banco esta medianoche por un saldo, en euros enteros."""
-    if saldo <= 0:
+    if saldo <= 0 or not HL.intereses(p):
         return 0
     m = modo(p)
     if m == "no":
@@ -63,6 +64,7 @@ def cobrados(p, n):
     """El banco acaba de dar n euros: se apunta y se dice (a medianoche, dentro del parte de la noche)."""
     p.j.banco_intereses.ultimo = int(n)
     p.j.banco_intereses.dia = int(getattr(p, "dia", -1))
+    HL.interes_pagado(p, n)
     if avisar(p):
         p.decir(AJ.frase("frases_cobrados", euros=euros(int(n))))
 
@@ -70,6 +72,8 @@ def cobrados(p, n):
 def ultimo_txt(p):
     """Lo que dice el banco de sus últimos intereses."""
     e = p.j.banco_intereses
+    if not HL.intereses(p):
+        return tr("Los intereses bancarios están suspendidos en este municipio.")
     if modo(p) == "no":
         return tr("Intereses: este banco no da intereses. Se cambia en Opciones, Vida, reputación y consecuencias")
     if e.ultimo <= 0:

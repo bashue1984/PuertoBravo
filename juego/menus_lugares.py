@@ -20,7 +20,7 @@ from . import astillero
 from . import agua_libre
 from . import movilidad_personal
 from . import ferrocarril
-from . import trucos_robo, policia_personal
+from . import trucos_robo, policia_personal, identidad_prision as IP
 from . import loteria as lot
 from . import espectaculos
 from . import transporte
@@ -815,11 +815,11 @@ def banco(p, l):
                                                                           "no te lo admite y avisa a Hacienda. Ingresar poco a poco, día a día, es una manera de blanquear.")),
            Opcion(tr("Ingresar 100 euros"), mover(100, True), ayuda=AY_INGRESAR), Opcion(tr("Ingresar 500 euros"), mover(500, True), ayuda=AY_INGRESAR),
            Opcion(tr("Ingresar 1000 euros"), mover(1000, True), ayuda=AY_INGRESAR),
-           Opcion(tr("Ingresar otra cantidad"), lambda: pedir_numero(app, tr("¿Cuánto ingresas? Escribe los euros y pulsa Intro"), lambda n: mover(n, True)()),
+           Opcion(tr("Ingresar otra cantidad"), lambda: pedir_numero(app, tr("¿Cuánto ingresas? Escribe los euros y pulsa Intro"), lambda n: mover(n, True)(), tope=None),
                   ayuda=AY_INGRESAR + " " + tr("Escribes tú la cantidad.")),
            Opcion(tr("Retirar 100 euros"), mover(100, False), ayuda=AY_RETIRAR), Opcion(tr("Retirar 500 euros"), mover(500, False), ayuda=AY_RETIRAR),
            Opcion(tr("Retirar 1000 euros"), mover(1000, False), ayuda=AY_RETIRAR),
-           Opcion(tr("Retirar otra cantidad"), lambda: pedir_numero(app, tr("¿Cuánto retiras? Escribe los euros y pulsa Intro"), lambda n: mover(n, False)()),
+           Opcion(tr("Retirar otra cantidad"), lambda: pedir_numero(app, tr("¿Cuánto retiras? Escribe los euros y pulsa Intro"), lambda n: mover(n, False)(), tope=None),
                   ayuda=AY_RETIRAR + " " + tr("Escribes tú la cantidad.")),
            Opcion(tr("Retirar todo"), mover(None, False), ayuda=tr("Sacas todo el saldo de la cuenta y lo llevas encima, donde no está a salvo si te detienen o acabas en el hospital.")),
            Opcion(tr("Bolsa: comprar y vender acciones"), lambda: menus_extra.bolsa(p), ayuda=tr("Cinco empresas de la comarca. Los precios cambian cada medianoche.")),
@@ -1048,7 +1048,7 @@ def taberna(p, l):
         return f
 
     def contratar():
-        n = sum(1 for e in p.personas if e.tipo == "aliado" and not e.muerto)
+        n = sum(1 for e in p.personas if e.tipo == "aliado" and not e.muerto and not IP.escolta_voluntaria(p, e))
         if n >= 2:
             app.decir(tr("Ya llevas dos guardaespaldas. Más sería un desfile."), True)
         elif p.pagar(int(p.precio("guardaespaldas_taberna", 300) * p.hon_fama_factor())):
@@ -1063,7 +1063,7 @@ def taberna(p, l):
             contratos.menu_contratos(p, l)
 
     def despedir():
-        suyos = [e for e in p.personas if e.tipo == "aliado" and not getattr(e, "de_banda", False)]      # los de tu banda no son guardaespaldas: se quedan
+        suyos = [e for e in p.personas if e.tipo == "aliado" and not getattr(e, "de_banda", False) and not IP.escolta_voluntaria(p, e)]
         n = len(suyos)
         p.personas = [e for e in p.personas if e not in suyos]
         app.decir(tr("Despides a tus guardaespaldas.") if n else tr("No tienes guardaespaldas."), True)

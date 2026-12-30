@@ -279,9 +279,8 @@ class ContrabandoPesado(Subsistema):
     def _pillado(self, texto):
         """Te han encontrado la mercancía: requisada, multa y antecedente."""
         p = self.p
-        multa = AJ.entero("pillado_multa")
+        multa = p.imp_multa(AJ.entero("pillado_multa"))
         p.son("esposas", cat="interfaz")
-        p.imp_multa(multa)
         p.imp_pillado(tr("Contrabando escondido en un tráiler"), AJ.entero("pillado_gravedad"), AJ("pillado_prestigio"))
         p.j.stats["decomisos"] = p.j.stats.get("decomisos", 0) + 1
         return " ".join(x for x in (texto.replace("{multa}", euros(multa)), self.perder_alijo()) if x)
@@ -457,9 +456,8 @@ class ContrabandoPesado(Subsistema):
             return tr(pacifismo.MOTIVO)
         p.pasar_horas(AJ("avion_horas"))
         if azar.random() * 100 < riesgo:
-            multa = AJ.entero("avion_multa")
+            multa = p.imp_multa(AJ.entero("avion_multa"))
             p.son("sirena", cat="interfaz", vol=0.7)
-            p.imp_multa(multa)
             p.imp_pillado(tr("Contrabando por avión"), AJ.entero("pillado_gravedad") + 1, AJ("pillado_prestigio"))
             if AJ.entero("avion_busqueda"):
                 p.poner_busqueda(AJ.entero("avion_busqueda"))
@@ -533,8 +531,7 @@ class ContrabandoPesado(Subsistema):
                     p.decir(AJ.frase("frases_trastienda_vendida", lugar=l.nombre if l else lid, n=n))
                 continue
             if n and _AZAR.random() * 100 < AJ("trastienda_redada_base") + n * AJ("trastienda_redada_caja"):
-                multa = AJ.entero("trastienda_multa")
-                p.imp_multa(multa)
+                multa = p.imp_multa(AJ.entero("trastienda_multa"), l.mapa)
                 p.son("redada", cat="interfaz")
                 p.imp_pillado(tr("Contrabando escondido en un negocio"), 1, AJ("pillado_prestigio"))
                 p.decir(AJ.frase("frases_trastienda_redada", lugar=l.nombre, n=n, multa=euros(multa)))

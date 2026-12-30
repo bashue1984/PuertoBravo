@@ -10,7 +10,7 @@ incidencias_trabajo y buenas_acciones). La opción «Nivel de consecuencias» de
 estaba; lo que se elige (un contrato, un título, un crédito) sigue disponible con cualquier nivel. En un servidor en línea
 no cuenta nada de lo que mueve dinero.
 """
-from . import conservacion_urbana as CU
+from . import conservacion_urbana as CU, hacienda_local as HL
 from . import acceso_propietarios, espiritu_estado
 from .i18n import tr, tr_servidor
 from . import pacifismo
@@ -1186,7 +1186,7 @@ class Honrado:
             self.j.stats["inspecciones_limpias"] = self.j.stats.get("inspecciones_limpias", 0) + 1
             self.hon_decir(AJ.frase("frases_inspeccion_limpia", negocio=l.nombre), "inspeccion")
             return self.cambiar_ciudadania(1.0)
-        sancion = int(int(l.get("precio", 0)) * AJ("sancion_pct") / 100.0 * max(0.6, self.hon_f())) + int(h["negro"] * 0.1)
+        sancion = HL.multa(self, int(int(l.get("precio", 0)) * AJ("sancion_pct") / 100.0 * max(0.6, self.hon_f())) + int(h["negro"] * 0.1), l.mapa)
         plazo = AJ.entero("plazo_asunto")
         h["asuntos"].append({"tipo": "inspeccion", "lugar": l.id, "dia": self.dia, "plazo": self.dia + plazo, "euros": sancion})
         self.hon_decir(AJ.frase("frases_inspeccion_falta", negocio=l.nombre, dias=plazo), "inspeccion")

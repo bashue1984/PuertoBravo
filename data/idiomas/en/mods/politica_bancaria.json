@@ -1,0 +1,21 @@
+{
+  "textos": {
+    "Los intereses bancarios están suspendidos en este municipio.": "Bank interest is suspended in this town.",
+    "¿Donar {euros} de tu bolsillo al ayuntamiento?": "Donate {euros} from your cash to the town treasury?",
+    "Seguir los impuestos, sí": "Follow taxes, on",
+    "Seguir los impuestos, no": "Follow taxes, off",
+    "Donar otra cantidad al ayuntamiento": "Donate another amount to the town treasury",
+    "¿Cuánto donas de tu bolsillo? Escribe los euros y pulsa Intro": "How much cash do you want to donate? Enter the amount in euros and press Enter.",
+    "Cobrar multas municipales": "Collect municipal fines",
+    "Intro o flechas para seguir los impuestos, cobrar siempre o nunca. Se mantienen los puntos, las condenas y las indemnizaciones.": "Use Enter or the arrow keys to follow taxes, always charge fines or never charge them. Licence points, sentences and compensation still apply.",
+    "Permitir intereses bancarios": "Allow bank interest",
+    "Intro o flechas para seguir los impuestos, permitir siempre o nunca. Se respetan las opciones del banco. Recuperas el capital al vencimiento, sin intereses por los periodos suspendidos.": "Use Enter or the arrow keys to follow taxes, always allow interest or never allow it. Bank settings still apply. You get your principal back at maturity. Suspended periods earn no interest.",
+    "Inflación por intereses": "Inflation from interest",
+    "Cada día que el banco pague intereses, el índice local de precios sube un punto, hasta su límite.": "Each day the bank pays interest, the local price index rises by one point, up to its limit.",
+    "Aceptar un aviso sin multa": "Accept a warning without a fine",
+    "El agente te deja ir sin multa.": "The officer lets you go without a fine.",
+    "Aviso por {motivo}. Sin multa. Pierdes {n} puntos del carné.": "Warning for {motivo}. No fine. You lose {n} licence points.",
+    "Sin multa.": "No fine.",
+    "No se cobran multas. El ayuntamiento recibe licencias y, según tu elección, impuestos o donativos. Incluye gastos de personal, servicios y tu sueldo.": "Fines are suspended. The town receives licence fees and your choice of taxes or donations. Expenses include staff, services and your salary."
+  }
+}

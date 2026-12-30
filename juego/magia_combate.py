@@ -2,7 +2,7 @@
 import math
 
 from . import ciclo_vida as C, equipo_especial, justicia_npc, magia, necesidades_npc, objetivos_area, pacifismo, reaccion_magia, trucos_armas
-from . import recursos_infinitos as RI
+from . import recursos_infinitos as RI, nucleo_combate
 from .entidades import Persona
 from .i18n import tr
 
@@ -30,7 +30,7 @@ def _paso(p, metros):
 def _enemigo(p, a):
     o = p.objetivo
     return (isinstance(o, Persona) and o.hostil and o.tipo not in ("aliado", "perro", "jugador")
-            and trucos_armas.valido(p, o) and equipo_especial.vision(p, p.j, o)
+            and trucos_armas.valido(p, o) and not nucleo_combate.blanco_protegido(p, o) and equipo_especial.vision(p, p.j, o)
             and (trucos_armas.fijado(p, o) or trucos_armas.distancia(p, o) <= a["alcance"]))
 
 

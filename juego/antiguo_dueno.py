@@ -18,7 +18,7 @@ negocios, en cada local tomado), «El antiguo dueño»:
 Su carácter (cobarde, orgulloso, rencoroso o práctico) se descubre en la primera visita. Nada de esto en un servidor.
 Los números, las frases y los caracteres están en data/datos/foro_banda.json (antiguo_dueno y caracteres_dueno).
 """
-from . import contenido
+from . import contenido, hacienda_local as HL
 from .i18n import tr
 import random
 
@@ -113,7 +113,7 @@ def _quizas_denuncia(p, l, e, rng):
         return ""
     if rng.random() * 100 >= c["denuncia"] * _denuncia_factor(p):
         return ""
-    multa = min(p.j.dinero, int(locales.valor(p, l) * AJ("multa_pct") / 100.0))
+    multa = HL.multa(p, min(p.j.dinero, int(locales.valor(p, l) * AJ("multa_pct") / 100.0)), l.mapa)
     p.j.dinero -= multa
     p.son("multa", cat="interfaz")
     if hasattr(p, "hon_antecedente"):

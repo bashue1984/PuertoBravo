@@ -290,7 +290,7 @@ def reencarnar(p, q):
         _sanar(actor, p)
     # Actualiza las referencias de familia/contacto que ya pertenecían al miembro.
     e = C.estado(p)
-    for grupo, clave in (("familia", r.get("familia")), ("sociales", "social:" + str(r["social"]) if r.get("social") else None)):
+    for grupo, clave in (("familia", r.get("familia")), ("sociales", C._clave_social(r["social"]) if r.get("social") else None)):
         registro = e.get(grupo, {}).get(clave) if clave is not None else None
         if isinstance(registro, dict) and registro.get("cuerpo", {}).get("id") in (anterior, vida["id"]):
             registro["cuerpo"] = vida

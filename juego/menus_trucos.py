@@ -11,7 +11,7 @@ import random
 from .menus import Menu, Opcion
 from . import trucos as T, progreso_protegido as PP
 from . import trucos_servicios as TSU
-from . import gente, justicia, espiritu_estado as E, espiritu_guardas as G
+from . import gente, justicia, espiritu_estado as E, espiritu_guardas as G, identidad_prision as IP
 from . import trucos_mundo as TM
 from . import trucos_juegos
 from . import charla
@@ -319,7 +319,8 @@ def _guardaespaldas(p, t):
     j = p.j
 
     def actuales():
-        return [q for q in p.personas if q.tipo == "aliado" and not q.muerto and not getattr(q, "de_banda", False)]
+        return [q for q in p.personas if q.tipo == "aliado" and not q.muerto and not getattr(q, "de_banda", False)
+                and not IP.escolta_voluntaria(p, q)]
 
     def aj(d):
         n = max(0, min(10, len(actuales()) + d))

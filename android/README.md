@@ -1,4 +1,4 @@
-# Puerto Bravo on Android, Preview 12
+# Puerto Bravo on Android, Preview 13
 
 This is an eight-language development preview based on the community codebase of **Puerto Bravo, Law of the Asphalt**. It runs offline, uses the community game's Python code and stores its own progress on the phone. The Windows release and its updates are independent.
 
@@ -6,11 +6,21 @@ This is an eight-language development preview based on the community codebase of
 
 Use a 64-bit ARM phone running Android 8.0 or newer. The test package also includes x86-64 for the Android emulator. It does not need a Windows installation. Use headphones at a comfortable volume for the direction cues. For self-voicing, install an offline voice for your chosen language in Android’s text-to-speech settings before playing. No screen reader or keyboard is required in this mode. TalkBack is still supported.
 
-Download [PuertoBravo-Android-preview-12.apk](https://github.com/bashue1984/PuertoBravo/releases/download/android-preview-12/PuertoBravo-Android-preview-12.apk). Look for **Puerto Bravo Preview 12** on your phone. If you have the signed GitHub Preview 2 through 11, save your story and install Preview 12 over it to keep your progress. Preview 1 remains separate. Uninstalling or clearing the app's storage removes its saves. There is no supported way to transfer saves between this preview and Windows.
+Download [PuertoBravo-Android-preview-13.apk](https://github.com/bashue1984/PuertoBravo/releases/download/android-preview-13/PuertoBravo-Android-preview-13.apk). Look for **Puerto Bravo Preview 13** on your phone. If you have the signed GitHub Preview 2 through 12, save your story and install Preview 13 over it to keep your progress. Preview 1 remains separate. Uninstalling or clearing the app's storage removes its saves. There is no supported way to transfer saves between this preview and Windows.
 
-## What changed in Preview 12
+## What changed in Preview 13
 
-This preview shares the gameplay changes in Windows **1.8.10.10**. Open **Play Puerto Bravo → Options** to hear **Game audio** first. For faster travel on foot, turn on **Run by default** under **Movement and driving**. Swipe and keep your finger down to run. Lift to stop.
+Preview 13 shares the community game code with Windows **1.8.10.11**. The opening screen now takes the preview number from the installed app.
+
+- Choose **Inventory → Music, art and gardens**. Try busking, buy instruments, enter a competition or exhibit your work. You can also create a garden or design a landscape. Performances use spoken descriptions and existing sounds.
+- Choose **Give or hear a talk → Give a talk**. Type a topic, confirm it, then type and confirm your talk. You can also use **Suggestion** for each field. After you speak, choose **Answer the audience**. The twenty latest talks stay in your save.
+- Open **Core gang** on the phone to call a member. Hostile conversation choices disappear for members. In Monteferro you can ask a guard in your core gang to leave with you. A guard who stays can still marry you if you both agree.
+- A core police officer or guard can return badges you found. Enable **Keep found badges** in Cheats to keep them. Other belongings and unrelated police charges remain unchanged.
+- Large transfers and personal donations to the town are available. Review the amount before confirming.
+
+## Movement, driving and sound
+
+Open **Play Puerto Bravo → Options** to hear **Game audio** first. For faster travel on foot, turn on **Run by default** under **Movement and driving**. Swipe and keep your finger down to run. Lift to stop.
 
 When a movement update arrives late, the game now uses the elapsed time since the last update, up to 120 milliseconds. Previously it counted only 40 milliseconds even when the phone took longer to process a step. Pausing or changing scenes resets the timer.
 
@@ -135,7 +145,7 @@ A fresh install starts with spoken gestures when touch exploration is off. Updat
 - Swipe up for **Quick actions**, including **Repeat message**, **Keys** in a game, and **Gesture help**. The **Keys** panel includes recent messages and, in story mode, extra commands and keyboard shortcuts. Select a modifier such as Shift, then select a key. A swipe down closes the panel. For adjustable items, select the row by swiping to it, then swipe up and choose **Adjust left** or **Adjust right**.
 - On the street or in the guided walk, swipe to move immediately. Hold still for **Quick actions**. During story movement, double-tap in the top third to mark a target or in the middle third to attack. In the guided walk, double-tap to return to the controls.
 - In a text field, choose **Next character**, **Previous character** or **Next group** and double-tap as often as needed. Return to **Add** to enter the selected character. You can add a space, delete, clear, review or **Submit**. For example, the first Add button inserts a lowercase A. Secret fields give a count when reviewed.
-- Hold one finger still on the home screen for about a second to restore spoken gestures. Holding again leaves gestures on, resets the selection to **Play Puerto Bravo** and repeats the welcome. To use ordinary buttons, swipe up for **Quick actions** on the home screen, swipe right twice from **Repeat message** to **Direct touch**, then double-tap. You can return with the hold or the **Use spoken gestures** button. Preview 12 remembers explicit choices after restarting.
+- Hold one finger still on the home screen for about a second to restore spoken gestures. Holding again leaves gestures on, resets the selection to **Play Puerto Bravo** and repeats the welcome. To use ordinary buttons, swipe up for **Quick actions** on the home screen, swipe right twice from **Repeat message** to **Direct touch**, then double-tap. You can return with the hold or the **Use spoken gestures** button. Your choice carries over when you restart.
 
 In the steps below, **tap** means find the named control and double-tap in spoken mode, or touch it directly in direct mode.
 
@@ -201,7 +211,7 @@ In **Play Puerto Bravo**, choose **Options**, then **Game audio**. The existing 
 
 **Guided city walk** keeps its own directional cues and progress. This preview runs offline. The Android mixer uses stereo placement and up to eight long recordings or loops at once. Windows save transfers, the desktop updater, multiplayer and desktop voice generation are unavailable. Some inherited menus and instructions still mention desktop features.
 
-Preview 12 uses the Windows story, maps and language catalogues, including community translations. This preview is for testing on phones. Please report menus that still require a desktop key, lose focus or fail to speak.
+Preview 13 uses the Windows story, maps and language catalogues, including community translations. This preview is for testing on phones. Please report menus that still require a desktop key, lose focus or fail to speak.
 
 ## Feedback for testing
 

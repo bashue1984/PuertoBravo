@@ -19,6 +19,7 @@ toca, N repite lo último, R descansa y Escape abre el menú para seguir o dejar
 Lo que se cobra, los números y las frases salen de trabajos_mundo.py (los datos, trabajos_mundo.json).
 """
 from .i18n import tr
+from . import hacienda_local as HL
 from . import alivio_actividades as AA
 import math
 import random
@@ -1201,7 +1202,7 @@ class PuenteFerry(Faena):
             if abs(self.y) > AJ("patron_ancho"):
                 if not self.fuera_canal:
                     self.fuera_canal = True
-                    self.multas += AJ.entero("patron_multa_canal")
+                    self.multas += HL.multa(self.p, AJ.entero("patron_multa_canal"))
                     self.faltas.append(tr("salirte del canal"))
                     lado = -1 if self.y > 0 else 1
                     self.son("lugar_boya", vol=0.8, pan=-lado * 0.8)
@@ -1216,7 +1217,7 @@ class PuenteFerry(Faena):
         if self.v > self.limite() + 1:
             if not self.exceso:
                 self.exceso = True
-                self.multas += AJ.entero("patron_multa_exceso")
+                self.multas += HL.multa(self.p, AJ.entero("patron_multa_exceso"))
                 self.faltas.append(tr("exceso de velocidad"))
                 self.son("aviso_senal", vol=0.5)
                 self.decir(tr("Vas a {v} nudos y el límite es {l}: reduce.").format(v=int(self.v), l=int(self.limite())), True)
@@ -1250,7 +1251,7 @@ class PuenteFerry(Faena):
         if self.d <= 0:
             if self.v > AJ("patron_atraque_vel"):
                 self.quejas += 3
-                self.multas += AJ.entero("patron_multa_golpe")
+                self.multas += HL.multa(self.p, AJ.entero("patron_multa_golpe"))
                 self.faltas.append(tr("golpear el muelle"))
                 self.son("choque", vol=0.9)
                 self.decir(AJ.frase("frases_patron_golpe"), True)

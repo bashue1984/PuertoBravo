@@ -267,18 +267,30 @@ class Suplantacion:
         st = self.sup()
         ahora = C.ahora(self)
         antes = st.get("placa") or {}
+        if antes and PR.encontrada(antes) and tag.get("culpa") and PR.devolver_nucleo(self, antes):
+            antes = {}
+        elif antes and not PR.encontrada(antes) and not tag.get("culpa") and not st.get("caza") and placa_activa(self):
+            # Nunca mezclar una nueva devolución con una placa ya comprometida.
+            encargado = PR.responsable(self)
+            if encargado:
+                self.j.stats["placas_encontradas"] = self.j.stats.get("placas_encontradas", 0) + 1
+                PR.anotar_entrega(self, 1, encargado)
+                return
         descubre = ahora + AJ.entre("descubre_min", "descubre_max")
         if antes and not antes.get("descubierta"):
             descubre = min(descubre, float(antes.get("descubre", descubre)))
         st["placa"] = {"agente": tag.get("agente", ""), "g": tag.get("g", "h"), "descubre": descubre, "descubierta": bool(antes.get("descubierta"))}
-        self.son("recoger", cat="interfaz")
         pl = st["placa"]
         pl["cantidad"] = antes.get("cantidad", 1) + 1 if antes else 1
         pl["hallada"] = not tag.get("culpa") and (not antes or PR.encontrada(antes)) and not st.get("caza")
         if PR.encontrada(pl):
             self.j.stats["placas_encontradas"] = self.j.stats.get("placas_encontradas", 0) + 1
+            if PR.devolver_nucleo(self, pl):
+                return
+            self.son("recoger", cat="interfaz")
             self.decir(tr("Has encontrado una placa. Puedes devolverla a la policía sin cargos."), True)
             return
+        self.son("recoger", cat="interfaz")
         self.j.stats["placas_robadas"] = self.j.stats.get("placas_robadas", 0) + 1
         self.decir(_huecos(AJ.frase("frases_placa_coger"), st["placa"]["g"], agente=st["placa"]["agente"]), True)
 
@@ -288,7 +300,8 @@ class Suplantacion:
         pl = st.get("placa")
         ahora = C.ahora(self)
         if PR.encontrada(pl):
-            PR.buscar(self, pl, dt)
+            if not PR.devolver_nucleo(self, pl):
+                PR.buscar(self, pl, dt)
         elif pl and placa_activa(self) and not pl.get("descubierta") and ahora >= float(pl.get("descubre", 0)):
             self.sup_descubrir()
         if st.get("caza"):

@@ -18,7 +18,7 @@ números y las frases están en los datos (vida_cotidiana.json, sección votar) 
 """
 import random
 
-from . import contenido
+from . import contenido, hacienda_local as HL
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -167,7 +167,7 @@ class Votar(Subsistema):
             riesgo = AJ("fraude_pillado_pct") * (1.0 if formado else AJ("sin_formacion_pillado"))
             if rng.random() * 100 < riesgo:
                 ca["apoyo"][fraude] = max(1.0, ca["apoyo"].get(fraude, 0) - AJ("fraude_pillado_puntos"))
-                euros = AJ.entero("fraude_multa")
+                euros = HL.multa(p, AJ.entero("fraude_multa"))
                 self._multar(euros)
                 p._po_denuncia()
                 t = AJ.frase("frases_mesa_pillado", n=q["nombre"], euros=euros)
@@ -199,7 +199,7 @@ class Votar(Subsistema):
         st = self.j.votar
         if st.eleccion and dia >= st.eleccion and st.mesa in ("toca", "formado"):
             st.mesa = "faltado"
-            euros = AJ.entero("falta_multa")
+            euros = HL.multa(self.p, AJ.entero("falta_multa"))
             if euros and con_mesa(self.p):
                 self._multar(euros)
                 self.p.decir(AJ.frase("frases_falta", euros=euros))

@@ -23,7 +23,7 @@ En el menú de tu granja (menus_granja.py), y los golpes por tu cuenta en la coo
 (el fraude al seguro, nunca). Los números, las frases, los encargos de sabotaje y los golpes, en evolucion.json (ajuste
 «campo_crimen», «sabotajes_campo» y «delitos_campo»), con el editor. Subsistema p.sis.campo_crimen; el estado en j.campo_crimen (estado_campo_crimen.py).
 """
-from . import pacifismo
+from . import pacifismo, hacienda_local as HL
 import random
 
 from . import campo_lances as L
@@ -144,7 +144,10 @@ class CampoCrimen(Subsistema):
 
     def _inspeccion(self, multa, puntos, delito):
         """Te pilla una inspección: queda una multa pendiente hasta mañana."""
-        self.st().inspeccion = {"dia": int(self.p.dia), "multa": int(multa), "puntos": int(puntos), "delito": delito}
+        multa = HL.multa(self.p, int(multa))
+        if not multa:
+            return
+        self.st().inspeccion = {"dia": int(self.p.dia), "multa": multa, "puntos": int(puntos), "delito": delito}
         self.p.son("inspeccion", vol=0.7)
         self._stat("inspecciones")
 
@@ -254,7 +257,7 @@ class CampoCrimen(Subsistema):
         L.horas(self.p, G.num(g, "horas", 3))
         delito = str(g.get("delito") or g["nombre"])
         if azar.random() * 100 < self._riesgo(G.num(g, "riesgo", 20)):
-            multa = int(G.num(g, "multa", 500))
+            multa = HL.multa(self.p, int(G.num(g, "multa", 500)))
             self.p.j.banco -= multa
             self._denuncia(int(G.num(g, "busqueda", 2)), delito)
             self.p.cambiar_ciudadania(-AJ("golpe_ciudadania"))
@@ -352,7 +355,7 @@ class CampoCrimen(Subsistema):
         cobro = g.ayuda_ugm(declarada)
         t = AJ.frase("frases_ayuda_inflada", rng=azar, ugm=G.cifra(declarada), real=G.cifra(real), euros=euros(cobro))
         if azar.random() * 100 < self._riesgo(AJ("ayuda_inspeccion_pct")):
-            multa = int(round((cobro - g.ayuda_ugm(real)) * AJ("ayuda_multa_veces")))
+            multa = HL.multa(self.p, int(round((cobro - g.ayuda_ugm(real)) * AJ("ayuda_multa_veces"))))
             self._inspeccion(multa, AJ.entero("ayuda_busqueda"), tr("fraude en las ayudas al ganado"))
             t += " " + AJ.frase("frases_inspeccion_ayuda", rng=azar, euros=euros(multa))
         self._stat("ayudas_infladas")
@@ -384,7 +387,7 @@ class CampoCrimen(Subsistema):
         return 1.0 + AJ("engorde_pct") / 100.0
 
     def decomiso(self, animal):
-        return AJ.frase("frases_decomiso", animal=animal, euros=euros(AJ.entero("engorde_multa")))
+        return AJ.frase("frases_decomiso", animal=animal, euros=euros(HL.multa(self.p, AJ.entero("engorde_multa"))))
 
     # ------------------------------------------------------------------ el lavado
     def tope_lavado(self):
@@ -416,7 +419,7 @@ class CampoCrimen(Subsistema):
         self._marcar("lavado")
         h = p.hon()
         if azar.random() * 100 < self._riesgo(AJ("lavado_riesgo_pct")):
-            multa = int(round(cant * AJ("lavado_multa_pct") / 100.0))
+            multa = HL.multa(self.p, int(round(cant * AJ("lavado_multa_pct") / 100.0)))
             self._inspeccion(multa, AJ.entero("lavado_busqueda"), tr("blanqueo de dinero"))
             return AJ.frase("frases_lavado_mal", rng=azar, euros=euros(multa))
         comision = int(round(cant * AJ("lavado_comision") / 100.0))

@@ -24,7 +24,7 @@ el estado en j.vida_mas.
 """
 import random
 
-from . import contenido
+from . import contenido, hacienda_local as HL
 from . import i18n
 from .i18n import tr
 from . import alivio_actividades as AA
@@ -324,8 +324,9 @@ class VidaMas(Subsistema):
         t = AJ.frase("frases_fiesta", rng=azar)
         h = int(p.reloj // 60) % 24
         if (h >= 23 or h < 7) and azar.random() * 100 < AJ("vecinos_pct"):
-            p.j.banco -= AJ.entero("vecinos_multa")
-            t += " " + AJ.frase("frases_vecinos", rng=azar, euros=euros(AJ.entero("vecinos_multa")))
+            multa = HL.multa(p, AJ.entero("vecinos_multa"))
+            p.j.banco -= multa
+            t += " " + AJ.frase("frases_vecinos", rng=azar, euros=euros(multa))
         AA.terminar(p, alivio)
         return t
 

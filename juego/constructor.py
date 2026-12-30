@@ -29,7 +29,7 @@ son de todos y los arbitra el servidor; los lugares se ponen en los mapas al jug
 que la huella del servidor no cambia. Los números, las frases y los catálogos están en data/datos/constructor.json,
 editables con el editor de mods.
 """
-from . import aparatos_casa, maquinaria_obra, pacifismo, recursos_infinitos as RI
+from . import aparatos_casa, maquinaria_obra, pacifismo, recursos_infinitos as RI, hacienda_local as HL
 import json
 import math
 import random
@@ -1681,11 +1681,11 @@ def _inspeccion(p, pid, pr, rng):
     multa = 0
     textos = []
     if o and int(o.get("robado", 0)) > 0:
-        multa += int(round(AJ("multa_robado") * f_precios(p)))
+        multa += HL.multa(p, int(round(AJ("multa_robado") * f_precios(p))), par.get("mapa"))
         o["robado"] = 0
-        textos.append(AJ.frase("frases_inspector_robado", parcela=nombre, euros=int(round(AJ("multa_robado") * f_precios(p)))))
+        textos.append(AJ.frase("frases_inspector_robado", parcela=nombre, euros=multa))
     if not legal:
-        m = int(round(presupuesto(p, pr) * AJ("multa_pct") / 100.0)) if o else int(round(valor(p, pr) * AJ("multa_pct") / 100.0))
+        m = HL.multa(p, int(round((presupuesto(p, pr) if o else valor(p, pr)) * AJ("multa_pct") / 100.0)), par.get("mapa"))
         multa += m
         pr["precinto"] = True
         pr["plazo"] = int(p.dia) + AJ.entero("plazo_legalizar")
@@ -1717,7 +1717,7 @@ def sobornar_inspector(p, pid, rng=random):
     if rng.random() * 100 < AJ("soborno_inspector_riesgo"):
         p.app.son("error")
         p.decir(AJ.frase("frases_soborno_inspector_mal"), True)
-        _cobrar_o_deuda(p, pr, int(pr.get("ultima_multa") or 0))
+        _cobrar_o_deuda(p, pr, HL.multa(p, int(pr.get("ultima_multa") or 0), (parcela(pid) or {}).get("mapa")))
         p.delito(AJ("soborno_puntos"), denuncia=True)
         _prensa(p, AJ.frase("frases_prensa_soborno"))
         return False

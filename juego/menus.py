@@ -1,5 +1,6 @@
 """Menús y diálogos hablados. Todo se maneja con flechas, Intro y Escape."""
 from .i18n import tr
+import re
 import unicodedata
 from functools import wraps
 
@@ -578,17 +579,26 @@ class Dialogo:
 
 def pedir_numero(app, titulo, hecho, tope=10 ** 7):
     """Pide un número entero por teclado (o en el cuadro de Windows, con F2) y llama a hecho(n). Foro 1057 y 1058."""
+    # En los traspasos de saldo el propio cargo valida el importe. Una cifra más
+    # que el límite sirve para rechazar una entrada larga en vez de recortarla.
+    maximo = 120 if tope is None else 9
     def f(t):
         try:
-            n = int("".join(c for c in str(t) if c.isdigit()) or "0")
+            if tope is None:
+                texto = t.strip()
+                if re.fullmatch(r"\d{1,3}([., \u00a0])\d{3}(?:\1\d{3})*", texto):
+                    texto = "".join(c for c in texto if c.isdecimal())
+                n = int(texto) if len(t) < maximo and texto.isdecimal() else 0
+            else:
+                n = int("".join(c for c in str(t) if c.isdigit()) or "0")
         except ValueError:
             n = 0
-        if n <= 0 or n > tope:
+        if n <= 0 or (tope is not None and n > tope):
             app.son("error")
             app.decir(tr("Esa cantidad no vale."), True)
             return
         hecho(n)
-    app.abrir(EntradaTexto(app, titulo, f, maximo=9))
+    app.abrir(EntradaTexto(app, titulo, f, maximo=maximo))
 
 
 class EntradaTexto:

@@ -36,7 +36,7 @@ negocio tuyo, en j.negocios_mas (estado_evolucion.py).
 """
 import random
 
-from . import contenido
+from . import contenido, hacienda_local as HL
 from . import negocio_legalidad as NL
 from .i18n import tr
 from . import pacifismo
@@ -329,7 +329,7 @@ class NegociosMas(Subsistema):
         p.son("chapa_martillo", cat="interfaz", vol=0.6)
         p.decir(AJ.frase("frases_grua_despiece", coche=coche, local=l.nombre, euros=euros(n)))
         if rng.random() * 100 < AJ("grua_denuncia_pct"):
-            multa = AJ.entero("grua_denuncia_multa")
+            multa = HL.multa(p, AJ.entero("grua_denuncia_multa"), l.mapa)
             cobrar_multa(p.j, multa)
             p.hon_sospechar(AJ("grua_sospecha"))
             p.son("estrella_sube", cat="interfaz", vol=0.6)
@@ -453,7 +453,7 @@ class NegociosMas(Subsistema):
                 if pr.get("fama_dia"):
                     p.cambiar_reputacion(_n(pr, "fama_dia"))
                 if pr.get("riesgo_pct") and random.random() * 100 < _n(pr, "riesgo_pct"):
-                    multa = int(_n(pr, "multa"))
+                    multa = HL.multa(p, int(_n(pr, "multa")), l.mapa)
                     cobrar_multa(p.j, multa)
                     p.decir(AJ.frase("frases_multa", local=l.nombre, euros=euros(multa), programa=pr.get("nombre", "")))
             prod = _parte(t, "produccion", _PRODUCCION)
@@ -466,7 +466,7 @@ class NegociosMas(Subsistema):
             elif prod and e.get("produce"):
                 legal = NL.legalizado(p, l)
                 if not legal and random.random() * 100 < _n(prod, "riesgo_pct"):
-                    multa = int(_n(prod, "multa") * AJ("redada_multa_pct") / 100.0)
+                    multa = HL.multa(p, int(_n(prod, "multa") * AJ("redada_multa_pct") / 100.0), l.mapa)
                     cobrar_multa(p.j, multa)
                     e["produce"] = False
                     if mat:
