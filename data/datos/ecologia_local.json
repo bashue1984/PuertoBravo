@@ -191,6 +191,204 @@
           "hasta": 3000
         },
         {
+          "id": "cangrejo",
+          "nombre": "Cangrejo de costa",
+          "habitat": "costa",
+          "cupo": 32,
+          "producto": "pescado",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "pulpo",
+          "nombre": "Pulpo de roca",
+          "habitat": "costa",
+          "cupo": 18,
+          "producto": "pescado",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "calamar",
+          "nombre": "Calamar común",
+          "habitat": "costa",
+          "cupo": 28,
+          "producto": "pescado",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "ostra",
+          "nombre": "Ostra plana",
+          "habitat": "costa",
+          "cupo": 40,
+          "producto": "pescado",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "mejillon",
+          "nombre": "Mejillón de roca",
+          "habitat": "costa",
+          "cupo": 46,
+          "producto": "pescado",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "vieira",
+          "nombre": "Vieira de fondo",
+          "habitat": "costa",
+          "cupo": 20,
+          "producto": "pescado",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "lubina",
+          "nombre": "Lubina de costa",
+          "habitat": "costa",
+          "cupo": 24,
+          "producto": "pescado",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "langosta",
+          "nombre": "Langosta espinosa",
+          "habitat": "costa",
+          "cupo": 16,
+          "producto": "pescado",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "gamba",
+          "nombre": "Gamba blanca",
+          "habitat": "costa",
+          "cupo": 38,
+          "producto": "pescado",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "almeja",
+          "nombre": "Almeja de arena",
+          "habitat": "costa",
+          "cupo": 42,
+          "producto": "pescado",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "sepia",
+          "nombre": "Sepia común",
+          "habitat": "costa",
+          "cupo": 22,
+          "producto": "pescado",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "dorada",
+          "nombre": "Dorada de estuario",
+          "habitat": "costa",
+          "cupo": 26,
+          "producto": "pescado",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "carpa",
+          "nombre": "Carpa de lago",
+          "habitat": "lago",
+          "cupo": 27,
+          "producto": "pescado",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "anguila",
+          "nombre": "Anguila de río",
+          "habitat": "rio",
+          "cupo": 18,
+          "producto": "pescado",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "boqueron",
+          "nombre": "Boquerón de bajura",
+          "habitat": "costa",
+          "cupo": 40,
+          "producto": "pescado",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "caballa",
+          "nombre": "Caballa rayada",
+          "habitat": "costa",
+          "cupo": 35,
+          "producto": "pescado",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "mero",
+          "nombre": "Mero de arrecife",
+          "habitat": "costa",
+          "cupo": 14,
+          "producto": "pescado",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "pez_espada",
+          "nombre": "Pez espada",
+          "habitat": "costa",
+          "cupo": 12,
+          "producto": "pescado",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "bonito",
+          "nombre": "Bonito del norte",
+          "habitat": "costa",
+          "cupo": 25,
+          "producto": "pescado",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "barbo",
+          "nombre": "Barbo de río",
+          "habitat": "rio",
+          "cupo": 30,
+          "producto": "pescado",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "tenca",
+          "nombre": "Tenca de lago",
+          "habitat": "lago",
+          "cupo": 20,
+          "producto": "pescado",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "cangrejo_rio",
+          "nombre": "Cangrejo de río",
+          "habitat": "rio",
+          "cupo": 22,
+          "producto": "pescado",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
           "id": "delfin",
           "nombre": "Delfín oceánico",
           "habitat": "costa",

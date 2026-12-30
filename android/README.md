@@ -12,6 +12,16 @@ Download [PuertoBravo-Android-preview-11.apk](https://github.com/bashue1984/Puer
 
 The new running option, spoken Game audio row and bottom-third driving controls below are in development. The linked Preview 11 still uses the lower two thirds for attack and its previous two-finger shortcuts.
 
+## Recording, research and aquaculture in development
+
+On the phone, choose **The recorder** and buy one. **Record everywhere** catalogues maps, districts, buildings, journeys and vehicles by day and night, with and without rain. Use **Your archive** to browse and play the available sounds. **Sell the new recordings** pays for each new soundscape once. You can still record one location.
+
+Open **Field research** on your phone, in an era menu or on Aurora after landing. Visit habitats by GPS. Study wildlife and water quality, film the weather, record a seismic reading, collect specimen cards or investigate **Archaeological digs**. Your field archive follows you through time. Compare rights offers on other worlds and in other eras before choosing a buyer. You can also donate to a publisher.
+
+Use **Film a documentary** for footage. Under **Edit a documentary**, select scenes in order, then finish editing. Publish the result to make it available on both **Radio. Field documentaries** and **Television. Field documentaries**. Programmes have narrated scenes and sound effects. The TV version includes shot descriptions.
+
+At the fish market, grow a batch in **Your fattening pond**. **Supply restaurants** makes portions available under **Farm seafood** at participating venues. The turtle sanctuary has a separate release activity.
+
 ## Aurora, racing and street lamps in development
 
 Board an allied Aurora, Centella or Horizon craft and choose **Travel to Aurora**. If you defer, open Alien contact aboard the craft. In each district use **Choose a stop**, **Start or stop walking** and **Interact** to repair its first installation and reach the exit. Defeat the patrol or select **Negotiate a truce**. Once the convoy returns, rescues end and you can visit the districts, arena and race circuits at any time.

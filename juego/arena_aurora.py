@@ -1,5 +1,5 @@
 """Duelos por turnos. Solo los marcadores salen de la arena."""
-from . import ciclo_vida, equipo_especial, espiritu_estado, estado_infancia, pacifismo, posesion_estado
+from . import cuaderno_campo, ciclo_vida, equipo_especial, espiritu_estado, estado_infancia, pacifismo, posesion_estado
 from .formato import euros
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -216,6 +216,8 @@ class Encuentro(Menu):
     def terminar(self):
         if not self.activo(self.turno) or self.propio and self.rival:
             return
+        if not self.practica:
+            cuaderno_campo.encuentro(self.p, self.f["id"], True, "arena")
         if self.propio == 0:
             self.fin = tr("Se agotó tu escudo. Puedes volver a intentarlo sin perder dinero ni salud.")
             self.app.son("menu_borde")

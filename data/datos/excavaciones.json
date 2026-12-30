@@ -1,0 +1,124 @@
+{
+  "excavaciones": [
+    {
+      "id": "muelle",
+      "sitio": "Muelle de las Tres Mareas",
+      "anio": 1944,
+      "sector": "este",
+      "pista": "El plano marca un refugio junto al borde por donde sale el sol.",
+      "rasgo": "Una rueda dentada gira contra una lengüeta. En la caja pone «Apagón».",
+      "nombre": "Sirena de mano",
+      "alternativas": [
+        "Reloj de bolsillo",
+        "Brújula de cubierta"
+      ],
+      "detalle": "Una vecina grabó un mapa del refugio en la tapa. El último tramo llega hasta una cuna.",
+      "sonido": "sirena_barco"
+    },
+    {
+      "id": "vapor",
+      "sitio": "Muelle de las Tres Mareas",
+      "anio": 1912,
+      "sector": "centro",
+      "pista": "Dos pilotes cierran el muelle por los extremos. La pieza está a igual distancia de ambos.",
+      "rasgo": "Hay un badajo de bronce bajo una copa invertida. El borde lleva el nombre del vapor.",
+      "nombre": "Campana del vapor",
+      "alternativas": [
+        "Farol de proa",
+        "Ancla de respeto"
+      ],
+      "detalle": "Bajo el nombre del vapor aparece otro, tachado. Hasta la campana había navegado en dos barcos.",
+      "sonido": "campanadas"
+    },
+    {
+      "id": "torre",
+      "sitio": "Paso de los Pastores",
+      "anio": 1250,
+      "sector": "oeste",
+      "pista": "Las ovejas dejaban el valle siguiendo el ocaso. El objeto espera al final de ese camino.",
+      "rasgo": "Una bola de hierro cuelga dentro de una caja de chapa. Queda parte del collar.",
+      "nombre": "Cencerro de montaña",
+      "alternativas": [
+        "Hebilla del zurrón",
+        "Herradura de mula"
+      ],
+      "detalle": "Una cuña de madera silenciaba el cencerro. Alguien necesitó cruzar el paso sin anunciar su llegada.",
+      "sonido": "campanilla"
+    },
+    {
+      "id": "laja",
+      "sitio": "Paso de los Pastores",
+      "anio": -21000,
+      "sector": "este",
+      "pista": "La ladera occidental quedó bajo el hielo. Busca en el extremo opuesto.",
+      "rasgo": "Un surco recorre una piedra plana. En el surco encaja una mecha y hay hollín en un extremo.",
+      "nombre": "Lámpara de piedra",
+      "alternativas": [
+        "Punta de flecha",
+        "Aguja de hueso"
+      ],
+      "detalle": "El brillo del borde coincide con la curva de una mano. Imagina llevar esa pequeña luz por el paso helado.",
+      "sonido": "viento_playa"
+    },
+    {
+      "id": "mercado",
+      "sitio": "Isla del Vado",
+      "anio": 410,
+      "sector": "centro",
+      "pista": "La plaza ocupa la franja entre la puerta de poniente y la de levante.",
+      "rasgo": "Un disco de cobre lleva un perfil en una cara y el valor de cambio en la otra.",
+      "nombre": "Moneda del mercado",
+      "alternativas": [
+        "Ficha de telar",
+        "Sello de alfarero"
+      ],
+      "detalle": "Dos cortes dividen la moneda en cuatro partes casi iguales. En este mercado hasta el cambio se podía partir.",
+      "sonido": "cepillo_monedas"
+    },
+    {
+      "id": "bronce",
+      "sitio": "Isla del Vado",
+      "anio": -1200,
+      "sector": "oeste",
+      "pista": "Los barqueros miraban al norte. El taller quedaba en el extremo de su izquierda.",
+      "rasgo": "Dos mitades de piedra encajan. Al cerrarlas queda el hueco exacto de un hacha, con un canal para el metal.",
+      "nombre": "Molde de fundición",
+      "alternativas": [
+        "Martillo de mango corto",
+        "Plato de balanza"
+      ],
+      "detalle": "Un defecto en el molde dejó una pequeña estrella en cada hacha. Es la firma involuntaria del taller.",
+      "sonido": "martillo"
+    },
+    {
+      "id": "memoria",
+      "sitio": "Cocheras del Olmo",
+      "anio": 2026,
+      "sector": "oeste",
+      "pista": "El archivo señala el último andén antes de la salida occidental.",
+      "rasgo": "Un circuito plano guarda voces. Las teclas en relieve dicen «Grabar» y «Reproducir».",
+      "nombre": "Grabadora del andén",
+      "alternativas": [
+        "Billete de cartón",
+        "Punzón de revisor"
+      ],
+      "detalle": "La última grabación no anuncia un tren. Se oye a la jefa de estación ensayar su despedida tres veces.",
+      "sonido": "megafonia_tren"
+    },
+    {
+      "id": "tranvia",
+      "sitio": "Cocheras del Olmo",
+      "anio": 1929,
+      "sector": "centro",
+      "pista": "Los raíles de ambos extremos se juntan a mitad del patio.",
+      "rasgo": "Una palanca de pie golpea un disco sonoro para avisar a los peatones al arrancar.",
+      "nombre": "Timbre del tranvía",
+      "alternativas": [
+        "Palanca de cambios",
+        "Freno de mano"
+      ],
+      "detalle": "El pedal lleva una segunda chapa remachada sobre la primera. Dos generaciones de conductores gastaron la misma esquina.",
+      "sonido": "tranvia_campana"
+    }
+  ]
+}

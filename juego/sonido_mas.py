@@ -18,7 +18,7 @@ Los números y las frases están en los datos (evolucion.json, ajuste_sonido_mas
 import random
 
 from .i18n import tr
-from . import acceso_transporte
+from . import acceso_transporte, flota_local, paisajes_sonoros as PS
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
@@ -134,20 +134,38 @@ class SonidoMas(Subsistema):
         que = " ".join(x for x in (sitio, momento, clima) if x)
         if hasattr(p, "pasar_horas"):
             p.pasar_horas(AJ("grabar_minutos") / 60.0)
-        if que in st.archivo:
+        if que in st.archivo or PS.incluido(p, l, sitio):
             return AJ.frase("frases_repetida", que=que)
         st.archivo.append(que)
         return AJ.frase("frases_grabas", que=que)
 
+    def global_activa(self):
+        return self.si("grabacion_global") and flota_local.local(self.p)
+
+    def grabar_todo(self):
+        p, st = self.p, self.st()
+        if not st.grabadora:
+            return tr("Necesitas una grabadora.")
+        if not self.global_activa():
+            return tr("La grabación global está desactivada.")
+        nuevas = PS.grabar(p, st.archivo)
+        if nuevas:
+            p.pasar_horas(AJ("grabar_minutos") / 60.0)
+            return tr("Se han añadido {n} grabaciones nuevas al archivo.").format(n=nuevas)
+        return tr("Ya tienes todos los ambientes disponibles.")
+
     def vender_radio(self):
         p, st = self.p, self.st()
-        nuevas = [x for x in st.archivo if x not in st.vendidas]
-        if not nuevas:
+        vendidas = set(st.vendidas)
+        nuevas = [x for x in dict.fromkeys(st.archivo) if x not in vendidas]
+        cantidad = len(nuevas) + PS.pendientes(p)
+        if not cantidad:
             return AJ.frase("frases_radio_nada")
         st.vendidas += nuevas
-        n = len(nuevas) * AJ.entero("radio_paga")
+        PS.vender(p)
+        n = cantidad * AJ.entero("radio_paga")
         p.dar_dinero(n)
-        return AJ.frase("frases_radio", n=len(nuevas), euros=euros(n))
+        return AJ.frase("frases_radio", n=cantidad, euros=euros(n))
 
     # ------------------------------------------------------------------ silbar
     def silbar(self, para):
@@ -177,7 +195,11 @@ class SonidoMas(Subsistema):
         if self.si("grabadora"):
             def menu():
                 def decir(fn):
-                    return lambda: (p.app.decir(fn() or "", True), m.refrescar(False))
+                    def ejecutar():
+                        if p.app.partida is p and st is self.st() and p.app.pila and p.app.pila[-1] is m:
+                            p.app.decir(fn() or "", True)
+                            m.refrescar(False)
+                    return ejecutar
 
                 def ops():
                     lista = []
@@ -186,7 +208,11 @@ class SonidoMas(Subsistema):
                                             ayuda=tr("Para grabar el ambiente de cada sitio.")))
                     else:
                         lista.append(Opcion(tr("Grabar el ambiente de aquí"), decir(self.grabar), ayuda=tr("Unos minutos. Cada sitio suena distinto de día, de noche y con lluvia.")))
-                        lista.append(Opcion(lambda: tr("Tu archivo: {n} paisajes sonoros").format(n=len(st.archivo)), ayuda=" ; ".join(st.archivo[-10:]) or None))
+                        if self.global_activa():
+                            lista.append(Opcion(tr("Grabar en todas partes"), decir(self.grabar_todo),
+                                                ayuda=tr("En una sola sesión, graba todos los mapas, barrios, edificios, capítulos y vehículos de día y de noche, con lluvia y sin ella.")))
+                        lista.append(Opcion(lambda: tr("Tu archivo: {n} paisajes sonoros").format(n=len(st.archivo) + PS.total(p)),
+                                            lambda: PS.abrir(p, st.archivo), ayuda=tr("Consulta las cintas individuales y escucha muestras por grupo.")))
                         lista.append(Opcion(tr("Vender las grabaciones nuevas a Radio Puerto Bravo"), decir(self.vender_radio), ayuda=tr("Te pagan por las que no tienen.")))
                     lista.append(Opcion(tr("Volver"), lambda: p.app.cerrar(m)))
                     return lista
@@ -215,6 +241,8 @@ def opciones(si_no):
                   tr("Con sí, que es lo de serie, en el móvil puedes silbar para llamar a tu perro, parar un taxi o que los tuyos se acerquen. Con no, no sale.")),
             si_no("grabadora", tr("La grabadora y los paisajes sonoros"),
                   tr("Con sí, que es lo de serie, con una grabadora grabas el ambiente de cada sitio, de día, de noche y con lluvia, y la radio te compra las nuevas. Con no, no sale.")),
+            si_no("grabacion_global", tr("Grabar en todas partes"),
+                  tr("Permite grabar todos los ambientes de una vez en partidas locales. Si lo desactivas, conservas las cintas y la grabación individual.")),
             si_no("perdida_oido", tr("Pérdida de oído"),
                   tr("Con sí, los disparos y las explosiones muy cerca van gastando el oído: el mundo se oye algo más bajo, nunca la voz ni los avisos. Con no, que es lo "
                      "de serie, el oído no se gasta."))]

@@ -1,7 +1,7 @@
 """La superficie de Aurora conserva sus cuatro distritos al margen de los convoyes de Meridiano."""
 import pygame
 
-from . import arena_aurora, carreras_epocas, nave_alienigena as nave, orbita, senderos
+from . import trabajo_campo, arena_aurora, carreras_epocas, nave_alienigena as nave, orbita, senderos
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -119,6 +119,8 @@ def _abrir(p, a):
         app.abrir(Superficie(p, partida, plano, reglas, valido, a))
 
     def filas():
+        if d.get("aterrizaje"):
+            yield from trabajo_campo.opciones(p, 2186, vigente, aurora=True)
         if liberada(a):
             yield Opcion(tr("El pueblo ha vuelto a Aurora. Los rescates han terminado."))
             if p.cfg["arena_aurora"]:

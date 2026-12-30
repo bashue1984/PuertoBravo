@@ -81,6 +81,16 @@
     {"nombre": "una tenca", "valor": 10, "peso": 14, "aguas": ["lago"]},
     {"nombre": "una anguila", "valor": 30, "peso": 7, "aguas": ["rio", "lago"]},
     {"nombre": "un cangrejo de río", "valor": 8, "peso": 12, "aguas": ["rio", "lago"]},
-    {"nombre": "un lucio", "valor": 35, "peso": 5, "aguas": ["rio", "lago"]}
+    {"nombre": "un lucio", "valor": 35, "peso": 5, "aguas": ["rio", "lago"]},
+    {"nombre": "un salmón", "valor": 39, "peso": 6, "aguas": ["rio", "mar"]},
+    {"nombre": "una perca", "valor": 15, "peso": 10, "aguas": ["lago"]},
+    {"nombre": "un cangrejo de costa", "valor": 9, "peso": 6, "aguas": ["mar"]},
+    {"nombre": "un calamar", "valor": 21, "peso": 6, "aguas": ["mar"]},
+    {"nombre": "una sepia", "valor": 26, "peso": 5, "aguas": ["mar"]},
+    {"nombre": "una gamba", "valor": 6, "peso": 5, "aguas": ["mar"]},
+    {"nombre": "una vieira", "valor": 14, "peso": 3, "aguas": ["mar"]},
+    {"nombre": "una ostra", "valor": 12, "peso": 3, "aguas": ["mar"]},
+    {"nombre": "un mejillón", "valor": 4, "peso": 3, "aguas": ["mar"]},
+    {"nombre": "una almeja", "valor": 7, "peso": 3, "aguas": ["mar"]}
   ]
 }

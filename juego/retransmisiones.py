@@ -8,7 +8,7 @@ import json
 
 import pygame
 
-from . import traje_sigilo_estado as TS
+from . import emisiones_campo, traje_sigilo_estado as TS
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -248,6 +248,7 @@ def menu(p):
     p.app.abrir(Menu(p.app, tr("Televisión y radio en directo"), [
         Opcion(tr("Televisión en directo en el móvil"), lambda: abrir(p, tr("Televisión del móvil")), ayuda=ayuda),
         Opcion(tr("Radio en directo en el móvil"), lambda: abrir(p, tr("Radio del móvil")), ayuda=ayuda)]
+        + emisiones_campo.canales(p, vigente=lambda: activo(p))
         + p.sis.emisoras_locales.opciones_aurora()))
 
 

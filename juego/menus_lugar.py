@@ -63,7 +63,7 @@ from . import tactica
 from . import ocio_mesa
 from . import escuelas, pecios
 from . import limpieza as L
-from . import cafeina
+from . import cafeina, carta_acuicola
 from . import mudanza
 from . import guardar_escaso
 from . import convivencia, domicilio, laboratorio
@@ -120,6 +120,7 @@ def _ampliar_edificio(p, l, menu, *, ocio_abierto=False):
     ampliar_menu(menu, "ocio_instalaciones", lambda: p.sis.ocio_instalaciones.opciones_lugar(l))
     ampliar_menu(menu, "servicios_mayores", lambda: p.sis.servicios_mayores.opciones_lugar(l))
     ampliar_menu(menu, "carta_civica", lambda: opciones_carta_civica(p, l, menu))
+    ampliar_menu(menu, "carta_acuicola", lambda: carta_acuicola.opciones(p, l, menu, _comprar_comida, factor_comida))
     ampliar_menu(menu, "comunidades", lambda: comunidades.opciones_lugar(p, l, menu, _comprar_comida))
     if not getattr(menu, "_familia_cuidados_anadido", False):
         menu._familia_cuidados_anadido = True
@@ -450,7 +451,7 @@ def _sitio_naturaleza(p, l):
     _menu_lugar(p, l, [Opcion(l.desc or l.nombre, ayuda=tr("Cómo es este sitio. Intro lo vuelve a leer."))])
 
 
-def _comprar_comida(p, c, factor=1.0):
+def _comprar_comida(p, c, factor=1.0, *, cobrar=None):
     """Comer o beber en el local. Lo de una carta (vida.json, cartas) dice en los datos cuánta hambre y cuánta sed quita;
     lo de la lista general de comidas, solo la salud, y el hambre la quita el comer."""
     de_carta = "hambre" in c or "sed" in c
@@ -473,7 +474,7 @@ def _comprar_comida(p, c, factor=1.0):
             else:
                 p.app.decir(tr("Ahora no tienes hambre. La tecla V te dice cómo vas de hambre y de sueño."), True)
             return
-        if p.pagar(precio):
+        if (cobrar or p.pagar)(precio):
             j.salud = min(j.salud_max, j.salud + c.get("salud", 0))
             if de_carta:
                 p.mez.sonar("beber" if bebida else "comer", cat="interfaz")      # sin el hambre de serie de p.son: la dicen los datos

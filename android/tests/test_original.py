@@ -616,6 +616,111 @@ class Historia(unittest.TestCase):
         self.assertEqual(p.j.sustancias["alcohol"] + p.j.objetos["bidon"], 0)
         self.assertFalse(any("available for a fire" in v for _, v in self.vista["opciones"]))
 
+    def _buscar_en_paginas(self, nombre):
+        for _ in range(40):
+            if not any(v == "Previous page" for _, v in self.vista["opciones"]):
+                break
+            self.elegir("Previous page")
+        for _ in range(40):
+            if any(v.startswith(nombre) for _, v in self.vista["opciones"]):
+                return self.elegir(nombre)
+            if not any(v == "Next page" for _, v in self.vista["opciones"]):
+                break
+            self.elegir("Next page")
+        self.fail(nombre)
+
+    def test_campo_grabadora_y_radio_sin_teclado(self):
+        p = self._calle()
+        p.j.dinero = 2000
+        from juego import cuaderno_campo, paisajes_sonoros, emisiones_campo
+        self.ir("tecla:m")
+        self._buscar_en_paginas("The recorder")
+        self.elegir("Buy a recorder")
+        self.assertTrue(any(x == "Record the ambience here" for _, x in self.vista["opciones"]))
+        self.elegir("Record everywhere")
+        self.assertGreater(paisajes_sonoros.pendientes(p), 100)
+        originales = paisajes_sonoros.total(p)
+        self.elegir("Record everywhere")
+        self.assertEqual(paisajes_sonoros.total(p), originales)
+        self.elegir("Sell the new recordings")
+        self.assertGreater(p.j.dinero, 2000)
+        self.assertEqual(paisajes_sonoros.pendientes(p), 0)
+        self.ir("atras")
+        self._buscar_en_paginas("Field research")
+        self.elegir("Film a documentary")
+        self.elegir("Soil erosion")
+        self.ir("atras")
+        self.elegir("Edit a documentary")
+        self.elegir("Footage. Soil erosion")
+        self.elegir("Finish editing")
+        self.elegir("Self-publish")
+        self.ir("atras")
+        self.elegir("Radio. Field documentaries")
+        self.elegir("Travel journal")
+        self.assertIsInstance(p.app.pila[-1], emisiones_campo.Programa)
+        self.elegir("Next line")
+        self.assertIn("Soil erosion", self.vista["texto"])
+        self.elegir("Skip scene")
+        self.ir("atras")
+        self.elegir("Television. Field documentaries")
+        self.elegir("Travel journal")
+        self.elegir("Next line")
+        self.assertIn("Shot 1", self.vista["texto"])
+        self.assertEqual(len(cuaderno_campo.registros(p)), 2)
+
+    def test_granja_y_restaurante_sin_teclado(self):
+        p = self._calle()
+        from juego import venta_marisco, menus_lugar
+        p.j.dinero = 3000
+        p.cfg["acuicultura_cuidados"] = False
+        ac = p.sis.acuicultura
+        l = p.lugares["lonja"]
+        p.cambiar_mapa(l.mapa, l.x, l.y)
+        p.j.x, p.j.y = l.x, l.y
+        menus_lugar.lugar(p, l)
+        self.ir("inicio")
+        self._buscar_en_paginas("Your fattening pond")
+        self._buscar_en_paginas("Start a batch of prawn")
+        self.assertTrue(ac.activo())
+        p.j.acuicultura.dia_inicio -= ac.especie("gamba")["dias_engorde"]
+        self.ir("inicio")
+        self._buscar_en_paginas("Your fattening pond")
+        self._buscar_en_paginas("Supply restaurants")
+        especie, _, n, _ = next(venta_marisco.ofertas(p))
+        self.assertEqual(especie, "gamba")
+        self.ir("atras")
+        l = p.lugares["bar_gaviota"]
+        p.cambiar_mapa(l.mapa, l.x, l.y)
+        p.j.x, p.j.y = l.x, l.y
+        p.j.salud = 70
+        menus_lugar.lugar(p, l)
+        self.ir("inicio")
+        self._buscar_en_paginas("Farm seafood")
+        self.elegir("Rice with prawn")
+        self.assertEqual(next(venta_marisco.ofertas(p))[2], n - 1)
+        self.assertEqual(p.j.salud, 82)
+
+    def test_excavacion_y_cesion_sin_teclado(self):
+        p = self._calle()
+        from juego import cuaderno_campo
+        self.ir("tecla:m")
+        self._buscar_en_paginas("Field research")
+        self.elegir("Archaeological digs")
+        self.elegir("Three Tides Quay")
+        self.elegir("Dig in the east")
+        self.elegir("Hand siren")
+        self.ir("atras")
+        self.ir("atras")
+        self.elegir("Field archive")
+        self.elegir("Find.")
+        self.elegir("Sell the rights")
+        saldo = p.j.dinero
+        self.elegir("Museum of Early Peoples")
+        ficha, = cuaderno_campo.registros(p).values()
+        self.assertEqual(p.j.dinero, saldo + ficha["importe"])
+        self.assertGreater(ficha["importe"], 0)
+        self.assertEqual(ficha["editor"], "Museum of Early Peoples")
+
     def test_aurora_invitacion_regreso_y_torneos_sin_teclado(self):
         p = self._calle()
         from original import CODIGO

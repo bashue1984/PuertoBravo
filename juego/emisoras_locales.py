@@ -2,7 +2,7 @@
 import pygame
 
 from . import ciclo_vida as C, encuentros, espiritu_estado as E, retransmisiones
-from . import emisiones_alienigenas
+from . import emisiones_campo, emisiones_alienigenas
 from .apoyos_movilidad import numero
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -103,6 +103,7 @@ class EmisorasLocales(Subsistema):
                 for medio in medios:
                     out.append(Opcion(tr("{medio}: {emisora}").format(medio=medio, emisora=self.ficha(e)),
                         lambda ident=e["id"], medio=medio: elegir(ident, medio), ayuda=ayuda()))
+            out.extend(emisiones_campo.canales(p, aparato, lambda: self.vigente(contexto, aparato)))
             if not out:
                 out.append(Opcion(tr("No hay emisoras de locales en esta época."), ayuda=ayuda()))
             return out + self.opciones_aurora(aparato)

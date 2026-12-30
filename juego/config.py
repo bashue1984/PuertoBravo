@@ -355,6 +355,7 @@ POR_DEFECTO = {
     "enciclopedia_sonidos": True,  # la enciclopedia de sonidos (sonido_mas.py, issue 144)
     "subtitulos_sonidos": False,   # subtítulos de los sonidos del entorno (sonido_mas.py)
     "silbar": True,                # silbar al perro, a un taxi o a los tuyos (sonido_mas.py)
+    "grabacion_global": True,
     "grabadora": True,             # la grabadora y los paisajes sonoros (sonido_mas.py)
     "perdida_oido": False,         # la pérdida de oído (sonido_mas.py)
     "viajes": True,         # mundo_vida.py (1.8.6, issue 144)
@@ -904,6 +905,9 @@ POR_DEFECTO = {
     "arena_aurora": True,
     "flota_viajera": True,
     "carreras_epocas": True,
+    "estudios_campo": True,
+    "excavaciones": True,
+    "muestras_epocas": True,
     "alumbrado": True,
     "epoca_orbita": True,          # expedición y taller entre épocas
     "epoca_magia": True,           # aprendizaje y uso de hechizos históricos
