@@ -1,4 +1,6 @@
 """Sesión local del juego con controles táctiles. Ejecutar en un solo hilo."""
+from time import monotonic
+
 from movil_entrada import CODIGO, pulsacion
 from movil_idioma import t
 from movil_motor import crear
@@ -138,6 +140,7 @@ def _indicaciones(texto):
 
 class Original:
     def __init__(self, carpeta):
+        self._ultimo_pulso = None
         self.sonidos = []
         self.app = crear(carpeta, self.sonidos, _ESCRITORIO)
         from juego import menus, prision_prologo, cerraduras, ventanillas, combate_interiores, mejoras_automaticas
@@ -372,6 +375,8 @@ class Original:
     def accion(self, clave):
         a = self.app
         antes = a.pila[-1]
+        if clave in ("inicio", "pausa", "reanudar", "tick") or antes is not getattr(self, "_escena_pulso", None):
+            self._ultimo_pulso = None
         if clave.startswith("calle:"):
             # Un gesto iniciado en la calle no debe mover el cursor ni aceptar una
             # pregunta que se abrió mientras esperaba su turno en el hilo del juego.
@@ -415,8 +420,19 @@ class Original:
             self.medios.anterior = None
             return self.medios.entorno(a, antes)
         if clave == "impulso":
-            # Un solo paso de calle, sin esperar a la pareja del pulso más lento.
-            a.paso(.04)
+            # El hilo de Android omite pulsos mientras procesa audio o entradas.
+            # Conservar la velocidad de escritorio sin acumular un atraso al pausar.
+            ahora = monotonic()
+            previo = self._ultimo_pulso
+            self._ultimo_pulso, self._escena_pulso = ahora, antes
+            dt = .04 if previo is None else max(0., min(.12, ahora - previo))
+            pasos = 1 if dt <= .05 else 2 if dt <= .10 else 3
+            for _ in range(pasos):
+                if not a.activo or not a.pila or a.pila[-1] is not antes:
+                    self._ultimo_pulso = self._escena_pulso = None
+                    break
+                if dt:
+                    a.paso(dt / pasos)
             clave = "tick"
         elif clave == "tick":
             # Partida limita cada paso a 50 ms. Dos medios pasos conservan los

@@ -158,6 +158,7 @@ POR_DEFECTO = {
     "mod_enemigos": False,         # modificador: los enemigos aguantan la mitad más
     "mod_policia": False,          # modificador: los delitos cuentan la mitad más
     "mod_dinero": False,           # modificador: las misiones pagan la mitad
+    "citas_culto": True,
     "noche_por_pasos": True,       # contenido para adultos: la noche con alguien se juega paso a paso
     "escenas_directas": False,     # contenido para adultos: la noche se cuenta con escenas privadas y relatos de cada persona (escenas_privadas.py); solo en solitario
     "produccion_sustancias_historicas": True,

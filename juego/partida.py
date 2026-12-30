@@ -2595,23 +2595,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             if self.vc_poblar_persona(p, d):
                 self.personas.remove(p)
         if m.tipo == "mar":
-            for v in list(self.vehiculos):
-                if v.ia == "barco" and v.dist(x, y) > 500 and not vigilancia_bugs.conservar(self, v):
-                    self.quitar_vehiculo(v)
-            if sum(1 for v in self.vehiculos if v.ia == "barco") < m.trafico:
-                a = random.uniform(0, 2 * math.pi)
-                d = random.uniform(180, 380)
-                bx, by = x + math.sin(a) * d, y + math.cos(a) * d
-                if m.transitable(bx, by):
-                    ids = [i for i in m.barrios[0]["vehiculos"] if i in self.modelos] or ["lancha"]
-                    ids = flota_local.trafico(self, ids, "agua")
-                    v = Vehiculo(self.modelos[random.choice(ids)], bx, by, 0, "barco")
-                    v.ocupado = True
-                    v.rumbo = random.uniform(0, 360)
-                    v.destino = m.punto_libre(random.uniform(0, m.ancho), random.uniform(0, m.alto))
-                    v.vel_obj = random.uniform(5, 10)
-                    self.vehiculos.append(v)
-            return
+            from . import paseos_agua
+            return paseos_agua.poblar(self, x, y)
         # tráfico
         n = sum(1 for v in self.vehiculos if v.ia == "trafico")
         if m.trafico > 0 and not self.sv_trafico_comun() and n < max(1, round((max(1, m.trafico // 2) if noche else m.trafico) * self.azar_factor("trafico"))):

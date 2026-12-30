@@ -1,14 +1,14 @@
 """Encuentros voluntarios desde Baños, sin cambiar de mapa ni consumir una necesidad."""
 import math
 
-from . import encuentros_viaje, familia_cuidados, justicia_npc, necesidades_npc, servicios_calle
+from . import citas_entorno, encuentros_viaje, familia_cuidados, justicia_npc, necesidades_npc, servicios_calle
 from . import noches, nucleo_estado, posesion_estado, romance_penal, trato_privado
 from .i18n import tr
 from .menus import Menu, Opcion
 
 
 def _puede(p):
-    return (p.vida_sentimental() and noches.activo(p) and familia_cuidados.jugador_adulto(p)
+    return (p.vida_sentimental() and noches.activo(p) and citas_entorno.permite(p) and familia_cuidados.jugador_adulto(p)
             and not posesion_estado.activa(p) and p.nivel_deterioro() < 3)
 
 

@@ -334,6 +334,33 @@ class Historia(unittest.TestCase):
         self.iniciar()
         self.assertTrue(self.original.app.cfg["correr_por_defecto"])
 
+    def test_pasos_lentos_no_recortan_la_marcha_ni_la_carrera(self):
+        from math import dist
+        p = self._calle()
+        tiempos = [100 + n * .08 for n in range(6)]
+        def medir(correr):
+            p.cfg.v["correr_por_defecto"] = correr
+            self.ir("calle:pulsar:up")
+            self.assertEqual(p.corriendo_ahora(), correr)
+            inicio = p.pos()
+            with patch("original.monotonic", side_effect=tiempos), patch.object(
+                    self.original.app, "paso", wraps=self.original.app.paso) as paso:
+                self.original._ultimo_pulso = None
+                for _ in tiempos:
+                    self.ir("impulso")
+                self.assertAlmostEqual(sum(c.args[0] for c in paso.call_args_list), .44)
+                self.assertTrue(all(0 < c.args[0] <= .05 for c in paso.call_args_list))
+            self.ir("calle:soltar:up")
+            return dist(inicio, p.pos())
+        andando, corriendo = medir(False), medir(True)
+        self.assertGreater(andando, 0)
+        self.assertGreater(corriendo, andando)
+        self.ir("pausa")
+        self.ir("reanudar")
+        with patch.object(self.original.app, "paso", wraps=self.original.app.paso) as paso:
+            self.ir("impulso")
+            paso.assert_called_once_with(.04)
+
     def test_gestos_vehiculo(self):
         p = self._calle()
         self.assertTrue(self.vista["accesoVehiculo"])

@@ -1,5 +1,5 @@
 """Menús del contenido para adultos: activación, vida social, sustancias, clubes y proveedores."""
-from . import efectos_personales, pacifismo, vinculos_encuentros as VE, higiene_citas
+from . import citas_entorno, efectos_personales, pacifismo, vinculos_encuentros as VE, higiene_citas
 from . import calidad_laboratorio as CL, materiales_inventario as MI
 from .i18n import tr
 from . import identidad_hablada as IH
@@ -279,6 +279,8 @@ def vida_social(p, directo=None):
                     or not familia_cuidados.social_vivo(p, pid) or not noches.atraccion_contacto(p, pers)):
                 return
             r = p.relacion(pid)
+            if actual and not citas_entorno.permite(p):
+                return
             if actual and not noches.presencia_actual(p, pers=pers):
                 app.decir(tr("Para pasar un rato aquí tenéis que estar juntos en persona, con ambos adultos y en condiciones de decidir."), True)
                 return
@@ -563,8 +565,9 @@ def vida_social(p, directo=None):
                 lista += [
                       Opcion(tr("Pasar la noche juntos"), noche, ayuda=tr('Necesitáis mucha confianza. Vais a una de tus casas en esta localidad o, si no tienes, a un hotel por {precio} euros.').format(precio=(p.precio('hotel_cita', 70)))
                              + tr(" Si estás en tu barco, en la puerta de un hotel o de una casa tuya, o de noche en la playa, la noche es allí, y el ambiente cambia con el sitio, la hora y el tiempo."))]
-                lista.append(Opcion(tr("Pasar un rato juntos aquí"), lambda: noche(actual=True),
-                                    ayuda=tr("Proponerlo en el lugar o vehículo actual, sin viajar ni pagar un hotel. Debéis estar juntos en persona. La confianza, la edad y el consentimiento siguen siendo necesarios; podéis decir que no o parar.")))
+                if citas_entorno.permite(p):
+                    lista.append(Opcion(tr("Pasar un rato juntos aquí"), lambda: noche(actual=True),
+                                        ayuda=tr("Proponerlo en el lugar o vehículo actual, sin viajar ni pagar un hotel. Debéis estar juntos en persona. La confianza, la edad y el consentimiento siguen siendo necesarios; podéis decir que no o parar.")))
                 if noches.fantasias(p) and pers.get("edad", 18) >= 18:
                     lista += [Opcion(tr("Preguntarle qué le gustaría probar"), lambda: noches.contar_deseo(p, pid, pers),
                                      ayuda=tr("En persona o por teléfono, una vez al día, cuando ya hay confianza. Te cuenta una fantasía, que luego le puedes proponer una noche; "

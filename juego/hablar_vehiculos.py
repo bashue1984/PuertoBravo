@@ -1,5 +1,5 @@
 """J conversa con el conductor o un pasajero sin bajar a nadie de su vehículo."""
-from . import equipo_especial, espiritu_estado, foro_183c, necesidades_npc, posesion_estado, policia_personal
+from . import agua_libre, equipo_especial, espiritu_estado, foro_183c, necesidades_npc, posesion_estado, policia_personal
 from . import seleccion_robo, traje_sigilo_estado, trucos_armas, trucos_trabajos, ventanillas
 from .charla import AL_LADO_HABLAR, conversable
 from .entidades import Persona, Vehiculo
@@ -143,6 +143,15 @@ def _elegir(p, v, personas, trabajo):
     app.abrir(menu)
 
 
+def desde_barco(p, q):
+    """Una persona en la superficie no necesita una ventanilla para hablar con la cubierta."""
+    v = p.j.veh
+    return bool(v and agua_libre.en_agua(p, v) and not agua_libre.profundidad(v)
+                and not ventanillas.tiene(p) and _seguro(v, p.mundo) and ventanillas._kmh(v) <= ventanillas.AJ("hablar_kmh")
+                and q in p.personas and getattr(q, "nadando", False) and not getattr(q, "buceando", False)
+                and _disponible(p, q, None) and q.dist(*p.pos()) < AL_LADO_HABLAR + 1.5)
+
+
 def hablar(p, peaton, trabajo):
     """Devuelve False para que sigan disponibles los demás usos de J."""
     if not espiritu_estado.local(p):
@@ -165,6 +174,11 @@ def hablar(p, peaton, trabajo):
         return False
     objetivo = seleccion_robo.obtener_seleccion(p)
     elegido = objetivo if isinstance(objetivo, Vehiculo) else None
+    if p.j.veh and (isinstance(objetivo, Persona) or objetivo is None and not trabajo and not any(_ocupantes(p.j.veh))):
+        nadador = objetivo or (p.persona_para_hablar() if agua_libre.en_agua(p) else None)
+        if nadador is not None and desde_barco(p, nadador):
+            p.hablar_con(nadador)
+            return True
     if isinstance(objetivo, Persona):
         elegido = vehiculo(p, objetivo)
         if elegido is None:

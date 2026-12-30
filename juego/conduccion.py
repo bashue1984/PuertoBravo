@@ -1712,13 +1712,18 @@ class Conduccion:
                 desv = M.norm180(M.rumbo_a(tx - v.x, ty - v.y) - v.rumbo)
                 if not sin_guia:
                     v.rumbo = (v.rumbo + max(-30 * dt, min(30 * dt, desv))) % 360
-                    v.vel += max(-2 * dt, min(2 * dt, v.vel_obj * self.factor_averia_velocidad(v) - v.vel))
+                    from . import paseos_agua
+                    obj = paseos_agua.navegantes(self, v, v.vel_obj)
+                    v.vel += max(-2 * dt, min(2 * dt, obj * self.factor_averia_velocidad(v) - v.vel))
                 rad = math.radians(v.rumbo)
                 nx, ny = v.x + math.sin(rad) * v.vel * dt, v.y + math.cos(rad) * v.vel * dt
                 if self.mundo.transitable(nx, ny):
                     v.x, v.y = nx, ny
                 else:
                     v.rumbo = (v.rumbo + 90) % 360
+                for q in getattr(v, "pasajeros", ()):
+                    if getattr(q, "veh", None) is v:
+                        q.x, q.y = v.x, v.y
                 RN.trayecto(self, v, *antes_movimiento, dt)
                 if __import__("juego.seguimiento_remoto", fromlist=["x"]).distancia_audio(self, v.x, v.y) < 220:
                     if v.canal is None:

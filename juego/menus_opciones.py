@@ -1906,6 +1906,8 @@ def opciones(app, abrir=True, construir=False):
                   tr("Con sí, en la ficha de tu pareja aparece la opción de pedirle que se mude a una de tus casas. Cada persona decide: unas aceptan cuando la relación va bien, y otras no dejan su casa por nadie. "
                   "Si acepta, te la encuentras en casa, cocina para los dos o te pide que cocines tú, te pide cosas de vez en cuando y nota si no apareces. Puedes pedirle que se vaya. "
                   "Con no, que es como viene, cada uno sigue en su casa. Los planes nuevos en pareja no dependen de esta opción. Solo jugando en solitario."), depende="adultos"),
+            si_no("citas_culto", tr("Encuentros privados en lugares de culto"),
+                  tr("Con no, no se pueden proponer encuentros privados en iglesias, congregaciones ni otros lugares de culto. Sigues pudiendo conversar, comer y pasar tiempo juntos."), depende="adultos"),
             si_no("noche_por_pasos", tr("La noche con alguien, paso a paso"),
                   tr("Con sí, cuando pasas la noche con alguien decides tú qué haces en cada momento y la otra persona responde. Fijarte en lo que quiere, y parar si te lo pide, es lo que hace que salga bien. "
                   "Se sigue contando de forma sensual, sin escenas explícitas. Con no, la noche se cuenta en un par de frases, como antes."), depende="adultos"),

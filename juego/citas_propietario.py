@@ -4,7 +4,7 @@ from random import random
 
 from . import acceso_propietarios, ciclo_vida, contactos_vivos, encuentros, espiritu_estado, familia_cuidados
 from . import higiene_citas, justicia_npc, noches, nucleo_estado, oferta_propietario, posesion_estado
-from . import recuperar_regalo, trato_privado
+from . import citas_entorno, recuperar_regalo, trato_privado
 from .i18n import tr
 from .menus import Menu, Opcion
 from .partida_local import local
@@ -196,7 +196,8 @@ def opciones(p, l, menu):
         return relacion["afinidad"] if pid else relacion["confianza"]
 
     def privado():
-        return ((not q or p.puede_proponer(q)) and (not pid or (puntos() >= 55 or j.pareja == pid)
+        return (citas_entorno.permite(p, citas_entorno.sede(l)) and (not q or p.puede_proponer(q))
+                and (not pid or (puntos() >= 55 or j.pareja == pid)
                 and not p.sis.esquiva.veto(pid, "noche")))
 
     def hoy():
@@ -220,8 +221,11 @@ def opciones(p, l, menu):
                 p._trato(ficha, 5)
             p.celos(pid, "aventura" if intimo else "cita", nombre=nombre)
             p.son("cita", cat="interfaz")
-            texto = (tr("Ambos aceptáis pasar un rato en privado. Guardáis el recuerdo para vosotros.") if intimo
-                     else tr("{nombre} acepta la cita. Paseáis y charláis un rato.").format(nombre=nombre))
+            if intimo:
+                texto = citas_entorno.relato(p, citas_entorno.sede(l), nombre)
+                texto = texto or tr("Ambos aceptáis pasar un rato en privado. Guardáis el recuerdo para vosotros.")
+            else:
+                texto = tr("{nombre} acepta la cita. Paseáis y charláis un rato.").format(nombre=nombre)
             menu.refrescar(False)
             probabilidad = recuperar_regalo.AJ("gratis_afinidad") * min(100, puntos()) / 100
             if vigente() and puede_regalar() and random() * 100 < probabilidad:

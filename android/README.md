@@ -1,4 +1,4 @@
-# Puerto Bravo on Android, Preview 11
+# Puerto Bravo on Android, Preview 12
 
 This is an eight-language development preview based on the community codebase of **Puerto Bravo, Law of the Asphalt**. It runs offline, uses the community game's Python code and stores its own progress on the phone. The Windows release and its updates are independent.
 
@@ -6,13 +6,25 @@ This is an eight-language development preview based on the community codebase of
 
 Use a 64-bit ARM phone running Android 8.0 or newer. The test package also includes x86-64 for the Android emulator. It does not need a Windows installation. Use headphones at a comfortable volume for the direction cues. For self-voicing, install an offline voice for your chosen language in Android’s text-to-speech settings before playing. No screen reader or keyboard is required in this mode. TalkBack is still supported.
 
-Download [PuertoBravo-Android-preview-11.apk](https://github.com/bashue1984/PuertoBravo/releases/download/android-preview-11/PuertoBravo-Android-preview-11.apk). Look for **Puerto Bravo Preview 11** on your phone. If you have the signed GitHub Preview 2 through 10, save your story and install Preview 11 over it to keep your progress. Preview 1 remains separate. Uninstalling or clearing the app's storage removes its saves. There is no supported way to transfer saves between this preview and Windows.
+Download [PuertoBravo-Android-preview-12.apk](https://github.com/bashue1984/PuertoBravo/releases/download/android-preview-12/PuertoBravo-Android-preview-12.apk). Look for **Puerto Bravo Preview 12** on your phone. If you have the signed GitHub Preview 2 through 11, save your story and install Preview 12 over it to keep your progress. Preview 1 remains separate. Uninstalling or clearing the app's storage removes its saves. There is no supported way to transfer saves between this preview and Windows.
 
-## Development changes after Preview 11
+## What changed in Preview 12
 
-The new running option, spoken Game audio row and bottom-third driving controls below are in development. The linked Preview 11 still uses the lower two thirds for attack and its previous two-finger shortcuts.
+This preview shares the gameplay changes in Windows **1.8.10.10**. Open **Play Puerto Bravo → Options** to hear **Game audio** first. For faster travel on foot, turn on **Run by default** under **Movement and driving**. Swipe and keep your finger down to run. Lift to stop.
 
-## Sports, games and culture in development
+When a movement update arrives late, the game now uses the elapsed time since the last update, up to 120 milliseconds. Previously it counted only 40 milliseconds even when the phone took longer to process a step. Pausing or changing scenes resets the timer.
+
+On the street, double-tap the **bottom third** to get in or out of a vehicle. Double-tap the **middle third** to attack. The top third still handles navigation. See [Movement and navigation](#movement-and-navigation) for the two-finger driving gestures.
+
+## Swimmers and boat crews
+
+Across eras, listen for people described as **swimming**, **at the helm** or **boat passenger**. Local boats slow down near you when you swim or slow your own boat. Get close and choose **Talk or vehicle jobs**. If several people are on board, choose whom to speak to.
+
+With adult content enabled, two consenting adults can share a short date in a courtyard, in the sanatorium garden or while both are swimming at the surface. In conversation, listen for **Suggest a courtyard date**, **Suggest a date in the sanatorium garden** or **Suggest a date in the water**. These dates have no hotel charge or time skip. Boats also have their own scenes.
+
+Under **Options → Adult content → Private encounters at places of worship**, switch off the courtyard option if you wish. You can still talk, share meals and spend time together there. Garden and swimming dates remain available.
+
+## Sports, games and culture
 
 Open **Inventory → Sports, games and culture**. Choose **World sports → Kabaddi** to try a raid or **Board games and puzzles** for a tabletop challenge. Swipe between moves and double tap to play. **Hear the position** and **Hear the rules** repeat the current situation and instructions. Your turn waits while you listen. You can also try dishes or visit **World cinema** and choose when to hear the next scene.
 
@@ -24,7 +36,7 @@ Conversations and the core gang list give spoken gender descriptions when known.
 
 On foot, **Tickle or accept tickle tag** is beside the talk button outdoors and inside buildings. You can ask a nearby adult within two metres. They can decline. If a trusted adult asks you, choose the same button within twelve seconds to accept or let the invitation expire. When you hear “Your turn!”, you have another twelve seconds to tickle back.
 
-## Wildlife and waste collection in development
+## Wildlife and waste collection
 
 Open **Inventory → Wildlife and catches** to study animals, catch them alive, adopt pets or hire workers. Visit different habitats to find more species. Birds eat insects and worms. Soil, pollination and pests affect your crops. Check buildings for pests and keep rooms clean.
 
@@ -32,7 +44,7 @@ Each building has bins for organic waste, recycling and general waste. The daily
 
 Turn on **Cheats → Town services and technology → Zero landfill** to separate residual waste automatically. You can also choose **Recover the contents of the landfill** at the centre. Each load diverted from landfill counts as a good deed. You get one point of public standing up to 100. Above that, the usual standing settings apply. This requires separate waste collection and works offline.
 
-## Recording, research and aquaculture in development
+## Recording, research and aquaculture
 
 On the phone, choose **The recorder** and buy one. **Record everywhere** catalogues maps, districts, buildings, journeys and vehicles by day and night, with and without rain. Use **Your archive** to browse and play the available sounds. **Sell the new recordings** pays for each new soundscape once. You can still record one location.
 
@@ -42,25 +54,25 @@ Use **Film a documentary** for footage. Under **Edit a documentary**, select sce
 
 At the fish market, grow a batch in **Your fattening pond**. **Supply restaurants** makes portions available under **Farm seafood** at participating venues. The turtle sanctuary has a separate release activity.
 
-## Aurora, racing and street lamps in development
+## Aurora, racing and street lamps
 
 Board an allied Aurora, Centella or Horizon craft and choose **Travel to Aurora**. If you defer, open Alien contact aboard the craft. In each district use **Choose a stop**, **Start or stop walking** and **Interact** to repair its first installation and reach the exit. Defeat the patrol or select **Negotiate a truce**. Once the convoy returns, rescues end and you can visit the districts, arena and race circuits at any time.
 
 Choose **Inventory → Cross-era fleet** to buy a mount, carriage, pod, shuttle, airliner or airship on land. **Era races** includes loan vehicles and spoken decisions at each gate. For lamps choose **Inventory → Town services, water and power → Street lighting**. Select a street to set the GPS. In older towns meet the lamplighter on foot within twelve metres at dusk or dawn to earn a fee. The chapter services menu uses the local clock.
 
-## Services and emergencies in development
+## Services and emergencies
 
 From **Inventory → Town services, water and power**, compare **Local providers and plans**, check outages, or open **Data center** near the coast. The mayor can combine providers and fund free services. Listen for evacuation warnings, leave unsafe buildings and avoid falling debris. City maintenance, emergency settings and personal cheats have separate controls.
 
 Choose **Weapons** to use a spray can or select flammable items. **Substances** includes sale, disposal and fire options. On turn-based maps, choose **Traveller’s supplies**. Local events and graffiti stay in that era.
 
-## Attractions and town upkeep in development
+## Attractions and town upkeep
 
 Open **Inventory → Town services, water and power**. Choose **Museums and wildlife parks** to explore four exhibits at each site, or **Parks, fairs and circuses** to buy tokens, take a ride, work a shift or redeem vouchers. Listen to the venue listing before setting out. The touring carnival, circus and caravan camp move every three days. Childhood includes school visits and a toy shop with a basket.
 
 Choose **City maintenance and repairs** to check a building, street or utility. Repair on site or pay a crew. Mayors can use town funds for repairs and personal cash to buy a map's infrastructure. Owners with cheats enabled can turn on **Prevent all deterioration** and **Unlimited renewable power** separately. The offline **Add one trillion in cash** action is under **Cheats → Money and items**. Tuition debt is paid first.
 
-## Wildlife and expeditions in development
+## Wildlife and expeditions
 
 In the offline game, choose **Inventory → Town services, water and power → Wildlife and settlements**. Choose a mountain, cave, polar fjord, pond, lake or volcano for directions. Reopen the menu there and choose **Walk the trail**. Use **Choose a stop**, **Start or stop walking** and **Interact** at each of the three stops. **Locate travellers** finds the local guide when travellers are enabled. Completing the trail counts as a survey. You can pay to establish a permanent reserve on the survey day.
 
@@ -68,7 +80,7 @@ At a wildlife alert, help the rescue team or offer food in the game. Residents c
 
 For an adult character, open **Life in other eras → Journeys through history** on the phone. Choose the Early Jurassic, Late Jurassic or Ice Age, then **Explore the map**. Select **Expedition journal** for progress or **Restock one ration** to spend one turn on supplies. The second stop offers a rescue. The present-day clock stays paused.
 
-## Movement and navigation in development
+## Movement and navigation
 
 **Change the sound before you start.** Choose **Play Puerto Bravo**, then **Options**. **Game audio** is the first item. You can also open it from **Pause** under **Options**. Your previous settings carry over.
 
@@ -123,7 +135,7 @@ A fresh install starts with spoken gestures when touch exploration is off. Updat
 - Swipe up for **Quick actions**, including **Repeat message**, **Keys** in a game, and **Gesture help**. The **Keys** panel includes recent messages and, in story mode, extra commands and keyboard shortcuts. Select a modifier such as Shift, then select a key. A swipe down closes the panel. For adjustable items, select the row by swiping to it, then swipe up and choose **Adjust left** or **Adjust right**.
 - On the street or in the guided walk, swipe to move immediately. Hold still for **Quick actions**. During story movement, double-tap in the top third to mark a target or in the middle third to attack. In the guided walk, double-tap to return to the controls.
 - In a text field, choose **Next character**, **Previous character** or **Next group** and double-tap as often as needed. Return to **Add** to enter the selected character. You can add a space, delete, clear, review or **Submit**. For example, the first Add button inserts a lowercase A. Secret fields give a count when reviewed.
-- Hold one finger still on the home screen for about a second to restore spoken gestures. Holding again leaves gestures on, resets the selection to **Play Puerto Bravo** and repeats the welcome. To use ordinary buttons, swipe up for **Quick actions** on the home screen, swipe right twice from **Repeat message** to **Direct touch**, then double-tap. You can return with the hold or the **Use spoken gestures** button. Preview 11 remembers explicit choices after restarting.
+- Hold one finger still on the home screen for about a second to restore spoken gestures. Holding again leaves gestures on, resets the selection to **Play Puerto Bravo** and repeats the welcome. To use ordinary buttons, swipe up for **Quick actions** on the home screen, swipe right twice from **Repeat message** to **Direct touch**, then double-tap. You can return with the hold or the **Use spoken gestures** button. Preview 12 remembers explicit choices after restarting.
 
 In the steps below, **tap** means find the named control and double-tap in spoken mode, or touch it directly in direct mode.
 
@@ -160,7 +172,7 @@ With **Your businesses upgrade themselves with what they earn** enabled, each bu
 
 On the street, choose **Select target** (Q), **Next radar target** (Tab) or **Set radar beacon** (B) to pick a person or vehicle. **Talk or vehicle jobs** sends J. You can also swipe up and choose **Talk (J)**. Slow down and get close. If you are in a car, **Vehicle windows** (Shift+P) lowers or raises the windows. Lower yours to speak to another vehicle. You can talk to your own passengers with the windows up. When several people are available, choose the driver or a passenger by seat. In a work vehicle, J also gives access to vehicle jobs.
 
-With realistic life and bathroom needs enabled, choose **Inventory** (I), then **Toilets**. Turn off the cheat that disables bathroom needs if this entry is missing. Mark the nearest portable toilet on the GPS, then open Toilets within five metres to use it for free.
+Choose **Inventory** (I), then **Toilets**. This menu is available even when you have no urgent need. Mark the nearest portable toilet on the GPS, then open Toilets within five metres to use it for free.
 
 In eligible conversations, **Eat with** and **Spend time with** each add 10 affinity, up to 100. You can repeat these actions. Each takes 15 game minutes, or no time with world speed set to 0%.
 
@@ -185,11 +197,11 @@ Choose **Select target**, then **Talk to target or nearest person**. The first c
 
 ## Game audio
 
-In **Play Puerto Bravo**, choose **Options**, then **Game audio**. The existing **Game audio** shortcuts on the story menu and street use the same settings. Changes save automatically. Use **Back** to return to the previous screen. Choose **Sound pack** to select one of eight packs, then **Test sound pack**. **Recorded story voices** offers English, German, Spanish, Polish and **Off, use text to speech**. Try **Test recorded voice** to check speech. When a line is unavailable in your chosen language, the game uses Android speech. When a recorded line plays, the game skips automatic speech for that line. The story also uses sound effects, ambient loops and the mosque call. The APK includes 21,811 audio files. **Background music** and **Music on the radio** are off by default. Enable each separately if you want to hear it. You can adjust volume for effects, street ambience, recorded speech and music separately. On the street, the actions now include **Attack** or **Fire from vehicle** and **Holster or draw weapon**.
+In **Play Puerto Bravo**, choose **Options**, then **Game audio**. The existing **Game audio** shortcuts on the story menu and street use the same settings. Changes save automatically. Use **Back** to return to the previous screen. Choose **Sound pack** to select one of eight packs, then **Test sound pack**. **Recorded story voices** offers English, German, Spanish, Polish and **Off, use text to speech**. Try **Test recorded voice** to check speech. When a line is unavailable in your chosen language, the game uses Android speech. When a recorded line plays, the game skips automatic speech for that line. The story also uses sound effects, ambient loops and the mosque call. The APK includes 21,814 audio files. **Background music** and **Music on the radio** are off by default. Enable each separately if you want to hear it. You can adjust volume for effects, street ambience, recorded speech and music separately. On the street, the actions now include **Attack** or **Fire from vehicle** and **Holster or draw weapon**.
 
 **Guided city walk** keeps its own directional cues and progress. This preview runs offline. The Android mixer uses stereo placement and up to eight long recordings or loops at once. Windows save transfers, the desktop updater, multiplayer and desktop voice generation are unavailable. Some inherited menus and instructions still mention desktop features.
 
-Preview 11 uses the Windows story, maps and language catalogues, including community translations. This preview is for testing on phones. Please report menus that still require a desktop key, lose focus or fail to speak.
+Preview 12 uses the Windows story, maps and language catalogues, including community translations. This preview is for testing on phones. Please report menus that still require a desktop key, lose focus or fail to speak.
 
 ## Feedback for testing
 
