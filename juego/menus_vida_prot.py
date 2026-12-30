@@ -9,7 +9,7 @@ juegos de la consola tienen sus teclas (ayuda.TECLAS_CONSOLA). La lógica está 
 """
 from .i18n import tr
 from . import alivio_actividades as AA
-from . import emisiones_alienigenas
+from . import aparatos_casa, emisiones_alienigenas
 from .formato import euros as _euros
 import random
 
@@ -388,7 +388,8 @@ def menu_laser(p, l, est):
 def bano(p, interior):
     """El baño: la ducha de siempre, afeitarte, depilarte, las uñas y el maquillaje, mirarte al espejo y la báscula."""
     app = p.app
-    ops = [Opcion(tr("Ducharte"), lambda: (app.cerrar(m), interior._ducha()), ayuda=tr("Te deja limpio, como siempre. Con bañera, sube más el ánimo."))]
+    a = aparatos_casa.equipo(p, interior.l, "bano")
+    ops = [Opcion(a.get("accion") if a else tr("Ducharte"), lambda: (app.cerrar(m), interior._ducha()), ayuda=tr("Te deja limpio, como siempre. Con bañera, sube más el ánimo."))]
     if p.vp_aspecto_activo() and p.vp_puede_barba():
         ops.append(Opcion(tr("Afeitarte"), lambda: app.decir(p.vp_afeitarse(), True), ayuda=tr("Gratis. La barba deja de estar descuidada; si llevas una barba arreglada, te la recortas.")))
     ops += p.sis.peinado.opcion_peinarse(Opcion)                 # el pelo revuelto, con un peine (peinado.py)
@@ -417,6 +418,8 @@ def _con_mayuscula(t):
 
 def salon(p, interior):
     """El salón: ver la tele un rato como siempre, elegir canal, o la consola."""
+    if aparatos_casa.sala(p, interior):
+        return
     app = p.app
     l = interior.l
     sofa = "sofa" in interior.muebles

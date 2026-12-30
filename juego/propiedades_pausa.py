@@ -5,7 +5,7 @@ import random
 from . import ciclo_vida as C, empresa_temporal as ET, espiritu_estado as E
 from . import reloj_epocas as RE, vidas_epocas as V, rehabilitacion as RH
 from . import locales as LO, constructor as CO, inquilinos_trato as IT
-from . import produccion_anexos as PA, propietarios_contratados as PC
+from . import produccion_anexos as PA, propietarios_contratados as PC, hacienda_local as HL
 from .imperio import AJ_ARM
 
 
@@ -89,14 +89,14 @@ def ingresos(p, ids, dias=1, ausencia=False):
     total = sum(negocios.values())
     if total:
         if p.j.cobro_negocios == "recoger":
-            p.hon()["caja"] = p.hon().get("caja", 0) + total
+            p.hon()["caja"] = p.hon().get("caja", 0) + HL.gravable(p, total, negocios)
             embargo = p._hon_embargar(total)
             for lid, n in negocios.items():
                 quitar = min(embargo, n)
                 embargo -= quitar
                 p.j.cajas[lid] = p.j.cajas.get(lid, 0) + n - quitar
         else:
-            p.repartir_ingresos_negocios(total)
+            HL.repartir(p, total, negocios)
     if locales:
         if p.j.cobro_negocios == "banco":
             p.j.banco += locales

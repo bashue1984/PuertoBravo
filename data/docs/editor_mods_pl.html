@@ -689,7 +689,7 @@ li { margin-bottom: .3em; }
 <li>Długość dnia: prawdziwe minuty każdej długości (krótki, normalny, długi i bardzo długi) oraz granice wartości według uznania.</li>
 </ul>
 <h3>Sklepy i dom (1.8.9)</h3>
-<p>Jest w tiendas_casa.json, w siedmiu sekcjach, po Brudne ubrania i zapach:</p>
+<p>Pierwotne sekcje pliku tiendas_casa.json znajdziesz po sekcji Brudne ubrania i zapach.</p>
 <ul>
 <li>Koszyk w sklepach z ubraniami: zdania (cesta_ropa).</li>
 <li>Zużywające się buty i rzeczy do wyrzucenia (calzado_gasto): zużycie na kilometr i na dzień, przez ile mnoży je deszcz, od jakiego procentu coś jest do wyrzucenia, jak wolno chodzi się w zniszczonych butach, i zdania.</li>
@@ -698,6 +698,19 @@ li { margin-bottom: .3em; }
 <li>Miejsca, do których cię nie wpuszczą, gdy źle wyglądasz (puerta_sucio): rodzaje miejsc, które zwracają na to uwagę przy łagodnym i przy realistycznym, pojedyncze miejsca, które zwracają uwagę zawsze albo nigdy, i zdania.</li>
 <li>Jedzenie prosto do auta: liczby i zdania (ventanilla_comida): ile dni wytrzymuje, dopłata, dźwięki i zdania. Miejsca, które to mają, oznacza się w ich miejscu opcją Można zamawiać z auta; miejsce musi mieć kartę dań.</li>
 </ul>
+<h3 id="redes-y-aparatos">Sieci miejskie, sprzątanie, finanse miasta i sprzęt domowy</h3>
+<p>Wypróbuj zmiany offline. Włącz <code>servicios_urbanos</code> dla dostaw mediów i prac miejskich. Aby sprawdzić <code>hacienda_local</code>, obejmij urząd burmistrza i włącz skutki polityki miejskiej.</p>
+<ul>
+<li>W pliku <code>redes_urbanas.json</code> w sekcji <code>redes_urbanas</code> edytuj wpis o identyfikatorze <code>reglas</code>. Ustaw zapotrzebowanie na prąd (<code>demanda</code>), liczbę dni między awariami (<code>entre_cortes</code>), koszt planów (<code>investigar</code>), zasięg w metrach (<code>radio</code>) i stawkę za przegląd (<code>paga</code>).</li>
+<li>Plik <code>saneamiento.json</code> zawiera trzy sekcje. W sekcji <code>saneamiento</code> użyj wpisu <code>reglas</code>. <code>capacidad</code> określa limit na miejsce, a <code>acumulacion</code> dzienną ilość odpadów. <code>minutos</code> oznacza minuty na użycie, a <code>paga</code> kwotę w euro za jednostkę. <code>radio</code> i <code>radio_vehiculo</code> określają zasięg pracy pieszo i w pojeździe.</li>
+<li>W sekcji <code>productos_limpieza</code> ustaw cenę opakowania (<code>precio</code>) i liczbę użyć (<code>dosis</code>). W polu <code>tareas</code> wpisz każdą opcję w osobnym wierszu. Do wyboru są <code>lavar</code>, <code>cocina</code>, <code>polvo</code>, <code>bano</code>, <code>fregar</code> i <code>arma</code>.</li>
+<li>W sekcji <code>hacienda_local</code> edytuj wpis <code>municipio</code>. <code>fiscal</code> i <code>donativos</code> to wartości procentowe budżetu podstawowego. <code>honradez</code> i <code>paz</code> zwiększają darowizny. <code>variacion</code> określa dzienną zmianę cen, a <code>limite</code> ogranicza odchylenie od cen podstawowych. <code>aprobacion</code> i <code>prestigio</code> nagradzają wkład własny.</li>
+<li>W pliku <code>constructor.json</code> w sekcji <code>maquinas_limpieza</code> zacznij każdy identyfikator od <code>urb_</code>. Wybierz <code>tarea</code> i <code>energia</code>. Ustaw <code>cargador</code> na zero tylko dla <code>manual</code>. <code>rendimiento</code> przyjmuje od 1 do 3 jednostek na przejście. Włącz <code>vaiven</code>, aby wymagać dwóch naciśnięć. Sprzęt i produkty mają wspólne pola walki <code>dano</code>, <code>alcance</code> i <code>cadencia</code>.</li>
+<li>W pliku <code>tiendas_casa.json</code> grupuj modele z sekcji <code>aparatos_casa</code> według <code>uso</code>. <code>desde</code> określa pierwszy rok wyposażenia standardowego. <code>luz</code> i <code>agua</code> oznaczają wymagane media. <code>estudio</code> i <code>obra</code> podaje się w godzinach. Zależnie od zastosowania <code>tiempo</code> oznacza minuty, dni mrożenia lub procent czasu gotowania.</li>
+<li>W sekcji <code>recetas_aparatos</code> w polu <code>aparatos</code> podaj po jednym zastosowaniu w wierszu, na przykład <code>fregadero</code> i <code>exprimidor</code>. Dla napojów zaznacz <code>bebida</code>.</li>
+<li>W sekcji <code>fabricas_alimentos</code> zachowaj identyfikatory lokalizacji. Powiąż <code>ingredientes</code> i <code>producto</code> z sekcją <code>productos</code> w pliku <code>vida.json</code>. Ustaw <code>horas</code> i <code>unidades</code> na partię oraz <code>venta</code> na sztukę. <code>f_matadero</code> przyjmuje zwierzęta hodowlane.</li>
+</ul>
+<p>W pliku <code>trucos.json</code> przełączniki <code>electricidad_infinita</code>, <code>internet_infinito</code> i <code>construccion_instantanea</code> działają tylko offline.</p>
 <h3>Lokatorzy, sylwester na placu i następca po śmierci (1.8.4)</h3>
 <p>Postępowanie z lokatorami jest w inquilinos.json, w czterech sekcjach, po sekcjach sprzedaży domu:</p>
 <ul>

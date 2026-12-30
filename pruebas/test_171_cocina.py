@@ -6,7 +6,7 @@ import random
 import pygame
 import pytest
 
-from juego import ajustes, compra as C, config, domicilio as DO, menus_cocina as MC, menus_juego, mundo as M, rutas, sintesis, sistemas
+from juego import ajustes, compra as C, config, domicilio as DO, menus_cocina as MC, menus_juego, mundo as M, redes_urbanas, rutas, sintesis, sistemas
 from juego.menus import Menu
 from ayudas.menus import cambiar_opcion
 
@@ -542,7 +542,7 @@ def test_la_cocina_de_casa_el_menu_la_nevera_y_la_despensa(robot, datos_de_serie
     cocina = robot.app.pila[-1]
     assert isinstance(cocina, Menu) and cocina.titulo == f"La cocina de {casa.nombre}. Nevera: 0 de 14. Despensa: 0 de 30"
     assert [_texto(x).split(":")[0] for x in cocina.opciones] == ["Cocinar", "Nevera", "Despensa", "Guardar lo que llevas encima", "Comer algo rápido de lo que haya por casa",
-                                                                 "Beber agua del grifo", "Recetas y tu mano en la cocina", "Volver"]
+                                                                 "Beber agua del grifo", "Bebidas y platos elaborados", "Recetas y tu mano en la cocina", "Volver"]
     assert all(x.ayuda for x in cocina.opciones[:6])
     _elegir(robot, "Guardar lo que llevas encima")
     assert "nevera" in son and "Guardas 6 cosas" in _ultimo(robot) and j.encima == []
@@ -564,7 +564,7 @@ def test_la_cocina_de_casa_el_menu_la_nevera_y_la_despensa(robot, datos_de_serie
     j.hambre, j.salud = 50.0, 50.0
     _elegir(robot, "Sándwich")
     sub = robot.app.pila[-1]
-    assert [_texto(x) for x in sub.opciones] == ["Comer una unidad", "Llevarte una encima, para comer fuera", "Tirarlo todo a la basura", "Volver"]
+    assert [_texto(x) for x in sub.opciones] == ["Comer una unidad", "Llevarte una encima, para comer fuera", "Congelar el lote. Congelador eléctrico", "Tirarlo todo a la basura", "Volver"]
     son.clear()
     _elegir(robot, "Comer una unidad")
     assert j.hambre == 22.0 and j.salud == 56.0 and "comer" in son and robot.app.pila[-1] is nevera and len(nevera.opciones) == 3
@@ -769,6 +769,8 @@ def test_a_veces_sale_de_categoria_o_se_quema_y_con_la_practica_mejora(robot, da
     assert j.cocina_practica == 100.0 and C.nivel_cocina(p) == 10
     # con práctica se quema menos: con la de serie, de 14 de cada 100 a 3,5; y sale de categoría más veces: de 12 a 27
     M.cargar_datos()
+    # Son 1.200 comidas a lo largo de varias semanas. El tejado solar garantiza corriente durante los cortes de la red.
+    redes_urbanas.red(p)["equipo"] = ["panel"]
 
     def cuenta(practica, equipada=False):
         j.muebles[casa.id] = ["cocina"] if equipada else []

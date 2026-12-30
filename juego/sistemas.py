@@ -6,7 +6,7 @@
   sueldo cada medianoche y acuden cuando los llamas.
 - Interior de las casas: en una casa tuya puedes recorrer las habitaciones y hacer en cada una lo suyo.
 """
-from . import afecto_cotidiano as AC
+from . import aparatos_casa, afecto_cotidiano as AC
 from .pantallas_mando import INTERIOR
 from . import estres_personas as EP
 from .i18n import tr
@@ -639,6 +639,7 @@ class Interior:
         if int(lugar.get("garaje", 0)):
             self.habitaciones.append((tr("el garaje"), tr('Sitio para {int} vehículos. Huele a gasolina.').format(int=(int(lugar.get('garaje', 0)))), "garaje"))
         self.habitaciones = __import__("juego.constructor", fromlist=["x"]).habitaciones_casa(p, lugar, self.habitaciones)     # la que construiste: las de su plano (issue 91)
+        self.habitaciones = aparatos_casa.habitaciones(p, lugar, self.habitaciones)
         self.muebles = muebles_de(p.j, lugar)
         for mu in MUEBLES:                                # lo que has comprado se nota al entrar en cada habitación
             if mu[0] in self.muebles:
@@ -738,16 +739,22 @@ class Interior:
 
     def _ducha(self):
         p, j, app = self.p, self.p.j, self.app
-        app.son("salpicadura", vol=0.5)
+        a = aparatos_casa.equipo(p, self.l, "bano")
+        if not aparatos_casa.funciona(p, a):
+            return
+        app.son(a["sonido"] if a else "salpicadura", vol=0.5)
+        if a and a["tiempo"]:
+            p.pasar_horas(a["tiempo"] / 60)
         p.ha_duchado()
-        p.ha_bebido(100)
+        if not a or a["id"] == "ducha":
+            p.ha_bebido(100)
         if "banera" in self.muebles:
             p.cambiar_animo(5)
             j.salud = min(j.salud_max, j.salud + 10)
-            app.decir(tr("Un baño largo, con el agua bien caliente. Sales como nuev[o|a]."), True)
+            app.decir(a["frase"] if a and a["id"] != "ducha" else tr("Un baño largo, con el agua bien caliente. Sales como nuev[o|a]."), True)
         else:
             p.cambiar_animo(2)
-            app.decir(tr("Una ducha caliente. Sales como nuev[o|a]."), True)
+            app.decir(a["frase"] if a and a["id"] != "ducha" else tr("Una ducha caliente. Sales como nuev[o|a]."), True)
 
     def _picar_algo(self, extra=""):
         """Lo de siempre en la cocina: una vez al día, comer algo de lo que haya por casa. No gasta nada de la despensa."""

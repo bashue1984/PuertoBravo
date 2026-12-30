@@ -76,8 +76,39 @@ def _comprobar_catalogo_comunidad(cat, origen, contrato):
     assert sorted(k for k in origen if not cat.get(k)) == contrato["comunidad_sin_traducir"]
 
 
+def _manual_servicios(ingles, chino):
+    """Verifica las nuevas secciones por separado sin tocar el inventario de la última publicación."""
+    import hashlib
+    revisadas = _leer("pruebas", "datos", "manual_servicios_urbanos.json")
+    secciones = {
+        "redes-urbanas": set(),
+        "maquinas-limpieza": {"turnos-municipales", "galerias-saneamiento"},
+        "aparatos-casa": {"productos-casa", "fabricas-alimentos"},
+    }
+    assert revisadas.keys() == secciones.keys()
+    for clave, anclas in secciones.items():
+        patron = r'<section id="' + re.escape(clave) + r'">.*?</section>'
+        textos = []
+        referencia = None
+        for idioma, pagina in (("en", ingles), ("zh", chino)):
+            bloques = re.findall(patron, pagina, re.S)
+            assert len(bloques) == 1, (clave, idioma)
+            texto = bloques[0]
+            assert hashlib.sha256(texto.encode("utf-8")).hexdigest() == revisadas[clave][idioma]
+            doc = _Documento()
+            doc.feed(texto)
+            assert doc.ids == anclas | {clave}
+            if referencia is None:
+                referencia = doc.etiquetas
+            assert doc.etiquetas == referencia, (clave, idioma)
+            textos.append(pagina.replace(texto, "", 1))
+        ingles, chino = textos
+    return ingles, chino
+
+
 def _comprobar_manual_comunidad(ingles, chino, contrato):
     """Conserva la base oficial y comprueba aparte cada bloque comunitario revisado."""
+    ingles, chino = _manual_servicios(ingles, chino)
     manual = contrato["manual"]
     aviso = manual["aviso_chino_exacto"]
     assert chino.count(aviso) == 1

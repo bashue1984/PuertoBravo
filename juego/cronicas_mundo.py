@@ -2,6 +2,7 @@
 import pygame
 
 from . import archivo_epocas, armas_epocas, ciclo_vida as C, corona, magia, moda_historica, pacifismo, senderos
+from . import redes_epocas
 from .i18n import tr
 from . import viajeros_epocas
 from . import prisiones_epocas, reliquias
@@ -159,6 +160,7 @@ class Capitulo(Menu):
         if f["anio"] == 410 and d["paso"] == 3:
             yield from self.roma()
         yield from reliquias.opcion(self.p, f["anio"], self.vigente)
+        yield from redes_epocas.opciones(self.p, f["anio"], self.vigente)
         yield from prisiones_epocas.opciones(self.p, f["anio"], self, self.vigente)
         if f["anio"] >= -300000:
             yield from moda_historica.opciones(self.p, f["anio"])

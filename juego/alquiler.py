@@ -126,7 +126,7 @@ class Alquiler:
         inquilinos_trato.dia(self)                               # el trato con quien vive allí: confianza, favores, cumpleaños, quejas (1.8.4, foro)
 
     def _dia_rentas(self, alq, inquilinos_trato):
-        total, n = 0, 0
+        ingresos = {}
         for lid, a in list(alq.items()):
             l = self.lug(lid)
             if l is None or lid not in self.j.propiedades:       # la has vendido o ya no existe: se acaba el contrato
@@ -147,11 +147,11 @@ class Alquiler:
                 euros -= coste
                 self.decir(AJ.frase("frases_desperfecto", casa=casa, inquilino=_may(quien), euros=coste))
             a["cobrado"] = int(a.get("cobrado", 0)) + euros
-            total += euros
-            n += 1
+            ingresos[lid] = euros
+        n = len(ingresos)
         if not n:
             return
-        total = abonar_rentas(self, total)
+        total = abonar_rentas(self, sum(ingresos.values()), ingresos)
         self.decir(AJ.frase("frases_renta", euros=total, n=tr("tu casa alquilada") if n == 1 else tr("tus {n} casas alquiladas").format(n=n)))
 
 

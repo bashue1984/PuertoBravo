@@ -8,7 +8,7 @@ from .combate import ayuda_arma, ficha_corta
 from .menus import Menu, Opcion
 from . import epocas as _ep, otras_epocas, seleccion_robo, mision_al_entrar
 from . import portatil as _pt
-from . import inventario as inv
+from . import servicios_urbanos, inventario as inv
 from . import justicia_entrega, contactos_vivos as CV, autobus_fuga
 from . import menus_extra as mx
 from . import encuentros
@@ -457,6 +457,7 @@ def movil(p, aparato="movil", enchufe=None):
                  *p.sis.nucleo.opciones_movil(Opcion),
                  *p.sis.socorro.opciones_movil(),
                  *_grupo_movil(visitas_amistad.opciones(p), "gente"),
+                 *_grupo_movil(servicios_urbanos.opciones(p), "ciudad"),
                  *p.sis.metas.opciones_movil(Opcion),                   # tus metas de vida y los resúmenes (metas.py, issue 141)
                  *p.sis.familia_prota.opciones_movil(Opcion),           # tu madre, tus hermanos y tus primos (familia_prota.py, issue 141)
                  *p.sis.oficios.opciones_movil(Opcion),                 # trabajos turbios sin sitio fijo (oficios_jugados.py, issue 143)

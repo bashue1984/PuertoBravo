@@ -1,0 +1,14 @@
+{
+  "redes-urbanas": {
+    "en": "e712959ff0e4939f258a8d3b8180e6c62b381f64f2fd8e004e659a8d0894a07a",
+    "zh": "9a58bc29d1bde30135eb0b9d2f76e26b5fa0a22cf83bb1e1e701275e67820354"
+  },
+  "maquinas-limpieza": {
+    "en": "a45ab0bdcefd0724ad3ff926d8069326ba6b658cf4fabf650d9245f473e860a2",
+    "zh": "d9f5f5dcaa5cc4c1fad3c7b75126c9e48c3380c8835d9136a89d403bea952bcf"
+  },
+  "aparatos-casa": {
+    "en": "4868ca999717f68a2a8861c5184a3e85bbc22ff03917c4c6b115291e2641a879",
+    "zh": "3c2932c3f87362b6a5f724727a8930f1d8a51dd45ce6d9e4203c6439036e0f0c"
+  }
+}

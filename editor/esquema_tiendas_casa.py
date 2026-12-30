@@ -2,7 +2,7 @@
 calzado que se gasta (ropa_usada.py), cocinar por pasos (cocina_pasos.py), limpiar la casa (casa_limpia.py), su patio (patio_casa.py), los sitios que
 no te dejan entrar con mala pinta (puerta_sucio.py) y la comida por la ventanilla del coche (ventanilla_comida.py)."""
 from juego.i18n import tr
-from juego import casa_limpia, cesta_ropa, cocina_pasos, patio_casa, puerta_sucio, ropa_usada, ventanilla_comida
+from juego import aparatos_casa, casa_limpia, cesta_ropa, cocina_pasos, patio_casa, puerta_sucio, ropa_usada, ventanilla_comida
 
 
 def c(k, e, t="texto", ayuda="", **kw):
@@ -201,9 +201,41 @@ ESQUEMAS = {"ajuste_" + s: {"titulo": titulo, "campos": _campos(s, aj)} for s, a
 ESQUEMAS["tarea_casa"] = {"titulo": tr("Tarea de limpiar la casa"), "resumen": lambda d: tr("{n} ({i})").format(n=d.get("nombre", "?"), i=d.get("id", "?")), "campos": _TAREA}
 SECCIONES = [(s, titulo, "ajuste_" + s) for s, _, titulo in _MODULOS]
 SECCIONES.insert(4, ("tareas_casa", tr("Limpiar la casa: las tareas"), "tarea_casa"))
+ESQUEMAS["aparato_casa"] = {"titulo": tr("Aparato doméstico"), "campos": [
+    c("id", tr("Identificador"), req=True),
+    c("uso", tr("Uso en casa"), "opcion", req=True, ops=list(aparatos_casa.USOS)),
+    c("desde", tr("Primer año en que viene de serie"), "entero", minimo=1, maximo=9999, defecto=1960),
+    c("nombre", tr("Nombre"), req=True),
+    c("accion", tr("Opción de lavado o aseo")),
+    c("frase", tr("Lo que se dice al usarlo")),
+    c("sonido", tr("Cómo suena"), "ref", ref="sonido"),
+    c("tiempo", tr("Minutos de uso, días de congelación o porcentaje del tiempo de cocción"), "entero", minimo=0, maximo=600, defecto=60),
+    c("precio", tr("Precio de los materiales"), "entero", minimo=0, maximo=1000000, defecto=500),
+    c("estudio", tr("Horas de estudio"), "entero", minimo=0, maximo=24, defecto=2),
+    c("obra", tr("Horas de instalación"), "entero", minimo=0, maximo=24, defecto=1),
+    c("luz", tr("Necesita electricidad"), "si_no"),
+    c("agua", tr("Necesita agua corriente"), "si_no"),
+]}
+SECCIONES.insert(5, ("aparatos_casa", tr("Aparatos domésticos por época"), "aparato_casa"))
+SECCIONES.insert(6, ("recetas_aparatos", tr("Bebidas y platos elaborados"), "receta_aparatos"))
+SECCIONES.insert(7, ("fabricas_alimentos", tr("Fábricas de alimentos"), "fabrica_alimentos"))
+ESQUEMAS["fabrica_alimentos"] = {"titulo": tr("Fábrica de alimentos"), "campos": [
+    c("id", tr("Identificador"), req=True, ayuda=tr("La ubicación se conserva por identificador.")),
+    c("nombre", tr("Nombre"), req=True),
+    c("precio", tr("Precio de compra"), "entero", minimo=1, maximo=10000000, req=True),
+    c("horas", tr("Horas por tanda"), "entero", minimo=1, maximo=24, req=True),
+    c("ingredientes", tr("Ingredientes"), "refs", ref="producto"),
+    c("producto", tr("Producto terminado"), "ref", ref="producto"),
+    c("unidades", tr("Unidades por tanda"), "entero", minimo=1, maximo=100),
+    c("venta", tr("Precio al por mayor por unidad"), "entero", minimo=1, maximo=10000),
+    c("sonido", tr("Cómo suena"), "ref", ref="sonido"),
+    c("desc", tr("Explicación con F1"), "largo")]}
 
 
 def aplicar(esquemas, secciones):
     esquemas.update(ESQUEMAS)
+    esquemas["receta_aparatos"] = dict(esquemas["receta"], campos=esquemas["receta"]["campos"] + [
+        c("aparatos", tr("Usos de los aparatos, uno por línea"), "textos", ", ".join(k for k, _ in aparatos_casa.USOS), req=True),
+        c("bebida", tr("Es una bebida"), "si_no")])
     pos = next((k for k, x in enumerate(secciones) if x[0] == "ropa_olor"), len(secciones) - 1) + 1
     secciones[pos:pos] = SECCIONES

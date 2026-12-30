@@ -65,7 +65,10 @@ def mover(self, v, dt, t, actor=None, caida=None):
     mar = self.mundo.tipo == "mar"
     if giro:
         antes = M.cardinal(v.rumbo)
-        v.rumbo = (v.rumbo + giro * (55 if mar else 80) * dt * min(1.0, abs(v.vel) / 5.0 + (0.35 if mar else 0)) * (1 if v.vel >= 0 else -1)) % 360
+        pivota = (v.modelo.get("giro_cero") and not mar and not getattr(v, "motor_apagado", False)
+                  and not getattr(v, "seco", False) and not getattr(v, "rv_averiado", False))
+        factor = 1. if pivota else min(1.0, abs(v.vel) / 5.0 + (0.35 if mar else 0))
+        v.rumbo = (v.rumbo + giro * (55 if mar else 80) * dt * factor * (1 if v.vel >= 0 else -1)) % 360
         if M.cardinal(v.rumbo) != antes:
             self.decir(M.cardinal(v.rumbo).capitalize(), True)
     rad = math.radians(v.rumbo)

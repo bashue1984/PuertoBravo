@@ -1,0 +1,30 @@
+{
+  "saneamiento": [
+    {
+      "id": "reglas",
+      "capacidad": 6,
+      "acumulacion": 2,
+      "minutos": 5,
+      "paga": 15,
+      "radio": 8,
+      "radio_vehiculo": 12
+    }
+  ],
+  "hacienda_local": [
+    {
+      "id": "municipio", "fiscal": 60, "donativos": 18, "honradez": 12, "paz": 10,
+      "variacion": 2, "limite": 20, "aprobacion": 4, "prestigio": 2
+    }
+  ],
+  "productos_limpieza": [
+    {"id":"detergente","nombre":"Detergente para ropa","precio":6,"dosis":8,"tareas":["lavar","arma"],"desc":"Para lavar la ropa en casa.","dano":8,"alcance":5,"cadencia":1},
+    {"id":"polvo","nombre":"Detergente en polvo","precio":5,"dosis":6,"tareas":["lavar","arma"],"desc":"Un paquete para seis coladas.","dano":8,"alcance":5,"cadencia":1},
+    {"id":"pastilla","nombre":"Pastillas para la lavadora","precio":8,"dosis":10,"tareas":["lavar","arma"],"desc":"Una pastilla por colada.","dano":8,"alcance":5,"cadencia":1},
+    {"id":"liquido","nombre":"Detergente líquido","precio":7,"dosis":9,"tareas":["lavar","arma"],"desc":"Para la ropa en la lavadora.","dano":8,"alcance":5,"cadencia":1},
+    {"id":"lejia","nombre":"Lejía","precio":3,"dosis":4,"tareas":["bano","arma"],"desc":"Limpieza del baño.","dano":8,"alcance":5,"cadencia":1},
+    {"id":"multiusos","nombre":"Limpiador multiusos","precio":4,"dosis":6,"tareas":["bano","cocina","arma"],"desc":"Para el baño o la cocina.","dano":8,"alcance":5,"cadencia":1},
+    {"id":"cristales","nombre":"Limpiacristales","precio":3,"dosis":5,"tareas":["polvo","arma"],"desc":"Limpieza de cristales y superficies al quitar el polvo.","dano":8,"alcance":5,"cadencia":1},
+    {"id":"suelos","nombre":"Friegasuelos","precio":4,"dosis":6,"tareas":["fregar","arma"],"desc":"Para fregar el suelo de casa.","dano":8,"alcance":5,"cadencia":1},
+    {"id":"vajilla","nombre":"Lavavajillas líquido","precio":3,"dosis":6,"tareas":["cocina","arma"],"desc":"Para fregar platos y utensilios de cocina.","dano":8,"alcance":5,"cadencia":1}
+  ]
+}

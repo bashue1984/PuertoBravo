@@ -711,7 +711,7 @@ li { margin-bottom: .3em; }
 <li>A duração do dia: os minutos reais de cada duração (curto, normal, longo e muito longo) e os limites de do seu jeito.</li>
 </ul>
 <h3>As lojas e a casa (1.8.9)</h3>
-<p>Está em tiendas_casa.json, com sete seções, depois de Roupa suja e cheiro:</p>
+<p>As seções originais de tiendas_casa.json aparecem depois de Roupa suja e cheiro.</p>
 <ul>
 <li>A cesta das lojas de roupas: frases (cesta_ropa).</li>
 <li>O calçado que se gasta e o imprestável (calzado_gasto): o desgaste por quilômetro e por dia, o que a chuva multiplica, a partir de que porcentagem algo fica imprestável, o quanto se anda devagar com o calçado roto e as frases.</li>
@@ -720,6 +720,19 @@ li { margin-bottom: .3em; }
 <li>Os lugares que não deixam você entrar com má aparência (puerta_sucio): os tipos de lugar que reparam em leve e em realista, os lugares avulsos que reparam sempre ou nunca, e as frases.</li>
 <li>A comida pelo carro: números e frases (ventanilla_comida): os dias que dura, o acréscimo, os sons e as frases. Os lugares que a têm são marcados no seu lugar, com Dá para pedir pelo carro; o lugar precisa ter cardápio.</li>
 </ul>
+<h3 id="redes-y-aparatos">Redes, limpeza, finanças municipais e eletrodomésticos</h3>
+<p>Teste as alterações sem conexão. Ative <code>servicios_urbanos</code> para os serviços e trabalhos. Para testar <code>hacienda_local</code>, governe como prefeito com os efeitos da política municipal ativados.</p>
+<ul>
+<li>Em <code>redes_urbanas.json</code>, edite o registro de <code>redes_urbanas</code> com o identificador <code>reglas</code>. Ajuste a demanda de energia (<code>demanda</code>), os dias entre falhas (<code>entre_cortes</code>), o custo dos projetos (<code>investigar</code>), o raio em metros (<code>radio</code>) e o pagamento por inspeção (<code>paga</code>).</li>
+<li>Há três seções em <code>saneamiento.json</code>. Em <code>saneamiento</code>, use o registro <code>reglas</code>. <code>capacidad</code> define o limite por local e <code>acumulacion</code>, os resíduos diários. <code>minutos</code> indica os minutos por uso e <code>paga</code>, os euros por unidade. <code>radio</code> e <code>radio_vehiculo</code> definem as distâncias de trabalho a pé e em veículo.</li>
+<li>Em <code>productos_limpieza</code>, informe o preço da embalagem (<code>precio</code>) e quantos usos ela rende (<code>dosis</code>). Em <code>tareas</code>, escreva uma opção por linha. As opções são <code>lavar</code>, <code>cocina</code>, <code>polvo</code>, <code>bano</code>, <code>fregar</code> e <code>arma</code>.</li>
+<li>Em <code>hacienda_local</code>, edite <code>municipio</code>. <code>fiscal</code> e <code>donativos</code> são porcentagens do orçamento básico. <code>honradez</code> e <code>paz</code> aumentam as doações. <code>variacion</code> define a variação diária dos preços e <code>limite</code> limita o desvio em relação à base. <code>aprobacion</code> e <code>prestigio</code> recompensam as contribuições pessoais.</li>
+<li>Em <code>constructor.json</code>, na seção <code>maquinas_limpieza</code>, comece cada identificador com <code>urb_</code>. Escolha <code>tarea</code> e <code>energia</code>. Use zero em <code>cargador</code> apenas para <code>manual</code>. <code>rendimiento</code> aceita de 1 a 3 unidades por passada. Ative <code>vaiven</code> para exigir dois toques. Equipamentos e produtos usam os mesmos campos de combate <code>dano</code>, <code>alcance</code> e <code>cadencia</code>.</li>
+<li>Em <code>tiendas_casa.json</code>, agrupe os modelos de <code>aparatos_casa</code> por <code>uso</code>. <code>desde</code> indica o primeiro ano em que o modelo vem de fábrica. <code>luz</code> e <code>agua</code> indicam os serviços necessários. <code>estudio</code> e <code>obra</code> são medidos em horas. Conforme o uso, <code>tiempo</code> representa minutos, dias de congelamento ou porcentagem do tempo de cozimento.</li>
+<li>Em <code>recetas_aparatos</code>, liste em <code>aparatos</code> um uso por linha, por exemplo <code>fregadero</code> e <code>exprimidor</code>. Marque <code>bebida</code> para bebidas.</li>
+<li>Em <code>fabricas_alimentos</code>, mantenha os identificadores de localização. Vincule <code>ingredientes</code> e <code>producto</code> a <code>productos</code> em <code>vida.json</code>. Ajuste <code>horas</code> e <code>unidades</code> por lote e <code>venta</code> por unidade. <code>f_matadero</code> recebe animais de criação.</li>
+</ul>
+<p>Em <code>trucos.json</code>, os interruptores <code>electricidad_infinita</code>, <code>internet_infinito</code> e <code>construccion_instantanea</code> só funcionam sem conexão.</p>
 <h3>Os inquilinos, a virada do ano na praça e a sucessão ao morrer (1.8.4)</h3>
 <p>O trato com seus inquilinos está em inquilinos.json, com quatro seções, depois das de vender uma casa:</p>
 <ul>

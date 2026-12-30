@@ -52,6 +52,7 @@ from .estado_litoral import EstadoLitoral
 from .estado_bosque import EstadoBosque
 from .estado_silvicultura import EstadoSilvicultura
 from .estado_maquinaria_campo import EstadoMaquinariaCampo
+from .estado_redes import EstadoRedes
 from .estado_servicios_rurales import EstadoServiciosRurales
 from .estado_emergencias_campo import EstadoEmergenciasCampo
 from .estado_farmacia_clinica import EstadoFarmaciaClinica
@@ -175,6 +176,7 @@ class Jugador:
         self.bosque = EstadoBosque()                  # la parcela forestal, sus árboles y la madera (bosque.py)
         self.silvicultura = EstadoSilvicultura()    # lo recogido de tu bosque, lo elaborado y cómo cuidas el monte (silvicultura.py)
         self.maquinaria_campo = EstadoMaquinariaCampo()  # tractor, cosechadora y alquileres de la granja (maquinaria_campo.py)
+        self.redes = EstadoRedes()
         self.servicios_rurales = EstadoServiciosRurales()  # el voluntariado del pueblo (servicios_rurales.py)
         self.emergencias_campo = EstadoEmergenciasCampo()  # el aviso de emergencia del campo y las veces que has acudido (emergencias_campo.py)
         self.farmacia_clinica = EstadoFarmaciaClinica()  # el botiquín de casa y lo que has tomado hoy (farmacia_clinica.py)

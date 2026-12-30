@@ -1,5 +1,6 @@
 """Controles de trabajo en vuelo y continuación optativa tras una entrega real."""
 from .i18n import tr
+from . import saneamiento
 
 
 def local(p):
@@ -123,6 +124,8 @@ def menu_j(p, pantalla=None):
         return False
     from . import trucos_ferrocarril
     if trucos_ferrocarril.menu_j(p):
+        return True
+    if pantalla is None and saneamiento.menu_j(p):
         return True
     v = p.j.veh
     trabajo, vuelo = p.trabajo, p.vuelo_trabajo

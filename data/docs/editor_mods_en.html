@@ -701,7 +701,7 @@ li { margin-bottom: .3em; }
 <li>Day length: the real minutes of each length (short, normal, long and very long) and the limits of custom.</li>
 </ul>
 <h3>Stores and the home (1.8.9)</h3>
-<p>It's in tiendas_casa.json, with seven sections, after Dirty clothes and smell:</p>
+<p>The original sections of tiendas_casa.json follow Dirty clothes and smell.</p>
 <ul>
 <li>The clothing store basket: phrases (cesta_ropa).</li>
 <li>Shoes that wear out and unusable things (calzado_gasto): the wear per kilometer and per day, what the rain multiplies it by, from what percentage something becomes unusable, how slowly you walk with broken shoes and the phrases.</li>
@@ -710,6 +710,19 @@ li { margin-bottom: .3em; }
 <li>The places that won't let you in looking a mess (puerta_sucio): the place types that care on soft and on realistic, the individual places that always or never care, and the phrases.</li>
 <li>Food from the car: numbers and phrases (ventanilla_comida): the days it lasts, the surcharge, the sounds and the phrases. The places that have it are marked in their location, with You can order from the car; the location has to have a menu.</li>
 </ul>
+<h3 id="redes-y-aparatos">Utilities, cleaning, town finances and home appliances</h3>
+<p>Test these changes offline. Enable <code>servicios_urbanos</code> for utilities and jobs. To test <code>hacienda_local</code>, play as mayor with municipal policy effects enabled.</p>
+<ul>
+<li>In <code>redes_urbanas.json</code>, edit the <code>redes_urbanas</code> entry with ID <code>reglas</code>. Set electricity demand (<code>demanda</code>), days between faults (<code>entre_cortes</code>), plan cost (<code>investigar</code>), service radius in meters (<code>radio</code>) and pay per inspection (<code>paga</code>).</li>
+<li>There are three sections in <code>saneamiento.json</code>. In <code>saneamiento</code>, use the <code>reglas</code> entry. <code>capacidad</code> sets the limit at each site and <code>acumulacion</code> sets daily waste. <code>minutos</code> gives minutes per use and <code>paga</code> gives euros per unit. <code>radio</code> and <code>radio_vehiculo</code> set work distances on foot and in a vehicle.</li>
+<li>In <code>productos_limpieza</code>, set the pack price (<code>precio</code>) and uses per pack (<code>dosis</code>). In <code>tareas</code>, enter one option per line. The choices are <code>lavar</code>, <code>cocina</code>, <code>polvo</code>, <code>bano</code>, <code>fregar</code> and <code>arma</code>.</li>
+<li>In <code>hacienda_local</code>, edit <code>municipio</code>. <code>fiscal</code> and <code>donativos</code> are percentages of the base budget. <code>honradez</code> and <code>paz</code> increase donations. <code>variacion</code> sets the daily price change and <code>limite</code> caps the deviation from base prices. <code>aprobacion</code> and <code>prestigio</code> reward personal contributions.</li>
+<li>In <code>constructor.json</code>, under <code>maquinas_limpieza</code>, start each ID with <code>urb_</code>. Choose <code>tarea</code> and <code>energia</code>. Set <code>cargador</code> to zero only for <code>manual</code>. <code>rendimiento</code> accepts 1 to 3 units per pass. Enable <code>vaiven</code> to require two presses. Tools and products share the combat fields <code>dano</code>, <code>alcance</code> and <code>cadencia</code>.</li>
+<li>In <code>tiendas_casa.json</code>, group <code>aparatos_casa</code> models by <code>uso</code>. <code>desde</code> is the first year a model comes as standard. <code>luz</code> and <code>agua</code> specify required utilities. <code>estudio</code> and <code>obra</code> are in hours. Depending on use, <code>tiempo</code> gives minutes, freezer storage days or a percentage of cooking time.</li>
+<li>In <code>recetas_aparatos</code>, list one use per line under <code>aparatos</code>, such as <code>fregadero</code> and <code>exprimidor</code>. Check <code>bebida</code> for drinks.</li>
+<li>In <code>fabricas_alimentos</code>, keep the location IDs. Link <code>ingredientes</code> and <code>producto</code> to <code>productos</code> in <code>vida.json</code>. Set <code>horas</code> and <code>unidades</code> per batch and <code>venta</code> per unit. <code>f_matadero</code> takes livestock.</li>
+</ul>
+<p>In <code>trucos.json</code>, the <code>electricidad_infinita</code>, <code>internet_infinito</code> and <code>construccion_instantanea</code> switches work offline only.</p>
 <h3>Tenants, New Year's Eve in the square and the succession on dying (1.8.4)</h3>
 <p>Dealing with your tenants is in inquilinos.json, with four sections, after the ones for selling a house:</p>
 <ul>

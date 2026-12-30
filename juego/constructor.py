@@ -29,7 +29,7 @@ son de todos y los arbitra el servidor; los lugares se ponen en los mapas al jug
 que la huella del servidor no cambia. Los números, las frases y los catálogos están en data/datos/constructor.json,
 editables con el editor de mods.
 """
-from . import maquinaria_obra, pacifismo, recursos_infinitos as RI
+from . import aparatos_casa, maquinaria_obra, pacifismo, recursos_infinitos as RI
 import json
 import math
 import random
@@ -985,12 +985,12 @@ def alquilar_parcela(p, pid):
     colocar(p, forzar=True)
     return True
 
-
 def _quitar(p, pid, vendida=None):
     st = estado(p)
     pr = st["proyectos"].pop(pid, None)
     lid = lid_de(pid)
     if lid in p.j.propiedades:
+        aparatos_casa.al_dejar(p, lid)
         p.j.propiedades.remove(lid)
     if vendida is not None:
         st["vendidas"][pid] = vendida
@@ -1728,7 +1728,6 @@ def sobornar_inspector(p, pid, rng=random):
     colocar(p, forzar=True)
     return True
 
-
 def _derribo(p, pid, pr):
     par = parcela(pid) or {}
     coste = int(round(valor(p, pr) * AJ("derribo_pct") / 100.0)) if pr.get("hecho") and not pr.get("obra") else int(round(presupuesto(p, pr) * AJ("derribo_pct") / 100.0))
@@ -1742,6 +1741,7 @@ def _derribo(p, pid, pr):
         pr["hecho"] = None
         lid = lid_de(pid)
         if lid in p.j.propiedades:
+            aparatos_casa.al_dejar(p, lid)
             p.j.propiedades.remove(lid)
     pr["precinto"] = False
     pr["plazo"] = pr["derribo"] = 0

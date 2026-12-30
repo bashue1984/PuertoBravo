@@ -17,6 +17,7 @@ el estado en j.ciudad_mas.
 import random
 
 from . import contenido
+from . import redes_urbanas as RU
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -188,6 +189,9 @@ class CiudadMas(Subsistema):
 
     def _pedido(self, ofertas, cantidades):
         p, st = self.p, self.st()
+        if not RU.suministro(p, "internet"):
+            p.app.decir(tr("Sin internet. Revisa los servicios urbanos en el inventario."), True)
+            return ""
         actuales = self._ofertas()
         paquetes = []
         for ident, n in cantidades.items():
@@ -224,6 +228,8 @@ class CiudadMas(Subsistema):
             return []
 
         def menu():
+            if not RU.suministro(p, "internet"):
+                return p.decir(tr("Sin internet. Revisa los servicios urbanos en el inventario."), True)
             jugador = self.j
 
             def vigente():

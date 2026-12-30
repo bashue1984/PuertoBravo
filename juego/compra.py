@@ -27,7 +27,7 @@ import random
 
 import pygame
 
-from . import sistemas, trucos_supervivencia as TS
+from . import aparatos_casa, sistemas, trucos_supervivencia as TS
 from . import infancia_pertenencias as IP
 from .ajustes import Ajustes
 from .formato import euros
@@ -175,6 +175,15 @@ PRODUCTOS = [
     _pr("refresco_sirope", tr("Refresco de sirope"), "bebidas", 3, 30, "nevera", hambre=4, sed=40, animo=1, bebida=True, desc=tr("Agua con gas y sirope de frutas. Muy dulce.")),
     _pr("cerveza", tr("Cerveza, una botella"), "bebidas", 2, desc=tr("Para cocinar: guisos, rebozados y pollo a la cerveza.")),
     _pr("sidra", tr("Sidra, una botella"), "bebidas", 3, desc=tr("Sidra de manzana. Para cocinar, como el chorizo a la sidra.")),
+    _pr("naranjas", tr("Naranjas de zumo"), "fruteria", 2, 8, "nevera"),
+    _pr("mangos", tr("Mangos maduros"), "fruteria", 3, 5, "nevera"),
+    _pr("jengibre", tr("Raíz de jengibre"), "fruteria", 1, 12, "despensa"),
+    _pr("avena", tr("Copos de avena"), "despensa", 2, 120, "despensa"),
+    _pr("cacao", tr("Cacao en polvo"), "despensa", 3, 180, "despensa"),
+    _pr("levadura", tr("Levadura de panadería"), "despensa", 1, 30, "despensa"),
+    _pr("nata", tr("Nata para cocinar"), "lacteos", 2, 4, "nevera"),
+    _pr("lasana_placas", tr("Placas de lasaña"), "despensa", 3, 120, "despensa"),
+    _pr("setas", tr("Setas de cultivo"), "fruteria", 2, 4, "nevera"),
 ]
 
 TIPOS_TIENDA = [
@@ -297,6 +306,10 @@ def tipos_tienda(p):
 
 def recetas(p):
     return [x for x in _lista(p, "recetas", RECETAS) if x.get("nombre") and x.get("ingredientes")]
+
+
+def minutos(p, casa, r):
+    return aparatos_casa.minutos_receta(p, casa, r, _num(r, "minutos", 20))
 
 
 def _num(d, k, serie=0.0):
@@ -488,7 +501,7 @@ class Compra:
     @staticmethod
     def _meter(lotes, lote):
         """Añade un lote a una lista, juntándolo con otro igual que caduque el mismo día."""
-        claves = ("id", "plato", "cad", "nombre", "hambre", "sed", "salud", "animo", "comida_alterada", "procedencia_negocio", "bebida", "cafeina")
+        claves = ("id", "plato", "cad", "nombre", "hambre", "sed", "salud", "animo", "comida_alterada", "procedencia_negocio", "bebida", "cafeina", "congelado")
         for x in lotes:
             if all(x.get(k) == lote.get(k) for k in claves):
                 x["n"] = int(x.get("n", 0)) + int(lote["n"])
@@ -532,6 +545,8 @@ class Compra:
         marca = tr(", maldición brava") if CL.maldita(lote) else tr(", envenenada") if CL.envenenado(lote) else ""
         if AI.cubre(self, lote):
             marca += tr(", reserva infinita")
+        if lote.get("congelado"):
+            marca += tr(", congelado")
         return f"{info['nombre']}, {_cuantos(n, *info['unidad'])}, {self.cad_txt(lote)}" + marca + aviso
 
     def _sanear(self, lotes):
@@ -789,8 +804,10 @@ class Compra:
                 faltan.append((prod["nombre"] if prod else ing).lower())
         return faltan
 
-    def receta_txt(self, r):
+    def receta_txt(self, r, casa=None):
         nombres = [(self.producto(i) or {"nombre": i})["nombre"].lower() for i in r["ingredientes"]]
+        if casa is not None:
+            r = dict(r, minutos=minutos(self, casa, r))
         plato = dict(r)
         return (tr('Lleva {_junta}. {int} minutos, {v}. Salen {_cuantos}, que aguantan {_cuantos2} en la nevera. Cada ración {efecto_txt}. {v2}').format(_junta=(_junta(nombres)), int=(int(_num(r, 'minutos', 20))), v=(FUEGOS.get(r.get('fuego'), FUEGOS['hervir'])[0]), _cuantos=(_cuantos(int(_num(r, 'raciones', 1)), 'ración', 'raciones')), _cuantos2=(_cuantos(int(_num(r, 'caduca', 2)), 'día', 'días')), efecto_txt=(efecto_txt(plato)), v2=(r.get('desc') or ''))).strip()
 
@@ -798,7 +815,7 @@ class Compra:
         """Cocina una receta en una casa tuya: gasta los ingredientes, pasa el tiempo, decide cómo sale, te sirve una ración
         y guarda las demás en la nevera. Devuelve la frase con lo que ha pasado, o None si falta algo (y lo dice). Con
         `mano` (1 de categoría, 0 normal, -1 quemado), cómo sale lo deciden tus pasos (cocina_pasos.py) y no el azar."""
-        if IP.bloquear(self):
+        if IP.bloquear(self) or not aparatos_casa.cocina_lista(self, casa, r):
             return None
         j = self.j
         faltan = self.receta_falta(casa, r)
@@ -815,7 +832,7 @@ class Compra:
             lote["n"] = int(lote["n"]) - 1
             if lote["n"] <= 0:
                 lista.remove(lote)
-        self.pasar_horas(_num(r, "minutos", 20) / 60.0)
+        self.pasar_horas(minutos(self, casa, r) / 60.0)
         equipada = "cocina" in sistemas.muebles_de(j, casa)
         practica = max(0.0, min(100.0, float(j.cocina_practica or 0.0)))
         calidad = 0
@@ -833,6 +850,8 @@ class Compra:
                  "hambre": round(min(100.0, _num(r, "hambre") * f), 1), "sed": round(_num(r, "sed"), 1),
                  "salud": round(_num(r, "salud") * f * (1.0 + AJ("equipada_salud") / 100.0 if equipada else 1.0), 1),
                  "animo": round(_num(r, "animo") + (AJ("animo_especial") if calidad > 0 else -AJ("animo_quemado") if calidad < 0 else 0), 1)}
+        if r.get("bebida"):
+            plato["bebida"] = True
         raciones = max(1, int(_num(r, "raciones", 1)))
         nivel0 = nivel_cocina(self)
         j.cocina_practica = min(100.0, practica + AJ("practica_plato"))

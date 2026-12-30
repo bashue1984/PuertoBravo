@@ -701,7 +701,7 @@ li { margin-bottom: .3em; }
 <li>La duración del día: los minutos reales de cada duración (corto, normal, largo y muy largo) y los límites de a tu gusto.</li>
 </ul>
 <h3>Las tiendas y la casa (1.8.9)</h3>
-<p>Está en tiendas_casa.json, con siete secciones, tras Ropa sucia y olor:</p>
+<p>Las secciones originales de tiendas_casa.json aparecen tras Ropa sucia y olor.</p>
 <ul>
 <li>La cesta de las tiendas de ropa: frases (cesta_ropa).</li>
 <li>El calzado que se gasta y lo inservible (calzado_gasto): el desgaste por kilómetro y por día, lo que multiplica la lluvia, desde qué tanto por ciento queda algo inservible, lo despacio que se anda con el calzado roto y las frases.</li>
@@ -710,6 +710,19 @@ li { margin-bottom: .3em; }
 <li>Los sitios que no te dejan entrar con mala pinta (puerta_sucio): los tipos de lugar que se fijan en suave y en realista, los lugares sueltos que se fijan siempre o nunca, y las frases.</li>
 <li>La comida desde el coche: números y frases (ventanilla_comida): los días que aguanta, el recargo, los sonidos y las frases. Los sitios que la tienen se marcan en su lugar, con Se puede pedir desde el coche; el lugar tiene que tener carta.</li>
 </ul>
+<h3 id="redes-y-aparatos">Redes, limpieza, hacienda y aparatos domésticos</h3>
+<p>Prueba estos cambios sin conexión. Activa <code>servicios_urbanos</code> para los suministros y las tareas. Para probar <code>hacienda_local</code>, gobierna como alcalde con efectos municipales.</p>
+<ul>
+<li>En <code>redes_urbanas.json</code>, edita la entrada de <code>redes_urbanas</code> con identificador <code>reglas</code>. Ajusta la demanda eléctrica (<code>demanda</code>), los días entre averías (<code>entre_cortes</code>), el coste de los planos (<code>investigar</code>), el radio en metros (<code>radio</code>) y la paga por revisión (<code>paga</code>).</li>
+<li>En <code>saneamiento.json</code> hay tres secciones. En <code>saneamiento</code>, usa la entrada <code>reglas</code>. <code>capacidad</code> y <code>acumulacion</code> fijan el máximo por punto y los residuos diarios. <code>minutos</code> y <code>paga</code> dan el tiempo por uso y los euros por unidad. <code>radio</code> y <code>radio_vehiculo</code> son las distancias de trabajo a pie y en vehículo.</li>
+<li>En <code>productos_limpieza</code>, indica el <code>precio</code> del envase y sus <code>dosis</code>. Escribe una opción por línea en <code>tareas</code>. Se admiten <code>lavar</code>, <code>cocina</code>, <code>polvo</code>, <code>bano</code>, <code>fregar</code> y <code>arma</code>.</li>
+<li>En <code>hacienda_local</code>, edita <code>municipio</code>. <code>fiscal</code> y <code>donativos</code> son porcentajes del presupuesto base. <code>honradez</code> y <code>paz</code> aumentan los donativos. <code>variacion</code> y <code>limite</code> regulan el cambio diario de los precios y su desviación máxima. <code>aprobacion</code> y <code>prestigio</code> premian las aportaciones personales.</li>
+<li>En <code>constructor.json</code>, sección <code>maquinas_limpieza</code>, empieza cada identificador con <code>urb_</code>. Elige <code>tarea</code> y <code>energia</code>. Pon <code>cargador</code> a cero solo con <code>manual</code>. <code>rendimiento</code> admite de 1 a 3 unidades por pasada. Activa <code>vaiven</code> para exigir dos pulsaciones. Equipos y productos comparten los campos de combate <code>dano</code>, <code>alcance</code> y <code>cadencia</code>.</li>
+<li>En <code>tiendas_casa.json</code>, agrupa los modelos de <code>aparatos_casa</code> por <code>uso</code>. <code>desde</code> es el primer año de serie. <code>luz</code> y <code>agua</code> marcan los suministros necesarios. <code>estudio</code> y <code>obra</code> se miden en horas. Según el uso, <code>tiempo</code> indica minutos, días de congelación o porcentaje del tiempo de cocción.</li>
+<li>En <code>recetas_aparatos</code>, escribe en <code>aparatos</code> un uso por línea, por ejemplo <code>fregadero</code> y <code>exprimidor</code>. Marca <code>bebida</code> para las bebidas.</li>
+<li>En <code>fabricas_alimentos</code>, conserva los identificadores de ubicación. Vincula <code>ingredientes</code> y <code>producto</code> a <code>productos</code> de <code>vida.json</code>. Ajusta <code>horas</code> y <code>unidades</code> por tanda y <code>venta</code> por unidad. <code>f_matadero</code> recibe ganado.</li>
+</ul>
+<p>En <code>trucos.json</code>, los interruptores <code>electricidad_infinita</code>, <code>internet_infinito</code> y <code>construccion_instantanea</code> solo funcionan sin conexión.</p>
 <h3>Los inquilinos, la Nochevieja en la plaza y el relevo al morir (1.8.4)</h3>
 <p>El trato con tus inquilinos está en inquilinos.json, con cuatro secciones, tras las de vender una casa:</p>
 <ul>

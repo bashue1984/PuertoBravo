@@ -24,7 +24,7 @@ import random
 import pygame
 
 from . import carretera as C, carretera_a_pie as PIE, carretera_consultas as CON, carretera_entorno as ENT, carretera_trayecto as T, combustible, menus_contrabando, mundo as M, tiempo_real, ventanillas as VE
-from . import vehiculos_electricos as EL
+from . import vehiculos_electricos as EL, redes_urbanas
 from .carretera import AJ
 from .formato import euros
 from . import estres_personas as EP
@@ -937,6 +937,8 @@ def menu_parada(viaje, q, antes=None):
         if not p.gasta(v):
             return tr("Tu vehículo no gasta combustible: con el combustible quitado en Opciones, no hace falta.")
         if EL.electrico(v.modelo):                               # un eléctrico, en el punto de carga del área (vehiculos_electricos.py)
+            if not redes_urbanas.suministro(p, "luz"):
+                return tr("Sin electricidad. Revisa los servicios urbanos en el inventario.")
             n = p.repostar(v, None, precio=EL.precio_kwh())
             if not n:
                 return tr("La batería ya está llena.") if p.litros(v) > 0 else ""

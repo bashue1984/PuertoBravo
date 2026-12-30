@@ -1,7 +1,7 @@
 """Las pantallas de la mente y la vida que sigue (1.8.3, mente.py y vida_sigue.py): los pensamientos, el diario, los
 gustos de tu gente, cómo estás por dentro, la crisis de estrés, la terapia, la lavadora y la lavandería, la notaría con
 el testamento, las respuestas que abren las voces interiores y los temas de conversación con chispa o frenazo."""
-from . import estres_personas as EP
+from . import aparatos_casa, productos_limpieza, estres_personas as EP
 from .i18n import tr
 from .formato import euros
 from . import mente as MN
@@ -203,8 +203,12 @@ def opciones_lugar(p, l, menu):
         extra.append(_opcion_testamento(p))
     from .mudanza import es_hogar
     if VS.ropa_activa(p) and es_hogar(p, l):                    # también en casa de tu pareja, si vives allí (mudanza.py)
-        extra.append(Opcion(tr("Poner la lavadora"), lambda: app.decir(p.vs_lavar(False)[1], True), callado=True,
-                            ayuda=tr("Gratis, en una hora: toda tu ropa limpia. Cada lavado la gasta un poco.")))
+        if aparatos_casa.equipo(p, l, "ropa"):
+            extra.append(aparatos_casa.lavado(p, l, productos_limpieza))
+            extra.extend(aparatos_casa.acabar_colada(p, l, uso) for uso in ("secado", "plancha") if aparatos_casa.equipo(p, l, uso))
+        else:
+            extra.append(Opcion(tr("Poner la lavadora"), lambda: app.decir(p.vs_lavar(False)[1], True), callado=True,
+                                ayuda=tr("Gratis, en una hora: toda tu ropa limpia. Cada lavado la gasta un poco.")))
     pos = max(0, len(menu.opciones) - 1)
     menu.opciones[pos:pos] = extra
 

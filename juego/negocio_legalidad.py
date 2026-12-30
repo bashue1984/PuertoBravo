@@ -1,7 +1,7 @@
 """Procedencia comercial por título canónico; las consultas no mueven bienes."""
 from . import premisas_identidad as PI, espiritu_estado as E, posesion_estado as PE
 from .i18n import tr
-from . import pacifismo, titulos_comerciales
+from . import pacifismo, titulos_comerciales, hacienda_local as HL
 
 TIPOS = ("exportacion", "contrabando", "taller_armas")
 _CLASES = {}
@@ -204,12 +204,12 @@ def repartir(p, ingresos):
         ingresos = {lid: n for lid, n in ingresos.items() if not criminal(p, p.lugares.get(lid))}
     total = sum(ingresos.values())
     if total <= 0 or not datos(p).get("modos"):
-        return p.repartir_ingresos_negocios(total)
+        return HL.repartir(p, total, ingresos)
     j = p.j
     antes = dict(j.cajas)
     saldo = j.dinero + j.banco
     recoger = j.cobro_negocios == "recoger"
-    p.repartir_ingresos_negocios(total)
+    HL.repartir(p, total, ingresos)
     if recoger:
         for lid in ingresos:
             reservar(p, lid, j.cajas.get(lid, 0) - antes.get(lid, 0))

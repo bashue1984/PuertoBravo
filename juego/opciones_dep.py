@@ -329,7 +329,7 @@ FOTO = ("dificultad", "velocidad_juego", "tiempo_extra", "reflejos_solos", "punt
         "voces_interiores", "estres", "diario_personal", "gustos_cumples", "ropa_olor", "ropa_sangre", "ropa_arreglos", "puerta_sucio", "limpiar_casa", "limpieza_convive", "patio_casa", "anuncio_radio",
         "persecucion_agua", "asaltos_locales", "mascaras", "captura_bandas", "captura_trato", "animales_sueltos", "devolver_perdido", "cocina_pasos", "turnos_hosteleria", "turnos_dificultad", "turnos_reloj", "ventanilla_comida", "peinarse", "envejecer", "muerte_permanente", "muerte_permanente_relevo", "fans_prensa",
         "testigos", "rivales", "pruebas_crimen", "rumores_calle", "conspiraciones", "familia_peligro", "secuestro_hijos", "precios_receptador", "localizador_receptadores", "vigilancia_fondo", "grupos_ciudad",
-        "secretos_favores", "politica_municipal", "alcaldia", "alcaldia_campana", "alcaldia_crisis", "alcaldia_asuntos", "alcaldia_corrupcion", "alcaldia_sin_elecciones", "aparatos_reparto", "portatil_bateria", "portatil_perdida",
+        "secretos_favores", "politica_municipal", "alcaldia", "alcaldia_campana", "alcaldia_crisis", "alcaldia_asuntos", "alcaldia_corrupcion", "alcaldia_sin_elecciones", "hacienda_local", "aparatos_reparto", "portatil_bateria", "portatil_perdida",
         "mesa_brisca", "mesa_tute", "mesa_mus", "mesa_parchis", "mesa_ajedrez", "mesa_truco", "mesa_chinchon", "mesa_escoba", "mesa_guerra", "bingo", "tragaperras_historia", "casino_caballos", "mesa_dificultad", "mesa_apuestas", "mus_senas", "karaoke", "torneos", "modo_guardar", "exploracion",
         "narrador_sucesos", "narrador_buenos_dias", "calma_peligro", "periodico_manana", "tertulia_radio", "cronica_ciudad", "tiempo_variado", "temporales",
         "niebla_radar", "estaciones_ciudad", "fiestas_calendario", "nochevieja_plaza", "mision_al_entrar", "protector_bordes", "avisos_amenaza",
@@ -337,7 +337,7 @@ FOTO = ("dificultad", "velocidad_juego", "tiempo_extra", "reflejos_solos", "punt
         "pareja_se_entera", "cafeina", "venta_casas", "inquilinos_trato", "tope_ingresos", "embarazo_imprevisto", "celos_pareja", "planes_amigos",
         "permitir_trucos", "trucos_amigos", "aliados_policia", "busqueda_laboratorio", "atracos_noche", "desarmar", "familia_ritmo", "gato_comida", "gato_trucos", "gato_aranazo", "mascotas_escapan", "casa_hijos", "casa_hijos_enfado", "familia_tiempo", "familia_cuidados",
         "epoca_presente", "ventanillas", "golpes_vehiculo", "taxi_llaves", "grua_llaves", "alquiler_oficio_dias", "aficiones_material", "instituto", "permiso_salir",
-        "ganaderia", "retirada_veterinaria", "ganado_aprovechar", "apicultura", "riesgos_campo", "campo_vida", "casa_rural", "campo_conflictos", "campo_crimen", "servicios_rurales", "emergencias_campo", "farmacia_clinica",
+        "ganaderia", "retirada_veterinaria", "ganado_aprovechar", "apicultura", "riesgos_campo", "campo_vida", "casa_rural", "campo_conflictos", "campo_crimen", "servicios_urbanos", "servicios_rurales", "emergencias_campo", "farmacia_clinica",
         "perfil_juego", "perfil_previo")
 
 

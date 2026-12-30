@@ -20,6 +20,7 @@ avisa, se apaga o no). Subsistema p.sis.movil; el estado en j.movil_vivo (estado
 import random
 
 from . import contenido
+from . import redes_urbanas as RU
 from .i18n import tr
 from . import baterias_truco as BI
 from .ajustes import Ajustes
@@ -116,6 +117,11 @@ class Movil(Subsistema):
 
     def cobertura(self):
         p = self.p
+        if RU.disponible(p):
+            if p.truco_fuente("internet_infinito"):
+                return True
+            if not RU.movil(p):
+                return False
         try:
             return getattr(p.mundo, "tipo", "") not in ("mar", "recinto")
         except AttributeError:
@@ -141,7 +147,8 @@ class Movil(Subsistema):
         st = self.st()
         if self.modo_bateria() == "no" or float(st.bateria) >= 100:
             return
-        st.bateria = min(100.0, float(st.bateria) + AJ("carga_hora") * horas)
+        if self.p.j.veh is not None or RU.suministro(self.p, "luz"):
+            st.bateria = min(100.0, float(st.bateria) + AJ("carga_hora") * horas)
 
     def bateria_txt(self):
         if self.modo_bateria() == "no":

@@ -428,8 +428,8 @@ def opciones(app, abrir=True, construir=False):
                         "y consultar todas las teclas y los botones que tienes ahora.")), serie.EN_TECLAS_Y_MANDO),
         seccion(tr("Movimiento y conducción"), [
             lista("movimiento", tr("Movimiento a pie"), tr("En modo brújula el oído mira siempre al norte. Con giros, el sonido gira contigo.")),
-            si_no("correr_alternar", tr("Correr con una pulsación, sin mantener la tecla"),
-                  tr("Con sí, una pulsación de Mayúsculas te pone a correr y otra te devuelve al paso, sin tener que mantenerla. Con no, corres mientras la mantienes pulsada.")),
+            si_no("correr_por_defecto", tr("Correr por defecto"), tr("Al mantener una dirección a pie corres sin Mayúsculas. Al soltarla paras. Siguen contando el aliento, las heridas y la postura.")),
+            si_no("correr_alternar", tr("Correr con una pulsación, sin mantener la tecla"), tr("Con sí, una pulsación de Mayúsculas te pone a correr y otra te devuelve al paso, sin tener que mantenerla. Con no, corres mientras la mantienes pulsada.")),
             lista_p("aguante_correr", tr("Aguante al correr"),
                     {"normal": tr("normal"), "poco": tr("poco, te cansas enseguida"), "mucho": tr("mucho, aguantas corriendo largo rato"), "sin": tr("sin cansancio, corres sin límite como antes")},
                     tr("Corriendo con Mayúsculas se gasta el aliento, y andando o parad[o|a] se recupera. Cuando se acaba pasas a andar sol[o|a], el juego lo dice y se oye tu respiración agitada; "

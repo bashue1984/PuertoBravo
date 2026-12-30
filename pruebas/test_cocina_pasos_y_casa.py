@@ -200,7 +200,8 @@ def test_la_empresa_de_limpieza_cobra_y_no_sube_el_animo(robot):
 
 
 def test_la_pareja_se_queja_solo_con_realista(robot):
-    p = partida(robot, limpiar_casa="suave")
+    # Las dos valoraciones necesitan la misma casa sucia, sin una limpieza aleatoria entre ambas.
+    p = partida(robot, limpiar_casa="suave", limpieza_convive="no")
     casa = _mia(p)
     cl = p.sis.casa_limpia
     pers = p.datos["social"][0] if p.datos.get("social") else None

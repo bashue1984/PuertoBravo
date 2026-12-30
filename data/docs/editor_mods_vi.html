@@ -676,7 +676,7 @@ li { margin-bottom: .3em; }
 <li>Độ dài của ngày: số phút thực của mỗi độ dài (ngắn, bình thường, dài và rất dài) và các giới hạn của tùy ý.</li>
 </ul>
 <h3>Cửa hàng và ngôi nhà (1.8.9)</h3>
-<p>Nằm trong tiendas_casa.json, với bảy mục, sau Quần áo bẩn và mùi:</p>
+<p>Các mục ban đầu của tiendas_casa.json nằm sau Quần áo bẩn và mùi.</p>
 <ul>
 <li>Giỏ hàng của cửa hàng quần áo: câu thoại (cesta_ropa).</li>
 <li>Giày dép mòn dần và những thứ không còn dùng được (calzado_gasto): độ mòn theo mỗi ki-lô-mét và mỗi ngày, mưa nhân độ mòn lên bao nhiêu, từ bao nhiêu phần trăm thì một món không còn dùng được, đi chậm đến đâu khi giày dép đã hỏng và các câu thoại.</li>
@@ -685,6 +685,19 @@ li { margin-bottom: .3em; }
 <li>Những nơi không cho bạn vào khi trông nhếch nhác (puerta_sucio): các loại địa điểm để ý ở mức nhẹ và ở mức chân thực, các địa điểm riêng lẻ luôn để ý hoặc không bao giờ để ý, và các câu thoại.</li>
 <li>Đồ ăn mua từ trong xe: con số và câu thoại (ventanilla_comida): số ngày món ăn để được, phụ phí, âm thanh và các câu thoại. Những nơi có quầy bán qua cửa xe được đánh dấu ngay ở địa điểm của chúng, bằng Có thể gọi món từ trong xe; địa điểm đó phải có thực đơn.</li>
 </ul>
+<h3 id="redes-y-aparatos">Mạng lưới đô thị, vệ sinh, tài chính và thiết bị gia đình</h3>
+<p>Hãy thử các thay đổi khi chơi ngoại tuyến. Bật <code>servicios_urbanos</code> để dùng dịch vụ và nhận việc. Để thử <code>hacienda_local</code>, hãy làm thị trưởng và bật tác động của chính sách đô thị.</p>
+<ul>
+<li>Trong <code>redes_urbanas.json</code>, sửa mục <code>redes_urbanas</code> có mã <code>reglas</code>. Đặt nhu cầu điện (<code>demanda</code>), số ngày giữa hai sự cố (<code>entre_cortes</code>), giá bản vẽ (<code>investigar</code>), bán kính phục vụ tính bằng mét (<code>radio</code>) và tiền công mỗi lần kiểm tra (<code>paga</code>).</li>
+<li>Tệp <code>saneamiento.json</code> có ba phần. Trong phần <code>saneamiento</code>, dùng mục <code>reglas</code>. <code>capacidad</code> đặt giới hạn tại mỗi điểm và <code>acumulacion</code> đặt lượng rác mỗi ngày. <code>minutos</code> là số phút mỗi lần dùng và <code>paga</code> là số euro mỗi đơn vị. <code>radio</code> và <code>radio_vehiculo</code> đặt phạm vi làm việc khi đi bộ và khi lái xe.</li>
+<li>Trong <code>productos_limpieza</code>, nhập giá mỗi gói (<code>precio</code>) và số lần dùng (<code>dosis</code>). Trong <code>tareas</code>, nhập mỗi lựa chọn trên một dòng. Các lựa chọn gồm <code>lavar</code>, <code>cocina</code>, <code>polvo</code>, <code>bano</code>, <code>fregar</code> và <code>arma</code>.</li>
+<li>Trong <code>hacienda_local</code>, sửa mục <code>municipio</code>. <code>fiscal</code> và <code>donativos</code> tính theo phần trăm ngân sách cơ sở. <code>honradez</code> và <code>paz</code> làm tăng tiền quyên góp. <code>variacion</code> đặt mức thay đổi giá mỗi ngày và <code>limite</code> giới hạn độ lệch so với giá gốc. <code>aprobacion</code> và <code>prestigio</code> là phần thưởng khi đóng góp tiền riêng.</li>
+<li>Trong <code>constructor.json</code>, ở phần <code>maquinas_limpieza</code>, bắt đầu mỗi mã bằng <code>urb_</code>. Chọn <code>tarea</code> và <code>energia</code>. Chỉ đặt <code>cargador</code> bằng không với <code>manual</code>. <code>rendimiento</code> cho phép từ 1 đến 3 đơn vị mỗi lượt. Bật <code>vaiven</code> để yêu cầu nhấn hai lần. Thiết bị và sản phẩm dùng chung các trường chiến đấu <code>dano</code>, <code>alcance</code> và <code>cadencia</code>.</li>
+<li>Trong <code>tiendas_casa.json</code>, nhóm các mẫu ở phần <code>aparatos_casa</code> theo <code>uso</code>. <code>desde</code> là năm đầu tiên trang bị mẫu đó theo tiêu chuẩn. <code>luz</code> và <code>agua</code> cho biết các nguồn cung cần thiết. <code>estudio</code> và <code>obra</code> tính bằng giờ. Tùy công dụng, <code>tiempo</code> là số phút, số ngày cấp đông hoặc tỷ lệ phần trăm thời gian nấu.</li>
+<li>Trong <code>recetas_aparatos</code>, nhập mỗi công dụng trên một dòng ở trường <code>aparatos</code>, chẳng hạn <code>fregadero</code> và <code>exprimidor</code>. Đánh dấu <code>bebida</code> cho đồ uống.</li>
+<li>Trong <code>fabricas_alimentos</code>, giữ nguyên mã địa điểm. Liên kết <code>ingredientes</code> và <code>producto</code> với <code>productos</code> trong <code>vida.json</code>. Đặt <code>horas</code> và <code>unidades</code> cho mỗi mẻ và <code>venta</code> cho mỗi đơn vị. <code>f_matadero</code> nhận vật nuôi.</li>
+</ul>
+<p>Trong <code>trucos.json</code>, các công tắc <code>electricidad_infinita</code>, <code>internet_infinito</code> và <code>construccion_instantanea</code> chỉ có tác dụng khi chơi ngoại tuyến.</p>
 <h3>Người thuê nhà, Giao thừa ở quảng trường và người kế nghiệp khi chết (1.8.4)</h3>
 <p>Cư xử với người thuê nhà nằm trong inquilinos.json, với bốn mục, sau các mục về bán nhà:</p>
 <ul>

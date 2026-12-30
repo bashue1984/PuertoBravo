@@ -6,7 +6,7 @@ import random
 
 import pygame
 
-from . import aspersores, cocina_pasos, compra as C
+from . import aparatos_casa as AC, aspersores, cocina_pasos, compra as C
 from . import alimentos_infinitos as AI, comida_lotes as CL
 from . import recursos_infinitos as RI, espiritu_estado as EE
 from . import trucos_supervivencia as TS
@@ -250,6 +250,8 @@ def menu_cocina(p, casa, de_siempre=None, aviso_extra=""):
     def grifo():
         if p.j is not j or p.app.partida is not p or IP.bloquear(p):
             return
+        if not AC.funciona(p, AC.equipo(p, casa, "fregadero")):
+            return
         if j.sed < 15 and not TS.alimentacion_libre(p):
             app.decir(tr("Ahora no tienes sed."), True)
         else:
@@ -275,7 +277,12 @@ def menu_cocina(p, casa, de_siempre=None, aviso_extra=""):
         if de_siempre is not None:
             lista.append(Opcion(tr("Comer algo rápido de lo que haya por casa"), lambda: de_siempre(""), callado=True,
                                 ayuda=tr("Lo de siempre: una vez al día, te preparas cualquier cosa y recuperas salud. No gasta nada de la despensa.")))
-        lista.append(Opcion(tr("Beber agua del grifo"), grifo, callado=True, ayuda=tr("En casa, el agua no falta: quita toda la sed.")))
+        pila = AC.equipo(p, casa, "fregadero")
+        lista.append(Opcion(tr("Beber agua del grifo") if not pila or pila["id"] == "grifo" else tr("Beber agua. {a}").format(a=pila["nombre"]),
+                            grifo, callado=True, ayuda=tr("Un vaso de agua quita toda la sed.")))
+        if pila and p.datos.get("recetas_aparatos"):
+            lista.append(Opcion(tr("Bebidas y platos elaborados"), lambda: menu_recetas(p, casa, elaboradas=True),
+                                ayuda=tr("Zumos, batidos, infusiones y platos de varios pasos. F1 en cada receta indica ingredientes y aparatos.")))
         lista.append(Opcion(lambda: tr('Recetas y tu mano en la cocina: nivel {nivel_cocina} de 10').format(nivel_cocina=(C.nivel_cocina(p))), lambda: menu_recetario(p),
                             ayuda=tr("Qué lleva cada receta, cuánto tarda y cuánto alimenta, y cuántos platos llevas cocinados. Tu nivel sube con cada plato.")))
         return lista
@@ -346,6 +353,8 @@ def menu_sitio(p, casa, sitio):
                 ops.append(Opcion(tr("Es para cocinar: se usa en las recetas"), ayuda=p.producto_ayuda(p.producto(lote["id"]))))
                 ops.append(Opcion(tr("Llevarte una unidad encima"), llevar, callado=True, ayuda=tr("Para llevarla a la cocina de otra casa tuya.")))
             ops.extend(aspersores.opciones_lote(p, lote, casa))
+            if sitio == "nevera" and CL.alimento(p, lote):
+                ops.extend(AC.congelar(p, casa, lote, lambda: app.cerrar(sub)))
             ops.append(Opcion(tr("Tirarlo todo a la basura"), tirar, callado=True, ayuda=tr("Tiras todo lo que queda de esto, de una vez y sin preguntar. No se puede deshacer.")))
             sub = Menu(app, lambda: p.lote_txt(lote) if lote in lotes else info["nombre"], ops)
             app.abrir(sub)
@@ -358,7 +367,7 @@ def menu_sitio(p, casa, sitio):
     app.abrir(Menu(app, lambda: tr('{nombre}: {_total} de {sitio_capacidad}').format(nombre=(nombre), _total=(p._total(p.de_sitio(casa, sitio))), sitio_capacidad=(p.sitio_tope_txt(casa, sitio))), ops, intro=aviso or None))
 
 
-def menu_recetas(p, casa):
+def menu_recetas(p, casa, elaboradas=False):
     if desviar(p):
         return
     app, j = p.app, p.j
@@ -372,16 +381,22 @@ def menu_recetas(p, casa):
                 app.son("error")
                 app.decir(tr('Para {lower} te falta {_junta}.').format(lower=(r['nombre'].lower()), _junta=(_junta(faltan))), True)
                 return
+            if not AC.cocina_lista(p, casa, r):
+                return
             app.cerrar(m)
             app.abrir((Cocinando if cocina_pasos.modo(p) == "no" else cocina_pasos.CocinaPasos)(p, casa, r))
         return f
 
     def ops():
         lista = []
-        for r in sorted(C.recetas(p), key=lambda r: bool(p.receta_falta(casa, r))):
+        recetas = p.datos.get("recetas_aparatos", ()) if elaboradas else C.recetas(p)
+        for r in sorted(recetas, key=lambda r: bool(p.receta_falta(casa, r))):
             faltan = p.receta_falta(casa, r)
-            lista.append(Opcion(tr('{nombre}: {_cuantos}, {int} minutos. ').format(nombre=(r['nombre']), _cuantos=(_cuantos(int(C._num(r, 'raciones', 1)), 'ración', 'raciones')), int=(int(C._num(r, 'minutos', 20))))
-                                + (tr("Tienes todo") if not faltan else tr('Te falta {_junta}').format(_junta=(_junta(faltan)))), hacer(r), ayuda=p.receta_txt(r), callado=True))
+            ayuda = p.receta_txt(r, casa)
+            if elaboradas:
+                ayuda += " " + tr("Aparatos y utensilios. {lista}.").format(lista=_junta([a["nombre"] for a in AC.pasos_receta(p, casa, r)]))
+            lista.append(Opcion(tr('{nombre}: {_cuantos}, {int} minutos. ').format(nombre=(r['nombre']), _cuantos=(_cuantos(int(C._num(r, 'raciones', 1)), 'ración', 'raciones')), int=int(C.minutos(p, casa, r)))
+                                + (tr("Tienes todo") if not faltan else tr('Te falta {_junta}').format(_junta=(_junta(faltan)))), hacer(r), ayuda=ayuda, callado=True))
         return lista
     m = Menu(app, tr('Qué cocinas. Mano en la cocina: nivel {nivel_cocina} de 10').format(nivel_cocina=(C.nivel_cocina(p))), ops, intro=tr("Primero, las que puedes hacer ahora"))
     app.abrir(m)
@@ -400,12 +415,16 @@ class Cocinando:
         fuego = C.FUEGOS.get(receta.get("fuego"), C.FUEGOS["hervir"])[1]
         self.pasos = [(0.0, "cocina_cortar")] + ([(1.7, fuego)] if fuego else [])
         self.dura = 4.3 if fuego else 1.9
+        aparatos = AC.pasos_receta(p, casa, receta)
+        if aparatos:
+            self.pasos = [(i * 1.4, a["sonido"]) for i, a in enumerate(aparatos)]
+            self.dura = len(aparatos) * 1.4
         self.t = 0.0
         self.hecho = False
         self.texto = None
 
     def al_entrar(self):
-        self.app.decir(tr('Te pones a cocinar {lower}: {int} minutos.').format(lower=(self.r['nombre'].lower()), int=(int(C._num(self.r, 'minutos', 20)))), True)
+        self.app.decir(tr('Te pones a cocinar {lower}: {int} minutos.').format(lower=self.r["nombre"].lower(), int=int(C.minutos(self.p, self.casa, self.r))), True)
 
     def tecla(self, ev):
         if ev.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE, pygame.K_ESCAPE):

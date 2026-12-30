@@ -25,6 +25,7 @@ import time
 
 from . import afluencia, alquiler, clientela, cotizacion, contenido, epocas, fiestas, honrado, menus_mercado, venta_lugares
 from . import mundo as M
+from . import hacienda_local as HL
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -448,7 +449,7 @@ class MercadoPrecios(Subsistema):
         clientes = (None if self.en_red() else afluencia.clientes_estimados(self.p, l, f)) or max(1, int(round(clientela.AJ("clientes_dia") * clientela.AJ("compra_pct") / 100.0 * max(0.1, f))))
         sueldo = int(base * honrado.AJ("encargado_sueldo") / 100.0)
         imp = 0
-        if not self.en_red() and self.p.hon_impuestos():
+        if not self.en_red() and self.p.hon_impuestos() and not HL.exento(self.p, l):
             imp = int(round(bruto * honrado.AJ("impuesto_negocio") / 100.0 * self.p.po_factor("impuestos")))
         neto = max(0, int(round(bruto - sueldo - imp)))
         m = AJ("margen_pct") / 100.0
@@ -470,7 +471,7 @@ class MercadoPrecios(Subsistema):
         vacio = int(round(renta * alquiler.AJ("retraso_prob") / 100.0))
         arreglos = int(round(renta * alquiler.AJ.entero("desperfecto_dias") * alquiler.AJ("desperfecto_prob") / 100.0))
         imp = 0
-        if p.hon_impuestos():
+        if p.hon_impuestos() and not HL.exento(p, l):
             imp = int(round(int(l.get("precio", 0) or 0) * honrado.AJ("impuesto_casa") / 10000.0 * p.po_factor("impuestos") / max(1, honrado.AJ.entero("cobro_dias"))))
         neto = max(0, renta - vacio - arreglos - imp)
         v = alquiler.AJ("variacion") / 100.0

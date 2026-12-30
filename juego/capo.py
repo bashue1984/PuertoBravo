@@ -402,7 +402,7 @@ class Capo:
         if con_baul is not None and con_baul.id not in casas_robo:
             casas_robo.append(con_baul.id)
         for casa_id in casas_robo:
-            prob = AJ("robo_casa_prob") * (1 - self._mueble(casa_id, "contra_robos") / 100.0) * (1 - self.sis.seguridad.reduce_robo(casa_id)) * self.sis.marli.hogar()      # la seguridad contratada; El Guardián del Hogar de Marli
+            prob = AJ("robo_casa_prob") * self.sis.seguridad.riesgo_casa(casa_id)
             if random.random() * 100 < prob and not self.sis.mascotas.repele("lugar", casa_id):      # un perro que guarda la casa lo puede impedir (perros_guardia.py)
                 t = self._robo_casa(casa_id)
                 if t:

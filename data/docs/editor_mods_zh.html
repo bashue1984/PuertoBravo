@@ -695,7 +695,7 @@ li { margin-bottom: .3em; }
 <li>一天时长：各档（短、正常、长、很长）的现实分钟数，以及自定义范围。</li>
 </ul>
 <h3>商店与家（1.8.9）</h3>
-<p>位于 tiendas_casa.json，共七个分类，置于“脏衣服和体味”之后：</p>
+<p>tiendas_casa.json 的原有分类位于“脏衣服和体味”之后。</p>
 <ul>
 <li>服装店的购物篮：语句（cesta_ropa）。</li>
 <li>鞋子的磨损与报废（calzado_gasto）：每公里和每天的磨损，下雨时乘以多少，磨损到百分之几算报废，穿破鞋走路慢多少，以及语句。</li>
@@ -704,6 +704,19 @@ li { margin-bottom: .3em; }
 <li>邋遢时不让你进门的场所（puerta_sucio）：设为轻柔和写实时会在意的地点类型，总是在意或从不在意的个别地点，以及语句。</li>
 <li>在车上点餐：数值与语句（ventanilla_comida）：食物能放几天、加价、声音和语句。有车窗口的场所在其地点里用“可以在车上点餐”标记；该地点必须有菜单。</li>
 </ul>
+<h3 id="redes-y-aparatos">市政管网、清洁、财政与家用电器</h3>
+<p>请在离线模式下测试改动。启用 <code>servicios_urbanos</code> 即可使用公共服务和参加市政工作。要测试 <code>hacienda_local</code>，请担任市长并开启市政政策效果。</p>
+<ul>
+<li>在 <code>redes_urbanas.json</code> 的 <code>redes_urbanas</code> 中编辑标识符为 <code>reglas</code> 的条目。可设置用电需求（<code>demanda</code>）、故障间隔天数（<code>entre_cortes</code>）、图纸费用（<code>investigar</code>）、以米为单位的服务半径（<code>radio</code>）和每次检查的报酬（<code>paga</code>）。</li>
+<li><code>saneamiento.json</code> 有三个部分。在 <code>saneamiento</code> 中使用 <code>reglas</code> 条目。<code>capacidad</code> 设置每处的容量上限，<code>acumulacion</code> 设置每天新增的垃圾量。<code>minutos</code> 表示每次操作需要的分钟数，<code>paga</code> 表示每单位的报酬，单位为欧元。<code>radio</code> 和 <code>radio_vehiculo</code> 分别设置步行和驾车时的工作距离。</li>
+<li>在 <code>productos_limpieza</code> 中填写每包价格（<code>precio</code>）和可用次数（<code>dosis</code>）。在 <code>tareas</code> 中每行填写一个选项。可选值为 <code>lavar</code>、<code>cocina</code>、<code>polvo</code>、<code>bano</code>、<code>fregar</code> 和 <code>arma</code>。</li>
+<li>在 <code>hacienda_local</code> 中编辑 <code>municipio</code>。<code>fiscal</code> 和 <code>donativos</code> 表示占基础预算的百分比。<code>honradez</code> 和 <code>paz</code> 会增加捐款。<code>variacion</code> 设置每日价格变动幅度，<code>limite</code> 限制相对基准价格的最大偏差。<code>aprobacion</code> 和 <code>prestigio</code> 用于奖励个人出资。</li>
+<li>在 <code>constructor.json</code> 的 <code>maquinas_limpieza</code> 中，每个标识符均以 <code>urb_</code> 开头。选择 <code>tarea</code> 和 <code>energia</code>。<code>cargador</code> 仅在使用 <code>manual</code> 时设为零。<code>rendimiento</code> 允许每次处理 1 至 3 个单位。启用 <code>vaiven</code> 后需要按两次键。设备和产品共用战斗字段 <code>dano</code>、<code>alcance</code> 和 <code>cadencia</code>。</li>
+<li>在 <code>tiendas_casa.json</code> 中，将 <code>aparatos_casa</code> 下的型号按 <code>uso</code> 分组。<code>desde</code> 表示该型号成为标准配置的第一年。<code>luz</code> 和 <code>agua</code> 指定所需的水电供应。<code>estudio</code> 和 <code>obra</code> 的单位是小时。根据用途，<code>tiempo</code> 表示分钟数、冷冻天数或烹饪时间的百分比。</li>
+<li>在 <code>recetas_aparatos</code> 的 <code>aparatos</code> 中每行填写一种用途，例如 <code>fregadero</code> 和 <code>exprimidor</code>。饮品请勾选 <code>bebida</code>。</li>
+<li>在 <code>fabricas_alimentos</code> 中保留原有的地点标识符。将 <code>ingredientes</code> 和 <code>producto</code> 关联到 <code>productos</code> 中的产品条目，该部分位于 <code>vida.json</code>。按批次设置 <code>horas</code> 和 <code>unidades</code>，按单件设置 <code>venta</code>。<code>f_matadero</code> 接收牲畜。</li>
+</ul>
+<p>在 <code>trucos.json</code> 中，<code>electricidad_infinita</code>、<code>internet_infinito</code> 和 <code>construccion_instantanea</code> 开关仅在离线模式下生效。</p>
 <h3>房客、广场上的跨年夜与死后的继任（1.8.4）</h3>
 <p>租客相处的内容在 inquilinos.json 中，共四个分类，位于卖房相关分类之后：</p>
 <ul>

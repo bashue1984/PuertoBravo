@@ -448,7 +448,7 @@ class VidaSigue:
             return ""
         return huecos(random.choice(_textos(m.get("frases")) or [""]), {"nombre": f.get("nombre", ""), "genero": f.get("genero", "h")})
 
-    def vs_lavar(self, en_lavanderia=False):
+    def vs_lavar(self, en_lavanderia=False, *, aparato=None, detergente=False):
         """La lavadora de casa o la lavandería: toda tu ropa limpia. Devuelve (hecho, frase)."""
         if en_lavanderia and not self.pagar(AJR.entero("lavanderia_precio")):
             return False, ""
@@ -457,7 +457,11 @@ class VidaSigue:
                 e["m"], e["sg"] = {}, {}
                 e.pop("sg_dicho", None)
                 if not self.truco("ropa_duradera"):
-                    e["g"] = min(100.0, _num(e.get("g")) + AJR("desgaste_lavado"))
+                    e["g"] = min(100.0, _num(e.get("g")) + AJR("desgaste_lavado") * (0.5 if detergente else 1))
+        if aparato:
+            self.son(aparato["sonido"], cat="interfaz", vol=0.6)
+            self.pasar_horas(aparato["tiempo"] / 60)
+            return True, aparato["frase"]
         self.son("lavadora", cat="interfaz", vol=0.6)
         if AJR("lavado_horas"):
             self.pasar_horas(AJR("lavado_horas"))

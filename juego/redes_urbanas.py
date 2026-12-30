@@ -1,0 +1,188 @@
+"""Producción, averías y acometidas locales, sin tocar el calendario ni el azar de la partida."""
+import math
+
+from .estado_redes import disponible, era, zona, punto, cuenta
+from .i18n import tr
+
+
+# Cada central aporta capacidad a la red pública. Las tomas privadas no se venden a la ciudad.
+CENTRALES = {
+    "carbon": (1880, 50, 3000, tr("Central de carbón")),
+    "hidraulica": (1880, 40, 3700, tr("Central hidroeléctrica")),
+    "diesel": (1895, 20, 1350, tr("Central diésel")),
+    "geotermica": (1910, 30, 4100, tr("Central geotérmica")),
+    "gas": (1940, 35, 3000, tr("Central de gas")),
+    "nuclear": (1955, 95, 12000, tr("Central nuclear")),
+    "mareas": (1965, 25, 4500, tr("Central mareomotriz")),
+    "biomasa": (1970, 20, 2000, tr("Central de biomasa")),
+    "eolica": (1980, 35, 3200, tr("Parque eólico")),
+    "solar": (1980, 35, 2800, tr("Huerto solar")),
+}
+OBRAS = {
+    "rio": (-1000000, tr("Río, embarcadero de aguas arriba")),
+    "orilla": (-1000000, tr("Río, embarcadero de aguas abajo")),
+    "presa": (-1000000, tr("Presa, embalse y esclusa")),
+    "correo": (-1000000, tr("Posta de mensajeros")),
+    "linea": (1880, tr("Tendido eléctrico y subestación")),
+    "centralita": (1840, tr("Central de comunicaciones")),
+    "cobre": (1875, tr("Línea telefónica de cobre")),
+    "cabina": (1890, tr("Teléfono público")),
+    "fibra": (1990, tr("Fibra óptica")),
+    "repetidor": (1990, tr("Antena de telefonía móvil")),
+}
+PROPIOS = {
+    "pozo": (0, 230, tr("Pozo y cisterna")),
+    "grupo": (1895, 650, tr("Grupo electrógeno de combustible")),
+    "miniturbina": (1880, 1100, tr("Turbina en el río")),
+    "panel": (1980, 1500, tr("Tejado solar con baterías")),
+    "molino": (1980, 1300, tr("Aerogenerador con baterías")),
+    "satelite": (1990, 1250, tr("Internet por satélite")),
+    "isla": (2100, 8500, tr("Microrred autónoma de fusión y datos")),
+}
+SERVICIOS = {"luz": tr("Electricidad"), "agua": tr("Agua corriente"),
+             "telefono": tr("Teléfono"), "internet": tr("Internet")}
+
+
+def regla(p, clave, valor):
+    for f in getattr(p, "datos", {}).get("redes_urbanas", ()):
+        if f.get("id") == "reglas":
+            v = f.get(clave, valor)
+            return v if type(v) is int and 0 < v <= 10000 else valor
+    return valor
+
+
+def construir_gratis(p):
+    return disponible(p) and p.truco_fuente("construccion_instantanea")
+
+
+def red(p):
+    return zona(p).setdefault("red", {})
+
+
+def fecha(p):
+    return int(getattr(p, "dia", 1))
+
+
+def sitios(p):
+    return {k: f[-1] for k, f in {**OBRAS, **CENTRALES}.items() if era(p) >= f[0]}
+
+
+def averias(p):
+    """La cuadrilla municipal repara al día siguiente. El jugador puede adelantarse."""
+    r, dia = red(p), fecha(p)
+    if r.get("fecha") != dia:
+        inicio = r.setdefault("inicio", dia)
+        r["fecha"], r["reparados"] = dia, []
+        dias = dia - inicio
+        turno = regla(p, "entre_cortes", 7)
+        fallos = [k for k in sitios(p) if k not in ("rio", "orilla", "correo", "cabina")]
+        r["averias"] = [fallos[(dias // turno - 1) % len(fallos)]] if dias > 0 and dias % turno == 0 and fallos else []
+    return r["averias"]
+
+
+def potencia(p):
+    r, fallos = red(p), averias(p)
+    total = 0
+    for k, (anio, produccion, _, _) in CENTRALES.items():
+        if era(p) < anio or k in fallos:
+            continue
+        if k == "hidraulica" and ("presa" in fallos or r.get("compuertas")):
+            continue
+        if k == "solar" and not 360 <= getattr(p, "reloj", 720) < 1080:
+            continue
+        if k == "eolica" and fecha(p) % 3 == 0:
+            continue
+        total += produccion * (2 if k in r.get("ampliadas", ()) else 1)
+    return total
+
+
+def red_publica(p, servicio):
+    if not disponible(p):
+        return True
+    fallos = averias(p)
+    if servicio == "agua":
+        return "presa" not in fallos
+    if servicio == "luz":
+        return "linea" not in fallos and potencia(p) >= regla(p, "demanda", 45)
+    central = era(p) >= 1875 and "centralita" not in fallos
+    if servicio == "telefono":
+        return central and ("cobre" not in fallos or movil(p))
+    return servicio == "internet" and era(p) >= 1990 and central and red_publica(p, "luz") and (
+        "fibra" not in fallos or "cobre" not in fallos)
+
+
+def movil(p):
+    return era(p) >= 1990 and "repetidor" not in averias(p) and "centralita" not in averias(p) and red_publica(p, "luz")
+
+
+def suministro(p, servicio, *, publico=False):
+    if not disponible(p):
+        return True
+    if publico:
+        return red_publica(p, servicio)
+    if servicio == "agua" and p.truco_fuente("agua_infinita"):
+        return True
+    if servicio == "luz" and p.truco_fuente("electricidad_infinita"):
+        return True
+    if servicio in ("internet", "telefono") and p.truco_fuente("internet_infinito"):
+        return True
+    if red_publica(p, servicio):
+        return True
+    r = red(p)
+    equipo = r.get("equipo", ())
+    if servicio == "agua":
+        return "pozo" in equipo
+    if "isla" in equipo:
+        return True
+    if servicio == "luz":
+        return ("panel" in equipo or "molino" in equipo or "grupo" in equipo and r.get("hasta", 0) > fecha(p)
+                or "miniturbina" in equipo and "presa" not in averias(p))
+    return "satelite" in equipo and suministro(p, "luz")
+
+
+def alcance(p, clave):
+    return math.dist(p.pos(), punto(p, clave)) <= regla(p, "radio", 8)
+
+
+def plan(p, clave):
+    return era(p) >= PROPIOS[clave][0] or clave in cuenta(p).get("planos_red", ()) or construir_gratis(p)
+
+
+def instalar(p, clave):
+    equipo = red(p).setdefault("equipo", [])
+    if clave in equipo:
+        return tr("Ya está instalado.")
+    gratis = construir_gratis(p)
+    if not plan(p, clave):
+        precio = regla(p, "investigar", 300)
+        if not p.pagar(precio):
+            return tr("No has podido pagar los planos.")
+        cuenta(p).setdefault("planos_red", []).append(clave)
+        p.pasar_horas(2)
+        return tr("Has aprendido el diseño. Elige instalar para construirlo.")
+    if not gratis and not p.pagar(PROPIOS[clave][1]):
+        return tr("No has podido pagar la instalación.")
+    equipo.append(clave)
+    if clave == "grupo":
+        red(p)["hasta"] = fecha(p) + 7
+    if not gratis:
+        p.pasar_horas(1)
+    return tr("Instalación terminada. Da servicio en esta localidad.")
+
+
+def mantener(p, clave):
+    if clave not in sitios(p) or not alcance(p, clave):
+        return tr("Acércate al punto indicado.")
+    r = red(p)
+    fallos = averias(p)
+    if clave in r["reparados"]:
+        return tr("Ya hiciste esta revisión hoy.")
+    averia = clave in fallos
+    if averia:
+        fallos.remove(clave)
+    r["reparados"].append(clave)
+    paga = regla(p, "paga", 35) * (3 if averia else 1)
+    p.j.dinero += paga
+    p.pasar_horas(.5)
+    return (tr("Avería reparada. Cobras {paga} euros.") if averia else
+            tr("Revisión terminada. Cobras {paga} euros.")).format(paga=paga)

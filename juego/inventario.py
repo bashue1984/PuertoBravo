@@ -1,7 +1,7 @@
 """Inventario por categorías: las acciones siguen perteneciendo a sus sistemas nativos."""
 from .i18n import tr
 from .menus import Menu, Opcion
-from . import asamblea_aurora, equipo_especial, traje_sigilo, servicios_calle
+from . import servicios_urbanos, asamblea_aurora, equipo_especial, traje_sigilo, servicios_calle
 from . import menus_cocina, recoleccion_cuerpos
 from . import retransmisiones, vehiculos_inventario, vehicle_conversion
 from . import menus_trucos, trucos_robo
@@ -162,6 +162,7 @@ def abrir(p):
         if vehicle_conversion.local(p):
             lista.append(Opcion(tr("Vehículos"), lambda: vehiculos_inventario.abrir(p, m),
                                 ayuda=tr("Elige un vehículo para conducirlo o prestárselo a tu pareja.")))
+        lista.extend(servicios_urbanos.opciones(p))
         lista.extend(asamblea_aurora.suministros(p))
         lista.extend(menus_joyeria.opciones_inventario(p))
         if p.j.objetos.get("walkman", 0) or p.j.objetos.get(retransmisiones.TELEVISOR, 0):

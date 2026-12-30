@@ -228,7 +228,7 @@ SECCIONES_JOYERIA = ("joyeria", "materiales_joyeria", "piezas_joyeria")
 # las obras, los edificios, las estancias, las fases de la obra, los materiales, las constructoras, las averías, los vehículos
 # de carga y los planos hechos (constructor.py). Sus lugares se ponen en los mapas al jugar: fuera de la huella del servidor
 SECCIONES_CONSTRUCTOR = ("constructor", "parcelas_constructor", "lugares_constructor", "edificios_constructor", "estancias_constructor", "fases_obra",
-                         "materiales_constructor", "constructoras", "averias_constructor", "vehiculos_carga", "implementos_obra", "planos_constructor",
+                         "materiales_constructor", "constructoras", "averias_constructor", "vehiculos_carga", "implementos_obra", "maquinas_limpieza", "planos_constructor",
                          "ajuste_casas_encargo", "casas_encargo")      # y las casas por encargo, llave en mano (casa_encargo.py, issue 203)
 # Ser alcalde o alcaldesa (alcaldia.json, 1.8.4, issue 87): los números y las frases, las localidades, los grupos de vecinos,
 # las promesas, el presupuesto, las ordenanzas, las obras, las crisis, los asuntos, la corrupción, los delitos, las preguntas
@@ -340,7 +340,9 @@ ARCHIVOS_PRIVADOS = (("escenas_privadas.json", ("escenas_privadas", "acuerdos_pr
 SECCIONES_PRIVADAS = tuple(clave for _, claves in ARCHIVOS_PRIVADOS for clave in claves)
 # Las tiendas y la casa (tiendas_casa.json): la cesta de la ropa, el calzado que se gasta, cocinar por pasos, limpiar la casa, los sitios
 # que no te dejan entrar con mala pinta y la comida por la ventanilla del coche
-SECCIONES_TIENDAS_CASA = ("cesta_ropa", "calzado_gasto", "cocina_pasos", "casa_limpia", "tareas_casa", "patio_casa", "puerta_sucio", "ventanilla_comida")
+SECCIONES_TIENDAS_CASA = ("cesta_ropa", "calzado_gasto", "cocina_pasos", "casa_limpia", "tareas_casa", "patio_casa", "puerta_sucio", "ventanilla_comida", "aparatos_casa", "recetas_aparatos", "fabricas_alimentos")
+SECCIONES_SANEAMIENTO = ("saneamiento", "productos_limpieza", "hacienda_local")
+SECCIONES_REDES = ("redes_urbanas",)
 # Conducir el tren y el tranvía (ferrocarril.json): números y frases, los modelos, las líneas con sus paradas y horarios, y los sucesos
 SECCIONES_FERROCARRIL = ("ferrocarril", "trenes", "lineas_tren", "sucesos_tren", "ajuste_sucesos_tren")
 
@@ -585,6 +587,8 @@ def cargar_datos(con_mods=True, traducir=True):
     _secciones(d, "evolucion.json", SECCIONES_EVOLUCION)      # unos datos antiguos, sin el archivo: todo esto vale lo de serie
     _secciones(d, "inquilinos.json", SECCIONES_INQUILINOS)      # unos datos antiguos, sin el archivo: el trato con los inquilinos vale lo de serie
     _secciones(d, "contenido_en_linea.json", SECCIONES_CONTENIDO_EN_LINEA)      # unos datos antiguos, sin el archivo: nada más se juega en línea
+    _secciones(d, "saneamiento.json", SECCIONES_SANEAMIENTO)
+    _secciones(d, "redes_urbanas.json", SECCIONES_REDES)
     _secciones(d, "tiendas_casa.json", SECCIONES_TIENDAS_CASA)      # unos datos antiguos, sin el archivo: vale lo de serie
     _secciones(d, "clasificaciones.json", SECCIONES_CLASIFICACIONES)      # unos datos antiguos, sin el archivo: no hay tablas ni salones
     _secciones(d, "carreteras.json", SECCIONES_CARRETERA)      # unos datos antiguos, sin el archivo: las carreteras valen lo de serie
@@ -697,7 +701,7 @@ def cargar_datos(con_mods=True, traducir=True):
     if con_mods and os.path.isdir(rutas.MODS):
         from . import cifrado
         secciones_mod = ("armas", "objetos", "vehiculos", "carreras", "misiones", "comidas", "personajes") + SECCIONES_VIDA + gente.SECCIONES[1:] + SECCIONES_PRIVADAS + SECCIONES_FERROCARRIL + SECCIONES_OCIO + SECCIONES_ACUSTICA + SECCIONES_LIMPIEZA + SECCIONES_IGLESIAS + SECCIONES_ESTADIO + SECCIONES_TRABAJOS_MUNDO + SECCIONES_MUSEOS + SECCIONES_JUSTICIA + SECCIONES_TALLERES + SECCIONES_TACTICA + SECCIONES_BANDA_PROPIA + SECCIONES_VEHICULOS_CALLE + SECCIONES_VIDA_PROT + SECCIONES_MEJORAS + SECCIONES_TRUCOS + SECCIONES_FORO_183 + SECCIONES_ALIENTO_MOTOS + SECCIONES_SERVIDOR_SOCIAL + SECCIONES_MENTE_VIDA + SECCIONES_ACCESIBILIDAD + SECCIONES_FORO_183C + SECCIONES_AGENDA_AYUDAS + SECCIONES_FAMILIA + SECCIONES_OCIO_MESA + SECCIONES_CRIMEN_MEMORIA + SECCIONES_MUNDO_CUENTA + SECCIONES_PODER + SECCIONES_GOLPES_OFICIOS + SECCIONES_MUDANZA + SECCIONES_FAMILIA_PELIGRO + SECCIONES_FAMILIA_VIDA + SECCIONES_SOCIAL_FORO + SECCIONES_FORO_BANDA + SECCIONES_JOYERIA + SECCIONES_CONSTRUCTOR + SECCIONES_ALCALDIA +SECCIONES_PORTATIL + SECCIONES_CAOS + SECCIONES_POLICIA_GOLPES + SECCIONES_VIDA_COTIDIANA + SECCIONES_INQUILINOS + SECCIONES_EVOLUCION + SECCIONES_CARRETERA + SECCIONES_CONTENIDO_EN_LINEA
-        secciones_mod += SECCIONES_TIENDAS_CASA + SECCIONES_BANDA_AJENA
+        secciones_mod += SECCIONES_TIENDAS_CASA + SECCIONES_BANDA_AJENA + SECCIONES_SANEAMIENTO + SECCIONES_REDES
         secciones_mod += SECCIONES_CLASIFICACIONES
         secciones_mod += SECCIONES_SUENOS_NOCHE + SECCIONES_MARLI + SECCIONES_VIDA_HONRADA + SECCIONES_VIDA_CIVICA + SECCIONES_ESTILOS + SECCIONES_ALMACENES + SECCIONES_RELACIONES + SECCIONES_NATURALEZA + SECCIONES_REGLAS_MUNDO + SECCIONES_AVISOS_MOVIL + SECCIONES_VIDA_COMUN
         secciones_mod += SECCIONES_CLASIFICACIONES + SECCIONES_CALLE_CIELO

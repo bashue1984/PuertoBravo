@@ -268,6 +268,24 @@ ESQUEMAS = {
         c("coste_pct", tr("Arreglarla cuesta, por ciento de lo que vale"), "decimal", minimo=0, maximo=100, defecto=2),
         c("incendio", tr("Puede provocar un incendio"), "si_no"),
         c("desc", tr("Descripción"), "largo")]},
+    "maquina_limpieza": {"titulo": tr("Equipo de limpieza y jardinería"), "resumen": lambda d: d.get("nombre", "?"), "campos": [
+        c("id", tr("Identificador"), req=True, ayuda=tr("Usa el prefijo urb_. Los vehículos toman como referencia los identificadores de serie.")),
+        c("nombre", tr("Nombre"), req=True),
+        c("desc", tr("Descripción"), "largo", req=True),
+        c("tarea", tr("Trabajo de limpieza"), "opcion", req=True, defecto="barrer", ops=[
+            ("segar", tr("Segar el césped")), ("soplar", tr("Soplar las hojas")), ("aspirar", tr("Aspirar")),
+            ("pulir", tr("Pulir el suelo")), ("barrer", tr("Barrer")), ("basura", tr("Recoger basura")), ("alcantarilla", tr("Desatascar alcantarillas"))]),
+        c("energia", tr("Fuente de energía"), "opcion", req=True, defecto="manual", ops=[
+            ("manual", tr("A mano")), ("bateria", tr("Batería")), ("gasolina", tr("Gasolina"))]),
+        c("vaiven", tr("Hace falta empujar y tirar"), "si_no"),
+        c("rendimiento", tr("Unidades por pasada"), "entero", minimo=1, maximo=3, req=True),
+        c("precio", tr("Precio"), "entero", minimo=1, maximo=1000000, req=True),
+        c("cargador", tr("Usos con una carga completa, cero para los manuales"), "entero", minimo=0, maximo=1000, req=True),
+        c("recarga", tr("Precio de la recarga completa"), "entero", minimo=0, maximo=100000, req=True),
+        c("dano", tr("Daño por golpe"), "entero", minimo=1, maximo=10000, req=True),
+        c("alcance", tr("Alcance en metros"), "decimal", minimo=0.1, maximo=1000, req=True),
+        c("cadencia", tr("Segundos entre golpes"), "decimal", minimo=0.1, maximo=60, req=True),
+        c("sonido", tr("Sonido al accionar el implemento"), "ref", ref="sonido", req=True)]},
     "implemento_obra": {"titulo": tr("Implemento portátil de obra"), "resumen": lambda d: d.get("nombre", "?"), "campos": [
         c("id", tr("Identificador"), req=True, ayuda=tr("Edita obra_bola, obra_cazo, obra_gancho u obra_horquilla. Cada identificador corresponde a una máquina.")),
         c("nombre", tr("Nombre"), req=True),
@@ -312,6 +330,7 @@ SECCIONES = [("constructor", tr("Modo constructor: números y frases"), "ajuste_
              ("fases_obra", tr("Modo constructor: fases de la obra"), "fase_obra"), ("materiales_constructor", tr("Modo constructor: materiales"), "material_constructor"),
              ("constructoras", tr("Modo constructor: quién construye"), "constructora"), ("averias_constructor", tr("Modo constructor: averías"), "averia_constructor"),
              ("implementos_obra", tr("Modo constructor: implementos portátiles"), "implemento_obra"),
+             ("maquinas_limpieza", tr("Equipo de limpieza y jardinería"), "maquina_limpieza"),
              ("vehiculos_carga", tr("Modo constructor: vehículos de carga"), "vehiculo_carga"), ("planos_constructor", tr("Modo constructor: planos hechos"), "plano_constructor"),
              ("ajuste_casas_encargo", tr("Casas por encargo: números y frases"), "ajuste_casas_encargo"),
              ("casas_encargo", tr("Casas por encargo, llave en mano"), "casa_encargo")]
