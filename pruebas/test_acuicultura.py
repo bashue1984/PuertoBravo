@@ -36,7 +36,10 @@ def test_la_opcion_los_datos_y_el_nombre_antiguo_del_precio(robot):
         d = json.load(f)
     assert set(d["acuicultura"][0]) == set(AC.AJ._n) | set(AC.AJ._l) | {"id"}
     esp = {e["id"]: e for e in d["especies_acuicultura"]}
-    assert set(esp) == {"dorada", "lubina", "trucha", "carpa", "anguila"} and all("precio_allevin" not in e for e in esp.values())
+    assert set(esp) == {"dorada", "lubina", "trucha", "carpa", "anguila", "salmon", "atun", "sardinas", "cangrejo",
+                        "pulpo", "calamar", "ostra", "mejillon", "vieira", "langosta", "gamba", "almeja", "sepia",
+                        "lucio", "perca", "tortuga"}
+    assert all("precio_allevin" not in e for e in esp.values())
     assert esp["trucha"]["dias_engorde"] < esp["dorada"]["dias_engorde"] < esp["lubina"]["dias_engorde"]
     assert all(0.2 <= e["peso_racion"] <= 0.6 for e in esp.values())                # peces de ración, no de un kilo
     viejo = AC.especies({"especies_acuicultura": [{"id": "rodaballo", "nombre": "rodaballo", "precio_allevin": 420}]})

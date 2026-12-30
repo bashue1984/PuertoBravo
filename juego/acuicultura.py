@@ -21,7 +21,7 @@ mods. Subsistema p.sis.acuicultura; lo tuyo, en j.acuicultura (estado_acuicultur
 """
 import random
 
-from . import contenido
+from . import contenido, venta_marisco as VM
 from . import trabajos_mundo as TM
 from .ajustes import Ajustes
 from .formato import euros
@@ -83,7 +83,7 @@ def _num(x, k, serie, minimo):
 
 def especies(datos):
     """Las especies de los datos de la partida (ya traducidos y con los mods), con sus números comprobados."""
-    return [{"id": str(x["id"]), "nombre": str(x.get("nombre") or x["id"]),
+    return [{"id": str(x["id"]), "nombre": tr(str(x.get("nombre") or x["id"])),
              "precio_alevin": _num(x, "precio_alevin", 300, 0), "dias_engorde": int(_num(x, "dias_engorde", 33, 1)),
              "pienso_dia": _num(x, "pienso_dia", 30, 0), "peso_racion": _num(x, "peso_racion", 0.4, 0.01),
              "precio_kg": _num(x, "precio_kg", 5.5, 0.1), "estaciones_siembra": [str(e) for e in x.get("estaciones_siembra") or []]}
@@ -120,7 +120,7 @@ class Acuicultura(Subsistema):
         return next((x for x in self.especies() if x["id"] == ident), None)
 
     def activo(self):
-        return bool(self.st().especie) and int(self.st().cantidad) > 0
+        return self.st().especie not in ("", "tortuga") and bool(self.st().especie) and int(self.st().cantidad) > 0
 
     def _avisar(self, texto):
         self.p.sis.movil.notificar(texto)
@@ -218,6 +218,8 @@ class Acuicultura(Subsistema):
         if sp is None:
             return tr("vacío")
         dias = self.dias_faltan()
+        if sp["id"] in VM.MARISCO:
+            return tr("Lote de {especie}. Días hasta la cosecha, {d}.").format(especie=sp["nombre"], d=dias)
         if dias <= 0:
             return tr("{n} peces de {especie}, listos para cosechar").format(especie=sp["nombre"], n=int(st.cantidad))
         return tr("{n} peces de {especie}, les faltan {d} días").format(especie=sp["nombre"], n=int(st.cantidad), d=dias)
@@ -232,6 +234,8 @@ class Acuicultura(Subsistema):
                   tr("les faltan {d} días de engorde").format(d=dias) if dias > 0 else tr("listos para cosechar, unos {kg} kilos").format(kg=self.kilos()),
                   tr("salud del lote: {s} de 100").format(s=int(round(max(0, min(100, float(st.salud)))))),
                   tr("hoy ya han comido") if int(st.alimentado) == int(self.p.dia) else tr("hoy todavía no han comido")]
+        if sp["id"] in VM.MARISCO:
+            partes[0] = tr("Estanque de {especie}. Cantidad, {n}").format(especie=sp["nombre"], n=int(st.cantidad))
         if st.cuidador:
             partes.append(tr("el pienso lo echa tu cuidador"))
         if st.enfermo:
@@ -249,7 +253,7 @@ class Acuicultura(Subsistema):
             sp = self.especie(st.especie) or {"nombre": ""}
             return AJ.frase("frases_estanque_lleno", n=int(st.cantidad), especie=sp["nombre"])
         sp = self.especie(ident)
-        if not sp:
+        if not sp or ident == "tortuga":
             return ""
         if not self.epoca(sp):
             return AJ.frase("frases_epoca", especie=sp["nombre"], cuando=self.cuando(sp))
@@ -262,6 +266,8 @@ class Acuicultura(Subsistema):
         st.alimentado = int(p.dia)
         st.stats["lotes"] = int(st.stats.get("lotes", 0)) + 1
         p.son("salpicadura", vol=0.6)
+        if sp["id"] in VM.MARISCO:
+            return tr("Has iniciado un lote de {especie} por {coste}.").format(especie=sp["nombre"], coste=euros(coste))
         return AJ.frase("frases_compra", n=int(st.cantidad), especie=sp["nombre"], euros=euros(coste))
 
     def alimentar(self):
@@ -310,10 +316,10 @@ class Acuicultura(Subsistema):
         p.son("agua_limpia", vol=0.6)
         return AJ.frase("frases_tratamiento", enfermedad=curada, euros=euros(coste))
 
-    def cosechar(self, llevar=False):
-        """Saca el lote. Con llevar, a tu pesca (para el ahumadero o venderlo luego); si no, se vende ya en la lonja."""
+    def cosechar(self, llevar=False, *, restaurantes=False):
+        """Cada lote tiene un solo destino. La cocina paga el mismo precio que la lonja."""
         p, st = self.p, self.st()
-        if not self.si():
+        if not self.si() or restaurantes and (llevar or not VM.local(p)):
             return ""
         sp = self.especie(st.especie) if self.activo() else None
         if sp is None:
@@ -329,6 +335,7 @@ class Acuicultura(Subsistema):
         st.stats["cosechas"] = int(st.stats.get("cosechas", 0)) + 1
         st.stats["kg"] = int(st.stats.get("kg", 0)) + kg
         self._vaciar(st)
+        entrega = VM.entregar(p, sp, kg) if restaurantes else ""
         p.pasar_horas(AJ("horas_cosechar"))
         p.son(AJ.sonido("sonidos_cosechar", _AZAR), vol=0.6)
         if llevar:
@@ -339,6 +346,8 @@ class Acuicultura(Subsistema):
         contenido.ingreso(p, "pesca", total)
         p.dar_dinero(total)
         p.son("dinero", cat="interfaz")
+        if restaurantes:
+            return entrega + " " + tr("Cobras {importe} por el lote.").format(importe=euros(total))
         return AJ.frase("frases_cosecha", kg=kg, especie=sp["nombre"], euros=euros(total))
 
     # ------------------------------------------------------------------ el día
@@ -432,6 +441,8 @@ class Acuicultura(Subsistema):
 
         def accion(fn):
             def hacer():
+                if not app.pila or app.pila[-1] is not m or st is not self.st():
+                    return
                 texto = fn()
                 if texto:
                     app.decir(texto, True)
@@ -465,20 +476,31 @@ class Acuicultura(Subsistema):
                                         ayuda=tr("Se vende al precio de hoy en la lonja. Lleva unas horas.")))
                     lista.append(Opcion(tr("Cosechar y llevártelo como pesca fresca"), accion(lambda: self.cosechar(llevar=True)),
                                         ayuda=tr("Para curarlo en el ahumadero o hacer conservas, o venderlo después.")))
+                    sp = self.especie(st.especie)
+                    if sp and VM.local(p) and self.kilos() > 0:
+                        cantidad = VM.raciones(sp, self.kilos())
+                        lista.append(Opcion(tr("Abastecer a los restaurantes. Raciones, {n}").format(n=cantidad),
+                                            accion(lambda: self.cosechar(restaurantes=True)),
+                                            ayuda=tr("Vende la cosecha al precio de la lonja. Cada plato consume una ración de la entrega.")))
             else:
                 if cuidados(p) and float(st.suciedad) >= 1:
                     lista.append(Opcion(tr("Limpiar el estanque y renovar el agua: {euros}").format(euros=euros(AJ.entero("limpiar_precio"))), accion(self.limpiar),
                                         ayuda=tr("Antes de sembrar otro lote conviene empezar con el agua limpia. Del fondo sale lodo, que abona tu parcela de cultivo.")))
                 for sp in self.especies():
+                    if sp["id"] == "tortuga":
+                        continue
                     if not self.epoca(sp):
                         lista.append(Opcion(tr("Sembrar alevines de {especie}: ahora no hay").format(especie=sp["nombre"]), lambda: None,
                                             ayuda=AJ.frase("frases_epoca", especie=sp["nombre"], cuando=self.cuando(sp))))
                         continue
+                    titulo = (tr("Iniciar lote de {especie} por {euros}") if sp["id"] in VM.MARISCO else
+                              tr("Sembrar {n} alevines de {especie}: {euros}"))
                     lista.append(Opcion(
-                        tr("Sembrar {n} alevines de {especie}: {euros}").format(n=AJ.entero("lote") * self.lotes(), especie=sp["nombre"], euros=euros(self.coste_lote(sp))),
+                        titulo.format(n=AJ.entero("lote") * self.lotes(), especie=sp["nombre"], euros=euros(self.coste_lote(sp))),
                         comprar(sp),
                         ayuda=tr("Engordan en {d} días. El pienso cuesta unos {pienso} al día y en la lonja se paga a unos {precio} el kilo.").format(
                             d=sp["dias_engorde"], pienso=euros(int(round(sp["pienso_dia"] * self.lotes()))), precio=euros(int(round(sp["precio_kg"]))))))
+            lista.extend(VM.refugio(self, accion))
             if self.puede_abonar():
                 lista.append(Opcion(tr("Echar el lodo del estanque en tu parcela de cultivo: {kg} kilos").format(kg=int(st.lodo)), accion(self.abonar_lodo),
                                     ayuda=tr("Abona la tierra como el estiércol. Lo que la parcela no admite se queda para otra vez.")))

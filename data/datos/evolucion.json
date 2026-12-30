@@ -12768,6 +12768,166 @@
         "invierno",
         "primavera"
       ]
+    },
+    {
+      "id": "salmon",
+      "nombre": "salmón",
+      "precio_alevin": 480,
+      "dias_engorde": 39,
+      "pienso_dia": 34,
+      "peso_racion": 0.55,
+      "precio_kg": 8,
+      "estaciones_siembra": []
+    },
+    {
+      "id": "atun",
+      "nombre": "atún",
+      "precio_alevin": 630,
+      "dias_engorde": 49,
+      "pienso_dia": 42,
+      "peso_racion": 0.6,
+      "precio_kg": 10,
+      "estaciones_siembra": []
+    },
+    {
+      "id": "sardinas",
+      "nombre": "sardinas",
+      "precio_alevin": 95,
+      "dias_engorde": 16,
+      "pienso_dia": 14,
+      "peso_racion": 0.2,
+      "precio_kg": 3.2,
+      "estaciones_siembra": []
+    },
+    {
+      "id": "cangrejo",
+      "nombre": "cangrejo",
+      "precio_alevin": 240,
+      "dias_engorde": 23,
+      "pienso_dia": 21,
+      "peso_racion": 0.32,
+      "precio_kg": 6.1,
+      "estaciones_siembra": []
+    },
+    {
+      "id": "pulpo",
+      "nombre": "pulpo",
+      "precio_alevin": 475,
+      "dias_engorde": 38,
+      "pienso_dia": 33,
+      "peso_racion": 0.54,
+      "precio_kg": 9.5,
+      "estaciones_siembra": []
+    },
+    {
+      "id": "calamar",
+      "nombre": "calamar",
+      "precio_alevin": 320,
+      "dias_engorde": 28,
+      "pienso_dia": 24,
+      "peso_racion": 0.33,
+      "precio_kg": 7.5,
+      "estaciones_siembra": []
+    },
+    {
+      "id": "ostra",
+      "nombre": "ostra",
+      "precio_alevin": 200,
+      "dias_engorde": 31,
+      "pienso_dia": 13,
+      "peso_racion": 0.21,
+      "precio_kg": 8,
+      "estaciones_siembra": []
+    },
+    {
+      "id": "mejillon",
+      "nombre": "mejillón",
+      "precio_alevin": 105,
+      "dias_engorde": 18,
+      "pienso_dia": 10,
+      "peso_racion": 0.22,
+      "precio_kg": 3.1,
+      "estaciones_siembra": []
+    },
+    {
+      "id": "vieira",
+      "nombre": "vieira",
+      "precio_alevin": 310,
+      "dias_engorde": 35,
+      "pienso_dia": 17,
+      "peso_racion": 0.24,
+      "precio_kg": 11,
+      "estaciones_siembra": []
+    },
+    {
+      "id": "langosta",
+      "nombre": "langosta",
+      "precio_alevin": 820,
+      "dias_engorde": 50,
+      "pienso_dia": 44,
+      "peso_racion": 0.48,
+      "precio_kg": 18,
+      "estaciones_siembra": []
+    },
+    {
+      "id": "gamba",
+      "nombre": "gamba",
+      "precio_alevin": 280,
+      "dias_engorde": 21,
+      "pienso_dia": 22,
+      "peso_racion": 0.27,
+      "precio_kg": 8,
+      "estaciones_siembra": []
+    },
+    {
+      "id": "almeja",
+      "nombre": "almeja",
+      "precio_alevin": 175,
+      "dias_engorde": 22,
+      "pienso_dia": 14,
+      "peso_racion": 0.25,
+      "precio_kg": 5.8,
+      "estaciones_siembra": []
+    },
+    {
+      "id": "sepia",
+      "nombre": "sepia",
+      "precio_alevin": 265,
+      "dias_engorde": 26,
+      "pienso_dia": 24,
+      "peso_racion": 0.39,
+      "precio_kg": 6.2,
+      "estaciones_siembra": []
+    },
+    {
+      "id": "lucio",
+      "nombre": "lucio",
+      "precio_alevin": 310,
+      "dias_engorde": 34,
+      "pienso_dia": 26,
+      "peso_racion": 0.45,
+      "precio_kg": 6,
+      "estaciones_siembra": []
+    },
+    {
+      "id": "perca",
+      "nombre": "perca",
+      "precio_alevin": 215,
+      "dias_engorde": 25,
+      "pienso_dia": 23,
+      "peso_racion": 0.34,
+      "precio_kg": 5.6,
+      "estaciones_siembra": []
+    },
+    {
+      "id": "tortuga",
+      "nombre": "tortuga marina",
+      "precio_alevin": 100,
+      "dias_engorde": 7,
+      "pienso_dia": 1,
+      "peso_racion": 0.2,
+      "precio_kg": 0.1,
+      "estaciones_siembra": []
     }
   ],
   "conservera": [

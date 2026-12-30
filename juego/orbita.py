@@ -3,7 +3,7 @@ import pygame
 
 from . import ciclo_vida as C, equipo_especial, espiritu, espiritu_estado as E, laboratorio_orbital as LO, pacifismo
 from . import prisiones_epocas, poderes_orbita as PO, recursos_infinitos as RI, senderos, taller_epocas, tripulacion_orbita
-from . import redes_epocas
+from . import cuaderno_campo, redes_epocas
 from .i18n import tr
 from .menus import Opcion
 from .trucos_ajustes import umbral_espiritu
@@ -141,6 +141,8 @@ class Expedicion(senderos.Senda):
     def al_entrar(self):
         if not self.vigente():
             return self.app.cerrar(self)
+        for rival in self.patrulla:
+            cuaderno_campo.encuentro(self.p, rival, getattr(self, "sin_prision", False), self.clave)
         if self.primera:
             self.primera = False
             self.leer(self.titulo + ". " + self.introduccion + " " + self.guia_orbital())

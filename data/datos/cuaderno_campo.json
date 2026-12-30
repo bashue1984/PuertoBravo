@@ -1,0 +1,16 @@
+{
+  "cuaderno_campo": [
+    {
+      "id": "redaccion",
+      "nombre": "Cuaderno de campo",
+      "nota": 55,
+      "pelicula": 140,
+      "muestra": 200,
+      "arqueologia": 425,
+      "documental": 250,
+      "cruce": 3,
+      "interes": 130,
+      "escenas": 8
+    }
+  ]
+}

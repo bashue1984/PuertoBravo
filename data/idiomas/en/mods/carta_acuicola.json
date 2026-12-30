@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "Cazuela de {nombre} con hierbas": "{nombre} stew with herbs",
+    "Arroz con {nombre}": "Rice with {nombre}",
+    "Lomo de {nombre} con patatas": "{nombre} with potatoes",
+    "Ha cambiado la carta. Revisa el precio y las raciones.": "The menu has changed. Check the price and remaining portions.",
+    "{plato}. {precio}. Raciones, {n}": "{plato}. {precio}. Portions left, {n}",
+    "Intro paga el plato y lo consume aquí. La ración sale de la última cosecha disponible.": "Enter pays for the meal and eats it here. It uses one portion of the available harvest.",
+    "Se ha agotado la cosecha. Abastece al restaurante en la lonja.": "Sold out. Supply the restaurant from the fish market.",
+    "Pescado y marisco de criadero": "Farm seafood",
+    "Platos de las granjas acuícolas mientras queden raciones en la red de restaurantes.": "Farmed fish and shellfish while the restaurant network has portions left."
+  }
+}

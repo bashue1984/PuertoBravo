@@ -282,6 +282,7 @@ def menu_buscar(app, registro):
 FOTO = ("dificultad", "velocidad_juego", "tiempo_extra", "reflejos_solos", "punteria", "pacifismo", "antichauvinismo", "invulnerable", "sin_policia", "fuego_amigo", "escolta_misiones", "ayuda_persecucion", "guardias_robo",
         "velocidad_edad", "brotes_ficticios", "brotes_delictivos",
         "comida_peligrosa", "compartir_nevera", "epoca_magia", "llaves_electronicas", "tecnologia_orbital", "viajeros_epocas", "prisiones_epocas", "ejecucion_fuga", "maltrato_prision", "epoca_orbita",
+        "grabacion_global", "estudios_campo", "excavaciones", "muestras_epocas",
         "hogar_aurora", "arena_aurora", "flota_viajera", "carreras_epocas", "alumbrado", "heredar_viviendas_familia", "vida_comunidades",
         "patrimonio_visitas", "ayudas_movilidad", "servicios_mayores", "instalaciones_ocio", "emisoras_locales",
         "mod_enemigos", "mod_policia", "mod_dinero", "vida_realista", "ritmo_necesidades", "ir_al_bano",

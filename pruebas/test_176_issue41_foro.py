@@ -105,12 +105,12 @@ def _un_suceso(robot, p):
 def test_los_sucesos_salen_de_los_datos_y_se_quitan_por_tipo(robot):
     p = _partida(robot)
     ids = [s["id"] for s in p.datos["sucesos"]]
-    assert ids[:4] == ["maletin", "atraco", "banda", "te_siguen"]
+    assert ids[:5] == ["maletin", "apuro_bano", "atraco", "banda", "te_siguen"]
     asaltos = ["asalto_casa", "asalto_tienda", "asalto_grande"]      # a un sitio del mapa (foro 1556)
-    assert ids[4:7] == asaltos
+    assert ids[5:8] == asaltos
     # y los del campo y el mar (foro 1293), que solo salen allí
-    assert all(set(s.get("entornos") or ()) <= {"rural", "campo", "granja", "mar"} for s in p.datos["sucesos"][7:]), ids[7:]
-    p.cfg["sucesos_apagados"] = ["atraco", "banda", "te_siguen"] + asaltos
+    assert all(set(s.get("entornos") or ()) <= {"rural", "campo", "granja", "mar"} for s in p.datos["sucesos"][8:]), ids[8:]
+    p.cfg["sucesos_apagados"] = ["apuro_bano", "atraco", "banda", "te_siguen"] + asaltos
     assert [s["id"] for s in p.sucesos_posibles()] == ["maletin"]
     ev = _un_suceso(robot, p)
     assert ev and ev["tipo"] == "maletin" and ev["clase"] == "objeto" and "maletín" in robot.dicho()
@@ -139,10 +139,11 @@ def test_opciones_tiene_la_lista_de_sucesos(robot):
     robot.app.cfg["sucesos_apagados"] = []
     menus_juego.menu_sucesos(robot.app)
     m = robot.app.pila[-1]
-    assert [o.texto for o in m.opciones[:3]] == ["Maletín perdido: sí", "Atraco a un vecino: sí", "Pandilleros en la calle: sí"]
-    m.opciones[1].ajuste(1)
-    assert robot.app.cfg["sucesos_apagados"] == ["atraco"] and m.opciones[1].texto == "Atraco a un vecino: no"
-    m.opciones[1].ajuste(1)
+    assert [o.texto for o in m.opciones[:4]] == ["Maletín perdido: sí", "Apuros en el baño: sí",
+                                                   "Atraco a un vecino: sí", "Pandilleros en la calle: sí"]
+    m.opciones[2].ajuste(1)
+    assert robot.app.cfg["sucesos_apagados"] == ["atraco"] and m.opciones[2].texto == "Atraco a un vecino: no"
+    m.opciones[2].ajuste(1)
     assert robot.app.cfg["sucesos_apagados"] == []
     robot.app.cerrar(m)
 

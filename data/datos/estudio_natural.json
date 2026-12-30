@@ -1,0 +1,328 @@
+{
+  "estudio_natural": [
+    {
+      "id": "erosion",
+      "nombre": "Erosión del suelo",
+      "detalle": "El perfil del terreno deja ver dónde el agua puede arrastrar la capa superficial."
+    },
+    {
+      "id": "contaminacion",
+      "nombre": "Contaminación ambiental",
+      "detalle": "El filtro distingue el polvo del suelo de las partículas de humo y ceniza."
+    },
+    {
+      "id": "clima",
+      "nombre": "Tiempo y tendencias",
+      "detalle": "Las lecturas del hielo y del nivel del lago se comparan con su referencia del 50 %."
+    },
+    {
+      "id": "sismo",
+      "nombre": "Actividad sísmica",
+      "detalle": "El sismógrafo compara la tensión de las fallas con la presión bajo la caldera."
+    },
+    {
+      "id": "agua_rio",
+      "nombre": "Bajo el río",
+      "detalle": "La cámara recorre la grava del lecho y los remansos de la ribera."
+    },
+    {
+      "id": "agua_costa",
+      "nombre": "Fondo oceánico",
+      "detalle": "El barrido del fondo sigue las ondulaciones de la arena entre arrecifes."
+    },
+    {
+      "id": "agua_estanque",
+      "nombre": "Bajo el estanque",
+      "detalle": "La cámara pasa entre las raíces hasta el sedimento blando del fondo."
+    },
+    {
+      "id": "agua_lago",
+      "nombre": "Fondo del lago",
+      "detalle": "La luz disminuye al bajar desde la orilla rocosa hacia la cubeta del lago."
+    },
+    {
+      "id": "fauna_mono",
+      "detalle": "Una rama se dobla al recibir el peso del salto y rebota al quedar libre."
+    },
+    {
+      "id": "fauna_perezoso",
+      "detalle": "Una garra suelta la rama solo cuando la otra ha encontrado apoyo."
+    },
+    {
+      "id": "fauna_jaguar",
+      "detalle": "Las rosetas del pelaje se confunden con las sombras de las hojas."
+    },
+    {
+      "id": "fauna_tapir",
+      "detalle": "La trompa corta aparta hojas húmedas al buscar fruta."
+    },
+    {
+      "id": "fauna_dodo",
+      "detalle": "Un pico curvo abre camino entre los frutos caídos."
+    },
+    {
+      "id": "fauna_mamut",
+      "detalle": "Los colmillos barren la nieve y dejan un surco hasta los pastos."
+    },
+    {
+      "id": "fauna_trucha",
+      "detalle": "La cola corrige la posición detrás de una piedra en plena corriente."
+    },
+    {
+      "id": "fauna_salmon",
+      "detalle": "Las aletas rompen la superficie al remontar un rápido."
+    },
+    {
+      "id": "fauna_nutria",
+      "detalle": "Un rastro de burbujas marca cada giro en la persecución."
+    },
+    {
+      "id": "fauna_cocodrilo",
+      "detalle": "Solo los ojos y la punta del hocico sobresalen entre las ondas."
+    },
+    {
+      "id": "fauna_ballena",
+      "detalle": "La cola se eleva antes de la inmersión y deja un remolino."
+    },
+    {
+      "id": "fauna_alca",
+      "detalle": "Las alas cortas impulsan el cuerpo bajo el agua."
+    },
+    {
+      "id": "fauna_tortuga",
+      "detalle": "Las aletas delanteras avanzan juntas en largas brazadas."
+    },
+    {
+      "id": "fauna_atun",
+      "detalle": "Cada golpe lateral de la cola acelera la persecución."
+    },
+    {
+      "id": "fauna_sardinas",
+      "detalle": "Los flancos plateados cambian de brillo al girar."
+    },
+    {
+      "id": "fauna_cangrejo",
+      "detalle": "Las pinzas quedan fuera de la grieta cuando el cangrejo entra de lado."
+    },
+    {
+      "id": "fauna_pulpo",
+      "detalle": "La piel copia el color de la piedra mientras un brazo explora la grieta."
+    },
+    {
+      "id": "fauna_calamar",
+      "detalle": "Una sacudida del manto impulsa al calamar hacia atrás."
+    },
+    {
+      "id": "fauna_ostra",
+      "detalle": "Las valvas se cierran al pasar una sombra sobre el banco de ostras."
+    },
+    {
+      "id": "fauna_mejillon",
+      "detalle": "Los hilos de sujeción mantienen al grupo unido a la roca en pleno oleaje."
+    },
+    {
+      "id": "fauna_vieira",
+      "detalle": "Al cerrar las valvas de golpe, la vieira se eleva sobre la arena."
+    },
+    {
+      "id": "fauna_lubina",
+      "detalle": "La lubina aguarda al borde de la espuma y se lanza sobre los peces pequeños."
+    },
+    {
+      "id": "fauna_langosta",
+      "detalle": "Las largas antenas exploran el fondo antes de que el cuerpo salga del refugio."
+    },
+    {
+      "id": "fauna_gamba",
+      "detalle": "Las patas levantan una nube de arena y el cuerpo vuelve a ocultarse."
+    },
+    {
+      "id": "fauna_almeja",
+      "detalle": "Dos pequeñas aberturas en la arena delatan los sifones de una almeja enterrada."
+    },
+    {
+      "id": "fauna_sepia",
+      "detalle": "Franjas oscuras recorren el dorso mientras las aletas laterales ondulan."
+    },
+    {
+      "id": "fauna_dorada",
+      "detalle": "La franja dorada de la frente brilla al inclinarse hacia el lecho de conchas."
+    },
+    {
+      "id": "fauna_carpa",
+      "detalle": "La boca remueve el limo y deja una nube suspendida junto a los carrizos."
+    },
+    {
+      "id": "fauna_anguila",
+      "detalle": "El cuerpo serpentea por el hueco entre dos raíces sumergidas."
+    },
+    {
+      "id": "fauna_boqueron",
+      "detalle": "Bocas abiertas recorren una franja de plancton."
+    },
+    {
+      "id": "fauna_caballa",
+      "detalle": "Las bandas de los lomos dibujan ondas en el banco en movimiento."
+    },
+    {
+      "id": "fauna_mero",
+      "detalle": "El mero abre la boca de golpe para aspirar su presa."
+    },
+    {
+      "id": "fauna_pez_espada",
+      "detalle": "El largo rostro corta el banco de peces en un giro cerrado."
+    },
+    {
+      "id": "fauna_bonito",
+      "detalle": "Las largas aletas pectorales mantienen el rumbo a través del oleaje."
+    },
+    {
+      "id": "fauna_barbo",
+      "detalle": "Los barbillones palpan la grava mientras el pez avanza a contracorriente."
+    },
+    {
+      "id": "fauna_tenca",
+      "detalle": "Una fila de burbujas sigue su recorrido por el fondo fangoso."
+    },
+    {
+      "id": "fauna_cangrejo_rio",
+      "detalle": "La cola se pliega y el cangrejo retrocede hasta su refugio entre guijarros."
+    },
+    {
+      "id": "fauna_delfin",
+      "detalle": "Se oyen chasquidos más rápidos al acercarse a las rocas."
+    },
+    {
+      "id": "fauna_coral",
+      "detalle": "El objetivo se acerca a los pólipos abiertos en la corriente."
+    },
+    {
+      "id": "fauna_tigre",
+      "detalle": "El cuerpo se mantiene bajo al cruzar la maleza."
+    },
+    {
+      "id": "fauna_leon",
+      "detalle": "El rugido rebota al otro lado del claro."
+    },
+    {
+      "id": "fauna_elefante",
+      "detalle": "La trompa tantea la corteza y arranca una tira."
+    },
+    {
+      "id": "fauna_ibice",
+      "detalle": "Las pezuñas se afirman en un saliente apenas más ancho que ellas."
+    },
+    {
+      "id": "fauna_aguila_real",
+      "detalle": "Las alas extendidas ganan altura sin batir en una corriente cálida."
+    },
+    {
+      "id": "fauna_marmota",
+      "detalle": "Un silbido corto precede a la carrera hacia la madriguera."
+    },
+    {
+      "id": "fauna_murcielago",
+      "detalle": "Se suceden giros cerrados bajo la bóveda de la cueva."
+    },
+    {
+      "id": "fauna_pez_ciego",
+      "detalle": "Un cambio de corriente desvía su recorrido en la oscuridad."
+    },
+    {
+      "id": "fauna_oso_cavernario",
+      "detalle": "En el barro de la entrada quedan marcas de garras enormes."
+    },
+    {
+      "id": "fauna_zorro_artico",
+      "detalle": "Las orejas giran hacia un crujido bajo la nieve."
+    },
+    {
+      "id": "fauna_oso_blanco",
+      "detalle": "Un hocico se detiene junto a una abertura en el hielo."
+    },
+    {
+      "id": "fauna_buey_almizclero",
+      "detalle": "El pelo largo roza el suelo al buscar pasto."
+    },
+    {
+      "id": "fauna_rinoceronte_lanudo",
+      "detalle": "El cuerno aparta la nieve de la hierba baja."
+    },
+    {
+      "id": "fauna_foca",
+      "detalle": "Un salto desde el hielo termina en un deslizamiento silencioso."
+    },
+    {
+      "id": "fauna_rana",
+      "detalle": "La garganta se infla antes de cada llamada."
+    },
+    {
+      "id": "fauna_triton",
+      "detalle": "La cola ondula entre las plantas sumergidas."
+    },
+    {
+      "id": "fauna_libelula",
+      "detalle": "El vuelo se detiene en seco sobre la superficie."
+    },
+    {
+      "id": "fauna_lucio",
+      "detalle": "El cuerpo inmóvil se dispara desde la sombra de los tallos."
+    },
+    {
+      "id": "fauna_perca",
+      "detalle": "Las aletas frenan la bajada junto al fondo rocoso."
+    },
+    {
+      "id": "fauna_cisne",
+      "detalle": "El cuello se sumerge para alcanzar las plantas del fondo."
+    },
+    {
+      "id": "fauna_charran",
+      "detalle": "Una caída en picado termina bajo la superficie del lago."
+    },
+    {
+      "id": "fauna_lagarto",
+      "detalle": "Las patas levantan el vientre de la roca caliente."
+    },
+    {
+      "id": "fauna_cernicalo",
+      "detalle": "El aleteo rápido mantiene la cabeza quieta sobre la ladera."
+    },
+    {
+      "id": "fauna_jurasico_pez",
+      "detalle": "Las escamas destellan al cruzar la sombra de los helechos."
+    },
+    {
+      "id": "fauna_amonita",
+      "detalle": "Los tentáculos asoman bajo la concha en espiral."
+    },
+    {
+      "id": "fauna_pterosaurio",
+      "detalle": "La membrana del ala se tensa al planear frente a la cueva."
+    },
+    {
+      "id": "fauna_criolofosaurio",
+      "detalle": "La cresta se recorta contra el cielo al girar la cabeza."
+    },
+    {
+      "id": "fauna_sauropodo",
+      "detalle": "Una pisada profunda hace temblar los helechos del sendero."
+    },
+    {
+      "id": "fauna_alosaurio",
+      "detalle": "La cola equilibra el cuerpo durante un giro entre los árboles."
+    },
+    {
+      "id": "fauna_estegosaurio",
+      "detalle": "Las placas del lomo sobresalen entre las plantas de la orilla."
+    },
+    {
+      "id": "fauna_diplodocus",
+      "detalle": "El largo cuello barre la vegetación de ribera."
+    },
+    {
+      "id": "fauna_ictiosaurio",
+      "detalle": "Un golpe de cola impulsa el cuerpo hacia la superficie."
+    }
+  ]
+}

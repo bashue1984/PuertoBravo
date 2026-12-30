@@ -1,5 +1,5 @@
 """Obras locales de viajes por turnos. No mueven el reloj ni el GPS de la calle."""
-from . import alumbrado, estado_redes as ER, espiritu_estado, ecologia_local, recursos_mineros, menus_industrias
+from . import trabajo_campo, alumbrado, estado_redes as ER, espiritu_estado, ecologia_local, recursos_mineros, menus_industrias
 from . import carreras_epocas, infraestructura_epocas as IE, fenomenos_locales as FL, conservacion_urbana as CU, materiales_epocas
 from .almacen_industrial import zona
 from .formato import euros
@@ -83,8 +83,9 @@ def _mantenimiento(e, crear, nombres):
 def opciones(p, anio, vigente):
     if espiritu_estado.observador(p):
         return []
+    campo = trabajo_campo.opciones(p, anio, vigente)
     if not ER.disponible(p):
-        return carreras_epocas.opciones(p, anio, vigente)
+        return carreras_epocas.opciones(p, anio, vigente) + campo
     j, mundo = p.j, p.mundo
     titulo = tr("Servicios de la época, {anio}").format(anio=anio)
     ayuda = tr("Recorre los cuatro puntos con Intro. El último entrega el informe y recupera agua de riego una vez al día.")
@@ -152,4 +153,4 @@ def opciones(p, anio, vigente):
             + recursos_mineros.opciones_epoca(p, anio, vigente)
             + menus_industrias.opciones_epoca(p, anio, vigente)
             + materiales_epocas.opciones(p, anio, vigente)
-            + carreras_epocas.opciones(p, anio, vigente))
+            + carreras_epocas.opciones(p, anio, vigente) + campo)
