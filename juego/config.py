@@ -900,6 +900,11 @@ POR_DEFECTO = {
     "prisiones_epocas": True,      # prisiones de los mapas de viaje
     "viajeros_epocas": True,       # desplazamientos de viajeros y tripulaciones
     "tecnologia_orbital": True,    # consola de operaciones de Meridiano
+    "hogar_aurora": True,
+    "arena_aurora": True,
+    "flota_viajera": True,
+    "carreras_epocas": True,
+    "alumbrado": True,
     "epoca_orbita": True,          # expedición y taller entre épocas
     "epoca_magia": True,           # aprendizaje y uso de hechizos históricos
     "epoca_cronicas": True,        # viajes narrativos a otras épocas

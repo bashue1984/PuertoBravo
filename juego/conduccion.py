@@ -699,6 +699,8 @@ class Conduccion:
         self.decir(txt + moto_despues + implementos_montados.anunciar(self), True)
         if self.app.radio.id_actual() != "apagada":
             self.decir(r)
+        if v.modelo.get("familia_local"):
+            self.sis.nucleo.al_subir_nave()
 
     # ------------------------------------------------------------ la radio a pie y en los locales
     def ambiente_cfg(self):

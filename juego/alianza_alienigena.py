@@ -2,7 +2,7 @@
 import math
 
 from . import asamblea_aurora, armas_alienigenas, ayuda_alienigena, emisiones_alienigenas, flota_visitantes, orbita
-from . import traje_sigilo_estado as TS
+from . import hogar_aurora, traje_sigilo_estado as TS
 from . import espiritu_estado as EE, nucleo_estado as NE, pacifismo
 from . import escolta_alienigena as escolta, nave_alienigena as nave
 from .estado_infancia import en_curso as infancia_activa
@@ -45,6 +45,8 @@ def _cerca(p, clave):
 
 def _pendientes(p):
     a = estado(p)
+    if hogar_aurora.liberada(a):
+        return []
     return [k for k in TRIPULACION if k in p.lugares and k not in a.get("rescatados", ())
             and k not in a.get("entregados", ()) and k not in a.get("civiles", ())]
 
@@ -161,8 +163,11 @@ def _entregar(p, k):
 def paso(p, dt):
     if getattr(p, "_vuelos_visitantes", None) and dt > 0 and _calle(p):
         flota_visitantes.paso(p, dt)
-    ayuda_alienigena.paso(p, dt)
     a = estado(p)
+    if not hogar_aurora.liberada(a):
+        ayuda_alienigena.paso(p, dt)
+    if a and p.j.veh and not a.get("aurora", {}).get("ofrecido"):
+        hogar_aurora.embarcar(p, a)
     if not a or not (a.get("baliza") or a.get("entregados") or a["escoltas"]
                      or len(a["miembros"]) < len(a["rescatados"])) or not _calle(p):
         return
@@ -291,6 +296,7 @@ def menu(p, contacto=None):
             alerta = tr("La guardia de la Aurora te persigue. Entregas al laboratorio: {n}.").format(n=len(a["entregados"]))
             ops.append(Opcion(alerta, lambda: p.decir(alerta, True),
                               ayuda=tr("Cada entrega atrae una patrulla más numerosa y frecuente. Tus aliados conservan su lealtad.")))
+        ops.extend(hogar_aurora.opciones(p, a))
         for k in _pendientes(p):
             nombre, lugar = TRIPULACION[k], p.lugares[k].nombre
             if _cerca(p, k):

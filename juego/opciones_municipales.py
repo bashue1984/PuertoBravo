@@ -5,6 +5,8 @@ from .i18n import tr
 
 def seccion_ciudad(seccion, si_no, catastrofes):
     ops = opciones_ciudad.opciones(si_no)
+    ops.append(si_no("alumbrado", tr("Alumbrado de las calles"),
+                     tr("Los faroleros hacen su ronda al anochecer y al amanecer. Las farolas eléctricas dependen de la red pública.")))
     ops.append(si_no("servicios_urbanos", tr("Servicios urbanos y suministros"),
                      tr("Redes, averías, instalaciones propias, saneamiento y turnos de limpieza. Sin conexión. Al desactivarlo no hay cortes.")))
     ops.append(si_no("fauna_poblados", tr("Fauna en los poblados"),
@@ -34,7 +36,7 @@ def seccion_ciudad(seccion, si_no, catastrofes):
     grupos = tomar("servicios_urbanos")
     grupos += [
         seccion(tr("Infraestructuras y mantenimiento"),
-                tomar("conservacion_urbana", "cuadrilla_urbana", "danos_urbanos", "averias_mineras"),
+                tomar("conservacion_urbana", "alumbrado", "cuadrilla_urbana", "danos_urbanos", "averias_mineras"),
                 tr("Ajusta el desgaste de edificios, redes y equipos, los daños y las reparaciones.")),
         seccion(tr("Emergencias y naturaleza"), [catastrofes] +
                 tomar("fenomenos_locales", "desastres_urbanos", "emergencias_edificios", "averias_red", "incendios_campo", "fauna_poblados"),

@@ -344,7 +344,8 @@ SECCIONES_TIENDAS_CASA = ("cesta_ropa", "calzado_gasto", "cocina_pasos", "casa_l
 SECCIONES_SANEAMIENTO = ("saneamiento", "productos_limpieza", "hacienda_local")
 SECCIONES_ECOLOGIA = ("ecologia_local",)
 SECCIONES_FENOMENOS = ("fenomenos_locales",)
-SECCIONES_VISITAS = ("colecciones_vivas", "ferias_vivas", "conservacion_urbana", "proveedores", "almacenamiento")
+SECCIONES_VISITAS = ("colecciones_vivas", "ferias_vivas", "conservacion_urbana", "proveedores", "almacenamiento",
+                     "arena_aurora", "flota_viajera", "carreras_epocas", "hogar_aurora", "alumbrado")
 SECCIONES_MINEROS = ("recursos_mineros",)
 SECCIONES_INDUSTRIAS = ("industrias",)
 SECCIONES_REDES = ("redes_urbanas",)

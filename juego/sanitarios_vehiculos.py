@@ -8,6 +8,7 @@ _A_BORDO = {
     "caravana", "autocaravana", "autobus", "autocar", "fl_noria",
     "velero", "yate", "catamaran", "pesquero", "remolcador", "fl_junco", "fl_ria",
     "fl_titanic", "fl_olympic", "fl_concorde", "fl_comet",
+    "lanzadera_empresa", "dirigible", "aerobus", "zepelin",
     "fl_nacar", "fl_azahar", "avion_pasajeros", "avion_carga", "lanzadera_horizonte", "inodoro_orbital",
     "fs_bombardero", "fs_b25_mitchell", "fs_dakota", "fs_he111", "fs_ju88",
     "fs_pzl_37_los", "fs_sm79", "fs_g3m", "fs_martin_139", "fs_do17",

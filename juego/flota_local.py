@@ -1,7 +1,7 @@
 """Familias de transporte de Puerto Bravo, solo para partidas sin conexión."""
 import re
 
-from . import equitacion, nave_alienigena
+from . import equitacion, modelos_viajeros, nave_alienigena
 from .i18n import es
 
 
@@ -208,10 +208,10 @@ def instalar_variantes(d, filas):
 class Catalogo(dict):
     """La partida conserva la pareja familia__nombre, incluso para compras anteriores."""
 
-    def __init__(self, modelos=(), *, nombres=None):
+    def __init__(self, modelos=(), *, nombres=None, viajeros=None):
         super().__init__(modelos)
         self.nombres = nombres or {}
-        self._naves = {}
+        self._naves = modelos_viajeros.modelos(viajeros)
 
     def etiquetas(self, familia):
         """Las etiquetas son ligeras. Solo se crea el modelo al elegirlo o restaurarlo."""
@@ -223,13 +223,13 @@ class Catalogo(dict):
 
     def _respaldo(self, ident):
         # Las naves se restauran por su ID sin añadirlas a tiendas, fábricas o tráfico.
+        if ident in self._naves:
+            return self._naves[ident]
         if ident in equitacion.MONTURAS:
-            if ident not in self._naves:
-                self._naves[ident] = equitacion.modelo(ident)
+            self._naves[ident] = equitacion.modelo(ident)
             return self._naves[ident]
         if ident in nave_alienigena.FLOTA:
-            if ident not in self._naves:
-                self._naves[ident] = nave_alienigena.modelo(ident)
+            self._naves[ident] = nave_alienigena.modelo(ident)
             return self._naves[ident]
         if isinstance(ident, str):
             familia, _, slug = ident.partition("__")

@@ -12,6 +12,12 @@ Download [PuertoBravo-Android-preview-11.apk](https://github.com/bashue1984/Puer
 
 The new running option, spoken Game audio row and bottom-third driving controls below are in development. The linked Preview 11 still uses the lower two thirds for attack and its previous two-finger shortcuts.
 
+## Aurora, racing and street lamps in development
+
+Board an allied Aurora, Centella or Horizon craft and choose **Travel to Aurora**. If you defer, open Alien contact aboard the craft. In each district use **Choose a stop**, **Start or stop walking** and **Interact** to repair its first installation and reach the exit. Defeat the patrol or select **Negotiate a truce**. Once the convoy returns, rescues end and you can visit the districts, arena and race circuits at any time.
+
+Choose **Inventory → Cross-era fleet** to buy a mount, carriage, pod, shuttle, airliner or airship on land. **Era races** includes loan vehicles and spoken decisions at each gate. For lamps choose **Inventory → Town services, water and power → Street lighting**. Select a street to set the GPS. In older towns meet the lamplighter on foot within twelve metres at dusk or dawn to earn a fee. The chapter services menu uses the local clock.
+
 ## Services and emergencies in development
 
 From **Inventory → Town services, water and power**, compare **Local providers and plans**, check outages, or open **Data center** near the coast. The mayor can combine providers and fund free services. Listen for evacuation warnings, leave unsafe buildings and avoid falling debris. City maintenance, emergency settings and personal cheats have separate controls.

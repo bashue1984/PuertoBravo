@@ -616,6 +616,56 @@ class Historia(unittest.TestCase):
         self.assertEqual(p.j.sustancias["alcohol"] + p.j.objetos["bidon"], 0)
         self.assertFalse(any("available for a fire" in v for _, v in self.vista["opciones"]))
 
+    def test_aurora_invitacion_regreso_y_torneos_sin_teclado(self):
+        p = self._calle()
+        from original import CODIGO
+        from juego import alianza_alienigena as AA, nave_alienigena as N, hogar_aurora as H
+        p.cfg["hogar_aurora"] = p.cfg["prisiones_epocas"] = True
+        l = p.lugares["mirador_puerto"]
+        p.teletransportar(l.x, l.y)
+        AA.conversion(p)
+        self.assertTrue(AA.rescatar(p, "mirador_puerto"))
+        v, aviso = N.entregar(p, True)
+        self.assertTrue(v, aviso)
+        self.ir("calle:tecla:f")
+        if not p.j.veh:
+            self.elegir("Drive")
+        self.assertIs(p.j.veh, v)
+        self.elegir("Travel to Aurora")
+        flechas = {CODIGO[k]: k for k in ("left", "right", "up", "down")}
+        for distrito in H.DISTRITOS:
+            s = p.app.pila[-1]
+            self.assertIsInstance(s, H.Superficie)
+            self.assertEqual(s.clave, distrito)
+            self.assertNotIn("Visit prison", dict(self.vista["opciones"]).values())
+            self.elegir("Negotiate a truce")
+            for punto in (1, 4):
+                for k in s.camino(punto):
+                    self.ir("tecla:" + flechas[k])
+                self.assertEqual(s.pos, s.puntos[punto])
+                self.elegir("Interact")
+        self.assertTrue(H.liberada(AA.estado(p)))
+        self.elegir("Aurora arena")
+        self.ir("atras")
+        self.elegir("Aurora races")
+        self.assertTrue(self.vista["opciones"])
+
+    def test_flota_carreras_y_alumbrado_sin_teclado(self):
+        p = self._calle()
+        p.reloj = 1200
+        p.cfg["servicios_urbanos"] = p.cfg["alumbrado"] = True
+        self.ir("inicio")
+        self.elegir("Inventory")
+        self.elegir("Cross-era fleet")
+        self.assertTrue(any("zeppelin" in v.lower() for _, v in self.vista["opciones"]))
+        self.ir("atras")
+        self.elegir("Era races")
+        self.assertTrue(self.vista["opciones"])
+        self.ir("atras")
+        self.elegir("Town services, water and power")
+        self.elegir("Street lighting")
+        self.assertTrue(any("LED street lamps, lit" in v for _, v in self.vista["opciones"]))
+
     def test_tarifa_y_centro_de_datos_sin_teclado(self):
         p = self._calle()
         from juego import estado_redes as ER, proveedores, discos

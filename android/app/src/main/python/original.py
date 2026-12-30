@@ -262,7 +262,7 @@ class Original:
         yield "c", "Where am I?"
         if m.p.cfg["viajeros_epocas"] and (orbita or m.viajeros):
             yield "j", "Locate travellers"
-        if m.p.cfg["prisiones_epocas"] and (frente or orbita or m.prision):
+        if m.p.cfg["prisiones_epocas"] and (frente or orbita or m.prision) and not getattr(m, "sin_prision", False):
             yield "p", "Visit prison"
         if orbita:
             from juego import laboratorio_orbital, poderes_orbita

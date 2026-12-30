@@ -3,7 +3,7 @@ from . import acceso_vehiculo, flota_local, credito_estudios, maquinas_limpieza
 from .eventos import Eventos
 from .subsistemas import Sistemas
 from .i18n import tr, polaco as _pl
-from . import magia, puesto_fijo, vehiculos_inventario, grafiti
+from . import magia, puesto_fijo, vehiculos_inventario, grafiti, alumbrado
 import math
 import random
 import time
@@ -198,7 +198,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.sirena_propia = None
         self.atracadas = {}
         self.modelos = flota_local.Catalogo(((m["id"], m) for m in self.datos["vehiculos"]),
-                                             nombres=self.datos.get("nombres_flota_local"))
+                                             nombres=self.datos.get("nombres_flota_local"), viajeros=self.datos.get("flota_viajera"))
         air_services.ensure_models(self)
         self.armas_d = {a["id"]: a for a in self.datos["armas"]}
         self.orden_armas = [a["id"] for a in self.datos["armas"]]
@@ -1573,7 +1573,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         l = self.lugar_cercano(16)
         if l:
             t += " " + self.situar(l.x, l.y, l.nombre) + "." + puesto_fijo.aviso(self, l)
-        self.decir(t + grafiti.alrededor(self, l), True)
+        self.decir(t + grafiti.alrededor(self, l) + alumbrado.cerca(self), True)
 
     def estado(self):
         j = self.j
