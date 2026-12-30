@@ -16,7 +16,7 @@ El estado, en j.licitaciones (estado_vida_honrada.py). Los números y las frases
 data/datos/vida_honrada.json (ajuste_licitaciones, licitaciones y empresas_rivales) y en el editor."""
 import random
 
-from . import vida_honrada as VH
+from . import vida_honrada as VH, hacienda_local as HL
 from .ajustes import Ajustes
 from .formato import euros
 from .i18n import tr
@@ -270,7 +270,7 @@ class Licitaciones(Subsistema):
         """Te pillan jugando sucio: cada candidatura paga su multa, pierdes los negocios que hicieron trampa y el que fue
         por las buenas queda precintado unos días."""
         p, j = self.p, self.j
-        multa = int(VH.num(c, "valor") * AJ("multa_pct") / 100.0)
+        multa = HL.multa(p, int(VH.num(c, "valor") * AJ("multa_pct") / 100.0))
         sucios = [l for l, o in mias if o.get("juego") != "limpio"]
         limpios = [l for l, o in mias if o.get("juego") == "limpio"]
         for l in sucios:

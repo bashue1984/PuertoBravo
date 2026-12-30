@@ -15,7 +15,7 @@ frases, en los datos (evolucion.json, secciones negocios_vida y especialidades_n
 """
 import random
 
-from . import contenido
+from . import contenido, hacienda_local as HL
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -147,7 +147,7 @@ class Negocios(Subsistema):
                 except (AttributeError, KeyError, IndexError, TypeError, ValueError):
                     pass
             if esp and esp.get("jaleo_pct") and random.random() * 100 < float(esp["jaleo_pct"]):
-                multa = int(esp.get("multa", 0))
+                multa = HL.multa(p, int(esp.get("multa", 0)), l.mapa)
                 p.j.dinero = max(0, p.j.dinero - multa)
                 p.decir(AJ.frase("frases_jaleo", lugar=l.nombre, e=multa))
 

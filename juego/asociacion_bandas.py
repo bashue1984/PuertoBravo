@@ -28,7 +28,7 @@ registros) y coaliciones (la no agresión). Solo sin conexión.
 """
 import random
 
-from . import gente as G
+from . import gente as G, hacienda_local as HL
 from .ajustes import Ajustes
 from .formato import euros
 from .i18n import tr
@@ -343,7 +343,7 @@ class Asociacion(Subsistema):
     def _escandalo(self):
         p, st = self.p, self.st
         st.fondo = -1
-        multa = AJ.entero("escandalo_multa")
+        multa = HL.multa(p, AJ.entero("escandalo_multa"))
         if multa and not self._cobrar(multa):
             self.j.dinero = 0
         if AJ.entero("escandalo_busqueda"):

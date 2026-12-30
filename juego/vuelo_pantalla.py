@@ -8,7 +8,7 @@ Teclas (las mismas que tiene el mando en cualquier pantalla): flechas arriba y a
 rumbo; Tabulador, piloto automático; Intro, cómo va el vuelo; N, acelerar; Inicio, la torre; D o Escape, el menú de
 vuelo; F1, la ayuda.
 """
-from . import traje_sigilo_estado as TS
+from . import traje_sigilo_estado as TS, hacienda_local as HL
 from .i18n import tr
 import math
 import random
@@ -494,7 +494,7 @@ class Crucero:
                 self.app.son("alarma_cabina", vol=0.8)
                 self.app.vibrar(1.0, 1.0, 300)
                 self.confort += 1
-                multa = AJ.entero("trafico_multa") if not (self.p.secuestro and self.p.secuestro["veh"] is self.v) else 0
+                multa = HL.multa(self.p, AJ.entero("trafico_multa")) if not (self.p.secuestro and self.p.secuestro["veh"] is self.v) else 0
                 texto = AJ.frase("frases_trafico_susto")
                 if multa:
                     cobrado = min(multa, max(0, self.p.j.dinero))

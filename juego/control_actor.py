@@ -100,7 +100,7 @@ def atacar(p, q, objetivo=None, automatico=False):
     o = p.objetivo if objetivo is None else objetivo
     if not isinstance(o, (Persona, Vehiculo)) or o is q or o.muerto:
         return False
-    if NE.unidos(p, q, o) or (PE.dirigido(p, q) and NE.unidos(p, p.j, o)):
+    if NE.unidos(p, q, o) or (PE.dirigido(p, q) and NC.blanco_protegido(p, o)):
         return False
     if isinstance(o, Persona) and (o not in list(N.actores(p)) or N.oculto(p, o)):
         return False

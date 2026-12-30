@@ -119,15 +119,25 @@ class RutinasVehiculos(Subsistema):
         r["fase"] = "interrumpida"
         return True
 
-    def rechazar(self, v):
-        if not self.protegido(v):
-            return False
-        self.p.decir(tr("Ese vehículo pertenece a alguien de tu núcleo. No puedes tomar sus pertenencias."), True)
-        return True
+    def rechazar(self, v, *, tomar_mandos=False):
+        if self.protegido(v):
+            self.p.decir(tr("Ese vehículo pertenece a alguien de tu núcleo. No puedes tomar sus pertenencias."), True)
+            return True
+        if tomar_mandos and self.no_danar(v, self.p.j) and not self.p._vehiculo_autorizado(v):
+            self.p.decir(tr("No puedes actuar contra alguien de tu núcleo leal."), True)
+            return True
+        return False
 
     def no_danar(self, v, autor):
-        """La amistad protege pertenencias solo ante un autor conocido."""
-        return self.protegido(v) and (autor is self.p.j or NE.miembro(self.p, autor))
+        """Protege a quien va dentro sin atribuirle la propiedad del vehículo."""
+        p = self.p
+        if autor is not p.j and not NE.miembro(p, autor):
+            return False
+        if self.protegido(v):
+            return True
+        ocupantes = (*getattr(v, "pasajeros", ()), getattr(v, "conductor", None))
+        return any(isinstance(q, Persona) and not q.muerto and
+                   (NE.interlocutor(p, q) or autor is p.j and NE.pareja_penal(p, q)) for q in ocupantes)
 
     def _ocupada(self, plaza, v=None):
         return any(o is not v and not o.muerto and math.dist((o.x, o.y), (plaza["x"], plaza["y"])) < 7

@@ -3,11 +3,57 @@ import math
 
 from .i18n import tr
 from . import identidad_hablada as IH
-from .charla import SITIOS, ficha
+from . import cartelera_artes
+from .charla import SITIOS, ficha, HOSTILES, sin_agresion
+from . import nucleo_estado, necesidades_npc, posesion_estado, seleccion_robo, romance_penal
 from .menus import EntradaTexto, Menu, Opcion
 from . import opciones_serie as serie      # si cada opción es nueva, está cambiada o de serie
 from . import citas_entorno, noches, trato_universal, aspecto_gente, conocidos_mas, encuentros_viaje, equipo_especial, espiritu_estado, justicia_npc
 from . import hablar_vehiculos as HV, prensa_trayectoria, tiempo_juntos, ventanillas, trato_privado, policia_personal
+
+
+def llamar_nucleo(p, q):
+    """Hablar con la persona elegida sin trasladarla ni simular que está al lado."""
+    app, jugador, mundo = p.app, p.j, p.mundo
+    ident = nucleo_estado.identidad(p, q)
+
+    def disponible():
+        if (p.j is not jugador or p.mundo is not mundo or not ident or not nucleo_estado.miembro(p, q)
+                or nucleo_estado.identidad(p, q) != ident or not seleccion_robo.registrada(p, q)
+                or not necesidades_npc.humano(q) or getattr(q, "prision_id", None)
+                or q.hostil or q.estado in ("ataca", "huye") or familia_cuidados.protegido(p, q)
+                or posesion_estado.controlado(p, q) or equipo_especial.incapacitado(p, q)
+                or equipo_especial.incapacitado(p, jugador) or espiritu_estado.observador(p)):
+            return tr("Esa persona ya no está disponible para hablar.")
+        if p.sis.movil.sin_bateria():
+            return p.sis.movil.sin_bateria_txt()
+        if not p.sis.movil.cobertura():
+            return tr("Aquí no hay cobertura.")
+        return ""
+
+    motivo = disponible()
+    if motivo:
+        return app.decir(motivo, True)
+
+    def decir(intencion):
+        def hacer():
+            if app.partida is not p or not app.pila or app.pila[-1] is not menu:
+                return
+            motivo = disponible()
+            if motivo:
+                app.cerrar(menu)
+            app.decir(motivo or p.responder(q, intencion), True)
+        return hacer
+
+    opciones = [Opcion(tr("Saludar"), decir("saludar")),
+                Opcion(tr("Preguntar qué se cuenta"), decir("rumor")),
+                Opcion(tr("Preguntar a qué se dedica"), decir("trabajo_npc")),
+                Opcion(tr("Hacer un cumplido"), decir("cumplido")),
+                Opcion(tr("Pedirle el número y ser amigos"), decir("amistad")),
+                Opcion(tr("Colgar"), lambda: app.cerrar(menu))]
+    menu = Menu(app, tr("Llamada del núcleo leal con {nombre}").format(nombre=q.nombre), opciones,
+                intro=IH.presentacion(q, tr("Acércate para compartir una comida o pasar tiempo juntos.")))
+    app.abrir(menu)
 
 
 def conversar(p, q):
@@ -22,6 +68,9 @@ def conversar(p, q):
 
     def decir(intencion, dato=None):
         def hacer():
+            if intencion in HOSTILES and nucleo_estado.interlocutor(p, q):
+                menu.refrescar(False)
+                return app.decir(sin_agresion(), True)
             antes = f["confianza"]
             texto = p.responder(q, intencion, dato)
             extra = p.reaccion_tras(q, intencion, antes) if not q.hostil else ""         # a veces, además de contestar, hace algo
@@ -139,13 +188,16 @@ def conversar(p, q):
         lista += p.sis.veteranos_campanas.opciones(q)
         lista += familia_cuidados.opciones_persona(p, q)
         lista += tiempo_juntos.con_persona(p, lambda: menu, q, nombre=f["nombre"])
+        lista += cartelera_artes.musico(p, q, f["nombre"], vigente)
         lista += menus_mente_vida.opciones_charla(p, q, lambda: app.cerrar(menu))
-        if not p.en_servidor:
+        if not p.en_servidor and q.tipo != "aliado":
             lista.append(Opcion(lambda: tr('Proponerle que se una a tu banda: prima de {prima_recluta} euros').format(prima_recluta=(p.prima_recluta())), reclutar,
                                 ayuda=tr("Necesitas un territorio y hueco en la banda. Además, que te tenga confianza, que tu nombre suene en la calle y que tenga carácter para ello: "
                                       "la gente mayor no se une nunca, ni quien te habla así: {lista}. El carácter se nota en cómo te habla al saludar. Si acepta, cobra la prima, se queda contigo con su nombre y pelea a tu lado como los demás de tu banda.").format(
                                     lista=(", ".join(p.nunca_reclutan()) or tr("nadie")))))
         disponibles = espiritu_estado.local(p) and adultos()
+        if disponibles and q.tipo == "aliado":
+            lista += romance_penal.boda_fuera(p, q, vigente)
         if disponibles and p.modo_adulto() and p.me_atrae(f["genero"]):
             lista.append(Opcion(tr("Coquetear"), lambda: interes(True), ayuda=tr("Puede salir bien o mal, según la confianza, tu ánimo y lo que busque la otra persona. Un no es un no.")))
         elif disponibles and p.vida_sentimental() and p.me_atrae(f["genero"]):     # la vida sentimental apta para todos
@@ -176,9 +228,10 @@ def conversar(p, q):
                 lista.append(Opcion(tr("Proponerle ir a tu casa"), proponer(False), ayuda=tr('Si no tienes casa en esta localidad, vais a un hotel por {precio} euros.').format(precio=(p.precio('hotel_cita', 70)))))
                 lista.append(Opcion(tr('Proponerle ir a un hotel: {precio} euros').format(precio=(p.precio('hotel_cita', 70))), proponer(True),
                                     ayuda=tr("Pagas tú la habitación, aunque tengas casa. Puede decir que no, según la confianza y lo que busque.")))
-        lista += [Opcion(tr("Insultar"), decir("insultar"), ayuda=tr("Puede marcharse, o plantarte cara. Baja tu prestigio.")),
-                  Opcion(tr("Amenazar para que te dé dinero"), decir("amenazar"), ayuda=tr("Es un delito. Puede darte lo que lleve, o gritar pidiendo ayuda.")),
-                  Opcion(tr("Despedirte"), lambda: (app.decir(p.responder(q, "despedir"), True), app.cerrar(menu)))]
+        if not nucleo_estado.interlocutor(p, q):
+            lista += [Opcion(tr("Insultar"), decir("insultar"), ayuda=tr("Puede marcharse, o plantarte cara. Baja tu prestigio.")),
+                      Opcion(tr("Amenazar para que te dé dinero"), decir("amenazar"), ayuda=tr("Es un delito. Puede darte lo que lleve, o gritar pidiendo ayuda."))]
+        lista.append(Opcion(tr("Despedirte"), lambda: (app.decir(p.responder(q, "despedir"), True), app.cerrar(menu))))
         return lista
     arma = ia.arma_a_la_vista(p)
     aviso = None

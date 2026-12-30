@@ -56,6 +56,18 @@ def miembro(p, q):
     return ficha(p, q) is not None
 
 
+def interlocutor(p, q):
+    """Una conversación puede abrirse antes de enlazar el cuerpo de un contacto."""
+    if q is None or not local(p):
+        return False
+    ident = identidad(p, q)
+    if ident and por_cuerpo(p, ident):
+        return True
+    f = getattr(q, "ficha", None)
+    pid = getattr(q, "_vida_social_id", None) or (f.get("contacto_id") if isinstance(f, dict) else None)
+    return bool(pid and contacto(p, pid))
+
+
 def contacto(p, pid):
     if not local(p) or not isinstance(pid, str):
         return None
@@ -152,7 +164,7 @@ def necesidades(p, q):
 
 def estate(p, q):
     """Protege también un cuerpo anterior del mismo miembro, no un homónimo."""
-    return miembro(p, q) or historica(p, q) is not None
+    return interlocutor(p, q) or historica(p, q) is not None
 
 
 def historica(p, q):

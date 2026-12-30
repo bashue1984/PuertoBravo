@@ -21,7 +21,7 @@ Todo el contenido (números, frases, personas con sus secretos y relevos, caract
 data/datos/poder.json (secciones poder, personas_poder, caracteres_poder y favores_poder), que un mod puede cambiar con el
 editor. Las elecciones y el pleno están en politica.py; las pantallas del móvil, en menus_poder.py.
 """
-from . import contenido
+from . import contenido, hacienda_local as HL
 from .i18n import tr
 import random
 
@@ -772,7 +772,7 @@ class Poder:
             self._po_denuncia()
             self.decir(huecos(AJ.frase("frases_venganza_busqueda"), g, n=n))
         else:
-            euros = int(AJ("venganza_multa"))
+            euros = HL.multa(self, int(AJ("venganza_multa")))
             pago = min(self.j.dinero + self.j.banco, euros)
             del_bolsillo = min(self.j.dinero, pago)
             self.j.dinero -= del_bolsillo

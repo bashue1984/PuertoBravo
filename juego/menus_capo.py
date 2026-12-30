@@ -77,11 +77,11 @@ def menu_cajero(p):
             lista += [Opcion(tr('Ingresar {n} euros').format(n=(n)), (lambda n=n: (_ingresar(p, n), m.refrescar(False))),
                              ayuda=tr('Pasan de lo que llevas encima al banco. Si llevas menos, ingresas lo que lleves.') + " " + _tope_txt(p))
                       for n in (20, 50, 100, 200, 500) if tope is None or n <= tope]
-        lista.append(Opcion(tr("Sacar otra cantidad"), lambda: pedir_numero(app, tr("¿Cuánto sacas? Escribe los euros y pulsa Intro"), lambda n: (_sacar(p, n), m.refrescar(False))),
+        lista.append(Opcion(tr("Sacar otra cantidad"), lambda: pedir_numero(app, tr("¿Cuánto sacas? Escribe los euros y pulsa Intro"), lambda n: (_sacar(p, n), m.refrescar(False)), tope=None),
                             ayuda=tr("Escribes tú la cantidad. Si en el banco tienes menos, sacas lo que haya.")))
         if tope != 0:
             lista.append(Opcion(tr("Ingresar otra cantidad"), lambda: pedir_numero(app, tr("¿Cuánto ingresas? Escribe los euros y pulsa Intro"),
-                                                                                    lambda n: (_ingresar(p, n), m.refrescar(False))),
+                                                                                    lambda n: (_ingresar(p, n), m.refrescar(False)), tope=None),
                                 ayuda=tr("Escribes tú la cantidad.") + " " + _tope_txt(p)))
         return lista + [Opcion(tr("Volver"), lambda: app.cerrar(m))]
     tope = tope_dia(p, "cajero_ingreso_max")

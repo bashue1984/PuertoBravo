@@ -2,7 +2,7 @@
 import math
 import uuid
 
-from . import traje_sigilo_estado as TS, policia_personal
+from . import traje_sigilo_estado as TS, policia_personal, nucleo_estado as NE
 from . import justicia_npc as J, equipo_especial as E, trucos_armas as A
 from .entidades import Persona
 from .i18n import tr
@@ -124,6 +124,8 @@ def _pendiente(c):
 
 def _crear(p, denunciante, acusado, hecho=None, falsa=False):
     if not J.local(p) or not J._actual(p, denunciante) or not J._actual(p, acusado) or denunciante is acusado:
+        return None
+    if NE.unidos(p, denunciante, acusado) or (denunciante is p.j and NE.interlocutor(p, acusado)):
         return None
     d = _estado(p, True)
     aid, did = _id(p, acusado), _id(p, denunciante)
@@ -381,7 +383,8 @@ def opciones(p, cerrar=None):
     def presenciadas():
         filas = []
         for h in _estado(p).get("hechos", []):
-            if "jugador" in h["testigos"] and _ahora(p)-h["hora"] <= 1440:
+            if ("jugador" in h["testigos"] and _ahora(p)-h["hora"] <= 1440
+                    and not NE.interlocutor(p, _resolver(p, h["autor"]))):
                 filas.append(Opcion(tr("Denunciar el hecho presenciado: {nombre}").format(nombre=h["nombre"]),
                                     lambda ident=h["id"]: _anunciar(p, denunciar(p, ident)),
                                     ayuda=tr("Comunica ese hecho real que presenciaste. La policía comprobará el testimonio y no contará dos veces el mismo delito.")))
@@ -389,7 +392,7 @@ def opciones(p, cerrar=None):
         p.app.abrir(m)
     def falsa():
         a = p.objetivo
-        if not isinstance(a, Persona) or not J._actual(p, a):
+        if not isinstance(a, Persona) or not J._actual(p, a) or NE.interlocutor(p, a):
             _anunciar(p, None)
             return
         def aceptar():
@@ -409,7 +412,7 @@ def opciones(p, cerrar=None):
         p.app.abrir(Menu(p.app, tr("Estado de las denuncias"), filas or [Opcion(tr("No hay denuncias registradas."))]))
     return [Opcion(tr("Denunciar un hecho que presenciaste"), presenciadas,
                    ayuda=tr("Elige un hecho real de las últimas veinticuatro horas del juego. La denuncia conserva quién lo presenció y quién fue el autor.")),
-            Opcion(tr("Acusar falsamente a la persona seleccionada con Q"), falsa,
-                   ayuda=tr("Se pide confirmación. La acusación crea una investigación, nunca una condena automática; los testigos pueden demostrar la mentira.")),
+            *([] if NE.interlocutor(p, p.objetivo) else [Opcion(tr("Acusar falsamente a la persona seleccionada con Q"), falsa,
+                   ayuda=tr("Se pide confirmación. La acusación crea una investigación, nunca una condena automática; los testigos pueden demostrar la mentira."))]),
             Opcion(tr("Estado de las denuncias"), expedientes,
                    ayuda=tr("Distingue sospechas pendientes, hechos confirmados, falsedades demostradas y casos archivados. No altera las causas reales de heridas o muertes."))]

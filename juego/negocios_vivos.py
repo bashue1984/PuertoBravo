@@ -19,7 +19,7 @@ j.negocios_vivos (estado_evolucion.py).
 """
 import random
 
-from . import contenido
+from . import contenido, hacienda_local as HL
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -148,9 +148,10 @@ class NegociosVivos(Subsistema):
                 nota -= AJ("nota_sucio")
             if azar.random() * 100 < AJ("inspeccion_pct"):
                 if limpia < AJ("sucio"):
-                    p.j.banco -= AJ.entero("inspeccion_multa")
+                    multa = HL.multa(p, AJ.entero("inspeccion_multa"), l.mapa)
+                    p.j.banco -= multa
                     nota -= AJ("inspeccion_nota")
-                    self._aviso(AJ.frase("frases_inspeccion_mal", rng=azar, local=l.nombre, euros=euros(AJ.entero("inspeccion_multa"))))
+                    self._aviso(AJ.frase("frases_inspeccion_mal", rng=azar, local=l.nombre, euros=euros(multa)))
                 else:
                     self._aviso(AJ.frase("frases_inspeccion_bien", rng=azar, local=l.nombre))
             if azar.random() * 100 < AJ("critico_pct"):

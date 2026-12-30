@@ -7,6 +7,7 @@ import pytest
 from juego import cifrado, menus_lugares, mochila, tactica, trucos_robo as R, trucos_mundo as TM
 from juego import seleccion_robo as S
 from juego.entidades import Persona, Vehiculo
+from pruebas.ayudas import elegir
 from pruebas.test_182_trucos import _partida, _poner, _enemigo
 from pruebas.test_cheats import _calle_despejada
 from pruebas.test_cheats_robo import _bolsillo
@@ -144,6 +145,7 @@ def test_barco_registrado_conserva_marca_al_amarrar_guardar_y_zarpar(robot, monk
     m = p.app.pila[-1]
     m.i = next(i for i, o in enumerate(m.opciones) if o.texto.startswith("Atracar y desembarcar"))
     robot.tecla(pygame.K_RETURN)
+    elegir(robot, "No")  # Dejarlo amarrado en el muelle en lugar de guardarlo en el inventario.
     assert p.j.barcos[0]["tr_guantera_tomada"]
     archivo = tmp_path / "amarre.pbs"
     cifrado.escribir_json(str(archivo), p.a_dict(), cifrado=True)

@@ -3,7 +3,7 @@ import math
 
 import pygame
 
-from . import impactos_urbanos as IU
+from . import impactos_urbanos as IU, nucleo_combate as NC
 from .i18n import tr
 from . import mundo as M, agua_libre, conduccion_cardinal, trucos_contacto
 from . import vehiculos_delincuentes as VD, realismo_npc, policia_personal
@@ -163,6 +163,8 @@ def choques(self, v, actor=None, caida=None):
             delante = (o.x - v.x) * math.sin(rad) + (o.y - v.y) * math.cos(rad)
             if (delante > 0.3 and rel < 0) or (delante < -0.3 and rel > 0):
                 continue                                     # se están separando: el de delante va más rápido, o tú dejas atrás al de detrás
+            if not VD.chofer_npc(self, v) and NC.blanco_protegido(self, o):
+                continue
             v.t_choque = self.t + 0.6
             IU.choque(self, v, imp)
             fg = self._golpe(v)
@@ -197,6 +199,8 @@ def choques(self, v, actor=None, caida=None):
                     and not getattr(p, "_aliado_alienigena", None)
                     and p.dist(v.x, v.y) < 2.3 and abs(posicion(self, v)[2] - posicion(self, p)[2]) <= 2.5):
                 pasajero = actor is not None or VD.chofer_npc(self, v)
+                if (actor is not None or not pasajero) and NC.blanco_protegido(self, p):
+                    continue
                 if not pasajero and self.cfg["atropello_escena"]:
                     # Una sola fuente de daño. La escena añade el desplazamiento y el botín.
                     impacto = realismo_npc.impacto if self.cfg["atropellos_realistas"] else None

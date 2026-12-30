@@ -14,6 +14,7 @@ Todo es original de este juego. Los avisos están en los datos (vida.json, aviso
 las frases, en la sección policia_oficio. Solo en solitario.
 """
 from .i18n import tr
+from . import hacienda_local as HL
 import math
 import random
 
@@ -797,7 +798,7 @@ class Agente:
         from .menus import Menu, Opcion
         app = self.app
         huyo = a["tipo"] == "persecucion" or a.get("huyo")
-        euros = AJ.entero("multa_importe") * (2 if huyo else 1)
+        euros = HL.multa(self, AJ.entero("multa_importe") * (2 if huyo else 1))
 
         def cerrar(texto, marcha=False, **cambios):
             app.cerrar(m)
@@ -832,8 +833,8 @@ class Agente:
             custodia = self.sis.policia_servicio.custodiar_conductor(tr("El conductor"), v.x, v.y) if v is not None else ""
             a["vivos"] = int(a.get("vivos", 0)) + 1
             cerrar(tr("El conductor: ") + (custodia or AJ.frase("frases_detenido")), detenidos=1, extra=40 if huyo else 0)
-        ops = [Opcion(tr('Ponerle una multa de {euros} euros').format(euros=(euros)), multar, ayuda=tr("Lo que toca por conducir así. Te llevas una parte como gratificación.")),
-               Opcion(tr("Dejarlo en un aviso"), avisar, ayuda=tr("Sin multa. A los vecinos les gusta un agente con mano izquierda: sube tu prestigio."))]
+        ops = ([Opcion(tr('Ponerle una multa de {euros} euros').format(euros=(euros)), multar, ayuda=tr("Lo que toca por conducir así. Te llevas una parte como gratificación."))] if euros else []) + [
+                               Opcion(tr("Dejarlo en un aviso"), avisar, ayuda=tr("Sin multa. A los vecinos les gusta un agente con mano izquierda: sube tu prestigio."))]
         ops.insert(0, Opcion(tr("Detener al conductor"), detener, ayuda=tr("Ha huido de la policía: procede la detención.") if huyo
                              else tr("Solo conducía mal y ha parado cuando se lo has pedido: detenerle es pasarse, y te lo apuntarán.")))
         if not huyo:

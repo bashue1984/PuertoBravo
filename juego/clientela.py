@@ -28,7 +28,7 @@ Los números, las frases y las empresas de reparto, en los datos (evolucion.json
 """
 import random
 
-from . import conservacion_urbana as CU
+from . import conservacion_urbana as CU, hacienda_local as HL
 from . import contenido, comercio_catalogo
 from .i18n import tr
 from .ajustes import Ajustes
@@ -622,6 +622,8 @@ class Clientela(Subsistema):
         if t == "bronca":
             return [(tr("Que le echen"), tr("Tu plantilla le acompaña a la puerta."), lambda: self._cerrar(a, tr("Le acompañan a la puerta y vuelve la calma."))), ir]
         if t == "inspector":
+            if not HL.multa(p, AJ.entero("inspector_multa"), l.mapa if l else None):
+                return [(tr("Aceptar un aviso sin multa"), "", lambda: self._inspector(a, "multa")), ir]
             return [(tr("Pagar la multa: {euros}").format(euros=euros(AJ.entero("inspector_multa"))), "", lambda: self._inspector(a, "multa")),
                     (tr("Ofrecerle {euros} para que mire a otro lado").format(euros=euros(AJ.entero("inspector_soborno"))), tr("Más barato, pero puede salir mal."),
                      lambda: self._inspector(a, "soborno")), ir]
@@ -740,6 +742,9 @@ class Clientela(Subsistema):
     def _inspector(self, a, como):
         p = self.p
         self._quitar(a)
+        l = p.lugares.get(a["local"])
+        if not HL.multa(p, AJ.entero("inspector_multa"), l.mapa if l else None):
+            return tr("Sin multa.")
         if como == "multa":
             if p.pagar_sin_fiar(AJ.entero("inspector_multa")):
                 return tr("Pagas la multa.")
@@ -812,7 +817,7 @@ class Clientela(Subsistema):
             elif a["tipo"] == "rival":
                 st.rival[a["local"]] = p.dia + AJ.entero("rival_dias")
             elif a["tipo"] == "inspector":
-                falta = p.hon_cobrar_de_cuentas(AJ.entero("inspector_multa"))
+                falta = p.hon_cobrar_de_cuentas(HL.multa(p, AJ.entero("inspector_multa"), l.mapa if l else None))
             p.decir(AJ.frase("frases_caduca", local=l.nombre if l else "", que=que) + a_deber.apuntar(p, falta))
             if a.get("uid"):
                 p.sis.movil.resuelta(self.nombre, a["uid"], AJ.frase("frases_caduca", local=l.nombre if l else "", que=que))

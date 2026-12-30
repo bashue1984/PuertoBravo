@@ -19,7 +19,7 @@ servidor en línea no se puede (el reloj es de todos), ni en una localidad de ot
 import math
 import random
 
-from . import afecto_cotidiano as AC
+from . import afecto_cotidiano as AC, hacienda_local as HL
 from . import contenido, policia_personal
 from .ajustes import Ajustes
 from .i18n import tr
@@ -224,7 +224,7 @@ class DormirCalle:
             if horas_reales < horas:
                 partes.append(AJ.frase("frases_policia_circular", hora=hora_txt(self)))
             else:
-                euros = min(j.dinero, AJ.entero("multa"))
+                euros = HL.multa(self, min(j.dinero, AJ.entero("multa")))
                 j.dinero -= euros
                 partes.append(AJ.frase("frases_policia_multa", euros=euros))
         elif robo:

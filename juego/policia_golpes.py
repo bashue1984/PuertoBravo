@@ -30,7 +30,7 @@ en solitario. Los números y las frases están en data/datos/policia_golpes.json
 import math
 import random
 
-from . import traje_sigilo_estado as TS
+from . import traje_sigilo_estado as TS, hacienda_local as HL
 from . import pacifismo, custodia_prision
 from . import proteccion_jugador as PJ, espiritu_estado as espiritu, posesion_estado as PE
 from .i18n import tr
@@ -717,10 +717,10 @@ class PoliciaGolpes:
         cargos_heli = int(getattr(j, "cargos_helicoptero", 0) or 0)
         multa = 0
         if not juez:
-            multa = min(j.dinero, int((AJ("multa_base") + AJ("multa_nivel") * nivel + j.dinero * AJ("multa_pct") / 100.0) * factor))
+            multa = HL.multa(self, min(j.dinero, int((AJ("multa_base") + AJ("multa_nivel") * nivel + j.dinero * AJ("multa_pct") / 100.0) * factor)))
             j.dinero -= multa
             if cargos_heli:
-                extra = min(j.dinero, int(cargos_heli * calle.aj("helicoptero_multa")))
+                extra = HL.multa(self, min(j.dinero, int(cargos_heli * calle.aj("helicoptero_multa"))))
                 j.dinero -= extra
                 multa += extra
                 j.cargos_helicoptero = 0

@@ -1,6 +1,6 @@
 """J conversa con el conductor o un pasajero sin bajar a nadie de su vehículo."""
 from . import agua_libre, equipo_especial, espiritu_estado, foro_183c, necesidades_npc, posesion_estado, policia_personal
-from . import seleccion_robo, traje_sigilo_estado, trucos_armas, trucos_trabajos, ventanillas
+from . import seleccion_robo, traje_sigilo_estado, trucos_armas, trucos_trabajos, ventanillas, nucleo_estado
 from .charla import AL_LADO_HABLAR, conversable
 from .entidades import Persona, Vehiculo
 from .i18n import tr
@@ -173,6 +173,13 @@ def hablar(p, peaton, trabajo):
             return True
         return False
     objetivo = seleccion_robo.obtener_seleccion(p)
+    if (isinstance(objetivo, Persona) and nucleo_estado.miembro(p, objetivo) and not trabajo
+            and objetivo is not peaton and objetivo.dist(*p.pos()) >= AL_LADO_HABLAR + (1.5 if p.j.veh else 0)
+            and vehiculo(p, objetivo) is None):
+        # Al alejarse quien está marcado, la J no debe acabar hablando con un desconocido.
+        from . import menus_charla
+        menus_charla.llamar_nucleo(p, objetivo)
+        return True
     elegido = objetivo if isinstance(objetivo, Vehiculo) else None
     if p.j.veh and (isinstance(objetivo, Persona) or objetivo is None and not trabajo and not any(_ocupantes(p.j.veh))):
         nadador = objetivo or (p.persona_para_hablar() if agua_libre.en_agua(p) else None)

@@ -886,9 +886,14 @@ def restaurar(p, aislados=False):
         ident = cuerpo.get("necesidades_id") if isinstance(cuerpo, dict) else None
         if not isinstance(ident, str) or not _num(ident) > 0 or ident in presentes:
             continue
-        x, y = _num(r.get("x"), -1), _num(r.get("y"), -1)
+        # La aplicación aún no ha asignado la partida nueva durante la carga.
+        leal = NE.por_cuerpo(p, NE.identidad(p, cuerpo.get("ciclo_vida"))) if r["tipo"] == "aliado" else None
+        guardia = leal and leal.get("prision_id")
+        x, y = _num(r.get("x"), math.nan), _num(r.get("y"), math.nan)
         if not (0 <= x <= p.mundo.ancho and 0 <= y <= p.mundo.alto):
-            continue
+            # La salida de Monteferro puede estar en la acera exterior, más allá del eje de la última calle.
+            if not (guardia and math.isfinite(x) and math.isfinite(y) and p.mundo.tipo == "ciudad" and p.mundo.transitable(x, y)):
+                continue
         retirado = NB.retirado(p, r)
         if "nucleo_rol_retirado" in r and not retirado:
             continue
@@ -917,6 +922,8 @@ def restaurar(p, aislados=False):
         cargar_persona(q, cuerpo)
         if isinstance(cuerpo.get("ciclo_vida"), dict):
             q.ciclo_vida = cuerpo["ciclo_vida"]
+        if guardia:
+            q.nombre, q.genero = leal["nombre"], leal["genero"]
         presentes.add(ident)
         e["siguiente"] = max(e["siguiente"], int(_num(ident)))
     rutinas = getattr(getattr(p, "sis", None), "rutinas_vehiculos", None)

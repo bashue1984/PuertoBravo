@@ -23,6 +23,7 @@ nunca_en_linea). Lo que se guarda va en j.plazos_fijos (estado_evolucion.EstadoP
 en los datos (evolucion.json, sección plazos_fijos) y en el editor.
 """
 from .i18n import tr
+from . import hacienda_local as HL
 from . import banco_intereses
 from .ajustes import Ajustes
 from .formato import euros
@@ -137,7 +138,10 @@ class PlazosFijos(Subsistema):
         for pf in self.lista():
             if pf.get("vencido"):
                 continue
-            n = neto_hasta(pf, debidos(pf, dia)) - int(pf.get("cobrado", 0))
+            n = neto_hasta(pf, debidos(pf, dia)) - int(pf.get("cobrado", 0)) - int(pf.get("suspendido", 0))
+            if n > 0 and not HL.intereses(p):
+                pf["suspendido"] = int(pf.get("suspendido", 0)) + n
+                n = 0
             if n > 0:
                 pf["cobrado"] = int(pf.get("cobrado", 0)) + n
                 p.j.banco += n
@@ -150,6 +154,7 @@ class PlazosFijos(Subsistema):
                 aviso = AJ.frase("frases_vence", capital=euros(pf["capital"]))
                 p.sis.movil.notificar(aviso)
                 p.decir(aviso)
+        HL.interes_pagado(p, pagado)
         if pagado and banco_intereses.avisar(p):
             p.decir(AJ.frase("frases_intereses", capital=euros(ultimo["capital"]), euros=euros(pagado)) if cuantos == 1 else
                     AJ.frase("frases_intereses_varios", euros=euros(pagado)))
@@ -160,6 +165,8 @@ class PlazosFijos(Subsistema):
         j = self.j
         if not self.si():
             return tr("Este banco no ofrece plazos fijos. Se cambia en Opciones, Vida, reputación y consecuencias.")
+        if not HL.intereses(self.p):
+            return tr("Los intereses bancarios están suspendidos en este municipio.")
         if sum(1 for pf in self.lista() if not pf.get("vencido")) >= AJ.entero("maximo_plazos"):
             return tr("Ya tienes {n} plazos fijos, los que admite el banco a la vez.").format(n=AJ.entero("maximo_plazos"))
         if capital < AJ.entero("minimo"):
@@ -201,6 +208,9 @@ class PlazosFijos(Subsistema):
         """Un plazo vencido, otra vez por los mismos años, al interés de hoy."""
         if pf not in self.lista() or not pf.get("vencido") or not self.si():
             return ""
+        if not HL.intereses(self.p):
+            return tr("Los intereses bancarios están suspendidos en este municipio.")
+        pf.pop("suspendido", None)
         pf.update({"tasa": tasa(self.p, pf["anos"], pf["pago"]), "inicio": int(self.p.dia), "cobrado": 0, "vencido": False})
         self.p.son("caja", cat="interfaz")
         return AJ.frase("frases_renovar", capital=euros(pf["capital"]), anos=anos_txt(pf["anos"]), tasa=tasa_txt(pf["tasa"]))
@@ -233,7 +243,7 @@ class PlazosFijos(Subsistema):
     # ------------------------------------------------------------------ los menús
     def opciones_banco(self):
         """La entrada del banco. Nada en un servidor; con la opción en no, solo si aún te queda alguno por devolver."""
-        if self.p.en_servidor or (modo(self.p) == "no" and not self.lista()):
+        if self.p.en_servidor or ((modo(self.p) == "no" or not HL.intereses(self.p)) and not self.lista()):
             return []
         return [Opcion(lambda: self.resumen_txt(), self.menu, ayuda=tr(
             "Dejas una parte del dinero de tu cuenta quieta de uno a cinco años del juego a cambio de más interés, que te pagan a la cuenta cada mes, cada trimestre o "
@@ -246,7 +256,7 @@ class PlazosFijos(Subsistema):
         def ops():
             lista = [Opcion((lambda pf=pf: self.plazo_txt(pf)), (lambda pf=pf: self._menu_plazo(pf, m)),
                             ayuda=tr("Intro para cobrarlo o renovarlo si ha vencido, o para romperlo antes de tiempo.")) for pf in self.lista()]
-            if self.si():
+            if self.si() and HL.intereses(self.p):
                 lista.append(Opcion(tr("Firmar un plazo fijo"), lambda: self._pedir_capital(m), ayuda=tr(
                     "Eliges cuánto dinero de tu cuenta, de {minimo} en adelante, a cuántos años y cada cuánto te pagan los intereses. El banco admite hasta {tope} entre todos "
                     "tus plazos y {n} plazos a la vez. El interés va del {t1} por ciento al año a un año al {t2} a cinco, con una retención del {ret} por ciento para Hacienda. "
@@ -274,7 +284,7 @@ class PlazosFijos(Subsistema):
         if pf.get("vencido"):
             ops = [Opcion(tr("Cobrarlo: vuelven a tu cuenta {euros}").format(euros=euros(pf["capital"])), hacer(self.cobrar), callado=True,
                           ayuda=tr("El dinero vuelve a tu cuenta y el plazo se cierra."))]
-            if self.si():
+            if self.si() and HL.intereses(self.p):
                 ops.append(Opcion(tr("Renovarlo por {anos} más, al {tasa} por ciento").format(anos=anos_txt(pf["anos"]), tasa=tasa_txt(tasa(self.p, pf["anos"], pf["pago"]))),
                                   hacer(self.renovar), callado=True, ayuda=tr("El mismo dinero, otra vez a plazo fijo por los mismos años, al interés de hoy.")))
         else:

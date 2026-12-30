@@ -2,7 +2,7 @@
 import math
 import random
 
-from . import nucleo_estado as NE
+from . import nucleo_estado as NE, nucleo_combate as NC
 
 from .entidades import Objeto, Persona, Vehiculo
 from .i18n import tr
@@ -27,7 +27,7 @@ def agente_detencion(p):
         return None
     x, y = p.pos()
     z = p.vuelo_alt()
-    agentes = [q for q in p.personas if policia_personal.en_servicio(p, q) and q.activo and presente(p, q)
+    agentes = [q for q in p.personas if policia_personal.en_servicio(p, q) and q.activo and presente(p, q) and not NC.blanco_protegido(p, q)
                and portador(p, q) is None and math.hypot(q.x - x, q.y - y, z) < 3.1]
     return max(agentes, key=lambda q: (q.t_arresto, -q.dist(x, y))) if agentes else None
 
@@ -165,6 +165,8 @@ def _resultado(p, q, dinero, cuantos, manual):
 
 def al_atacar(p, q):
     """Se llama antes de decidir si el golpe o disparo acierta, rebota o no daña."""
+    if NC.blanco_protegido(p, q):
+        return False
     defensa_propia.recibir(p, q)
     if not activo(p, "robar_agresores") or not presente(p, q):
         return False
@@ -188,6 +190,8 @@ def antes_de_contacto(p, q):
 
 def antes_de_devolver(p, q):
     """El daño reflejado solo sale después de vaciar al propietario real del tiro."""
+    if NC.blanco_protegido(p, q):
+        return False
     defensa_propia.recibir(p, q)
     if not activo(p, "devolver_disparos"):
         return False
@@ -203,6 +207,8 @@ def antes_de_devolver(p, q):
 
 def al_atacar_vehiculo(p, v):
     """Solo al iniciar una embestida o disparo real, incluso si después falla."""
+    if NC.blanco_protegido(p, v):
+        return False
     defensa_propia.recibir(p, v)
     if activo(p, "robar_agresores"):
         return vehiculo(p, v)
@@ -259,7 +265,7 @@ def vehiculo(p, v, manual=False):
     """No vende ni valora el vehículo; usa su guantera, sacas y personas reales."""
     if pacifismo.activo(p):
         return False
-    if not local(p) or espiritu.observador(p) or not vehiculo_presente(p, v) or p.sis.rutinas_vehiculos.protegido(v):
+    if not local(p) or espiritu.observador(p) or not vehiculo_presente(p, v) or NC.blanco_protegido(p, v):
         return False
     v.tr_vehiculo_registrado = True
     objetos = guantera(p, v)

@@ -15,7 +15,7 @@ pesca de verdad» (Opciones, Vida, reputación y consecuencias). Solo sin conexi
 import random
 import re
 
-from . import contenido
+from . import contenido, hacienda_local as HL
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -103,8 +103,9 @@ class PescaMas(Subsistema):
         if not malos or not self.activo() or azar.random() * 100 >= AJ("inspector_pct"):
             return ""
         j.pescado = [x for x in j.pescado if not x.get("veda")]
-        p.j.dinero = max(0, p.j.dinero - AJ.entero("veda_multa"))
-        return AJ.frase("frases_inspector", rng=azar, pez=malos[0]["nombre"], euros=euros(AJ.entero("veda_multa")))
+        multa = HL.multa(p, AJ.entero("veda_multa"))
+        p.j.dinero = max(0, p.j.dinero - multa)
+        return AJ.frase("frases_inspector", rng=azar, pez=malos[0]["nombre"], euros=euros(multa))
 
     def precio_hoy(self):
         r = random.Random("lonja:{d}".format(d=self.p.dia))

@@ -39,6 +39,7 @@ def test_se_guarda_como_siempre_y_sin_oyentes_no_pasa_nada():
 
 def test_cambiar_de_partida_no_deja_a_nadie_escuchando():
     import gc
+    import weakref
 
     class Oyente:
         def __init__(self, j):
@@ -46,12 +47,17 @@ def test_cambiar_de_partida_no_deja_a_nadie_escuchando():
 
         def oye(self, *a):
             pass
+    # Las partidas de pruebas anteriores pueden quedar en ciclos hasta la siguiente recolección.
+    gc.collect()
     j = Jugador()
     o = Oyente(j)
+    jugador, oyente = weakref.ref(j), weakref.ref(o)
     cuentas.escuchar(j, o.oye)
+    assert cuentas.oyente(j) == o.oye
     n = len(cuentas._OYENTES)
     del j, o
     gc.collect()
+    assert jugador() is None and oyente() is None
     assert len(cuentas._OYENTES) == n - 1
 
 

@@ -23,6 +23,7 @@ porque el dinero lo arbitra él; lo demás vale igual.
 import random
 
 from .i18n import tr
+from . import hacienda_local as HL
 from .formato import euros
 from .ajustes import Ajustes, quien_es
 from .subsistemas import Subsistema, registrar
@@ -307,7 +308,7 @@ def castigo(p, gravedad, que, rng=random):
             st.vetado_hasta = max(int(st.vetado_hasta), int(p.dia) + dias)
             partes.append(AJ.frase("frases_veto", rng=rng, dias=dias))
         if (grado == "duras" or gravedad >= 2) and not p.en_servidor:
-            importe = AJ.entero("multa_altercado" if que == "altercado" else "multa_lanzar")
+            importe = HL.multa(p, AJ.entero("multa_altercado" if que == "altercado" else "multa_lanzar"))
             if importe > 0:
                 p.son("multa", cat="interfaz")
                 resto = _multa(p, importe)

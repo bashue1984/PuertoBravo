@@ -2,7 +2,7 @@
 from .palabras import decimal
 from .defensa import aturde, cargas
 from .defensa import carga_txt
-from . import impactos_urbanos as IU
+from . import impactos_urbanos as IU, hacienda_local as HL
 from . import traje_sigilo_estado as TS
 from .antichauvinismo import ataque
 from .menus import Menu, Opcion
@@ -380,14 +380,14 @@ class Combate:
         if espiritu.observador(self) or not self.sis.salud_social.puede_combatir():
             return
         j = self.j
-        if equipo_especial.incapacitado(self, j):
-            return
-        if j.t_ataque > 0 or self.transicion:
+        if equipo_especial.incapacitado(self, j) or j.t_ataque > 0 or self.transicion:
             return
         if misiones_seguimiento.atacar(self):
             return
         puesto = puesto_fijo.perfil(self)
         if puesto is None and vigilancia_armas.atacar(self):
+            return
+        if NC.blanco_protegido(self, self.objetivo) and (puesto or self.arma()).get("truco") != "extintor":
             return
         if puesto is None and self.arma().get("proyectil_historico") and not armas_epocas.disponible(self):
             return
@@ -473,9 +473,9 @@ class Combate:
         if not mapa and o is not None and (o.muerto or o.dist(x, y) > max(a["alcance"], 60) * 1.5):
             o = None
         if not mapa and (o is None or (not fuego and o.dist(x, y) > a["alcance"])):
-            cand = [e for e in self.sis.fijar_filtro.sola() if e.dist(x, y) <= a["alcance"]]
+            cand = [e for e in self.sis.fijar_filtro.sola() if e.dist(x, y) <= a["alcance"] and not NC.blanco_protegido(self, e)]
             if not cand and not fuego:
-                cand = [p for p in self.personas if not p.muerto and p.tipo not in ("aliado", "perro") and p.dist(x, y) <= a["alcance"] and not caos.excluir_peaton(self, p)]
+                cand = [p for p in self.personas if not p.muerto and p.tipo not in ("aliado", "perro") and p.dist(x, y) <= a["alcance"] and not caos.excluir_peaton(self, p) and not NC.blanco_protegido(self, p)]
             if cand and (self.cfg["punteria"] == "completa" or not fuego):
                 o = cand[0]
                 if fuego:
@@ -489,7 +489,7 @@ class Combate:
             o = self.mira_blanco(a["alcance"])
             if o is None:
                 self.mira_fallo(a)
-        if o is not None and not equipo_especial.vision(self,j,o):
+        if o is not None and (NC.blanco_protegido(self, o) or not equipo_especial.vision(self,j,o)):
             o = None
         defensa = defensa_propia.iniciar(self, o)
         if ruido:
@@ -580,7 +580,7 @@ class Combate:
         if mapa and not trucos_armas.valido(self, o):
             o = None
         elif not mapa and (o is None or o.muerto or self.dist_tiro(o, x, y) > a["alcance"]):
-            cand = [e for e in self._objetivos(False) if e.dist(x, y) <= a["alcance"]]
+            cand = [e for e in self._objetivos(False) if e.dist(x, y) <= a["alcance"] and not NC.blanco_protegido(self, e)]
             o = cand[0] if cand else None
         if o is not None:
             tx, ty, tz = trucos_armas.posicion(self, o)
@@ -613,7 +613,7 @@ class Combate:
         return bool(self.j.veh) and p.tipo in ("aliado", "perro") and getattr(p, "puesto", None) is None and getattr(p, "espera", None) is None
 
     def _estallar(self, e):
-        if pacifismo.explosivo(self, e):
+        if pacifismo.explosivo(self, e) or (equipo_especial.responsabilidad_jugador(e) and NC.blanco_protegido(self, e.get("sigue"))):
             return
         if infancia_activa(self) and getattr(self, "_cm_autor_npc", None) is None:
             return
@@ -680,10 +680,9 @@ class Combate:
 
     def _trato_policia(self):
         """Te han cogido por algo menor: pagar la multa, intentar un soborno o dejarte detener."""
-        j = self.j
-        app = self.app
+        j, app = self.j, self.app
         multa = self.coste_multa()
-        soborno = int(multa * 0.6)
+        soborno = int(self.coste_multa(para_soborno=True) * 0.6)
         prob = max(0.25, min(0.9, 0.45 + j.reputacion / 200.0))
 
         def fuera(texto):
@@ -734,14 +733,14 @@ class Combate:
         self.son("esposas", cat="interfaz", vol=0.5)
         lleva = self.oculto_cacheo(self.moc_comprometido())      # te cachea: con mercancía o algo robado encima no hay multa (mochila.py); el compartimento oculto lo puede salvar (tuneo.py)
         if lleva:
-            soborno = int(multa * 1.5)
+            soborno = int(self.coste_multa(para_soborno=True) * 1.5)
             prob = max(0.15, prob - 0.2)
             self.decir(mochila.AJ.frase("frases_cacheo", que=lleva))
         puede_sobornar = j.dinero >= soborno                     # con lo que llevas encima sube: si no te llega, no se ofrece (B8a)
         if not puede_sobornar:
             self.decir(tr('Con lo que llevas encima, un soborno costaría {soborno} euros, y no los tienes.').format(soborno=soborno))
         menu = Menu(app, tr('Un agente te ha cogido. Búsqueda de nivel {estrellas}. Tienes {dinero} euros').format(estrellas=(j.estrellas), dinero=(j.dinero)),
-                    ([] if lleva else [Opcion(tr('Pagar la multa en el acto: {multa} euros').format(multa=(multa)), pagar, ayuda=tr("Pagas, te quitan la búsqueda y te vas. Conservas las armas y no pasas por comisaría."))]) + ([
+                    ([] if lleva else [Opcion(tr("Aceptar un aviso sin multa"), lambda: fuera(tr("El agente te deja ir sin multa."))) if not multa else Opcion(tr('Pagar la multa en el acto: {multa} euros').format(multa=(multa)), pagar, ayuda=tr("Pagas, te quitan la búsqueda y te vas. Conservas las armas y no pasas por comisaría."))]) + ([
                      Opcion(tr('Intentar un soborno: {soborno} euros').format(soborno=(soborno)), sobornar,
                             ayuda=(tr("Con lo que llevas encima, sale más caro que una multa y es más difícil") if lleva else tr("Más barato")) + tr(', y puede salir mal: ahora mismo sale bien unas {int} veces de cada cien, más cuanta más fama tengas. Si sale mal, pierdes ese dinero y te detienen.').format(int=(int(prob * 100))))] if puede_sobornar else []) + [
                      justicia_entrega.opcion(self, lambda: app.cerrar(menu), detenido=True, vigencia=lambda: bool(app.pila) and app.pila[-1] is menu),
@@ -786,9 +785,9 @@ class Combate:
 
     # ------------------------------------------------------------------ daños
     def danar_persona(self, p, dano, atropello=False, *, crecimiento_aplicado=False, contacto_letal=False):
-        if pacifismo.dano_propio(self):
-            return
         autor_nucleo = getattr(self, "_cm_autor_npc", None) or self.j
+        if pacifismo.dano_propio(self) or autor_nucleo is self.j and NC.blanco_protegido(self, p):
+            return
         dano = NE.limitar_dano(self, p, dano, autor_nucleo)
         if dano <= 0:
             return
@@ -1100,7 +1099,7 @@ class Combate:
                         if q not in self.personas:
                             self.personas.append(q)
                     continue
-                if NE.miembro(self, q):
+                if NE.interlocutor(self, q):
                     self.danar_persona(q, max(1, q.salud))
                     if not q.muerto:
                         v.pasajeros.remove(q)
@@ -1844,9 +1843,10 @@ class Combate:
         self.cambiar_mapa(l.mapa, l.x, l.y)
         return l
 
-    def coste_multa(self):
+    def coste_multa(self, para_soborno=False):
         j = self.j
-        return int((self.precio("multa_estrella", 150) * max(1, j.estrellas) + j.dinero // 20) * self.asig_factor_multas())      # con Derecho práctico, menos (asignaturas.py)
+        base = int((self.precio("multa_estrella", 150) * max(1, j.estrellas) + j.dinero // 20) * self.asig_factor_multas())
+        return base if para_soborno else HL.multa(self, base)
 
     def detener(self, sin_trato=False, rendicion=False, voluntaria=False):
         """Te detienen. Con «rendicion», te has entregado tú con las manos arriba: con mucha búsqueda, la multa, el calabozo
@@ -1875,7 +1875,7 @@ class Combate:
         self._cuentas_saldadas(cogido=True)
         if self.trabajo:
             self.terminar_trabajo(None)
-        multa = min(j.dinero, max(self.precio("multa_minima", 100), j.dinero // 10))
+        multa = HL.multa(self, min(j.dinero, max(self.precio("multa_minima", 100), j.dinero // 10)))
         horas, todas = 8, False
         dura = rendicion and nivel >= 3
         if dura:                                                 # rendirse con mucha búsqueda: más caro cuanto más nivel
@@ -1896,7 +1896,7 @@ class Combate:
         a_salvo = self.oculto_esconde() or conserva              # escondido en el compartimento oculto de tu vehículo, no te lo quitan (tuneo.py)
         requisado = 0 if a_salvo else self.perder_mercancia()
         if requisado and not juez:
-            multa_extra = min(j.dinero, requisado * self.precio("multa_mercancia", 20))
+            multa_extra = HL.multa(self, min(j.dinero, requisado * self.precio("multa_mercancia", 20)))
             j.dinero -= multa_extra
             multa += multa_extra
         robados = 0 if a_salvo else self.moc_requisar()          # lo robado de la mochila se queda en comisaría (mochila.py)
@@ -1909,7 +1909,7 @@ class Combate:
         if cargos and juez:                                      # con juicio, los helicópteros van a la causa
             j.cargos_helicoptero = 0
         elif cargos:                                             # los helicópteros derribados se pagan al caer
-            extra = min(j.dinero, int(cargos * calle.aj("helicoptero_multa")))
+            extra = HL.multa(self, min(j.dinero, int(cargos * calle.aj("helicoptero_multa"))))
             j.dinero -= extra
             multa += extra
             j.cargos_helicoptero = 0

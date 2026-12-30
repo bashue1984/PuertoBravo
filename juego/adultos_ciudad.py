@@ -17,7 +17,7 @@ Subsistema p.sis.adultos_ciudad; el estado en j.adultos_ciudad.
 """
 import random
 
-from . import contenido
+from . import contenido, hacienda_local as HL
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -113,8 +113,9 @@ class AdultosCiudad(Subsistema):
             if hasattr(p, "cambiar_ciudadania"):
                 p.cambiar_ciudadania(-AJ("noches_prestigio"))
             if azar.random() * 100 < AJ("redada_pct"):
-                p.j.banco -= AJ.entero("redada_multa")
-                t = AJ.frase("frases_redada", rng=azar, local=l.nombre, euros=euros(AJ.entero("redada_multa")))
+                multa = HL.multa(p, AJ.entero("redada_multa"), l.mapa)
+                p.j.banco -= multa
+                t = AJ.frase("frases_redada", rng=azar, local=l.nombre, euros=euros(multa))
                 try:
                     p.sis.movil.notificar(t)
                 except AttributeError:

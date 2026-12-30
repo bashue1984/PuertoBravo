@@ -106,7 +106,8 @@ class Amistades(Subsistema):
     def tipo_celos(self, con_quien, tipo):
         """Lo que ve tu pareja en lo que has hecho con otra persona, con la opción Celos de tu pareja: el mismo `tipo`, «cita»
         si una salida de amigos le llega a preocupar, o None si no le da celos."""
-        if descartar_celos(self.p):
+        from . import bodas_nucleo
+        if descartar_celos(self.p) or bodas_nucleo.conyuge(self.p, con_quien):
             return None
         if tipo == "cita" and self.es_amistad(con_quien):
             grado = celos_grado(self.p)

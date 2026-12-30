@@ -287,6 +287,7 @@ def abrir(p, menu_adulto=None):
 
 CAMPOS_ACTOR = ("salud", "muerto", "hostil", "estado", "activo", "tono", "t_paso", "t_estado", "t_disparo",
                 "ko", "reducido", "t_gas", "prision_ruta", "prision_aislamiento")
+PERFIL_GUARDIA = ("disponible", "le_atraen", "interes", "ofendido", "calabazas", "solo_amigos", "caracter")
 
 
 class Parte(Menu):
@@ -355,6 +356,7 @@ class Escena(CI.Escena):
                 if campo in anterior:
                     setattr(q, campo, anterior[campo])
             if q.prision_guardia:
+                q.ficha.update(copy.deepcopy(r.get("perfil_guardia", {})))
                 guardias_prision.equipar(self.p, q, r)
                 self.respetar_lealtad(q)
                 if q.hostil:
@@ -383,12 +385,16 @@ class Escena(CI.Escena):
         d = super().a_dict()
         presos = {}
         for q in self.gente:
+            r = IP.expediente(self.p, q.prision_id)
+            if q.prision_guardia and r.get("decision_guardia") == "fuera":
+                continue
             fila = N.guardar_persona(q, actualizar_alias=False)
             fila.pop("ciclo_vida", None)  # Solo el registro social envejece.
             fila.pop("ficha", None)
-            r = IP.expediente(self.p, q.prision_id)
             if r and not q.muerto and q.ciclo_vida.get("id") == r["cuerpo"].get("id"):
                 r.update(salud=q.salud, arma=q.arma, fisico=dict(fila))
+                if q.prision_guardia:
+                    r["perfil_guardia"] = {k: copy.deepcopy(q.ficha[k]) for k in PERFIL_GUARDIA if k in q.ficha}
             fila.update({k: getattr(q, k) for k in CAMPOS_ACTOR if hasattr(q, k)})
             fila["xy"] = list(self.posiciones[q])
             presos[q.prision_id] = fila
@@ -530,7 +536,8 @@ class Escena(CI.Escena):
 
     def infraccion_prision(self, victima):
         p = self.p
-        if p.mundo is not self.mundo or victima not in self.gente or self.terminada or not NE.local(p):
+        if (p.mundo is not self.mundo or victima not in self.gente or self.terminada
+                or not NE.local(p) or NE.miembro(p, victima)):
             return
         if victima.prision_guardia:
             # Incluso si el primer golpe la deja fuera de combate, el resto del turno responde.
@@ -551,6 +558,8 @@ class Escena(CI.Escena):
             self.ingreso["incidente"] = p.dia
 
     def anotar_parte(self, guardia, aislamiento=False):
+        if NE.miembro(self.p, guardia):
+            return
         if self.visita is not None:
             self.alertar_guardias(guardia)
             return
@@ -1014,6 +1023,14 @@ class Escena(CI.Escena):
                 if objetivo is None:
                     return self.p.decir(tr("Para hablar, elige una persona con Tabulador."), True)
         super().tecla(ev)
+
+    def cerrado(self):
+        super().cerrado()
+        if (self.p.j is self.control.j and not self.p.jus_preso()
+                and any(q.prision_guardia and IP.expediente(self.p, q.prision_id).get("decision_guardia") == "sale"
+                        for q in self.gente)):
+            self.a_dict()
+            IP.acompanar_salida(self.p)
 
     def actualizar(self, dt):
         if self.terminada:

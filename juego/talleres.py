@@ -497,8 +497,7 @@ class Talleres:
 
     def tal_redada(self, l):
         e = self.tal_mio(l)
-        multa = AJ.entero("redada_multa")
-        self.imp_multa(multa)
+        multa = self.imp_multa(AJ.entero("redada_multa"), l.mapa)
         e["precinto"] = self.dia + AJ.entero("precinto_dias")
         e["calor"] = 0.0
         self.imp_pillado(tr("Desguace clandestino de coches robados"), 2, AJ("redada_prestigio"))

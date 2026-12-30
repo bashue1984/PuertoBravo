@@ -59,7 +59,7 @@ def _edicion_comunitaria():
 
 def _contrato_comunidad():
     import juego
-    contrato = _leer("pruebas", "datos", "chino_comunidad_181010.json")
+    contrato = _leer("pruebas", "datos", "chino_comunidad_181011.json")
     assert contrato["version"] == juego.VERSION
     assert contrato["version_base"] == juego.VERSION_BASE
     return contrato
@@ -324,7 +324,7 @@ def test_la_entrada_comunitaria_actual_conserva_paridad_y_el_historial():
     import hashlib
     import juego
     contract = _contrato_comunidad()
-    expected = [juego.VERSION, "1.8.10.9", "1.8.10.8", "1.8.10.7", "1.8.10.6", "1.8.10.5", "1.8.10.4", "1.8.10.3", "1.8.10.2", "1.8.10.1", "1.8.7.3", "1.8.7.2", "1.8.7.1", "1.8.6.1", "1.8.5.8", "1.8.5.7", "1.8.5.6", "1.8.5.5",
+    expected = [juego.VERSION, "1.8.10.10", "1.8.10.9", "1.8.10.8", "1.8.10.7", "1.8.10.6", "1.8.10.5", "1.8.10.4", "1.8.10.3", "1.8.10.2", "1.8.10.1", "1.8.7.3", "1.8.7.2", "1.8.7.1", "1.8.6.1", "1.8.5.8", "1.8.5.7", "1.8.5.6", "1.8.5.5",
                 "1.8.5.4", "1.8.5.3", "1.8.5.2", "1.8.5.1", juego.VERSION_BASE, "1.8.9", "1.8.8", "1.8.7", "1.8.6", "1.8.5"]
     counts = {"1.8.6.1": 18, "1.8.5.8": 2, "1.8.5.7": 6, "1.8.5.6": 25, "1.8.5.5": 4,
               "1.8.5.4": 5, "1.8.5.3": 5, "1.8.5.2": 11}
@@ -336,6 +336,8 @@ def test_la_entrada_comunitaria_actual_conserva_paridad_y_el_historial():
     assert publicada_1872["version"] == "1.8.7.2" and publicada_1872["id"] == "community-next-unreleased"
     publicada_1873 = _leer("pruebas", "datos", "chino_comunidad_1873.json")["novedades_comunidad_actual"]
     assert publicada_1873["version"] == "1.8.7.3" and publicada_1873["id"] == "community-next-unreleased"
+    publicada_181010 = _leer("pruebas", "datos", "chino_comunidad_181010.json")["novedades_comunidad_actual"]
+    assert publicada_181010["version"] == "1.8.10.10" and publicada_181010["id"] == "community-next-unreleased"
     publicada_18109 = _leer("pruebas", "datos", "chino_comunidad_18109.json")["novedades_comunidad_actual"]
     assert publicada_18109["version"] == "1.8.10.9" and publicada_18109["id"] == "community-next-unreleased"
     publicada_18108 = _leer("pruebas", "datos", "chino_comunidad_18108.json")["novedades_comunidad_actual"]
@@ -366,10 +368,15 @@ def test_la_entrada_comunitaria_actual_conserva_paridad_y_el_historial():
         assert versions == expected
         # Las anclas internas publicadas siguen perteneciendo al bloque de 1.8.7.1.
         assert re.findall(r'\bid="(community-[^"]+)"', text) == [
-            "community-next-unreleased", "community-18109", "community-18108", "community-18107", "community-18106", "community-18105", "community-18104", "community-18103", "community-18102", "community-18101", "community-1873", "community-1872", "community-1871", "community-next-core", "community-next-interiors",
+            "community-next-unreleased", "community-181010", "community-18109", "community-18108", "community-18107", "community-18106", "community-18105", "community-18104", "community-18103", "community-18102", "community-18101", "community-1873", "community-1872", "community-1871", "community-next-core", "community-next-interiors",
             "community-1-8-6-1", "community-1-8-5-8", "community-1-8-5-7", "community-1-8-5-6",
             "community-1-8-5-5", "community-1-8-5-4", "community-1-8-5-3",
         ]
+        entrada_181010 = re.findall(r'<section id="community-181010">.*?</section>', text, re.S)
+        assert len(entrada_181010) == 1 and entrada_181010[0].count("<p>") == publicada_181010["parrafos"] == 6
+        original_181010 = entrada_181010[0].replace(
+            '<section id="community-181010">', '<section id="community-next-unreleased">', 1)
+        assert hashlib.sha256(original_181010.encode("utf-8")).hexdigest() == publicada_181010["bloques_revisados"][idioma]
         entrada_18109 = re.findall(r'<section id="community-18109">.*?</section>', text, re.S)
         assert len(entrada_18109) == 1 and entrada_18109[0].count("<p>") == publicada_18109["parrafos"] == 6
         original_18109 = entrada_18109[0].replace(

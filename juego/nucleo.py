@@ -211,6 +211,11 @@ class Nucleo(Subsistema):
         if q.estado == "ataca":
             q.estado = "pasea" if q.bloque is not None else "quieto"
         r = NE.ficha(p, q)
+        if q.tipo == "policia":
+            r["recoge_placas"] = True
+        if isinstance(f, dict) and f.get("le_atraen"):
+            r["perfil_boda"] = {k: f[k] for k in ("disponible", "le_atraen", "genero", "quiere_casarse",
+                                "acepta_otras_bodas", "parentesco", "solo_amigos") if k in f}
         if getattr(q, "_familia_id", None):
             r["familia"] = q._familia_id
         r["necesidades_id"] = q.necesidades_id
@@ -232,7 +237,7 @@ class Nucleo(Subsistema):
         if not self._registrar(c, q.nombre, genero=IH.genero(q)):
             return False
         N._preparar(p, q)
-        NE.ficha(p, c).update(prision_id=ident, necesidades_id=q.necesidades_id)
+        NE.ficha(p, c).update(prision_id=ident, necesidades_id=q.necesidades_id, recoge_placas=True)
         s.respetar_lealtad(q)
         return True
 
@@ -397,6 +402,7 @@ class Nucleo(Subsistema):
         return ops
 
     def menu(self):
+        from . import bodas_nucleo
         p, jugador, firma = self.p, self.j, PE.firma(self.p)
         def vigente():
             return (NE.local(p) and p.j is jugador and PE.firma(p) == firma
@@ -416,6 +422,10 @@ class Nucleo(Subsistema):
         def regalos():
             if vigente() and cuerpo and NE.miembro(p, q) and C.cuerpo(p, q).get("id") == cuerpo:
                 nucleo_regalos.menu(p, q)
+        def llamar(actor):
+            if vigente():
+                from . import menus_charla
+                menus_charla.llamar_nucleo(p, actor)
         def invitar(ident, familiar=False):
             if not vigente():
                 return
@@ -426,15 +436,22 @@ class Nucleo(Subsistema):
         def opciones():
             out = [Opcion(tr("Invitar al núcleo a la persona seleccionada"), agregar,
                 ayuda=tr("La persona decide unirse si su afecto, amor o confianza ha llegado a cien. La familia conserva su relación familiar y las actividades siguen respetando la edad."))]
+            if p.vida_sentimental() and C.adulto(p):
+                out.append(Opcion(tr("Matrimonios del núcleo"), lambda: vigente() and bodas_nucleo.menu(p),
+                    ayuda=tr("Consulta todas las bodas, propón matrimonio o deja que los miembros elijan a sus parejas.")))
             if cuerpo and NE.miembro(p, q):
                 out.append(Opcion(tr("Regalos voluntarios con la persona seleccionada"), regalos,
                     ayuda=tr("Ofrecer o aceptar un regalo requiere consentimiento y pertenencias reales. No es un robo.")))
                 out.extend(nucleo_espiritu.opciones(p, q, vigente))
+            presentes = {NE.identidad(p, a): a for a in N.actores(p) if not getattr(a, "prision_id", None)}
             for r in self.estado()["miembros"].values():
                 if not isinstance(r, dict):
                     continue
+                actor = presentes.get(r.get("cuerpo") or r.get("id"))
+                llamada = (lambda a=actor: llamar(a)) if actor and not r.get("familia") else None
                 out.append(Opcion(IH.describir(r.get("nombre", ""), IH.del_nucleo(p, r)) + ": " + tr("lealtad permanente")
-                    + (", " + tr("capacidades ilimitadas") if r.get("ilimitado") else ""),
+                    + (", " + tr("capacidades ilimitadas") if r.get("ilimitado") else "")
+                    + (tr(". Intro para llamar.") if llamada else ""), llamada,
                     ayuda=tr("Comparte las protecciones compatibles que tengas activadas. Sus pertenencias siguen siendo suyas.")))
             for pid, relacion in p.j.relaciones.items():
                 if self.acepta(social=pid) and NE.contacto(p, pid) is None:

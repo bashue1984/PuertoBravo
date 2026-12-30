@@ -7,7 +7,7 @@ import random
 
 from . import nucleo_estado as NE
 from .trucos_ajustes import AJ, umbral_espiritu
-from .entidades import Persona
+from .entidades import Persona, Vehiculo
 from .estado_infancia import activa as infancia_activa
 
 
@@ -76,6 +76,13 @@ def vigente(p, q):
 def combatiente(p, q):
     d = _dependencias()
     return NE.miembro(p, q) and d.C.adulto(p, q) and vigente(p, q)
+
+
+def blanco_protegido(p, q):
+    """Conserva la selección para hablar o ayudar. Solo impide una acción hostil del jugador."""
+    if isinstance(q, Vehiculo):
+        return p.sis.rutinas_vehiculos.no_danar(q, p.j)
+    return isinstance(q, Persona) and (NE.interlocutor(p, q) or NE.pareja_penal(p, q))
 
 
 def hostil(p, defensor, q):

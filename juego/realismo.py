@@ -11,7 +11,7 @@
 
 Los números salen de los datos del juego (data/datos/vida.json, sección realismo), que un mod puede cambiar.
 """
-from . import contenido
+from . import contenido, hacienda_local as HL
 from .i18n import tr
 import random
 
@@ -239,7 +239,7 @@ class Realismo:
 
     def multar(self, motivo, importe, puntos):
         j = self.j
-        importe = int(int(importe) * self.asig_factor_multas())    # con Derecho práctico sabes recurrirlas: menos (asignaturas.py, 1.8.3)
+        importe = HL.multa(self, int(int(importe) * self.asig_factor_multas()))    # con Derecho práctico sabes recurrirlas: menos (asignaturas.py, 1.8.3)
         pagado = min(j.dinero, importe)
         j.dinero -= pagado
         resto = importe - pagado
@@ -247,11 +247,14 @@ class Realismo:
             de_banco = min(j.banco, resto)
             j.banco -= de_banco
             resto -= de_banco
-        j.stats["multas_trafico"] = j.stats.get("multas_trafico", 0) + 1
+        if importe:
+            j.stats["multas_trafico"] = j.stats.get("multas_trafico", 0) + 1
         antes = j.carne_puntos
         j.carne_puntos = max(0, j.carne_puntos - int(puntos))
         self.son("multa", cat="interfaz")
         t = tr('Multa por {motivo}: {importe} euros y {int} puntos del carné.').format(motivo=(motivo), importe=(importe), int=(int(puntos)))
+        if not importe:
+            t = tr("Aviso por {motivo}. Sin multa. Pierdes {n} puntos del carné.").format(motivo=motivo, n=int(puntos))
         t += a_deber.apuntar(self, resto)                          # lo que falta, como deuda que se cobra de verdad (a_deber.py)
         if j.carne_puntos <= 0 and antes > 0:
             t += tr(" Te has quedado sin puntos: te retiran el carné. Si un agente te ve conducir, irá a por ti. Se recupera con un curso en una academia.")

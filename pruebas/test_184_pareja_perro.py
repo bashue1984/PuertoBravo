@@ -171,9 +171,14 @@ def test_la_j_con_los_tuyos_al_lado_y_con_quien_no_quiere_hablar(robot):
     assert "Calavera no está para charlas" in robot.dicho(), robot.dicho()
     p.personas.remove(malo)
     _persona(p, "policia", 2.0, nombre="Agente")
+    # Sin búsqueda, la edición comunitaria permite charlar también con los agentes.
+    assert "Agente" in _abrir(robot, pygame.K_j).titulo
+    robot.tecla(pygame.K_ESCAPE)
+    p.j.estrellas = 1
     robot.app.voz.registro.clear()
     robot.tecla(pygame.K_j)
     assert "Circule" in robot.dicho()
+    p.j.estrellas = 0
     _limpiar_calle(p)
     aliado = p.crear_aliado()
     aliado.x, aliado.y = p.pos()  # al lado: punto_libre puede alejar el nacimiento aleatorio al evitar una pared

@@ -31,6 +31,11 @@ def origen(marco, de_paso=DE_PASO, tope=12):
         funcion = marco.f_code.co_name
         if paquete != "juego":
             return ultimo, "", motivo
+        # Jugador envuelve cada asignación de atributos, también las de sus cuentas.
+        # El movimiento pertenece al cobro que llamó a esas dos capas.
+        if (modulo, funcion) in (("progreso_protegido", "asignar"), ("entidades", "__setattr__")):
+            marco = marco.f_back
+            continue
         if funcion not in de_paso:
             return modulo, funcion, motivo
         ultimo = modulo

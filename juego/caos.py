@@ -36,7 +36,7 @@ data/datos/caos.json, editables con el editor de mods.
 import random
 
 from . import estres_personas as EP
-from . import contenido, policia_personal
+from . import contenido, policia_personal, nucleo_combate
 from .ajustes import Ajustes
 from .i18n import tr
 from . import gente as G
@@ -371,6 +371,8 @@ def vehiculo_herido(p, v, a, fuego):
 
 # ====================================================================== destrozar un vehículo
 def golpear(p, v, a, fuego):
+    if nucleo_combate.blanco_protegido(p, v):
+        return
     j = p.j
     if fuego:
         p.son("bala_impacto", xy=(v.x, v.y), ref=10, maxd=150)

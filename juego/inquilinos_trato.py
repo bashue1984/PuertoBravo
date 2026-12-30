@@ -23,7 +23,7 @@ Opción «Trato con tus inquilinos»: normal, tranquilo (la mitad de sucesos y n
 sucesos) o apagado (como antes: solo el contrato). Solo sin conexión: en un servidor no se alquila. Los números, las
 frases, las formas de ser, los perfiles y los sucesos están en data/datos/inquilinos.json.
 """
-from . import contenido
+from . import contenido, hacienda_local as HL
 from . import estres_personas as EP
 from .i18n import tr
 import math
@@ -421,7 +421,7 @@ def dia(p, rng=random):
                 p.decir(frase("frases_denuncia_policia", f, rng, n=f["nombre"], casa=casa), True)
                 p.delito(AJ("denuncia_puntos"), tr("la denuncia de tu inquilino"), denuncia=True)
             else:
-                euros = max(1, int(int(a.get("renta", 0) or 0) * AJ("multa_rentas")))
+                euros = HL.multa(p, max(1, int(int(a.get("renta", 0) or 0) * AJ("multa_rentas"))), l.mapa)
                 p.j.dinero = max(0, p.j.dinero - euros)
                 p.son("multa", cat="interfaz")
                 p.decir(frase("frases_denuncia_multa", f, rng, n=f["nombre"], casa=casa, euros=euros), True)

@@ -102,6 +102,8 @@ def del_nucleo(p, ident):
 
 def disponible(p, ident):
     r = expediente(p, ident)
+    if r.get("decision_guardia") == "fuera":
+        return False
     c = r.get("cuerpo", {})
     if any(f.get("muerto") or f.get("desaparecido") for f in (r, c)):
         return False
@@ -112,6 +114,54 @@ def disponible(p, ident):
     return not any(getattr(q, "prision_id", None) == ident and
                    (q.muerto or getattr(q, "desaparecido", False) or q.salud <= 0)
                    for q in getattr(escena, "gente", ()))
+
+
+def escolta_voluntaria(p, q):
+    """Un guardia que salió contigo nunca formó parte de la plantilla de pago."""
+    r = NE.ficha(p, q)
+    return bool(r and r.get("prision_id") and expediente(p, r["prision_id"]).get("decision_guardia") == "fuera")
+
+
+def acompanar_salida(p):
+    """Al salir, el guardia pasa a la escolta sin ocupar una plaza en la banda."""
+    if not NE.local(p) or getattr(p, "_combate_interior", None) is not None:
+        return
+    # Las relaciones del módulo también consultan estas identidades.
+    from . import charla, necesidades_npc as N, romance_penal
+    for f in p.datos.get("prision_prologo", ()):
+        if not f.get("guardia") or f.get("accion"):
+            continue
+        ident = f["id"]
+        r = expediente(p, ident)
+        if r.get("decision_guardia") != "sale" or not disponible(p, ident):
+            continue
+        r = registro(p, dict(f, genero=f["guardia"]))
+        miembro = NE.ficha(p, r)
+        if (not miembro or miembro.get("prision_id") != ident or r.get("salud", 0) <= 0
+                or any(NE.ficha(p, a) is miembro for a in N.actores(p))):
+            continue
+        q = p.crear_aliado()
+        N.cargar_persona(q, r.pop("fisico", {}))
+        q.necesidades_lugar = q.necesidades_mapa = None
+        q.necesidades_npc = {}
+        q.ciclo_vida, q.necesidades_id = miembro["vida"], miembro["necesidades_id"]
+        q.nombre, q.genero = r["nombre"], r["genero"]
+        q.salud, q.arma = r["salud"], r.get("arma")
+        q.ficha = dict(nombre=q.nombre, genero=q.genero, confianza=p.jus_confianza(ident), presentado=True)
+        pid = clave(ident)
+        relacion = p.j.relaciones.get(pid) or {}
+        if relacion.get("vinculo_penal") == "amor":
+            q.ficha.update(disponible=True, le_atraen="hm", interes=True)
+        q.ficha.update(r.pop("perfil_guardia", {}))
+        charla.ficha(q)
+        contacto = relacion.get("contacto")
+        if isinstance(contacto, dict) and contacto.get("id") == pid:
+            q.ficha["contacto_id"] = q._vida_social_id = pid
+            if contacto.get("lugar") == "mf_prision":
+                contacto["lugar"] = relacion.pop("lugar_salida_prision", None) or "bar_gaviota"
+        elif contacto is None and relacion.get("vinculo_penal") == "amor":
+            romance_penal.contacto_salida(p, q, pid, relacion)
+        r["decision_guardia"] = "fuera"
 
 
 def ficha(p, x):

@@ -64,6 +64,7 @@ from . import ocio_mesa
 from . import escuelas, pecios
 from . import limpieza as L
 from . import cafeina, carta_acuicola, festival
+from . import cartelera_artes
 from .comedor_local import comprar as _comprar_comida
 from . import mudanza
 from . import guardar_escaso
@@ -124,6 +125,7 @@ def _ampliar_edificio(p, l, menu, *, ocio_abierto=False):
     ampliar_menu(menu, "servicios_mayores", lambda: p.sis.servicios_mayores.opciones_lugar(l))
     ampliar_menu(menu, "carta_civica", lambda: opciones_carta_civica(p, l, menu))
     ampliar_menu(menu, "festival", lambda: festival.local(p, l, menu, factor_comida))
+    ampliar_menu(menu, "artes", lambda: cartelera_artes.local(p, l, menu))
     ampliar_menu(menu, "carta_acuicola", lambda: carta_acuicola.opciones(p, l, menu, _comprar_comida, factor_comida))
     ampliar_menu(menu, "comunidades", lambda: comunidades.opciones_lugar(p, l, menu, _comprar_comida))
     if not getattr(menu, "_familia_cuidados_anadido", False):

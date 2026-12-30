@@ -16,7 +16,7 @@ Solo jugando sin conexión: en un servidor los negocios son de los jugadores y l
 dice. Los números, las frases y qué locales se pueden tomar están en los datos (vida.json: locales_propios,
 tomar_locales, concesionario_propio y compradores_coches).
 """
-from . import conservacion_urbana as CU
+from . import conservacion_urbana as CU, hacienda_local as HL
 from . import premisas_identidad as PI, menus_operacion_negocio as MON
 from . import negocio_legalidad as NL
 from . import direccion_negocios as DN
@@ -603,7 +603,7 @@ def _blanquear(p, l, e, rng):
     p.j.stats["blanqueado"] = p.j.stats.get("blanqueado", 0) + lava
     p.decir(_frase(AJ, "frases_tapadera", rng, local=l.nombre, euros=lava))
     if rng.random() * 100 < AJ("tapadera_riesgo"):
-        multa = min(p.j.dinero, int(valor(p, l) * AJ("multa_pct") / 100.0))
+        multa = HL.multa(p, min(p.j.dinero, int(valor(p, l) * AJ("multa_pct") / 100.0)), l.mapa)
         p.j.dinero -= multa
         e["tapadera"] = False
         p.son("inspeccion", cat="interfaz")
@@ -619,7 +619,7 @@ def _represalia(p, l, e, rng):
     que = rng.choices([k for k, _ in opciones], weights=[w for _, w in opciones])[0]
     e["rencor"] = max(0.0, float(e.get("rencor", 0)) - 20)
     if que == "policia":
-        multa = min(p.j.dinero, int(valor(p, l) * AJ("multa_pct") / 100.0))
+        multa = HL.multa(p, min(p.j.dinero, int(valor(p, l) * AJ("multa_pct") / 100.0)), l.mapa)
         p.j.dinero -= multa
         p.son("multa", cat="interfaz")
         p.decir(_frase(AJ, "frases_denuncia", rng, euros=multa, **kw))

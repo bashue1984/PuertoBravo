@@ -236,7 +236,7 @@ def fondo(p):
                 m.refrescar(False)
                 informar(p, "" if ok else tr("No hay tanto."), tr("Hecho. La caja común tiene {euros}.").format(euros=euros(st.caja)), "dinero")
             confirmar(app, texto, hacer)
-        pedir_numero(app, titulo, revisar)
+        pedir_numero(app, titulo, revisar, tope=None)
 
     m = Menu(app, tr("Caja común de los negocios"), lambda: [
         dato(tr("Hay {euros}.").format(euros=euros(st.caja))),

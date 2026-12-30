@@ -154,6 +154,8 @@ def burn_vehicle(p, v, damage=18.0, owner="player", duration=8.0, culpable=True)
         return False
     old = getattr(v, "_world_fire_attached", None)
     cause = _owner(p, owner)
+    if p.sis.rutinas_vehiculos.no_danar(v, p.j if cause["jugador"] else cause["autor"]):
+        return False
     culpable = culpable is not False
     same_source = bool(old and cause == old["owner"] and culpable == old.get("culpable", True))
     if old and (damage < old["damage"] or (damage == old["damage"] and not same_source)):

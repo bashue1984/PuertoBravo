@@ -21,7 +21,7 @@ j.funeraria.casas.
 """
 import random
 
-from . import contenido
+from . import contenido, hacienda_local as HL
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -322,7 +322,7 @@ class FunerariaPropia(Subsistema):
             l = mias[0]
             e = self.estado(l)
             e["precinto"] = p.dia + AJ.entero("precinto_dias")
-            multa = AJ.entero("multa")
+            multa = HL.multa(p, AJ.entero("multa"), l.mapa)
             p.j.banco -= multa
             self.j.funeraria.investigacion = 0.0
             p.son("estrella_sube", cat="interfaz", vol=0.6)

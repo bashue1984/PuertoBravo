@@ -91,6 +91,7 @@ TIPOS = {
     "reciclaje_total": (I, "solo"),
     "electricidad_infinita": (I, "solo"),
     "internet_infinito": (I, "solo"),
+    "banda_solista": (I, "solo"),
     "construccion_instantanea": (I, "solo"),
     "baterias_infinitas": (I, "solo"),
     "alimentos_infinitos": (I, "solo"),
@@ -123,6 +124,7 @@ TIPOS = {
     "limpiar_robados": (A, "amigos"), "municion_infinita": (I, "personaje"), "explosivos_infinitos": (I, "amigos"),
     "municion_a_dinero": (I, "amigos"), "mochila_ilimitada": (I, "personaje"), "recoger_todo": (I, "amigos"), "conservar_inventario": (I, "amigos"),
     "excluir_placas": (I, "solo"),
+    "conservar_placas": (I, "solo"),
     "trabajar_buscado": (I, "solo"),
     "omitir_despiste": (I, "solo"),
     "teletransporte_acompanantes": (I, "solo"),
@@ -783,7 +785,7 @@ class Trucos:
         return self._tomar_mandos_remoto(o)
 
     def _tomar_mandos_remoto(self, o):
-        if self.sis.rutinas_vehiculos.rechazar(o):
+        if self.sis.rutinas_vehiculos.rechazar(o, tomar_mandos=True):
             return True
         # La F a distancia también pide la llave o propone el turno antes de tocar el vehículo.
         if self.sis.vehiculo_puerta.al_entrar(o):
@@ -1479,6 +1481,8 @@ def _a_hacer_mio(p, t):
         raise _NoSePuede(p.motivo_ajeno(v))
     if p.sis.rutinas_vehiculos.protegido(v):
         raise _NoSePuede(tr("Ese vehículo pertenece a alguien de tu núcleo. No puedes tomar sus pertenencias."))
+    if v is not p.j.veh and NC.blanco_protegido(p, v):
+        raise _NoSePuede(tr("No puedes actuar contra alguien de tu núcleo leal."))
     if p.es_mio(v):
         raise _NoSePuede(tr("Ese vehículo ya es tuyo."))
     p.hacer_mio(v, callar=True)
@@ -1493,6 +1497,8 @@ def _a_explotar_fijado(p, t):
         raise _NoSePuede(tr("Fija antes con la Q un vehículo que no sea el tuyo."))
     if p.sis.rutinas_vehiculos.protegido(o):
         raise _NoSePuede(tr("Ese vehículo pertenece a alguien de tu núcleo. No puedes tomar sus pertenencias."))
+    if NC.blanco_protegido(p, o):
+        raise _NoSePuede(tr("No puedes actuar contra alguien de tu núcleo leal."))
     p.explotar(o)
     return ""
 
@@ -1501,7 +1507,7 @@ def _a_limpiar_trafico(p, t):
     n = 0
     for v in list(p.vehiculos):
         if (v is not p.j.veh and not p.es_mio(v) and not v.tag and not getattr(v, "volando", False)
-                and not getattr(v, "vehiculo_inventario", None) and not p.sis.rutinas_vehiculos.protegido(v)):
+                and not getattr(v, "vehiculo_inventario", None) and not NC.blanco_protegido(p, v)):
             p.quitar_vehiculo(v)
             n += 1
     if not n:

@@ -51,7 +51,7 @@ from .alquiler import Alquiler
 from . import desguace
 from . import movilidad_personal, equipo_especial, equipo_frente, vigilancia_armas, agua_libre, trucos_ferrocarril
 from . import riesgos_persistentes, misiones_captura, misiones_seguimiento, risa_personaje, air_services
-from . import teclado, sucesion_laboral, trucos_robo, trucos_contacto, servicios_urbanos
+from . import teclado, sucesion_laboral, trucos_robo, trucos_contacto, servicios_urbanos, identidad_prision as IP
 from .mochila import Mochila
 from .bolsa import Bolsa
 from .capo import Capo
@@ -2305,14 +2305,14 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.dia_pactos()
         self.dia_reconquista()
         self.dia_honrado()
-        n = sum(1 for p in self.personas if p.tipo == "aliado" and not p.muerto and not getattr(p, "de_banda", False))      # la banda cobra aparte
+        n = sum(1 for p in self.personas if p.tipo == "aliado" and not p.muerto and not getattr(p, "de_banda", False) and not IP.escolta_voluntaria(self, p))
         if n:
             coste = self.precio("guardaespaldas_sueldo", 200) * n
             if self.j.dinero >= coste:
                 self.j.dinero -= coste
                 self.decir(tr('Pagas {coste} euros de sueldo a tus guardaespaldas.').format(coste=(coste)), prioridad="secundario")
             else:
-                self.personas = [p for p in self.personas if p.tipo != "aliado" or getattr(p, "de_banda", False)]
+                self.personas = [p for p in self.personas if p.tipo != "aliado" or getattr(p, "de_banda", False) or IP.escolta_voluntaria(self, p)]
                 self.decir(tr("No puedes pagar a tus guardaespaldas y se marchan."))
 
     def pasar_horas(self, horas, dormir=False):

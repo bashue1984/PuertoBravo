@@ -181,6 +181,7 @@ def test_ensayo_del_coro_solo_relaja_al_final(robot, monkeypatch, salir):
 
 def test_guitarra_y_fiesta_necesitan_tiempo_y_pago_y_conservan_multa(robot, monkeypatch):
     p = base(robot, monkeypatch)
+    p.j.objetos["guitarra"] = 1
     p.sis.vida_mas.practicar("guitarra")
     assert p.j.vida_mas.aficiones["guitarra"] == 1 and p.mv()["estres"] == quedan(p)
     p.mv()["estres"] = 90

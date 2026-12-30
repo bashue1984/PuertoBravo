@@ -5,7 +5,7 @@ Casi todo se enciende y se apaga en Opciones, La calle. Los números y las frase
 (data/datos/vida.json, sección calle), que un mod puede cambiar. En un servidor con policía común, la policía la lleva
 el servidor: aquí no se ponen patrullas, ni helicóptero, ni rendición.
 """
-from . import placas_recuperadas
+from . import placas_recuperadas, hacienda_local as HL
 from .i18n import tr
 from . import inventario_npc as IN
 import math
@@ -730,7 +730,7 @@ class Calle:
     def _pena_rendicion(self, n):
         j = self.j
         multa = min(j.dinero, int(aj("rendicion_multa") * n + j.dinero * aj("rendicion_dinero") * n / 100.0))
-        return multa, int(8 + aj("rendicion_horas") * (n - 2)), n >= aj("rendicion_nivel_armas")
+        return HL.multa(self, multa), int(8 + aj("rendicion_horas") * (n - 2)), n >= aj("rendicion_nivel_armas")
 
     def _agentes_cerca(self, radio=70):
         x, y = self.pos()

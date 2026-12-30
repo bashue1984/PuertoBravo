@@ -19,6 +19,7 @@ Los números, las frases, los tiempos y las estaciones están en data/datos/mund
 estaciones_ciudad).
 """
 from .i18n import tr
+from . import hacienda_local as HL
 from . import alerta_entorno
 import math
 import random
@@ -472,7 +473,7 @@ class Clima:
         euros = int(p.get("euros", 0))
         if inflar:
             if random.random() * 100 < AJ("inflar_pillado_pct"):
-                multa = AJ.entero("inflar_multa")
+                multa = HL.multa(self, AJ.entero("inflar_multa"))
                 self.j.dinero = max(0, self.j.dinero - multa)
                 self.son("error", cat="interfaz")
                 return AJ.frase("frases_seguro_inflar_mal", euros=multa)

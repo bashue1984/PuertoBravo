@@ -1,0 +1,20 @@
+{
+  "textos": {
+    "Matrimonios del núcleo": "Core gang marriages",
+    "Consulta todas las bodas, propón matrimonio o deja que los miembros elijan a sus parejas.": "Review marriages, propose to a partner or let core gang members choose their own spouses.",
+    "Matrimonios de tu personaje": "Your marriages",
+    "Se conservan los matrimonios anteriores. Para otra boda, la nueva pareja debe aceptar primero la invitación al núcleo.": "Existing marriages remain in place. Before another wedding, your new partner must accept an invitation to the core gang.",
+    "Casados con {nombre} desde el día {dia}.": "Married to {nombre} since day {dia}.",
+    "Proponer matrimonio a {nombre}": "Propose to {nombre}",
+    "Ambos debéis aceptar. Hace falta una relación con al menos 85 de afinidad.": "Both of you must agree. You need at least 85 affinity or trust.",
+    "Matrimonios entre miembros del núcleo": "Marriages between core gang members",
+    "{a} y {b}, desde el día {dia}.": "{a} and {b}, married since day {dia}.",
+    "Invitar a {nombre} a elegir pareja para casarse": "Invite {nombre} to choose a spouse",
+    "Si dos personas se eligen y ambas aceptan, celebran su boda sin dejar otras relaciones.": "If two people choose each other and both agree, they marry while keeping their existing relationships.",
+    "{nombre} y tú aceptáis los votos del núcleo.": "You and {nombre} exchange vows in the core gang.",
+    "{nombre} acepta la propuesta. ¿Quieres celebrar la boda?": "{nombre} accepts your proposal. Do you want to go ahead with the wedding?",
+    "La boda no sustituye a ningún cónyuge anterior.": "You keep all your existing spouses.",
+    "Por ahora no hay una propuesta mutua.": "No two people have agreed to marry one another yet.",
+    "{a} y {b} se eligen mutuamente y celebran su boda.": "{a} and {b} choose each other and get married."
+  }
+}

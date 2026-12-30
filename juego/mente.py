@@ -19,7 +19,7 @@
 Igual para protagonistas hombres y mujeres. En un servidor en línea no hay voces, estrés ni diario. Todo el contenido
 está en data/datos/mente_vida.json (secciones mente, voces_interiores, pensamientos, estres, afrontar_estres y diario).
 """
-from . import contenido
+from . import contenido, nucleo_estado
 from .i18n import tr
 import random
 import time
@@ -309,6 +309,9 @@ class Mente:
             return tr("{voz}, por dentro: {frase}").format(voz=v["nombre"], frase=huecos(random.choice(_textos(v["frases_charla"])), _persona(f)))
         return ""
 
+    def _mv_hostil(self, q, v):
+        return bool((v.get("huye") or _num(v.get("confianza")) < 0) and nucleo_estado.interlocutor(self, q))
+
     def mv_respuestas_charla(self, q):
         """Las respuestas de más que abren las voces fuertes: [(voz, texto)]."""
         if not voces_activas(self):
@@ -318,10 +321,13 @@ class Mente:
         if not sec or f.get("mv_usada"):
             return []
         return [(v, str(v.get("respuesta") or v["nombre"])) for v in VOCES
-                if v.get("secreto") == sec and self.mv_nivel(v) >= _num(v.get("umbral"), 5)]
+                if v.get("secreto") == sec and self.mv_nivel(v) >= _num(v.get("umbral"), 5) and not self._mv_hostil(q, v)]
 
     def mv_responder(self, q, v):
         """Usar la respuesta que abre una voz: su efecto de verdad. Devuelve la frase."""
+        if self._mv_hostil(q, v):
+            from .charla import sin_agresion
+            return sin_agresion()
         f = q.ficha
         f["mv_usada"] = True
         quien = _persona(f)
