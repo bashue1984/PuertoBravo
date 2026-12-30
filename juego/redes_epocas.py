@@ -19,7 +19,7 @@ def recorrido(anio):
                 tr("Telégrafo") if anio < 1890 else tr("Cabina y centralita manual"))
     if anio < 2100:
         return (tr("Embalse"), tr("Subestación eléctrica"), tr("Depuradora"), tr("Central de fibra óptica"))
-    return (tr("Depósito orbital"), tr("Reactor de fusión"), tr("Reciclaje de aguas"), tr("Enlace de datos óptico"))
+    return (tr("Depósito de agua orbital"), tr("Reactor de fusión"), tr("Reciclaje de aguas"), tr("Enlace de datos óptico"))
 
 
 def _planes(e, k, nombre, crear):
