@@ -48,7 +48,8 @@ SITIOS = ("alcantarilla", "registro", "depuradora", "basura", "contenedor", "con
           "f_chocolate", "f_matadero", "f_carne", "f_leche", "f_pan", "f_zumos",
           "selva", "poblado", "costa", "cantera", "pozo_mina", "plataforma", "refineria",
           "textil", "jugueteria", "joyero", "fundicion", "canteria", "muebles", "ceramica", "papel",
-          "confeccion", "confiteria", "perfumeria", "imprenta", "salon", "burdel", "bazar", "taller_deuda")
+          "confeccion", "confiteria", "perfumeria", "imprenta", "salon", "burdel", "bazar", "taller_deuda",
+          "montana", "cueva", "polar", "estanque", "lago", "volcan", "reserva_natural")
 
 
 def punto(p, ident):

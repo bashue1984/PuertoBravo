@@ -2077,3 +2077,5 @@ from . import esquema_recursos_mineros  # noqa: E402
 esquema_recursos_mineros.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_industrias  # noqa: E402
 esquema_industrias.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_fenomenos_locales  # noqa: E402
+esquema_fenomenos_locales.aplicar(ESQUEMAS, SECCIONES)

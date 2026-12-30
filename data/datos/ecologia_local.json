@@ -216,6 +216,576 @@
           "producto": "fibra",
           "desde": -4400000,
           "hasta": 3000
+        },
+        {
+          "id": "tigre",
+          "nombre": "Tigres",
+          "habitat": "selva",
+          "cupo": 6,
+          "producto": "observar",
+          "desde": -300000,
+          "hasta": 3000
+        },
+        {
+          "id": "leon",
+          "nombre": "Leones",
+          "habitat": "selva",
+          "cupo": 8,
+          "producto": "observar",
+          "desde": -300000,
+          "hasta": 3000
+        },
+        {
+          "id": "elefante",
+          "nombre": "Elefantes",
+          "habitat": "selva",
+          "cupo": 9,
+          "producto": "observar",
+          "desde": -300000,
+          "hasta": 3000
+        },
+        {
+          "id": "ibice",
+          "nombre": "Íbices de las cumbres",
+          "habitat": "montana",
+          "cupo": 14,
+          "producto": "carne_caza",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "edelweis",
+          "nombre": "Flores de nieve",
+          "habitat": "montana",
+          "cupo": 26,
+          "producto": "observar",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "pino_alpino",
+          "nombre": "Pinos de montaña",
+          "habitat": "montana",
+          "cupo": 36,
+          "producto": "observar",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "aguila_real",
+          "nombre": "Águilas reales",
+          "habitat": "montana",
+          "cupo": 8,
+          "producto": "observar",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "marmota",
+          "nombre": "Marmotas",
+          "habitat": "montana",
+          "cupo": 16,
+          "producto": "observar",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "murcielago",
+          "nombre": "Murciélagos de cueva",
+          "habitat": "cueva",
+          "cupo": 42,
+          "producto": "observar",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "helecho_boca",
+          "nombre": "Helechos de la entrada",
+          "habitat": "cueva",
+          "cupo": 16,
+          "producto": "fibra",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "musgo_boca",
+          "nombre": "Musgo del umbral",
+          "habitat": "cueva",
+          "cupo": 24,
+          "producto": "observar",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "pez_ciego",
+          "nombre": "Peces ciegos",
+          "habitat": "cueva",
+          "cupo": 12,
+          "producto": "observar",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "oso_cavernario",
+          "nombre": "Osos de las cavernas",
+          "habitat": "cueva",
+          "cupo": 6,
+          "producto": "observar",
+          "desde": -300000,
+          "hasta": -20000
+        },
+        {
+          "id": "zorro_artico",
+          "nombre": "Zorros polares",
+          "habitat": "polar",
+          "cupo": 12,
+          "producto": "observar",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "oso_blanco",
+          "nombre": "Osos polares",
+          "habitat": "polar",
+          "cupo": 5,
+          "producto": "observar",
+          "desde": -300000,
+          "hasta": 3000
+        },
+        {
+          "id": "liquen",
+          "nombre": "Líquenes de la tundra",
+          "habitat": "polar",
+          "cupo": 34,
+          "producto": "observar",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "sauce_enano",
+          "nombre": "Sauces enanos",
+          "habitat": "polar",
+          "cupo": 23,
+          "producto": "fibra",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "buey_almizclero",
+          "nombre": "Bueyes almizcleros",
+          "habitat": "polar",
+          "cupo": 11,
+          "producto": "carne_caza",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "rinoceronte_lanudo",
+          "nombre": "Rinocerontes lanudos",
+          "habitat": "polar",
+          "cupo": 8,
+          "producto": "observar",
+          "desde": -300000,
+          "hasta": -14000
+        },
+        {
+          "id": "foca",
+          "nombre": "Focas del hielo",
+          "habitat": "polar",
+          "cupo": 18,
+          "producto": "observar",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "nenufar",
+          "nombre": "Nenúfares",
+          "habitat": "estanque",
+          "cupo": 24,
+          "producto": "observar",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "rana",
+          "nombre": "Ranas de la charca",
+          "habitat": "estanque",
+          "cupo": 21,
+          "producto": "observar",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "triton",
+          "nombre": "Tritones",
+          "habitat": "estanque",
+          "cupo": 18,
+          "producto": "observar",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "enea",
+          "nombre": "Eneas",
+          "habitat": "estanque",
+          "cupo": 30,
+          "producto": "fibra",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "libelula",
+          "nombre": "Libélulas",
+          "habitat": "estanque",
+          "cupo": 27,
+          "producto": "observar",
+          "desde": -200000000,
+          "hasta": 3000
+        },
+        {
+          "id": "lucio",
+          "nombre": "Lucios",
+          "habitat": "lago",
+          "cupo": 15,
+          "producto": "pescado",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "perca",
+          "nombre": "Percas",
+          "habitat": "lago",
+          "cupo": 28,
+          "producto": "pescado",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "cisne",
+          "nombre": "Cisnes",
+          "habitat": "lago",
+          "cupo": 10,
+          "producto": "observar",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "carrizo",
+          "nombre": "Carrizos lacustres",
+          "habitat": "lago",
+          "cupo": 38,
+          "producto": "fibra",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "charran",
+          "nombre": "Charranes",
+          "habitat": "lago",
+          "cupo": 22,
+          "producto": "observar",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "lagarto",
+          "nombre": "Lagartos de la colada",
+          "habitat": "volcan",
+          "cupo": 14,
+          "producto": "observar",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "helecho_ceniza",
+          "nombre": "Helechos de ceniza",
+          "habitat": "volcan",
+          "cupo": 19,
+          "producto": "observar",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "liquen_lava",
+          "nombre": "Líquenes sobre basalto",
+          "habitat": "volcan",
+          "cupo": 24,
+          "producto": "observar",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "cernicalo",
+          "nombre": "Cernícalos",
+          "habitat": "volcan",
+          "cupo": 8,
+          "producto": "observar",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "helecho_jurasico",
+          "nombre": "Helechos del Jurásico",
+          "habitat": "selva",
+          "cupo": 32,
+          "producto": "observar",
+          "desde": -201000000,
+          "hasta": -143000000
+        },
+        {
+          "id": "conifera_jurasica",
+          "nombre": "Coníferas de altura",
+          "habitat": "montana",
+          "cupo": 35,
+          "producto": "observar",
+          "desde": -201000000,
+          "hasta": -143000000
+        },
+        {
+          "id": "cola_caballo",
+          "nombre": "Colas de caballo gigantes",
+          "habitat": "lago",
+          "cupo": 25,
+          "producto": "observar",
+          "desde": -201000000,
+          "hasta": -143000000
+        },
+        {
+          "id": "cicada_jurasica",
+          "nombre": "Cícadas del cráter",
+          "habitat": "volcan",
+          "cupo": 18,
+          "producto": "observar",
+          "desde": -201000000,
+          "hasta": -143000000
+        },
+        {
+          "id": "jurasico_pez",
+          "nombre": "Peces de escamas óseas",
+          "habitat": "rio",
+          "cupo": 24,
+          "producto": "observar",
+          "desde": -201000000,
+          "hasta": -143000000
+        },
+        {
+          "id": "amonita",
+          "nombre": "Ammonites",
+          "habitat": "costa",
+          "cupo": 38,
+          "producto": "observar",
+          "desde": -201000000,
+          "hasta": -143000000
+        },
+        {
+          "id": "pterosaurio",
+          "nombre": "Pterosaurios del acantilado",
+          "habitat": "cueva",
+          "cupo": 14,
+          "producto": "observar",
+          "desde": -201000000,
+          "hasta": -143000000
+        },
+        {
+          "id": "conifera_polar",
+          "nombre": "Coníferas del bosque polar",
+          "habitat": "polar",
+          "cupo": 42,
+          "producto": "observar",
+          "desde": -201000000,
+          "hasta": -143000000
+        },
+        {
+          "id": "criolofosaurio",
+          "nombre": "Criolofosaurios",
+          "habitat": "montana",
+          "cupo": 6,
+          "producto": "observar",
+          "desde": -195000000,
+          "hasta": -180000000
+        },
+        {
+          "id": "sauropodo",
+          "nombre": "Sauropodomorfos de la selva",
+          "habitat": "selva",
+          "cupo": 14,
+          "producto": "observar",
+          "desde": -195000000,
+          "hasta": -180000000
+        },
+        {
+          "id": "alosaurio",
+          "nombre": "Alosaurios",
+          "habitat": "selva",
+          "cupo": 7,
+          "producto": "observar",
+          "desde": -160000000,
+          "hasta": -145000000
+        },
+        {
+          "id": "estegosaurio",
+          "nombre": "Estegosaurios",
+          "habitat": "lago",
+          "cupo": 16,
+          "producto": "observar",
+          "desde": -160000000,
+          "hasta": -145000000
+        },
+        {
+          "id": "diplodocus",
+          "nombre": "Diplodocos",
+          "habitat": "rio",
+          "cupo": 15,
+          "producto": "observar",
+          "desde": -160000000,
+          "hasta": -145000000
+        },
+        {
+          "id": "ginco",
+          "nombre": "Ginkgos de la ribera",
+          "habitat": "rio",
+          "cupo": 32,
+          "producto": "observar",
+          "desde": -201000000,
+          "hasta": -143000000
+        },
+        {
+          "id": "ictiosaurio",
+          "nombre": "Ictiosaurios",
+          "habitat": "costa",
+          "cupo": 12,
+          "producto": "observar",
+          "desde": -201000000,
+          "hasta": -143000000
+        }
+      ],
+      "fauna_dano": 12,
+      "fauna_radio": 20,
+      "fauna_turnos": 3,
+      "fauna_alimento": 6,
+      "reserva_coste": 120,
+      "ayuda_poblado": 35,
+      "rutas": [
+        {
+          "id": "montana",
+          "filas": [
+            "##2...3",
+            "#..###.",
+            "#.#....",
+            "1...###",
+            "0######"
+          ],
+          "paradas": [
+            "Cornisa",
+            "Collado",
+            "Cumbre"
+          ],
+          "relatos": [
+            "Saltan guijarros y el eco tarda en volver del fondo.",
+            "Dos vientos chocan aquí. La hierba se inclina a ambos lados de la arista.",
+            "Por una rendija entre las nubes se ve el río de punta a punta."
+          ]
+        },
+        {
+          "id": "cueva",
+          "filas": [
+            "0..#..3",
+            "##1#.#.",
+            "#....#.",
+            "#.##.#.",
+            "#..2..."
+          ],
+          "paradas": [
+            "Umbral de luz",
+            "Galería del goteo",
+            "Río oculto"
+          ],
+          "relatos": [
+            "La última franja de sol cae sobre la pared húmeda.",
+            "Cada gota suena dos veces. Una cae a tus pies y la otra parece caer muy arriba.",
+            "El agua corre bajo la piedra y vuelve a salir más allá de un arco bajo."
+          ]
+        },
+        {
+          "id": "polar",
+          "filas": [
+            "..1...#",
+            ".####.#",
+            "0#3.#..",
+            "##.##2.",
+            "##....."
+          ],
+          "paradas": [
+            "Borde del fiordo",
+            "Costa de guijarros",
+            "Cabo del Norte"
+          ],
+          "relatos": [
+            "El viento silba en las grietas de la pared del fiordo.",
+            "Al retirarse, cada ola arrastra un puñado de piedras.",
+            "Una corriente oscura dibuja una curva mar adentro."
+          ]
+        },
+        {
+          "id": "estanque",
+          "filas": [
+            "#..2..#",
+            "#.###.#",
+            "1.###.3",
+            "#.#...#",
+            "#0..###"
+          ],
+          "paradas": [
+            "Aguas someras",
+            "Isleta",
+            "Desagüe natural"
+          ],
+          "relatos": [
+            "Dos círculos se cruzan en el agua y se deshacen en la orilla.",
+            "Una nube de insectos zumba sobre el barro tibio.",
+            "El agua rebosa por una hendidura y cae en un hilo fino."
+          ]
+        },
+        {
+          "id": "lago",
+          "filas": [
+            "#..1..#",
+            "#.###..",
+            "0..##.2",
+            "##.###.",
+            "##3...."
+          ],
+          "paradas": [
+            "Ensenada",
+            "Paso de las islas",
+            "Playa de piedras"
+          ],
+          "relatos": [
+            "El viento amaina tras la punta de roca. El agua apenas se mueve.",
+            "La lengua de arena asoma justo por encima del agua.",
+            "Las olas hacen rodar piedrecitas lisas bajo tus pies."
+          ]
+        },
+        {
+          "id": "volcan",
+          "filas": [
+            "3....##",
+            ".###..2",
+            ".#...#.",
+            "..1#...",
+            "##.##.#",
+            "##0...#"
+          ],
+          "paradas": [
+            "Colada antigua",
+            "Ladera de ceniza",
+            "Borde de la caldera"
+          ],
+          "relatos": [
+            "La lava fría cruje como vidrio al pisarla.",
+            "En el corte de la ladera se distinguen capas de ceniza de varios colores.",
+            "El viento cambia de tono al cruzar la enorme depresión."
+          ]
         }
       ]
     }

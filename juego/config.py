@@ -378,6 +378,8 @@ POR_DEFECTO = {
     "riesgos_campo": "normal",     # los riesgos de trabajar en el campo: normal | pocos | no (riesgos_campo.py)
     "campo_vida": True,     # la vida rural: concurso, verbena, rescates, catástrofes y prestigio en la cooperativa (campo_vida.py)
     "servicios_urbanos": True,
+    "fauna_poblados": True,
+    "fenomenos_locales": True,
     "hacienda_local": True,
     "servicios_rurales": True,  # el voluntariado del pueblo, en la cooperativa del campo (servicios_rurales.py)
     "emergencias_campo": "normal",      # las emergencias del campo: normal | pocas | no (emergencias_campo.py)

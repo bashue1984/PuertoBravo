@@ -3,7 +3,7 @@ import math
 
 from .estado_redes import disponible, era, zona, punto, cuenta
 from .i18n import tr
-from . import reservas_locales as RL
+from . import reservas_locales as RL, alerta_entorno
 
 
 # Cada central aporta capacidad a la red pública. Las tomas privadas no se venden a la ciudad.
@@ -102,6 +102,8 @@ def potencia(p):
 def red_publica(p, servicio):
     if not disponible(p):
         return True
+    if alerta_entorno.corte(p, servicio):
+        return False
     fallos = averias(p)
     if servicio == "agua":
         return "presa" not in fallos

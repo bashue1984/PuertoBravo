@@ -14,5 +14,9 @@
   "industrias-locales": {
     "en": "89aaca7415392c19fe1e047684d2091d0c41737363369fc984188c61b2227ae8",
     "zh": "fe59adac96a2cec81b73546ec1533ae120d8535f15b4edb760fdc8b713c5ca20"
+  },
+  "habitats": {
+    "en": "8c9a70e1ab14a0d3f6519987abd430e0c125fb6ee596cb2b9f20a8cc04098599",
+    "zh": "d0cfe275fac54b6946dd82dbfcd4f271142d5311ca1133dd9f163cc9c42b8b21"
   }
 }

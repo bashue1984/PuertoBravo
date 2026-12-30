@@ -1,0 +1,17 @@
+{
+  "fenomenos_locales": [
+    {"id": "tormenta", "nombre": "Tormenta eléctrica", "duracion": 2, "perdida": 5, "cosecha": 10, "corte": "luz"},
+    {"id": "huracan", "nombre": "Huracán", "duracion": 3, "perdida": 12, "cosecha": 24, "corte": "ambos"},
+    {"id": "tornado", "nombre": "Tornado", "duracion": 2, "perdida": 9, "cosecha": 18, "corte": "luz"},
+    {"id": "inundacion", "nombre": "Inundación", "duracion": 3, "perdida": 10, "cosecha": 25, "corte": "agua"},
+    {"id": "calor", "nombre": "Ola de calor", "duracion": 3, "perdida": 5, "cosecha": 18, "corte": "ninguno"},
+    {"id": "sequia", "nombre": "Sequía", "duracion": 5, "perdida": 12, "cosecha": 46, "corte": "agua"},
+    {"id": "hambruna", "nombre": "Hambruna", "duracion": 5, "perdida": 2, "cosecha": 32, "corte": "ninguno"},
+    {"id": "terremoto", "nombre": "Terremoto", "duracion": 2, "perdida": 8, "cosecha": 15, "corte": "luz"},
+    {"id": "tsunami", "nombre": "Tsunami", "duracion": 3, "perdida": 12, "cosecha": 26, "corte": "ambos"},
+    {"id": "erupcion", "nombre": "Erupción volcánica", "duracion": 4, "perdida": 15, "cosecha": 30, "corte": "agua"},
+    {"id": "supererupcion", "nombre": "Supererupción global", "duracion": 16, "perdida": 28, "cosecha": 50, "corte": "ambos"},
+    {"id": "glaciacion", "nombre": "Glaciación", "duracion": 18, "perdida": 14, "cosecha": 42, "corte": "agua"},
+    {"id": "ventisca", "nombre": "Ventisca", "duracion": 3, "perdida": 6, "cosecha": 15, "corte": "luz"}
+  ]
+}

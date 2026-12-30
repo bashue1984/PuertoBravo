@@ -704,6 +704,27 @@
       ],
       "viajeros_epocas": [
         {
+          "id": "-183000000",
+          "nombre": "Una cría de saurópodo",
+          "parada": 2,
+          "lugar": "aire",
+          "espera": 5
+        },
+        {
+          "id": "-150000000",
+          "nombre": "Un estegosaurio",
+          "parada": 2,
+          "lugar": "aire",
+          "espera": 5
+        },
+        {
+          "id": "-21000",
+          "nombre": "Una exploradora del campamento",
+          "parada": 2,
+          "lugar": "aire",
+          "espera": 5
+        },
+        {
           "id": "desierto",
           "nombre": "Nur",
           "parada": 3,
@@ -948,6 +969,92 @@
       ],
       "viajes": [
         {
+          "anio": -183000000,
+          "expedicion": "supererupcion",
+          "raciones": 3,
+          "nombre": "Jurásico temprano. La meseta de basalto",
+          "descripcion": "Expedición de ficción, hace unos 183 millones de años. Una erupción corta los pasos entre la selva y la montaña. Busca el refugio de la fauna sin cruzar las coladas.",
+          "filas": [
+            "0...#..1.",
+            ".##.#.#.#",
+            "..#...#..",
+            "#...#..#.",
+            ".2.#..#..",
+            "...#...3."
+          ],
+          "paradas": [
+            "Borde de la fisura",
+            "Barranco de ceniza",
+            "Cueva sobre las nubes"
+          ],
+          "relatos": [
+            "Las paredes vibran. Un tronco petrificado sobresale de la roca. Guardas un dibujo de sus anillos.",
+            "Una manada se ha desviado hacia el barranco. Señalas un paso que aún conduce a terreno alto.",
+            "Las voces de los animales se oyen al otro lado de la cresta. El refugio queda a cubierto de la ceniza."
+          ],
+          "acciones": [
+            "Dibujar el fósil y cartografiar la grieta",
+            "Marcar la subida",
+            "Asegurar el refugio de la montaña"
+          ],
+          "especies": [
+            "cicada_jurasica",
+            "sauropodo",
+            "criolofosaurio"
+          ],
+          "sonidos": [
+            "derrumbe",
+            "hojas_rama",
+            "amb_montana"
+          ],
+          "hallazgo": "Tronco petrificado en basalto",
+          "rescate": "Abrir el paso para los saurópodos y proteger la selva",
+          "provisiones": "Recuperas una ración del alijo de la expedición."
+        },
+        {
+          "anio": -150000000,
+          "expedicion": "valle",
+          "raciones": 3,
+          "nombre": "Jurásico tardío. Valle de los gigantes",
+          "descripcion": "Hace unos 150 millones de años. En esta llanura fluvial imaginaria buscas rastros de tres dinosaurios. El barro conserva las pisadas de varias generaciones.",
+          "filas": [
+            "...1#...2",
+            ".##...#..",
+            "..#.#.##.",
+            "0...#....",
+            ".##..###.",
+            "....3...."
+          ],
+          "paradas": [
+            "Vado del Diplodocus",
+            "Lago de las placas",
+            "Mirador del alosaurio"
+          ],
+          "relatos": [
+            "Bajo las huellas recientes hay una pisada fosilizada. Guardas un calco en el cuaderno.",
+            "El lago retrocede y deja al descubierto un camino elevado entre dos bancos de lodo.",
+            "Desde el mirador distingues las huellas de un depredador. Marcas el cruce en el mapa del valle."
+          ],
+          "acciones": [
+            "Calcar la pisada fósil",
+            "Seguir el borde del lago",
+            "Terminar el mapa de los dinosaurios"
+          ],
+          "especies": [
+            "diplodocus",
+            "estegosaurio",
+            "alosaurio"
+          ],
+          "sonidos": [
+            "lugar_rio",
+            "hojas_rama",
+            "pico_roca"
+          ],
+          "hallazgo": "Calco de una huella fósil",
+          "rescate": "Despejar la salida de los estegosaurios y proteger el lago",
+          "provisiones": "En la mochila de la ribera queda una ración para la marcha."
+        },
+        {
           "anio": -4400000,
           "nombre": "Antes de la talla. Hace 4,4 millones de años",
           "descripcion": "África oriental. Ardipithecus ramidus se desplazaba por el suelo y trepaba. No conocemos sus creencias. Esta ruta es una reconstrucción.",
@@ -998,6 +1105,49 @@
             "Clasificar herramientas",
             "Repartir la comida"
           ]
+        },
+        {
+          "anio": -21000,
+          "expedicion": "glaciacion",
+          "raciones": 3,
+          "nombre": "Edad de Hielo. El paso helado",
+          "descripcion": "Al pie del glaciar se pierde el rastro de un grupo de viajeros. Sigue el río hasta el collado y lleva la noticia al campamento de la cueva.",
+          "filas": [
+            "0..#...#3",
+            ".#.#.#...",
+            "1#...##..",
+            "..##..#.#",
+            ".#...#...",
+            "...#2..#."
+          ],
+          "paradas": [
+            "Orilla de los mamuts",
+            "Collado nevado",
+            "Hogar de la cueva"
+          ],
+          "relatos": [
+            "Una lasca de piedra junto a las huellas indica que alguien cruzó antes de la nevada.",
+            "Encuentras al grupo al otro lado del collado. Marcas la ruta de vuelta con piedras oscuras.",
+            "En el campamento oyen tu informe. Las familias reservan un lugar junto al fuego para quienes regresan."
+          ],
+          "acciones": [
+            "Examinar la lasca y buscar huellas",
+            "Señalar el camino al grupo",
+            "Abrir el refugio de la cueva"
+          ],
+          "especies": [
+            "mamut",
+            "rinoceronte_lanudo",
+            "oso_cavernario"
+          ],
+          "sonidos": [
+            "lugar_rio",
+            "calle_frio",
+            "pico_roca"
+          ],
+          "hallazgo": "Croquis de una lasca junto al glaciar",
+          "rescate": "Compartir víveres con el grupo y proteger el paso polar",
+          "provisiones": "Recoges una ración de la despensa del campamento."
         },
         {
           "anio": -1200,

@@ -73,13 +73,21 @@ def aplicar(esquemas, secciones):
     esquemas["viaje_historico"] = {
         "titulo": tr("Viajes por la historia"), "resumen": lambda d: d.get("nombre", ""),
         "campos": [
-            dict(k="anio", e=tr("Año inicial"), t="entero", minimo=-5000000, maximo=1945, req=True),
+            dict(k="anio", e=tr("Año inicial"), t="entero", minimo=-250000000, maximo=1945, req=True),
             dict(k="nombre", e=tr("Nombre"), t="texto", req=True),
             dict(k="descripcion", e=tr("Descripción"), t="texto", req=True),
             dict(k="filas", e=tr("Plano de 0 a 3"), t="textos", req=True),
             dict(k="paradas", e=tr("Tres paradas"), t="textos", req=True),
             dict(k="relatos", e=tr("Tres relatos"), t="textos", req=True),
             dict(k="acciones", e=tr("Tres decisiones"), t="textos", req=True),
+            dict(k="expedicion", e=tr("Tipo de expedición"), t="opcion", ops=[
+                ("valle", tr("Exploración de fauna")), ("glaciacion", tr("Glaciación")), ("supererupcion", tr("Supererupción"))]),
+            dict(k="raciones", e=tr("Raciones iniciales de la expedición"), t="entero", minimo=1, maximo=30),
+            dict(k="especies", e=tr("Tres especies locales, por identificador"), t="textos"),
+            dict(k="sonidos", e=tr("Tres sonidos de llegada"), t="textos"),
+            dict(k="hallazgo", e=tr("Hallazgo del cuaderno de campo"), t="texto"),
+            dict(k="rescate", e=tr("Rescate opcional en la segunda parada"), t="texto"),
+            dict(k="provisiones", e=tr("Relato al recuperar una ración"), t="texto"),
         ],
     }
     esquemas["cuidados_epoca"] = {

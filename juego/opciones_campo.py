@@ -37,6 +37,10 @@ def opciones(si_no, lista_p, D):
     ops += campo_vida.opciones(si_no, lista_p)          # la vida rural y las casas rurales
     ops.append(si_no("servicios_urbanos", tr("Servicios urbanos y suministros"),
                      tr("Redes, averías, instalaciones propias, saneamiento y turnos de limpieza. Sin conexión. Al desactivarlo no hay cortes.")))
+    ops.append(si_no("fauna_poblados", tr("Fauna en los poblados"),
+                     tr("Los animales desplazados llegan a los asentamientos. Puedes alimentarlos o llamar al rescate. Requiere los servicios urbanos.")))
+    ops.append(si_no("fenomenos_locales", tr("Fenómenos naturales y crisis"),
+                     tr("Activa los avisos y las consecuencias de tormentas, sequías, terremotos y erupciones. Requiere los servicios urbanos.")))
     ops += servicios_rurales.opciones(si_no)            # el voluntariado del pueblo, en la cooperativa
     ops += emergencias_campo.opciones(lista_p)          # las emergencias del campo, con su aviso
     ops += campo_conflictos.opciones(lista_p)           # los cuatreros, los jabalíes y robar ganado
