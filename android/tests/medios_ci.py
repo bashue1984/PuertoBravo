@@ -3,6 +3,7 @@ from pathlib import Path
 import json
 import sys
 import tempfile
+from unittest.mock import patch
 
 base = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(base / "generated/python"), str(base / "app/src/main/python")]
@@ -151,11 +152,13 @@ with tempfile.TemporaryDirectory() as carpeta:
     tasas = set()
     ir("pulsar:up")
     comienzo = p.t
-    for _ in range(25):
-        ir("impulso")
-        motor = next(f for f in bib.anterior if f[0] == identificador)
-        assert motor[6], motor
-        tasas.add(motor[4])
+    # El bucle de prueba no incluye la espera del reloj de la actividad.
+    with patch("original.monotonic", side_effect=[n * .04 for n in range(25)]):
+        for _ in range(25):
+            ir("impulso")
+            motor = next(f for f in bib.anterior if f[0] == identificador)
+            assert motor[6], motor
+            tasas.add(motor[4])
     ir("soltar:up")
     assert abs(p.t - comienzo - 1) < .0001
     assert len(tasas) >= 3

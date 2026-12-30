@@ -111,7 +111,7 @@
     "Vender {n} de {nombre} por {paga}": "Sell {n} units of {nombre} for {paga}",
     "Vende todas las unidades del almacén local. No estarán disponibles para las fábricas.": "Sell all units in the local warehouse. Factories will no longer be able to use them.",
     "Tala de comercio justo, {coste}": "Fair trade logging, {coste}",
-    "Pagas al poblado por tres maderas. Se suspende por debajo del 60 % de cubierta.": "Pay the settlement for three timber. Logging stops below 60% forest cover.",
+    "Pagas al poblado por tres maderas. Se suspende por debajo del 60 % de cubierta.": "Pay the settlement for three timber. Logging stops if forest cover falls below 60%.",
     "Reforestar la selva": "Replant the rainforest",
     "Planta árboles para recuperar hasta quince puntos de cubierta forestal.": "Plant trees to restore up to fifteen points of forest cover.",
     "Obtienes ocho maderas, pierdes veinte puntos de bosque y te pueden denunciar.": "Gain eight timber at a cost of twenty points of forest cover. Witnesses may report you.",

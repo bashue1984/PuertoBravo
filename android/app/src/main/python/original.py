@@ -375,7 +375,7 @@ class Original:
     def accion(self, clave):
         a = self.app
         antes = a.pila[-1]
-        if clave in ("inicio", "pausa", "reanudar", "tick") or antes is not getattr(self, "_escena_pulso", None):
+        if clave in ("inicio", "pausa", "reanudar", "tick") or id(antes) != getattr(self, "_escena_pulso", None):
             self._ultimo_pulso = None
         if clave.startswith("calle:"):
             # Un gesto iniciado en la calle no debe mover el cursor ni aceptar una
@@ -424,8 +424,8 @@ class Original:
             # Conservar la velocidad de escritorio sin acumular un atraso al pausar.
             ahora = monotonic()
             previo = self._ultimo_pulso
-            self._ultimo_pulso, self._escena_pulso = ahora, antes
-            dt = .04 if previo is None else max(0., min(.12, ahora - previo))
+            self._ultimo_pulso, self._escena_pulso = ahora, id(antes)
+            dt = .04 if previo is None or ahora - previo > .4 else max(0., min(.12, ahora - previo))
             pasos = 1 if dt <= .05 else 2 if dt <= .10 else 3
             for _ in range(pasos):
                 if not a.activo or not a.pila or a.pila[-1] is not antes:
