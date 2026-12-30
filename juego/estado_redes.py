@@ -25,9 +25,12 @@ def era(p):
     return int(getattr(localidad(p), "epoca", None) or getattr(p.mundo, "epoca", None) or 2026)
 
 
-def zona(p):
+def zona(p, *, crear=True):
     mapa = str(p.mundo.id).split("::interior::", 1)[0]
-    return cuenta(p).setdefault("zonas", {}).setdefault(str(era(p)) + ":" + mapa, {})
+    clave = str(era(p)) + ":" + mapa
+    if not crear:
+        return cuenta(p).get("zonas", {}).get(clave, {})
+    return cuenta(p).setdefault("zonas", {}).setdefault(clave, {})
 
 
 def disponible(p):
@@ -55,8 +58,17 @@ SITIOS = ("alcantarilla", "registro", "depuradora", "basura", "contenedor", "con
           "circo", "feria_itinerante", "circo_itinerante", "caravanas", "calzada", "nudo")
 
 
-def punto(p, ident):
-    m = p.mundo
+def respaldo(p, servicio):
+    """El operador con reserva tiene una segunda acometida para la vivienda."""
+    cfg = getattr(p, "cfg", {})
+    if not disponible(p) or not getattr(cfg, "v", cfg).get("proveedores", True):
+        return False
+    contrato = zona(p).get("proveedores", {}).get("hogar", {}).get(servicio, {})
+    return contrato.get("marca") == "Horizonte" and contrato["fin"] > p.dia
+
+
+def punto(p, ident, *, exterior=False):
+    m = p.mundo.origen if exterior and p.mundo.tipo == "interior" else p.mundo
     tabla = getattr(m, "_puntos_redes", None)
     if tabla is None:
         tabla = {}

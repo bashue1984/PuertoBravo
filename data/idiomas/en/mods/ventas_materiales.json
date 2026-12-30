@@ -1,0 +1,19 @@
+{
+  "textos": {
+    "Solo puedes usar estos materiales a pie en suelo seco al aire libre.": "You can only use these materials outdoors on dry ground while on foot.",
+    "Se necesita un lugar permitido y los incendios activados. Escape conserva todos los objetos.": "You need a suitable location and fires enabled. Press Escape to keep all items.",
+    "Combinar y prender fuego": "Combine and set alight",
+    "El primer objeto ya está marcado. Añade otro y confirma o pulsa Escape para cancelar.": "The first item is already selected. Add another and confirm, or press Escape to cancel.",
+    "Vender {nombre}, {precio} euros por unidad. Llevas {n}": "Sell {nombre} for {precio} euros each. You have {n}",
+    "La venta descuenta lo elegido y abona el importe indicado. Escape cancela sin vender.": "Sell the selected quantity and receive the stated amount. Press Escape to cancel the sale.",
+    "Vender {n} por {precio} euros": "Sell {n} for {precio} euros",
+    "Venta rápida. Elige una unidad o todas. Los proveedores pueden pagar más.": "Quick sale. Choose one unit or all of them. Suppliers may pay more.",
+    "No hay sitio para otra unidad en la mochila.": "There is no room for another unit in your backpack.",
+    "Comprar {nombre} al mercader viajero por {precio} euros. Llevas {n}": "Buy {nombre} from the travelling merchant for {precio} euros. You have {n}",
+    "Lágrima del Oráculo": "Oracle's Tear",
+    "frasco": "a vial",
+    "Los oráculos de la Antigüedad llamaban a esta sustancia ficticia la voz del mármol. Altera el sonido y el equilibrio. Al pasar el efecto decae el ánimo.": "Ancient oracles called this fictional substance the voice of marble. It distorts sound and affects balance. Your mood drops as the effects fade.",
+    "Eco de Aurora": "Aurora Echo",
+    "Una sustancia ficticia de los viajeros alienígenas de Aurora. Las voces suenan más graves, los pasos se vuelven lentos y cuesta apuntar. El bajón resta salud.": "A fictional substance from Aurora’s alien travellers. Voices sound deeper, your steps slow down and aiming gets harder. You lose health as the effects wear off."
+  }
+}

@@ -298,7 +298,7 @@ def producto(p, ident):
         return None
     return dict(id=ident, producto=clave, nombre=d["nombre"], usos=d["usos"], tipo="cuerpo", especial="envase",
                 dano=d["dano"], alcance=d["alcance"], cadencia=d["cadencia"], precision=1., ruido=0,
-                sonido="lanzar", sonido_acierto="salpicon", desc=d["desc"])
+                sonido="lanzar", sonido_acierto="salpicon", desc=d["desc"], automatica=clave == "aerosol")
 
 
 def opciones_productos(p, cerrar=None):
@@ -322,6 +322,8 @@ def opciones_productos(p, cerrar=None):
         texto = tr("Empuñar {nombre}. Usos restantes, {n}").format(nombre=a["nombre"], n=a["usos"])
         ayuda = tr("A pie, fija un blanco con Q y pulsa Espacio para lanzar una dosis. Daño, {dano}. Alcance, {alcance} metros. "
                    "Compartes las existencias con la limpieza de casa y la colada.").format(dano=a["dano"], alcance=a["alcance"])
+        if ident == "envase_aerosol":
+            ayuda = tr("A pie, pulsa Espacio junto a una fachada o señal, o elige a alguien o un vehículo con Q, Tab o B. Si insistes, la persona toserá y puede defenderse.")
         fila = Opcion(texto + (tr(", en la mano") if ident == j.arma else ""), elegir, ayuda=ayuda)
         return fila
 

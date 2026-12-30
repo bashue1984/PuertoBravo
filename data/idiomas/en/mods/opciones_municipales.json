@@ -1,0 +1,30 @@
+{
+  "textos": {
+    "Servicios urbanos y entorno": "Town services and the environment",
+    "Aquí están los suministros, el mantenimiento, las emergencias, las compañías, los museos y las ferias. Pulsa Intro para abrir un grupo.": "Utilities, maintenance, emergencies, providers, museums and fairs. Press Enter to open a group.",
+    "Infraestructuras y mantenimiento": "Infrastructure and maintenance",
+    "Ajusta el desgaste de edificios, redes y equipos, los daños y las reparaciones.": "Adjust wear, damage and repairs for buildings, utility networks and equipment.",
+    "Emergencias y naturaleza": "Emergencies and nature",
+    "Configura las catástrofes, los derrumbes, la evacuación, los incendios y la fauna desplazada.": "Set how disasters, collapses, evacuations, fires and displaced wildlife work.",
+    "Compañías y tecnología local": "Providers and local technology",
+    "Configura las compañías, los clientes, el almacenamiento y los centros de datos.": "Configure providers, subscriptions, storage and data centres.",
+    "Personaje, reputación e historias": "Character, reputation and stories",
+    "Dinero, vivienda y alquileres": "Money, property and rentals",
+    "Negocios, personal y clientes": "Businesses, staff and customers",
+    "Trabajos, estudios y talleres": "Jobs, education and workshops",
+    "Delitos, justicia y cárcel": "Crime, justice and prison",
+    "Salud, envejecimiento y descanso": "Health, ageing and rest",
+    "Hogar, ropa y aspecto": "Home, clothing and appearance",
+    "Pareja y citas": "Relationships and dating",
+    "Familia, hijos y crianza": "Family, children and parenting",
+    "Amistades y vida social": "Friends and social life",
+    "Mascotas y animales": "Pets and animals",
+    "Aficiones, deporte y excursiones": "Hobbies, sports and outings",
+    "Vida cotidiana y comunidad": "Daily life and community",
+    "Ver las opciones de vida por temas": "Browse life settings by topic",
+    "Vuelve a la lista de temas.": "Return to the topic list.",
+    "Pulsa Intro para ver las opciones de este tema.": "Press Enter to see the settings for this topic.",
+    "Vuelve a la lista completa de opciones de vida.": "Return to the full list of life settings.",
+    "Pulsa Intro para elegir un tema o baja con la flecha para recorrer la lista completa.": "Press Enter to choose a topic or Down Arrow to browse the full list."
+  }
+}

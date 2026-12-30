@@ -1,23 +1,24 @@
 """Alertas locales. Las expediciones tienen su propio reloj y no consumen días del presente."""
-from . import entorno_activo, estado_redes as ER, fauna_poblados
-from . import conservacion_urbana
+from . import entorno_activo, estado_redes as ER, fauna_poblados, infraestructura_epocas as IE
+from . import conservacion_urbana as CU, riesgo_exterior as RE, siniestros_urbanos as SU, fuego_silvestre as FS
 from .i18n import tr
 from .menus import Menu, Opcion
 
 
-METEOROS = ("tormenta", "calor", "huracan", "ventisca", "tornado", "inundacion", "sequia")
+METEOROS = ("tormenta", "calor", "huracan", "ventisca", "tornado", "inundacion", "sequia", "forestal", "matorral")
 CADENA = {"tormenta": "inundacion", "huracan": "inundacion", "calor": "sequia", "terremoto": "tsunami"}
 GLOBALES = ("glaciacion", "supererupcion")
 
 
 def _activo(e):
     return (e.p.j is e.j and e.p.mundo is e.mundo and entorno_activo.fenomenos(e.p)
-            and (e.anio is not None or e.fecha == ER.era(e.p)))
+            and (IE._local(e) if e.anio is not None else e.fecha == ER.era(e.p)))
 
 
 def _datos(e):
     return {f["id"]: f for f in e.p.datos.get("fenomenos_locales", ())
-            if f.get("id") and f.get("nombre") and f.get("corte") in ("luz", "agua", "ambos", "ninguno")
+            if (f.get("id") not in ("forestal", "matorral") or CU.opcion(e.p, "incendios_campo"))
+            and f.get("id") and f.get("nombre") and f.get("corte") in ("luz", "agua", "ambos", "ninguno")
             and type(f.get("duracion")) is int and 1 <= f["duracion"] <= 365
             and all(type(f.get(k)) is int and 0 <= f[k] <= 100 for k in ("cosecha", "perdida"))}
 
@@ -32,13 +33,18 @@ def _reloj(e):
 
 def _vigente(e):
     r = _estado(e)
-    return r["actual"] if r.get("hasta", 0) > _reloj(e) else ""
+    return r["actual"] if r.get("hasta", 0) > _reloj(e) and r.get("actual") in _datos(e) else ""
 
 
 def _efectos(e, r):
+    if e.anio is not None:
+        faltan = sum(not IE.disponible(e, k) for k in IE.PUNTOS)
+        nota = tr("Puntos inaccesibles en esta época, {n}.").format(n=faltan) if faltan else ""
+    else:
+        nota = ""
     if e.fecha < -300000:
-        return ""
-    notas = []
+        return nota
+    notas = [nota] if nota else []
     if e.anio is None and not r.get("reparado"):
         if r.get("corte") == "ambos":
             notas.append(tr("Cortes de agua y electricidad."))
@@ -96,7 +102,7 @@ def _global(e, clave, n):
         _estado(e)["global"] = clave
 
 
-def evento(e, clave, *, duracion=None):
+def evento(e, clave, *, duracion=None, intensidad=1):
     """Aplica un impacto una sola vez. El siguiente eslabón queda anunciado antes de alcanzar al poblado."""
     if not _activo(e) or (clave == "supererupcion" and e.fecha > -300000) or (clave == "glaciacion" and e.fecha > -10000):
         return ""
@@ -106,12 +112,13 @@ def evento(e, clave, *, duracion=None):
     r, hoy = _estado(e), _reloj(e)
     if r.get("inicio") == hoy or _vigente(e) == clave:
         return ""
-    protegido = fauna_poblados.proteger(e, clave)
+    blindaje = CU.protegida(e.p) if e.anio is None else IE.protegida(e.p, e.anio)
+    protegido = not blindaje and fauna_poblados.proteger(e, clave)
     seguro = protegido or r.pop("plan", False)
     r.pop("previsto", None)
     r.pop("plan", None)
     r.update(actual=clave, inicio=hoy, hasta=hoy + (duracion or ficha["duracion"]), corte=ficha["corte"],
-             reparado=False, evacuado=False, seguimiento=CADENA.get(clave, ""))
+             reparado=blindaje, evacuado=False, seguimiento=CADENA.get(clave, ""), danos={})
     if clave in GLOBALES and not duracion:
         _global(e, clave, ficha["duracion"])
     if clave == "terremoto":
@@ -122,6 +129,9 @@ def evento(e, clave, *, duracion=None):
     hielo = {"calor": -15, "ventisca": 12, "supererupcion": 25, "glaciacion": 50}
     r["nivel"] = max(0, min(100, r.get("nivel", 50) + agua.get(clave, 0)))
     r["hielo"] = max(0, min(100, r.get("hielo", 50) + hielo.get(clave, 0)))
+    if blindaje:
+        # Siguen la alerta, el tiempo, el movimiento geológico y el nivel del agua.
+        return _avisar(e, aviso(e) + " " + tr("La protección del mapa evita los daños y los cortes."))
     divisor = 2 if seguro else 1
     r["alimento"] = max(0, r["alimento"] - ficha["cosecha"] // divisor)
     if clave == "hambruna":
@@ -130,12 +140,23 @@ def evento(e, clave, *, duracion=None):
         r["seguimiento"] = "hambruna"
     fauna = fauna_poblados.desplazamiento(e, clave) if e.fecha >= -300000 and clave != "hambruna" else ""
     _dano(e, ficha["perdida"] // divisor)
-    if e.anio is None and clave not in ("sequia", "hambruna", "calor"):
-        punto = {"terremoto": "calzada", "inundacion": "presa", "tsunami": "presa", "tornado": "nudo",
-                 "huracan": "centralita", "ventisca": "cobre"}.get(clave, "linea")
-        if punto in conservacion_urbana.redes(e.p):
-            conservacion_urbana.desgaste(e.p, punto, ficha["perdida"] // divisor, "desastre")
+    if e.anio is not None:
+        intensidad = intensidad if type(intensidad) is int and 1 <= intensidad <= 3 else 1
+        r["danos"] = IE.desastre(e, clave, ficha["perdida"] * intensidad // divisor)
+    elif clave in ("forestal", "matorral"):
+        FS.natural(e.p, clave, seguro)
+    elif clave not in ("sequia", "hambruna", "calor"):
+        r["danos"] = SU.desastre(e.p, clave, ficha["perdida"] // divisor)
+        if seguro:
+            RE.refugio(e.p, [k for k in r["danos"] if not CU.salud(e.p, k)])
+        else:
+            RE.aviso(e.p, clave, r["danos"])
     texto = aviso(e)
+    if r["danos"]:
+        if e.anio is not None and intensidad > 1 and clave in ("forestal", "matorral"):
+            texto += " " + tr("Intensidad del incendio, {n} de tres.").format(n=intensidad)
+        texto += " " + tr("Daños en {n} puntos. Fuera de servicio, {total}.").format(
+            n=len(r["danos"]), total=sum(not CU.salud(e.p, k, e.anio) for k in r["danos"]))
     if protegido:
         texto += " " + tr("Los animales avisaron a tiempo. Daños reducidos.")
     elif seguro:
@@ -159,7 +180,7 @@ def _avanzar(e, hoy):
             return evento(e, global_["clave"], duracion=global_["hasta"] - hoy)
     if _vigente(e):
         return ""
-    if anterior := r.pop("actual", ""):
+    if (anterior := r.pop("actual", "")) in _datos(e):
         r.pop("global", None)
         siguiente = r.pop("seguimiento", "")
         if siguiente and not (siguiente == "hambruna" and r["alimento"] >= 60):
@@ -170,16 +191,20 @@ def _avanzar(e, hoy):
         valor = r.get(clave, 50)
         r[clave] = max(50, valor - dias) if valor > 50 else min(50, valor + dias)
     r["alimento"] = min(100, r["alimento"] + 3 * dias)
-    if clave := r.pop("previsto", ""):
+    if (clave := r.pop("previsto", "")) in _datos(e):
         return evento(e, clave)
     if r["placas"] >= 100:
         r["previsto"] = "terremoto"
     elif r["magma"] >= 100:
         r["previsto"] = "erupcion"
-    elif r["ciclo"] >= 12:
+    elif r["ciclo"] >= (10 if CU.opcion(e.p, "incendios_campo") else 12):
+        datos = _datos(e)
+        rotacion = [k for k in METEOROS if k in datos]
+        if not rotacion:
+            return ""
         r["ciclo"] = 0
-        i = r.get("tiempo", sum(ord(c) for c in str(e.mundo.id)) + e.fecha) % len(METEOROS)
-        r["previsto"] = METEOROS[i]
+        i = r.get("tiempo", sum(ord(c) for c in str(e.mundo.id)) + e.fecha) % len(rotacion)
+        r["previsto"] = rotacion[i]
         r["tiempo"] = i + 1
     return _avisar(e, aviso(e))
 
@@ -190,9 +215,11 @@ def dia(e):
     return ""
 
 
-def paso(e):
-    if _activo(e) and e.anio is not None:
-        return _avanzar(e, _reloj(e) + 1)
+def paso(e, *, restaurado=None):
+    if e.anio is not None and IE._local(e):
+        IE.turno(e, restaurado)
+        if _activo(e):
+            return _avanzar(e, _reloj(e) + 1)
     return ""
 
 
@@ -207,6 +234,8 @@ def refugio(e):
         return tr("Plan preparado para la próxima alerta.")
     if r.get("evacuado"):
         return ""
+    if e.anio is None:
+        RE.refugio(e.p)
     r.update(evacuado=True, plan=True)
     r["alimento"] = min(100, r["alimento"] + 10)
     e._cubierta(4)
@@ -221,8 +250,17 @@ def _parte(e):
 
 def _reparar(e):
     r = _estado(e)
-    if not _vigente(e) or r["reparado"] or r["corte"] == "ninguno":
+    if not _activo(e) or not _vigente(e) or r["reparado"] or (r["corte"] == "ninguno" and not (e.anio is not None and r.get("danos"))):
         return ""
+    if e.anio is not None:
+        if not IE._local(e):
+            return ""
+        IE.restablecer(e, r)
+    else:
+        redes = set(CU.redes(e.p))
+        for k in r.get("danos", {}):
+            if k in redes and CU._leer(e.p).get("causas", {}).get(k) == "desastre":
+                CU.reparar(e.p, k)
     r["reparado"] = True
     return tr("La brigada restablece las redes afectadas por la alerta.")
 
@@ -286,34 +324,37 @@ def terreno(e, k, opcion_local):
     yield from _plan(e, opcion_local)
 
 
-def opcion(e):
+def opcion(e, permiso=None):
     titulo = tr("Riesgos naturales y refugios")
     ayuda = tr("Sigue las alertas, prepara refugios, ayuda al poblado y restablece los suministros.")
     app = e.p.app
 
     def vigente():
-        return _activo(e) and e.valido() and app.pila and app.pila[-1] is menu
+        return (_activo(e) and e.valido() and app.pila and app.pila[-1] is menu
+                and (permiso is None or permiso()))
 
     def crear(nombre, accion, texto):
         def ejecutar():
-            if not vigente():
+            if not vigente() or entrada not in menu.opciones:
                 return
             aviso_local = accion()
             if vigente():
                 menu.refrescar(False)
                 if aviso_local:
                     e.p.decir(aviso_local, True)
-        return Opcion(nombre, ejecutar, ayuda=texto)
+        entrada = Opcion(nombre, ejecutar, ayuda=texto)
+        return entrada
 
     def filas():
         r = _estado(e)
         yield Opcion(aviso(e) or tr("Sin alertas"), ayuda=ayuda)
         yield Opcion(_parte(e), ayuda=tr("Al llegar al cien por cien, la tensión entre placas anticipa un terremoto y la presión volcánica anuncia una erupción."))
         yield from _plan(e, crear)
+        if (_vigente(e) and not r["reparado"] and (e.fecha >= -300000 or e.anio is not None)
+                and (r["corte"] != "ninguno" or e.anio is not None and r.get("danos"))):
+            yield crear(tr("Restablecer servicios"), lambda: _reparar(e),
+                        tr("Soluciona cortes de esta alerta. Las averías normales necesitan mantenimiento."))
         if e.fecha >= -300000:
-            if _vigente(e) and not r["reparado"] and r["corte"] != "ninguno":
-                yield crear(tr("Restablecer servicios"), lambda: _reparar(e),
-                            tr("Soluciona cortes de esta alerta. Las averías normales necesitan mantenimiento."))
             if r["alimento"] < 100:
                 for k, n in (("pescado", tr("Pescado")), ("carne_caza", tr("Carne de caza"))):
                     if e.bienes.get(k):
@@ -322,9 +363,21 @@ def opcion(e):
 
     def abrir():
         nonlocal menu
-        if _activo(e) and e.valido():
+        if _activo(e) and e.valido() and (permiso is None or permiso() and app.pila and acceso in getattr(app.pila[-1], "opciones", ())):
             menu = Menu(app, titulo, filas)
             app.abrir(menu)
 
     menu = None
-    return Opcion(titulo, abrir, ayuda=ayuda)
+    acceso = Opcion(titulo, abrir, ayuda=ayuda)
+    return acceso
+
+
+def impacto_anunciado(p, descripcion, tipos):
+    """Una alerta de la historia comparte la simulación del mapa sin pisar otra en curso."""
+    if (not entorno_activo.fenomenos(p) or p.mundo.tipo in ("interior", "recinto", "mar")
+            or descripcion not in tipos[:3]):
+        return
+    from . import ecologia_local
+    e = ecologia_local.Paraje(p)
+    if not _vigente(e):
+        evento(e, ("tormenta", "inundacion", "forestal")[tipos.index(descripcion)])

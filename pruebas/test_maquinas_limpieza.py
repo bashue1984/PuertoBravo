@@ -230,7 +230,7 @@ def test_producto_un_solo_inventario_hasta_el_ultimo_uso(robot):
     p.truco_hacer("todas_las_armas")
     assert not ML.productos(p)
     productos = {d["id"]: 2 for d in productos_limpieza.catalogo(p)}
-    assert len(productos) == 9
+    assert len(productos) == 10 and "aerosol" in productos
     p.j.redes.datos["productos"] = productos
     menus_juego.menu_armas(p)
     elegir(robot, "Empuñar Detergente para ropa", tecla=pygame.K_F1)

@@ -155,7 +155,9 @@ def test_control_negativo_f1_detecta_catalogo_perdido(robot, monkeypatch, cambio
         else:
             monkeypatch.setitem(catalogo, es, es)
     menu, opcion = _opcion_real(robot, clave)
-    assert opcion.ayuda in originales
+    # Al abrir la opción se añade la frase de estado, que sigue traducida.
+    estado = " " + i18n.tr("Ahora la tienes como viene de serie.")
+    assert opcion.ayuda in [original + estado for original in originales]
     with pytest.raises(AssertionError, match="Spanish F1 help:"):
         _leer_f1(robot, menu, opcion)
     assert fugas.fugas(robot.app.voz.registro[-1])

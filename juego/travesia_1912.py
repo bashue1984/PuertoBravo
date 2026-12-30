@@ -41,9 +41,12 @@ def abrir(p):
             d.update(salvado=e.salvado, salud=barco.salud, fase=e.fase, evacuados=sorted(e.a_salvo),
                      rescate_terminado=e.finalizado, salud_inicial=getattr(e, "salud", barco.salud_max))
 
-    def vigente():
+    def en_travesia():
         return (app.partida is p and p.j is j and pendiente(p) is d and not p.transicion
-                and app.pila and app.pila[-1] is menu)
+                and menu in app.pila and "trayectoria" not in d)
+
+    def vigente():
+        return en_travesia() and app.pila[-1] is menu
 
     def finalizar():
         if app.partida is not p or p.j is not j or pendiente(p) is not d or p.transicion:
@@ -131,7 +134,7 @@ def abrir(p):
                           ayuda=tr("Usa L para visitar las salas o responder a la alerta de hielo. F vuelve al diario.")))
         ops.extend(trayectoria.opcion(p, d, vigente, empezar))
         ops.extend(moda_historica.opciones(p, 1912))
-        ops.extend(redes_epocas.opciones(p, d.get("trayectoria", {}).get("anio", 1912), vigente))
+        ops.extend(redes_epocas.opciones(p, 1912, en_travesia))
         ops.append(Opcion(tr("Continuar en 1929"), lambda: app.cerrar(menu) if vigente() else None,
                           ayuda=tr("Termina la travesía con tu cargo actual. Escape también pasa a 1929.")))
         return ops

@@ -290,7 +290,7 @@ def _explosion(p, e):
     if z < r or altura_libre(p, jugador=True, alcance=e["tr_alcance"]):
         from . import trucos_mundo
         if e["dano"] > 0:
-            IU.explosion(p, x, y)
+            IU.explosion(p, x, y, radio=r, potencia=e["dano"])
         trucos_mundo.explosion(p, x, y)
     for q in list(p.personas):
         if q.muerto or p._va_contigo(q) or (q.tipo in ("aliado", "perro") and not p.cfg["fuego_amigo"]):

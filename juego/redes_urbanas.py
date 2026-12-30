@@ -1,7 +1,7 @@
 """Producción, averías y acometidas locales, sin tocar el calendario ni el azar de la partida."""
 import math
 
-from .estado_redes import disponible, era, zona, punto, cuenta
+from .estado_redes import disponible, era, zona, punto, cuenta, respaldo
 from .i18n import tr
 from . import reservas_locales as RL, alerta_entorno, conservacion_urbana as CU
 
@@ -145,7 +145,7 @@ def suministro(p, servicio, *, publico=False):
         return True
     if servicio in ("internet", "telefono") and p.truco_fuente("internet_infinito"):
         return True
-    if red_publica(p, servicio):
+    if red_publica(p, servicio) or respaldo(p, servicio):
         return True
     r = red(p)
     equipo = r.get("equipo", ())

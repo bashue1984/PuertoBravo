@@ -2,7 +2,7 @@
 import math
 
 from . import equipo_especial, implementos_montados, maquinas_limpieza as ML, posesion_estado, puesto_fijo
-from . import productos_limpieza, saneamiento, seleccion_robo, trucos_armas
+from . import grafiti, productos_limpieza, saneamiento, seleccion_robo, trucos_armas
 from .i18n import tr
 
 
@@ -22,6 +22,8 @@ def accion(p):
     if envase:
         if j.arma not in ML.productos(p):
             p.decir(tr("Equipo no disponible."), True)
+        elif j.arma == "envase_aerosol" and not (j.veh or p.nadando or p.caida):
+            return True, ML.producto(p, j.arma)
         elif j.veh or not fijado or p.nadando or p.caida:
             p.decir(tr("A pie, fija un blanco con Q antes de lanzar el producto."), True)
         else:
@@ -42,6 +44,12 @@ def accion(p):
 
 def preparar(p, a):
     """Un blanco inalcanzable o protegido nunca se sustituye por otra persona."""
+    if a.get("producto") == "aerosol":
+        if equipo_especial.local(p) and grafiti.usar(p, a):
+            p._t_ultimo_ataque = p.t
+            if p.rendido:
+                p._romper_rendicion(tr("Atacas con las manos arriba: se acabó la rendición."))
+        return False
     arrojable = a.get("especial") == "limpieza" and not p.j.veh and trucos_armas.activo(p, "armas_arrojadizas")
     q = implementos_montados.blanco(p, a, arrojable or trucos_armas.activo(p, "alcance_mapa"))
     if q is None or q is not p.objetivo or not equipo_especial.vision(p, p.j, q):

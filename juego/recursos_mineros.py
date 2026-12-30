@@ -1,5 +1,6 @@
 """Canteras, minas, plataformas y refinerías de cada localidad y época."""
 from . import redes_urbanas as R, reservas_locales as RL, saneamiento, espiritu_estado
+from . import conservacion_urbana as CU, equipos_mineros as EM
 from .almacen_industrial import existencias
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -30,9 +31,16 @@ def _motin(p):
     return RL.estado(p).get("motin") == p.dia and bool(_necesidades(p))
 
 
+def _averias(p):
+    return [d["nombre"] for d in RL.catalogo(p).values() if d["demanda"] and not RL.operativa(p, d)]
+
+
 def _crisis(p):
     agotados = _necesidades(p)
     if not agotados:
+        parados = _averias(p)
+        if parados:
+            return tr("Extracción detenida por avería. {lista}.").format(lista=", ".join(parados))
         return tr("Hay suministro para la población.")
     if _motin(p):
         return tr("Disturbios por la escasez de {lista}. La extracción y el refino se suspenden hoy.").format(lista=", ".join(agotados))
@@ -49,13 +57,16 @@ def _avisar(p):
         e["motin"] = p.dia
     mensaje = _crisis(p)
     previo = e.get("aviso")
-    if (previo or faltas) and mensaje != previo:
+    urgente = faltas or _averias(p)
+    if (previo or urgente) and mensaje != previo:
         p.po_noticia(mensaje)
         p.pe_apuntar("asunto_municipal", texto=mensaje, que="reservas")
-        e["aviso"] = mensaje if faltas else ""
+        e["aviso"] = mensaje if urgente else ""
 
 
 def _disponible(p, d, anio=None):
+    if not RL.operativa(p, d, anio):
+        return tr("Avería. Repara los equipos antes del siguiente turno.")
     if anio is None and _motin(p):
         return tr("Disturbios. Hoy no hay turno.")
     if d["id"] == REFINO:
@@ -77,6 +88,9 @@ def _turno(p, d, anio=None):
     else:
         n = RL.extraer(p, d, d["tanda"], anio)
     almacen[k] = almacen.get(k, 0) + n
+    if n:
+        for clave in EM.claves(d):
+            CU.desgaste(p, clave, CU.regla(p, "desgaste_turno", 2), "uso", anio)
     return n
 
 
@@ -172,7 +186,80 @@ def _fila(p, d, anio):
     estado = tr("En almacén, {n}").format(n=existencias(p, anio).get(k, 0))
     if k != REFINO:
         estado += ". " + tr("Reserva, {n}").format(n=RL.queda(p, d, anio))
+    if not RL.operativa(p, d, anio):
+        estado = tr("Fuera de servicio. {nombre}").format(nombre=estado)
     return d["nombre"] + ". " + estado
+
+
+def _mantener(p, d, anio, clave, accion, importe=0):
+    if (not _puede(p, anio) or not CU.mantenimiento(p) or clave not in EM.claves(d)
+            or d != _trabajos(p, anio).get(d["id"])):
+        return ""
+    propios = CU.datos(p, anio).setdefault("equipos_propios", {})
+    if accion == "comprar":
+        if clave in propios or importe != CU.regla(p, "precio_equipo", 3000):
+            return ""
+        if p.j.dinero < importe:
+            return tr("Necesitas el importe completo en efectivo.")
+        p.j.dinero -= importe
+        propios[clave] = False
+        p.son("caja", cat="interfaz")
+        return tr("Equipo adquirido. El yacimiento sigue siendo público.")
+    if accion == "blindar":
+        if clave not in propios or p.trucos_motivo():
+            return ""
+        propios[clave] = not propios[clave]
+        if not propios[clave]:
+            return tr("Protección desactivada.")
+        p.trucos_usar()
+        CU.reparar(p, clave, anio)
+        p.son("truco_activar", cat="interfaz")
+        return tr("Equipo reparado y protegido contra averías.")
+    if accion != "reparar":
+        return ""
+    if importe:
+        coste = (100 - CU.salud(p, clave, anio)) * CU.regla(p, "tarifa", 2)
+        if coste != importe:
+            return tr("Ha cambiado el estado de las obras. Revisa el presupuesto.")
+        if not p.pagar_sin_fiar(coste):
+            return ""
+    elif anio is not None or not R.alcance(p, d["sitio"]) or CU.salud(p, clave) >= 100:
+        return ""
+    CU.reparar(p, clave, anio)
+    p.son("taller_golpe", cat="interfaz")
+    if not importe:
+        p.pasar_horas(.5)
+    return tr("Reparación terminada. {nombre}.").format(nombre=EM.instalaciones(p, anio)[clave][0])
+
+
+def _equipos(p, d, anio, hacer):
+    if not CU.mantenimiento(p):
+        return
+    propios = CU.datos(p, anio).get("equipos_propios", {})
+    equipos = EM.instalaciones(p, anio)
+    for clave in EM.claves(d):
+        nombre = equipos[clave][0]
+        salud = CU.salud(p, clave, anio)
+        ayuda = tr("Cada turno desgasta el equipo. Con estado cero no hay extracción ni salario. La plataforma sirve al petróleo y al gas.")
+        yield Opcion(tr("{nombre}, estado {n} %").format(nombre=nombre, n=salud), ayuda=ayuda)
+        if salud < 100:
+            if anio is None and R.alcance(p, d["sitio"]):
+                yield Opcion(tr("Reparar en persona. {nombre}").format(nombre=nombre), hacer(_mantener, anio, clave, "reparar"),
+                             ayuda=tr("Necesitas media hora. No pagas nada."))
+            coste = (100 - salud) * CU.regla(p, "tarifa", 2)
+            yield Opcion(tr("Reparar {nombre} por {precio}").format(nombre=nombre, precio=euros(coste)),
+                         hacer(_mantener, anio, clave, "reparar", coste), ayuda=tr("La cuadrilla repara el equipo de inmediato."))
+        if clave not in propios:
+            precio = CU.regla(p, "precio_equipo", 3000)
+            yield Opcion(tr("Comprar {nombre} por {precio}").format(nombre=nombre, precio=euros(precio)),
+                         hacer(_mantener, anio, clave, "comprar", precio),
+                         ayuda=tr("Pagas en efectivo por este equipo. Puedes protegerlo con trucos sin comprar el mapa."))
+        elif p.trucos_motivo():
+            yield Opcion(tr("{nombre}, en propiedad").format(nombre=nombre), ayuda=tr("Activa los trucos para usar las protecciones."))
+        else:
+            texto = tr("Evitar averías de {nombre}. {valor}").format(nombre=nombre, valor=tr("sí") if propios[clave] else tr("no"))
+            yield Opcion(texto, hacer(_mantener, anio, clave, "blindar"),
+                         ayuda=tr("Este truco repara y protege solo este equipo mientras se permitan los trucos. Las reservas siguen siendo finitas."))
 
 
 def _detalle(p, d, anio, activo):
@@ -219,6 +306,7 @@ def _detalle(p, d, anio, activo):
                               ayuda=tr("Un turno por día en esta localidad. Solo se cobra en efectivo y si se puede trabajar.")))
             if estaba and k in e.get("partes", {}):
                 ops.append(Opcion(e["partes"][k], ayuda=tr("Último parte de la cuadrilla.")))
+        ops.extend(_equipos(p, d, anio, hacer))
         n = existencias(p, anio).get(k, 0)
         if n:
             ops.append(Opcion(tr("Vender el lote por {precio}").format(precio=euros(n * d["precio"])),

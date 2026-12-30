@@ -51,6 +51,7 @@ from . import vehicle_conversion, seleccion_robo, epocas, movilidad_personal, se
 from .partida_local import local as partida_local
 from . import espiritu_estado as espiritu, espiritu_guardas, posesion_estado
 from . import pacifismo, acompanantes_comunidad, magia
+from . import trucos_servicios as TSU
 
 # El código que hay en el juego para cada truco: (clase, hasta dónde puede llegar). La clase la decide el código y no los
 # datos. «donde» va de menos a más: solo (sin conexión), amigos (también en una partida con amigos si quien la abre lo
@@ -166,6 +167,9 @@ TIPOS = {
     # una ciudad más viva
     "noticias_mundo": (I, "solo"), "mis_periodicos": (M, "solo"), "fondos_ayuntamiento": (M, "solo"), "helicopteros_prensa": (I, "solo"), "helicopteros_medicos": (I, "solo"),
     "fuego_propagable": (I, "solo"), "vida_personajes": (I, "solo"), "negocios_personajes": (I, "solo"), "vida_conocidos": (M, "solo"),
+    **{clave: (I, "solo") for clave in TSU.LOCALES},
+    "refugio_personal": (I, "solo"), "almacenamiento_infinito": (I, "solo"),
+    "refrigeracion_infinita": (I, "solo"), "servicios_personales_gratis": (I, "solo"),
 }
 # Simulación global: poseer un cuerpo no cambia estos interruptores del mundo.
 TRUCOS_MUNDO = frozenset((
@@ -261,6 +265,12 @@ def de_categoria(cat):
     return [t for t in TRUCOS if t["categoria"] == cat]
 
 
+def puestos(p):
+    activos = (getattr(p.j, "trucos", None) or {}).get("activos", ())
+    return ([k for k in activos if k in POR_ID and k not in TSU.LOCALES]
+            + [k for k in TSU.LOCALES if k in POR_ID and TSU.guardado(p, k)])
+
+
 def _retirar_hechizos_prestados(p):
     """No se descarta un arma real ni un hechizo aprendido mientras estaba puesto el truco."""
     j = p.j
@@ -338,6 +348,8 @@ class Trucos:
 
     def truco(self, ident):
         """¿Está puesto y vale ahora ese interruptor? Lo llama cada enganche del juego."""
+        if ident in TSU.LOCALES:
+            return ident in POR_ID and TSU.guardado(self, ident) and not self.trucos_motivo(POR_ID[ident])
         d = getattr(self.j, "trucos", None)
         if not d or ident not in d.get("activos", ()):
             return False
@@ -350,6 +362,8 @@ class Trucos:
 
     def truco_fuente(self, ident):
         """Elección autorizada del alma para protección compartida explícita."""
+        if ident in TSU.LOCALES:
+            return ident in POR_ID and TSU.guardado(self, ident) and not self.trucos_permiso(POR_ID[ident])
         d = getattr(self.j, "trucos", None)
         t = POR_ID.get(ident)
         return bool(d and ident in d.get("activos", ()) and t is not None and not self.trucos_permiso(t))
@@ -360,6 +374,8 @@ class Trucos:
         return t is not None and not self.trucos_motivo(t)
 
     def truco_guardado(self, ident):
+        if ident in TSU.LOCALES:
+            return TSU.guardado(self, ident)
         return ident in self.tru()["activos"]
 
     def trucos_usar(self):
@@ -377,6 +393,8 @@ class Trucos:
         t = POR_ID.get(ident)
         if t is None or t["tipo"] != I:
             return ""
+        if ident in TSU.LOCALES:
+            return TSU.alternar(self, t)
         motivo = self.trucos_motivo(t)
         d = self.tru()
         if ident in d["activos"]:
@@ -498,8 +516,7 @@ class Trucos:
         d = getattr(self.j, "trucos", None)
         if not isinstance(d, dict) or not d.get("marcada"):
             return ""
-        puestos = [i for i in d.get("activos", []) if i in POR_ID]
-        return tr("Partida con trucos, sin logros. Trucos puestos: {n}.").format(n=len(puestos))
+        return tr("Partida con trucos, sin logros. Trucos puestos: {n}.").format(n=len(puestos(self)))
 
     # ------------------------------------------------------------------ enganches: dinero y objetos
     def truco_municion(self, a):

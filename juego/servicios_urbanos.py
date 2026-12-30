@@ -4,7 +4,7 @@ from . import redes_urbanas as R, hacienda_local as HL
 from .i18n import tr
 from .menus import Menu, Opcion
 from . import recursos_mineros, reservas_locales as RL, ecologia_local, casas_trabajo, industrias, menus_industrias
-from . import colecciones_vivas
+from . import colecciones_vivas, proveedores, menus_proveedores, almacenamiento, riesgo_exterior
 from . import conservacion_urbana as CU
 from . import ferias_vivas, menus_conservacion
 from .formato import euros
@@ -191,10 +191,13 @@ def abrir(p):
     def filas():
         potencia = tr("Potencia pública {actual} de {demanda} necesarias").format(
             actual=R.potencia(p), demanda=R.regla(p, "demanda", 45))
-        return [opcion(titulo, lambda: app.abrir(Menu(app, titulo, mapa)), tr("Mantenimiento, centrales, embarcaderos y teléfonos públicos.")),
+        return [*riesgo_exterior.opciones(p),
+                opcion(titulo, lambda: app.abrir(Menu(app, titulo, mapa)), tr("Mantenimiento, centrales, embarcaderos y teléfonos públicos.")),
                 opcion(propio, lambda: app.abrir(Menu(app, propio, privados)), tr("Monta tu propia red para los cortes.")),
                 opcion(tr("Saneamiento, alcantarillas y turnos"), lambda: saneamiento.abrir(p),
                        tr("Recogida de basura, limpieza, jardinería y alcantarillado.")),
+                *([almacenamiento.opcion_centro(p)] if almacenamiento.D.activo(p) else []),
+                *([menus_proveedores.opcion(p)] if proveedores.activo(p) else []),
                 *([menus_conservacion.opcion(p)] if menus_conservacion.disponible(p) else []),
                 recursos_mineros.opcion(p),
                 maquinas_limpieza.opcion(p),
@@ -217,6 +220,8 @@ def dia(p):
     if not R.disponible(p) or p.mundo.tipo == "recinto":
         return
     CU.dia(p)
+    proveedores.dia(p)
+    almacenamiento.dia(p)
     ecologia_local.dia(p)
     recursos_mineros.dia(p)
     industrias.comercio_diario(p)

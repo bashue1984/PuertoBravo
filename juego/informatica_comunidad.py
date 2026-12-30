@@ -1,5 +1,6 @@
 """Comercios de informática locales y el ordenador de sobremesa de una vivienda propia."""
-from . import defensa_propia, portatil
+from . import defensa_propia, discos, portatil, redes_urbanas as R
+from .formato import euros
 from .i18n import tr
 from .menus import Opcion
 
@@ -33,7 +34,7 @@ def instalar(d):
         m.setdefault("lugares", []).append({
             "id": ident, "nombre": nombre, "tipo": "tienda", "vende": [],
             "bloque": [1, 2], "lado": "E", "pos": 37, "sin_conexion": True, "informatica_comunidad": True,
-            "desc": "Tienda de informática. Venden ordenadores de sobremesa, portátiles y baterías externas."})
+            "desc": "Tienda de informática. Ordenadores de sobremesa, portátiles, baterías externas, accesorios y unidades de almacenamiento."})
         usados.add(ident)
         tiendas.append({"id": ident, "modelos": list(modelos), "externa": True})
         d["tiendas_portatil"] = tiendas
@@ -90,7 +91,39 @@ def opciones_tienda(p, l, caja=None):
         portatil.estado(p)["sobremesa"] = {"modelo": SOBREMESA["id"], "casa": ""}
 
     op = Opcion(texto, comprar, ayuda=tr("Incluye pantalla y teclado. Se enchufa en casa y usa las aplicaciones del portátil aunque no tengas uno. No gasta batería."))
-    return [caja.linea(op, "sobremesa", cotizar, entregar) if caja else op]
+    lista = [caja.linea(op, "sobremesa", cotizar, entregar) if caja else op]
+    if discos.activo(p):
+        lista.extend(_accesorio(p, l, caja, f) for f in discos.catalogo(p).values() if f["tipo"] in ("unidad", "accesorio"))
+    return lista
+
+
+def _accesorio(p, l, caja, f):
+    j, k = p.j, f["id"]
+    nombre = tr(f["nombre"])
+    if f["tipo"] == "unidad":
+        nombre += tr(", {kb}, {velocidad} kbps").format(kb=discos.tamano(f["kb"]), velocidad=f["kbps"])
+
+    def cotizar():
+        libre = _vigente(p, j, l) and discos.activo(p) and not discos.comprado(p, k)
+        return portatil.precio(p, f, l), int(libre)
+
+    def texto():
+        if discos.comprado(p, k):
+            return tr("{nombre}, en propiedad").format(nombre=nombre)
+        return tr("{nombre}, {precio}").format(nombre=nombre, precio=euros(cotizar()[0]))
+
+    def entregar(n):
+        discos.comprar(p, k)
+
+    def comprar():
+        precio, libre = cotizar()
+        if libre and p.pagar(precio):
+            entregar(1)
+            p.son("dinero", cat="interfaz")
+            p.decir(tr("Accesorio comprado. Úsalo en Archivos, accesorios y nube en cualquiera de tus ordenadores."), True)
+
+    op = Opcion(texto, comprar, ayuda=tr("Compatible con ambos ordenadores. Las unidades incluyen el soporte y permiten copiar y borrar archivos."))
+    return caja.linea(op, ("accesorio", k), cotizar, entregar) if caja else op
 
 
 def opciones_casa(p, l, abrir, refrescar):
@@ -109,6 +142,9 @@ def opciones_casa(p, l, abrir, refrescar):
         if not disponible() or pc.get("casa") != anterior:
             return
         if anterior == l.id:
+            if not R.suministro(p, "luz"):
+                p.decir(tr("Sin electricidad. El ordenador de sobremesa no arranca."), True)
+                return
             p.app.son("portatil_arranque")
             abrir(p, aparato=portatil.SOBREMESA)
             return

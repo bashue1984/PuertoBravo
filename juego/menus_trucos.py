@@ -10,6 +10,7 @@ import random
 
 from .menus import Menu, Opcion
 from . import trucos as T, progreso_protegido as PP
+from . import trucos_servicios as TSU
 from . import gente, justicia, espiritu_estado as E, espiritu_guardas as G
 from . import trucos_mundo as TM
 from . import trucos_juegos
@@ -52,7 +53,7 @@ def opciones_movil(p, Opcion_=Opcion):
 
 
 def _puestos(p):
-    return sum(1 for i in p.tru()["activos"] if i in T.POR_ID)
+    return len(T.puestos(p))
 
 
 def abrir(p):
@@ -75,14 +76,20 @@ def abrir(p):
 def menu_principal(p):
     app = p.app
 
+    def categoria(c):
+        def titulo():
+            n = _puestos_cat(p, c["id"])
+            return tr("{nombre}: {n} puestos").format(nombre=c["nombre"], n=n) if n else c["nombre"]
+        return Opcion(titulo, lambda: menu_categoria(p, c), ayuda=c.get("ayuda", ""))
+
     def ops():
         lista = [Opcion(lambda: _estado_txt(p), ayuda=tr("Si la partida está marcada con trucos, cuántos tienes puestos, tu Espíritu y lo ganado con los trucos de crecer."))]
-        for c in T.categorias_con_trucos():
-            lista.append(Opcion(lambda c=c: tr("{nombre}: {n} puestos").format(nombre=c["nombre"], n=_puestos_cat(p, c["id"])) if _puestos_cat(p, c["id"]) else c["nombre"],
-                                (lambda c=c: menu_categoria(p, c)), ayuda=c.get("ayuda", "")))
+        categorias = T.categorias_con_trucos()
+        lista.extend(categoria(c) for c in categorias if c["id"] != "servicios_ciudad")
         lista += menus_equipo_fs.opcion(p, truco=True)
         if _puestos(p):
             lista.append(Opcion(tr("Lo que tienes puesto"), lambda: menu_puestos(p), ayuda=tr("Solo los interruptores que tienes puestos, para quitarlos de uno en uno.")))
+        lista.extend(categoria(c) for c in categorias if c["id"] == "servicios_ciudad")
         lista.append(Opcion(tr("Volver"), lambda: app.cerrar(), ayuda=tr("Vuelve al móvil. También sirve Escape.")))
         return lista
     app.abrir(Menu(app, tr("Trucos"), ops, intro=tr("Elige una categoría. Dentro, F1 explica cada truco; los interruptores se ponen y se quitan con Intro o con las flechas izquierda y derecha")))
@@ -115,7 +122,7 @@ def opcion_truco(p, t, refrescar=None):
     app = p.app
 
     def motivo():
-        return p.trucos_motivo(t)
+        return p.trucos_motivo(t) or (TSU.motivo(p, t["id"]) if t["id"] in TSU.LOCALES else "")
 
     def sufijo():
         return tr(". No disponible aquí") if motivo() else ""
@@ -161,7 +168,7 @@ def menu_puestos(p):
     m = None
 
     def ops():
-        lista = [opcion_truco(p, T.POR_ID[i], lambda: m.refrescar(False)) for i in list(p.tru()["activos"]) if i in T.POR_ID]
+        lista = [opcion_truco(p, T.POR_ID[i], lambda: m.refrescar(False)) for i in T.puestos(p)]
         return (lista or [Opcion(tr("No tienes ningún truco puesto"), ayuda=tr("Los interruptores se ponen dentro de cada categoría."))]) + \
             [Opcion(tr("Volver"), lambda: app.cerrar(m), ayuda=tr("Vuelve a las categorías de trucos."))]
     m = Menu(app, tr("Lo que tienes puesto"), ops)

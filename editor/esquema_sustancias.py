@@ -52,6 +52,8 @@ ESQUEMAS = {
 
 # Lo que añade a la ficha de una sustancia
 CAMPOS_SUSTANCIA = [
+    c("inflamable", tr("Restos inflamables en el juego"), "si_no",
+      tr("Permite desechar una unidad y elegir si se apagan sus restos. Es una regla ficticia del juego.")),
     c("arquetipo", tr("Arquetipo"), "ref", tr("Su tipo: da la ayuda de la enciclopedia, cuánto afecta, las frases de cada fase y con qué se suma al mezclar."), ref="arquetipo_sustancia"),
     c("deterioro", tr("Lo que afecta cada toma, si no es lo de su arquetipo"), "entero", _DET, minimo=0, maximo=95),
 ]

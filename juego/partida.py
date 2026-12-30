@@ -3,7 +3,7 @@ from . import acceso_vehiculo, flota_local, credito_estudios, maquinas_limpieza
 from .eventos import Eventos
 from .subsistemas import Sistemas
 from .i18n import tr, polaco as _pl
-from . import magia, puesto_fijo, vehiculos_inventario
+from . import magia, puesto_fijo, vehiculos_inventario, grafiti
 import math
 import random
 import time
@@ -1573,7 +1573,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         l = self.lugar_cercano(16)
         if l:
             t += " " + self.situar(l.x, l.y, l.nombre) + "." + puesto_fijo.aviso(self, l)
-        self.decir(t, True)
+        self.decir(t + grafiti.alrededor(self, l), True)
 
     def estado(self):
         j = self.j
@@ -1933,7 +1933,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         mejoras = sistemas.resumen(v)
         if mejoras:
             t += " " + mejoras.rstrip(".") + "."
-        return t + self.altura_txt(v) + self.combustible_txt(v) + self.averias_txt(v)
+        return t + self.altura_txt(v) + self.combustible_txt(v) + self.averias_txt(v) + grafiti.carroceria(v)
 
     def fecha_txt(self, dia=None):
         """El día dicho como prefiere quien juega (Opciones, Orientación y avisos): con su número, con su nombre o con los dos.
@@ -2481,7 +2481,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                         extra = tr(" Pulsa Intro para entrar.")
                     if (not j.veh or self.truco_en_vehiculo_al_sitio()) and nuevo.id not in marcas:
                         extra = __import__("juego.nochevieja", fromlist=["x"]).anuncio_txt(self, nuevo) or extra     # en Nochevieja, la plaza (1.8.4, foro)
-                    self.decir(nuevo.nombre + "." + extra + puesto_fijo.aviso(self, nuevo))
+                    self.decir(nuevo.nombre + "." + grafiti.alrededor(self, nuevo, calle=False) + extra + puesto_fijo.aviso(self, nuevo))
         # objetos: bucle localizador y recogida automática del dinero
         for o in self.objetos_sonando():
             d = o.dist(x, y)

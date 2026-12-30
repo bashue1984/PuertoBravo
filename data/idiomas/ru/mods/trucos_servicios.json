@@ -1,0 +1,33 @@
+{
+  "textos": {
+    "Dar un billón en efectivo": "Получить триллион наличными",
+    "Suma un billón de unidades al dinero en mano. Se descuenta cualquier deuda de estudios pendiente. No ingresa dinero en el banco.": "Добавляет триллион наличными за вычетом задолженности за учёбу. Деньги на банковский счёт не поступают.",
+    "El vehículo en el que vas no gasta combustible ni queroseno. Sin conexión incluye las herramientas, las cocinas y los hornos de gas y el grupo electrógeno. No aumenta las reservas públicas.": "Транспорт, в котором ты находишься, не расходует топливо и керосин. В одиночной игре это распространяется и на инструменты, газовые плиты и духовки, а также электрогенератор. Общественные запасы не увеличиваются.",
+    "Un billón en efectivo. Destinas {pago} a estudios. Llevas {saldo}.": "Триллион наличными. На учёбу уходит {pago}. Теперь у тебя {saldo}.",
+    "Recibes un billón en efectivo. Llevas {saldo}.": "Ты получаешь триллион наличными. Теперь у тебя {saldo}.",
+    "Vuelve al mapa y activa los servicios urbanos.": "Вернитесь на карту и включите городские службы.",
+    "Necesitas la alcaldía y acceso a Internet. Elige la velocidad antes de financiar el día.": "Нужны должность мэра и доступ в интернет. Выберите скорость до оплаты дня.",
+    "Activa el mantenimiento de la ciudad.": "Включите обслуживание города.",
+    "Compra primero la infraestructura de este mapa en la alcaldía.": "Сначала купите инфраструктуру этой карты в мэрии.",
+    "Compra primero un equipo en Canteras, minas, petróleo y gas.": "Сначала купите оборудование в разделе «Карьеры, шахты, нефть и газ».",
+    "No se puede cambiar la velocidad municipal.": "Скорость городского интернета изменить не удалось.",
+    "Servicios urbanos y tecnología": "Городские службы и технологии",
+    "Protecciones locales, suministros, seguridad y almacenamiento. Solo sin conexión.": "Защита объектов, коммунальные услуги, безопасность и хранение данных. Только в одиночной игре.",
+    "Proteger este mapa": "Защитить эту карту",
+    "Repara y protege las instalaciones del mapa que has comprado.": "Ремонтирует и защищает объекты на купленной вами карте.",
+    "Energía renovable ilimitada": "Неограниченная возобновляемая энергия",
+    "Necesitas el mapa en propiedad, una central renovable y líneas en servicio.": "Нужны собственная карта, исправная станция возобновляемой энергии и работающие линии.",
+    "Proteger mis equipos de extracción": "Защитить моё добывающее оборудование",
+    "Repara y protege todos tus equipos de extracción y refino de este mapa. No exige comprar el mapa.": "Ремонтирует и защищает всё ваше оборудование для добычи и переработки на этой карте. Покупать карту не нужно.",
+    "Internet municipal ilimitado": "Безлимитный городской интернет",
+    "Como alcalde, elige velocidad ilimitada antes de financiar el día. Al quitarlo vuelve la tarifa normal. El ayuntamiento sigue pagando.": "На посту мэра выберите неограниченную скорость до оплаты дня. При отключении вернётся обычный тариф. Город продолжает платить.",
+    "Refugio personal automático": "Автоматическое личное укрытие",
+    "Te protege de derrumbes, incendios de la red y fuegos forestales. Las armas siguen causando daño.": "Защищает вас от обрушений, пожаров в сетях и лесных пожаров. Оружие по-прежнему наносит урон.",
+    "Almacenamiento ilimitado": "Неограниченное хранилище",
+    "Quita el límite de espacio en tus discos, planes de nube activos y centro de datos instalado.": "Снимает ограничение на объём ваших дисков, действующих облачных тарифов и построенного центра обработки данных.",
+    "Refrigeración ilimitada": "Неограниченное охлаждение",
+    "Evita paradas térmicas. Aún necesitas toma de mar, servidores, electricidad e Internet.": "Предотвращает остановку из-за перегрева. По-прежнему нужны забор морской воды, серверы, электричество и интернет.",
+    "Servicios personales gratuitos": "Бесплатные личные услуги",
+    "Cubre tus cuotas de suministros y nube. Las compras y los servicios municipales siguen costando dinero.": "Покрывает ваши расходы на коммунальные и облачные услуги. Покупки и городские услуги остаются платными."
+  }
+}

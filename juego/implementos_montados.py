@@ -66,7 +66,7 @@ def resolver(p, arma):
     return a
 
 
-def blanco(p, a, mapa):
+def blanco(p, a, mapa, *, elegido=None):
     """Un brazo que no llega a su blanco no se desvía hacia un transeúnte ni hacia su propio vehículo."""
     v = p.j.veh
     x, y = p.pos()
@@ -84,8 +84,9 @@ def blanco(p, a, mapa):
                     and (q.tipo not in ("aliado", "perro") or p.cfg["fuego_amigo"]))
         return isinstance(q, Vehiculo) and (q.hostil or q.tag == "objetivo" or caos.vehiculos_ok(p))
 
-    if p.objetivo is not None:
-        return p.objetivo if vale(p.objetivo) else None
+    objetivo = p.objetivo if elegido is None else elegido
+    if objetivo is not None:
+        return objetivo if vale(objetivo) else None
     if not mapa:
         return next((q for q in p.sis.fijar_filtro.sola() if q.hostil and vale(q)), None)
     return None

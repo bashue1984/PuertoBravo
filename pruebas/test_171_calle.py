@@ -942,7 +942,7 @@ def test_todo_sale_de_los_datos_y_un_mod_lo_cambia(datos_de_serie):
 def test_las_opciones_estan_en_el_menu_con_su_ayuda(robot):
     from juego import menus_juego
     serie = {"defensa_propia": True, "frases_reacciones": True, "charla_peatones": "pocas", "soltar_municion": True, "soltar_armas": False,
-             "patrullas_calle": True, "ambulancias": True, "helicoptero_policia": False, "guerra_calle": False,
+             "patrullas_calle": True, "ambulancias": True, "helicoptero_policia": False, "guerra_calle": False, "guerra_mundial": False,
              "gente_actua": True, "oficio_policia": False,               # las dos últimas, de la tanda 5
              "reconquista": "normal",                                    # y esta, de la tanda 9
              "recoger_al_pasar": True,                                   # y esta, de la 1.7.4 (issue 28)
@@ -992,7 +992,9 @@ def test_las_opciones_estan_en_el_menu_con_su_ayuda(robot):
     robot.tecla(pygame.K_RETURN)
     calle = robot.app.pila[-1]
     # más «Qué sucesos callejeros salen» y Volver, y menos la guía del policía, que sin el oficio de policía no se ve (1.8.3)
-    assert calle is not m and len(calle.opciones) == len(serie) + 2 - 1
+    movidas = {"soltar_municion", "soltar_armas", "recoger_al_pasar", "rivales", "tragaperras"}
+    assert calle is not m and len(calle.opciones) == len(serie.keys() - movidas) + 2 - 1
+    assert movidas.isdisjoint(getattr(o, "clave", None) for o in calle.opciones)
     for o in calle.opciones[:-1]:
         assert o.ayuda and len(o.ayuda) > 80, _texto(o)
     assert _texto(calle.opciones[-1]) == "Volver"

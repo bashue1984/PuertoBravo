@@ -1,0 +1,212 @@
+{
+  "almacenamiento": [
+    {
+      "id": "ocho",
+      "tipo": "unidad",
+      "nombre": "Disquetera de 8 pulgadas, primera generación",
+      "precio": 85,
+      "kb": 80,
+      "kbps": 250
+    },
+    {
+      "id": "cinco",
+      "tipo": "unidad",
+      "nombre": "Disquetera de 5 y cuarto",
+      "precio": 54,
+      "kb": 360,
+      "kbps": 250
+    },
+    {
+      "id": "tres",
+      "tipo": "unidad",
+      "nombre": "Disquetera de 3 y medio",
+      "precio": 32,
+      "kb": 1440,
+      "kbps": 500
+    },
+    {
+      "id": "cinta",
+      "tipo": "unidad",
+      "nombre": "Unidad de cinta magnética",
+      "precio": 75,
+      "kb": 120000,
+      "kbps": 4000
+    },
+    {
+      "id": "cd",
+      "tipo": "unidad",
+      "nombre": "Grabadora de CD regrabables",
+      "precio": 28,
+      "kb": 700000,
+      "kbps": 36000
+    },
+    {
+      "id": "dvd",
+      "tipo": "unidad",
+      "nombre": "Grabadora de DVD regrabables",
+      "precio": 40,
+      "kb": 4700000,
+      "kbps": 85000
+    },
+    {
+      "id": "usb",
+      "tipo": "unidad",
+      "nombre": "Memoria USB",
+      "precio": 14,
+      "kb": 64000000,
+      "kbps": 200000
+    },
+    {
+      "id": "sd",
+      "tipo": "unidad",
+      "nombre": "Lector con tarjeta de memoria",
+      "precio": 35,
+      "kb": 256000000,
+      "kbps": 600000
+    },
+    {
+      "id": "hdd",
+      "tipo": "unidad",
+      "nombre": "Disco duro externo de platos",
+      "precio": 109,
+      "kb": 4000000000,
+      "kbps": 1200000
+    },
+    {
+      "id": "ssd",
+      "tipo": "unidad",
+      "nombre": "Unidad externa SSD sin piezas móviles",
+      "precio": 145,
+      "kb": 2000000000,
+      "kbps": 4000000
+    },
+    {
+      "id": "nvme",
+      "tipo": "unidad",
+      "nombre": "Unidad externa SSD NVMe",
+      "precio": 495,
+      "kb": 8000000000,
+      "kbps": 16000000
+    },
+    {
+      "id": "camara",
+      "tipo": "accesorio",
+      "nombre": "Cámara web",
+      "precio": 55,
+      "kb": 12000,
+      "kbps": 0
+    },
+    {
+      "id": "gps",
+      "tipo": "accesorio",
+      "nombre": "Receptor de GPS por USB",
+      "precio": 40,
+      "kb": 48,
+      "kbps": 0
+    },
+    {
+      "id": "bahia",
+      "tipo": "nube",
+      "nombre": "Bahía, bolsillo",
+      "precio": 3,
+      "kb": 25000000,
+      "kbps": 100000
+    },
+    {
+      "id": "bahia_pro",
+      "tipo": "nube",
+      "nombre": "Bahía, estudio",
+      "precio": 24,
+      "kb": 5000000000,
+      "kbps": 500000
+    },
+    {
+      "id": "bahia_max",
+      "tipo": "nube",
+      "nombre": "Bahía, sin límites",
+      "precio": 7200,
+      "kb": 0,
+      "kbps": 1000000
+    },
+    {
+      "id": "faro",
+      "tipo": "nube",
+      "nombre": "Faro, personal",
+      "precio": 6,
+      "kb": 200000000,
+      "kbps": 250000
+    },
+    {
+      "id": "faro_pro",
+      "tipo": "nube",
+      "nombre": "Faro, empresa",
+      "precio": 48,
+      "kb": 16000000000,
+      "kbps": 2000000
+    },
+    {
+      "id": "faro_max",
+      "tipo": "nube",
+      "nombre": "Faro, sin límites",
+      "precio": 9600,
+      "kb": 0,
+      "kbps": 10000000
+    },
+    {
+      "id": "marea",
+      "tipo": "nube",
+      "nombre": "Marea, familiar",
+      "precio": 9,
+      "kb": 1000000000,
+      "kbps": 500000
+    },
+    {
+      "id": "marea_pro",
+      "tipo": "nube",
+      "nombre": "Marea, archivo",
+      "precio": 80,
+      "kb": 50000000000,
+      "kbps": 1000000
+    },
+    {
+      "id": "marea_max",
+      "tipo": "nube",
+      "nombre": "Marea, sin límites",
+      "precio": 12500,
+      "kb": 0,
+      "kbps": 25000000
+    },
+    {
+      "id": "toma",
+      "tipo": "obra",
+      "nombre": "Toma y bomba de agua de mar",
+      "precio": 4200,
+      "kb": 0,
+      "kbps": 0
+    },
+    {
+      "id": "intercambiador",
+      "tipo": "obra",
+      "nombre": "Intercambiador de calor",
+      "precio": 2600,
+      "kb": 0,
+      "kbps": 0
+    },
+    {
+      "id": "bastidor",
+      "tipo": "obra",
+      "nombre": "Bastidor con servidores",
+      "precio": 6700,
+      "kb": 32000000000,
+      "kbps": 10000000
+    },
+    {
+      "id": "alojar",
+      "tipo": "alquiler",
+      "nombre": "Tu nube local",
+      "precio": 5,
+      "kb": 250000000,
+      "kbps": 0
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "Daños en varios edificios": "Neighbourhood disaster damage",
+    "Las catástrofes naturales, explosiones graves y grandes incendios pueden afectar a todo un barrio.": "Natural disasters, major explosions and large fires can damage a whole neighbourhood.",
+    "Incendios forestales y de matorral": "Forest and brush fires",
+    "Activa los fuegos del monte y el peligro de tirar un puro encendido en el campo.": "Enable wildfires and the risk of dropping a lit cigar in the countryside.",
+    "Incendios por avería": "Utility fires",
+    "El tendido deteriorado, las centrales y las líneas telefónicas pueden arder.": "Damaged lines, power stations and telephone exchanges can catch fire.",
+    "Desgaste de equipos de extracción": "Extraction equipment wear",
+    "Los turnos y el paso de los días desgastan las instalaciones de extracción y refino.": "Work shifts and daily use wear out extraction and refining equipment.",
+    "Discos, nube y centros de datos": "Drives, cloud storage and data centers",
+    "Activa los accesorios, los archivos y el alojamiento. Al apagarlo se suspenden los cobros y se conservan los datos.": "Enable accessories, files and hosting. Switching this off suspends billing and keeps your files.",
+    "Contratos de los vecinos": "Residents’ utility contracts",
+    "Los vecinos eligen compañías y pagan los contratos según sus ingresos disponibles.": "Residents compare utility plans and pay according to their available funds.",
+    "Clientes de la nube": "Cloud customers",
+    "Los vecinos y las empresas contratan almacenamiento en línea.": "Residents and businesses subscribe to cloud storage."
+  }
+}

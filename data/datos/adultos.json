@@ -573,6 +573,7 @@
     {
       "id": "alcohol",
       "arquetipo": "depresor",
+      "inflamable": true,
       "nombre": "Alcohol",
       "unidad": "copa",
       "legal": true,
@@ -593,6 +594,7 @@
     {
       "id": "hierba",
       "arquetipo": "cannabinoide",
+      "inflamable": true,
       "nombre": "Hierba",
       "unidad": "bolsita",
       "precio": 12,
@@ -781,6 +783,7 @@
     },
     {
       "id": "laudano",
+      "inflamable": true,
       "arquetipo": "opioide",
       "nombre": "Láudano",
       "unidad": "frasco",
@@ -800,6 +803,50 @@
       },
       "sonido": "tomar_copa",
       "desc": "Una mercancía histórica con reglas ficticias: provoca una calma pesada, torpeza y dependencia. Mezclarla con otros sedantes aumenta el peligro. Su fabricación es un minijuego abstracto, sin ingredientes ni instrucciones reales."
+    },
+    {
+      "id": "lagrima_oraculo",
+      "inflamable": true,
+      "arquetipo": "psicodelico",
+      "nombre": "Lágrima del Oráculo",
+      "unidad": "frasco",
+      "precio": 26,
+      "duracion": 125,
+      "animo": 9,
+      "punteria": -0.08,
+      "deriva": 0.16,
+      "tono": 0.028,
+      "adiccion": 3,
+      "sobredosis": 4,
+      "bajon": {
+        "animo": -9,
+        "duracion": 75
+      },
+      "sonido": "tomar_copa",
+      "desc": "Los oráculos de la Antigüedad llamaban a esta sustancia ficticia la voz del mármol. Altera el sonido y el equilibrio. Al pasar el efecto decae el ánimo."
+    },
+    {
+      "id": "eco_aurora",
+      "inflamable": true,
+      "arquetipo": "disociativo",
+      "nombre": "Eco de Aurora",
+      "unidad": "dosis",
+      "precio": 54,
+      "duracion": 105,
+      "animo": 5,
+      "velocidad": 0.86,
+      "punteria": -0.09,
+      "deriva": 0.21,
+      "tono": -0.035,
+      "adiccion": 4,
+      "sobredosis": 3,
+      "bajon": {
+        "animo": -7,
+        "salud": -3,
+        "duracion": 80
+      },
+      "sonido": "tomar_pastillas",
+      "desc": "Una sustancia ficticia de los viajeros alienígenas de Aurora. Las voces suenan más graves, los pasos se vuelven lentos y cuesta apuntar. El bajón resta salud."
     }
   ]
 }

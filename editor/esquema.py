@@ -2083,5 +2083,8 @@ from . import esquema_conservacion_urbana  # noqa: E402
 esquema_conservacion_urbana.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_ferias_vivas  # noqa: E402
 esquema_ferias_vivas.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_almacenamiento, esquema_proveedores  # noqa: E402
+esquema_almacenamiento.aplicar(ESQUEMAS, SECCIONES)
+esquema_proveedores.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_colecciones_vivas  # noqa: E402
 esquema_colecciones_vivas.aplicar(ESQUEMAS, SECCIONES)

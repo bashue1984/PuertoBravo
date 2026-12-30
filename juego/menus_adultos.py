@@ -1,6 +1,6 @@
 """Menús del contenido para adultos: activación, vida social, sustancias, clubes y proveedores."""
 from . import efectos_personales, pacifismo, vinculos_encuentros as VE, higiene_citas
-from . import calidad_laboratorio as CL
+from . import calidad_laboratorio as CL, materiales_inventario as MI
 from .i18n import tr
 from .caja_articulos import CajaArticulos
 from . import produccion_catalogo as PC
@@ -829,11 +829,15 @@ def te_atrae(p, pers):
 def menu_sustancias(p):
     app = p.app
     j = p.j
-    if not p.modo_adulto():
+    if not CL.permitido(p) or not ciclo_vida.adulto(p):
         return
+    mundo, cuerpo = p.mundo, ciclo_vida.cuerpo(p)
 
     def tomar(ident):
         def f():
+            if (not app.pila or app.pila[-1] is not m or p.j is not j or p.mundo is not mundo
+                    or not CL.permitido(p) or ciclo_vida.cuerpo(p) is not cuerpo or not ciclo_vida.adulto(p)):
+                return
             p.consumir(ident)
             if app.pila and app.pila[-1] is m:
                 m.refrescar(False)
@@ -845,15 +849,17 @@ def menu_sustancias(p):
             n = j.sustancias.get(s["id"], 0)
             if n > 0:
                 lista.append(Opcion(tr('Tomar {lower}: tienes {n}').format(lower=(s['nombre'].lower()), n=(n)), tomar(s["id"]), ayuda=p.ficha_sustancia(s)))
+        lista.extend(MI.opciones_sustancias(p, lambda: m))
         if not lista:
             lista.append(Opcion(tr("No llevas nada encima"), ayuda=tr("Lo que compres a un proveedor aparece aquí para tomarlo.")))
+        lista.extend(MI.opciones_mercader(p, lambda: m))
         activos = [p.sustancia(e["id"])["nombre"] + ", " + FASES[p.fase_efecto(e)[0]] + tr(', {int} segundos').format(int=(int(e['t']))) for e in j.efectos if p.sustancia(e["id"])]
-        lista.append(Opcion(tr("Efectos ahora mismo: ") + ("; ".join(activos) if activos else "ninguno"),
+        lista.append(Opcion(tr("Efectos ahora mismo: ") + ("; ".join(activos) if activos else tr("ninguno")),
                             ayuda=tr("Lo que tienes en el cuerpo, si está subiendo, en lo más fuerte o bajando, y los segundos que le quedan a cada efecto. Detrás de algunos llega un bajón.")))
         lista.append(Opcion(tr("Cómo vas: {deterioro_txt}").format(deterioro_txt=p.deterioro_txt()),
                             ayuda=tr("Junta todo lo que llevas encima. Muy afectad[o|a], no puedes ligar, ni pasar la noche con nadie, ni pagar por compañía, ni hacer gestos de cariño: nadie da su consentimiento así. Sentirte despiert[o|a] no quiere decir que vayas bien.")))
         enganches = [tr('{nombre} {int} de 100').format(nombre=(p.sustancia(s)['nombre']), int=(int(n))) for s, n in j.adiccion.items() if p.sustancia(s)]
-        lista.append(Opcion(tr("Dependencia: ") + (", ".join(enganches) if enganches else "ninguna") + (tr(". Tienes síndrome de abstinencia") if p._abstinencia() else ""),
+        lista.append(Opcion(tr("Dependencia: ") + (", ".join(enganches) if enganches else tr("ninguna")) + (tr(". Tienes síndrome de abstinencia") if p._abstinencia() else ""),
                             ayuda=tr("A partir de 40 necesitas tomar cada día o sufres abstinencia. Baja sola poco a poco, y en un hospital te desintoxican.")))
         lista.append(Opcion(tr("Enciclopedia de sustancias"), lambda: enciclopedia(p),
                             ayuda=tr("Los tipos de sustancia del juego, con lo que hace cada uno, sus riesgos y qué sustancias son de ese tipo.")))
@@ -1012,13 +1018,15 @@ def club(p, l):
 
 # ==================================================================== proveedor
 def proveedor(p, l):
+    if not CL.permitido(p) or not ciclo_vida.adulto(p):
+        return
     app = p.app
     j = p.j
     cuerpo = j.comunidad.ciclo_vida.get("jugador")
     mundo = p.mundo
 
     def comerciar():
-        return (app.partida is p and p.j is j and p.mundo is mundo and CL.permitido(p)
+        return (app.partida is p and p.j is j and p.mundo is mundo and CL.permitido(p) and ciclo_vida.adulto(p)
                 and j.comunidad.ciclo_vida.get("jugador") is cuerpo and not pacifismo.avisar(p)
                 and not p.proveedor_vetado(l))
 

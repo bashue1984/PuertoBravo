@@ -17,10 +17,10 @@ from . import vehiculos_electricos
 from . import arsenal_red, golpes_red      # el armero, el taller de armas y los golpes grandes de las bandas en línea (issue 171)
 from . import accesibilidad, alcaldia, apagones, grada, prestigio_vivo, arsenal_banda, ascensos, asistente, avisos_juego, banco_intereses, banda_heridos, bano, cafeina, caos, constructor, defensa, desarme, desgaste, epocas, gestor_mods, golpes_oficios, habilidades_mas, inquilinos_trato, joyas_puestas, mascotas_mas, menus_actualizar, menus_charla, menus_registro, menus_trucos, mercado_vivo, mision_al_entrar, mundo_abierto, musica, negocios_vida, ninera, nochevieja, novatos, pareja_se_entera, policia_golpes, portatil, ropa_hijos, sedes_banda, seguridad_privada, suplantacion, taller_modelos, venta_casa, ventanillas, votar, vozgen      # las opciones de la 1.8.5
 from . import academia_policia, agente_servicio, clasificaciones, menus_contenido, patrulla_ordenes, patrulla_operacion, policia_dureza, policia_equipo, policia_pruebas, reserva_policia
-from . import ambiente_barrios, opciones_campo, opciones_mas      # opciones_mas: lo que se suma a cualquier sección. El campo, la caza y la pesca: su sección, con las opciones de cada mecánica del campo
+from . import ambiente_barrios, opciones_campo, opciones_mas, opciones_municipales, opciones_vida      # opciones_mas: lo que se suma a cualquier sección. El campo, la caza y la pesca: su sección, con las opciones de cada mecánica del campo
 from . import menus_partidas, opciones_propias      # las ranuras, guardar, exportar e importar; las opciones de juego propias de cada partida
 from . import opciones_serie as serie      # si cada opción es nueva, está cambiada o de serie
-from . import patrimonio, apoyos_movilidad, emisoras_locales
+from . import patrimonio, apoyos_movilidad, edad_velocidad, emisoras_locales
 from . import suenos_noche, tiempo_real, voluntad      # los sueños al dormir, el tiempo real y las sustancias que quitan la voluntad
 from . import marli      # Marli, la curandera de Fuentefría, y su historia
 from . import vida_honrada      # la Oficina de Empleo, las licitaciones, lo que se oye trabajando y el puesto del mercado
@@ -185,12 +185,14 @@ def opciones(app, abrir=True, construir=False):
                                "El texto en pantalla y lo que lee tu lector siguen en el idioma del juego. Las frases que se generan para tu propio personaje van en el mismo idioma, si el generador lo tiene. "
                                "Cámbialo con las flechas izquierda y derecha.")), "voces_idioma", tr("Idioma de las voces grabadas"), depende)
 
-    def seccion(titulo, ops, ayuda_=None):
+    def seccion(titulo, ops, ayuda_=None, por_temas=False):
         ops = ops + opciones_mas.extra(titulo, si_no, lista_p, D)
+        if por_temas:
+            ops = [opciones_vida.indice(app, reg, ops)] + ops
         reg.seccion(titulo, ops)
 
         def abrir():
-            volver = Opcion(tr("Volver"), lambda: app.cerrar(m), ayuda=tr("Vuelve al menú de opciones. También sirve Escape."))
+            volver = Opcion(tr("Volver"), lambda: app.cerrar(m), ayuda=tr("Vuelve atrás. También sirve Escape."))
             volver.es_volver = True
             m = dep.MenuSeccion(app, titulo, ops + [volver], reg,
                                 al_cerrar=cfg.guardar, intro=tr("Cambia cada opción con las flechas izquierda y derecha. F1 explica la opción"))
@@ -229,6 +231,8 @@ def opciones(app, abrir=True, construir=False):
     buscar_op = Opcion(tr("Buscar una opción"), lambda: dep.menu_buscar(app, reg),
                        ayuda=tr("Escribe una palabra, como hambre, policía o radio, y salen las opciones de todas las secciones que la tienen en su nombre o en su explicación. "
                                 "Cada una se cambia allí mismo y dice en qué sección está. Encuentra también las que ahora no se ven porque no tienen efecto."))
+    mundo = {o.clave: o for o in mundo_vida.opciones(si_no)}
+    desgaste_armas, averias_locales = desgaste.opciones(lista_p, si_no)
     secciones = [
         Opcion(idioma_txt, ajuste=cambiar_idioma,
                ayuda=tr("Cámbialo con las flechas izquierda y derecha. Automático usa el idioma de tu sistema: si es español, el juego va en español; "
@@ -780,22 +784,11 @@ def opciones(app, abrir=True, construir=False):
             si_no("mod_dinero", tr("Modificador: misiones peor pagadas"), tr("Las misiones pagan la mitad. Cada modificador activo te hace ganar experiencia un veinticinco por ciento más deprisa.")),
             si_no("comida_peligrosa", tr("Comida arrojadiza y envenenamiento"),
                   tr("En partidas locales adultas conservas comida caducada y puedes lanzar raciones al objetivo o envenenar una pagando desde el inventario. Quien la recibe puede comerla como soborno o rechazarla; el rechazo atrae un enjambre. Solo los testigos de las consecuencias aprenden a desconfiar. Desactivar la opción pausa estos efectos.")),
-            si_no("compartir_nevera", tr("Compartir la nevera"),
-                  tr("En casa, la familia y las visitas pueden tomar raciones de tu cocina. También en la infancia. No se sirve comida caducada ni alterada.")),
             si_no("vida_realista", tr("Vida realista: hambre, sed, sueño e higiene"), tr("Hay que comer, beber, dormir y lavarse. Con hambre, con sed o con sueño vas más despacio y apuntas peor, y si los ignoras pierdes salud. "
                   "Se bebe en bares, tiendas y en tu cocina; la ducha, en tu casa o en un hotel. Ir sucio baja el ánimo. La tecla V te dice cómo estás, y Mayúsculas V, solo eso. "
                   "Además de comer fuera o pedir a domicilio, puedes hacer la compra en las tiendas de comida, guardarla en la cocina de tu casa y cocinar: es lo que más alimenta y lo más barato. "
                   "En las partidas locales los NPC también tienen necesidades, gastan su propio dinero y buscan comida, bebida, descanso o aseo cuando su trabajo y el combate lo permiten. "
                   "Los pasajeros reales conservan sus necesidades sin abandonar el vehículo. Los trucos personales no satisfacen las necesidades de los demás.")),
-            _clave(Opcion(lambda: tr("Velocidad de envejecimiento: {n} días de edad por día del calendario").format(n=cfg["velocidad_edad"]),
-                   ajuste=lambda d: __import__("juego.ciclo_vida", fromlist=["x"]).cambiar_velocidad(app, d),
-                   ayuda=tr("Con vida realista, 1 equivale a un año de edad por año del calendario. Puedes elegir 0,01, 0,1, 1, 12, 365 o 3650. El día de la marmota detiene el envejecimiento normal.")), "velocidad_edad"),
-            si_no("heredar_viviendas_familia", tr("Heredar viviendas de familiares"),
-                  tr("Al fallecer familiares o cónyuges, heredas solo sus viviendas realmente propias. Un cotitular vivo conserva su parte: recibes la vivienda completa cuando todos han fallecido o cedido su parte. Los miembros del núcleo conservan sus propiedades al morir o ser espíritus; solo las entregan mediante un regalo voluntario confirmado. No heredas hospitales, residencias ni alquileres por vivir allí.")),
-            si_no("brotes_ficticios", tr("Brotes de enfermedades ficticias"),
-                  tr("En la simulación local puede aparecer fiebre brava. La enfermedad es inventada; los enfermos pueden recuperarse, recibir cuidados o morir. Los trucos de inmunidad y de inmortalidad solo protegen al jugador.")),
-            si_no("brotes_delictivos", tr("Plagas ficticias provocadas por criminales"),
-                  tr("Permite acciones criminales abstractas del jugador y de los NPC para iniciar brotes. La opción Edad, salud y familia del teléfono permite hacerlo por 5000 euros; los testigos pueden denunciar al responsable.")),
             lista_p("ritmo_necesidades", tr("Ritmo del hambre, la sed y el sueño"),
                     {"suave": tr("suave"), "muy_suave": tr("muy suave"), "realista": tr("realista, al reloj del juego")},
                     tr("Lo deprisa que suben el hambre, la sed, el sueño, la suciedad y las ganas de ir al baño. Con suave, que es lo de serie, más despacio, y con un día "
@@ -805,6 +798,8 @@ def opciones(app, abrir=True, construir=False):
             *menus_cocina.opciones(lista_p),      # la cocina con la nevera vacía
             *cafeina.opciones(lista_p, D),      # el café y las bebidas energéticas contra el sueño (1.8.4, foro)
             *caos.opciones(lista_p, si_no, D),      # atacar a la gente y destrozar vehículos, con consecuencias (1.8.4, issue 92)
+            desgaste_armas,
+            *opciones_mas.combate(lista_p, si_no),
             *desarme.opciones(lista_p, D),      # desarmar con los puños (1.8.5, foro 976)
             *noqueo.opciones(lista_p, si_no, D),      # noquear con los puños y reducir a quien te ataca
             *combate_mas.opciones(si_no),      # rehenes y remates (1.8.6, issue 143)
@@ -823,7 +818,6 @@ def opciones(app, abrir=True, construir=False):
                        None, tr("Qué sucesos callejeros salen"), "sucesos"), ("sucesos_apagados",)),
             *sucesos_entorno.opciones(si_no, lista_p, D),      # cada suceso en su sitio, y los del campo y el mar (foro 1293)
             *defensa.opciones(lista_p, D),      # de noche, armas pesadas (1.8.5, foro 976)
-            tragaperras.opcion(None, lista_p=lista_p),      # cada sitio con sus máquinas (1.8.6, issue 135)
             si_no("defensa_propia", tr("Defensa propia: defenderte de quien te ataca primero no es delito"),
                   tr("Con sí, responder a una persona que te atacó primero sin provocación es defensa propia, también si es policía o participa en una misión. Se aplica al combate cuerpo a cuerpo, a los disparos devueltos, a los explosivos y al fuego contra ese agresor. "
                   "Herir a otras personas inocentes o dañar bienes sigue teniendo sus consecuencias; no borra delitos anteriores. Atacar primero no se convierte en defensa propia. Con no, se aplican las reglas ordinarias de delitos.")),
@@ -837,16 +831,6 @@ def opciones(app, abrir=True, construir=False):
                   tr("Con sí, después de hablar contigo una persona puede hacer algo por su cuenta, según su carácter y la confianza que te tenga: acompañarte un rato si le has caído bien, "
                   "darte un puñetazo si insistes después de haberla ofendido, o denunciarte si la insultas. Lo decide el juego, sin inteligencia artificial. "
                   "Con no, la gente solo habla, como antes. Pedir un favor y proponer a alguien que se una a tu banda están siempre en la conversación, porque eso lo eliges tú.")),
-            si_no("soltar_municion", tr("Los enemigos caídos sueltan munición"),
-                  tr("Con sí, un enemigo que llevaba un arma de fuego igual que una de las tuyas deja a veces en el suelo munición de esa arma. Se recoge sola al pasar a pie por encima, como el dinero, "
-                  "y se oye un cargador. Con no, solo sueltan dinero, como antes.")),
-            si_no("recoger_al_pasar", tr("Recoger al pasar por encima lo que hay en el suelo"),
-                  tr("Con sí, que es como viene, el dinero, la munición, las armas y los objetos de valor que sueltan los enemigos se recogen solos al pasar a pie por encima. "
-                  "Con no, se recogen con Intro al lado, y nada se te mete en la mochila sin querer. Lo que suelta alguien que te ha atacado cuenta como robado: "
-                  "en la casa de empeños dan menos por ello, y si te detienen, te lo quitan; al recogerlo, el juego lo dice.")),
-            si_no("soltar_armas", tr("Dificultad: los enemigos caídos sueltan a veces su arma"),
-                  tr("Con sí, un enemigo caído deja a veces en el suelo el arma que llevaba, si tú no la tienes: te la quedas al pasar por encima. Hace el juego más fácil y la armería menos necesaria, "
-                  "por eso viene apagada. En un servidor en línea no cuenta.")),
             si_no("atropellos_realistas", tr("Atropellos realistas: según la masa y la velocidad del vehículo"),
                   tr("Con sí, que es lo de serie, cuenta qué te arrolla y a qué velocidad. Un tren, un tranvía, un camión o un autobús lanzados te matan casi siempre; un coche rápido puede matarte; "
                   "una moto o una bicicleta te dejan malherido. Puedes quedarte con una pierna rota, que te hace cojear y no te deja correr, un brazo roto, que te hace apuntar peor, "
@@ -1010,14 +994,6 @@ def opciones(app, abrir=True, construir=False):
                        "lado se para, y con Intro (o el menú de acciones, con mando) eliges asustarlo, pagarle o dejarlo ir. Si llega a una patrulla o pasan los segundos, te "
                        "denuncia y la búsqueda sube como siempre. Si en el barrio te tienen respeto, por tu fama, porque es tuyo o porque los grupos de la ciudad te aprecian, "
                        "alguno ni corre. Con un agente, una patrulla o un coche camuflado cerca no hay carrera: te ven ellos. Con no denuncian, solo cuenta lo que ve la policía. En un servidor en línea es siempre al momento."), depende=CON_POLICIA),
-            lista_p("rivales", tr("Rivales que te recuerdan"),
-                    {"normal": tr("normal"), "muchos": tr("muchos"), "pocos": tr("pocos"), "nunca": tr("nunca")},
-                    tr("Un pandillero, un sicario o un policía corrupto al que hieres y que sale vivo del encuentro puede volverse tu rival: con su nombre, su voz y un apodo "
-                       "que nace de cómo acabó, como el Cojo si le atropellaste. Vuelve más tarde, en un tiroteo de barrio, en un golpe, de noche por la calle o en el patio "
-                       "de la cárcel: suena su sintonía y te dice una frase sobre lo que pasó. Si lo vences de verdad, se acaba; si se te vuelve a escapar, su fama crece. En "
-                       "el móvil, La calle y la policía, Quién te la tiene jurada, está lo que se sabe de cada uno. Con normal, que es lo de serie, se te queda casi la mitad de "
-                       "los que escapan, y como mucho cuatro a la vez; con muchos, más y hasta siete; con pocos, menos y hasta dos; con nunca, no hay rivales. En un servidor "
-                       "en línea no hay rivales.")),
             lista_p("pruebas_crimen", tr("Pruebas del crimen"),
                     {"grandes": tr("solo los golpes grandes"), "todo": tr("todo"), "no": tr("no")},
                     tr("Con solo los golpes grandes, que es lo de serie, los homicidios, los atracos a bancos y los golpes preparados dejan pruebas: tus huellas si no llevas "
@@ -1179,20 +1155,19 @@ def opciones(app, abrir=True, construir=False):
             *dependiente.opciones(lista_p),              # la paciencia de los clientes cuando atiendes tú detrás del mostrador
             *llamar_encargado.opciones(si_no),           # llamar a tus encargados desde el móvil
             *funeraria_comun.opciones(si_no, lista_p),   # el coche fúnebre, el sepulturero, el taller de ataúdes y tu funeraria
+            *(o for k, o in mundo.items() if k not in ("granja", "catastrofes")),
             *historia_mas.opciones(si_no),               # origen, relaciones, heredero, casos e historias (1.8.6, issue 145)
-            *mundo_vida.opciones(si_no),                 # viajes, granja, salidas, sociedad y catástrofes (1.8.6, issue 144)
             *vida_mas.opciones(si_no, lista_p),                 # sueño, crédito, seguros, directo, crónicas, casa y aficiones (1.8.6, issue 144)
             *ciudad_mas.opciones(si_no),                 # cruceros, ferias, barrio de moda, mercadillo, aire e internet (1.8.6, issue 144)
             *suenos_noche.opciones(lista_p, si_no, D),   # los sueños al dormir
             *marli.opciones(lista_p, si_no, D),          # Marli, sus protecciones y su historia
-            *pesca_mas.opciones(si_no),                  # mareas, vedas, subasta, vivero y turistas (1.8.6, issue 144)
             *cruces.opciones(si_no),                     # los sistemas se cruzan (1.8.6, issues 147 y 148)
             *negocios_vivos.opciones(si_no),             # reseñas, limpieza, críticos, plantilla, traspaso y premios (1.8.6, issue 144)
             *mercado_vivo.opciones(lista_p, si_no),      # el mercado nota lo que vendes y la bolsa (1.8.5)
             *mercado_precios.opciones(lista_p),          # el mercado de casas, negocios, armas y vehículos (issue 171)
             *mascotas_mas.opciones(si_no, lista_p, D),      # tu perro, tu gato, dónde vive cada uno, varios perros que guardan y rastrean, y el vecino
-            *desgaste.opciones(lista_p, si_no),      # armas que se ensucian y averías de tus locales (1.8.5)
             *habilidades_mas.opciones(lista_p),      # el ritmo de la experiencia y los talentos (1.8.5)
+            averias_locales,
             *venta_casa.opciones(lista_p),      # vender tus casas (1.8.4, foro)
             *inquilinos_trato.opciones(lista_p),      # el trato con quien vive en tus casas alquiladas (1.8.4, foro)
             si_no("justicia_carcel", tr("El juicio y la cárcel"),
@@ -1279,8 +1254,18 @@ def opciones(app, abrir=True, construir=False):
                      "Te defiendes por partes: tu declaración, las pruebas y la oferta de última hora de la otra parte, y según lo que elijas y la suerte, tu pareja se lleva más o menos. "
                      "Si no vas, se dicta sin ti. Con no, se firma sin juicio, como antes. Hace falta la separación y el divorcio realistas."),
                   depende=D("adultos", "pareja_familiar", "separacion_divorcio", cuando=lambda c: (c["adultos"] or c["pareja_familiar"]) and c["separacion_divorcio"], cadena=False)),
+            si_no("compartir_nevera", tr("Compartir la nevera"),
+                  tr("En casa, la familia y las visitas pueden tomar raciones de tu cocina. También en la infancia. No se sirve comida caducada ni alterada.")),
+            _clave(Opcion(lambda: tr("Velocidad de envejecimiento: {n} días de edad por día del calendario").format(n=cfg["velocidad_edad"]),
+                   ajuste=lambda d: edad_velocidad.cambiar(app, d),
+                   ayuda=tr("Con vida realista, 1 equivale a un año de edad por año del calendario. Puedes elegir 0,01, 0,1, 1, 12, 365 o 3650. El día de la marmota detiene el envejecimiento normal.")), "velocidad_edad"),
+            si_no("heredar_viviendas_familia", tr("Heredar viviendas de familiares"),
+                  tr("Al fallecer familiares o cónyuges, heredas solo sus viviendas realmente propias. Un cotitular vivo conserva su parte: recibes la vivienda completa cuando todos han fallecido o cedido su parte. Los miembros del núcleo conservan sus propiedades al morir o ser espíritus; solo las entregan mediante un regalo voluntario confirmado. No heredas hospitales, residencias ni alquileres por vivir allí.")),
+            si_no("brotes_ficticios", tr("Brotes de enfermedades ficticias"),
+                  tr("En la simulación local puede aparecer fiebre brava. La enfermedad es inventada; los enfermos pueden recuperarse, recibir cuidados o morir. Los trucos de inmunidad y de inmortalidad solo protegen al jugador.")),
+            si_no("brotes_delictivos", tr("Plagas ficticias provocadas por criminales"),
+                  tr("Permite acciones criminales abstractas del jugador y de los NPC para iniciar brotes. La opción Edad, salud y familia del teléfono permite hacerlo por 5000 euros; los testigos pueden denunciar al responsable.")),
             *salud.opciones(lista_p, si_no),             # enfermedades comunes, médico, farmacia, seguro y el botiquín (issue 141)
-            *movil_vivo.opciones(lista_p),               # las llamadas de desconocidos y la batería del móvil (issue 141)
             si_no("examenes_practica", tr("Simulacros hasta sacar la máxima nota"),
                   tr("En solitario, si fallas alguna pregunta de la autoescuela, la universidad o la academia de policía, el examen queda como práctica. "
                      "Oyes las respuestas correctas y puedes repetirlo sin suspender. Necesitas acertarlas todas. Las pruebas prácticas siguen igual.")),
@@ -1710,7 +1695,8 @@ def opciones(app, abrir=True, construir=False):
                        "empezado, el sacerdote te dice que ahora no puede y que vuelvas después: así no te quedas sin misa. Cuánto antes, está en los datos. Con te "
                        "confiesa igual, como antes: te confiesas y, si al salir ya ha empezado, te has perdido la misa."),
                     depende=D("vida_iglesias", cuando=lambda c: c["vida_iglesias"])),
-        ], tr("Ser buena persona, delincuente o las dos cosas: cuánto pesan el prestigio y la fama, los impuestos, los antecedentes y las relaciones.")),
+        ], tr("Ser buena persona, delincuente o las dos cosas: cuánto pesan el prestigio y la fama, los impuestos, los antecedentes y las relaciones."), por_temas=True),
+        opciones_municipales.seccion_ciudad(seccion, si_no, mundo["catastrofes"]),
         seccion(tr("Tu banda, tu armero y tu taller de armas"), [
             *arsenal_banda.opciones(lista_p, D),
             *taller_modelos.opciones(lista_p),
@@ -1728,7 +1714,7 @@ def opciones(app, abrir=True, construir=False):
             *banda_chofer.opciones(si_no),
             *banda_romance.opciones(si_no),
         ], tr("El armero de tu banda y el arma de cada uno, el taller de armas por modelos, los que esperan un ascenso que no cabe y las sedes de la banda en el mapa.")),
-        seccion(tr("El campo, la caza y la pesca"), opciones_campo.opciones(si_no, lista_p, D),
+        seccion(tr("El campo, la caza y la pesca"), [mundo["granja"]] + opciones_campo.opciones(si_no, lista_p, D) + pesca_mas.opciones(si_no),
                 tr("La granja y la parcela, el huerto, el ganado, el bosque, el coto de caza, la pesca y lo que se saca de todo ello.")),
         seccion(tr("Golpes, oficios y encargos"), golpes_oficios.opciones(lista_p, si_no, D),
                 tr("Preparar el golpe escuchando, disfraces y uniformes, duelos a navaja, el detective privado, los sitios abandonados, el fraude al seguro, "
@@ -1742,9 +1728,10 @@ def opciones(app, abrir=True, construir=False):
         seccion(tr("Modo constructor: construir lo tuyo"), constructor.opciones(lista_p, si_no, D) + descarga_obra.opciones(lista_p, D) + casa_encargo.opciones(si_no, D),
                 tr("Comprar o alquilar una parcela, dibujar el plano de oído, el permiso de obra y el inspector, construir con una constructora, con obreros o con tus manos, "
                    "y usar lo construido: vivir, alquilar pisos, abrir un negocio o esconder a tu banda. Cuánto viene el inspector, lo que tardan las obras y los precios.")),
-        seccion(tr("El móvil y el portátil"), portatil.opciones(lista_p, si_no, D) + [decisiones_pendientes.opcion_movil(si_no)],
+        seccion(tr("El móvil y el portátil"), portatil.opciones(lista_p, si_no, D) + movil_vivo.opciones(lista_p) + [decisiones_pendientes.opcion_movil(si_no)],
                 tr("Qué aplicaciones van en el móvil y cuáles en el ordenador portátil al empezar, la batería del portátil y si te lo pueden robar.")),
         seccion(tr("Juegos de mesa, karaoke y torneos"), [
+            tragaperras.opcion(None, lista_p=lista_p),      # cada sitio con sus máquinas (1.8.6, issue 135)
             si_no("mesa_brisca", tr("Brisca"),
                   tr("Con sí, que es lo de serie, en los bares, las tabernas y los casinos se juega a la brisca, a dos o a cuatro por parejas, y en casa con tu familia. "
                      "Es de baraja española: tres cartas, la muestra que dice el triunfo y gana quien pasa de sesenta puntos. Con no, la brisca no sale.")),

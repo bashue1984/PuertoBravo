@@ -1,18 +1,12 @@
 """Balance de recursos. Las reservas del subsuelo no incluyen los lotes del almacén."""
-from . import estado_redes as ER
+from . import estado_redes as ER, conservacion_urbana as CU, equipos_mineros as EM
+from .equipos_mineros import catalogo
 from .almacen_industrial import existencias, zona
 from .i18n import tr
 
 
-def catalogo(p, anio=None):
-    if not ER.disponible(p):
-        return {}
-    fecha = ER.era(p) if anio is None else anio
-    return {d["id"]: d for d in getattr(p, "datos", {}).get("recursos_mineros", ())
-            if d.get("id") and d.get("nombre") and d.get("sitio") in ("cantera", "pozo_mina", "plataforma")
-            and type(d.get("desde")) is int and fecha >= d["desde"]
-            and all(type(d.get(k)) is int and 1 <= d[k] <= 1000000 for k in ("reserva", "precio", "tanda"))
-            and type(d.get("demanda")) is int and 0 <= d["demanda"] <= 1000000}
+def operativa(p, d, anio=None):
+    return all(CU.abierto(p, k, anio) for k in EM.claves(d))
 
 
 def estado(p, anio=None):
@@ -24,6 +18,8 @@ def queda(p, d, anio=None):
 
 
 def extraer(p, d, n, anio=None):
+    if not operativa(p, d, anio):
+        return 0
     anterior = queda(p, d, anio)
     retirado = max(0, min(anterior, n))
     estado(p, anio).setdefault("reservas", {})[d["id"]] = anterior - retirado
@@ -35,7 +31,14 @@ def publico(p, k):
     if not ER.disponible(p):
         return True
     falta = zona(p).get("mineria", {}).get("reservas", {}).get(k)
-    return falta is None or falta > 0
+    if falta is not None and falta <= 0:
+        return False
+    estado = CU._leer(p).get("estado", {})
+    if not estado.get("equipo:" + k, 100) or not estado.get("plataforma", 100):
+        d = catalogo(p).get(k)
+        if d and not operativa(p, d):
+            return False
+    return True
 
 
 def entrega_publica(p):
@@ -81,7 +84,7 @@ def repostar(p, coste, n=1):
         existencias(p)["combustible"] -= n
         return True
     d = catalogo(p).get("crudo")
-    if d and queda(p, d) < n:
+    if d and (not operativa(p, d) or queda(p, d) < n):
         p.decir(tr("No hay combustible a la venta. Usa una reserva propia de la refinería."), True)
         return False
     if coste and not p.pagar(coste):

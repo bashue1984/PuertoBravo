@@ -8,6 +8,8 @@ def aplicar(esquemas, secciones):
         dict(k=k, e=tr(e), t="decimal", minimo=0, maximo=100)
         for k, e in (("genetica_pct", "Predisposición genética, porcentaje"),
                      ("fumadores_pct", "Fumadores adultos, porcentaje"),
+                     ("colilla_encendida_pct", "Vecinos que abandonan restos encendidos en el campo, porcentaje"),
+                     ("compra_inflamable_pct", "Compra de alcohol o sustancias en comercios por vecinos adultos, porcentaje"),
                      ("limite_combate", "Severidad que impide combatir"))]
     salud += [dict(k=k, e=tr(e), t="entero", minimo=0, maximo=1000000)
               for k, e in (("tabaco_precio", "Precio del tabaco"), ("tratamiento_precio", "Precio de tratamiento"),

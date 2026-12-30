@@ -1,0 +1,25 @@
+{
+  "textos": {
+    "La protección del mapa evita los daños y los cortes.": "Map protection prevents damage and outages.",
+    "Daños en {n} puntos. Fuera de servicio, {total}.": "Damage at {n} sites. Out of service, {total}.",
+    "Caen escombros. Aléjate del edificio o abre un refugio en Servicios urbanos. Quedan {n} segundos.": "Falling debris. Move away or open a shelter in Town services. {n} seconds left.",
+    "Refugio abierto. Has puesto a salvo a la población amenazada por los derrumbes.": "Shelter open. People at risk from these collapses are safe.",
+    "Abrir un refugio ante los derrumbes": "Open a shelter for people at risk of collapse",
+    "Evita las víctimas por derrumbe si das el aviso a tiempo. El fuego directo sigue siendo peligroso.": "Act before the countdown ends to protect people from collapses. Direct contact with flames remains dangerous.",
+    "Incendio por una colilla encendida": "Fire started by a discarded lit cigarette or cigar",
+    "Incendio de matorral": "Brush fire",
+    "Incendio forestal": "Forest fire",
+    "Incendio por restos inflamables abandonados": "Fire started by discarded flammable material",
+    "Bidón de gasolina": "Petrol can",
+    "Aguarrás": "Turpentine",
+    "Materiales inflamables": "Flammable items",
+    "Revisa los objetos que llevas y el aguarrás del almacén forestal. Esta acción nunca consume una bebida.": "Check carried items and turpentine from forestry stores. This action does not make you drink anything.",
+    "{nombre}, {n} unidades. {estado}": "{nombre}, {n} units. {estado}",
+    "Marcado": "Selected",
+    "Intro selecciona o desmarca un objeto. Escape cancela sin gastar nada.": "Press Enter to select or clear an item. Escape cancels without using anything.",
+    "Solo puedes usar estos materiales a pie en el campo.": "These items can only be used on foot in the countryside.",
+    "Confirmar fuego intenso": "Confirm strong fire",
+    "Confirmar fuego combinado": "Confirm combined fire",
+    "Usa una unidad de cada tipo marcado. El efecto combinado es más fuerte.": "Uses one of each selected item. The combined game effect is stronger."
+  }
+}
