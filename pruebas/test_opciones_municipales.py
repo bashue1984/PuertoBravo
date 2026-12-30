@@ -7,7 +7,7 @@ from juego import i18n, menus_juego, opciones_dep, opciones_propias, opciones_vi
 
 CIUDAD = {
     "Servicios urbanos y entorno": ["servicios_urbanos", "colecciones_vivas", "ferias_vivas"],
-    "Infraestructuras y mantenimiento": ["conservacion_urbana", "cuadrilla_urbana", "danos_urbanos", "averias_mineras"],
+    "Infraestructuras y mantenimiento": ["conservacion_urbana", "alumbrado", "cuadrilla_urbana", "danos_urbanos", "averias_mineras"],
     "Emergencias y naturaleza": ["catastrofes", "fenomenos_locales", "desastres_urbanos", "emergencias_edificios",
                                 "averias_red", "incendios_campo", "fauna_poblados"],
     "Compañías y tecnología local": ["proveedores", "clientes_servicios", "almacenamiento", "clientes_nube"],

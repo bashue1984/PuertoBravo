@@ -1,6 +1,6 @@
 """Obras locales de viajes por turnos. No mueven el reloj ni el GPS de la calle."""
-from . import estado_redes as ER, espiritu_estado, ecologia_local, recursos_mineros, menus_industrias
-from . import infraestructura_epocas as IE, fenomenos_locales as FL, conservacion_urbana as CU, materiales_epocas
+from . import alumbrado, estado_redes as ER, espiritu_estado, ecologia_local, recursos_mineros, menus_industrias
+from . import carreras_epocas, infraestructura_epocas as IE, fenomenos_locales as FL, conservacion_urbana as CU, materiales_epocas
 from .almacen_industrial import zona
 from .formato import euros
 from .i18n import tr
@@ -81,8 +81,10 @@ def _mantenimiento(e, crear, nombres):
 
 
 def opciones(p, anio, vigente):
-    if not ER.disponible(p) or espiritu_estado.observador(p):
+    if espiritu_estado.observador(p):
         return []
+    if not ER.disponible(p):
+        return carreras_epocas.opciones(p, anio, vigente)
     j, mundo = p.j, p.mundo
     titulo = tr("Servicios de la época, {anio}").format(anio=anio)
     ayuda = tr("Recorre los cuatro puntos con Intro. El último entrega el informe y recupera agua de riego una vez al día.")
@@ -138,6 +140,7 @@ def opciones(p, anio, vigente):
             yield crear(tr("Esperar un turno local"), esperar, tr("Avanza solo esta época. El día y la hora de la calle no cambian."))
             if FL._activo(e):
                 yield FL.opcion(e, lambda: vigente() and menu in p.app.pila and origen in p.app.pila)
+            yield from alumbrado.opcion(p, lambda: vigente() and menu in p.app.pila and origen in p.app.pila, e)
             yield from _mantenimiento(e, crear, etapas)
 
         menu = Menu(p.app, titulo, filas)
@@ -148,4 +151,5 @@ def opciones(p, anio, vigente):
             + ecologia_local.opciones_epoca(p, anio, vigente)
             + recursos_mineros.opciones_epoca(p, anio, vigente)
             + menus_industrias.opciones_epoca(p, anio, vigente)
-            + materiales_epocas.opciones(p, anio, vigente))
+            + materiales_epocas.opciones(p, anio, vigente)
+            + carreras_epocas.opciones(p, anio, vigente))

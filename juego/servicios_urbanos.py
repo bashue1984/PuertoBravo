@@ -6,7 +6,7 @@ from .menus import Menu, Opcion
 from . import recursos_mineros, reservas_locales as RL, ecologia_local, casas_trabajo, industrias, menus_industrias
 from . import colecciones_vivas, proveedores, menus_proveedores, almacenamiento, riesgo_exterior
 from . import conservacion_urbana as CU
-from . import ferias_vivas, menus_conservacion
+from . import alumbrado, ferias_vivas, menus_conservacion
 from .formato import euros
 
 
@@ -196,6 +196,7 @@ def abrir(p):
                 opcion(propio, lambda: app.abrir(Menu(app, propio, privados)), tr("Monta tu propia red para los cortes.")),
                 opcion(tr("Saneamiento, alcantarillas y turnos"), lambda: saneamiento.abrir(p),
                        tr("Recogida de basura, limpieza, jardinería y alcantarillado.")),
+                *alumbrado.opcion(p, vigente),
                 *([almacenamiento.opcion_centro(p)] if almacenamiento.D.activo(p) else []),
                 *([menus_proveedores.opcion(p)] if proveedores.activo(p) else []),
                 *([menus_conservacion.opcion(p)] if menus_conservacion.disponible(p) else []),

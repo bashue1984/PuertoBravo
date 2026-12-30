@@ -12,16 +12,21 @@ MONTURAS = {
     "eq_camello": ("camello", 1, 10, 3.5, 6000, 12000),
     "eq_carruaje": ("carruaje", 3, 11, 3.0, 4200, 3200),
     "eq_diligencia": ("diligencia", 6, 9, 2.5, 4000, 3000),
+    "eq_vaca": ("vaca", 1, 7, 2.2, 3200, 2500),
+    "eq_buey": ("buey", 1, 6, 1.8, 5500, 4000),
+    "eq_cuadriga": ("cuadriga", 2, 17, 5.2, 3700, 2900),
 }
 
 
 def modelo(ident):
     especie, plazas, vel, acel, _, _ = MONTURAS[ident]
+    referencia = {"vaca": 1850, "buey": 2400, "cuadriga": 22500}.get(especie)
     nombres = {"caballo": tr("Caballo de silla"), "camello": tr("Camello del desierto"),
-               "carruaje": tr("Carruaje de paseo"), "diligencia": tr("Diligencia de posta")}
-    return dict(id=ident, nombre=nombres[especie], desc=ayuda(), plazas=plazas,
+               "carruaje": tr("Carruaje de paseo"), "diligencia": tr("Diligencia de posta"),
+               "vaca": tr("Vaca de la dehesa"), "buey": tr("Buey de tiro"), "cuadriga": tr("Cuádriga de carreras")}
+    return dict(id=ident, nombre=nombres[especie], desc=ayuda(), plazas=plazas, valor_real_euros=referencia,
                 solo_sin_conexion=True, sin_motor=True, montura=True, motor="caballos_galope", tono=.78,
-                claxon="tranvia_campana" if especie == "camello" else "caballo_relincho",
+                claxon="vaca" if especie in ("vaca", "buey") else "tranvia_campana" if especie == "camello" else "caballo_relincho",
                 vel_max=vel, acel=acel, freno=8, salud=80 + plazas * 10, deposito=0, precio=0, valor=0)
 
 
@@ -84,7 +89,8 @@ def paso(p, v, metros):
     if not v.canal:
         v.canal = p.son("caballos_galope", vol=.32, bucle=True)
     if v.canal:
-        v.canal.tono(.55 + .6 * abs(v.vel) / max(1., v.modelo["vel_max"]))
+        escala = {"vaca": .84, "buey": .72, "cuadriga": 1.22}.get(tipo(v), 1.)
+        v.canal.tono(escala * (.55 + .6 * abs(v.vel) / max(1., v.modelo["vel_max"])))
 
 
 def limite(p, v):
@@ -138,10 +144,17 @@ def _nombre(p, ident):
     return p.modelos[ident]["nombre"]
 
 
+def _ofrecida(p, ident):
+    return ident not in ("eq_vaca", "eq_buey", "eq_cuadriga") or p.cfg.v.get("flota_viajera", True)
+
+
 def _llamar(p, ident):
     """El animal vuelve a quien lo llama. No se crea uno nuevo al volver a llamar."""
     if p.j.veh or getattr(p, "pasajero", None) or p.nadando or not p.mundo.transitable(*p.pos()):
         return tr("Para llamar a la cuadra tienes que estar a pie y en tierra firme.")
+    portatiles = p.j.flota_portatil.unidades
+    if isinstance(portatiles, dict) and ident in portatiles:
+        return tr("Tu montura ya está guardada. Abre Vehículos en el inventario para recuperarla.")
     v = next((v for v in p.vehiculos if not v.muerto and v.modelo["id"] == ident), None)
     if v and (v.ocupado or v.ardiendo >= 0 or v.tag or v.ia not in ("aparcado", None)):
         return tr("La montura está ocupada.")
@@ -180,7 +193,7 @@ def _menu(p):
         return (_disponible(p) and p.j is j and p.mundo is mundo and app.pila and app.pila[-1] is m)
 
     def llamar(ident):
-        if vigente(menu):
+        if vigente(menu) and _ofrecida(p, ident):
             texto = _llamar(p, ident)
             if _cerca(p) and _cerca(p).modelo["id"] == ident and j.veh is None:
                 volver()
@@ -225,6 +238,8 @@ def _menu(p):
                     yield Opcion(tr("Detente para usar el abrevadero."), ayuda=ayuda())
         if not j.veh:
             for ident in MONTURAS:
+                if not _ofrecida(p, ident):
+                    continue
                 nombre = p.modelos[ident]["nombre"]
                 if _nombre(p, ident) != nombre:
                     nombre += ". " + _nombre(p, ident)

@@ -1,0 +1,52 @@
+{
+  "alumbrado": [
+    {
+      "id": "antorcha",
+      "nombre": "Antorchas de la ronda",
+      "desde": -300000,
+      "amanecer": 6,
+      "anochecer": 18,
+      "paga": 8
+    },
+    {
+      "id": "aceite",
+      "nombre": "Faroles de aceite",
+      "desde": -2000,
+      "amanecer": 6,
+      "anochecer": 18,
+      "paga": 8
+    },
+    {
+      "id": "gas",
+      "nombre": "Faroles de gas",
+      "desde": 1810,
+      "amanecer": 6,
+      "anochecer": 18,
+      "paga": 8
+    },
+    {
+      "id": "electrica",
+      "nombre": "Farolas eléctricas",
+      "desde": 1880,
+      "amanecer": 6,
+      "anochecer": 18,
+      "paga": 8
+    },
+    {
+      "id": "led",
+      "nombre": "Farolas LED",
+      "desde": 2005,
+      "amanecer": 6,
+      "anochecer": 18,
+      "paga": 8
+    },
+    {
+      "id": "orbital",
+      "nombre": "Balizas orbitales",
+      "desde": 2100,
+      "amanecer": 6,
+      "anochecer": 18,
+      "paga": 8
+    }
+  ]
+}

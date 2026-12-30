@@ -29,6 +29,8 @@ def perfil(p, v):
         return "caravana"
     if ident in ("autobus", "autocar", "fl_noria") or m.get("trabajo") == "autobus":
         return "autobus"
+    if m.get("vuelo_viajero") and SV.fijo(m):
+        return "avion"
     if ident in ("fl_nacar", "avion_pasajeros", "lanzadera_horizonte", "fl_concorde", "fl_comet"):
         return "avion"
     if SV.fijo(m):

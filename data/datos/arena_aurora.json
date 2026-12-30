@@ -1,0 +1,31 @@
+{
+  "arena_aurora": [
+    {
+      "id": "sable",
+      "nombre": "Flota Sable, ala de cristal",
+      "historia": "La piloto Vex prueba tu defensa con descargas desde las gradas. Una nota aguda precede al primer disparo.",
+      "secuencia": "rcbrbc",
+      "escudo": 85,
+      "golpe": 26,
+      "premio": 120
+    },
+    {
+      "id": "humano",
+      "nombre": "Corsarios humanos, capitán Orial",
+      "historia": "Orial cierra filas tras una barrera y cambia de lado en cuanto la atraviesas. Escucha cada señal.",
+      "secuencia": "brcbcr",
+      "escudo": 93,
+      "golpe": 30,
+      "premio": 150
+    },
+    {
+      "id": "bestia",
+      "nombre": "Bestias de la marea, felino de seis patas",
+      "historia": "Las seis patas golpean la arena en parejas. El felino salta para embestir y eriza las púas para disparar.",
+      "secuencia": "ccrbrb",
+      "escudo": 100,
+      "golpe": 35,
+      "premio": 180
+    }
+  ]
+}

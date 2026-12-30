@@ -1,0 +1,259 @@
+{
+  "carreras_epocas": [
+    {
+      "id": "eq_caballo",
+      "grupo": "tierra",
+      "nombre": "Caballos de silla",
+      "pista": "Vado del alazán",
+      "sonido": "caballos_galope",
+      "ritmo": 106,
+      "reserva": 2,
+      "premio": 135,
+      "tramos": [
+        "Viraje junto al molino",
+        "Pasarela de madera",
+        "Recta del río"
+      ]
+    },
+    {
+      "id": "eq_vaca",
+      "grupo": "tierra",
+      "nombre": "Vacas",
+      "pista": "Llanura de los cencerros",
+      "sonido": "tranvia_campana",
+      "ritmo": 157,
+      "reserva": 2,
+      "premio": 90,
+      "tramos": [
+        "Curva del abrevadero",
+        "Puerta del prado",
+        "Calle de la lechería"
+      ]
+    },
+    {
+      "id": "eq_buey",
+      "grupo": "tierra",
+      "nombre": "Bueyes",
+      "pista": "Ladera de la cantera",
+      "sonido": "caballos_galope",
+      "ritmo": 178,
+      "reserva": 3,
+      "premio": 110,
+      "tramos": [
+        "Vuelta en la ladera",
+        "Arco de piedra",
+        "Descenso al valle"
+      ]
+    },
+    {
+      "id": "eq_camello",
+      "grupo": "tierra",
+      "nombre": "Camellos",
+      "pista": "Mar de arena",
+      "sonido": "caballos_galope",
+      "ritmo": 123,
+      "reserva": 3,
+      "premio": 150,
+      "tramos": [
+        "Duna en espiral",
+        "Palmeral estrecho",
+        "Lecho del río seco"
+      ]
+    },
+    {
+      "id": "eq_cuadriga",
+      "grupo": "tierra",
+      "nombre": "Cuádrigas",
+      "pista": "Circo de los cuatro vientos",
+      "sonido": "caballos_galope",
+      "ritmo": 89,
+      "reserva": 2,
+      "premio": 210,
+      "tramos": [
+        "Giro de la columna",
+        "Paso entre ruedas",
+        "Tribuna de meta"
+      ]
+    },
+    {
+      "id": "eq_carruaje",
+      "grupo": "tierra",
+      "nombre": "Carruajes",
+      "pista": "Camino del correo",
+      "sonido": "caballos_galope",
+      "ritmo": 143,
+      "reserva": 2,
+      "premio": 130,
+      "tramos": [
+        "Curva de los pinos",
+        "Puente levadizo",
+        "Avenida de palacio"
+      ]
+    },
+    {
+      "id": "eq_diligencia",
+      "grupo": "tierra",
+      "nombre": "Diligencias",
+      "pista": "Ruta del valle rojo",
+      "sonido": "caballos_galope",
+      "ritmo": 165,
+      "reserva": 3,
+      "premio": 145,
+      "tramos": [
+        "Horquilla en la mina",
+        "Túnel de la diligencia",
+        "Camino de la posta"
+      ]
+    },
+    {
+      "id": "pod_carrera",
+      "grupo": "orbita",
+      "nombre": "Cápsulas de carreras",
+      "pista": "Cañón de la resonancia",
+      "sonido": "motor_deportivo",
+      "ritmo": 54,
+      "reserva": 2,
+      "premio": 310,
+      "tramos": [
+        "Espiral de cristal",
+        "Fisura de basalto",
+        "Túnel de presión"
+      ]
+    },
+    {
+      "id": "nave_alienigena",
+      "grupo": "orbita",
+      "nombre": "Naves espaciales",
+      "pista": "Arrecifes de hielo",
+      "sonido": "propulsor",
+      "ritmo": 92,
+      "reserva": 3,
+      "premio": 450,
+      "tramos": [
+        "Curva de gravedad",
+        "Dos cometas en cruce",
+        "Corredor estelar"
+      ]
+    },
+    {
+      "id": "lanzadera_personal",
+      "grupo": "orbita",
+      "nombre": "Lanzaderas personales",
+      "pista": "Estela de la luna gemela",
+      "sonido": "motor_avioneta",
+      "ritmo": 68,
+      "reserva": 2,
+      "premio": 290,
+      "tramos": [
+        "Cara oculta",
+        "Paso entre las lunas",
+        "Viento solar a favor"
+      ]
+    },
+    {
+      "id": "lanzadera_empresa",
+      "grupo": "orbita",
+      "nombre": "Lanzaderas de empresa",
+      "pista": "Puerto de los astilleros",
+      "sonido": "motor_avioneta",
+      "ritmo": 99,
+      "reserva": 3,
+      "premio": 340,
+      "tramos": [
+        "Bahía de servicio",
+        "Puerta del carguero",
+        "Rampa de salida"
+      ]
+    },
+    {
+      "id": "lanzadera_horizonte",
+      "grupo": "orbita",
+      "nombre": "Lanzaderas Horizonte",
+      "pista": "Puente de luz",
+      "sonido": "propulsor",
+      "ritmo": 74,
+      "reserva": 2,
+      "premio": 330,
+      "tramos": [
+        "Anillo de escombros",
+        "Compuertas enlazadas",
+        "Recta del eclipse"
+      ]
+    },
+    {
+      "id": "platillo_centella",
+      "grupo": "orbita",
+      "nombre": "Platillos volantes",
+      "pista": "Órbita de las tormentas",
+      "sonido": "motor_helicoptero",
+      "ritmo": 55,
+      "reserva": 2,
+      "premio": 390,
+      "tramos": [
+        "Ojo del ciclón",
+        "Paso entre relámpagos",
+        "Corriente de plasma"
+      ]
+    },
+    {
+      "id": "dirigible",
+      "grupo": "aire",
+      "nombre": "Dirigibles",
+      "pista": "Cielo de la bahía",
+      "sonido": "motor_avioneta",
+      "ritmo": 214,
+      "reserva": 3,
+      "premio": 190,
+      "tramos": [
+        "Viraje junto al faro",
+        "Paso de las torres",
+        "Corriente ascendente"
+      ]
+    },
+    {
+      "id": "aerobus",
+      "grupo": "aire",
+      "nombre": "Aerobuses",
+      "pista": "Corredor de las nubes",
+      "sonido": "motor_avioneta",
+      "ritmo": 102,
+      "reserva": 3,
+      "premio": 245,
+      "tramos": [
+        "Giro de la terminal",
+        "Borde de nube",
+        "Despejado hasta el horizonte"
+      ]
+    },
+    {
+      "id": "globo_flexible",
+      "grupo": "aire",
+      "nombre": "Globos dirigibles flexibles",
+      "pista": "Maratón de los tejados",
+      "sonido": "motor_helicoptero",
+      "ritmo": 254,
+      "reserva": 2,
+      "premio": 160,
+      "tramos": [
+        "Rodeo del campanario",
+        "Cable del tranvía",
+        "Brisa del puerto"
+      ]
+    },
+    {
+      "id": "zepelin",
+      "grupo": "aire",
+      "nombre": "Zepelines",
+      "pista": "Cordillera azul",
+      "sonido": "motor_avioneta",
+      "ritmo": 176,
+      "reserva": 3,
+      "premio": 230,
+      "tramos": [
+        "Círculo del glaciar",
+        "Puerto de montaña",
+        "Viento de altura"
+      ]
+    }
+  ]
+}

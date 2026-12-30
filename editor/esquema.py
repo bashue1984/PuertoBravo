@@ -2086,5 +2086,10 @@ esquema_ferias_vivas.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_almacenamiento, esquema_proveedores  # noqa: E402
 esquema_almacenamiento.aplicar(ESQUEMAS, SECCIONES)
 esquema_proveedores.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_arena_aurora, esquema_carreras_epocas, esquema_flota_viajera, esquema_hogar_aurora  # noqa: E402
+esquema_arena_aurora.agregar(ESQUEMAS, SECCIONES)
+esquema_carreras_epocas.agregar(ESQUEMAS, SECCIONES)
+esquema_flota_viajera.agregar(ESQUEMAS, SECCIONES)
+esquema_hogar_aurora.agregar(ESQUEMAS, SECCIONES)
 from . import esquema_colecciones_vivas  # noqa: E402
 esquema_colecciones_vivas.aplicar(ESQUEMAS, SECCIONES)

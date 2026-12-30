@@ -91,24 +91,29 @@ def _casilla(xy, mapa, inicio):
 
 class Expedicion(senderos.Senda):
     ambiente_meridiano = True
+    sectores = SECTORES
+
+    def guia_orbital(self):
+        return _ayuda(self.p)
 
     def __init__(self, p, d, mapas, reglas, vigente, agradecer):
         self.d, self.mapas, self.reglas, self.agradecer = d, mapas, reglas, agradecer
         self.p, self.vigente = p, vigente
-        self.tripulacion = tripulacion_orbita.Tripulacion(self, SECTORES)
+        self.tripulacion = tripulacion_orbita.Tripulacion(self, self.sectores)
         for k, minimo in (("salud", 1), ("energia", 0)):
             if type(d.get(k)) is not int or not minimo <= d[k] <= 100:
                 d[k] = 100
         sector = d.get("sector")
-        self.cargar(sector if type(sector) is int and 0 <= sector < len(SECTORES) else 0)
+        self.cargar(sector if type(sector) is int and 0 <= sector < len(self.sectores) else 0)
 
     def cargar(self, sector):
-        m = self.mapas[SECTORES[sector]]
+        m = self.mapas[self.sectores[sector]]
         misiones = (tr("Una señal se apaga entre los asteroides. Activa la radio de socorro."),
                     tr("El remolcador ha perdido presión. Abre la cabina de rescate."),
                     tr("La última cosecha se seca. Lleva dos unidades de agua al invernadero."),
                     tr("El convoy espera en la oscuridad. Repara el faro con dos materiales y dos piezas."))
-        ruta = (m["id"], tr(m["nombre"]), misiones[sector], m["filas"], [(tr(s), "") for s in m["paradas"]])
+        inicio = tr(m["vida" if self.d.get("repatriacion") else "mision"]) if "mision" in m and "vida" in m else misiones[sector]
+        ruta = (m["id"], tr(m["nombre"]), inicio, m["filas"], [(tr(s), "") for s in m["paradas"]])
         super().__init__(self.p, ruta, self.vigente)
         d = self.d
         d["sector"] = sector
@@ -138,7 +143,7 @@ class Expedicion(senderos.Senda):
             return self.app.cerrar(self)
         if self.primera:
             self.primera = False
-            self.leer(self.titulo + ". " + self.introduccion + " " + _ayuda(self.p))
+            self.leer(self.titulo + ". " + self.introduccion + " " + self.guia_orbital())
         else:
             self.leer()
 
@@ -181,7 +186,7 @@ class Expedicion(senderos.Senda):
             return
         self.pasos.clear()
         if k == pygame.K_F1:
-            return self.anunciar(self.introduccion + " " + _ayuda(self.p))
+            return self.anunciar(self.introduccion + " " + self.guia_orbital())
         if k == pygame.K_p:
             sector = self.clave
             return prisiones_epocas.abrir(self.p, sector, lambda: self.vigente() and self.clave == sector)

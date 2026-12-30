@@ -63,7 +63,8 @@ def _resolver(p, q):
 def paso(p, dt):
     """Un aviso local con desenlace aplazado. No crea ni consume balizas, favores ni escoltas."""
     s = p.sis.nucleo
-    if (not p.cfg["sucesos"] or p.mundo.tipo != "ciudad" or not p.sis.socorro.calle()
+    if (p.j.comunidad.nucleo.get("alianza_alienigena", {}).get("aurora", {}).get("repatriacion")
+            or not p.cfg["sucesos"] or p.mundo.tipo != "ciudad" or not p.sis.socorro.calle()
             or p.mision or p.trabajo or p.guerra or p.vuelo_alt() or p.caida):
         s._auxilio_visitante = None
         return

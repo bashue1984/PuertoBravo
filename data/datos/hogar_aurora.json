@@ -1,0 +1,92 @@
+{
+  "hogar_aurora": [
+    {
+      "id": "delta",
+      "nombre": "El delta de las campanas",
+      "filas": [
+        "0...1..#2",
+        ".##.#....",
+        "...3..##.",
+        "#.#.##...",
+        "..#....4."
+      ],
+      "paradas": [
+        "Compuerta del canal",
+        "Estación de recarga",
+        "Taller entre épocas",
+        "Enlace al siguiente distrito"
+      ],
+      "mision": "Recupera el canal para abrir la ruta de regreso.",
+      "hecho": "El canal se abre. Al otro lado responden las campanas.",
+      "vida": "Destellos bajo el agua marcan el paso de los transbordadores.",
+      "enemigos": 1,
+      "tripulante": "Lúa"
+    },
+    {
+      "id": "diques",
+      "nombre": "Diques de nácar",
+      "filas": [
+        "....#...4",
+        ".#2...##.",
+        "0..#..1..",
+        "##.#.##..",
+        "...3....#"
+      ],
+      "paradas": [
+        "Torre de la barrera",
+        "Estación de recarga",
+        "Taller entre épocas",
+        "Enlace al siguiente distrito"
+      ],
+      "mision": "Repara la barrera antes de que vuelva la marea.",
+      "hecho": "La barrera aguanta. La marea ya no alcanzará las viviendas.",
+      "vida": "Los niños hacen rodar conchas por la pasarela.",
+      "enemigos": 2,
+      "tripulante": "Terek"
+    },
+    {
+      "id": "jardines",
+      "nombre": "Jardines de ceniza",
+      "filas": [
+        "..2...#.3",
+        ".###..#..",
+        "..1..#...",
+        "0.#...##.",
+        "..#..4..."
+      ],
+      "paradas": [
+        "Banco de semillas",
+        "Estación de recarga",
+        "Taller entre épocas",
+        "Enlace al siguiente distrito"
+      ],
+      "mision": "Despierta las semillas del banco de cultivos.",
+      "hecho": "Las primeras raíces atraviesan la ceniza.",
+      "vida": "Los cosechadores llenan el primer mercado del valle.",
+      "enemigos": 3,
+      "tripulante": "Sedra"
+    },
+    {
+      "id": "tres_soles",
+      "nombre": "Puerto de los tres soles",
+      "filas": [
+        "0..#....2",
+        "..3..##..",
+        "#.#..1#..",
+        "..#.#....",
+        ".4.....#."
+      ],
+      "paradas": [
+        "Guía de aterrizaje",
+        "Estación de recarga",
+        "Taller entre épocas",
+        "Canal de regreso"
+      ],
+      "mision": "Enciende la guía de aterrizaje del convoy.",
+      "hecho": "Tres haces de luz marcan la pista.",
+      "vida": "Los pilotos comparten historias entre las gradas y los hangares.",
+      "enemigos": 3,
+      "tripulante": "Corin"
+    }
+  ]
+}

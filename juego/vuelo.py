@@ -151,7 +151,7 @@ def configurar(datos):
 
 def aeronave(modelo):
     """Cómo vuela un modelo: lo que digan los datos o, si no está, algo razonable sacado de su velocidad."""
-    a = AERONAVES.get(modelo.get("id"))
+    a = modelo.get("vuelo_viajero") or AERONAVES.get(modelo.get("id"))
     if not a and modelo.get("familia_local") == modelo.get("id"):
         a = nave_alienigena.PERFILES.get(modelo.get("id"))
     if not a and modelo.get("familia_local") in AERONAVES:

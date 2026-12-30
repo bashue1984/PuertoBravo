@@ -81,7 +81,10 @@ def test_caballo_propio_come_y_bebe_en_el_hipodromo_y_vuelve_en_la_partida(robot
     assert EQ.tipo(q.j.veh) == "caballo" and EQ.resumen(q, q.j.veh) == resumen
     assert q.j.veh.nombre == "Lucero"
     q.app.pila[:] = [q]
+    q.cfg["menu_bajar_vehiculo"] = True
     robot.tecla(pygame.K_f)
+    assert "inventario" in q.app.pila[-1].titulo.lower()
+    elegir(robot, "No")
     assert not q.j.veh
     llamar(robot, q, "Caballo")
     assert EQ.tipo(q.j.veh) == "caballo" and len([u for u in q.vehiculos if EQ.tipo(u)]) == 1

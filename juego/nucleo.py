@@ -31,6 +31,9 @@ class Nucleo(Subsistema):
             d["miembros"] = {}
         return d
 
+    def al_subir_nave(self):
+        AA.hogar_aurora.embarcar(self.p, AA.estado(self.p))
+
     def acuerdo_alienigena(self, cuerpo):
         """Sin postura propia se aplican los requisitos habituales de afecto."""
         lado = (cuerpo or {}).get("bando_alienigena")
