@@ -9,6 +9,7 @@ import math
 import uuid
 
 from .i18n import tr
+from . import reservas_locales as RL
 from .energia_vehiculos import local
 from . import sistemas, ajustes_vehiculo, vehiculos_vista as VV, vuelo_actor_estado as VE
 from . import recursos_infinitos as RI
@@ -290,6 +291,9 @@ def npc_motor(p, v, dt):
     if v.rv_asistencia == 0:
         from . import combustible
         if sin_fuel:
+            if not v.modelo.get("electrico") and not RL.entrega_publica(p):
+                v.rv_asistencia = 60.
+                return True
             if _aire(p, v):
                 v.queroseno = min(100., v.queroseno + combustible.LITROS_ASISTENCIA)
                 if getattr(v, "volando", False):
@@ -530,7 +534,8 @@ def cabina_antes(c, dt):
     c.v = 0.
     if r["rv_asistencia"] == 0:
         from .combustible import LITROS_ASISTENCIA
-        r["litros"] = min(160.,r["litros"]+LITROS_ASISTENCIA) if seco else r["litros"]
+        if seco and RL.repostar(p, 0):
+            r["litros"] = min(160., r["litros"] + LITROS_ASISTENCIA)
         r["km_revision"],r["rv_averiado"] = r["km"],False
     return True
 

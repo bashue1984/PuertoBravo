@@ -29,7 +29,7 @@ import random
 
 from . import gente as G
 from . import identidad_prision as IP
-from . import custodia_prision, tribunal_penal
+from . import custodia_prision, deudas_civiles, tribunal_penal
 from .ajustes import Ajustes, quien_es
 
 AJ = Ajustes("justicia", {
@@ -723,12 +723,13 @@ class Justicia:
         return " ".join(partes)
 
     # ------------------------------------------------------------------ la cárcel
-    def jus_ingresar(self, dias, preventiva=False, *, ejecucion=False):
+    def jus_ingresar(self, dias, preventiva=False, *, ejecucion=False, deudores=False):
         """Entras en Monteferro: con una condena de tantos días o en prisión provisional hasta el juicio."""
         from . import menus_justicia as MJ
         d, j = self.jus(), self.j
-        d["ingresos"] = int(d.get("ingresos", 0)) + 1
-        j.stats["ingresos_prision"] = j.stats.get("ingresos_prision", 0) + 1
+        if not deudores:
+            d["ingresos"] = int(d.get("ingresos", 0)) + 1
+            j.stats["ingresos_prision"] = j.stats.get("ingresos_prision", 0) + 1
         companeros = self.jus_presos_modulo()
         celda = random.choice(companeros)["id"] if companeros else ""
         dani = next((x for x in companeros if x.get("conoce") and x["conoce"] == j.personaje), None)
@@ -736,7 +737,9 @@ class Justicia:
             celda = dani["id"]
         d["preso"] = {"desde": self.dia, "dias": int(dias), "preventiva": bool(preventiva), "conducta": AJ("conducta_inicial"), "redimidos": 0.0,
                       "taller_dia": -1, "taller_dias": 0, "celda": celda, "banda": "", "aislado": -1, "peculio": 0, "hoy": {}, "visita": -1, "incidente": -1}
-        if ejecucion and not preventiva:
+        if deudores:
+            d["preso"]["deudores"] = True
+        elif ejecucion and not preventiva:
             d["preso"]["ejecucion"] = True
         self._jus_a_la_carcel()
         self.sis.prision_fuera.entras()
@@ -903,8 +906,9 @@ class Justicia:
         d["preso"] = None
         if not fuga:
             custodia_prision.devolver(self, salida=True)
-            d["salida"] = self.dia
-            j.stats["dias_prision"] = j.stats.get("dias_prision", 0) + max(0, self.dia - int(preso.get("desde", self.dia)))
+            if not preso.get("deudores"):
+                d["salida"] = self.dia
+                j.stats["dias_prision"] = j.stats.get("dias_prision", 0) + max(0, self.dia - int(preso.get("desde", self.dia)))
         self._jus_parar_bucle()
         self._jus_cerrar_menu()
         if not silencio:
@@ -933,7 +937,8 @@ class Justicia:
             MJ.juicio(self, desde_prision=True)
             return True
         salida = self.jus_salida_dia(preso)
-        if salida is not None and (self.dia > salida or (self.dia == salida and self.reloj >= AJ.entero("salida_hora") * 60)):
+        pagado = preso.get("deudores") and not deudas_civiles.saldo(self)
+        if pagado or salida is not None and (self.dia > salida or (self.dia == salida and self.reloj >= AJ.entero("salida_hora") * 60)):
             if _prision_prologo(self):
                 if getattr(self, "_prision_saliendo", False):
                     return True

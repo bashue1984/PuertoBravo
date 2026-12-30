@@ -1,5 +1,5 @@
 """Obras locales de viajes por turnos. No mueven el reloj ni el GPS de la calle."""
-from . import estado_redes as ER, espiritu_estado
+from . import estado_redes as ER, espiritu_estado, ecologia_local, recursos_mineros, menus_industrias
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -58,4 +58,7 @@ def opciones(p, anio, vigente):
         menu = Menu(p.app, titulo, filas)
         p.app.abrir(menu)
 
-    return [Opcion(titulo, abrir, ayuda=ayuda)]
+    return ([Opcion(titulo, abrir, ayuda=ayuda)]
+            + ecologia_local.opciones_epoca(p, anio, vigente)
+            + recursos_mineros.opciones_epoca(p, anio, vigente)
+            + menus_industrias.opciones_epoca(p, anio, vigente))

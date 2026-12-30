@@ -5,7 +5,7 @@ import math
 import pygame
 
 from . import ciclo_vida as C, combate_interiores as CI, edad_velocidad as EV
-from . import justicia as J, menus_justicia as MJ, menus_juego, economato
+from . import justicia as J, menus_justicia as MJ, menus_juego, economato, casas_trabajo
 from . import infancia_familia as F, plano_prision, pacifismo
 from . import control_actor as A, justicia_npc as JN, necesidades_npc as N
 from . import posesion_estado as PE, nucleo_estado as NE
@@ -1098,7 +1098,11 @@ class Visita(Escena):
                       ayuda=tr("Usa este servicio sin reanudar la condena. Se respetan los horarios del módulo."))
                for z in zonas(p) if z["accion"] in ("taller", "comedor", "visitas", "patio", "celda")]
         if self.visita is not None:
-            ops.append(economato.opcion(p, self.visita, lambda: m in self.app.pila and self.vigente_en(self.app.pila[-1])))
+            def presente():
+                return m in self.app.pila and self.vigente_en(self.app.pila[-1])
+
+            ops.append(economato.opcion(p, self.visita, presente))
+            ops.extend(casas_trabajo.opciones_modulo(p, self.visita, presente))
         ops.extend([Opcion(tr("Tus compañeros del módulo"), elegir,
                            ayuda=tr("Habla con esta persona y consulta los favores disponibles.")),
                     Opcion(tr("Volver"), lambda: self.app.cerrar(m))])

@@ -1,6 +1,6 @@
 """Prisiones de viaje. La condena local no altera la justicia ni los objetivos de la calle."""
 from . import ciclo_vida as C, equipo_especial, espiritu_estado as E, pacifismo, proteccion_jugador as PJ
-from . import senderos, trato_prision, tribunal_penal
+from . import casas_trabajo, senderos, trato_prision, tribunal_penal
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -156,6 +156,7 @@ class Prision(senderos.Senda):
             if turnos:
                 self.d["turnos"] = turnos - 1
                 return self.leer()
+            self.d.pop("deudores", None)
             self.d.update(turnos=fuga or self.f["turnos"], fuga=0)
             self.d.pop("interrogatorio", None)
             aviso = trato_prision.ingreso(self.p, self.d)
@@ -167,7 +168,19 @@ class Prision(senderos.Senda):
         texto = tr("Esperar un turno") if turnos else tr("Cumplir condena local")
         if fuga:
             texto = tr("Presentarte al guardia tras la fuga. Vuelven a detenerte.")
-        menu = Menu(self.app, self.nombre(1), [Opcion(texto, actuar, ayuda=self.introduccion)])
+
+        def libre():
+            return self.vigente() and menu in self.app.pila and self.pos == self.puntos[1] and self.d["turnos"] == turnos
+
+        def dar_alta(mercado):
+            if libre() and self.app.pila[-2:] == [menu, mercado] and self.d.pop("deudores", False):
+                self.app.cerrar(mercado)
+                self.app.cerrar(menu)
+                self.salir(tr("El guardia abre la puerta del módulo de deudores."))
+
+        filas = [Opcion(texto, actuar, ayuda=self.introduccion)]
+        filas.extend(casas_trabajo.opciones_epoca(self.p, self.f, self.d, libre, dar_alta))
+        menu = Menu(self.app, self.nombre(1), filas)
         self.app.abrir(menu)
 
     def tribunal(self, parada, ingreso=""):

@@ -22,7 +22,7 @@ from . import duelos
 from . import encuentros
 from . import contactos_carcel, favores_prision, edad_velocidad as EV
 from . import identidad_prision as IP, nucleo_estado as NE, pactos_penal, romance_penal, tiempo_juntos, trato_universal
-from . import espera_prision, servicios_calle, economato, locutorio
+from . import espera_prision, servicios_calle, economato, locutorio, casas_trabajo, deudas_civiles
 
 
 class Escena(Ceremonia):
@@ -282,7 +282,9 @@ def ingreso(p):
     frases = AJ.lista("frases_ingreso")
     for k, t in enumerate(frases):
         e.dice(0.5 if k == 0 else _seg("medio"), tr("el ingreso"), hueco(t), son="cancela_prision" if k == 0 else None)
-    if int(d.get("ingresos", 1)) <= 1 and j.personaje == "dani":
+    if preso.get("deudores"):
+        e.dice(_seg("medio"), tr("el funcionario"), casas_trabajo.condiciones())
+    elif int(d.get("ingresos", 1)) <= 1 and j.personaje == "dani":
         e.frase(_seg("medio"), tr("el funcionario"), "frases_ingreso_dani")
     elif int(d.get("ingresos", 1)) > 1:
         e.frase(_seg("medio"), tr("el funcionario"), "frases_ingreso_otra")
@@ -292,7 +294,7 @@ def ingreso(p):
         if x.get("conoce") and x["conoce"] == j.personaje and x["reencuentro"]:
             e.dice(_seg("medio"), tr("la celda"), hueco(random.choice(x["reencuentro"])))
             p.jus_sumar_confianza(x["id"], 30)
-    incidente = trato_prision.ingreso(p, preso)
+    incidente = "" if preso.get("deudores") else trato_prision.ingreso(p, preso)
     if incidente:
         e.dice(_seg("medio"), tr("el ingreso"), incidente)
     e.final = lambda: _estado_preso_txt(p)
@@ -330,6 +332,9 @@ def _estado_preso_txt(p):
         c = p.jus_causa()
         return tr("Prisión provisional: tu juicio es el {dia}.").format(dia=p.fecha_txt(c["juicio"])) if c else tr("Prisión provisional.")
     salida_ = p.jus_salida_dia(preso)
+    if preso.get("deudores"):
+        return tr("Prisión de deudores. Quedan {saldo}. Sales al pagar o el {dia}.").format(
+            saldo=euros_txt(deudas_civiles.saldo(p)), dia=p.fecha_txt(salida_))
     return tr("Te quedan {dias}: sales el {dia}.").format(dias=dias_txt(max(0, salida_ - p.dia)), dia=p.fecha_txt(salida_))
 
 
@@ -370,6 +375,7 @@ def opciones_personales(p, menu):
     ingreso = p.jus_preso()
     return [
         economato.opcion(p, ingreso, lambda: ingreso is p.jus_preso() and menu() in p.app.pila),
+        *casas_trabajo.opciones_modulo(p, ingreso, lambda: menu() in p.app.pila),
         Opcion(tr("Teléfono (M)"), lambda: pulsar(pygame.K_m), ayuda=ayuda_personal(p)),
         Opcion(tr("Abrir el ordenador portátil"), lambda: pulsar(pygame.K_m, pygame.KMOD_SHIFT),
                ayuda=tr("Si tienes uno: las mismas aplicaciones que el móvil, cada una en el aparato que elijas. Al volante, solo con el vehículo parado.")),
@@ -860,8 +866,10 @@ def taller(p):
         return
     p.son("taller_carcel", cat="interfaz", vol=0.6)
     texto = AJ.frase("frases_taller")
-    _trabajar(p, preso)
-    texto += " " + AJ.frase("frases_taller_paga", euros=euros_txt(AJ.entero("taller_paga")))
+    neto = _trabajar(p, preso)
+    texto += " " + AJ.frase("frases_taller_paga", euros=euros_txt(neto))
+    if preso.get("deudores"):
+        texto += " " + casas_trabajo.recibo(p, AJ.entero("taller_paga") - neto)
     if int(preso["taller_dias"]) == AJ.entero("taller_certificado"):
         texto += " " + AJ.frase("frases_certificado")
         p.son("diploma", cat="interfaz")
@@ -873,9 +881,12 @@ def taller(p):
 def _trabajar(p, preso):
     preso["taller_dia"] = p.dia
     preso["taller_dias"] = int(preso.get("taller_dias", 0)) + 1
-    preso["peculio"] = int(preso.get("peculio", 0)) + AJ.entero("taller_paga")
+    paga = AJ.entero("taller_paga")
+    neto = deudas_civiles.abonar(p, paga) if preso.get("deudores") else paga
+    preso["peculio"] = int(preso.get("peculio", 0)) + neto
     p.jus_conducta(AJ("taller_conducta"))
     p.j.stats["taller_carcel"] = p.j.stats.get("taller_carcel", 0) + 1
+    return neto
 
 
 def quien_visita(p, rng=random):

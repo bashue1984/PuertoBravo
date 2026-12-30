@@ -160,7 +160,7 @@ def _menu(p, d):
                     filas.append(Opcion(tr("Sacrificar {animal} de la granja").format(animal=ganaderia.cuantos(sp, 1)), hacer(sacrificar, sp["id"]), ayuda=d["desc"]))
             if len(filas) == 2:
                 filas.append(Opcion(tr("Trae ganado adulto de tu granja."), ayuda=d["desc"]))
-            return filas
+            return filas + _empleo(p, d, hacer)
         requisitos = ", ".join(tr("{nombre}, {n}").format(nombre=p.producto(i)["nombre"], n=n) for i, n in Counter(d["ingredientes"]).items())
         filas.append(Opcion(tr("Producir una tanda con lo que llevas. {ingredientes}").format(ingredientes=requisitos), hacer(producir), ayuda=d["desc"]))
         if k in ("f_carne", "f_leche"):
@@ -173,7 +173,7 @@ def _menu(p, d):
             filas.append(Opcion(tr("Recoger {lote}").format(lote=p.lote_txt(lote)), hacer(retirar, lote, False), ayuda=tr("Te llevas lo que quepa. Lo demás se queda aquí.")))
             filas.append(Opcion(tr("Vender {lote} por {e}").format(lote=p.lote_txt(lote), e=euros(lote["n"] * d["venta"])),
                                 hacer(retirar, lote, True), ayuda=tr("Cobra por el lote entero y lo retira del almacén.")))
-        return filas
+        return filas + _empleo(p, d, hacer)
     m = Menu(app, nombre, opciones, intro=d["desc"])
     app.abrir(m)
 
@@ -188,3 +188,78 @@ def opcion(p):
         p.app.abrir(Menu(p.app, tr("Fábricas de alimentos"), opciones))
     return Opcion(tr("Fábricas de alimentos"), abrir,
                    ayuda=tr("Localiza la planta, cómprala y lleva ingredientes para producir, vender o recoger. Cada fábrica necesita agua y luz."))
+
+
+def _tarifa(d):
+    if d["id"] == "f_matadero":
+        return 5
+    return max(1, d["unidades"] * d["venta"] // 2)
+
+
+def _empleo(p, d, hacer):
+    f = _propias(p)[d["id"]]
+
+    def contratar(p, d, tarea):
+        if not _cerca(p, d):
+            return ""
+        f.update(empleo=tarea, informe="")
+        return tr("Turnos actualizados.")
+
+    ayuda = tr("Un turno por día en esta localidad. No se cobra si falta agua, luz, dinero o materia prima.")
+    filas = []
+    if f.get("empleo"):
+        filas.append(Opcion(tr("Cancelar los turnos. {informe}").format(
+            informe=f.get("informe") or tr("Equipo contratado")), hacer(contratar, ""), ayuda=ayuda))
+    elif d["id"] == "f_matadero":
+        for sp in ganaderia.ESPECIES:
+            if p.sis.ganaderia.activa() and p.sis.ganaderia.adultos(sp["id"]):
+                filas.append(Opcion(tr("Contratar para procesar un animal al día. {animal}, {e}").format(
+                    animal=ganaderia.cuantos(sp, 1), e=euros(_tarifa(d))), hacer(contratar, sp["id"]), ayuda=ayuda))
+    else:
+        filas.append(Opcion(tr("Contratar para abastecer, producir y vender. Coste diario {e}").format(
+            e=euros(_tarifa(d))), hacer(contratar, "proveedor"), ayuda=ayuda))
+        if d["id"] in ("f_leche", "f_carne"):
+            filas.append(Opcion(tr("Contratar con materias de tu granja. Coste diario {e}").format(
+                e=euros(3)), hacer(contratar, "granja"), ayuda=ayuda))
+    return filas
+
+
+def jornada(p):
+    propias = R.zona(p).get("fabricas")
+    if not propias:
+        return
+    for d in catalogo(p):
+        f = propias.get(d["id"])
+        if not f or not f.get("empleo") or f.get("ultimo_turno") == p.dia:
+            continue
+        f["ultimo_turno"] = p.dia
+        f["informe"] = _turno(p, d, f)
+
+
+def _turno(p, d, f):
+    if not R.suministro(p, "luz") or not R.suministro(p, "agua"):
+        return tr("Sin suministro.")
+    g, tarea = p.sis.ganaderia, f["empleo"]
+    coste = 3 if tarea == "granja" else _tarifa(d)
+    if p.j.dinero < coste:
+        return tr("Sin fondos.")
+    if d["id"] == "f_matadero":
+        if not g.activa() or g.adultos(tarea) <= 0 or g.retirada(tarea, 1):
+            return tr("No hay ganado apto.")
+        if not p.pagar(coste):
+            return ""
+        texto = g.sacrificar(tarea)
+        f["tandas"] += 1
+        return texto
+    origen = {"f_leche": "leche", "f_carne": "carne"}.get(d["id"])
+    cantidad = len(d["ingredientes"])
+    if tarea == "granja" and (not origen or not g.activa() or g.existencias(origen) < cantidad):
+        return tr("No hay suficiente materia prima en tu granja.")
+    if not p.pagar(coste):
+        return ""
+    if tarea == "granja":
+        g.quitar(origen, cantidad)
+    ingreso = d["unidades"] * d["venta"]
+    f["tandas"] += 1
+    p.dar_dinero(ingreso)
+    return tr("Tanda vendida. Beneficio {e}.").format(e=euros(ingreso - coste))

@@ -832,6 +832,7 @@ class Compra:
             lote["n"] = int(lote["n"]) - 1
             if lote["n"] <= 0:
                 lista.remove(lote)
+        aparatos_casa.gastar_gas(self, casa, r)
         self.pasar_horas(minutos(self, casa, r) / 60.0)
         equipada = "cocina" in sistemas.muebles_de(j, casa)
         practica = max(0.0, min(100.0, float(j.cocina_practica or 0.0)))

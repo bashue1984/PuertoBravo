@@ -6,7 +6,7 @@ from . import ciclo_vida as C, espiritu_estado, posesion_estado, compra_actor as
 from .i18n import tr
 from .compra import AJ as COCINA, cesta_tienda
 from .cesta_compras import CestaCompras, repartir
-from . import inventario_lotes as L
+from . import inventario_lotes as L, menus_industrias
 from .menus import Menu, Opcion
 
 
@@ -117,7 +117,14 @@ class Compras:
             return True
         pedido = copy.deepcopy(self._pedido(s))
         productos = {ident: copy.deepcopy(p.producto(ident)) for ident in pedido}
+        departamentos = []
+        if s.l.tipo == "tienda" and not posesion_estado.activa(p):
+            departamentos = menus_industrias.mostrador(p, lambda: self.vigente(s, firma, punto)
+                                                       and self.sistema.dependiente(s) is dependiente)
         if not pedido:
+            if departamentos:
+                p.app.abrir(Menu(p.app, s.l.nombre, departamentos))
+                return True
             p.decir(tr("Tu pedido está vacío. Elige productos en las estanterías antes de pagar."), True)
             return True
         if any(prod is None for prod in productos.values()):
@@ -166,6 +173,7 @@ class Compras:
                    ayuda=tr("Compra una vez el pedido mediante la caja nativa. Conserva precios, disponibilidad, capacidad y caducidad.")),
             Opcion(tr("Vaciar el pedido"), vaciar, ayuda=tr("Descarta el pedido pendiente sin mover dinero ni objetos.")),
             self._todo(s, valido, cerrar),
+            *departamentos,
         ], espiritu=posesion_estado.activa(p))
         p.app.abrir(pantalla)
         return True

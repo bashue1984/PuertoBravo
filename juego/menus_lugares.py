@@ -33,7 +33,7 @@ from . import motos
 from . import golpes
 from . import menus_honrado as mh
 from . import mochila
-from . import vestuario
+from . import vestuario, menus_industrias
 from . import guardar_escaso
 from . import contratos
 from . import navegacion_interiores, acceso_vehiculo
@@ -960,6 +960,7 @@ def ropa(p, l):
     """La tienda de ropa: ropa por estilos, calzado y complementos (vestuario.py), la cesta (cesta_ropa.py) y la mochila grande."""
     p.sis.cesta_ropa.entrar()
     ops = vestuario.menu_tienda(p, l, Menu, Opcion, _menu)
+    ops += menus_industrias.tienda(p, "prendas")
     ops.append(Opcion(tr("Vestirte con lo que ya tienes"), lambda: vestuario.menu_vestirte(p, l),
                       ayuda=tr("Lo que has comprado alguna vez es tuyo: aquí, o en tus casas, te lo pones sin pagar.")))
     ops += mochila.opcion_mochila_grande(p, lambda: None)

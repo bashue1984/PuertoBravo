@@ -3,6 +3,7 @@ from . import maquinas_limpieza, saneamiento, menus_charla, produccion_alimentos
 from . import redes_urbanas as R, hacienda_local as HL
 from .i18n import tr
 from .menus import Menu, Opcion
+from . import recursos_mineros, reservas_locales as RL, ecologia_local, casas_trabajo, industrias, menus_industrias
 from .formato import euros
 
 
@@ -43,9 +44,9 @@ def abrir(p):
 
     def repostar():
         r = R.red(p)
-        if r.get("hasta", 0) > R.fecha(p):
+        if RL.infinito(p) or r.get("hasta", 0) > R.fecha(p):
             return informar(tr("Aún tienes combustible."))
-        if not R.construir_gratis(p) and not p.pagar(35):
+        if not RL.repostar(p, 0 if R.construir_gratis(p) else 35):
             return
         r["hasta"] = R.fecha(p) + 7
         informar(tr("Combustible para siete días."))
@@ -57,9 +58,12 @@ def abrir(p):
             ayuda = tr("Solo para ti en este mapa. Los planos aprendidos sirven en todas las épocas. El satélite necesita electricidad.")
             if k in r.get("equipo", ()):
                 if k == "grupo":
+                    if RL.infinito(p):
+                        filas.append(Opcion(tr("Grupo electrógeno, combustible ilimitado"), ayuda=ayuda))
+                        continue
                     dias = max(0, r.get("hasta", 0) - R.fecha(p))
                     texto = tr("Repostar el grupo. Quedan {dias} días. {coste}").format(
-                        dias=dias, coste=euros(0 if R.construir_gratis(p) else 35))
+                        dias=dias, coste=euros(0 if R.construir_gratis(p) or RL.propio(p) else 35))
                     filas.append(opcion(texto, repostar, tr("Repón el combustible cuando se agote.")))
                 else:
                     filas.append(Opcion(tr("{nombre}, en propiedad").format(nombre=nombre), ayuda=ayuda))
@@ -186,11 +190,25 @@ def abrir(p):
                 opcion(propio, lambda: app.abrir(Menu(app, propio, privados)), tr("Monta tu propia red para los cortes.")),
                 opcion(tr("Saneamiento, alcantarillas y turnos"), lambda: saneamiento.abrir(p),
                        tr("Recogida de basura, limpieza, jardinería y alcantarillado.")),
+                recursos_mineros.opcion(p),
                 maquinas_limpieza.opcion(p),
                 produccion_alimentos.opcion(p),
+                menus_industrias.opcion(p),
+                ecologia_local.opcion(p),
+                casas_trabajo.opcion(p),
                 opcion(potencia, lambda: informar(estado()), tr("Intro compara tus suministros con los públicos."))]
 
     if vigente():
         app.abrir(Menu(app, tr("Servicios urbanos"), filas))
     else:
         p.decir(tr("Vuelve a la calle para usar este servicio."), True)
+
+
+def dia(p):
+    """La jornada de producción pertenece a la localidad y a la época en curso."""
+    if not R.disponible(p) or p.mundo.tipo == "recinto":
+        return
+    ecologia_local.dia(p)
+    recursos_mineros.dia(p)
+    industrias.comercio_diario(p)
+    produccion_alimentos.jornada(p)

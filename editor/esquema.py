@@ -2071,3 +2071,9 @@ esquema_emisoras_locales.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_infancia_compras  # noqa: E402
 esquema_infancia_compras.aplicar(ESQUEMAS, SECCIONES)
 
+from . import esquema_ecologia_local  # noqa: E402
+esquema_ecologia_local.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_recursos_mineros  # noqa: E402
+esquema_recursos_mineros.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_industrias  # noqa: E402
+esquema_industrias.aplicar(ESQUEMAS, SECCIONES)

@@ -24,6 +24,7 @@ datos (foro_183.json: astillero y mejoras_barco) y en el editor de mods. En un s
 from . import contenido
 from .biblioteca import factor_taller
 from .i18n import tr
+from . import reservas_locales as RL
 from .iglesias import hora_dicha
 import math
 
@@ -323,8 +324,8 @@ class Astillero:
         n = cap - hay
         if n < 0.5:
             return False, tr("El depósito está lleno.")
-        euros = max(1, int(round(n * AJ("precio_litro"))))
-        if not self.pagar(euros):
+        euros = 0 if RL.propio(self) else max(1, int(round(n * AJ("precio_litro"))))
+        if not RL.repostar(self, euros):
             return False, ""
         b["litros"] = round(cap, 1)
         self.son("repostar", cat="interfaz")
