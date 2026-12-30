@@ -10,7 +10,7 @@ from . import justicia
 from . import menus_justicia
 from . import menus_mejoras
 from . import menus_familia, menus_mente_vida
-from . import menus_poder
+from . import menus_poder, menus_conservacion
 
 
 def _decir(p, t, error=False):
@@ -427,6 +427,8 @@ def menu_presupuesto(p, mid):
         if HL.vigente(p, mid):
             lista.append(Opcion(tr("Hacienda municipal y donativos"), lambda: HL.abrir(p, mid),
                                 ayuda=tr("Consulta los precios, elige entre impuestos y donativos o aporta dinero de tu bolsillo.")))
+        if HL.mandato(p) == mid and menus_conservacion.disponible(p):
+            lista.append(menus_conservacion.opcion(p))
         for pa in AL.PARTIDAS:
             if pa["id"] == "impuestos" and HL.voluntaria(p, mid):
                 continue

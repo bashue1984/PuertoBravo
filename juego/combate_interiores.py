@@ -9,6 +9,7 @@ from contextlib import contextmanager
 
 import pygame
 
+from . import impactos_urbanos as IU
 from .edificios import es_edificio
 from .entidades import Objeto, Persona
 from .i18n import tr
@@ -165,6 +166,9 @@ def abrir(p, l, *, continuacion=None, forzada=False):
         p.decir(tr("Para combatir dentro, entra a pie o activa el truco de edificios desde el vehículo. Solo en una partida local."), True)
         return False
     if continuacion is None and not epocas.comprobar_destino(p, l, entrada=True):
+        return False
+    if continuacion is None and (aviso := IU.cierre(p, l)):
+        p.decir(aviso, True)
         return False
     if continuacion is None and not forzada and not p.sis.interiores_fisicos.permite_entrada(l):
         return False

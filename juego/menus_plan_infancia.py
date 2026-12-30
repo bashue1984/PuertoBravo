@@ -102,7 +102,7 @@ def ajustes(s, origen, *, revisar=False):
                     nombre = tr("Estudiar en casa durante primaria y secundaria")
                 ops.append(Opcion(tr("{actividad}: {estado}").format(actividad=nombre, estado=_si(R.via(ident) in R.seleccion(s))),
                                   lambda ident=ident: cambiar(ident),
-                                  ayuda=tr("La compra automática lleva a casa todos los productos aptos. Si falta dinero, la tienda te apunta la diferencia.") if s.p.sis.infancia_compras.ficha(ident) else
+                                  ayuda=tr("La compra automática lleva a casa todos los productos aptos. Si falta dinero, la tienda te apunta la diferencia.") if ident == "visita_jugueteria" or s.p.sis.infancia_compras.ficha(ident) else
                                   tr("Terminar turno repite esta actividad cuando esté disponible. Conserva los requisitos de edad y horario. Solo recibe su recompensa una vez por año.")))
             for k, nombre in _extras().items():
                 if k in claves:
@@ -151,8 +151,8 @@ def plan_prision(s, origen):
     if not _vigente(s, origen):
         return
     p = s.p
-    fichas = s.p.datos.get("infancia_actividades", [])
-    tiendas = [f["id"] for f in fichas if p.sis.infancia_compras.ficha(f["id"]) is not None]
+    fichas = [f for f in p.datos.get("infancia_actividades", []) if s.habilitada(f["id"])]
+    tiendas = [f["id"] for f in fichas if f["id"] == "visita_jugueteria" or p.sis.infancia_compras.ficha(f["id"]) is not None]
     grados = ["grado:" + c["id"] for c in estudios.pendientes(p)]
     cursos = ["curso:" + h for h in HAB_NOMBRE]
     visitas = _extras()

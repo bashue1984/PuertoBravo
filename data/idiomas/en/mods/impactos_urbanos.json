@@ -1,0 +1,7 @@
+{
+  "textos": {
+    "Nudo de distribución eléctrica": "Power distribution junction",
+    "{nombre}. Edificio fuera de servicio. Abre los servicios urbanos para repararlo.": "{nombre}. Building out of service. Open town services to repair it.",
+    "Actividad suspendida. Repara el edificio en los servicios urbanos.": "Operations suspended. Repair the building under town services."
+  }
+}

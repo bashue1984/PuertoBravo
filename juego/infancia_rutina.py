@@ -40,7 +40,7 @@ def via(ident):
 def elegible(s, ficha):
     return (ficha.get("tipo") in ("escuela", "juego", "amistad")
             and not ficha.get("prueba") and not ficha.get("cuidado")
-            and ficha.get("grupo") != "compras_acompanadas"
+            and ficha.get("grupo") not in ("compras_acompanadas", "juguetes")
             and s.p.sis.infancia_compras.ficha(ficha["id"]) is None)
 
 

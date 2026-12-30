@@ -1,6 +1,7 @@
 """Entrar en un lugar: casas, tiendas, armerías, surtidores, comida, hospital, comisaría, talleres, desguaces, negocios, bares y casino.
 
 Sale de juego/menus_juego.py (issue 102, 1.8.5). menus_juego lo vuelve a importar: todo se llama como antes."""
+from . import impactos_urbanos as IU
 from . import aparatos_casa, afecto_cotidiano as AC, trato_universal
 from . import premisas_identidad as PI, menus_operacion_negocio as MON, negocio_legalidad as NL
 from . import contenido
@@ -159,7 +160,7 @@ def lugar(p, l, *, ampliar_sin_menu=False, pasajero=False):
     abierto, cerrado_txt = encuentros.local_abierto(p, l)        # con los horarios de los locales, cada uno abre a sus horas
     if not abierto:
         from . import cerraduras
-        if cerraduras.puerta(p, l, cerrado_txt):
+        if not IU.cierre(p, l) and cerraduras.puerta(p, l, cerrado_txt):
             return
         app.son("error")
         app.decir(cerrado_txt, True)

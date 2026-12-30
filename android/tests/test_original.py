@@ -584,6 +584,39 @@ class Historia(unittest.TestCase):
         self.ir("atras")
         self.assertIs(s, p.app.pila[-1])
 
+    def test_atracciones_averias_y_efectivo_sin_teclado(self):
+        p = self._calle()
+        from juego import conservacion_urbana as CU, estado_redes as ER, ferias_vivas as FV
+        from juego import menus_trucos as MT, trucos as T
+        p.cfg["servicios_urbanos"] = p.cfg["ferias_vivas"] = p.cfg["conservacion_urbana"] = True
+        p.j.dinero = 53
+        MT.menu_categoria(p, next(c for c in T.categorias_con_trucos() if c["id"] == "dinero"))
+        self.ir("inicio")
+        self.elegir("Add one trillion in cash")
+        self.assertEqual(p.j.dinero, 1_000_000_000_053)
+        self.ir("atras")
+        p.teletransportar(*ER.punto(p, FV.solar(p.dia, "caravanas")))
+        self.ir("inicio")
+        self.elegir("Inventory")
+        self.elegir("Town services, water and power")
+        self.elegir("Parks, fairs and circuses")
+        self.elegir("Riverside caravan camp")
+        self.elegir("Buy one token")
+        self.elegir("Caravan ride")
+        for lado in ("Left", "Center", "Right"):
+            self.assertIn(lado, dict(self.vista["opciones"]).values(), self.vista["titulo"])
+            self.elegir(lado)
+        self.assertEqual(FV.estado(p)["cupones"], 4)
+        for _ in range(2):
+            self.ir("atras")
+        CU.desgaste(p, "nudo", 100, "vehiculo")
+        self.elegir("City maintenance and repairs")
+        self.elegir("Pending repairs")
+        self.elegir("Out of service")
+        self.elegir("Pay from my pocket")
+        self.assertTrue(CU.abierto(p, "nudo"))
+        self.assertEqual(p.j.dinero, 999_999_999_851)
+
     def test_reserva_y_jurasico_sin_teclado(self):
         p = self._calle()
         from juego import cronicas_mundo, ecologia_local, estado_redes

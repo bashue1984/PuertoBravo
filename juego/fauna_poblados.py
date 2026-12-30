@@ -1,6 +1,7 @@
 """Incursiones de fauna y respuesta vecinal. Los ejemplares proceden del censo de cada hábitat."""
 from . import entorno_activo, estado_redes as ER, equipo_especial, necesidades_npc, delitos_peatones
 from . import traje_sigilo_estado, pacifismo, estado_infancia
+from . import conservacion_urbana
 from .formato import euros
 from .i18n import tr
 
@@ -196,6 +197,8 @@ def _intervenir(e, personas, junto):
             return _terminar(e, x, q.nombre)
     if e.d["confianza"] >= 10:
         return _terminar(e, x, tr("La cooperativa del poblado"))
+    if e.anio is None and x["fase"] == 0:
+        conservacion_urbana.estampida(p)
     if x["fase"] >= max(2, _valor(e, "turnos", 3)):
         return _terminar(e, x)
     riesgo = ""

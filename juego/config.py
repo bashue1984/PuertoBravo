@@ -380,6 +380,11 @@ POR_DEFECTO = {
     "servicios_urbanos": True,
     "fauna_poblados": True,
     "fenomenos_locales": True,
+    "colecciones_vivas": True,
+    "ferias_vivas": True,
+    "conservacion_urbana": True,
+    "cuadrilla_urbana": True,
+    "danos_urbanos": True,
     "hacienda_local": True,
     "servicios_rurales": True,  # el voluntariado del pueblo, en la cooperativa del campo (servicios_rurales.py)
     "emergencias_campo": "normal",      # las emergencias del campo: normal | pocas | no (emergencias_campo.py)

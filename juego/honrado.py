@@ -10,6 +10,7 @@ incidencias_trabajo y buenas_acciones). La opción «Nivel de consecuencias» de
 estaba; lo que se elige (un contrato, un título, un crédito) sigue disponible con cualquier nivel. En un servidor en línea
 no cuenta nada de lo que mueve dinero.
 """
+from . import conservacion_urbana as CU
 from . import acceso_propietarios, espiritu_estado
 from .i18n import tr, tr_servidor
 from . import pacifismo
@@ -978,7 +979,7 @@ class Honrado:
     def ingreso_negocio(self, l, detalle=False):
         """Lo que da un negocio tuyo al día: la base de los datos por sus mejoras, su gente, su nombre y tus decisiones."""
         from .rehabilitacion import dato_negocio
-        if gestionado(self, l):
+        if gestionado(self, l) or not CU.abierto(self, CU.edif(l.id)):
             return (0, 0) if detalle else 0
         base = 0 if self.sis.licitaciones.precintado(l) else int(dato_negocio(self, l, "ingresos", 0))
         if self.en_servidor or (l.id not in self.j.empresa and not (l.id in self.j.propiedades and self.truco("negocios_preferidos"))):

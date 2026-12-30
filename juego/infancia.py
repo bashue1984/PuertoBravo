@@ -8,6 +8,7 @@ from . import infancia_diario as D, infancia_autonomia as A, notas_infancia as N
 from . import infancia_familia as F, afecto_cotidiano as AC
 from . import infancia_pertenencias as P, alimentos_infinitos as AI
 from . import menus_infancia, prision_prologo, plan_prision
+from . import excursiones_infancia as X
 from .encuentros import dia_semana, local_abierto
 from .infancia_actividades import Reglas, DIAS_ANIO
 from .subsistemas import Subsistema, registrar
@@ -339,11 +340,19 @@ class Infancia(Subsistema):
         return datos
 
     def opciones(self):
-        return [A.presentar(self.p, a) for a in R.opciones(self)]
+        return [A.presentar(self.p, a) for a in R.opciones(self) if self.habilitada(a["id"])]
+
+    def habilitada(self, actividad):
+        return X.habilitada(self, actividad)
+
+    def jugueteria(self, ficha, menu):
+        X.juguetes_infancia.abrir(self, ficha, menu)
 
     def motivo_lugar(self, actividad, *, partida=None, edad=None):
         """Consulta el horario nativo durante toda la sesión sin mover el reloj."""
         p = self.p if partida is None else partida
+        if not X.abierta(self, p, actividad):
+            return "lugar_no_disponible"
         lectiva = R.edad_actividad(self, actividad, self.edad if edad is None else edad)
         ficha = next((a for a in self.reglas.opciones(lectiva)
                       if a["id"] == actividad), {})
@@ -461,6 +470,10 @@ class Infancia(Subsistema):
             AC.infancia(self.p)
         if ocio and acierto:
             EP.aliviar_actividad(self.p, alivio_comida)
+        if acierto and not resultado["practica"]:
+            excursion = X.confirmar(self, actividad)
+            if excursion:
+                resultado["texto_excursion"] = excursion
         NI.confirmar(self, nota)
         if acierto and (datos.get("inicio_prision") or R.activo(self)):
             F.actividad_confirmada(self, ficha, cambios)

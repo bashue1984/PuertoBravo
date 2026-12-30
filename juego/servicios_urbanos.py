@@ -4,6 +4,9 @@ from . import redes_urbanas as R, hacienda_local as HL
 from .i18n import tr
 from .menus import Menu, Opcion
 from . import recursos_mineros, reservas_locales as RL, ecologia_local, casas_trabajo, industrias, menus_industrias
+from . import colecciones_vivas
+from . import conservacion_urbana as CU
+from . import ferias_vivas, menus_conservacion
 from .formato import euros
 
 
@@ -95,10 +98,12 @@ def abrir(p):
         informar(tr("La central ya tiene el doble de capacidad."))
 
     def financiar(k, mid):
-        if HL.mandato(p) != mid or not R.alcance(p, k) or k not in R.averias(p):
+        if HL.mandato(p) != mid or not R.alcance(p, k) or not R.averiada(p, k):
             return
         if HL.aportar(p, mid, R.regla(p, "paga", 35) * 3):
-            R.averias(p).remove(k)
+            CU.reparar(p, k)
+            if k in R.averias(p):
+                R.averias(p).remove(k)
             R.red(p)["reparados"].append(k)
             informar(tr("La cuadrilla ha reparado la avería con tu aportación."))
 
@@ -106,7 +111,7 @@ def abrir(p):
         r = R.red(p)
         if not R.alcance(p, "presa"):
             return
-        if "presa" in R.averias(p):
+        if R.averiada(p, "presa"):
             return informar(tr("Primero hay que reparar la presa."))
         r["compuertas"] = not r.get("compuertas")
         p.son("menu_ok", cat="interfaz")
@@ -116,7 +121,7 @@ def abrir(p):
     def navegar(k, destino):
         if not R.alcance(p, k) or p.j.veh or getattr(mundo, "tipo", None) == "recinto":
             return informar(tr("Ve al embarcadero a pie."))
-        if "presa" in R.averias(p):
+        if R.averiada(p, "presa"):
             return informar(tr("La esclusa está averiada."))
         if not saneamiento._calle(p):
             return
@@ -128,7 +133,7 @@ def abrir(p):
     def comunicar(k):
         if not R.alcance(p, k):
             return
-        if k == "cabina" and not R.suministro(p, "telefono"):
+        if k == "cabina" and (R.averiada(p, k) or not R.suministro(p, "telefono")):
             return informar(tr("Teléfono sin línea. Prueba en la posta."))
         if k == "correo":
             p.pasar_horas(1)
@@ -159,18 +164,18 @@ def abrir(p):
                     0 if R.construir_gratis(p) else R.CENTRALES[k][2])), lambda: ampliar(k),
                     tr("Duplica la capacidad de esta central para toda la localidad.")))
             mid = HL.mandato(p)
-            if mid and k in R.averias(p):
+            if mid and R.averiada(p, k):
                 coste = euros(R.regla(p, "paga", 35) * 3)
                 filas.append(opcion(tr("Pagar la reparación de mi bolsillo, {precio}").format(precio=coste),
                                     lambda: financiar(k, mid), tr("Una cuadrilla repara la avería. Ganas apoyo en vez de cobrar el turno.")))
-            filas.append(opcion(tr("Reparar la avería") if k in R.averias(p) else tr("Trabajar en mantenimiento"),
+            filas.append(opcion(tr("Reparar la avería") if R.averiada(p, k) else tr("Trabajar en mantenimiento"),
                                 lambda: informar(R.mantener(p, k)), tr("Una revisión por punto al día. Reparar una avería paga el triple.")))
             return filas
 
         app.abrir(Menu(app, nombre, acciones))
 
     def mapa():
-        fallos = R.averias(p)
+        fallos = {k for k in R.sitios(p) if R.averiada(p, k)}
         filas = []
         for k, nombre in R.sitios(p).items():
             texto = p.situar(*R.punto(p, k), nombre)
@@ -190,11 +195,14 @@ def abrir(p):
                 opcion(propio, lambda: app.abrir(Menu(app, propio, privados)), tr("Monta tu propia red para los cortes.")),
                 opcion(tr("Saneamiento, alcantarillas y turnos"), lambda: saneamiento.abrir(p),
                        tr("Recogida de basura, limpieza, jardinería y alcantarillado.")),
+                *([menus_conservacion.opcion(p)] if menus_conservacion.disponible(p) else []),
                 recursos_mineros.opcion(p),
                 maquinas_limpieza.opcion(p),
                 produccion_alimentos.opcion(p),
                 menus_industrias.opcion(p),
                 ecologia_local.opcion(p),
+                *([ferias_vivas.opcion(p)] if p.cfg["ferias_vivas"] and mundo.tipo not in ("mar", "recinto") else []),
+                *([colecciones_vivas.opcion(p)] if colecciones_vivas.activo(p) else []),
                 casas_trabajo.opcion(p),
                 opcion(potencia, lambda: informar(estado()), tr("Intro compara tus suministros con los públicos."))]
 
@@ -208,6 +216,7 @@ def dia(p):
     """La jornada de producción pertenece a la localidad y a la época en curso."""
     if not R.disponible(p) or p.mundo.tipo == "recinto":
         return
+    CU.dia(p)
     ecologia_local.dia(p)
     recursos_mineros.dia(p)
     industrias.comercio_diario(p)

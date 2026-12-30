@@ -12,6 +12,7 @@ hasta un tope sobre la renta de la casa vacía (muebles_tope_pct), y la buscan o
 En un servidor en línea no se alquila: el dinero lo arbitra el servidor. Los números y las frases están en los datos
 (vida.json, sección alquiler).
 """
+from . import conservacion_urbana as CU
 from .i18n import tr
 import random
 
@@ -131,6 +132,8 @@ class Alquiler:
             l = self.lug(lid)
             if l is None or lid not in self.j.propiedades:       # la has vendido o ya no existe: se acaba el contrato
                 alq.pop(lid, None)
+                continue
+            if not CU.abierto(self, CU.edif(lid)):
                 continue
             casa, quien = self.nombre_lugar(l), a.get("inquilino", tr("El inquilino"))
             renta = int(a.get("renta", 0))

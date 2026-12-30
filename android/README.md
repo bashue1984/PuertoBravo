@@ -12,6 +12,12 @@ Download [PuertoBravo-Android-preview-11.apk](https://github.com/bashue1984/Puer
 
 The new running option, spoken Game audio row and bottom-third driving controls below are in development. The linked Preview 11 still uses the lower two thirds for attack and its previous two-finger shortcuts.
 
+## Attractions and town upkeep in development
+
+Open **Inventory → Town services, water and power**. Choose **Museums and wildlife parks** to explore four exhibits at each site, or **Parks, fairs and circuses** to buy tokens, take a ride, work a shift or redeem vouchers. Listen to the venue listing before setting out. The touring carnival, circus and caravan camp move every three days. Childhood includes school visits and a toy shop with a basket.
+
+Choose **City maintenance and repairs** to check a building, street or utility. Repair on site or pay a crew. Mayors can use town funds for repairs and personal cash to buy a map's infrastructure. Owners with cheats enabled can turn on **Prevent all deterioration** and **Unlimited renewable power** separately. The offline **Add one trillion in cash** action is under **Cheats → Money and items**. Tuition debt is paid first.
+
 ## Wildlife and expeditions in development
 
 In the offline game, choose **Inventory → Town services, water and power → Wildlife and settlements**. Choose a mountain, cave, polar fjord, pond, lake or volcano for directions. Reopen the menu there and choose **Walk the trail**. Use **Choose a stop**, **Start or stop walking** and **Interact** at each of the three stops. **Locate travellers** finds the local guide when travellers are enabled. Completing the trail counts as a survey. You can pay to establish a permanent reserve on the survey day.

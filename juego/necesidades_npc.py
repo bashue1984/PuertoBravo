@@ -9,6 +9,7 @@ import copy
 import math
 import uuid
 
+from . import impactos_urbanos as IU
 from . import comercio_catalogo, bano, cafeina, nevera_familiar, servicios_calle as SC
 from .partida_local import local
 from . import estres_personas as EP, nucleo_estado as NE, nucleo_espiritu as NS
@@ -254,7 +255,7 @@ def conservar(p, q):
 
 def _abierto(p, l):
     from . import encuentros
-    if not p.lugar_abierto(l):
+    if not p.lugar_abierto(l) or IU.cierre(p, l, cliente=True):
         return False
     h = encuentros.horario_local(p, l) if encuentros.modo(p) == "todo" else None
     if h is None:
