@@ -584,6 +584,38 @@ class Historia(unittest.TestCase):
         self.ir("atras")
         self.assertIs(s, p.app.pila[-1])
 
+    def test_reserva_y_jurasico_sin_teclado(self):
+        p = self._calle()
+        from juego import cronicas_mundo, ecologia_local, estado_redes
+        p.cfg["servicios_urbanos"] = p.cfg["viajeros_epocas"] = True
+        p.truco_alternar("teletransporte_u")
+        p.teletransportar(*estado_redes.punto(p, "lago"))
+        self.ir("inicio")
+        self.elegir("Inventory")
+        self.elegir("Town services, water and power")
+        self.elegir("Wildlife and settlements")
+        self.elegir("Lake of the Isles")
+        self.elegir("Walk the trail")
+        self.elegir("Locate travellers")
+        for n in range(3):
+            self.elegir("Teleport to target")
+            self.elegir("Interact")
+        self.assertEqual(ecologia_local.Paraje(p).d["censos"]["lago"], p.dia)
+        for _ in range(5):
+            if p.app.pila[-1] is p:
+                break
+            self.ir("atras")
+        self.assertIs(p.app.pila[-1], p)
+        f = next(x for x in cronicas_mundo.rutas(p) if x.get("expedicion") == "supererupcion")
+        pagina = cronicas_mundo.Capitulo(p, f, {"paso": 0}, lambda: True)
+        p.app.abrir(pagina)
+        pagina.pasear()
+        self.ir("inicio")
+        self.elegir("Expedition journal")
+        self.elegir("Restock one ration")
+        self.assertEqual(pagina.d["jornadas"], 1)
+        self.assertEqual(pagina.d["raciones"], f["raciones"] + 1)
+
     def test_frente_y_cronica_sin_teclado(self):
         p = self._calle()
         from juego import cronicas_mundo, senderos, frentes_plano

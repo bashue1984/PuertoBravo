@@ -1,5 +1,6 @@
 """Rutas naturales y comercio del poblado. Cada época conserva sus propias poblaciones."""
-from . import redes_urbanas as R, saneamiento, pacifismo
+from . import redes_urbanas as R, saneamiento, pacifismo, habitats, fauna_poblados, entorno_activo, fenomenos_locales
+from . import rutas_habitat
 from .almacen_industrial import zona, existencias
 from .formato import euros
 from .i18n import tr
@@ -11,6 +12,8 @@ SITIOS = {
     "poblado": tr("Poblado y mercado del bosque"),
     "rio": tr("Río, pesca y humedales"),
     "costa": tr("Océano y reserva marina"),
+    **habitats.SITIOS,
+    "reserva_natural": tr("Centro de reservas naturales"),
 }
 BIENES = {
     "madera": tr("Madera del bosque"), "fibra": tr("Fibra vegetal"),
@@ -18,7 +21,7 @@ BIENES = {
     "aceite_ballena": tr("Aceite de ballena"),
 }
 RENDIMIENTO = {"pescado": 2, "fibra": 2, "carne_caza": 3, "aceite_ballena": 5}
-SONIDOS = {"selva": "pajaro", "poblado": "hojas_rama", "rio": "pajaro", "costa": "gaviota"}
+SONIDOS = {**habitats.SONIDOS, "selva": "pajaro", "poblado": "hojas_rama", "rio": "pajaro", "costa": "gaviota"}
 
 
 def vida(anio):
@@ -42,7 +45,7 @@ def _datos(p):
 
 def _valida(f, anio):
     return (isinstance(f, dict) and isinstance(f.get("id"), str) and isinstance(f.get("nombre"), str)
-            and f.get("habitat") in ("rio", "costa", "selva")
+            and f.get("habitat") in ("rio", "costa", "selva", *habitats.SITIOS)
             and f.get("producto") in (*RENDIMIENTO, "observar")
             and type(f.get("cupo")) is int and 0 < f["cupo"] <= 10000
             and type(f.get("desde")) is int and type(f.get("hasta")) is int and f["desde"] <= anio <= f["hasta"])
@@ -72,7 +75,13 @@ class Paraje:
     def sitios(self):
         if self.anio is None and self.mundo.tipo == "mar":
             return ["costa"]
-        return [k for k in SITIOS if k != "poblado" or self.fecha >= -300000]
+        return [k for k in SITIOS if self.fecha >= -300000 or k not in ("poblado", "reserva_natural")]
+
+    def habitats(self):
+        return [k for k in self.sitios() if k not in ("poblado", "reserva_natural")]
+
+    def cerca_poblado(self):
+        return self.fecha >= -300000 and any(self.cerca(k) for k in ("poblado", *habitats.ALDEAS))
 
     def cerca(self, k):
         return self.valido() and k in self.sitios() and (self.anio is not None or R.alcance(self.p, k))
@@ -114,19 +123,20 @@ class Paraje:
         if dias <= 0:
             return
         d["dia"] = p.dia
+        fauna_poblados.dia(self)
         if d["bosque"] > 0:
-            self._cubierta(2 * dias)
+            self._cubierta((4 if habitats.protegida(self, "selva") else 2) * dias)
         for k, f in self.fichas.items():
             n = self.actual(k)
             if n > 0:
-                d["poblaciones"][k] = min(self.cabida(f), n + dias)
+                d["poblaciones"][k] = min(self.cabida(f), n + dias * (2 if habitats.protegida(self, f["habitat"]) else 1))
         if d.get("cuadrilla") and self.anio is None:
             coste = self.precio("jornal")
             if p.j.dinero < coste:
                 d["cuadrilla"] = False
                 p.decir(tr("La cuadrilla forestal se retira por falta de fondos."), True)
             elif p.pagar(coste):
-                if d["bosque"] >= 60:
+                if d["bosque"] >= 60 and not habitats.protegida(self, "selva"):
                     self._depositar("madera", 3)
                     self._depositar("fibra", 2)
                 self._cubierta(5)
@@ -150,6 +160,8 @@ class Paraje:
     def talar(self, ilegal):
         if not self.cerca("selva") or self.fecha < -300000 or (ilegal and not self.furtiva()):
             return ""
+        if habitats.protegida(self, "selva"):
+            return tr("Tala prohibida en la reserva.")
         if self.d["bosque"] < (20 if ilegal else 60):
             return tr("No queda suficiente bosque. Vuelve a plantar.")
         if not ilegal and not self.p.pagar(self.precio("tarifa")):
@@ -160,7 +172,8 @@ class Paraje:
             aviso += " " + self._infraccion(tr("Tala clandestina"))
         else:
             self._apoyo(1)
-        return self._trabajo("hacha", aviso + " " + self.resumen())
+        alarma = fauna_poblados.desplazamiento(self, "tala")
+        return self._trabajo("hacha", " ".join((aviso, self.resumen(), alarma)).strip())
 
     def plantar(self):
         if not self.cerca("selva") or self.fecha < -300000 or self.d["bosque"] >= 100:
@@ -180,6 +193,8 @@ class Paraje:
         f = self.fichas.get(clave)
         if not f or not self.cerca(f["habitat"]) or self.fecha < -300000:
             return ""
+        if habitats.protegida(self, f["habitat"]):
+            return tr("No se extraen recursos de una reserva.")
         k = f["producto"]
         if k not in RENDIMIENTO or (ilegal and (not self.furtiva() or k == "fibra")):
             return ""
@@ -251,13 +266,15 @@ class Paraje:
 
 
 def dia(p):
-    if R.disponible(p) and "ecologia" in zona(p):
-        Paraje(p).avanzar()
+    if R.disponible(p) and ("ecologia" in zona(p) or entorno_activo.fenomenos(p)):
+        e = Paraje(p)
+        e.avanzar()
+        fenomenos_locales.dia(e)
 
 
 def opcion(p):
     return Opcion(tr("Naturaleza y poblados"), lambda: abrir(p),
-                  ayuda=tr("Marca la ruta a la selva, el poblado, el río o el océano. Allí puedes trabajar o proteger las especies."))
+                  ayuda=tr("Visita los hábitats, ayuda a las comunidades o crea reservas. Intro localiza cada destino."))
 
 
 def opciones_epoca(p, anio, vigente):
@@ -311,7 +328,7 @@ def abrir(p, anio=None):
                 nombre = (tr("Despedir a la cuadrilla forestal") if e.d.get("cuadrilla")
                           else tr("Contratar cuadrilla forestal, {paga} al día").format(paga=importe))
                 yield opcion_local(nombre, e.contratar,
-                                   tr("Desde mañana plantan árboles y guardan tres maderas y dos fibras al día en esta localidad. Si queda menos del 60 % de bosque, solo replantan."))
+                                   tr("Desde mañana guardan tres maderas y dos fibras al día. En reservas o con menos del 60 % de bosque, solo replantan."))
             yield from ventas()
 
         def ventas():
@@ -325,13 +342,15 @@ def abrir(p, anio=None):
 
         def selva():
             coste = euros(e.precio("tarifa"))
-            yield opcion_local(tr("Tala de comercio justo, {coste}").format(coste=coste),
-                               lambda: e.talar(False),
-                               tr("Pagas al poblado por tres maderas. Se suspende por debajo del 60 % de cubierta."))
+            protegida = habitats.protegida(e, k)
+            if not protegida:
+                yield opcion_local(tr("Tala de comercio justo, {coste}").format(coste=coste),
+                                   lambda: e.talar(False),
+                                   tr("Pagas al poblado por tres maderas. Se suspende por debajo del 60 % de cubierta."))
             if e.d["bosque"] < 100:
                 yield opcion_local(tr("Reforestar la selva"), e.plantar,
                                    tr("Planta árboles para recuperar hasta quince puntos de cubierta forestal."))
-            if e.furtiva():
+            if not protegida and e.furtiva():
                 yield opcion_local(tr("Tala clandestina"), lambda: e.talar(True),
                                    tr("Obtienes ocho maderas, pierdes veinte puntos de bosque y te pueden denunciar."))
 
@@ -349,6 +368,8 @@ def abrir(p, anio=None):
                                    lambda: e.restaurar(clave),
                                    tr("Necesitas el censo de hoy y suficiente hábitat para traer ejemplares de otra reserva."))
                 return
+            if habitats.protegida(e, k):
+                return
             bien = f["producto"]
             if bien in ("pescado", "fibra"):
                 etiqueta = tr("Pesca con cupo, {nombre}") if bien == "pescado" else tr("Recolectar fibras, {nombre}")
@@ -359,7 +380,23 @@ def abrir(p, anio=None):
                 yield opcion_local(etiqueta, lambda: e.capturar(clave, True),
                                    tr("Sin cupo. El poblado pierde confianza y los testigos pueden denunciarte. Obtienes {bien}.").format(bien=BIENES[bien]))
 
+        def reservas():
+            for habitat in e.habitats():
+                nombre = SITIOS[habitat]
+                texto = tr("Reserva protegida. {nombre}") if habitats.protegida(e, habitat) else tr("Zona sin proteger. {nombre}")
+                def ir(habitat=habitat):
+                    if activa():
+                        app.cerrar(menu)
+                        visitar(habitat)
+                yield Opcion(texto.format(nombre=nombre), ir,
+                             ayuda=tr("Intro te dirige al lugar. Allí puedes hacer el censo y proteger el hábitat."))
+
         def filas():
+            if k == "reserva_natural":
+                yield from reservas()
+                return
+            if k == "poblado" or k in habitats.ALDEAS:
+                yield from fauna_poblados.opciones(e, opcion_local)
             if k == "poblado":
                 yield from poblado()
             else:
@@ -367,6 +404,9 @@ def abrir(p, anio=None):
                                    tr("Escucha las poblaciones de este lugar. El primer censo del día mejora la confianza."))
                 if e.anio is None and e.mundo.tipo == "mar":
                     yield from ventas()
+                yield from rutas_habitat.opciones(e, k, opcion_local, guia)
+                yield from habitats.opciones(e, k, opcion_local)
+                yield from fenomenos_locales.terreno(e, k, opcion_local)
                 if k == "selva" and e.fecha >= -300000:
                     yield from selva()
                 for clave, ficha in e.fichas.items():
@@ -378,6 +418,12 @@ def abrir(p, anio=None):
         app.abrir(menu)
 
     def zonas():
+        alarma = fauna_poblados.aviso(e)
+        if alarma and "poblado" in e.sitios():
+            yield Opcion(alarma, lambda: visitar("poblado"),
+                         ayuda=tr("Intro localiza el poblado o abre las opciones de rescate."))
+        if entorno_activo.fenomenos(p):
+            yield fenomenos_locales.opcion(e)
         for k in e.sitios():
             ayuda = tr("Intro abre las actividades de este lugar.")
             nombre = SITIOS[k]
@@ -386,5 +432,6 @@ def abrir(p, anio=None):
                 nombre = p.situar(*R.punto(p, k), nombre)
             yield Opcion(nombre, lambda k=k: visitar(k), ayuda=ayuda)
 
-    guia = Menu(app, titulo, zonas, intro=vida(e.fecha) if e.fecha < -300000 else e.resumen())
+    introduccion = vida(e.fecha) if e.fecha < -300000 else e.resumen()
+    guia = Menu(app, titulo, zonas, intro=(fenomenos_locales.aviso(e) + " " + introduccion).strip())
     app.abrir(guia)

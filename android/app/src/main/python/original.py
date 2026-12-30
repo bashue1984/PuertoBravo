@@ -283,6 +283,10 @@ class Original:
             yield "v", "Use relic"
         elif isinstance(m, self.cronica):
             from juego import magia
+            if m.cuaderno:
+                yield "i", "Expedition journal"
+                if m.pagina.d["paso"] < 3:
+                    yield "r", "Restock one ration"
             yield "v", "Use relic"
             if m.pagina.f["anio"] >= -300000 and magia.paso_en_relato(m.p):
                 yield "comma", "Prepare or put away Mist Step"

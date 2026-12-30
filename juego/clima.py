@@ -19,6 +19,7 @@ Los números, las frases, los tiempos y las estaciones están en data/datos/mund
 estaciones_ciudad).
 """
 from .i18n import tr
+from . import alerta_entorno
 import math
 import random
 
@@ -185,16 +186,18 @@ class Clima:
         return min(1.0, self.cl_vista()) if self.cfg["niebla_radar"] else 1.0
 
     def cl_sed(self):
-        return self.cl_valor("sed")
+        return self.cl_valor("sed") * (1.5 if alerta_entorno.activo(self) in ("calor", "sequia") else 1.)
 
     def cl_viento(self):
-        return self.cl_valor("viento")
+        return self.cl_valor("viento") * (1.6 if alerta_entorno.activo(self) in ("huracan", "tornado", "ventisca") else 1.)
 
     def cl_pesca(self):
         return self.cl_valor("pesca") * self.sis.fases.factor("pesca")      # y con la marea roja, más (sucesos_fases.py)
 
     def cl_ferry_cerrado(self):
         """La frase de por qué no sale el ferry hoy, o cadena vacía si sale."""
+        if aviso := alerta_entorno.mar_cerrado(self):
+            return aviso
         return AJ.frase("frases_ferry_cerrado") if self.cl_valor("ferry_cierra", False) else ""
 
     def cl_cielo_txt(self):
@@ -208,7 +211,7 @@ class Clima:
         if e is not None and e["ambiente"]:
             cielo += " " + e["ambiente"]
         f = self.fi_hoy_txt() if hasattr(self, "fi_hoy_txt") else ""
-        return (cielo + (" " + f if f else "")).strip()
+        return (cielo + (" " + f if f else "") + " " + alerta_entorno.cielo(self)).strip()
 
     def cl_nombre(self, ident):
         t = TIEMPOS.get(ident)

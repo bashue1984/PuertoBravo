@@ -23,7 +23,7 @@ from .ajustes import Ajustes
 from .i18n import tr
 from .menus import Opcion
 from .subsistemas import Subsistema, registrar
-from . import estado_redes as R, ocio
+from . import estado_redes as R, ocio, ecologia_local, fauna_poblados, habitats
 
 AJ = Ajustes("ajuste_naturaleza", {
     "paseo_horas": 1, "paseo_animo": 6, "observar_minutos": 45, "escuchar_minutos": 20, "escuchar_animo": 4, "nuevo_animo": 3,
@@ -96,10 +96,16 @@ def cercano(p):
     if not puntos or m.tipo == "recinto" or (p.j.veh and m.tipo != "mar"):
         return None
     x, y = p.pos()
-    for k in (("costa",) if m.tipo == "mar" else ("costa", "rio", "orilla", "selva")):
+    cerca, distancia = None, 225
+    for k in (("costa",) if m.tipo == "mar" else ("costa", "rio", "orilla", "selva", *habitats.SITIOS)):
+        if k not in puntos:
+            continue
         x0, y0 = puntos[k]
-        if (x - x0) ** 2 + (y - y0) ** 2 <= 225 and R.disponible(p):
-            return "rio" if k == "orilla" else k
+        d = (x - x0) ** 2 + (y - y0) ** 2
+        if d <= distancia:
+            cerca, distancia = k, d
+    if cerca and R.disponible(p):
+        return "rio" if cerca == "orilla" else cerca
     return None
 
 
@@ -107,6 +113,8 @@ def ambiente(p, sitio):
     """Una población perdida deja de sonar, incluso antes del próximo cambio de día."""
     z = R.zona(p).get("ecologia", {})
     vivos = z.get("poblaciones", {})
+    if sitio in habitats.SITIOS:
+        return {"sonidos": [habitats.SONIDOS[sitio]]}
     if sitio == "costa":
         sonidos = ["gaviota", "salpicadura"]
         if vivos.get("ballena", 1):
@@ -152,6 +160,7 @@ class Naturaleza(Subsistema):
 
     def _al_tiempo(self, minutos=0, dt=0.0):
         p = self.p
+        fauna_poblados.tiempo(p, dt, ecologia_local.Paraje)
         f = self.factor_sonidos() if self.activo() else 0.0
         sitio = cercano(p) if f > 0 else None
         ent = self.entorno_aqui() if f > 0 and p.j.veh is None else None

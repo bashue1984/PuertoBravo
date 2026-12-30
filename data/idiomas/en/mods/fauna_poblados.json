@@ -1,0 +1,29 @@
+{
+  "textos": {
+    "Fauna desplazada": "Displaced wildlife",
+    "Acuden los cuidadores de la aldea.": "Village animal keepers are on their way.",
+    "Rescate animal y conservación están en camino.": "Animal rescue and conservation teams are on their way.",
+    "La guardia protege a los vecinos.": "The village watch protects residents.",
+    "La policía acordona la plaza y protege a los vecinos.": "Police have cordoned off the square to shield residents.",
+    "Los centinelas escoltan a las familias.": "Sentries escort the families.",
+    "Los militares evacúan la plaza. Los rescatistas preparan el traslado.": "The military evacuates the square while rescuers prepare a transfer.",
+    "Pánico en los poblados. {animal}. {aviso}": "Panic in the settlements. {animal}. {aviso}",
+    "Animales guardianes. {lista}.": "Settlement guardians. {lista}.",
+    "Los animales guardianes desvían la estampida y protegen las casas.": "Animal guardians divert the stampede away from homes.",
+    "{nombre} aporta comida. El animal se calma y protege a la comunidad. Los agentes se retiran.": "{nombre} provides food. The animal settles down and protects the community. Responders stand down.",
+    "Los conservacionistas devuelven al animal a su hábitat.": "Conservationists return the animal to its habitat.",
+    "El equipo traslada al animal a otra reserva con espacio.": "The team takes the animal to another reserve with room.",
+    "Tu personaje": "Your character",
+    "Avisan de catástrofes y detienen a los agresores del poblado.": "They warn of disasters and stop attackers in the settlement.",
+    "La comida convierte al animal en guardián. Se retiran los servicios de emergencia.": "Feeding makes the animal a guardian. Emergency crews stand down.",
+    "Alimentar con pescado del almacén": "Feed with fish from storage",
+    "Alimentar con carne de caza del almacén": "Feed with game meat from storage",
+    "Comprar una ración para el animal, {e}": "Buy food for the animal, {e}",
+    "Ayudar al equipo de rescate animal": "Help the animal rescue team",
+    "Traslado sin coste. Si hay espacio vuelve a su hábitat.": "Free relocation. The animal returns home if there is room.",
+    "La cooperativa del poblado": "The village cooperative",
+    "El animal hiere a {persona}. ": "The animal injures {persona}. ",
+    "El animal te ataca. ": "The animal attacks you. ",
+    "Un animal guardián intercepta a {nombre} y frena el ataque.": "An animal guardian intercepts {nombre} and stops the attack."
+  }
+}

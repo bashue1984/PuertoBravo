@@ -9,7 +9,7 @@ Lo que ya era aleatorio sigue siéndolo: qué coches circulan, quiénes son los 
 nombre, su oficio y su carácter), el tiempo, los sucesos callejeros, la bolsa y los precios de la calle.
 """
 from .i18n import tr
-from . import hacienda_local
+from . import hacienda_local, alerta_entorno
 import random
 
 # id, peso, lo que se anuncia, efectos
@@ -67,6 +67,8 @@ class Azar:
         trato *= self.po_factor("precios")                      # lo que ha decidido el ayuntamiento (politica.py)
         if categoria != "empenos":
             trato *= hacienda_local.factor(self, lugar_id)
+        if categoria == "comida":
+            trato *= alerta_entorno.recargo(self, lugar_id)
         if not self.azar_activo():
             return trato
         propio = random.Random(f"{self.j.semilla}-{self.dia}-{categoria}-{lugar_id}").uniform(0.92, 1.1)

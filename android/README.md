@@ -12,6 +12,14 @@ Download [PuertoBravo-Android-preview-11.apk](https://github.com/bashue1984/Puer
 
 The new running option, spoken Game audio row and bottom-third driving controls below are in development. The linked Preview 11 still uses the lower two thirds for attack and its previous two-finger shortcuts.
 
+## Wildlife and expeditions in development
+
+In the offline game, choose **Inventory → Town services, water and power → Wildlife and settlements**. Choose a mountain, cave, polar fjord, pond, lake or volcano for directions. Reopen the menu there and choose **Walk the trail**. Use **Choose a stop**, **Start or stop walking** and **Interact** at each of the three stops. **Locate travellers** finds the local guide when travellers are enabled. Completing the trail counts as a survey. You can pay to establish a permanent reserve on the survey day.
+
+At a wildlife alert, help the rescue team or offer food in the game. Residents can also provide food. A fed animal becomes a guardian and the emergency response ends. Check **Natural hazards and shelters** for warnings, food donations and repairs.
+
+For an adult character, open **Life in other eras → Journeys through history** on the phone. Choose the Early Jurassic, Late Jurassic or Ice Age, then **Explore the map**. Select **Expedition journal** for progress or **Restock one ration** to spend one turn on supplies. The second stop offers a rescue. The present-day clock stays paused.
+
 ## Movement and navigation in development
 
 **Change the sound before you start.** Choose **Play Puerto Bravo**, then **Options**. **Game audio** is the first item. You can also open it from **Pause** under **Options**. Your previous settings carry over.

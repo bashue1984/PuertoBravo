@@ -2,7 +2,7 @@
 import pygame
 
 from . import archivo_epocas, armas_epocas, ciclo_vida as C, corona, magia, moda_historica, pacifismo, senderos
-from . import redes_epocas
+from . import expediciones, redes_epocas
 from .i18n import tr
 from . import viajeros_epocas
 from . import prisiones_epocas, reliquias
@@ -35,7 +35,7 @@ def equipo(p, anio, menu, vigente):
 
 
 def ayuda():
-    return tr("Conocer la vida cotidiana y elegir el destino de Roma en una historia alternativa.")
+    return tr("Explora el Jurásico y la Edad de Hielo, conoce la vida cotidiana de otras épocas o decide el destino de Roma.")
 
 
 def opciones(p):
@@ -78,14 +78,47 @@ class Recorrido(senderos.Senda):
         self.visitados.update(range(1, paso + 1))
         self.destino = paso + 1 if paso < 3 else 1
         self.niebla = False
+        self.cuaderno = pagina.cuaderno
+        if self.cuaderno:
+            xy = pagina.d.get("posicion")
+            if (isinstance(xy, list) and len(xy) == 2 and all(type(i) is int for i in xy)
+                    and tuple(xy) in self.mapa):
+                self.pos = tuple(xy)
+
+    def al_entrar(self):
+        if self.primera and self.cuaderno and self.vigente():
+            self.introduccion += " " + self.cuaderno.abrir()
+        super().al_entrar()
+
+    def ayuda_recorrido(self):
+        return super().ayuda_recorrido() + (" " + expediciones.ayuda() if self.cuaderno else "")
+
+    def mover(self, tecla):
+        super().mover(tecla)
+        if self.cuaderno and self.pasos:
+            self.pagina.d["posicion"] = list(self.pos)
+
+    def leer(self):
+        # También se llega aquí al saltar directamente con una reliquia o un truco.
+        if self.cuaderno:
+            self.pagina.d["posicion"] = list(self.pos)
+        return super().leer()
 
     def tecla(self, ev):
-        if (ev.key not in (pygame.K_v, pygame.K_F1, pygame.K_COMMA, pygame.K_SPACE)
+        propias = (pygame.K_v, pygame.K_F1, pygame.K_COMMA, pygame.K_SPACE)
+        if self.cuaderno:
+            propias += (pygame.K_i, pygame.K_r)
+        if (ev.key not in propias
                 or not self.app.pila or self.app.pila[-1] is not self or not self.vigente()
                 or getattr(ev, "mod", 0) & (pygame.KMOD_ALT | pygame.KMOD_CTRL)):
             return super().tecla(ev)
         if not getattr(ev, "nueva_pulsacion", not getattr(ev, "repeat", False)):
             return
+        if ev.key == pygame.K_i:
+            return self.app.decir(self.cuaderno.resumen(), True)
+        if ev.key == pygame.K_r:
+            self.pasos.clear()
+            return self.app.decir(self.cuaderno.reponer(), True)
         anio = self.pagina.f["anio"]
         if ev.key == pygame.K_v:
             n = self.pagina.d["paso"] + 1
@@ -126,24 +159,33 @@ class Recorrido(senderos.Senda):
         if n <= paso:
             return self.app.decir(self.paradas[n - 1][1], True)
 
-        def hacer():
+        def hacer(rescate=False):
             if (self.vigente() and self.app.pila[-2:] == [self, menu] and pagina.d["paso"] == paso
                     and self.pos == self.puntos[n]):
+                extra = ""
+                if self.cuaderno:
+                    ok, extra = self.cuaderno.resolver(n, rescate)
+                    if not ok:
+                        return self.app.decir(extra, True)
                 pagina.d["paso"] = n
                 self.visitados.add(n)
                 self.destino = n + 1 if n < 3 else None
                 self.app.cerrar(menu)
                 self.app.son("menu_ok")
                 pista = self.indicacion(n + 1) if n < 3 else tr("El relato conserva tus decisiones. Para volver, pulsa Escape.")
-                self.app.decir(self.paradas[n - 1][1] + " " + pista, True)
+                self.app.decir(" ".join(filter(None, (self.paradas[n - 1][1], extra, pista))), True)
 
-        menu = Menu(self.app, self.nombre(n), [Opcion(tr(f["acciones"][n - 1]), hacer, ayuda=self.paradas[n - 1][1])])
+        filas = [Opcion(tr(f["acciones"][n - 1]), hacer, ayuda=self.paradas[n - 1][1])]
+        if self.cuaderno and n == 2:
+            filas.append(Opcion(tr(f["rescate"]), lambda: hacer(True), ayuda=expediciones.ayuda()))
+        menu = Menu(self.app, self.nombre(n), filas)
         self.app.abrir(menu)
 
 
 class Capitulo(Menu):
     def __init__(self, p, f, d, permiso):
         self.p, self.f, self.d, self.permiso = p, f, d, permiso
+        self.cuaderno = expediciones.Cuaderno(self) if expediciones.valida(f) else None
         super().__init__(p.app, tr(f["nombre"]), self.filas, intro=tr(f["descripcion"]))
 
     def vigente(self):
@@ -157,6 +199,8 @@ class Capitulo(Menu):
         f, d = self.f, self.d
         yield Opcion(tr("Explorar el mapa") + ". " + tr("Pasajes completados: {n} de 3.").format(n=d["paso"]),
                      self.pasear, ayuda=senderos.ayuda())
+        if self.cuaderno:
+            yield Opcion(self.cuaderno.resumen(), ayuda=expediciones.ayuda())
         if f["anio"] == 410 and d["paso"] == 3:
             yield from self.roma()
         yield from reliquias.opcion(self.p, f["anio"], self.vigente)
@@ -164,7 +208,9 @@ class Capitulo(Menu):
         yield from prisiones_epocas.opciones(self.p, f["anio"], self, self.vigente)
         if f["anio"] >= -300000:
             yield from moda_historica.opciones(self.p, f["anio"])
-            yield from equipo(self.p, f["anio"], self, self.vigente)
+            # El campamento del glaciar comparte equipo con la Edad de Piedra.
+            lote = -300000 if f["anio"] < -5000 else f["anio"]
+            yield from equipo(self.p, lote, self, self.vigente)
             yield from magia.opciones(self.p, f["anio"], self.vigente, lambda: d["paso"] == 3)
         yield from archivo_epocas.opciones(self.p)
 
