@@ -2,7 +2,7 @@
 pequeños menús para elegir (un arma, una hora, un vehículo, un lugar, la gente de alrededor...). La lógica está en
 trucos.py y trucos_mundo.py; los textos de cada truco, en trucos.json."""
 from .entidades import Objeto, Persona
-from . import menus_equipo_fs, seleccion_robo
+from . import maquinas_limpieza, menus_equipo_fs, seleccion_robo, trucos_armas
 from . import afecto_cotidiano as AC
 from .i18n import tr
 import math
@@ -188,12 +188,15 @@ def _dar_arma(p, t):
 
     def dar(a):
         def f():
+            if a.get("especial") == "limpieza" and (not E.local(p) or not p.cfg["servicios_urbanos"] or trucos_armas.pendiente(p, a["id"])):
+                return
             n = T.cantidad(t, 200)
             p.dar_arma(a["id"], n if a.get("tipo") in ("fuego", "explosivo") else 0)
             p.j.arma = a["id"]
             p.truco_hecho(tr("{nombre} en la mano.").format(nombre=a["nombre"]))
         return f
-    armas = sorted(T._armas_de_verdad(p), key=lambda a: a["nombre"])
+    extras = [a for a in maquinas_limpieza.portatiles(p) if not trucos_armas.pendiente(p, a["id"])] if E.local(p) and p.cfg["servicios_urbanos"] else []
+    armas = sorted(T._armas_de_verdad(p) + extras, key=lambda a: a["nombre"])
     _lista(p, tr("Darte un arma"), [Opcion(a["nombre"] + (tr(", ya la tienes") if a["id"] in p.j.armas else ""), dar(a), ayuda=ayuda_arma(a), callado=True) for a in armas])
 
 

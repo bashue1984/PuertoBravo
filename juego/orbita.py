@@ -3,6 +3,7 @@ import pygame
 
 from . import ciclo_vida as C, equipo_especial, espiritu, espiritu_estado as E, laboratorio_orbital as LO, pacifismo
 from . import prisiones_epocas, poderes_orbita as PO, recursos_infinitos as RI, senderos, taller_epocas, tripulacion_orbita
+from . import redes_epocas
 from .i18n import tr
 from .menus import Opcion
 from .trucos_ajustes import umbral_espiritu
@@ -70,7 +71,7 @@ def opciones(p, agradecer):
 
     visita = Opcion(tr("Estación Meridiano, 2186"), lambda: abrir(False), ayuda=_ayuda(p))
     banco = Opcion(taller_epocas.titulo(), lambda: abrir(True))
-    return [visita, banco]
+    return [visita, banco, *redes_epocas.opciones(p, 2186, vigente)]
 
 
 def _ayuda(p):

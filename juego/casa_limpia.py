@@ -17,6 +17,7 @@ import random
 import zlib
 
 from .i18n import tr
+from . import saneamiento
 from .ajustes import Ajustes, quien_es
 from .formato import euros
 from .menus import Menu, Opcion
@@ -200,7 +201,7 @@ class CasaLimpia(Subsistema):
             partes.append(quien_es(AJ.frase("frases_pareja_limpia", n=pers["nombre"])))
         return partes
 
-    def limpiar(self, l, tareas):
+    def limpiar(self, l, tareas, *, rendimiento=1):
         """Haces esas tareas tú: pasan sus minutos. Devuelve la frase."""
         hechas = [t for t in tareas if self.suciedad(l.id, t) >= AJ("limpio_hasta")]
         if not hechas:
@@ -209,7 +210,9 @@ class CasaLimpia(Subsistema):
         self._suena(hechas[0])
         for t in hechas:
             self._casa(l.id)[t["id"]] = 0.0
-        minutos = sum(_num(t, "minutos", 15) for t in hechas)
+            if t["id"] == "basura":
+                saneamiento.bolsa_casa(self.p)
+        minutos = sum(_num(t, "minutos", 15) for t in hechas) / rendimiento
         self.p.pasar_horas(minutos / 60.0)
         partes = [quien_es(str(hechas[0].get("frase") or hechas[0]["nombre"] + "."))] if len(hechas) == 1 else [tr("Limpias la casa entera, sin dejarte nada.")]
         partes.append(tr("{n} minutos. Son las {hora}.").format(n=int(minutos), hora=self.p.hora_txt()))
@@ -266,6 +269,7 @@ class CasaLimpia(Subsistema):
                                                                                           m=int(_num(t, "minutos", 15))), hacer([t]), callado=True,
                             ayuda=tr("Intro lo hace. Pasan sus minutos.")) for t in tareas]
             if faltan:
+                lista.extend(saneamiento.maquinas_casa(self, l, faltan, lambda: m))
                 lista.append(Opcion(tr("Limpiarlo todo: {m} minutos").format(m=int(sum(_num(t, "minutos", 15) for t in faltan))), hacer(tareas), callado=True,
                                     ayuda=tr("Haces seguidas las tareas que hacen falta.")))
                 lista.append(Opcion(tr("Llamar a una empresa de limpieza: {e}").format(e=euros(self.precio_servicio(l.id))), servicio, callado=True,

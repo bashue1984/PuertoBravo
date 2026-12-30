@@ -4,7 +4,7 @@ package org.puertobravo.mobile;
  * Todos los eventos y temporizadores se ejecutan en el mismo hilo. */
 abstract class CombateTactil {
     enum Accion { REPETIR, RAPIDAS, INTERACTUAR, OBJETIVO, ATRAS, CONTROLES,
-        RADAR_ANTERIOR, RADAR_SIGUIENTE, BALIZA, AUTOMATICO }
+        RADAR_ANTERIOR, RADAR_SIGUIENTE, BALIZA, AUTOMATICO, VEHICULO, PILOTO, PERFIL_PILOTO }
 
     abstract void programar(Runnable tarea, long ms);
     abstract void quitar(Runnable tarea);
@@ -17,6 +17,7 @@ abstract class CombateTactil {
     private final int distancia, margen, radio;
     private float x, y, limiteRadar;
     private boolean arriba, balizaPendiente, tercero;
+    private boolean abajo, accesoVehiculo, conduciendo;
     private long inicio, anterior = -1;
     private boolean activo, segundo, dos, arrastre, disparando;
     private String tecla;
@@ -32,13 +33,22 @@ abstract class CombateTactil {
     void iniciar(float px, float py, long t) { iniciar(px, py, t, 0); }
 
     void iniciar(float px, float py, long t, float limite) {
+        iniciar(px, py, t, limite, false, false);
+    }
+
+    void iniciar(float px, float py, long t, float limite, boolean acceso, boolean alVolante) {
         boolean radar = py < limite;
+        boolean vehiculo = acceso && limite > 0 && py >= 2 * limite;
         boolean doble = anterior >= 0 && t >= anterior && t - anterior <= DOBLE
-            && arriba == radar && Math.hypot(px - x, py - y) <= radio;
+            && arriba == radar && abajo == vehiculo && accesoVehiculo == acceso && conduciendo == alVolante
+            && Math.hypot(px - x, py - y) <= radio;
         boolean triple = doble && balizaPendiente;
         cancelar();
         limiteRadar = limite;
         arriba = radar;
+        abajo = vehiculo;
+        accesoVehiculo = acceso;
+        conduciendo = alVolante;
         activo = true;
         segundo = doble;
         tercero = triple;
@@ -48,7 +58,7 @@ abstract class CombateTactil {
         // Dar margen a que caiga el otro dedo o empiece un barrido. Si el segundo
         // toque ya se levantó antes de ese plazo, el disparo se hace al levantar.
         if (!segundo) programar(largo, 620);
-        else if (!arriba && ataque() != null) programar(disparar, 80);
+        else if (!arriba && !abajo && ataque() != null) programar(disparar, 80);
     }
 
     void dosDedos(float centroX, float centroY) {
@@ -61,6 +71,7 @@ abstract class CombateTactil {
         segundo = false;
         dos = true;
         arriba = centroY < limiteRadar;
+        abajo = accesoVehiculo && limiteRadar > 0 && centroY >= 2 * limiteRadar;
         x = centroX;
         y = centroY;
     }
@@ -133,7 +144,10 @@ abstract class CombateTactil {
                 cancelar();
                 if (toque) ejecutar(Accion.INTERACTUAR);
                 else if (recorrido >= distancia) {
-                    if (Math.abs(dx) <= Math.abs(dy)) ejecutar(dy < 0 ? Accion.RAPIDAS : Accion.ATRAS);
+                    if (Math.abs(dx) <= Math.abs(dy)) {
+                        if (abajo && conduciendo) ejecutar(dy < 0 ? Accion.PILOTO : Accion.PERFIL_PILOTO);
+                        else ejecutar(dy < 0 ? Accion.RAPIDAS : Accion.ATRAS);
+                    }
                     else if (arriba) ejecutar(dx < 0 ? Accion.RADAR_ANTERIOR : Accion.RADAR_SIGUIENTE);
                     else ejecutar(Accion.OBJETIVO);
                 }
@@ -147,7 +161,10 @@ abstract class CombateTactil {
             if (tecla != null) seguir();
         }
         if (!fin) return;
-        if (segundo && !arrastre && !arriba) {
+        if (segundo && !arrastre && abajo) {
+            cancelar();
+            if (t - inicio <= DOBLE) ejecutar(Accion.VEHICULO);
+        } else if (segundo && !arrastre && !arriba) {
             disparar();
             cancelar();
         } else if (arrastre || t - inicio > DOBLE) {

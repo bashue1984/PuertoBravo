@@ -25,6 +25,7 @@ import random
 import time
 import unicodedata
 
+from . import redes_urbanas as RU
 from .i18n import tr
 from .cesta_compras import MAXIMO_UNIDADES
 from . import baterias_truco as BI
@@ -378,6 +379,8 @@ def enchufe_aqui(p):
         casa = p.casa_aqui()
     except Exception:
         casa = None
+    if not RU.suministro(p, "luz"):
+        return None
     if casa is not None:
         return casa
     if p.j.veh:
@@ -409,7 +412,8 @@ def cargar_dejado(p):
     st = estado(p)
     if st["donde"] and st.get("desde") is not None:
         ahora = _ahora(p)
-        st["bateria"] = min(100.0, float(st["bateria"]) + max(0.0, ahora - float(st["desde"])) * _carga_por_minuto(p))
+        if RU.suministro(p, "luz"):
+            st["bateria"] = min(100.0, float(st["bateria"]) + max(0.0, ahora - float(st["desde"])) * _carga_por_minuto(p))
         st["desde"] = ahora
 
 
@@ -421,7 +425,7 @@ def gastar(p, segundos, enchufado=False):
         return 100.0
     minutos = max(0.0, segundos) / 60.0 * AJ("uso_minutos")
     antes = float(st["bateria"])
-    if enchufado:
+    if enchufado and RU.suministro(p, "luz"):
         st["bateria"] = min(100.0, antes + minutos * _carga_por_minuto(p))
     else:
         st["bateria"] = max(0.0, antes - minutos * _gasto_por_minuto(p))

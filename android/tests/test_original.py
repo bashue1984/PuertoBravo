@@ -63,6 +63,10 @@ class Historia(unittest.TestCase):
             comprobar_inicio()
             self.ir("aceptar")
             self.elegir("Street ambience, on")
+            self.assertEqual(self.original.app.cfg["vol_ambiente"], 0)
+            self.elegir("Effects volume")
+            self.elegir("30 percent")
+            self.assertEqual(self.original.app.cfg["vol_efectos"], .3)
             self.ir("atras")
             comprobar_inicio()
             self.ir("atras")
@@ -70,6 +74,19 @@ class Historia(unittest.TestCase):
             self.assertIn("Street ambience, off", dict(self.vista["opciones"]).values())
             self.iniciar()
             self.assertFalse(self.original.medios.ajustes["ambiente"])
+            self.assertEqual(self.original.app.cfg["vol_efectos"], .3)
+            ganancias = []
+            for valor in (30, 100):
+                self.original.medios.ajustes["efectos"] = valor
+                self.original.app.aplicar_volumenes()
+                self.original.app.mez.sonar("paso_acera0", vol=.5)
+                ganancias.append(self.original.sonidos[-1][1])
+            self.assertGreater(ganancias[1], 0)
+            self.assertAlmostEqual(ganancias[0] / ganancias[1], .3)
+            self.assertEqual(self.original.app.cfg["vol_ambiente"], 0)
+            etiquetas = [(k, v) for k, v in self.vista["opciones"] if v == "Game audio"]
+            self.assertEqual(len(etiquetas), 1)
+            self.assertTrue(etiquetas[0][0].startswith("fila:"))
             self.empezar()
             self.ir("tecla:escape")
             self.elegir("Options")
@@ -296,6 +313,49 @@ class Historia(unittest.TestCase):
         self.assertFalse(getattr(chofer, "ficha", None))
         self.assertIs(mio, p.j.veh)
         self.assertIs(otro, viajera.veh)
+
+    def test_correr_sin_mayusculas(self):
+        p = self._calle()
+        self.ir("tecla:escape")
+        self.elegir("Options")
+        self.elegir("Movement and driving")
+        k = next(k for k, v in self.vista["opciones"] if v.startswith("Run by default"))
+        self.ir(k)
+        if not p.cfg["correr_por_defecto"]:
+            self.ir("tecla:right")
+        self.assertTrue(p.cfg["correr_por_defecto"])
+        for _ in range(3):
+            self.ir("atras")
+        self.assertIs(p.app.pila[-1], p)
+        self.ir("calle:pulsar:up")
+        self.assertTrue(p.corriendo_ahora())
+        self.ir("calle:soltar:up")
+        self.assertFalse(p.corriendo_ahora())
+        self.iniciar()
+        self.assertTrue(self.original.app.cfg["correr_por_defecto"])
+
+    def test_gestos_vehiculo(self):
+        p = self._calle()
+        self.assertTrue(self.vista["accesoVehiculo"])
+        self.assertFalse(self.vista["conduciendo"])
+        self.assertFalse(self.ir("calle:tecla:y"))
+        v = p.crear_vehiculo("sedan", *p.pos(), 0, None)
+        v.cerrado = False
+        v.propio = True
+        self.ir("calle:tecla:f")
+        self.elegir("Drive")
+        self.assertIs(p.j.veh, v)
+        self.assertTrue(self.vista["conduciendo"])
+        p.cfg["piloto_gps"] = False
+        self.ir("calle:tecla:y")
+        self.assertTrue(p.cfg["piloto_gps"])
+        p.cfg["piloto_estilo"] = "normal"
+        for perfil in ("prisa", "mucha_prisa", "temerario", "normal"):
+            self.ir("calle:tecla:shift+y")
+            self.assertEqual(p.cfg["piloto_estilo"], perfil)
+        self.ir("tecla:m")
+        for tecla in ("f", "y", "shift+y"):
+            self.assertFalse(self.ir("calle:tecla:" + tecla))
 
     def test_gestos_navegacion(self):
         from juego.entidades import Persona

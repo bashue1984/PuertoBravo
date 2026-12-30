@@ -8,7 +8,11 @@ Use a 64-bit ARM phone running Android 8.0 or newer. The test package also inclu
 
 Download [PuertoBravo-Android-preview-11.apk](https://github.com/bashue1984/PuertoBravo/releases/download/android-preview-11/PuertoBravo-Android-preview-11.apk). Look for **Puerto Bravo Preview 11** on your phone. If you have the signed GitHub Preview 2 through 10, save your story and install Preview 11 over it to keep your progress. Preview 1 remains separate. Uninstalling or clearing the app's storage removes its saves. There is no supported way to transfer saves between this preview and Windows.
 
-## What to try in Preview 11
+## Development changes after Preview 11
+
+The new running option, spoken Game audio row and bottom-third driving controls below are in development. The linked Preview 11 still uses the lower two thirds for attack and its previous two-finger shortcuts.
+
+## Movement and navigation in development
 
 **Change the sound before you start.** Choose **Play Puerto Bravo**, then **Options**. **Game audio** is the first item. You can also open it from **Pause** under **Options**. Your previous settings carry over.
 
@@ -17,9 +21,12 @@ Download [PuertoBravo-Android-preview-11.apk](https://github.com/bashue1984/Puer
 - **Choose a destination** in the top third of the screen during story movement. Swipe left with two fingers for the previous radar target (Shift+Tab) or right for the next (Tab).
 - **Mark the target** by double-tapping with one finger in the top third (B). Wait about half a second for confirmation. Indoors, cycling already marks each landmark. Double-tap to hear it again or open its guide where available.
 - **Start or stop automatic travel** by triple-tapping with one finger in the top third. This uses auto-walk on foot (U) or autopilot in a vehicle (Y).
-- **Attack** by double-tapping in the lower two thirds. Hold the second tap to keep firing. This uses Space on foot and left Control in a vehicle. Your weapon still determines the firing rate.
+- **Run by default** in **Options → Movement and driving** lets you swipe and hold a direction on foot to run. Lift to stop. Stamina, injury and posture still matter.
+- **Vehicle access** on the street uses a one-finger double-tap in the bottom third. It acts like F. Choose **Drive** or board as a passenger when offered. Locked vehicles use the usual break-in prompt.
+- **At the wheel**, start a two-finger swipe in the bottom third. Swipe up to toggle GPS autopilot. Swipe down to cycle through the four driving profiles from normal to reckless.
+- **Attack** by double-tapping in the middle third. In interiors without a vehicle shortcut you can also use the bottom third. Hold the second tap to keep firing. This uses Space on foot and left Control in a vehicle. Your weapon still determines the firing rate.
 - **Target** with a two-finger swipe to either side in the lower two thirds, like pressing Q. Tap with two fingers to interact.
-- **Quick actions** opens with a stationary one-finger hold or a two-finger swipe up. Swipe down with two fingers for Back. A single tap repeats the latest message.
+- **Quick actions** opens with a stationary one-finger hold or a two-finger swipe up. Swipe down with two fingers for Back. While driving, start either gesture in the middle third. A single tap repeats the latest message.
 - **Controls** in Quick actions restores the action buttons. Open Quick actions again with a one-finger swipe up and choose **Movement** to switch back. The guided walk has no combat, so double-tapping while walking there brings back the buttons.
 - **Menus** keep their own gestures. Swipe right for the next option or left for the previous one. Double-tap to choose. Swipe up with one finger for Quick actions and down to go back. In a story menu, swiping uses the same game commands as the down and up arrows. It follows the game's sound and speech settings. Game audio and Surrender to guards also appear in Quick actions when available on those menus.
 
@@ -33,7 +40,7 @@ Hold on the opening screen twice. You should hear the spoken welcome each time. 
 
 - **Language** on the home screen switches the game, guided walk and gesture prompts between English, Spanish, Brazilian Portuguese, German, Polish, Russian, Vietnamese and Simplified Chinese. Save before switching. Changing language closes the current session. Recorded voices are available in four languages. For the others, install the matching Android speech voice. Some keyboard names and credits stay in English.
 - With touch exploration off, use **Use spoken gestures** or hold still on the home screen to leave Direct touch. A connected physical keyboard hides the direction pad. Touch exploration retains native controls.
-- In **Options** under **Game audio**, switch on **Background music** to hear the main menu theme. Radio music has its own switch. Both start off. Try starting the engine, accelerating and easing off. Engine pitch changes continuously and ticketed journeys have their own engine audio.
+- **Game audio** is a spoken row beside **Options** on the main menu. It shares its settings with the first row inside **Options**, including during play. Under **Game audio**, switch on **Background music** to hear the main menu theme. Radio music has its own switch. Both start off. Try starting the engine, accelerating and easing off. Engine pitch changes continuously and ticketed journeys have their own engine audio.
 - Use the vehicle control to **Drive** or **Board as a passenger**. Small vehicles have a passenger seat. On a bus, airliner or ship, choose **On board** for places to visit. Use the interaction command to sit or stand, or try a facility. **Return to controls or leave** exits. On supported ticketed trips choose **Walk around on board**. While in custody, open **Prison menu** from Pause to revisit prison activities.
 - The story now includes all 16 bundled Windows expansions. The first inheritance diary visit starts aboard RMS Titanic in 1912. Work on deck, stand watch and run a drill to challenge the fictional captain. Choose **Play through 1913 to 1928** for sixteen annual transport contracts. Open the list of rooms to find the assignment. Use **Interact** to do each task and return to the diary to collect your pay. Two tasks pay the full rate and a third earns another 50%. You can save between tasks. **Continue in 1929** skips unpaid work. Look for **Press clippings** under **Life and family in 1929** on the game phone. Existing historical characters skip the prologue. At a seaport or airport, visit a historic vehicle without buying it. In the on-board list, choose **Iceberg ahead** or **Engine failure**. You can avoid the danger, coordinate repairs or lead an evacuation. The emergencies are fictional scenarios.
 - After all sixteen contracts, choose **Command the Ciudad de Brava into New Calder**. Open **On board** and choose the bridge order. Use **Interact** three times to bring your fleet into harbour. Remedios will remember your career. If you arrived with money, honouring the old note is voluntary. Paying 300 euros when you return the suitcase earns 50 trust points. Paying later earns 25. Find the note at the boarding house or under **Life and family in 1929** on the game phone.
@@ -58,7 +65,7 @@ A fresh install starts with spoken gestures when touch exploration is off. Updat
 - You can also drag a finger slowly across the visible choices to hear them. Lift your finger to leave a choice selected. Double-tap anywhere to activate it. A quick swipe moves through the list as usual.
 - Swipe down to go back or close a dialog. On the home screen this repeats the instructions. Android Back exits from there.
 - Swipe up for **Quick actions**, including **Repeat message**, **Keys** in a game, and **Gesture help**. The **Keys** panel includes recent messages and, in story mode, extra commands and keyboard shortcuts. Select a modifier such as Shift, then select a key. A swipe down closes the panel. For adjustable items, select the row by swiping to it, then swipe up and choose **Adjust left** or **Adjust right**.
-- On the street or in the guided walk, swipe to move immediately. Hold still for **Quick actions**. During story movement, double-tap in the top third to mark a target or in the lower two thirds to attack. In the guided walk, double-tap to return to the controls.
+- On the street or in the guided walk, swipe to move immediately. Hold still for **Quick actions**. During story movement, double-tap in the top third to mark a target or in the middle third to attack. In the guided walk, double-tap to return to the controls.
 - In a text field, choose **Next character**, **Previous character** or **Next group** and double-tap as often as needed. Return to **Add** to enter the selected character. You can add a space, delete, clear, review or **Submit**. For example, the first Add button inserts a lowercase A. Secret fields give a count when reviewed.
 - Hold one finger still on the home screen for about a second to restore spoken gestures. Holding again leaves gestures on, resets the selection to **Play Puerto Bravo** and repeats the welcome. To use ordinary buttons, swipe up for **Quick actions** on the home screen, swipe right twice from **Repeat message** to **Direct touch**, then double-tap. You can return with the hold or the **Use spoken gestures** button. Preview 11 remembers explicit choices after restarting.
 
@@ -79,7 +86,7 @@ In the steps below, **tap** means find the named control and double-tap in spoke
 
 Choose **Play Puerto Bravo**, then **New game** or **New game from birth**. The story uses the community game's menus, characters and simulation. Swipe to the item you want, then double-tap. With direct touch, tap the item or use **Up**, **Down** and **Select**. Select **Next page** for more entries in long menus. At a story scene choose **Next line**, **Repeat line** or **Skip scene**.
 
-On the street, swipe to move. Hold still for **Quick actions**. Choose **Phone**, **Inventory** or **Quick save**. Use **Quick save** before leaving the app. To resume a saved story after a restart, choose **Play Puerto Bravo** and **Continue**. Swipe down with two fingers or press **Back** to open Pause. Choose **Home** in Quick actions to return to the launcher. The current session stays in memory while the app is open. This does not create a story save.
+On the street, swipe to move. Hold still for **Quick actions**. Choose **Phone**, **Inventory** or **Quick save**. Use **Quick save** before leaving the app. To resume a saved story after a restart, choose **Play Puerto Bravo** and **Continue**. Swipe down in the middle third with two fingers or press **Back** to open Pause. Choose **Home** in Quick actions to return to the launcher. The current session stays in memory while the app is open. This does not create a story save.
 
 ## Missions, indoor movement and business upgrades
 

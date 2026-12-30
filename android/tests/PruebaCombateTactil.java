@@ -59,6 +59,72 @@ public final class PruebaCombateTactil extends CombateTactil {
         mover(60 + dx, 40 + dy, ahora, true);
         mover(120, 80, ahora, true); // Levantar el dedo que queda no activa nada.
     }
+    private void toqueCalle(float y, boolean conduce) {
+        iniciar(40, y, ahora, 100, true, conduce);
+        esperar(28);
+        mover(40, y, ahora, true);
+    }
+    private void barridoCalle(float y, float dx, float dy, boolean conduce) {
+        iniciar(40, y - 30, ahora, 100, true, conduce);
+        esperar(20);
+        dosDedos(50, y);
+        mover(50 + dx, y + dy, ahora, false);
+        esperar(60);
+        mover(50 + dx, y + dy, ahora, true);
+        mover(40, y, ahora, true);
+    }
+    private void probarVehiculo() {
+        // Al entrar y salir nunca se dispara, ni siquiera si el segundo toque dura más de 80 ms.
+        toqueCalle(200, false);
+        iniciar(40, 201, ahora, 100, true, false);
+        esperar(200);
+        comprobar();
+        mover(40, 201, ahora, true);
+        comprobar("VEHICULO");
+        arma = "lctrl";
+        toqueCalle(210, true);
+        toqueCalle(215, true);
+        esperar(500);
+        comprobar("VEHICULO");
+        toqueCalle(199, true);
+        toqueCalle(200, true);
+        esperar(500);
+        comprobar("REPETIR");
+        toqueCalle(150, true);
+        toqueCalle(150, true);
+        comprobar("+lctrl", "-lctrl");
+        toqueCalle(75, true);
+        toqueCalle(75, true);
+        toqueCalle(75, true);
+        comprobar("AUTOMATICO");
+        // Importa el centro inicial de los dedos, no su posición al final del barrido.
+        barridoCalle(200, 5, -70, true);
+        barridoCalle(210, 0, 75, true);
+        barridoCalle(210, -60, 10, true);
+        barridoCalle(199, 0, 75, true);
+        barridoCalle(20, 0, -70, true);
+        barridoCalle(20, 60, 0, true);
+        comprobar("PILOTO", "PERFIL_PILOTO", "OBJETIVO", "ATRAS", "RAPIDAS", "RADAR_SIGUIENTE");
+        barridoCalle(220, 0, -70, false);
+        barridoCalle(222, 0, 70, false);
+        barridoCalle(220, 0, 0, true);
+        comprobar("RAPIDAS", "ATRAS", "INTERACTUAR");
+        toqueCalle(202, true);
+        iniciar(40, 205, ahora, 100, true, true);
+        mover(40, 130, ahora, true);
+        comprobar("+up", "-up");
+        toqueCalle(205, true);
+        iniciar(40, 205, ahora, 100, true, true);
+        cancelar();
+        mover(40, 205, ahora, true);
+        esperar(500);
+        comprobar();
+        // Una escena con radar pero sin acceso a vehículos mantiene el combate hasta el borde.
+        tocar(255);
+        tocar(255);
+        comprobar("+lctrl", "-lctrl");
+        arma = "space";
+    }
     private void probar() {
         // Un barrido tan corto que llega directamente el evento de levantar.
         iniciar(0, 0, ahora);
@@ -188,6 +254,7 @@ public final class PruebaCombateTactil extends CombateTactil {
         mover(100, 50, ahora, true);
         comprobar("+right", "-right");
 
+        probarVehiculo();
         // El paseo se mueve por pasos y no tiene disparador.
         arma = null;
         iniciar(0, 0, ahora);
@@ -207,6 +274,6 @@ public final class PruebaCombateTactil extends CombateTactil {
 
     public static void main(String[] args) {
         new PruebaCombateTactil().probar();
-        System.out.println("Movimiento, combate, radar, acordes de dos dedos, pausa y paseo verificados.");
+        System.out.println("Movimiento, combate, vehículos, piloto, radar, pausa y paseo verificados.");
     }
 }

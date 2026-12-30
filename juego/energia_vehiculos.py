@@ -3,6 +3,7 @@ import math
 
 from . import espiritu_estado as E
 from .recursos_oficios import AJ
+from . import redes_urbanas as RU
 from .i18n import tr
 
 
@@ -68,6 +69,9 @@ def cercano(p, l):
 def cargar(p, v, l):
     if (not E.local(p) or not E.puede_actuar(p) or v is None or cercano(p, l) is not v
             or math.dist(p.pos(), (l.x, l.y)) > 7):
+        return False
+    if not RU.suministro(p, "luz"):
+        p.decir(tr("Sin electricidad. Revisa los servicios urbanos en el inventario."), True)
         return False
     falta = capacidad(v) - bateria(v, p)
     if falta <= .000001:

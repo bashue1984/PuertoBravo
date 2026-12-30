@@ -3,7 +3,7 @@ import copy
 import math
 
 from . import ciclo_vida as C, empresa_temporal as ET, espiritu_estado as E, epocas as EP
-from . import negocio_legalidad as NL, oferta_propietario as OP, recompra_encargado
+from . import negocio_legalidad as NL, oferta_propietario as OP, recompra_encargado, hacienda_local as HL
 from . import vidas_epocas as V, rehabilitacion as RH, locales as LO, menus_operacion_negocio as MON
 from . import viajes_temporales as VT, sistemas, propietarios_contratados as PC, premisas_identidad as PI
 from .imperio import TIPOS as TIPOS_IMPERIO
@@ -168,7 +168,7 @@ def _cajas(p, ingresos):
     if p.j.cobro_negocios != "recoger":
         NL.repartir(p, ingresos)
         return
-    p.hon()["caja"] = p.hon().get("caja", 0) + total
+    p.hon()["caja"] = p.hon().get("caja", 0) + HL.gravable(p, total, ingresos)
     embargo = p._hon_embargar(total)
     for lid, n in ingresos.items():
         quita = min(embargo, n)
@@ -333,7 +333,7 @@ class PatrimonioEpocas(Subsistema):
             a = p.j.alquiladas[lid]
             a["cobrado"] = _entero(a.get("cobrado")) + n
         if rentas:
-            abonar_rentas(p, sum(rentas.values()))
+            abonar_rentas(p, sum(rentas.values()), rentas)
         _cajas(p, negocios)
         ingreso_local = sum(locales.values())
         for lid, importe in locales.items():

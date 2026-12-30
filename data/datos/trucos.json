@@ -1586,6 +1586,30 @@
       "ayuda": "Construye máquinas y tecnología, fabrica vehículos y repara con componentes sin gastar piezas, aunque no tengas ninguna. Los demás costes se mantienen. Solo sin conexión."
     },
     {
+      "id": "electricidad_infinita",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Electricidad infinita",
+      "ayuda": "Tienes corriente durante los cortes, sin cambiar la red pública. Solo sin conexión."
+    },
+    {
+      "id": "internet_infinito",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Internet infinito",
+      "ayuda": "Tu teléfono y tu conexión a internet funcionan sin red pública. Solo sin conexión."
+    },
+    {
+      "id": "construccion_instantanea",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Planos e instalación instantánea",
+      "ayuda": "Conoces todos los planos de suministros y aparatos para la casa y los instalas sin coste ni espera. Solo sin conexión."
+    },
+    {
       "id": "baterias_infinitas",
       "categoria": "dinero",
       "tipo": "interruptor",

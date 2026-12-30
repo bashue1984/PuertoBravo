@@ -1,6 +1,7 @@
 """Primera página del diario. Un solo cruce de época, un cuerpo y un pago por turno."""
 from . import ciclo_vida as C, espiritu_estado as E, moda_historica, pasaje, trayectoria, vidas_epocas as V
 from .entidades import Vehiculo
+from . import redes_epocas
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -130,6 +131,7 @@ def abrir(p):
                           ayuda=tr("Usa L para visitar las salas o responder a la alerta de hielo. F vuelve al diario.")))
         ops.extend(trayectoria.opcion(p, d, vigente, empezar))
         ops.extend(moda_historica.opciones(p, 1912))
+        ops.extend(redes_epocas.opciones(p, d.get("trayectoria", {}).get("anio", 1912), vigente))
         ops.append(Opcion(tr("Continuar en 1929"), lambda: app.cerrar(menu) if vigente() else None,
                           ayuda=tr("Termina la travesía con tu cargo actual. Escape también pasa a 1929.")))
         return ops

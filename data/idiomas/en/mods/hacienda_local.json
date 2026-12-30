@@ -1,0 +1,33 @@
+{
+  "textos": {
+    "Entran donativos, licencias y multas. Los gastos incluyen personal, servicios y tu sueldo. Las obras se pagan al contratarlas.": "Income comes from donations, licence fees and fines. Expenses include staff, services and your salary. Construction is paid for when you sign a contract.",
+    "Hacienda municipal y donativos": "Town finances and donations",
+    "En tu mandato puedes pagar obras de tu bolsillo y cambiar los impuestos municipales por donativos. En esta simulación, los precios locales suben con la recaudación y bajan con los donativos. Solo en partidas locales.": "While in office you can pay for public works yourself and replace municipal taxes with donations. In this simulation local prices rise with taxation and fall with donations. Offline only.",
+    "La oficina tributaria de {loc} protesta por el cierre de la recaudación. El ayuntamiento publica sus donativos.": "The tax office in {loc} protests the end of tax collection. Town hall publishes its donations.",
+    "Necesitas el cargo y el importe completo en el bolsillo.": "You must be the mayor and carry the full amount in cash.",
+    "No se ha financiado la obra.": "The project has not been funded.",
+    "El mandato ha terminado.": "Your term has ended.",
+    "Sin impuestos municipales. Donativos previstos, {n} por ciento del presupuesto base.": "No municipal taxes. Expected donations are {n} percent of the base budget.",
+    "Recaudación municipal activa.": "Municipal tax collection is active.",
+    "Arcas, {saldo}. Hoy entran {i} y salen {g}. Índice de precios, {n} sobre 100. Aportaciones propias, {a}. Aprobación, {v} por ciento.": "Treasury, {saldo}. Today’s income, {i}. Expenses, {g}. Price index, {n} against a base of 100. Your contributions, {a}. Approval, {v} percent.",
+    "El índice afecta a las tiendas de esta localidad. La aprobación, una gestión honrada y el pacifismo animan a donar.": "The index affects shops in this town. Public approval, honest government and pacifism encourage donations.",
+    "Abolir los impuestos municipales y aceptar donativos": "Abolish municipal taxes and accept donations",
+    "Restablecer los impuestos municipales": "Restore municipal taxes",
+    "Afecta a la recaudación municipal, a la contribución de las viviendas y a los ingresos identificados de negocios y alquileres locales. Las facturas, las deudas, las multas, las licencias y el fondo social de los trabajadores siguen vigentes.": "This affects municipal taxes, local property taxes on homes and income traced to local businesses and rentals. Bills, debts, fines, licence fees and the workers’ welfare fund still apply.",
+    "Donar {n} al ayuntamiento": "Donate {n} to town hall",
+    "El dinero pasa de tu bolsillo a las arcas. Solo el primer donativo de cada día aumenta tu prestigio.": "Your cash goes into the town treasury. Only the first donation of the day raises your standing.",
+    "Ingresos fiscales en porcentaje del presupuesto base": "Tax revenue as a percentage of the base budget",
+    "Donativos base en porcentaje del presupuesto": "Base donations as a percentage of the budget",
+    "Porcentaje adicional con una gestión honrada": "Extra percentage for honest government",
+    "Porcentaje adicional con pacifismo y honradez": "Extra percentage for honest, pacifist government",
+    "Cambio diario del índice de precios en puntos": "Daily change in price index points",
+    "Desviación máxima del índice de precios": "Maximum change from the base price index",
+    "Aprobación por financiar obras o donar": "Approval for funding public works or donating",
+    "Prestigio por financiar obras o donar": "Standing for funding public works or donating",
+    "Consulta los precios, elige entre impuestos y donativos o aporta dinero de tu bolsillo.": "Check local prices, choose between taxes and donations or contribute your own money.",
+    "Financiar la obra de mi bolsillo, {e}": "Pay for construction myself, {e}",
+    "Una empresa seria. Conservas las arcas y aumentan la aprobación y el prestigio.": "A reputable contractor. The treasury stays intact and both approval and your standing rise.",
+    "Reparar {n} de mi bolsillo, {e}": "Pay to repair {n} myself, {e}",
+    "Pagas tú la reparación. La ciudad recupera el servicio y aumenta tu prestigio.": "You pay for repairs. The town gets the service back and your standing rises."
+  }
+}

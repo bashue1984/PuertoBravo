@@ -7183,6 +7183,15 @@
       "sitio": "despensa",
       "desc": "Sidra de manzana. Para cocinar, como el chorizo a la sidra."
     },
+    {"id": "naranjas", "nombre": "Naranjas de zumo", "pasillo": "fruteria", "precio": 2, "caduca": 8, "sitio": "nevera"},
+    {"id": "mangos", "nombre": "Mangos maduros", "pasillo": "fruteria", "precio": 3, "caduca": 5, "sitio": "nevera"},
+    {"id": "jengibre", "nombre": "Raíz de jengibre", "pasillo": "fruteria", "precio": 1, "caduca": 12, "sitio": "despensa"},
+    {"id": "avena", "nombre": "Copos de avena", "pasillo": "despensa", "precio": 2, "caduca": 120, "sitio": "despensa"},
+    {"id": "cacao", "nombre": "Cacao en polvo", "pasillo": "despensa", "precio": 3, "caduca": 180, "sitio": "despensa"},
+    {"id": "levadura", "nombre": "Levadura de panadería", "pasillo": "despensa", "precio": 1, "caduca": 30, "sitio": "despensa"},
+    {"id": "nata", "nombre": "Nata para cocinar", "pasillo": "lacteos", "precio": 2, "caduca": 4, "sitio": "nevera"},
+    {"id": "lasana_placas", "nombre": "Placas de lasaña", "pasillo": "despensa", "precio": 3, "caduca": 120, "sitio": "despensa"},
+    {"id": "setas", "nombre": "Setas de cultivo", "pasillo": "fruteria", "precio": 2, "caduca": 4, "sitio": "nevera"},
     {
       "id": "hist_te_caliente",
       "nombre": "Té caliente",

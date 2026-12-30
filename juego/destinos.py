@@ -10,7 +10,7 @@
 
 El modelo de destinos del GPS (un destino y, debajo, el que espera) está en `Partida.fijar_gps`.
 """
-from . import contenido, seleccion_robo
+from . import contenido, seleccion_robo, saneamiento
 from .i18n import tr
 import math
 import time
@@ -277,6 +277,8 @@ class Destinos:
                 self.gps_mision(hablar=False)
         elif self.gps is None and self.trabajo.get("lugar") is not None:
             self.gps_a_lugar(self.trabajo["lugar"], auto=True, callar=True)
+        elif self.gps is None and saneamiento.turno(self):
+            saneamiento.marcar(self, hablar=False)
         seleccion_robo.marcar_ruta(self, self.gps)
         d = self.objetivo_donde()
         self.app.son("notificacion")
@@ -320,6 +322,8 @@ class Destinos:
         t = self.trabajo
         if t.get("tipo") == "limpieza":
             return self.limpieza_volver_gps()
+        if t.get("tipo") == "saneamiento":
+            return saneamiento.marcar(self)
         if t.get("lugar") is None:
             return False
         self.gps_a_lugar(t["lugar"], auto=True, callar=True)

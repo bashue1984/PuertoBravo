@@ -119,12 +119,21 @@ def crear(carpeta, sonidos, ocultas):
                         pantalla._fuente = lambda: [o for o in fuente() if visible(o)]
                     else:
                         pantalla._fuente = [o for o in fuente if visible(o)]
-                # El menú principal de Opciones expone su registro. Reutilizar
-                # la biblioteca del acceso rápido y conservar la fuente al refrescar.
-                if biblioteca.fichas and getattr(pantalla, "registro", None) is not None:
+                # Una fila real mantiene el mismo índice al tocar, deslizar o usar el teclado.
+                ajustes = getattr(pantalla, "registro", None) is not None
+                if biblioteca.fichas and (ajustes or not self.pila and self.partida is None):
                     sonido = Opcion(movil_idioma.t("Game audio"), lambda: biblioteca.menu(self))
                     secciones = pantalla._fuente
-                    pantalla._fuente = lambda: [sonido, *(secciones() if callable(secciones) else secciones)]
+
+                    def con_audio():
+                        filas = list(secciones() if callable(secciones) else secciones)
+                        if ajustes:
+                            return [sonido, *filas]
+                        sitio = next((i for i, o in enumerate(filas) if o.texto == tr("Opciones")), None)
+                        if sitio is not None:
+                            filas.insert(sitio + 1, sonido)
+                        return filas
+                    pantalla._fuente = con_audio
             super().abrir(pantalla)
 
         def decir(self, texto, interrumpir=False, guardar=True, entero=None, prioridad="normal"):

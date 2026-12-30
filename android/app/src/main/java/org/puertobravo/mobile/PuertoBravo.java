@@ -108,13 +108,16 @@ public final class PuertoBravo extends Activity {
     private String ayudaBotones(){
         return Idioma.t("Tap a button, or swipe left or right and double tap anywhere to choose. Drag slowly to scroll.");
     }
-    private String guiaRadar(){
+    private String guiaRadar(boolean vehiculos){
         return Idioma.t("Top third. Swipe left or right with two fingers for radar. Double tap to mark. Triple tap for auto-walk or autopilot.")+" "+
-            Idioma.t("Below the top third, double tap to attack. Hold the second tap to keep firing.");
+            (vehiculos?Idioma.t("Middle third. Double tap to attack. Hold the second tap to keep firing.")+" "+
+                Idioma.t("Bottom third. Double tap to enter, break in or leave a vehicle.")+" "+
+                Idioma.t("While driving, swipe up with two fingers in the bottom third for autopilot, or down for the driving profile."):
+                Idioma.t("Below the top third, double tap to attack. Hold the second tap to keep firing."));
     }
     private String guiaMovimiento(){
         return Idioma.t("Swipe to move. Keep your finger down to keep moving. Lift to stop.")+" "+
-            (admiteRadar()?guiaRadar():enHistoria()?Idioma.t("Double tap to attack. Hold the second tap to keep firing."):
+            (admiteRadar()?guiaRadar(accesoVehiculo()):enHistoria()?Idioma.t("Double tap to attack. Hold the second tap to keep firing."):
              Idioma.t("Double tap for controls."))+" "+Idioma.t("Hold still for Quick actions.");
     }
     void avisoMovimiento(){leerControl(guiaMovimiento());}
@@ -124,8 +127,8 @@ public final class PuertoBravo extends Activity {
             Idioma.t("Swipe right or left through controls. Double tap anywhere to choose. Tap once to repeat. Drag slowly over a choice to hear it. Lift, then double tap to choose.");
         return botones+" "+Idioma.t("In menus, swipe up for Quick actions and down for Back.")+" "+portada+" "+
             Idioma.t("Swipe to move. Keep your finger down to keep moving. Lift to stop.")+" "+
-            guiaRadar()+" "+
-            Idioma.t("With two fingers, tap to interact, swipe up for Quick actions or down for Back. Below the top third, swipe left or right with two fingers to target.")+" "+
+            guiaRadar(true)+" "+
+            Idioma.t("With two fingers, tap to interact. Outside the driving shortcuts, swipe up for Quick actions or down for Back. Below the top third, swipe left or right to target.")+" "+
             Idioma.t("Hold still for Quick actions.")+" "+Idioma.t("Choose Controls for buttons. In Quick actions choose Movement to return.");
     }
     private String indicaciones(){
@@ -211,6 +214,8 @@ public final class PuertoBravo extends Activity {
     boolean confirmarMenu(){return teclaMenu("return");}
     String teclaAtaque(){return vista!=null && vista.optBoolean("enVehiculo")?"lctrl":"space";}
     boolean admiteRadar(){return enHistoria() && vista!=null && vista.optBoolean("radar");}
+    boolean accesoVehiculo(){return admiteRadar() && vista.optBoolean("accesoVehiculo");}
+    boolean conduciendo(){return accesoVehiculo() && vista.optBoolean("conduciendo");}
     void navegar(String tecla){
         if(!puedeCaminar() || !admiteRadar())return;
         Log.d("PuertoBravo","Navigation gesture "+tecla);
@@ -637,6 +642,8 @@ public final class PuertoBravo extends Activity {
         boolean escribir=v.optBoolean("escribir");
         String id=lista.toString()+caminar+escribir+(escribir?t+"#"+v.optInt("campo"):"");
         boolean cambioTipo=vista==null || caminar!=vista.optBoolean("calle",vista.optBoolean("caminar"));
+        if (vista!=null && (vista.optBoolean("accesoVehiculo")!=v.optBoolean("accesoVehiculo")
+                || vista.optBoolean("conduciendo")!=v.optBoolean("conduciendo"))) gestos.cancelar();
         vista=v;
         if(cambioTipo)dibujarPad();
         if(entrada!=null && escribir && clave.equals("tecla:tab") && id.equals(firma)){

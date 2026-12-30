@@ -6,7 +6,7 @@ y, en un vehículo tuyo, de las mejoras del taller que lleva (sistemas.py), las 
 no hay ningún número propio: si un mod cambia un modelo, la ficha cambia con él.
 """
 from .i18n import tr
-from . import aspecto_vehiculos, combustible, i18n, sistemas
+from . import aspecto_vehiculos, combustible, i18n, maquinas_limpieza, sistemas
 from . import vehiculos_electricos as EL
 
 REF_KMH = 50                                   # la velocidad de referencia para acelerar y frenar: la de la ciudad
@@ -129,6 +129,8 @@ def tuyo_para_comparar(p, barco=False):
 def ayuda_compra(p, mo):
     """Lo que dice F1 (o el botón Y) sobre un modelo a la venta: la descripción, la ficha y la comparación con el tuyo."""
     partes = [mo.get("desc", ""), aspecto_vehiculos.en_la_ayuda(p, mo), ficha(mo)]
+    if mo.get("equipo_limpieza"):
+        partes.append(maquinas_limpieza.mandos())
     tuyo = tuyo_para_comparar(p, barco=bool(mo.get("barco")))
     if tuyo is not None:
         partes.append(comparar(mo, *tuyo))

@@ -37,7 +37,7 @@ import random
 
 from .i18n import tr
 from .ajustes import Ajustes
-from . import poder as PO, agenda_municipal as AM
+from . import poder as PO, agenda_municipal as AM, hacienda_local as HL
 
 JUG = "_tu"                    # el protagonista como candidato o alcalde en la política de Puerto Bravo (politica.py)
 
@@ -485,6 +485,7 @@ def opciones(lista_p, si_no, D):
                    "que se nota el hilo de un alcalde títere. Primero corren rumores, luego pregunta un periodista y al final una jueza abre una causa: juicio, "
                    "destitución, inhabilitación y, si el juicio y la cárcel están encendidos, cárcel. Con normal, que es lo de serie; con alto, más deprisa; con "
                    "bajo, más despacio."), depende=TODO),
+        HL.opciones(si_no, TODO),
         si_no("alcaldia_sin_elecciones", tr("La alcaldía: tomar el ayuntamiento sin elecciones"),
               tr("Con sí, que es lo de serie, en el móvil, en La alcaldía, puedes poner un alcalde títere chantajeándolo con un secreto suyo, o sacar adelante "
                  "una moción de censura con los concejales que compras o que te deben un favor. Gobiernas desde la sombra, por el móvil; si un periodista o una "
@@ -1293,10 +1294,12 @@ class Alcaldia:
 
     # ------------------------------------------------------------------ el presupuesto
     def alc_nivel_partida(self, mid, pid):
+        if pid == "impuestos" and HL.voluntaria(self, mid):
+            return 0
         return int(self.alc_l(mid)["niveles"].get(pid, 0))
 
     def alc_cambiar_partida(self, mid, pid, d):
-        if not self.alc_gobiernas(mid) or not gobierno(self) or not partida_def(pid):
+        if not self.alc_gobiernas(mid) or not gobierno(self) or not partida_def(pid) or (pid == "impuestos" and HL.voluntaria(self, mid)):
             return None
         n = max(-2, min(2, self.alc_nivel_partida(mid, pid) + int(d)))
         self.alc_l(mid)["niveles"][pid] = n
@@ -1354,7 +1357,7 @@ class Alcaldia:
         gas += sum(_num((corrupcion_def(c) or {}).get("arcas_dia"), 0) for c in l["corrupcion"])
         if l.get("jugador"):
             gas += float(d.get("sueldo", 50))
-        return int(round(ing)), int(round(gas))
+        return HL.ingresos(self, mid, ing, pres * ef["ingresos"]), int(round(gas))
 
     # ------------------------------------------------------------------ el pleno
     def alc_concejales(self, mid):
@@ -1525,19 +1528,20 @@ class Alcaldia:
     def alc_coste_obra(self, o, barata):
         return int(round(o["coste"] * (AJ("obra_barata_coste") / 100.0 if barata else 1.0)))
 
-    def alc_contratar(self, mid, oid, barata=False, mordida=False, rng=random):
+    def alc_contratar(self, mid, oid, barata=False, mordida=False, rng=random, *, propia=False):
         o = obra_def(oid)
         l = self.alc_l(mid)
         if not o or not self.alc_gobiernas(mid) or not gobierno(self):
+            return ""
+        if propia and (barata or mordida or o not in self.alc_obras_posibles(mid)):
             return ""
         if len(l["obras"]) >= AJ("obras_max"):
             self.app.son("error")
             return tr("Ya hay {n} obras en marcha: espera a que acabe alguna.").format(n=AJ.entero("obras_max"))
         coste = self.alc_coste_obra(o, barata)
-        if int(l.get("arcas") or 0) < coste:
-            self.app.son("error")
-            return tr("No hay dinero en las arcas: la obra cuesta {c} euros y hay {a}.").format(c=coste, a=int(l.get("arcas") or 0))
-        l["arcas"] = int(l["arcas"]) - coste
+        error = HL.pagar_obra(self, mid, coste, propia, tr("No hay dinero en las arcas: la obra cuesta {c} euros y hay {a}."))
+        if error:
+            return error
         empresa = tr("una empresa barata que no pregunta") if barata else tr("una constructora seria")
         l["obras"].append({"id": oid, "barata": bool(barata), "fin": self.dia + o["dias"], "defecto": bool(barata and rng.random() * 100 < AJ("obra_barata_defecto")),
                            "visto": -1, "empresa": empresa})
@@ -1611,17 +1615,16 @@ class Alcaldia:
                 self.son("aplausos" if not ob.get("defecto") else "abucheos", cat="interfaz")
                 self.decir(t)
 
-    def alc_reparar(self, mid, oid):
+    def alc_reparar(self, mid, oid, *, propia=False):
         l = self.alc_l(mid)
         h = next((x for x in l["hechas"] if x.get("id") == oid and x.get("defecto")), None)
         o = obra_def(oid)
         if not h or not o:
             return ""
         coste = int(o["coste"] * AJ("obra_reparar_pct") / 100.0)
-        if int(l.get("arcas") or 0) < coste:
-            self.app.son("error")
-            return tr("No hay dinero en las arcas para repararla: cuesta {c} euros.").format(c=coste)
-        l["arcas"] = int(l["arcas"]) - coste
+        error = HL.pagar_obra(self, mid, coste, propia, tr("No hay dinero en las arcas para repararla: cuesta {c} euros."))
+        if error:
+            return error
         h["defecto"] = False
         self.son("go_obras", cat="interfaz")
         return tr("Reparada {obra}, por {c} euros. Ahora sí funciona.").format(obra=o["nombre"], c=coste)
@@ -2162,6 +2165,7 @@ class Alcaldia:
         if gobierno(self):
             ing, gas = self.alc_cuentas(mid)
             l["arcas"] = int(l.get("arcas") or 0) + ing - gas
+            HL.dia(self, mid)
             for p in PARTIDAS:
                 n = self.alc_nivel_partida(mid, p["id"])
                 for g, v in p["grupos_nivel"].items():

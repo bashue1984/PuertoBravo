@@ -13,7 +13,7 @@ Los números, las frases y los tipos de sitio están en los datos (vida_cotidian
 """
 import random
 
-from . import aspersores, bano_reaccion, trucos_supervivencia as TS
+from . import aspersores, bano_reaccion, saneamiento, trucos_supervivencia as TS
 from .i18n import tr
 from .edificios import es_edificio
 from .menus import Opcion
@@ -126,6 +126,7 @@ class Bano(Subsistema):
         if alivio and AJ.entero("alivio_animo"):
             p.cambiar_animo(AJ.entero("alivio_animo"))
         p.son("cisterna", cat="interfaz", vol=0.6)
+        saneamiento.cisterna(p)
         p.j.stats["banos"] = p.j.stats.get("banos", 0) + 1
         return AJ.frase("frases_ir_pago", euros=euros) if euros else AJ.frase("frases_ir")
 

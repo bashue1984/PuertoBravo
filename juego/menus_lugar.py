@@ -1,12 +1,13 @@
 """Entrar en un lugar: casas, tiendas, armerías, surtidores, comida, hospital, comisaría, talleres, desguaces, negocios, bares y casino.
 
 Sale de juego/menus_juego.py (issue 102, 1.8.5). menus_juego lo vuelve a importar: todo se llama como antes."""
-from . import afecto_cotidiano as AC, trato_universal
+from . import aparatos_casa, afecto_cotidiano as AC, trato_universal
 from . import premisas_identidad as PI, menus_operacion_negocio as MON, negocio_legalidad as NL
 from . import contenido
 from . import estres_personas as EP
 from .i18n import tr
 from . import acceso_propietarios, oferta_propietario, recompra_encargado, citas_propietario
+from . import produccion_alimentos, productos_limpieza
 from . import armas_epocas, ediciones_frente, menus_equipo_fs
 import random
 from . import mundo as M
@@ -819,6 +820,7 @@ def _casa(p, l):
             lista.append(Opcion(lambda: tr("Pedir comida a domicilio") + (": " + p.pedido_txt() if j.pedido else ""), lambda: domicilio.menu_domicilio(p),
                                 ayuda=tr("Eliges de la carta, pagas el pedido y el envío, y al rato llaman al timbre. Quita el hambre y la sed de la vida realista y da algo de salud. "
                                       "Mientras estás en este menú el tiempo no corre: sal a la puerta y espera cerca.")))
+        lista += aparatos_casa.opciones_casa(p, l)
         lista += menus_cocina.opcion_casa(p, l) + p.sis.casa_limpia.opciones_casa(l) + p.sis.patio_casa.opciones_casa(l)      # la cocina, limpiar la casa y su patio
         puestos = len(sistemas.muebles_de(j, l))
         cuantos = sum(1 for mu in sistemas.MUEBLES if mu[1] != "garaje" or int(l.get("garaje", 0)))
@@ -1137,6 +1139,9 @@ def _articulos_tienda(p, l, ordenadores, caja):
     ops += [Opcion(lambda c=c: tr('{nombre}, recupera {salud} de salud: {int} euros').format(nombre=(c['nombre']), salud=(c['salud']), int=(int(c['precio'] * factor))), _comprar_comida(p, c, factor),
                   ayuda=tr("Comes al momento, incluso sin hambre en una partida local. Conserva su precio y sus efectos; una comida consumida alivia el estrés como una sesión de terapia.")) for c in p.datos["comidas"][:3:2]]
     ops += menus_cocina.opcion_rapida(p, l)                      # la comida para casa: lo mismo que en los pasillos, sin pasear
+    ops += productos_limpieza.tienda(p, l)
+    if p.tipo_tienda(l) and produccion_alimentos.disponible(p):
+        ops.append(produccion_alimentos.opcion(p))
     vende = l.get("vende")                                      # lo que vende además de comida; sin el campo, de todo, como siempre
     hay = (lambda ident: True) if not isinstance(vende, list) else (lambda ident: ident in vende)
     objetos = {o["id"]: o for o in p.datos["objetos"]}

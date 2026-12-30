@@ -58,6 +58,9 @@ final class Gestos {
                     case RADAR_SIGUIENTE: juego.navegar("tab"); break;
                     case BALIZA: juego.navegar("b"); break;
                     case AUTOMATICO: juego.navegar("u"); break;
+                    case VEHICULO: if (juego.accesoVehiculo()) juego.navegar("f"); break;
+                    case PILOTO: if (juego.conduciendo()) juego.navegar("y"); break;
+                    case PERFIL_PILOTO: if (juego.conduciendo()) juego.navegar("shift+y"); break;
                     case ATRAS: juego.retroceder(); break;
                     case CONTROLES: alternarMovimiento(); break;
                 }
@@ -309,7 +312,7 @@ final class Gestos {
             calle.cancelar();
         } else if (tipo == MotionEvent.ACTION_DOWN) {
             float limite = juego.admiteRadar() ? juego.getWindow().getDecorView().getHeight() / 3f : 0;
-            calle.iniciar(e.getX(), e.getY(), e.getEventTime(), limite);
+            calle.iniciar(e.getX(), e.getY(), e.getEventTime(), limite, juego.accesoVehiculo(), juego.conduciendo());
         } else {
             float px = dedos == 2 ? (e.getX(0) + e.getX(1)) / 2 : e.getX();
             float py = dedos == 2 ? (e.getY(0) + e.getY(1)) / 2 : e.getY();

@@ -1,5 +1,6 @@
 """Implementos del conductor. El montaje depende del vehículo y del arma activa, sin copias ni cambios de dueño."""
 from . import caos, espiritu_estado, implementos_obra, infancia_pertenencias, nucleo_estado, puesto_fijo, trucos_armas
+from . import maquinas_limpieza
 from .entidades import Persona, Vehiculo
 from .i18n import tr
 
@@ -37,6 +38,8 @@ def anunciar(p):
         return tr(" Implemento enganchado. Control para golpear. Al bajar lo recuperas.")
     if _serie(p):
         return tr(" Con los puños seleccionados, Control acciona el implemento de serie.")
+    if maquinas_limpieza.vehiculo(p):
+        return " " + maquinas_limpieza.mandos()
     return ""
 
 

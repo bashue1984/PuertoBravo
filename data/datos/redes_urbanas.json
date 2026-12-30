@@ -1,0 +1,12 @@
+{
+  "redes_urbanas": [
+    {
+      "id": "reglas",
+      "demanda": 45,
+      "entre_cortes": 7,
+      "investigar": 300,
+      "radio": 8,
+      "paga": 35
+    }
+  ]
+}

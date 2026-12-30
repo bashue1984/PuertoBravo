@@ -5,7 +5,7 @@ from .i18n import tr
 
 from .formato import euros
 from .menus import Menu, Opcion
-from . import alcaldia as AL, menus_alcaldia_red, poder as PO
+from . import alcaldia as AL, menus_alcaldia_red, poder as PO, hacienda_local as HL
 from . import justicia
 from . import menus_justicia
 from . import menus_mejoras
@@ -421,8 +421,15 @@ def menu_presupuesto(p, mid):
         return tr("Arcas: {a} euros. Cada día entran {i} y salen {g}.").format(a=int(p.alc_l(mid).get("arcas") or 0), i=ing, g=gas)
 
     def ops():
-        lista = [Opcion(cuentas, ayuda=tr("Lo que entra: impuestos, licencias y multas. Lo que sale: el personal, los servicios y tu sueldo. Las obras se pagan al contratarlas."))]
+        ayuda = (tr("Entran donativos, licencias y multas. Los gastos incluyen personal, servicios y tu sueldo. Las obras se pagan al contratarlas.")
+                 if HL.voluntaria(p, mid) else tr("Lo que entra: impuestos, licencias y multas. Lo que sale: el personal, los servicios y tu sueldo. Las obras se pagan al contratarlas."))
+        lista = [Opcion(cuentas, ayuda=ayuda)]
+        if HL.vigente(p, mid):
+            lista.append(Opcion(tr("Hacienda municipal y donativos"), lambda: HL.abrir(p, mid),
+                                ayuda=tr("Consulta los precios, elige entre impuestos y donativos o aporta dinero de tu bolsillo.")))
         for pa in AL.PARTIDAS:
+            if pa["id"] == "impuestos" and HL.voluntaria(p, mid):
+                continue
             def txt(pa=pa):
                 return tr("{n}: {v}").format(n=pa["nombre"], v=AL.niveles_txt(p.alc_nivel_partida(mid, pa["id"])))
 
@@ -503,6 +510,9 @@ def menu_obras(p, mid):
             mm = Menu(app, tr("¿Con quién haces {obra}?").format(obra=o["nombre"]), [
                 Opcion(tr("Con una constructora seria: {e} euros").format(e=seria), _hecho(p, None, lambda: p.alc_contratar(mid, o["id"]), mr[0]),
                        ayuda=tr("Sale bien y a su tiempo.")),
+                *([Opcion(tr("Financiar la obra de mi bolsillo, {e}").format(e=euros(seria)),
+                          _hecho(p, None, lambda: p.alc_contratar(mid, o["id"], propia=True), mr[0]),
+                          ayuda=tr("Una empresa seria. Conservas las arcas y aumentan la aprobación y el prestigio."))] if HL.vigente(p, mid) else []),
                 Opcion(tr("Con la empresa barata: {e} euros").format(e=barata), _hecho(p, None, lambda: p.alc_contratar(mid, o["id"], barata=True), mr[0]),
                        ayuda=tr("Más barata, pero recortan: puede salir con fallos. Si vas a ver las obras, a lo mejor lo pillas a tiempo.")),
                 Opcion(tr("Con la empresa barata, y aceptando su sobre"), _hecho(p, None, lambda: p.alc_contratar(mid, o["id"], barata=True, mordida=True), mr[0]),
@@ -524,6 +534,11 @@ def menu_obras(p, mid):
             if o and h.get("defecto"):
                 lista.append(Opcion(tr("Reparar {n}, que salió mal").format(n=o["nombre"]), _hecho(p, mr, lambda o=o: p.alc_reparar(mid, o["id"])),
                                     ayuda=tr("Mientras no se repare, no sirve de nada.")))
+                if HL.vigente(p, mid):
+                    coste = int(o["coste"] * AL.AJ("obra_reparar_pct") / 100)
+                    lista.append(Opcion(tr("Reparar {n} de mi bolsillo, {e}").format(n=o["nombre"], e=euros(coste)),
+                                        _hecho(p, mr, lambda o=o: p.alc_reparar(mid, o["id"], propia=True)),
+                                        ayuda=tr("Pagas tú la reparación. La ciudad recupera el servicio y aumenta tu prestigio.")))
             elif o:
                 lista.append(Opcion(tr("Hecha: {n}").format(n=o["nombre"]), ayuda=o.get("desc") or None))
         for o in p.alc_obras_posibles(mid):

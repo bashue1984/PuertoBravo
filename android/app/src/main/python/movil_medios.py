@@ -82,7 +82,13 @@ class Biblioteca:
         x = self.ajustes
         idioma = x["idioma"]
         app.cfg.v.update(voces_grabadas=bool(idioma), voces_idioma=idioma or "auto", voces_subtitulos="no",
-                         musica_ambiente=x["fondo"])
+                         musica_ambiente=x["fondo"], pack_sonidos=x["pack"] if x["pack"] != "por_defecto" else "",
+                         vol_efectos=x["efectos"] / 100, vol_musica=x["musica"] / 100,
+                         vol_ambiente=x["nivel"] / 100 if x["ambiente"] else 0., vol_dialogo=x["dialogo"] / 100)
+        # La salida Android ajusta también canales que siguen sonando con el motor
+        # en pausa. La mezcla espacial previa no debe volver a multiplicar el nivel.
+        app.mez.vols.update(efectos=1., musica=1., ambiente=1.)
+        app.mez.vol_grupos["dialogo"] = 1.
         app.mez.sonidos = {**self.packs["por_defecto"], **self.packs[x["pack"]]}
         self.actuales = self.voces.get(idioma, {})
         for c in app.mez.canales:

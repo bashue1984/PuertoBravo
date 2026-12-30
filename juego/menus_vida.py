@@ -3,7 +3,7 @@ from .i18n import tr
 from . import genero, perfil_juego, reparto
 from .menus import EntradaTexto, Menu, Opcion
 from .trabajos import NOMBRE_TRABAJO
-from . import universidad, vida_honrada
+from . import universidad, vida_honrada, saneamiento
 from .vida import HAB_NOMBRE, MAX_NIVEL, MAX_NOMBRE, PUNTOS, RANGOS, VENTAJAS, limpiar_nombre, personaje_propio
 from . import personajes_propios as PP
 from . import voces
@@ -443,6 +443,7 @@ def empleo(p, l):
     ops = [Opcion(tr('{nombre}: ocho horas, unos {int} euros').format(nombre=(nombre), int=(int(paga * p.mult_trabajo('jornada')))), (lambda c=clave, n=nombre, pg=paga, s=salud: p.jornada(c, n, pg, s)),
                   ayuda=tr("Trabajo sin vehículo: pasan ocho horas y cobras. Una jornada al día. Sube tu prestigio entre los vecinos.")) for clave, nombre, paga, salud in ((x["id"], x["nombre"], int(x.get("paga", 0)), float(x.get("salud", 0))) for x in p.datos.get("jornadas", []))]
     ops += p.sis.turnos.opciones_empleo()                        # el turno de camarero, jugado en un bar (turnos_hosteleria.py)
+    ops += saneamiento.opciones_empleo(p)
     ops += [Opcion(tr('{nombre}: ocho horas, unos {int} euros. Para titulados').format(nombre=nombre, int=int(paga * p.mult_trabajo('jornada'))),
                    (lambda c=clave, n=nombre, pg=paga: p.jornada(c, n, pg, 0)),
                    ayuda=tr("Un trabajo que te abre tu título de la universidad. Una jornada al día, como las demás; cuenta como turno en el contrato fijo de tu grado."))

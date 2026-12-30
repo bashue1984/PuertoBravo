@@ -3,6 +3,7 @@ from . import traje_sigilo_estado as TS
 from .antichauvinismo import ataque
 from .menus import Menu, Opcion
 from . import armas_epocas, aspersores, equitacion, implementos_montados, magia, magia_combate, pacifismo
+from . import limpieza_combate, maquinas_limpieza
 from . import proteccion_jugador as PJ, continuacion_vida, espiritu, posesion_estado as PE, inventario_npc as IN, control_actor as CA
 from .i18n import tr
 from . import ediciones_frente, puesto_fijo, retransmisiones
@@ -146,6 +147,8 @@ class Combate:
             return IN.arma(self, PE.actor(self))
         if self.j.arma in magia.IDS:
             return magia.ficha(self, self.j.arma) or self.armas_d["punos"]
+        if maquinas_limpieza.es_producto(self, self.j.arma):
+            return maquinas_limpieza.producto(self, self.j.arma) or self.armas_d["punos"]
         return combate_sin_armas.arma(self, self.armas_d.get(self.j.arma, self.armas_d["punos"]))
 
     def dar_arma(self, ident, balas=0):
@@ -178,7 +181,7 @@ class Combate:
                 return
             j.arma = idx
         elif idx is None:
-            mias = [a for a in self.orden_armas if a in j.armas] + magia.aprendidos(self)
+            mias = [a for a in self.orden_armas if a in j.armas] + magia.aprendidos(self) + maquinas_limpieza.productos(self)
             j.arma = mias[(mias.index(j.arma) + paso) % len(mias)] if j.arma in mias else "punos"
         else:
             if idx >= len(self.orden_armas):
@@ -193,6 +196,8 @@ class Combate:
         t = a["nombre"]
         if self.datos.get("coleccion_frente"):
             t = ediciones_frente.nombre(self, a)
+        if a.get("especial") == "limpieza" and not j.veh:
+            t = maquinas_limpieza.etiqueta(self, a["id"])
         if a["tipo"] in ("fuego", "explosivo", "defensa"):
             m = j.armas[j.arma]
             t += ", " + municion_txt(a, m)
@@ -224,7 +229,7 @@ class Combate:
                 return self.decir(nombre + ". " + puesto_fijo.estado(self), True)
             return self.decir(tr('Guardas {nombre}. Vas sin armas: nadie ve que vas armad[o|a]. El {tecla} la vuelve a sacar.').format(nombre=nombre, tecla=self.tecla_enfundar_txt()), True)
         guardada = getattr(j, "arma_guardada", "") or ""
-        if (guardada in j.armas or guardada in magia.aprendidos(self)) and guardada != "punos":
+        if (guardada in j.armas or guardada in magia.aprendidos(self) or guardada in maquinas_limpieza.productos(self)) and guardada != "punos":
             if self.mision and self.mision["def"].get("solo_punos") and not self.truco_gimnasio():
                 self.app.son("error")
                 return self.decir(tr("En un combate del gimnasio solo valen los puños."), True)
@@ -355,6 +360,9 @@ class Combate:
         return o
 
     def atacar(self):
+        equipo, herramienta = limpieza_combate.accion(self)
+        if equipo and herramienta is None:
+            return
         if self.j.arma in magia.IDS and not PE.activa(self) and puesto_fijo.perfil(self) is None:
             return magia_combate.lanzar(self)
         if pacifismo.activo(self):
@@ -386,17 +394,19 @@ class Combate:
             return                                               # con la ventanilla subida, no a través del cristal (1.8.6, foro 1073)
         if puesto is None and self.arma().get("especial") == "aspersor":
             return self.rociar_campo(self.arma(), seleccion_robo.obtener_seleccion(self))
-        a = puesto or implementos_montados.resolver(self, self.arma())
+        a = puesto or herramienta or implementos_montados.resolver(self, self.arma())
         if a is None:
             return
-        implemento = a.get("especial") == "implemento"
+        if herramienta and not limpieza_combate.preparar(self, herramienta):
+            return
+        implemento = a.get("especial") in ("implemento", "limpieza", "envase")
         if self.rendido:
             self._romper_rendicion(tr("Atacas con las manos arriba: se acabó la rendición."))
         self._t_ultimo_ataque = self.t                   # quien te ve, sabe que la acabas de usar (ia.arma_a_la_vista)
         if a.get("especial") and not equipo_especial.local(self):
             return
         x, y = self.pos()
-        if puesto is None and not (j.veh and implemento) and (trucos_armas.pendiente(self) or trucos_armas.lanzar(self, a)):
+        if puesto is None and not herramienta and not (j.veh and implemento) and (trucos_armas.pendiente(self) or trucos_armas.lanzar(self, a)):
             return
         fuego = a["tipo"] == "fuego"
         if a.get("truco") and self.truco_usar_arma(a):            # la mina, el lanzallamas y el extintor (trucos_mundo.py)
@@ -531,6 +541,8 @@ class Combate:
                 self.danar_persona(o, a["dano"] * (self.vp_fuerza() * self.sis.combate_mas.remate(o) if not fuego else self.sis.heridas.factor_persona(a)))      # cuerpo a cuerpo pega más quien está en forma
             finally:
                 self.sis.noqueo.golpe = None
+            if herramienta:
+                limpieza_combate.aire(self, a, o)
 
     def _lanzar_explosivo(self, a, x, y):
         if misiones_seguimiento.atacar(self):

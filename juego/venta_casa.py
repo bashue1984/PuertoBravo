@@ -16,6 +16,7 @@ data/datos/vida_cotidiana.json (sección venta_casa).
 También está aquí lo que se quita de una casa sin venderla, por una parte de lo que costó: un mueble (muebles_pct) y el
 laboratorio clandestino (laboratorio_pct).
 """
+from . import aparatos_casa
 from .i18n import tr
 from .ajustes import Ajustes, quien_es
 from .formato import euros as en_euros
@@ -172,6 +173,7 @@ def mudarse(p, l, otra):
             partes.append(AJ.frase("frases_mudanza", otra=p.nombre_lugar(otra)))
     for d in (j.almacen, j.despensa, j.garajes, j.muebles):
         d.pop(l.id, None)
+    aparatos_casa.al_dejar(p, l.id)
     if l.id in (getattr(j, "laboratorios", None) or []):
         j.laboratorios.remove(l.id)
     # si tu pareja vive contigo aquí, os mudáis juntos

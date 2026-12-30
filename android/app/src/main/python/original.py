@@ -132,6 +132,7 @@ class Original:
         self.ultimo = ""
         self.vista = None
         self.en_vehiculo = None
+        self.conduciendo = False
         self.serie = 0
         self.campo = 0
         self.filas = ()
@@ -179,6 +180,10 @@ class Original:
         if isinstance(m, (self.prision, self.interior)):
             return m.control.vehiculo() is not None
         return None
+
+    def _conduciendo(self, m):
+        return (m is self.app.partida and m.j.veh is not None and not m.j.veh.muerto
+                and getattr(m, "pasajero", None) is None and not m.chofer_conduce())
 
     def _radar(self, m):
         return m is self.app.partida or (isinstance(m, (self.prision, self.interior)) and _paseo_interior(m))
@@ -295,8 +300,6 @@ class Original:
             botones = list(self._menu(m))
             if isinstance(m, self.cerradura) and m.recinto is not None:
                 botones.append(["tecla:shift+h", "Surrender to guards"])
-            if self.medios.fichas and m is self.app.pila[0]:
-                botones.append(["audio", "Game audio"])
             return m.titulo, botones
         if isinstance(m, self.prision):
             return "Monteferro Prison", [["tecla:" + k, nombre] for k, nombre in _monteferro(m)]
@@ -342,6 +345,10 @@ class Original:
             clave = clave.removeprefix("calle:")
             if not clave.startswith("soltar:") and (not clave.startswith(("tecla:", "pulsar:"))
                     or not self._movimiento(antes)):
+                return {}
+            if clave == "tecla:f" and antes is not a.partida:
+                return {}
+            if clave in ("tecla:y", "tecla:shift+y") and not self._conduciendo(antes):
                 return {}
             if clave in ("tecla:tab", "tecla:shift+tab", "tecla:b", "tecla:u"):
                 if not self._radar(antes):
@@ -405,10 +412,11 @@ class Original:
         sonidos = self.sonidos[:12]
         self.sonidos.clear()
         en_vehiculo = self._en_vehiculo(m)
+        conduciendo = self._conduciendo(m)
         # Evitar reconstruir el árbol de accesibilidad doce veces por segundo.
         # Si cambia el vehículo, actualizar también el disparador aunque no haya locución.
         if ((clave == "tick" or clave.startswith(("soltar:", "foco:"))) and m is self.vista
-                and en_vehiculo == self.en_vehiculo and not mensajes):
+                and en_vehiculo == self.en_vehiculo and conduciendo == self.conduciendo and not mensajes):
             if sonidos:
                 entorno["sonidos"] = sonidos
             return entorno
@@ -421,6 +429,7 @@ class Original:
             self.campo += 1
         self.vista = m
         self.en_vehiculo = en_vehiculo
+        self.conduciendo = conduciendo
         texto = ""
         if mensajes:
             self.ultimo = " ".join(mensajes[-5:])
@@ -437,6 +446,8 @@ class Original:
         if en_vehiculo is not None:
             datos["enVehiculo"] = en_vehiculo
             datos["radar"] = self._radar(m)
+            datos["accesoVehiculo"] = m is self.app.partida
+            datos["conduciendo"] = conduciendo
         datos.update(entorno)
         if texto and isinstance(m, (self.menus.Menu, self.menus.EntradaTexto)):
             tactil = _indicaciones(texto)

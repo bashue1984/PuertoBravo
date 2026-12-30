@@ -22,7 +22,7 @@ serie; a la caja de la banda; o no. Solo sin conexión. Subsistema p.sis.banda_n
 """
 import random
 
-from . import contenido
+from . import contenido, hacienda_local as HL
 from .i18n import tr
 from . import nucleo_lealtad as NL
 from .ajustes import Ajustes
@@ -267,7 +267,7 @@ class BandaNegocios(Subsistema):
             p.decir(texto_riesgo)
         if hecho <= 0:
             return 0
-        self._ingresar(hecho)
+        self._ingresar(hecho, l.id)
         st.total += hecho
         clave = "frases_cierra_caja" if self.modo() == "caja" else "frases_cierra"
         p.decir(AJ.frase(clave, n=f["n"], turno=turno_txt(turno), local=l.nombre, euros=euros(hecho)))
@@ -286,7 +286,7 @@ class BandaNegocios(Subsistema):
             p.decir(AJ.frase("frases_sisa", n=f["n"], local=l.nombre, euros=euros(sisa)))
         return sisa
 
-    def _ingresar(self, n):
+    def _ingresar(self, n, lid=None):
         p, j = self.p, self.j
         if self.modo() == "caja":
             p.bp()["caja"] += n
@@ -296,7 +296,7 @@ class BandaNegocios(Subsistema):
         j.banco += n
         j.stats["dinero_ganado"] = j.stats.get("dinero_ganado", 0) + n
         try:
-            p.hon()["caja"] = p.hon().get("caja", 0) + n            # cuenta para los impuestos, como lo que dan tus negocios
+            p.hon()["caja"] = p.hon().get("caja", 0) + HL.gravable(p, n, {lid: n})
         except (AttributeError, TypeError):
             pass
         p.son("dinero", cat="interfaz", vol=0.4)
@@ -468,7 +468,7 @@ class BandaNegocios(Subsistema):
             return AJ.frase("frases_perdonar", n=f["n"])
         if como == "descontar":
             NL.poner(self.p, f, max(0, int(f.get("lealtad", 50)) - 10))
-            self._ingresar(int(x.get("euros", 0)))
+            self._ingresar(int(x.get("euros", 0)), x.get("local"))
             return AJ.frase("frases_descontar", n=f["n"])
         p.banda_echar(f["id"])
         return AJ.frase("frases_echar", n=f["n"])

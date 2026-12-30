@@ -8,7 +8,7 @@ diésel ferroviarios y a los vehículos de otros conductores y trabajos. Las aer
 de vuelo; bicicletas y ferrocarriles eléctricos no consumen gasolina. El servidor conserva sus propias reglas.
 """
 from . import contenido, energia_vehiculos
-from . import vehiculos_electricos as EL
+from . import vehiculos_electricos as EL, redes_urbanas
 from .i18n import tr
 from . import infancia_pertenencias as IP
 import random
@@ -177,6 +177,9 @@ class Combustible:
         hueco = cap - self.litros(v)
         n = hueco if litros is None else min(hueco, float(litros))
         if n < 0.5:
+            return 0
+        if not gratis and EL.electrico(v.modelo) and not redes_urbanas.suministro(self, "luz"):
+            self.decir(tr("Sin electricidad. Revisa los servicios urbanos en el inventario."), True)
             return 0
         if not gratis and not self.pagar(max(1, int(round(n * (precio or PRECIO_LITRO))))):
             return 0

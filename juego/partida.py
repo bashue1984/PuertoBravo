@@ -1,5 +1,5 @@
 """La partida en curso: movimiento a pie, orientación, GPS, radar y ambiente."""
-from . import acceso_vehiculo, flota_local, credito_estudios
+from . import acceso_vehiculo, flota_local, credito_estudios, maquinas_limpieza
 from .eventos import Eventos
 from .subsistemas import Sistemas
 from .i18n import tr, polaco as _pl
@@ -845,7 +845,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         if not self.sis.posesion.vista_remota() and (self.veh_guardado or not agua_libre.tierra_firme(self, self.j.x, self.j.y)):
             self.j.x, self.j.y = self.mundo.punto_libre(self.j.x, self.j.y)
         from . import trucos_armas
-        if self.j.arma not in self.j.armas and not trucos_armas.pendiente(self, self.j.arma) and not magia.guardado(self, self.j.arma):
+        if self.j.arma not in self.j.armas and not trucos_armas.pendiente(self, self.j.arma) and not magia.guardado(self, self.j.arma) and not maquinas_limpieza.guardado(self, self.j.arma):
             self.j.arma = "punos"
         # una partida anterior a la reconquista que ya tiene barrios bastantes: calma inicial y su aviso, una vez
         self._rec_cargada = not self.j.reconquista.get("v") and bool(self.rec_fase())
@@ -1503,6 +1503,10 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         t = self.app.teclas
         if self.j.agachado or not self.vc_puede_correr() or self.al_sin_aliento():      # con una pierna o las costillas rotas no se corre (vehiculos_calle.py), ni sin aliento (aliento.py)
             return False
+        if (self.cfg["correr_por_defecto"] and movimiento_modos.modo(self) == "pie"
+                and (pygame.K_UP in t or pygame.K_DOWN in t or self.cfg["movimiento"] == "brujula"
+                     and (pygame.K_LEFT in t or pygame.K_RIGHT in t))):
+            return True
         if self.cfg["correr_alternar"]:
             return bool(getattr(self, "correr_fijo", False))
         return pygame.K_LSHIFT in t                              # solo la izquierda: la derecha queda para las combinaciones

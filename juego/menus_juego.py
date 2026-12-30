@@ -1,6 +1,6 @@
 """Menús del juego: principal, pausa, opciones, móvil, lugares, tiendas, casino y guardado."""
 from .i18n import tr
-from . import ediciones_frente, magia, menus_equipo_fs
+from . import ediciones_frente, magia, maquinas_limpieza, menus_equipo_fs
 import json
 import math
 import os
@@ -468,6 +468,8 @@ def menu_armas(p, al_elegir=None):
                 t = ediciones_frente.nombre(p, a)
             if a.get("vigilancia"):
                 t += ", " + municion_txt(a, j.armas[ident])
+            elif a.get("especial") == "limpieza" and not j.veh and p.cfg["servicios_urbanos"]:
+                t = maquinas_limpieza.etiqueta(p, ident)
             elif a["tipo"] in ("fuego", "explosivo"):
                 t += tr(', {v} disparos').format(v=(j.armas[ident]['cargador'] + j.armas[ident]['reserva']))
             elif a["tipo"] == "defensa":
@@ -479,11 +481,12 @@ def menu_armas(p, al_elegir=None):
         a = magia.ficha(p, ident)
         texto = a["nombre"] + (tr(", en la mano") if ident == j.arma else "")
         ops.append(Opcion(texto, elegir(ident), ayuda=magia.ayuda(a) + " " + magia.controles()))
+    ops += maquinas_limpieza.opciones_productos(p, cerrar_menus)
     ops += menus_equipo_fs.opcion(p, al_elegir=cerrar_menus)
     if p.datos.get("coleccion_frente"):
         ops += ediciones_frente.opcion(p)
     ops += ediciones_frente.opcion_portatil(p, vigente, cerrar_menus)
     ops += p.sis.heridas.opciones_inventario(Opcion, lambda: m.refrescar(False))
     m = Menu(app, tr("Tus armas"), ops, intro=tr("Intro para empuñar. F1 describe el arma: daño, alcance, cadencia y precisión"))
-    m.i = next((k for k, i in enumerate(fisicas + hechizos) if i == j.arma), 0)
+    m.i = next((k for k, i in enumerate(fisicas + hechizos + maquinas_limpieza.productos(p)) if i == j.arma), 0)
     app.abrir(m)

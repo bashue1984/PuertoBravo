@@ -1,5 +1,6 @@
 """Cobros de facturas, impuestos y deudas de la vida honrada."""
 from .i18n import tr
+from . import hacienda_local as HL
 
 
 def hon_cobro_detalle(self):
@@ -14,7 +15,7 @@ def hon_cobro_detalle(self):
     partes = []
     luz = [l for l in casas if not self.alquilada(l.id)]    # la luz y el agua de una casa alquilada las paga quien vive en ella (issue 114)
     partes += [(tr('luz y agua de {len} {v}').format(len=len(luz), v=tr('vivienda') if len(luz) == 1 else tr('viviendas')), int(len(luz) * AJ("factura_casa") * f))] if luz else []
-    ibi = int(sum(int(l.get("precio", 0)) for l in casas) * AJ("impuesto_casa") / 10000.0 * f)
+    ibi = int(sum(int(l.get("precio", 0)) for l in casas if not HL.exento(self, l)) * AJ("impuesto_casa") / 10000.0 * f)
     if ibi:
         partes.append((tr("contribución de tus viviendas"), ibi))
     neg = int(h.get("caja", 0) * AJ("impuesto_negocio") / 100.0 * f)

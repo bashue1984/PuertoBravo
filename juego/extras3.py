@@ -1,5 +1,5 @@
 """Tercera ampliación: perro compañero, guerras de territorio y bolsa."""
-from . import contenido
+from . import contenido, hacienda_local as HL
 from . import negocio_legalidad as NL
 from .i18n import tr
 from . import nucleo_estado as NE, nucleo_combate as NC, trucos_robo
@@ -413,7 +413,7 @@ class Extras3:
     def cobro_txt(self):
         return COBROS[self.j.cobro_negocios if self.j.cobro_negocios in COBROS else "mano"][0]
 
-    def repartir_ingresos_negocios(self, total, ingresos=None):
+    def repartir_ingresos_negocios(self, total, ingresos=None, *, desglose_fiscal=None):
         """A medianoche: lo que han dado tus negocios, cobrado como hayas elegido. «ingresos» dice lo de cada uno."""
         j = self.j
         fletes = self.sis.almacenes.cobrar_fletes() if ingresos is not None and not self.en_servidor else {}
@@ -424,7 +424,7 @@ class Extras3:
             return
         embargado = 0
         if not self.en_servidor:                                 # lo que dan cuenta para el impuesto del periodo, y un embargo se queda su parte
-            self.hon()["caja"] = self.hon().get("caja", 0) + total
+            self.hon()["caja"] = self.hon().get("caja", 0) + HL.gravable(self, total, desglose_fiscal or ingresos)
             embargado = self._hon_embargar(total)
             total -= embargado
             if total <= 0:

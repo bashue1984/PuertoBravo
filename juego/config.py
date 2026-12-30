@@ -182,6 +182,7 @@ POR_DEFECTO = {
     "vista_colores": "clasico",    # clasico | amarillo_negro | blanco_azul | negro_blanco | blanco_negro
     "vista_ventana": "normal",     # normal | grande | completa
     "vista_estado": False,         # una línea de estado fija: salud, dinero, búsqueda, hora y GPS
+    "correr_por_defecto": False,
     "correr_alternar": False,      # correr con una pulsación de Mayúsculas en vez de mantenerla
     "aguante_correr": "normal",    # cansarse al correr (1.8.3): normal, poco, mucho o sin cansancio (aliento.py)
     "respiracion_volumen": "normal",   # la respiración agitada al cansarte: normal, baja, alta o apagada (aliento.py)
@@ -376,6 +377,8 @@ POR_DEFECTO = {
     "apicultura": "normal",        # las colmenas de la granja: normal | tranquila | no (apicultura.py)
     "riesgos_campo": "normal",     # los riesgos de trabajar en el campo: normal | pocos | no (riesgos_campo.py)
     "campo_vida": True,     # la vida rural: concurso, verbena, rescates, catástrofes y prestigio en la cooperativa (campo_vida.py)
+    "servicios_urbanos": True,
+    "hacienda_local": True,
     "servicios_rurales": True,  # el voluntariado del pueblo, en la cooperativa del campo (servicios_rurales.py)
     "emergencias_campo": "normal",      # las emergencias del campo: normal | pocas | no (emergencias_campo.py)
     "farmacia_clinica": True,      # el botiquín de casa: caducidad, una dosis al día, el sueño y las mezclas (farmacia_clinica.py)

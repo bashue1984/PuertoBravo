@@ -1,6 +1,6 @@
 """Trabajos secundarios: taxi, ambulancia, autobús, vigilante, transporte, pizzas y carreras."""
 from .i18n import tr
-from . import acceso_propietarios, acceso_transporte
+from . import acceso_propietarios, acceso_transporte, saneamiento
 from . import alivio_actividades as AA
 import math
 import random
@@ -454,6 +454,8 @@ class Trabajos:
         t = self.trabajo
         if not t:
             return
+        if t.get("tipo") == "saneamiento":
+            return saneamiento.vigilar(self)
         if t.get("tipo") == "ambulancia" and air_services.role(t.get("veh")) == air_services.MEDICAL and air_services._networked(self):
             self.terminar_trabajo(tr("El servicio médico aéreo termina al conectarte; está disponible en partidas locales."))
             return

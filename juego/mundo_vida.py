@@ -185,8 +185,9 @@ class MundoVida(Subsistema):
             p.cambiar_animo(AJ("viaje_animo"))
         j.salud = j.salud_max
         t = AJ.frase("frases_viaje", rng=azar, destino=destino)
-        casas = [x for x in j.propiedades if p.lugares.get(x) is not None and getattr(p.lugares[x], "tipo", "") != "negocio"]
-        if casas and azar.random() * 100 < AJ("robo_casa_pct"):
+        casas = [x for x in j.propiedades if getattr(p.lugares.get(x), "tipo", "") == "casa" and not p.alquilada(x)]
+        cid = azar.choice(casas) if len(casas) > 1 else next(iter(casas), None)
+        if cid and azar.random() * 100 < AJ("robo_casa_pct") * p.sis.seguridad.riesgo_casa(cid) and not p.sis.mascotas.repele("lugar", cid):
             n = min(int(j.banco), AJ.entero("robo_casa"))
             j.banco -= n
             t += " " + AJ.frase("frases_robo_casa", rng=azar, euros=euros(n))

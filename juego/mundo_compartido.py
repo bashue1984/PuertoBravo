@@ -3,7 +3,7 @@ import copy
 
 from .subsistemas import Estado
 
-CLAVES = ("patrimonio", "bienestar_social", "comercio_local_datos",
+CLAVES = ("redes_municipales", "patrimonio", "bienestar_social", "comercio_local_datos",
           "reparto_leche_datos", "trapero_datos", "apoyos_movilidad",
           "empresa_temporal", "produccion_sustancias", "comida_peligrosa", "nucleo_leal", "interiores_fisicos", "rutinas_vehiculos", "herencias_hogares", "negocios_operacion_datos", "vuelos_npc",
           "cronicas_sobrenaturales", "asambleas_civicas")

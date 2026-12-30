@@ -273,7 +273,11 @@
     "Top third. Swipe left or right with two fingers for radar. Double tap to mark. Triple tap for auto-walk or autopilot.": "Tercio superior. Desliza dos dedos a la izquierda o derecha para recorrer el radar. Toca dos veces para marcar. Toca tres veces para caminar automáticamente o activar el piloto automático.",
     "Below the top third, double tap to attack. Hold the second tap to keep firing.": "Más abajo, toca dos veces para atacar. Mantén el segundo toque para seguir disparando.",
     "With two fingers, tap to interact, swipe up for Quick actions or down for Back. Below the top third, swipe left or right with two fingers to target.": "Con dos dedos, toca para interactuar, desliza hacia arriba para las acciones rápidas o hacia abajo para volver. Debajo del tercio superior, desliza dos dedos a la izquierda o derecha para elegir objetivo.",
-    "Choose Controls for buttons. In Quick actions choose Movement to return.": "Elige Controles para ver los botones. En acciones rápidas, elige Movimiento para volver."
+    "Choose Controls for buttons. In Quick actions choose Movement to return.": "Elige Controles para ver los botones. En acciones rápidas, elige Movimiento para volver.",
+    "Middle third. Double tap to attack. Hold the second tap to keep firing.": "Tercio central. Toca dos veces para atacar. Mantén el segundo toque para seguir disparando.",
+    "Bottom third. Double tap to enter, break in or leave a vehicle.": "Tercio inferior. Toca dos veces para subir, forzar un vehículo o bajar.",
+    "While driving, swipe up with two fingers in the bottom third for autopilot, or down for the driving profile.": "Al conducir, desliza dos dedos en el tercio inferior hacia arriba para el piloto automático o hacia abajo para cambiar su estilo.",
+    "With two fingers, tap to interact. Outside the driving shortcuts, swipe up for Quick actions or down for Back. Below the top third, swipe left or right to target.": "Toca con dos dedos para interactuar. Fuera de los atajos de conducción, desliza dos dedos hacia arriba para Acciones rápidas o hacia abajo para volver. Por debajo del tercio superior, desliza dos dedos a izquierda o derecha para elegir objetivo."
   },
   "pt": {
     "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Jogar Puerto Bravo selecionado. Deslize para a direita ou para a esquerda. Toque duas vezes para escolher. Deslize para cima para abrir ações rápidas.",
@@ -549,7 +553,11 @@
     "Top third. Swipe left or right with two fingers for radar. Double tap to mark. Triple tap for auto-walk or autopilot.": "Terço superior. Deslize dois dedos para a esquerda ou direita para navegar pelo radar. Toque duas vezes para marcar. Toque três vezes para andar automaticamente ou usar o piloto automático.",
     "Below the top third, double tap to attack. Hold the second tap to keep firing.": "Mais abaixo, toque duas vezes para atacar. Mantenha o segundo toque para continuar atirando.",
     "With two fingers, tap to interact, swipe up for Quick actions or down for Back. Below the top third, swipe left or right with two fingers to target.": "Com dois dedos, toque para interagir, deslize para cima para ações rápidas ou para baixo para voltar. Abaixo do terço superior, deslize dois dedos para a esquerda ou direita para escolher um alvo.",
-    "Choose Controls for buttons. In Quick actions choose Movement to return.": "Escolha Controles para ver os botões. Em ações rápidas, escolha Movimento para voltar."
+    "Choose Controls for buttons. In Quick actions choose Movement to return.": "Escolha Controles para ver os botões. Em ações rápidas, escolha Movimento para voltar.",
+    "Middle third. Double tap to attack. Hold the second tap to keep firing.": "Terço central. Toque duas vezes para atacar. Segure o segundo toque para continuar atirando.",
+    "Bottom third. Double tap to enter, break in or leave a vehicle.": "Terço inferior. Toque duas vezes para entrar, arrombar ou sair do veículo.",
+    "While driving, swipe up with two fingers in the bottom third for autopilot, or down for the driving profile.": "Ao dirigir, deslize dois dedos no terço inferior para cima para o piloto automático ou para baixo para o estilo de condução.",
+    "With two fingers, tap to interact. Outside the driving shortcuts, swipe up for Quick actions or down for Back. Below the top third, swipe left or right to target.": "Toque com dois dedos para interagir. Fora dos atalhos de direção, deslize dois dedos para cima para ações rápidas ou para baixo para voltar. Abaixo do terço superior, deslize para a esquerda ou direita para escolher o alvo."
   },
   "de": {
     "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Puerto Bravo spielen ausgewählt. Wische nach rechts oder links. Tippe zweimal zum Auswählen. Wische nach oben für Schnellaktionen.",
@@ -825,7 +833,11 @@
     "Top third. Swipe left or right with two fingers for radar. Double tap to mark. Triple tap for auto-walk or autopilot.": "Oberes Drittel. Wische mit zwei Fingern nach links oder rechts durch die Radarziele. Tippe zweimal zum Markieren. Tippe dreimal für automatisches Gehen oder den Autopiloten.",
     "Below the top third, double tap to attack. Hold the second tap to keep firing.": "Tippe unterhalb des oberen Drittels zweimal zum Angreifen. Halte die zweite Berührung zum Weiterschießen.",
     "With two fingers, tap to interact, swipe up for Quick actions or down for Back. Below the top third, swipe left or right with two fingers to target.": "Tippe mit zwei Fingern zum Interagieren. Wische mit zwei Fingern nach oben für Schnellaktionen oder nach unten für Zurück. Wische unterhalb des oberen Drittels mit zwei Fingern nach links oder rechts zum Zielen.",
-    "Choose Controls for buttons. In Quick actions choose Movement to return.": "Wähle Steuerung für die Tasten. Zurück mit Bewegung in den Schnellaktionen."
+    "Choose Controls for buttons. In Quick actions choose Movement to return.": "Wähle Steuerung für die Tasten. Zurück mit Bewegung in den Schnellaktionen.",
+    "Middle third. Double tap to attack. Hold the second tap to keep firing.": "Mittleres Drittel. Doppeltippen zum Angreifen. Halte die zweite Berührung zum Weiterschießen.",
+    "Bottom third. Double tap to enter, break in or leave a vehicle.": "Unteres Drittel. Doppeltippen zum Einsteigen, Aufbrechen oder Aussteigen.",
+    "While driving, swipe up with two fingers in the bottom third for autopilot, or down for the driving profile.": "Am Steuer im unteren Drittel mit zwei Fingern nach oben für den Autopiloten oder nach unten für den Fahrstil wischen.",
+    "With two fingers, tap to interact. Outside the driving shortcuts, swipe up for Quick actions or down for Back. Below the top third, swipe left or right to target.": "Mit zwei Fingern tippen zum Interagieren. Außerhalb der Fahrgesten mit zwei Fingern nach oben für Schnellaktionen oder nach unten für Zurück wischen. Unterhalb des oberen Drittels nach links oder rechts zum Zielen wischen."
   },
   "pl": {
     "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Wybrano Zagraj w Puerto Bravo. Przesuń w prawo lub w lewo. Stuknij dwa razy, aby wybrać. Przesuń w górę, aby otworzyć szybkie akcje.",
@@ -1101,7 +1113,11 @@
     "Top third. Swipe left or right with two fingers for radar. Double tap to mark. Triple tap for auto-walk or autopilot.": "Górna jedna trzecia ekranu. Przesuwaj dwoma palcami w lewo lub w prawo, aby przeglądać cele radaru. Stuknij dwa razy, by oznaczyć cel. Stuknij trzy razy, by włączyć automatyczny marsz lub autopilota.",
     "Below the top third, double tap to attack. Hold the second tap to keep firing.": "Niżej stuknij dwa razy, by zaatakować. Przytrzymaj drugie stuknięcie, by strzelać dalej.",
     "With two fingers, tap to interact, swipe up for Quick actions or down for Back. Below the top third, swipe left or right with two fingers to target.": "Stuknij dwoma palcami, by wejść w interakcję. Przesuń je w górę, by otworzyć szybkie akcje, lub w dół, by wrócić. Poniżej górnej jednej trzeciej ekranu przesuń dwa palce w lewo lub w prawo, by wybrać cel.",
-    "Choose Controls for buttons. In Quick actions choose Movement to return.": "Wybierz Sterowanie, aby wyświetlić przyciski. Aby wrócić, wybierz Ruch w szybkich akcjach."
+    "Choose Controls for buttons. In Quick actions choose Movement to return.": "Wybierz Sterowanie, aby wyświetlić przyciski. Aby wrócić, wybierz Ruch w szybkich akcjach.",
+    "Middle third. Double tap to attack. Hold the second tap to keep firing.": "Środkowa część ekranu. Stuknij dwa razy, by zaatakować. Przytrzymaj drugie stuknięcie, by strzelać dalej.",
+    "Bottom third. Double tap to enter, break in or leave a vehicle.": "Dolna jedna trzecia ekranu. Stuknij dwa razy, by wsiąść, włamać się lub wysiąść.",
+    "While driving, swipe up with two fingers in the bottom third for autopilot, or down for the driving profile.": "Podczas jazdy w dolnej części przesuń dwa palce w górę, by przełączyć autopilota, lub w dół, by zmienić styl jazdy.",
+    "With two fingers, tap to interact. Outside the driving shortcuts, swipe up for Quick actions or down for Back. Below the top third, swipe left or right to target.": "Stuknij dwoma palcami, by wejść w interakcję. Poza skrótami jazdy przesuń dwa palce w górę, by otworzyć szybkie akcje, lub w dół, by wrócić. Poniżej górnej części przesuń w lewo lub w prawo, by wybrać cel."
   },
   "ru": {
     "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Выбрано «Играть в Puerto Bravo». Проведите вправо или влево. Дважды коснитесь экрана для выбора. Проведите вверх для быстрых действий.",
@@ -1377,7 +1393,11 @@
     "Top third. Swipe left or right with two fingers for radar. Double tap to mark. Triple tap for auto-walk or autopilot.": "В верхней трети экрана смахивайте двумя пальцами влево или вправо для перебора целей радара. Коснитесь дважды для установки маяка. Коснитесь трижды для автоходьбы или автопилота.",
     "Below the top third, double tap to attack. Hold the second tap to keep firing.": "Ниже верхней трети экрана коснитесь дважды для атаки. Удерживайте второе касание, чтобы продолжать стрельбу.",
     "With two fingers, tap to interact, swipe up for Quick actions or down for Back. Below the top third, swipe left or right with two fingers to target.": "Коснитесь двумя пальцами для взаимодействия. Смахните ими вверх для быстрых действий или вниз для возврата. Ниже верхней трети экрана смахните двумя пальцами влево или вправо для выбора цели.",
-    "Choose Controls for buttons. In Quick actions choose Movement to return.": "Выберите «Управление» для показа кнопок. Для возврата выберите «Движение» в быстрых действиях."
+    "Choose Controls for buttons. In Quick actions choose Movement to return.": "Выберите «Управление» для показа кнопок. Для возврата выберите «Движение» в быстрых действиях.",
+    "Middle third. Double tap to attack. Hold the second tap to keep firing.": "Средняя треть экрана. Двойное касание для атаки. Удерживайте второе касание, чтобы продолжать стрельбу.",
+    "Bottom third. Double tap to enter, break in or leave a vehicle.": "Нижняя треть экрана. Двойное касание, чтобы сесть в машину, взломать замок или выйти.",
+    "While driving, swipe up with two fingers in the bottom third for autopilot, or down for the driving profile.": "За рулём проведите двумя пальцами в нижней трети экрана вверх для автопилота или вниз для смены стиля вождения.",
+    "With two fingers, tap to interact. Outside the driving shortcuts, swipe up for Quick actions or down for Back. Below the top third, swipe left or right to target.": "Коснитесь двумя пальцами для взаимодействия. Вне зоны управления автомобилем проведите двумя пальцами вверх для быстрых действий или вниз для возврата. Ниже верхней трети проведите влево или вправо для выбора цели."
   },
   "vi": {
     "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Đã chọn Chơi Puerto Bravo. Vuốt sang phải hoặc trái. Chạm hai lần để chọn. Vuốt lên để mở tác vụ nhanh.",
@@ -1653,7 +1673,11 @@
     "Top third. Swipe left or right with two fingers for radar. Double tap to mark. Triple tap for auto-walk or autopilot.": "Ở một phần ba phía trên màn hình, vuốt hai ngón sang trái hoặc phải để duyệt ra đa. Chạm hai lần để đánh dấu. Chạm ba lần để tự động đi bộ hoặc lái xe.",
     "Below the top third, double tap to attack. Hold the second tap to keep firing.": "Ở phần bên dưới, chạm hai lần để tấn công. Giữ lần chạm thứ hai để tiếp tục bắn.",
     "With two fingers, tap to interact, swipe up for Quick actions or down for Back. Below the top third, swipe left or right with two fingers to target.": "Chạm bằng hai ngón để tương tác, vuốt hai ngón lên để mở tác vụ nhanh hoặc xuống để quay lại. Ở hai phần ba phía dưới màn hình, vuốt hai ngón sang trái hoặc phải để chọn mục tiêu.",
-    "Choose Controls for buttons. In Quick actions choose Movement to return.": "Chọn Điều khiển để hiện các nút. Trong tác vụ nhanh, chọn Di chuyển để quay lại."
+    "Choose Controls for buttons. In Quick actions choose Movement to return.": "Chọn Điều khiển để hiện các nút. Trong tác vụ nhanh, chọn Di chuyển để quay lại.",
+    "Middle third. Double tap to attack. Hold the second tap to keep firing.": "Một phần ba giữa màn hình. Chạm hai lần để tấn công. Giữ lần chạm thứ hai để tiếp tục bắn.",
+    "Bottom third. Double tap to enter, break in or leave a vehicle.": "Một phần ba dưới màn hình. Chạm hai lần để lên xe, phá khóa hoặc xuống xe.",
+    "While driving, swipe up with two fingers in the bottom third for autopilot, or down for the driving profile.": "Khi lái xe, ở phần ba dưới màn hình, vuốt hai ngón lên để bật hoặc tắt lái tự động, vuốt xuống để đổi kiểu lái.",
+    "With two fingers, tap to interact. Outside the driving shortcuts, swipe up for Quick actions or down for Back. Below the top third, swipe left or right to target.": "Chạm hai ngón để tương tác. Ngoài vùng điều khiển lái xe, vuốt hai ngón lên để mở thao tác nhanh hoặc xuống để quay lại. Bên dưới phần ba trên cùng, vuốt trái hoặc phải để chọn mục tiêu."
   },
   "zh": {
     "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "已选中开始游戏。向右或向左轻扫来浏览。轻点两次来选择。向上轻扫可打开快捷操作。",
@@ -1929,6 +1953,10 @@
     "Top third. Swipe left or right with two fingers for radar. Double tap to mark. Triple tap for auto-walk or autopilot.": "在屏幕上方三分之一区域，用两根手指左右轻扫可切换雷达目标。单指轻点两下可设置标记，轻点三下可自动步行或自动驾驶。",
     "Below the top third, double tap to attack. Hold the second tap to keep firing.": "在屏幕下方三分之二区域，轻点两下可攻击。第二下按住不放可持续射击。",
     "With two fingers, tap to interact, swipe up for Quick actions or down for Back. Below the top third, swipe left or right with two fingers to target.": "双指轻点可互动，双指上扫可打开快捷操作，下扫可返回。在屏幕下方三分之二区域，双指左右轻扫可选择攻击目标。",
-    "Choose Controls for buttons. In Quick actions choose Movement to return.": "选择控制显示按钮。要返回，请在快捷操作中选择移动。"
+    "Choose Controls for buttons. In Quick actions choose Movement to return.": "选择控制显示按钮。要返回，请在快捷操作中选择移动。",
+    "Middle third. Double tap to attack. Hold the second tap to keep firing.": "屏幕中间三分之一。双击攻击，按住第二下持续射击。",
+    "Bottom third. Double tap to enter, break in or leave a vehicle.": "屏幕下方三分之一。双击上车、撬锁或下车。",
+    "While driving, swipe up with two fingers in the bottom third for autopilot, or down for the driving profile.": "驾驶时，在屏幕下方三分之一用双指上滑切换自动驾驶，下滑更换驾驶风格。",
+    "With two fingers, tap to interact. Outside the driving shortcuts, swipe up for Quick actions or down for Back. Below the top third, swipe left or right to target.": "双指点按互动。在驾驶快捷手势区域以外，双指上滑打开快捷操作，下滑返回。在顶部三分之一区域以下，双指左右滑动选择目标。"
   }
 }

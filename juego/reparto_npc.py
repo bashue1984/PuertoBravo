@@ -7,6 +7,7 @@ from . import ciclo_vida as C, necesidades_npc as N, realismo_vehiculos as RV
 from . import energia_vehiculos as EV, envases_leche as EL
 from .entidades import Persona
 from .recursos_oficios import AJ
+from . import redes_urbanas as RU
 from .i18n import tr
 
 
@@ -214,6 +215,8 @@ def llegada(s, r, lugar):
 
 
 def recargar(s, minutos):
+    if not RU.suministro(s.p, "luz", publico=True):
+        return
     v = getattr(s, "_npc_vehiculo", None)
     if v is not None and getattr(v, "bateria_cargando", False):
         return
