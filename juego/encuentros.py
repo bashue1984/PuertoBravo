@@ -20,6 +20,7 @@
 Los números, las frases, los horarios de los locales y las escenas de cada plan están en los datos (vida.json,
 secciones encuentros y horarios_locales; adultos.json, las actividades).
 """
+from . import impactos_urbanos as IU
 from . import premisas_identidad as PI
 from . import contenido, foro_183c, llevar_conocido, nucleo_agenda as NA, nucleo_estado as NE
 from . import acceso_propietarios
@@ -218,6 +219,8 @@ def local_abierto(p, l, *, cliente=False):
     origen = PI.origen(p, l)
     if origen is None:
         return False, tr("Esta puerta ya no está disponible.")
+    if motivo := IU.cierre(p, l, cliente=cliente):
+        return False, motivo
     if modo(p) != "todo" or (not cliente and (origen.id in p.j.propiedades or p.mision or p.trabajo or acceso_propietarios.permite(p, l))):
         return True, ""
     h = horario_local(p, l)

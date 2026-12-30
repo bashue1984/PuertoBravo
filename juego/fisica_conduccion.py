@@ -3,6 +3,7 @@ import math
 
 import pygame
 
+from . import impactos_urbanos as IU
 from .i18n import tr
 from . import mundo as M, agua_libre, conduccion_cardinal, trucos_contacto
 from . import vehiculos_delincuentes as VD, realismo_npc, policia_personal
@@ -106,6 +107,8 @@ def mover(self, v, dt, t, actor=None, caida=None):
         if imp > 2:
             fg = self._golpe(v)                              # con la suspensión reforzada el golpe hace menos daño, y suena más seco y más bajo
             self.son("choque" if imp > 8 else "choque_leve", vol=0.5 + 0.5 * fg, tono=0.8 + 0.2 * fg)
+            if s == "pared":
+                IU.choque(self, v, imp)
             danar(self, v, imp * 1.3 * fg, actor)
             if (self.mt_caida(v, imp) if actor is None else caida is not None and caida(v, imp)):
                 return
@@ -161,6 +164,7 @@ def choques(self, v, actor=None, caida=None):
             if (delante > 0.3 and rel < 0) or (delante < -0.3 and rel > 0):
                 continue                                     # se están separando: el de delante va más rápido, o tú dejas atrás al de detrás
             v.t_choque = self.t + 0.6
+            IU.choque(self, v, imp)
             fg = self._golpe(v)
             self.son("choque" if imp > 8 else "choque_leve", xy=(o.x, o.y), ref=10, vol=0.5 + 0.5 * fg, tono=0.8 + 0.2 * fg)
             self.app.vibrar(min(1.0, imp / 14.0), 0.5, 300)

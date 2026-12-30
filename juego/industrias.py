@@ -5,6 +5,7 @@ from . import constructor, reservas_locales
 from . import almacen_industrial as A, estado_redes as ER, familia_cuidados, joyeria, redes_urbanas as R, vestuario
 from .formato import euros
 from .i18n import tr
+from .impactos_urbanos import suspendida
 
 
 PLANTAS = {
@@ -80,6 +81,8 @@ def comprar_planta(p, d, anio=None):
     k = d["planta"]
     if k in fabricas(p, anio) or catalogo(p, anio).get(d["id"]) != d:
         return ""
+    if motivo := suspendida(p, k, anio):
+        return motivo
     if not p.pagar(d["coste"]):
         return ""
     fabricas(p, anio)[k] = {"tandas": 0}
@@ -96,6 +99,8 @@ def distribuir(p, d, anio=None, limite=None):
     k, stock = d["id"], A.existencias(p, anio)
     if catalogo(p, anio).get(k) != d:
         return ""
+    if motivo := suspendida(p, d["planta"], anio) or suspendida(p, "bazar", anio):
+        return motivo
     n = min(stock.get(k, 0), 10 * d["unidades"] - disponibles(p, d, anio))
     if limite is not None:
         n = min(n, limite)
@@ -111,6 +116,10 @@ def producir(p, d, anio=None, personal=False):
     f = fabricas(p, anio).get(d["planta"])
     if not f or catalogo(p, anio).get(d["id"]) != d:
         return ""
+    if motivo := suspendida(p, d["planta"], anio):
+        return motivo
+    if personal and f.get("venta") and (motivo := suspendida(p, "bazar", anio)):
+        return motivo
     if not suministros(p, d, anio):
         return tr("Falta agua o electricidad.")
     k = d["id"]
@@ -151,6 +160,8 @@ def contratar(p, d, vender, anio=None):
     f = fabricas(p, anio).get(d["planta"])
     if not f or catalogo(p, anio).get(d["id"]) != d:
         return ""
+    if motivo := suspendida(p, d["planta"], anio):
+        return motivo
     f.update(turno=d["id"], venta=vender, informe="")
     return tr("Equipo contratado para el próximo día de actividad.")
 
@@ -176,6 +187,8 @@ def adquirir(p, d, anio=None, propio=False):
     k, g = d["id"], d["grupo"]
     if catalogo(p, anio).get(k) != d:
         return ""
+    if motivo := suspendida(p, d["planta"] if propio else "bazar", anio):
+        return motivo
     stock = A.existencias(p, anio)
     n = stock.get(k, 0) if propio else disponibles(p, d, anio)
     if n < 1:
@@ -268,9 +281,9 @@ def comercio_diario(p, anio=None):
         return
     z["dia_comercio"] = p.dia
     estantes = z.get("estantes", {})
-    if estantes:
+    if estantes and not suspendida(p, "bazar", anio):
         for k, d in catalogo(p, anio).items():
-            if k not in estantes:
+            if k not in estantes or suspendida(p, d["planta"], anio):
                 continue
             if d["planta"] not in fabricas(p, anio):
                 estantes[k] = max(estantes[k], d["unidades"])

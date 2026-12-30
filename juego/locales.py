@@ -16,6 +16,7 @@ Solo jugando sin conexión: en un servidor los negocios son de los jugadores y l
 dice. Los números, las frases y qué locales se pueden tomar están en los datos (vida.json: locales_propios,
 tomar_locales, concesionario_propio y compradores_coches).
 """
+from . import conservacion_urbana as CU
 from . import premisas_identidad as PI, menus_operacion_negocio as MON
 from . import negocio_legalidad as NL
 from . import direccion_negocios as DN
@@ -470,7 +471,7 @@ def sueldos(p, l, e):
 
 def ingreso(p, l, e=None):
     """Lo que te da el local cada medianoche, ya con sueldos pagados."""
-    if gestionado(p, l):
+    if gestionado(p, l) or not CU.abierto(p, CU.edif(l.id)):
         return 0
     e = e or estado(p, l) or {}
     if e is p.j.locales.get(l.id) and e.get("modo") == "propio":

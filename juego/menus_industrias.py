@@ -5,6 +5,7 @@ from . import almacen_industrial as A, industrias as I, redes_urbanas as R, sane
 from . import alivio_actividades
 from .formato import euros
 from .i18n import tr
+from .impactos_urbanos import suspendida
 from .menus import Menu, Opcion
 
 
@@ -113,6 +114,8 @@ class Comercio:
             p.repetir_gps_suave()
 
     def donde(self, k, nombre):
+        if motivo := suspendida(self.p, k, self.anio):
+            return [Opcion(motivo, ayuda=motivo)]
         if self.anio is not None or R.alcance(self.p, k):
             return []
         texto = self.p.situar(*R.punto(self.p, k), nombre)
@@ -163,6 +166,8 @@ class Comercio:
             return ruta
 
         def atender():
+            if motivo := suspendida(p, k):
+                return motivo
             if not I.adultos(p) or not R.alcance(p, k) or p.sin_consentimiento():
                 return
             if k == "burdel":
@@ -184,6 +189,8 @@ class Comercio:
 
     def estantes(self, grupo):
         p, a = self.p, self.anio
+        if motivo := suspendida(p, "bazar", a):
+            return [Opcion(motivo, ayuda=motivo)]
         ops = []
         for d in self.catalogo().values():
             if grupo not in ("todo", d["grupo"]):
@@ -196,7 +203,7 @@ class Comercio:
             for art in p.articulos_intimos():
                 if art["id"] not in self.catalogo():
                     ops.append(Opcion(f"{art['nombre']}. {euros(art['precio'])}",
-                                      lambda art=art: I.adultos(p) and p.comprar_articulo(art), ayuda=art["desc"]))
+                                      lambda art=art: suspendida(p, "bazar", a) or I.adultos(p) and p.comprar_articulo(art), ayuda=art["desc"]))
         return ops
 
     def almacen(self):

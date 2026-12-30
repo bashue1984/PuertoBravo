@@ -31,7 +31,8 @@ def noticias(s):
         for dato in fuente:
             if isinstance(dato, dict):
                 poner(dato.get("dia"), dato.get("texto"))
-    nombres = {a["id"]: a["nombre"] for a in p.datos.get("infancia_actividades", [])}
+    nombres = {a["id"]: a["texto"] if a["id"] == "charla_recreo" else a["nombre"]
+               for a in p.datos.get("infancia_actividades", [])}
     for a in infancia_diario.entradas(s.datos, C.cuerpo(p)["id"])[-16:]:
         nombre = nombres.get(a.get("actividad"))
         if nombre:

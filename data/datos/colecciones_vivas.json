@@ -1,0 +1,305 @@
+{
+  "colecciones_vivas": [
+    {
+      "id": "museo_historia",
+      "nombre": "Museo de las Eras",
+      "guia": "La guía de historia",
+      "filas": [
+        "0..1.#",
+        "#.##.#",
+        "#2..3.",
+        ".#.#.#",
+        "4..#.."
+      ],
+      "paga": 35,
+      "muestras": [
+        {
+          "id": "silex",
+          "nombre": "Hacha de sílex",
+          "sonido": "hacha",
+          "texto": "Edad de Piedra. El mango de fresno conserva una muesca para el pulgar.",
+          "pista": "mango de fresno"
+        },
+        {
+          "id": "bronce",
+          "nombre": "Campana de bronce",
+          "sonido": "campana_ring",
+          "texto": "Edad del Bronce. Un golpe en el borde deja un zumbido en la palma.",
+          "pista": "zumbido en la palma"
+        },
+        {
+          "id": "roma",
+          "nombre": "Molde de moneda",
+          "sonido": "go_moneda",
+          "texto": "Roma. En la arcilla queda la huella de un barco con dos remos rotos.",
+          "pista": "remos rotos"
+        },
+        {
+          "id": "puerto",
+          "nombre": "Reloj de la estación",
+          "sonido": "reloj",
+          "texto": "Puerto Bravo, 1929. Una aguja torcida señala la hora del último tren de la noche.",
+          "pista": "aguja torcida"
+        }
+      ]
+    },
+    {
+      "id": "museo_tecnologia",
+      "nombre": "Museo de Tecnología",
+      "guia": "La maestra del taller",
+      "filas": [
+        ".1..2.",
+        ".##.#.",
+        "0#..#3",
+        "..#.##",
+        "#4...."
+      ],
+      "paga": 35,
+      "muestras": [
+        {
+          "id": "telar",
+          "nombre": "Telar de madera",
+          "sonido": "taller_golpe",
+          "texto": "Taller medieval. Mueve el pedal. La lanzadera cruza entre dos capas de hilo.",
+          "pista": "lanzadera"
+        },
+        {
+          "id": "central",
+          "nombre": "Centralita manual",
+          "sonido": "telefono_taller",
+          "texto": "Año 1912. Una clavija de latón conecta el muelle con la casa del práctico.",
+          "pista": "clavija de latón"
+        },
+        {
+          "id": "radio",
+          "nombre": "Radio de válvulas",
+          "sonido": "radio_cambio",
+          "texto": "Año 1929. El mando dentado salta de un puerto a otro entre chasquidos.",
+          "pista": "mando dentado"
+        },
+        {
+          "id": "orbita",
+          "nombre": "Consola orbital",
+          "sonido": "portatil_arranque",
+          "texto": "Galería del futuro. Una esfera táctil reproduce los relieves de un planeta lejano.",
+          "pista": "esfera táctil"
+        }
+      ]
+    },
+    {
+      "id": "museo_vehiculos",
+      "nombre": "Museo del Transporte",
+      "guia": "El mecánico de la colección",
+      "filas": [
+        "0.1...",
+        "##.#.#",
+        "2..#4.",
+        ".###.#",
+        "..3..."
+      ],
+      "paga": 35,
+      "muestras": [
+        {
+          "id": "carruaje",
+          "nombre": "Carruaje de postas",
+          "sonido": "caballos_galope",
+          "texto": "Siglo diecinueve. Busca la caja del correo bajo el asiento del cochero.",
+          "pista": "caja del correo"
+        },
+        {
+          "id": "ferro_mercancias",
+          "nombre": "Tren de mercancías",
+          "sonido": "motor_locomotora",
+          "texto": "Galería del ferrocarril. Palpa el enganche que unía la locomotora al vagón de carbón.",
+          "pista": "vagón de carbón"
+        },
+        {
+          "id": "avioneta",
+          "nombre": "Avioneta de rescate",
+          "sonido": "motor_avioneta",
+          "texto": "Galería de aviación. Una camilla plegable ocupa el espacio del segundo asiento.",
+          "pista": "camilla plegable"
+        },
+        {
+          "id": "coche_electrico",
+          "nombre": "Turismo eléctrico",
+          "sonido": "motor_coche_electrico",
+          "texto": "Galería moderna. Bajo la moqueta hay una tapa plana para las baterías.",
+          "pista": "tapa plana"
+        }
+      ]
+    },
+    {
+      "id": "museo_extincion",
+      "nombre": "Museo de Fauna Extinta",
+      "guia": "La paleontóloga",
+      "filas": [
+        "..1#2.",
+        ".##...",
+        "0..#.#",
+        "##...3",
+        "4..###"
+      ],
+      "paga": 35,
+      "muestras": [
+        {
+          "id": "criolofosaurio",
+          "nombre": "Cráneo de criolofosaurio",
+          "sonido": "pico_roca",
+          "texto": "Jurásico temprano. En este molde puedes seguir la cresta curva que cruza la frente.",
+          "pista": "cresta curva"
+        },
+        {
+          "id": "estegosaurio",
+          "nombre": "Esqueleto de estegosaurio",
+          "sonido": "museo_sala",
+          "texto": "Jurásico tardío. La maqueta tiene placas sobre el lomo y pinchos en la cola.",
+          "pista": "placas sobre el lomo"
+        },
+        {
+          "id": "mamut",
+          "nombre": "Mamut de la estepa",
+          "sonido": "calle_frio",
+          "texto": "Edad de Hielo. Sigue con la mano la espiral de un colmillo a tamaño natural.",
+          "pista": "colmillo"
+        },
+        {
+          "id": "dodo",
+          "nombre": "Dodo de las islas",
+          "sonido": "hojas_rama",
+          "texto": "Sala de las islas. El ave de madera tiene el pico curvado y las alas diminutas.",
+          "pista": "alas diminutas"
+        }
+      ]
+    },
+    {
+      "id": "parque_marino",
+      "nombre": "Parque Marino de la Bahía",
+      "guia": "La cuidadora de la bahía",
+      "filas": [
+        "0...1.",
+        ".##.#.",
+        ".4#.#2",
+        "#.#.#.",
+        "..3..."
+      ],
+      "paga": 35,
+      "muestras": [
+        {
+          "id": "ballena",
+          "nombre": "Mirador de ballenas",
+          "sonido": "ballena_canto",
+          "texto": "Los hidrófonos de la bahía dejan oír notas largas bajo los barcos.",
+          "pista": "hidrófonos"
+        },
+        {
+          "id": "delfin",
+          "nombre": "Canal de los delfines",
+          "sonido": "salpicadura",
+          "texto": "En el canal abierto aparecen aletas junto a la boya amarilla.",
+          "pista": "boya amarilla"
+        },
+        {
+          "id": "tortuga",
+          "nombre": "Hospital de tortugas",
+          "sonido": "agua_limpia",
+          "texto": "La piscina de rehabilitación tiene una rampa rugosa para salir del agua.",
+          "pista": "rampa rugosa"
+        },
+        {
+          "id": "coral",
+          "nombre": "Túnel del arrecife",
+          "sonido": "bajo_agua",
+          "texto": "Una galería de cristal rodea el vivero de coral. Un relieve deja tocar las formas sin dañarlas.",
+          "pista": "galería de cristal"
+        }
+      ]
+    },
+    {
+      "id": "zoo_safari",
+      "nombre": "Parque Safari del Bosque",
+      "guia": "El cuidador del bosque",
+      "filas": [
+        "..2..#",
+        "1###.3",
+        "..#...",
+        "#.#.##",
+        "0...4."
+      ],
+      "paga": 35,
+      "muestras": [
+        {
+          "id": "tigre",
+          "nombre": "Sendero del tigre",
+          "sonido": "hojas_rama",
+          "texto": "Sobre la tierra húmeda han quedado huellas junto a un tronco arañado.",
+          "pista": "tronco arañado"
+        },
+        {
+          "id": "elefante",
+          "nombre": "Laguna de los elefantes",
+          "sonido": "salpicadura",
+          "texto": "Desde la pasarela se oye el chapoteo de las trompas en el barro.",
+          "pista": "barro"
+        },
+        {
+          "id": "mono",
+          "nombre": "Isla de los monos",
+          "sonido": "amb_tm_selva",
+          "texto": "Un puente de cuerdas se balancea entre los árboles de la isla.",
+          "pista": "puente de cuerdas"
+        },
+        {
+          "id": "leon",
+          "nombre": "Colina de los leones",
+          "sonido": "viento_playa",
+          "texto": "La plataforma de sombra está en la zona más alta, junto al montículo de roca.",
+          "pista": "plataforma de sombra"
+        }
+      ]
+    },
+    {
+      "id": "zoo_montana",
+      "nombre": "Zoológico de las Cumbres",
+      "guia": "La guía de las cumbres",
+      "filas": [
+        "2..#3.",
+        ".#.#.#",
+        ".1...4",
+        "#.##.#",
+        "0..#.."
+      ],
+      "paga": 35,
+      "muestras": [
+        {
+          "id": "ibice",
+          "nombre": "Peñón de los íbices",
+          "sonido": "pico_roca",
+          "texto": "Los escalones de piedra forman una ruta hasta la cornisa más estrecha.",
+          "pista": "escalones de piedra"
+        },
+        {
+          "id": "marmota",
+          "nombre": "Prado de marmotas",
+          "sonido": "paso_hierba0",
+          "texto": "En la galería de observación se ve cómo las madrigueras se unen bajo el prado.",
+          "pista": "madrigueras"
+        },
+        {
+          "id": "aguila_real",
+          "nombre": "Aviario de las águilas",
+          "sonido": "pajaro",
+          "texto": "Al fondo del aviario hay una percha de madera sobre el barranco.",
+          "pista": "percha de madera"
+        },
+        {
+          "id": "zorro_artico",
+          "nombre": "Refugio de zorros polares",
+          "sonido": "calle_frio",
+          "texto": "En la zona fría sigue el relieve de la cola que rodea el hocico durante el sueño.",
+          "pista": "cola alrededor del hocico"
+        }
+      ]
+    }
+  ]
+}

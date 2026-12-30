@@ -18,5 +18,9 @@
   "habitats": {
     "en": "8c9a70e1ab14a0d3f6519987abd430e0c125fb6ee596cb2b9f20a8cc04098599",
     "zh": "d0cfe275fac54b6946dd82dbfcd4f271142d5311ca1133dd9f163cc9c42b8b21"
+  },
+  "ciudad-viva": {
+    "en": "70773e0637bef4e876641d0f3566a3cda71af574af3e49fe52a84cab71769193",
+    "zh": "e7fa663dd2cf78ef2d8097cd9a3a3278fccbf4be8a435e90673fc70de3171979"
   }
 }

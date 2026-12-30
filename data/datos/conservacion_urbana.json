@@ -1,0 +1,17 @@
+{
+  "conservacion_urbana": [
+    {
+      "id": "reglas",
+      "deterioro": 1,
+      "cupo": 40,
+      "umbral": 70,
+      "precio_mapa": 150000,
+      "tarifa": 2,
+      "radio": 12,
+      "dano_choque": 15,
+      "dano_explosion": 35,
+      "dano_fauna": 12,
+      "paso_averia": 25
+    }
+  ]
+}

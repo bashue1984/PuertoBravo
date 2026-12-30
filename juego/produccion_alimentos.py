@@ -5,6 +5,7 @@ from . import comida_lotes as CL, ganaderia, redes_urbanas as R, saneamiento
 from .estado_redes import SITIOS
 from .formato import euros
 from .i18n import tr
+from .impactos_urbanos import suspendida
 from .menus import Menu, Opcion
 
 
@@ -27,6 +28,8 @@ def _cerca(p, d):
 
 
 def comprar(p, d):
+    if motivo := suspendida(p, d["id"]):
+        return motivo
     if not _cerca(p, d) or d["id"] in _propias(p) or not p.pagar(d["precio"]):
         return ""
     _propias(p)[d["id"]] = {"lotes": [], "tandas": 0}
@@ -36,6 +39,8 @@ def comprar(p, d):
 def _falta(p, d):
     if not _cerca(p, d) or d["id"] not in _propias(p):
         return tr("Debes estar en una fábrica de tu propiedad.")
+    if motivo := suspendida(p, d["id"]):
+        return motivo
     if not R.suministro(p, "luz") or not R.suministro(p, "agua"):
         return tr("Producción detenida. La planta necesita agua y electricidad.")
     return ""
@@ -108,6 +113,8 @@ def retirar(p, d, lote, vender):
     if not _cerca(p, d) or d["id"] not in _propias(p):
         return ""
     lotes = _propias(p)[d["id"]]["lotes"]
+    if motivo := suspendida(p, d["id"]):
+        return motivo
     if not any(x is lote for x in lotes):
         return ""
     if CL.caducado(p, lote):
@@ -147,6 +154,8 @@ def _menu(p, d):
 
     def opciones():
         filas = [Opcion(p.situar(*R.punto(p, k), nombre), ir, ayuda=tr("Intro fija el GPS. La compra y las operaciones se hacen allí en persona."))]
+        if motivo := suspendida(p, k):
+            return filas + [Opcion(motivo, ayuda=motivo)]
         if not _cerca(p, d):
             return filas
         if k not in _propias(p):
@@ -202,6 +211,8 @@ def _empleo(p, d, hacer):
     def contratar(p, d, tarea):
         if not _cerca(p, d):
             return ""
+        if tarea and (motivo := suspendida(p, d["id"])):
+            return motivo
         f.update(empleo=tarea, informe="")
         return tr("Turnos actualizados.")
 
@@ -231,6 +242,9 @@ def jornada(p):
     for d in catalogo(p):
         f = propias.get(d["id"])
         if not f or not f.get("empleo") or f.get("ultimo_turno") == p.dia:
+            continue
+        if motivo := suspendida(p, d["id"]):
+            f["informe"] = motivo
             continue
         f["ultimo_turno"] = p.dia
         f["informe"] = _turno(p, d, f)

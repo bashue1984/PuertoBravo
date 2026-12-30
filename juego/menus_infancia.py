@@ -41,6 +41,8 @@ def resultado(s, r):
                   tr("Esta actividad no está disponible ahora. Comprueba tu edad, la asistencia y las normas de casa.")), True)
         return
     texto = tr(r.get("texto", "")) + r.get("texto_forma", "")
+    if r.get("texto_excursion"):
+        texto += " " + r["texto_excursion"]
     if r.get("raciones_casa"):
         s.p.son("comer", cat="interfaz")
         texto += " " + tr("Raciones de la cocina familiar consumidas: {n}.").format(n=r["raciones_casa"])
@@ -107,6 +109,8 @@ def actividad(s, ficha, menu):
     if s.p.sis.infancia_compras.ficha(ficha["id"]) is not None:
         s.p.sis.infancia_compras.abrir(ficha["id"], menu)
         return
+    if ficha["id"] == "visita_jugueteria" and not s.reglas.completada(s.datos, ficha["id"], s.p.dia):
+        return s.jugueteria(ficha, menu)
     if not ficha.get("prueba"):
         r = s.realizar(ficha["id"])
         if vigente(s, menu):

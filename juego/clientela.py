@@ -28,6 +28,7 @@ Los números, las frases y las empresas de reparto, en los datos (evolucion.json
 """
 import random
 
+from . import conservacion_urbana as CU
 from . import contenido, comercio_catalogo
 from .i18n import tr
 from .ajustes import Ajustes
@@ -168,7 +169,7 @@ class Clientela(Subsistema):
         return self._empresa(l)[3]
 
     def abierto(self, l, hora):
-        if self.cerrado_hoy(l) or self.p.sis.licitaciones.precintado(l):
+        if self.cerrado_hoy(l) or self.p.sis.licitaciones.precintado(l) or not CU.abierto(self.p, CU.edif(l.id)):
             return False                                       # lo has mandado cerrar hoy (llamar_encargado.py), o está precintado
         if self.p.sis.afluencia.realista():
             return self.p.sis.afluencia.abierto(l, hora) or self.p.sis.banda_negocios.abierto_noche(l)     # el horario de su clase (afluencia.py)

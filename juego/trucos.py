@@ -27,6 +27,7 @@ al contacto, vehículos aliados, minas, fuego, helicópteros, la vida de los con
 trucos_mundo.py. El documento para quien quiera añadir un truco está en docs/trucos_para_colaboradores.md.
 """
 from .entidades import Objeto
+from .formato import euros
 from . import credito_estudios
 from . import armas_epocas
 from .i18n import tr
@@ -113,6 +114,7 @@ TIPOS = {
     "explorar_recintos_justicia": (I, "solo"),
     "detonar_vehiculo_al_tocar": (I, "solo"), "choque_explosivo": (I, "solo"),
     # dinero y objetos
+    "dar_billon": (A, "solo"),
     "dar_dinero": (A, "amigos"), "dar_banco": (A, "amigos"), "soltar_maletin": (A, "amigos"), "dar_arma": (M, "amigos"),
     "todas_las_armas": (A, "amigos"), "llenar_municion": (A, "personaje"), "dar_botiquines": (A, "amigos"), "dar_ganzuas": (A, "amigos"),
     "dar_chaleco": (A, "amigos"), "mochila_grande": (A, "amigos"), "dar_objeto_valor": (M, "amigos"), "dar_sustancias": (M, "amigos"),
@@ -1055,6 +1057,17 @@ def _a_dar_dinero(p, t):
     return tr("Recibes {n} euros. Llevas {d}.").format(n=n, d=p.j.dinero)
 
 
+def _a_dar_billon(p, t):
+    importe_billon = 1_000_000_000_000
+    p.j.dinero += importe_billon
+    cobrado = credito_estudios.amortizar(p, importe_billon)
+    p.son("dinero", cat="interfaz")
+    if cobrado:
+        return tr("Un billón en efectivo. Destinas {pago} a estudios. Llevas {saldo}.").format(
+            pago=euros(cobrado), saldo=euros(p.j.dinero))
+    return tr("Recibes un billón en efectivo. Llevas {saldo}.").format(saldo=euros(p.j.dinero))
+
+
 def _a_dar_banco(p, t):
     n = cantidad(t, 50000)
     p.j.banco += n
@@ -1561,6 +1574,7 @@ ACCIONES = {
     "colocar_pinchos": lambda p, t: __import__("juego.trucos_obstaculos", fromlist=["x"]).desplegar(p, "pinchos"),
     "colocar_barrera": lambda p, t: __import__("juego.trucos_obstaculos", fromlist=["x"]).desplegar(p, "barrera"),
     "quitar_obstaculos": lambda p, t: __import__("juego.trucos_obstaculos", fromlist=["x"]).quitar(p),
+    "dar_billon": _a_dar_billon,
     "dar_dinero": _a_dar_dinero, "dar_banco": _a_dar_banco, "soltar_maletin": _a_soltar_maletin, "todas_las_armas": _a_todas_las_armas,
     "llenar_municion": _a_llenar_municion, "dar_botiquines": _a_objetos("botiquin", 5), "dar_ganzuas": _a_objetos("ganzua", 5),
     "dar_chaleco": _a_dar_chaleco, "mochila_grande": _a_mochila_grande, "limpiar_robados": _a_limpiar_robados,

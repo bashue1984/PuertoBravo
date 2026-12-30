@@ -1,0 +1,452 @@
+{
+  "ferias_vivas": [
+    {
+      "id": "parque_tematico",
+      "nombre": "Parque temático Isla del Trueno",
+      "equipo": "Soy Mara, la maquinista. Busca la salida de la mina antes de que el agua cubra las vías.",
+      "puesto": "Brocheta de fruta con limonada",
+      "oficio": "Probar los frenos del tren con Mara",
+      "recuerdo": "Locomotora de bolsillo",
+      "precio": 5,
+      "paga": 30,
+      "raciones": 10,
+      "premio": 4,
+      "atracciones": [
+        {
+          "nombre": "Tren de la mina",
+          "modo": "equilibrio",
+          "sonidos": [
+            "tren_silbato",
+            "tren",
+            "freno_tren"
+          ],
+          "escenas": [
+            "El silbato rebota en la roca.",
+            "Los vagones se inclinan en la curva del túnel.",
+            "Frenas justo al salir al sol."
+          ]
+        },
+        {
+          "nombre": "Rápidos de la cascada",
+          "modo": "paseo",
+          "sonidos": [
+            "olas_casco",
+            "salpicadura",
+            "salpicon"
+          ],
+          "escenas": [
+            "La balsa gira entre las rocas.",
+            "Una cortina de agua corta el paso.",
+            "La corriente os devuelve al muelle."
+          ]
+        },
+        {
+          "nombre": "Vuelo sobre la selva",
+          "modo": "paseo",
+          "sonidos": [
+            "avion_despegue",
+            "avion_cielo",
+            "paracaidas_planeo"
+          ],
+          "escenas": [
+            "La plataforma levanta los asientos.",
+            "Los árboles pasan bajo tus pies.",
+            "Planeas sobre el cráter."
+          ]
+        },
+        {
+          "nombre": "Templo de los ecos",
+          "modo": "memoria",
+          "sonidos": [
+            "paso_plaza0",
+            "campanadas",
+            "aplausos"
+          ],
+          "escenas": [
+            "Tres campanas guardan la puerta.",
+            "El suelo gira sobre un eje oculto.",
+            "El tesoro espera tras el último arco."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "atracciones",
+      "nombre": "Parque de atracciones del Mirador",
+      "equipo": "Soy Dani, responsable de pista. Desde la noria puedes elegir de qué lado escuchar la ciudad.",
+      "puesto": "Palomitas y refresco",
+      "oficio": "Comprobar las barras de seguridad con Dani",
+      "recuerdo": "Miniatura de la noria",
+      "precio": 4,
+      "paga": 25,
+      "raciones": 10,
+      "premio": 4,
+      "atracciones": [
+        {
+          "nombre": "Montaña rusa",
+          "modo": "equilibrio",
+          "sonidos": [
+            "motor_electrico",
+            "viento_caida",
+            "freno_aire"
+          ],
+          "escenas": [
+            "La cadena arrastra el tren a la primera cima.",
+            "El carril se retuerce en un tirabuzón.",
+            "La última curva roza el suelo."
+          ]
+        },
+        {
+          "nombre": "Noria panorámica",
+          "modo": "paseo",
+          "sonidos": [
+            "multitud",
+            "viento_playa",
+            "campana_ring"
+          ],
+          "escenas": [
+            "La cabina deja atrás la plaza.",
+            "En lo alto apenas se oye la feria.",
+            "La puerta se abre en el andén."
+          ]
+        },
+        {
+          "nombre": "Coches de choque",
+          "modo": "punteria",
+          "sonidos": [
+            "motor_coche_electrico",
+            "choque_leve",
+            "claxon_trompeta"
+          ],
+          "escenas": [
+            "Se enciende el coche objetivo.",
+            "El rival gira contra la barrera.",
+            "Suena el aviso de la última vuelta."
+          ]
+        },
+        {
+          "nombre": "Torre de caída libre",
+          "modo": "paseo",
+          "sonidos": [
+            "motor_electrico",
+            "viento_caida",
+            "freno_aire"
+          ],
+          "escenas": [
+            "Los pies se separan del suelo.",
+            "La silla cae a plomo.",
+            "El freno os deja a un palmo del suelo."
+          ]
+        },
+        {
+          "nombre": "Sillas voladoras",
+          "modo": "equilibrio",
+          "sonidos": [
+            "campana_ring",
+            "viento_playa",
+            "multitud"
+          ],
+          "escenas": [
+            "Las cadenas se tensan.",
+            "Las sillas se abren como un abanico.",
+            "Giras alrededor del mástil."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recinto_ferial",
+      "nombre": "Recinto ferial de los Faroles",
+      "equipo": "Soy Luz. Cada tarde traigo los patos de corcho al estanque y preparo los aros.",
+      "puesto": "Churros con chocolate",
+      "oficio": "Preparar los juegos de las casetas con Luz",
+      "recuerdo": "Pato de corcho",
+      "precio": 2,
+      "paga": 18,
+      "raciones": 10,
+      "premio": 4,
+      "atracciones": [
+        {
+          "nombre": "Pesca de patitos",
+          "modo": "punteria",
+          "sonidos": [
+            "pato",
+            "salpicadura",
+            "pez_pica"
+          ],
+          "escenas": [
+            "Un patito avanza contra la corriente.",
+            "La caña vibra sobre el estanque.",
+            "Un pato dorado se asoma."
+          ]
+        },
+        {
+          "nombre": "Aros y botellas",
+          "modo": "punteria",
+          "sonidos": [
+            "golpe_aire",
+            "tenis_bote",
+            "timbre"
+          ],
+          "escenas": [
+            "Levantas el primer aro.",
+            "Las botellas giran sobre una rueda.",
+            "Solo queda un aro."
+          ]
+        },
+        {
+          "nombre": "Tiovivo de madera",
+          "modo": "paseo",
+          "sonidos": [
+            "campana_ring",
+            "caballos_galope",
+            "multitud"
+          ],
+          "escenas": [
+            "El caballo sube y baja.",
+            "La plataforma gana velocidad.",
+            "La plaza vuelve a quedarse quieta."
+          ]
+        },
+        {
+          "nombre": "Laberinto de espejos",
+          "modo": "memoria",
+          "sonidos": [
+            "paso_acera0",
+            "paso_acera1",
+            "menu_ok"
+          ],
+          "escenas": [
+            "Memoriza la salida.",
+            "El reflejo se multiplica.",
+            "Una última puerta da a la feria."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "circo",
+      "nombre": "Circo permanente de la Cúpula",
+      "equipo": "Soy Noa, trapecista. Ven al ensayo. La red ya está puesta.",
+      "puesto": "Manzana de caramelo y agua",
+      "oficio": "Montar la red con Noa",
+      "recuerdo": "Trapecista de cuerda",
+      "precio": 4,
+      "paga": 25,
+      "raciones": 10,
+      "premio": 4,
+      "atracciones": [
+        {
+          "nombre": "Trapecio doble",
+          "modo": "equilibrio",
+          "sonidos": [
+            "salto",
+            "golpe_aire",
+            "aplausos_teatro"
+          ],
+          "escenas": [
+            "Empujas la barra con las piernas.",
+            "Tu pareja se balancea hacia ti.",
+            "Te sueltas sobre la red."
+          ]
+        },
+        {
+          "nombre": "Malabares con mazas",
+          "modo": "memoria",
+          "sonidos": [
+            "golpe_aire",
+            "tenis_bote",
+            "aplausos"
+          ],
+          "escenas": [
+            "La primera maza vuela.",
+            "Cruzas los brazos al lanzar.",
+            "Recoges la última maza."
+          ]
+        },
+        {
+          "nombre": "Función de payasos",
+          "modo": "paseo",
+          "sonidos": [
+            "claxon_bici",
+            "risas_publico",
+            "aplausos"
+          ],
+          "escenas": [
+            "Entra una bicicleta sin ciclista.",
+            "Del sombrero sale el ciclista.",
+            "El sombrero pide otra vuelta."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "feria_itinerante",
+      "nombre": "Feria ambulante de las Estrellas",
+      "equipo": "Soy Leo. Cada tres días desmonto las casetas y llevo el desfile a otra plaza.",
+      "puesto": "Maíz asado y zumo",
+      "oficio": "Cargar las carrozas con Leo",
+      "recuerdo": "Estrella de papel",
+      "precio": 2,
+      "paga": 22,
+      "raciones": 10,
+      "premio": 4,
+      "atracciones": [
+        {
+          "nombre": "Desfile de carrozas",
+          "modo": "paseo",
+          "sonidos": [
+            "multitud",
+            "claxon_trompeta",
+            "aplausos"
+          ],
+          "escenas": [
+            "Subes a la carroza de las estrellas.",
+            "Llueven cintas desde los balcones.",
+            "El desfile cruza la plaza."
+          ]
+        },
+        {
+          "nombre": "Barco pirata",
+          "modo": "equilibrio",
+          "sonidos": [
+            "ferry_bocina",
+            "olas_casco",
+            "viento_caida"
+          ],
+          "escenas": [
+            "El casco se eleva de proa.",
+            "La popa apunta al cielo.",
+            "La quilla vuelve a rozar el agua."
+          ]
+        },
+        {
+          "nombre": "Derribar las latas",
+          "modo": "punteria",
+          "sonidos": [
+            "tenis_golpe",
+            "golpe_chapa",
+            "tenis_bote"
+          ],
+          "escenas": [
+            "Pruebas el peso de la pelota.",
+            "Una columna de latas tiembla.",
+            "Queda una pirámide diminuta."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "circo_itinerante",
+      "nombre": "Circo ambulante del Camino",
+      "equipo": "Soy Alba. Hoy nos ayudas a elegir el final de la función.",
+      "puesto": "Rosquillas y batido",
+      "oficio": "Asegurar la carpa con Alba",
+      "recuerdo": "Monociclo en miniatura",
+      "precio": 3,
+      "paga": 24,
+      "raciones": 10,
+      "premio": 4,
+      "atracciones": [
+        {
+          "nombre": "Equilibrio en monociclo",
+          "modo": "equilibrio",
+          "sonidos": [
+            "claxon_bici",
+            "salto",
+            "aplausos"
+          ],
+          "escenas": [
+            "Te subes al sillín.",
+            "El pedal pasa sobre una rampa.",
+            "Recorres la pista sin manos."
+          ]
+        },
+        {
+          "nombre": "Sombras chinescas",
+          "modo": "memoria",
+          "sonidos": [
+            "risas_publico",
+            "golpe_aire",
+            "aplausos_teatro"
+          ],
+          "escenas": [
+            "Dos manos forman una liebre.",
+            "La liebre se convierte en pájaro.",
+            "El pájaro levanta el telón."
+          ]
+        },
+        {
+          "nombre": "Cañón de confeti",
+          "modo": "punteria",
+          "sonidos": [
+            "campana_ring",
+            "freno_aire",
+            "aplausos"
+          ],
+          "escenas": [
+            "Apunta sobre el aro.",
+            "La luz cruza la carpa.",
+            "El confeti cae sobre la pista."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "caravanas",
+      "nombre": "Campamento de caravanas del Río",
+      "equipo": "Soy Eva, artesana romaní. Varias familias compartimos este taller. Hoy mi padre enseña a trabajar el mimbre y yo reparo ruedas.",
+      "puesto": "Pan de horno y infusión",
+      "oficio": "Reparar una rueda de caravana con Eva",
+      "recuerdo": "Cesta de mimbre",
+      "precio": 2,
+      "paga": 25,
+      "raciones": 10,
+      "premio": 4,
+      "atracciones": [
+        {
+          "nombre": "Taller familiar de cestería",
+          "modo": "memoria",
+          "sonidos": [
+            "hojas_rama",
+            "herramienta_banco",
+            "menu_ok"
+          ],
+          "escenas": [
+            "Colocas los primeros mimbres.",
+            "Cruzas las tiras por el borde.",
+            "Trenzas el asa con la familia."
+          ]
+        },
+        {
+          "nombre": "Taller de ruedas",
+          "modo": "equilibrio",
+          "sonidos": [
+            "taller_golpe",
+            "herramienta_banco",
+            "bolos_rodar"
+          ],
+          "escenas": [
+            "El eje se inclina.",
+            "Ajustas los radios.",
+            "La rueda gira libremente."
+          ]
+        },
+        {
+          "nombre": "Paseo en caravana",
+          "modo": "paseo",
+          "sonidos": [
+            "caballos_galope",
+            "grava_pasos",
+            "olas_casco"
+          ],
+          "escenas": [
+            "La caravana deja atrás el campamento.",
+            "El camino serpentea hasta el río.",
+            "Te sientas a la orilla con las familias."
+          ]
+        }
+      ]
+    }
+  ]
+}

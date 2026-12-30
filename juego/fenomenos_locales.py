@@ -1,5 +1,6 @@
 """Alertas locales. Las expediciones tienen su propio reloj y no consumen días del presente."""
 from . import entorno_activo, estado_redes as ER, fauna_poblados
+from . import conservacion_urbana
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -129,6 +130,11 @@ def evento(e, clave, *, duracion=None):
         r["seguimiento"] = "hambruna"
     fauna = fauna_poblados.desplazamiento(e, clave) if e.fecha >= -300000 and clave != "hambruna" else ""
     _dano(e, ficha["perdida"] // divisor)
+    if e.anio is None and clave not in ("sequia", "hambruna", "calor"):
+        punto = {"terremoto": "calzada", "inundacion": "presa", "tsunami": "presa", "tornado": "nudo",
+                 "huracan": "centralita", "ventisca": "cobre"}.get(clave, "linea")
+        if punto in conservacion_urbana.redes(e.p):
+            conservacion_urbana.desgaste(e.p, punto, ficha["perdida"] // divisor, "desastre")
     texto = aviso(e)
     if protegido:
         texto += " " + tr("Los animales avisaron a tiempo. Daños reducidos.")

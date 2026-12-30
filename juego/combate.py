@@ -1,4 +1,5 @@
 """Combate, daños, peatones, nivel de búsqueda y policía."""
+from . import impactos_urbanos as IU
 from . import traje_sigilo_estado as TS
 from .antichauvinismo import ataque
 from .menus import Menu, Opcion
@@ -360,6 +361,8 @@ class Combate:
         return o
 
     def atacar(self):
+        if infancia_activa(self):
+            return
         equipo, herramienta = limpieza_combate.accion(self)
         if equipo and herramienta is None:
             return
@@ -374,7 +377,7 @@ class Combate:
             return
         if PE.activa(self):
             return CA.atacar(self, PE.actor(self))
-        if infancia_activa(self) or espiritu.observador(self) or not self.sis.salud_social.puede_combatir():
+        if espiritu.observador(self) or not self.sis.salud_social.puede_combatir():
             return
         j = self.j
         if equipo_especial.incapacitado(self, j):
@@ -641,6 +644,8 @@ class Combate:
                                 crecimiento_aplicado=e.get("crecimiento_aplicado", False))
             return
         self.son(efecto, xy=(x, y), ref=30, maxd=400)
+        if e["dano"] > 0 and abs(e.get("z", 0)) < r:
+            IU.explosion(self, x, y)
         self.sis.alarma_golpes.ruido()
         from . import trucos_mundo
         if jugador:
@@ -1060,6 +1065,8 @@ class Combate:
         if jugador and getattr(v, "_rn_causa_jugador", None) is True and not getattr(self, "_riesgo_sin_testigo", False):
             caos.al_explotar(self, v)
         self.son("explosion", xy=(x, y), ref=30, maxd=400)
+        if abs(A.posicion(self, v)[2]) < 8:
+            IU.explosion(self, x, y, vehiculo=True)
         misiones_captura.explosion(self, v)
         self.app.vibrar(1.0, 1.0, 600)
         if self.es_mio(v):

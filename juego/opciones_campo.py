@@ -41,6 +41,16 @@ def opciones(si_no, lista_p, D):
                      tr("Los animales desplazados llegan a los asentamientos. Puedes alimentarlos o llamar al rescate. Requiere los servicios urbanos.")))
     ops.append(si_no("fenomenos_locales", tr("Fenómenos naturales y crisis"),
                      tr("Activa los avisos y las consecuencias de tormentas, sequías, terremotos y erupciones. Requiere los servicios urbanos.")))
+    ops.append(si_no("colecciones_vivas", tr("Museos y parques de fauna"),
+                     tr("Visita las salas y los parques de animales desde Servicios urbanos.")))
+    ops.append(si_no("ferias_vivas", tr("Parques, ferias y circos"),
+                     tr("Activa las atracciones y los espectáculos fijos e itinerantes de la localidad.")))
+    ops.append(si_no("conservacion_urbana", tr("Mantenimiento de la ciudad"),
+                     tr("Los edificios, vías y redes se desgastan y pueden quedar fuera de servicio. Desactívalo para suspender el deterioro y sus efectos.")))
+    ops.append(si_no("cuadrilla_urbana", tr("Cuadrillas de mantenimiento"),
+                     tr("Las brigadas vecinales reparan las instalaciones que más lo necesitan cada día.")))
+    ops.append(si_no("danos_urbanos", tr("Daños a las instalaciones"),
+                     tr("Las personas, los vehículos y la fauna pueden dañar la ciudad. El desgaste diario se configura por separado.")))
     ops += servicios_rurales.opciones(si_no)            # el voluntariado del pueblo, en la cooperativa
     ops += emergencias_campo.opciones(lista_p)          # las emergencias del campo, con su aviso
     ops += campo_conflictos.opciones(lista_p)           # los cuatreros, los jabalíes y robar ganado

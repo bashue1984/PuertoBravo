@@ -2079,3 +2079,9 @@ from . import esquema_industrias  # noqa: E402
 esquema_industrias.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_fenomenos_locales  # noqa: E402
 esquema_fenomenos_locales.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_conservacion_urbana  # noqa: E402
+esquema_conservacion_urbana.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_ferias_vivas  # noqa: E402
+esquema_ferias_vivas.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_colecciones_vivas  # noqa: E402
+esquema_colecciones_vivas.aplicar(ESQUEMAS, SECCIONES)

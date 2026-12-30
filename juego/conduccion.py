@@ -1,4 +1,5 @@
 """Vehículos: conducción del jugador (asistida o libre), tráfico, policía motorizada."""
+from . import impactos_urbanos as IU
 from .i18n import tr
 from . import equitacion, pasaje, barcos_calle
 from . import puesto_fijo, retransmisiones, pacifismo, implementos_montados
@@ -1183,6 +1184,7 @@ class Conduccion:
         if equitacion.tipo(v):
             return equitacion.limite(self, v)
         return (v.modelo["vel_max"] * self.factor_averia_velocidad(v) * sistemas.factor_velocidad(v)
+                * IU.velocidad(self, v, IU.viales(self))
                 * (0.55 + 0.45 * min(1.0, v.salud / (0.5 * v.salud_max))) * (1 + 0.01 * self.nivel("conduccion") + self.sis.habilidades.extra("velocidad")) * self.factor_nitro(v) * self.sis.desgaste.factor_vel(v) * self.sis.vehiculos_mas.factor_vel(v))
 
     # --------------------------------------------------------- conducir
@@ -1657,6 +1659,7 @@ class Conduccion:
 
     def actualizar_vehiculos(self, dt, vehiculos=None):
         j = self.j
+        viales = IU.viales(self)
         px, py = self.pos()
         if vehiculos is None:
             barcos_calle.llegada(self, dt)
@@ -1775,7 +1778,7 @@ class Conduccion:
                 obj, decidir = self._ia_ambulancia(v, d, dt)
             elif v.ia == "bomberos":                             # el camión de bomberos que acude a un fuego (vehiculos_calle.py)
                 obj, decidir = self._ia_bomberos(v, d, dt)
-            obj *= self.factor_averia_velocidad(v)
+            obj *= self.factor_averia_velocidad(v) * IU.velocidad(self, v, viales)
             v.vel += max(-v.modelo["freno"] * self.factor_averia_frenos(v) * dt, min(v.modelo["acel"] * dt, obj - v.vel))
             desgaste_casco = barcos_calle.limitar(self, v)
             antes_obstaculo = (v.x, v.y, v.dir, v.rumbo)
@@ -1852,6 +1855,7 @@ class Conduccion:
             v.t_giro = self.t + 3
             v.dir = (v.dir + 2) % 4
         if v.hostil and j.veh and d < 4.6 and self.t > v.t_choque and not j.veh.modelo.get("vuela") and not self.rendido:
+            IU.choque(self, v, abs(v.vel))
             v.t_choque = self.t + 2.5
             self.son("choque_leve")
             trucos_robo.al_atacar_vehiculo(self, v)
@@ -1940,6 +1944,7 @@ class Conduccion:
             v.t_giro = self.t + 3
             v.dir = (v.dir + 2) % 4
         if j.veh and d < 4.6 and self.t > v.t_choque and not j.veh.modelo.get("vuela"):      # te embiste
+            IU.choque(self, v, abs(v.vel))
             v.t_choque = self.t + 2.5
             self.son("choque_leve")
             trucos_robo.al_atacar_vehiculo(self, v)

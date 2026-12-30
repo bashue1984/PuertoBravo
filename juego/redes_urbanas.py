@@ -3,7 +3,7 @@ import math
 
 from .estado_redes import disponible, era, zona, punto, cuenta
 from .i18n import tr
-from . import reservas_locales as RL, alerta_entorno
+from . import reservas_locales as RL, alerta_entorno, conservacion_urbana as CU
 
 
 # Cada central aporta capacidad a la red pública. Las tomas privadas no se venden a la ciudad.
@@ -30,6 +30,7 @@ OBRAS = {
     "cabina": (1890, tr("Teléfono público")),
     "fibra": (1990, tr("Fibra óptica")),
     "repetidor": (1990, tr("Antena de telefonía móvil")),
+    "nudo": (1880, tr("Nudo de distribución eléctrica")),
 }
 PROPIOS = {
     "pozo": (0, 230, tr("Pozo y cisterna")),
@@ -78,25 +79,34 @@ def averias(p):
         turno = regla(p, "entre_cortes", 7)
         fallos = [k for k in sitios(p) if k not in ("rio", "orilla", "correo", "cabina")]
         r["averias"] = [fallos[(dias // turno - 1) % len(fallos)]] if dias > 0 and dias % turno == 0 and fallos else []
-    return r["averias"]
+    return [] if CU.protegida(p) else r["averias"]
+
+
+def averiada(p, clave):
+    """Distingue los cortes de turno del deterioro que exige una obra física."""
+    return clave in averias(p) or not CU.abierto(p, clave)
 
 
 def potencia(p):
     r, fallos = red(p), averias(p)
+    reserva = CU.renovable(p)
     total = 0
+    limpia = False
     for k, (anio, produccion, _, _) in CENTRALES.items():
-        if era(p) < anio or k in fallos:
+        if era(p) < anio or k in fallos or not CU.abierto(p, k):
             continue
         if k in ("gas", "carbon", "diesel") and not RL.publico(p, "crudo" if k == "diesel" else k):
             continue
-        if k == "hidraulica" and ("presa" in fallos or r.get("compuertas")):
+        if k == "hidraulica" and (averiada(p, "presa") or r.get("compuertas")):
             continue
-        if k == "solar" and not 360 <= getattr(p, "reloj", 720) < 1080:
+        if not reserva and k == "solar" and not 360 <= getattr(p, "reloj", 720) < 1080:
             continue
-        if k == "eolica" and fecha(p) % 3 == 0:
+        if not reserva and k == "eolica" and fecha(p) % 3 == 0:
             continue
+        if k in ("hidraulica", "geotermica", "mareas", "biomasa", "solar", "eolica"):
+            limpia = True
         total += produccion * (2 if k in r.get("ampliadas", ()) else 1)
-    return total
+    return max(total, regla(p, "demanda", 45)) if reserva and limpia else total
 
 
 def red_publica(p, servicio):
@@ -104,20 +114,24 @@ def red_publica(p, servicio):
         return True
     if alerta_entorno.corte(p, servicio):
         return False
-    fallos = averias(p)
     if servicio == "agua":
-        return "presa" not in fallos
+        return not averiada(p, "presa")
     if servicio == "luz":
-        return "linea" not in fallos and potencia(p) >= regla(p, "demanda", 45)
-    central = era(p) >= 1875 and "centralita" not in fallos
+        return not averiada(p, "linea") and not averiada(p, "nudo") and potencia(p) >= regla(p, "demanda", 45)
+    central = era(p) >= 1875 and not averiada(p, "centralita")
     if servicio == "telefono":
-        return central and ("cobre" not in fallos or movil(p))
+        return central and (not averiada(p, "cobre") or movil(p))
     return servicio == "internet" and era(p) >= 1990 and central and red_publica(p, "luz") and (
-        "fibra" not in fallos or "cobre" not in fallos)
+        not averiada(p, "fibra") or not averiada(p, "cobre"))
 
 
 def movil(p):
-    return era(p) >= 1990 and "repetidor" not in averias(p) and "centralita" not in averias(p) and red_publica(p, "luz")
+    return era(p) >= 1990 and not averiada(p, "repetidor") and not averiada(p, "centralita") and red_publica(p, "luz")
+
+
+def cobertura_propia(p):
+    equipo = red(p).get("equipo", ())
+    return "isla" in equipo or "satelite" in equipo and suministro(p, "luz")
 
 
 def suministro(p, servicio, *, publico=False):
@@ -141,7 +155,7 @@ def suministro(p, servicio, *, publico=False):
         return True
     if servicio == "luz":
         return ("panel" in equipo or "molino" in equipo or "grupo" in equipo and (r.get("hasta", 0) > fecha(p) or RL.infinito(p))
-                or "miniturbina" in equipo and "presa" not in averias(p))
+                or "miniturbina" in equipo and not averiada(p, "presa"))
     return "satelite" in equipo and suministro(p, "luz")
 
 
@@ -184,9 +198,10 @@ def mantener(p, clave):
     fallos = averias(p)
     if clave in r["reparados"]:
         return tr("Ya hiciste esta revisión hoy.")
-    averia = clave in fallos
-    if averia:
+    averia = clave in fallos or not CU.abierto(p, clave)
+    if clave in fallos:
         fallos.remove(clave)
+    CU.reparar(p, clave)
     r["reparados"].append(clave)
     paga = regla(p, "paga", 35) * (3 if averia else 1)
     p.j.dinero += paga

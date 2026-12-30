@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "La juguetería espera otra entrega. Conservas tu dinero.": "The toy shop is waiting for another delivery. You keep your money.",
+    "Te falta dinero para esta cesta.": "You need more money for this basket.",
+    "Juguetería. Recoges {n} artículos por {importe}.": "Toy shop. You collect {n} items for {importe}.",
+    "La familia deja a deber {importe}.": "The family puts {importe} on credit.",
+    "Para ir a la juguetería necesitas compañía o permiso para ir por tu cuenta.": "To visit the toy shop you need company or permission to go alone.",
+    "Juguetería. Tienes {importe}.": "Toy shop. You have {importe}.",
+    "Solo hay juguetes y libros. La fábrica y las tiendas comparten existencias.": "Only toys and books are available. The factory and shops share stock.",
+    "La familia compra a crédito si falta dinero.": "The family buys on credit if cash runs short."
+  }
+}

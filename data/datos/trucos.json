@@ -192,6 +192,14 @@
       "ayuda": "Te da al momento la cantidad que dice, en efectivo."
     },
     {
+      "id": "dar_billon",
+      "categoria": "dinero",
+      "tipo": "accion",
+      "donde": "solo",
+      "nombre": "Dar un billón en efectivo",
+      "ayuda": "Suma un billón de unidades al dinero en mano. Se descuenta cualquier deuda de estudios pendiente. No ingresa dinero en el banco."
+    },
+    {
       "id": "dar_banco",
       "categoria": "dinero",
       "tipo": "accion",
