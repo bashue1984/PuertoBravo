@@ -1,0 +1,33 @@
+{
+  "textos": {
+    "Dar un billón en efectivo": "Nhận một nghìn tỷ tiền mặt",
+    "Suma un billón de unidades al dinero en mano. Se descuenta cualquier deuda de estudios pendiente. No ingresa dinero en el banco.": "Cộng một nghìn tỷ vào tiền mặt sau khi trừ nợ học phí còn lại. Không gửi tiền vào ngân hàng.",
+    "El vehículo en el que vas no gasta combustible ni queroseno. Sin conexión incluye las herramientas, las cocinas y los hornos de gas y el grupo electrógeno. No aumenta las reservas públicas.": "Xe bạn đang đi không tốn nhiên liệu hay dầu hỏa. Khi chơi ngoại tuyến, hiệu ứng này cũng áp dụng cho dụng cụ, bếp ga, lò nướng dùng ga và máy phát điện. Kho dự trữ công không tăng.",
+    "Un billón en efectivo. Destinas {pago} a estudios. Llevas {saldo}.": "Một nghìn tỷ tiền mặt. Bạn trả {pago} cho việc học. Bạn có {saldo}.",
+    "Recibes un billón en efectivo. Llevas {saldo}.": "Bạn nhận một nghìn tỷ tiền mặt. Bạn có {saldo}.",
+    "Vuelve al mapa y activa los servicios urbanos.": "Quay lại bản đồ và bật dịch vụ đô thị.",
+    "Necesitas la alcaldía y acceso a Internet. Elige la velocidad antes de financiar el día.": "Bạn cần làm thị trưởng và có kết nối Internet. Chọn tốc độ trước khi cấp kinh phí trong ngày.",
+    "Activa el mantenimiento de la ciudad.": "Bật bảo trì thành phố.",
+    "Compra primero la infraestructura de este mapa en la alcaldía.": "Trước hết, hãy mua cơ sở hạ tầng của bản đồ này tại tòa thị chính.",
+    "Compra primero un equipo en Canteras, minas, petróleo y gas.": "Trước hết, hãy mua thiết bị trong mục Mỏ đá, mỏ khoáng sản, dầu và khí.",
+    "No se puede cambiar la velocidad municipal.": "Không thể thay đổi tốc độ Internet đô thị.",
+    "Servicios urbanos y tecnología": "Dịch vụ đô thị và công nghệ",
+    "Protecciones locales, suministros, seguridad y almacenamiento. Solo sin conexión.": "Bảo vệ tại địa phương, dịch vụ tiện ích, an toàn và lưu trữ. Chỉ dùng khi ngoại tuyến.",
+    "Proteger este mapa": "Bảo vệ bản đồ này",
+    "Repara y protege las instalaciones del mapa que has comprado.": "Sửa chữa và bảo vệ các công trình trên bản đồ bạn đã mua.",
+    "Energía renovable ilimitada": "Năng lượng tái tạo không giới hạn",
+    "Necesitas el mapa en propiedad, una central renovable y líneas en servicio.": "Bạn cần sở hữu bản đồ và có nhà máy điện tái tạo cùng đường dây đang hoạt động.",
+    "Proteger mis equipos de extracción": "Bảo vệ thiết bị khai thác của tôi",
+    "Repara y protege todos tus equipos de extracción y refino de este mapa. No exige comprar el mapa.": "Sửa chữa và bảo vệ mọi thiết bị khai thác và lọc dầu của bạn trên bản đồ này. Không cần mua bản đồ.",
+    "Internet municipal ilimitado": "Internet đô thị không giới hạn",
+    "Como alcalde, elige velocidad ilimitada antes de financiar el día. Al quitarlo vuelve la tarifa normal. El ayuntamiento sigue pagando.": "Khi làm thị trưởng, hãy chọn tốc độ không giới hạn trước khi cấp kinh phí trong ngày. Tắt để khôi phục gói thường. Thành phố vẫn trả phí.",
+    "Refugio personal automático": "Tự động trú ẩn cá nhân",
+    "Te protege de derrumbes, incendios de la red y fuegos forestales. Las armas siguen causando daño.": "Bảo vệ bạn khỏi sập công trình, cháy đường dây và cháy rừng. Vũ khí vẫn gây sát thương.",
+    "Almacenamiento ilimitado": "Dung lượng lưu trữ không giới hạn",
+    "Quita el límite de espacio en tus discos, planes de nube activos y centro de datos instalado.": "Xóa giới hạn dung lượng cho các ổ đĩa, gói đám mây còn hiệu lực và trung tâm dữ liệu bạn đã lắp đặt.",
+    "Refrigeración ilimitada": "Làm mát không giới hạn",
+    "Evita paradas térmicas. Aún necesitas toma de mar, servidores, electricidad e Internet.": "Tránh dừng máy do quá nhiệt. Vẫn cần hệ thống lấy nước biển, máy chủ, điện và Internet.",
+    "Servicios personales gratuitos": "Miễn phí dịch vụ cá nhân",
+    "Cubre tus cuotas de suministros y nube. Las compras y los servicios municipales siguen costando dinero.": "Chi trả phí tiện ích và lưu trữ đám mây của bạn. Mua sắm và dịch vụ đô thị vẫn tốn tiền."
+  }
+}

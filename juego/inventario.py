@@ -1,7 +1,7 @@
 """Inventario por categorías: las acciones siguen perteneciendo a sus sistemas nativos."""
 from .i18n import tr
 from .menus import Menu, Opcion
-from . import servicios_urbanos, asamblea_aurora, equipo_especial, traje_sigilo, servicios_calle
+from . import materiales_inventario, servicios_urbanos, asamblea_aurora, equipo_especial, traje_sigilo, servicios_calle
 from . import menus_cocina, recoleccion_cuerpos
 from . import retransmisiones, vehiculos_inventario, vehicle_conversion
 from . import menus_trucos, trucos_robo
@@ -165,6 +165,8 @@ def abrir(p):
         lista.extend(servicios_urbanos.opciones(p))
         lista.extend(asamblea_aurora.suministros(p))
         lista.extend(menus_joyeria.opciones_inventario(p))
+        lista.extend(p.sis.salud_social.opciones_tabaco(lambda: m))
+        lista.extend(materiales_inventario.opciones(p))
         if p.j.objetos.get("walkman", 0) or p.j.objetos.get(retransmisiones.TELEVISOR, 0):
             lista.append(Opcion(tr("Radio y televisión"), lambda: multimedia(p),
                                 ayuda=tr("Tus reproductores y el televisor portátil. Cada uno conserva sus controles y condiciones normales.")))

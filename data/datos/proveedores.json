@@ -1,0 +1,74 @@
+{
+  "proveedores": [
+    {
+      "id": "agua",
+      "nombre": "Abastecimiento de agua",
+      "desde": -1000000,
+      "cuota": 4,
+      "compra": 13000
+    },
+    {
+      "id": "saneamiento",
+      "nombre": "Alcantarillado y depuración",
+      "desde": -1000000,
+      "cuota": 3,
+      "compra": 12000
+    },
+    {
+      "id": "residuos",
+      "nombre": "Recogida y reciclaje",
+      "desde": -1000000,
+      "cuota": 2,
+      "compra": 9000
+    },
+    {
+      "id": "correo",
+      "nombre": "Mensajería y correos",
+      "desde": -1000000,
+      "cuota": 2,
+      "compra": 7000
+    },
+    {
+      "id": "gas",
+      "nombre": "Gas y calefacción",
+      "desde": 1820,
+      "cuota": 6,
+      "compra": 18000
+    },
+    {
+      "id": "telefono",
+      "nombre": "Telefonía fija",
+      "desde": 1875,
+      "cuota": 3,
+      "compra": 11000
+    },
+    {
+      "id": "luz",
+      "nombre": "Distribución eléctrica",
+      "desde": 1880,
+      "cuota": 7,
+      "compra": 20000
+    },
+    {
+      "id": "datos",
+      "nombre": "Datos por módem",
+      "desde": 1962,
+      "cuota": 1,
+      "compra": 9500
+    },
+    {
+      "id": "movil",
+      "nombre": "Telefonía móvil",
+      "desde": 1990,
+      "cuota": 4,
+      "compra": 17000
+    },
+    {
+      "id": "internet",
+      "nombre": "Acceso a internet",
+      "desde": 1990,
+      "cuota": 1,
+      "compra": 24000
+    }
+  ]
+}

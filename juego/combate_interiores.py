@@ -10,6 +10,8 @@ from contextlib import contextmanager
 import pygame
 
 from . import impactos_urbanos as IU
+from . import emergencias_edificios as EE
+from . import vehiculos_calle as VC
 from .edificios import es_edificio
 from .entidades import Objeto, Persona
 from .i18n import tr
@@ -30,7 +32,7 @@ from . import movimiento_modos as MM, acceso_vehiculo as AV, paseo_recinto as PR
 
 _AUSENTE = object()
 _OBJETO = ("tipo", "nombre", "x", "y", "sonido", "tag", "valor", "arma", "item", "alt", "_tr_arrojada")
-_FUEGO = ("x", "y", "nombre", "t", "fuerza", "t_quema", "d", "rn_jugador", "rn_quema", "vida", "t_propaga", "t_arde")
+_FUEGO = ("x", "y", "nombre", "t", "fuerza", "t_quema", "d", "rn_jugador", "rn_quema", "vida", "t_propaga", "t_arde", "persistente")
 _EXPLOSION = ("t", "x", "y", "z", "radio", "dano", "arma", "tr_alcance", "jugador", "defensa_uso", "autor_id", "cm_autor_npc")
 _POSE = ("x", "y", "rumbo", "vel", "alt", "vz", "fase", "volando", "mapa", "vel_obj", "profundidad", "dir")
 
@@ -224,6 +226,9 @@ def abrir(p, l, *, continuacion=None, forzada=False):
     _cache(p)[clave] = s
     p._combate_interior = s
     p.app.abrir(s)
+    s._alarma_urbana = EE.alarma(s)
+    if s._alarma_urbana:
+        EE.avisar(s)
     return True
 
 
@@ -589,6 +594,12 @@ class Escena:
             if getattr(p, "_combate_interior", None) is self:
                 antes_transicion(p)
             return
+        if k in (pygame.K_ESCAPE, pygame.K_F1) and EE.alarma(self):
+            if k == pygame.K_ESCAPE:
+                p.sis.interiores_fisicos._salir(self)
+            else:
+                EE.avisar(self)
+            return
         if k == pygame.K_TAB:
             with self.contexto():
                 return RR.recorrer(self, -1 if getattr(ev, "mod", 0) & pygame.KMOD_SHIFT else 1)
@@ -731,6 +742,8 @@ class Escena:
             p.sis.rutinas_vehiculos.exterior(mundo)
             p.sis.socorro.exterior(mundo)
             p.sis.interiores_fisicos.despues(self, mundo)
+            if not self.terminada and not getattr(self, "a_bordo", False):
+                EE.paso(p, mundo, VC.AJ("restos_radio"), escena=self)
         if getattr(p.j, "ciclo_vida", {}).get("muerte_pendiente"):
             antes_transicion(p)
             ciclo_vida.procesar_muerte(p)

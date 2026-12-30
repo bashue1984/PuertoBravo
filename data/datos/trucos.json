@@ -179,6 +179,11 @@
       "id": "ciudad",
       "nombre": "Una ciudad más viva",
       "ayuda": "Noticias de lo que pasa en tu partida, helicópteros de la prensa y médicos, incendios que se extienden y personajes que viven su vida."
+    },
+    {
+      "id": "servicios_ciudad",
+      "nombre": "Servicios urbanos y tecnología",
+      "ayuda": "Protecciones locales, suministros, seguridad y almacenamiento. Solo sin conexión."
     }
   ],
   "trucos": [
@@ -1864,6 +1869,70 @@
       "donde": "solo",
       "nombre": "Doble mortal al cambiar de personaje",
       "ayuda": "Solo sin conexión. Después de cambiar con éxito de personaje o cuerpo, aparece en tu posición un doble mortal del nuevo protagonista. Solo puede haber un doble vivo: el siguiente cambio retira el anterior sin muerte, botín ni premio. Si muere de verdad, recibes una vez la suma de sus estadísticas beneficiosas y su experiencia de habilidades capturadas al aparecer, solo mientras sigas en ese mismo cuerpo y este truco esté permitido y activado. Conserva los límites normales de los efectos y niveles. Activarlo, cargar una partida o volver del hospital no crea un doble. Desactivarlo lo retira sin premio. No copia dinero, inventario, necesidades, delitos ni otros trucos."
+    },
+    {
+      "id": "blindaje_mapa",
+      "categoria": "servicios_ciudad",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Proteger este mapa",
+      "ayuda": "Repara y protege las instalaciones del mapa que has comprado."
+    },
+    {
+      "id": "renovables_mapa",
+      "categoria": "servicios_ciudad",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Energía renovable ilimitada",
+      "ayuda": "Necesitas el mapa en propiedad, una central renovable y líneas en servicio."
+    },
+    {
+      "id": "blindaje_equipos",
+      "categoria": "servicios_ciudad",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Proteger mis equipos de extracción",
+      "ayuda": "Repara y protege todos tus equipos de extracción y refino de este mapa. No exige comprar el mapa."
+    },
+    {
+      "id": "internet_municipal",
+      "categoria": "servicios_ciudad",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Internet municipal ilimitado",
+      "ayuda": "Como alcalde, elige velocidad ilimitada antes de financiar el día. Al quitarlo vuelve la tarifa normal. El ayuntamiento sigue pagando."
+    },
+    {
+      "id": "refugio_personal",
+      "categoria": "servicios_ciudad",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Refugio personal automático",
+      "ayuda": "Te protege de derrumbes, incendios de la red y fuegos forestales. Las armas siguen causando daño."
+    },
+    {
+      "id": "almacenamiento_infinito",
+      "categoria": "servicios_ciudad",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Almacenamiento ilimitado",
+      "ayuda": "Quita el límite de espacio en tus discos, planes de nube activos y centro de datos instalado."
+    },
+    {
+      "id": "refrigeracion_infinita",
+      "categoria": "servicios_ciudad",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Refrigeración ilimitada",
+      "ayuda": "Evita paradas térmicas. Aún necesitas toma de mar, servidores, electricidad e Internet."
+    },
+    {
+      "id": "servicios_personales_gratis",
+      "categoria": "servicios_ciudad",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Servicios personales gratuitos",
+      "ayuda": "Cubre tus cuotas de suministros y nube. Las compras y los servicios municipales siguen costando dinero."
     }
   ],
   "armas_trucos": [

@@ -6,14 +6,21 @@ import random
 from . import ciclo_vida as C, espiritu_estado as E, proteccion_jugador as PJ
 from . import familia_cuidados as F, necesidades_npc as N, trucos_robo
 from . import estres_personas as EP, nucleo_estado as NE, sanatorios_datos
+from . import fuego_silvestre, pacifismo, posesion_estado, produccion_catalogo
 from .ajustes import Ajustes
+from .formato import euros
 from .i18n import tr
 from .menus import Menu, Opcion
 from .subsistemas import Subsistema, registrar
 
-AJ = Ajustes("salud_social", {"genetica_pct": 3, "fumadores_pct": 15, "tabaco_precio": 4,
-    "tratamiento_precio": 45, "tratamiento_dias": 7, "limite_combate": 80},
-    cero=("genetica_pct", "fumadores_pct"))
+AJ = Ajustes("salud_social", {"genetica_pct": 3, "fumadores_pct": 15, "tabaco_precio": 4, "colilla_encendida_pct": 2,
+    "tratamiento_precio": 45, "tratamiento_dias": 7, "limite_combate": 80, "compra_inflamable_pct": 5},
+    cero=("genetica_pct", "fumadores_pct", "colilla_encendida_pct", "compra_inflamable_pct"))
+TABACO = {
+    "puro": (tr("Comprar un puro para llevar, {precio}"), tr("Puros para fumar, {n}")),
+    "cigarrillo": (tr("Comprar un cigarrillo para llevar, {precio}"), tr("Cigarrillos, {n}")),
+    "tabaco": (tr("Comprar tabaco de liar para llevar, {precio}"), tr("Tabaco de liar, {n}")),
+}
 SERIE = (
     dict(id="artritis", nombre="artritis", edad_min=55, riesgo=.015, dias=0, movilidad=.6,
          dolor=3, cronica=True, genetica=False, tabaco=False, grave=False),
@@ -126,14 +133,18 @@ class SaludSocial(Subsistema):
                        and numero(a.get("medicada"), -1) < self.p.dia
                        for a in self.afecciones(q).values())
 
-    def fumar(self, q=None):
+    def fumar(self, q=None, *, de_reserva=None):
         p = self.p
         if (not self.activo() or C.edad(p, q) < 18 or C.cuerpo(p, q).get("muerto")
                 or q is None and not E.puede_actuar(p)):
             return False
         recibo = EP.preparar_alivio(p, q)
         precio = max(0, AJ.entero("tabaco_precio"))
-        if q is None:
+        if de_reserva is not None:
+            if q is not None or de_reserva not in TABACO or not self.reserva(de_reserva):
+                return False
+            self.estado()["para_llevar"][de_reserva] -= 1
+        elif q is None:
             if not p.pagar(precio):
                 return False
         else:
@@ -146,6 +157,108 @@ class SaludSocial(Subsistema):
         self.estado(q)["tabaco"] = numero(self.estado(q).get("tabaco")) + 1
         EP.aliviar_actividad(p, recibo)
         return True
+
+    def _residuos_npc(self, q, cuerpo, s, dia, fuma):
+        """Solo un actor libre, presente y a pie puede dejar restos. No usa el azar de enfermedades."""
+        p = self.p
+        if (not q.activo or not C.adulto(p, cuerpo) or not fuego_silvestre.habilitado(p)
+                or posesion_estado.controlado(p, q) or getattr(q, "veh", None) or getattr(q, "ko", False)
+                or getattr(q, "_interior_pos_original", None)):
+            return
+        rng = random.Random(f"restos:{cuerpo['id']}:{dia}")
+        pendiente = s.get("para_desechar") if p.modo_adulto() else None
+        visita = not pendiente and p.modo_adulto() and rng.random() * 100 < AJ("compra_inflamable_pct")
+        if not (fuma or pendiente or visita) or not trucos_robo.presente(p, q) or not N.disponible_para_servicio(p, q):
+            return
+        if visita:
+            self._comprar_npc(q, s, rng)
+        tipos = []
+        if fuma:
+            tipos.append(rng.choice(tuple(TABACO)))
+        if pendiente:
+            f = p.sustancia(pendiente)
+            if f and f.get("inflamable") is True:
+                tipos.append("alcohol" if pendiente == "alcohol" else "sustancia")
+            s.pop("para_desechar", None)
+        if tipos and rng.random() * 100 < AJ("colilla_encendida_pct") and fuego_silvestre.campo(p, q.x, q.y):
+            fuego_silvestre.colilla(p, q.x, q.y, q, "mixto" if len(tipos) > 1 else tipos[0])
+
+    def _comprar_npc(self, q, estado, rng):
+        """El comercio y el dinero son del lugar y de la persona. El residuo se gestiona al día siguiente."""
+        p = self.p
+        local = next((l for l in p.mundo.lugares.values() if l.tipo in ("bar", "proveedor")
+                      and q.dist(l.x, l.y) <= 8 and N._abierto(p, l)), None)
+        if not local:
+            return
+        opciones = [f for f in p.dato_adulto("sustancias") if f.get("inflamable") is True
+                    and (f["id"] == "alcohol") == (local.tipo == "bar") and produccion_catalogo.disponible(p, f)]
+        if not opciones:
+            return
+        f = rng.choice(opciones)
+        precio = int(numero(f.get("precio")))
+        bolsillo = trucos_robo._bolsillo(p, q)
+        if precio < 1 or numero(bolsillo.get("dinero")) < precio + 50:
+            return
+        bolsillo["dinero"] -= precio
+        if hasattr(q, "dinero"):
+            q.dinero = max(0, q.dinero - precio)
+        estado["para_desechar"] = f["id"]
+
+    def reserva(self, tipo):
+        vida = getattr(self.p.j, "ciclo_vida", None)
+        jugador = vida.get("jugador") if isinstance(vida, dict) else None
+        s = jugador.get("salud_social") if isinstance(jugador, dict) else None
+        stock = s.get("para_llevar") if isinstance(s, dict) else None
+        n = stock.get(tipo) if isinstance(stock, dict) else 0
+        return n if type(n) is int and n > 0 else 0
+
+    def opciones_tabaco(self, menu_de):
+        if not self.activo() or posesion_estado.activa(self.p):
+            return []
+        return [self._opcion_restos(k, texto.format(n=self.reserva(k)), menu_de)
+                for k, (_, texto) in TABACO.items() if self.reserva(k) and C.adulto(self.p)]
+
+    def _opcion_restos(self, tipo, texto, menu_de):
+        p, j, mundo = self.p, self.p.j, self.p.mundo
+        ident = C.cuerpo(p)["id"]
+
+        def vigente(menu):
+            return (self.activo() and p.j is j and p.mundo is mundo and p.app.pila and p.app.pila[-1] is menu
+                    and C.cuerpo(p)["id"] == ident and C.adulto(p) and E.puede_actuar(p) and not E.en_espiritu(p)
+                    and not posesion_estado.activa(p) and self.reserva(tipo) and not p.transicion)
+
+        def al_aire_libre():
+            return (not pacifismo.activo(p) and not j.veh and not p.interior and not p.nadando and not p.caida and not p.vuelo_alt()
+                    and not p.jus_preso() and fuego_silvestre.campo(p, *p.pos()))
+
+        def decidir():
+            if not vigente(menu_de()):
+                return
+            sitio = tuple(p.pos())
+
+            def terminar(encendido):
+                if not vigente(menu) or (encendido and (tuple(p.pos()) != sitio or not al_aire_libre())):
+                    return
+                if not self.fumar(de_reserva=tipo):
+                    return
+                p.app.cerrar(menu)
+                if not encendido:
+                    p.decir(tr("Has recogido los restos apagados."), True)
+                elif not fuego_silvestre.colilla(p, *sitio, j, tipo):
+                    p.decir(tr("Has dejado los restos encendidos."), True)
+
+            seguro = tr("Fumar y apagar la colilla")
+            peligro = tr("Fumar y tirar la colilla encendida al suelo")
+            filas = [Opcion(seguro, lambda: terminar(False),
+                            ayuda=tr("Gasta una unidad y recoge los restos apagados. No se inicia ningún incendio."))]
+            if al_aire_libre():
+                filas.append(Opcion(peligro, lambda: terminar(True),
+                                    ayuda=tr("Si los restos provocan un incendio serás responsable. Escape cancela sin gastar nada.")))
+            menu = Menu(p.app, texto, filas)
+            p.app.abrir(menu)
+
+        ayuda = tr("Elige qué hacer al terminar. Fumar aumenta la exposición al tabaco. Escape conserva el tabaco sin encender.")
+        return Opcion(texto, decidir, ayuda=ayuda)
 
     def necesita_tratamiento(self, q=None):
         p, c = self.p, C.cuerpo(self.p, q)
@@ -219,8 +332,9 @@ class SaludSocial(Subsistema):
             if self.inmune(sujeto):
                 s["afecciones"].clear()
                 continue
-            if s.get("fuma") and q is not None:
-                self.fumar(q)
+            if q is not None:
+                fuma = s.get("fuma") and self.fumar(q)
+                self._residuos_npc(q, c, s, dia, fuma)
             rng = random.Random(str(c["id"]) + ":" + str(dia))
             for d in self.catalogo():
                 if d["id"] in s.get("curadas", []) or C.edad(p, c) < numero(d.get("edad_min")):
@@ -294,8 +408,34 @@ class SaludSocial(Subsistema):
                         and p.app.pila and p.app.pila[-1] is origen and F._aqui(p, l)):
                     ok = self.fumar()
                     p.decir(tr("Has fumado.") if ok else tr("No puedes fumar ahora."), True)
-            return [Opcion(tr("Comprar tabaco y fumar"), fumar,
-                ayuda=tr("Solo para adultos. Cuesta dinero y acumula exposición al tabaco en este cuerpo."))]
+            def llevar(tipo, precio):
+                if not (self.activo() and p.j is j and C.cuerpo(p)["id"] == ident and C.adulto(p)
+                        and p.app.pila and p.app.pila[-1] is origen and F._aqui(p, l)
+                        and not posesion_estado.activa(p) and not E.en_espiritu(p)):
+                    return
+                if tipo == "alcohol":
+                    if p.modo_adulto() and p.sustancia(tipo) and p.pagar(precio):
+                        j.sustancias[tipo] = j.sustancias.get(tipo, 0) + 1
+                        p.decir(tr("Guardas el alcohol en Sustancias."), True)
+                elif p.pagar(precio):
+                    s = self.estado()
+                    if not isinstance(s.get("para_llevar"), dict):
+                        s["para_llevar"] = {}
+                    s["para_llevar"][tipo] = self.reserva(tipo) + 1
+                    p.decir(tr("Guardado sin encender. Llevas {n}.").format(n=self.reserva(tipo)), True)
+
+            lista = [Opcion(tr("Comprar tabaco y fumar"), fumar,
+                            ayuda=tr("Solo para adultos. Cuesta dinero y acumula exposición al tabaco en este cuerpo."))]
+            precio = AJ.entero("tabaco_precio")
+            for tipo, (nombre, _) in TABACO.items():
+                lista.append(Opcion(nombre.format(precio=euros(precio)), lambda tipo=tipo: llevar(tipo, precio),
+                                    ayuda=tr("Solo para adultos. Se guarda sin encender en el inventario. Al fumar puedes apagarlo o, en el campo, tirarlo encendido.")))
+            if l.tipo == "bar" and p.modo_adulto() and p.sustancia("alcohol"):
+                importe = p.precio("copa_bar", 6)
+                lista.append(Opcion(tr("Comprar alcohol para llevar, {precio}").format(precio=euros(importe)),
+                                    lambda: llevar("alcohol", importe),
+                                    ayuda=tr("Una unidad para el inventario de sustancias. Comprar no equivale a beber.")))
+            return lista
         if l.tipo not in ("hospital", "farmacia", "consultorio", "clinica", "centro_medico") and not sanatorios_datos.es_centro(l):
             return []
         jugador, ident = p.j, C.cuerpo(p)["id"]

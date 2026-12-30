@@ -1,0 +1,33 @@
+{
+  "textos": {
+    "Dar un billón en efectivo": "获得一万亿现金",
+    "Suma un billón de unidades al dinero en mano. Se descuenta cualquier deuda de estudios pendiente. No ingresa dinero en el banco.": "增加一万亿现金，扣除尚未付清的学费。钱不会存入银行。",
+    "El vehículo en el que vas no gasta combustible ni queroseno. Sin conexión incluye las herramientas, las cocinas y los hornos de gas y el grupo electrógeno. No aumenta las reservas públicas.": "你乘坐的交通工具不消耗燃料或煤油。离线时也适用于工具、燃气灶、燃气烤箱和发电机。公共储备不会增加。",
+    "Un billón en efectivo. Destinas {pago} a estudios. Llevas {saldo}.": "获得一万亿现金。你支付了 {pago} 的学费，现有现金 {saldo}。",
+    "Recibes un billón en efectivo. Llevas {saldo}.": "你收到一万亿现金，现有现金 {saldo}。",
+    "Vuelve al mapa y activa los servicios urbanos.": "请返回地图并启用城市服务。",
+    "Necesitas la alcaldía y acceso a Internet. Elige la velocidad antes de financiar el día.": "你需要担任市长并可使用网络。请在支付当天费用前选择网速。",
+    "Activa el mantenimiento de la ciudad.": "请启用城市维护。",
+    "Compra primero la infraestructura de este mapa en la alcaldía.": "请先在市政厅购买此地图的基础设施。",
+    "Compra primero un equipo en Canteras, minas, petróleo y gas.": "请先在采石场、矿场、石油和天然气菜单中购买设备。",
+    "No se puede cambiar la velocidad municipal.": "无法更改市政网络速度。",
+    "Servicios urbanos y tecnología": "城市服务与技术",
+    "Protecciones locales, suministros, seguridad y almacenamiento. Solo sin conexión.": "本地防护、公用事业、安全与存储。仅限离线模式。",
+    "Proteger este mapa": "保护此地图",
+    "Repara y protege las instalaciones del mapa que has comprado.": "修复并保护你已购买的地图上的设施。",
+    "Energía renovable ilimitada": "无限可再生能源",
+    "Necesitas el mapa en propiedad, una central renovable y líneas en servicio.": "你需要拥有此地图，并确保可再生能源电站和线路正常运行。",
+    "Proteger mis equipos de extracción": "保护我的开采设备",
+    "Repara y protege todos tus equipos de extracción y refino de este mapa. No exige comprar el mapa.": "修复并保护你在此地图上拥有的全部开采和炼油设备。无需购买地图。",
+    "Internet municipal ilimitado": "市政网络无限速",
+    "Como alcalde, elige velocidad ilimitada antes de financiar el día. Al quitarlo vuelve la tarifa normal. El ayuntamiento sigue pagando.": "担任市长时，可在支付当天费用前选择不限速。关闭后恢复普通套餐。市政府仍需付费。",
+    "Refugio personal automático": "自动个人避险",
+    "Te protege de derrumbes, incendios de la red y fuegos forestales. Las armas siguen causando daño.": "保护你免受坍塌、公用设施火灾和森林火灾的伤害。武器仍会造成伤害。",
+    "Almacenamiento ilimitado": "无限存储空间",
+    "Quita el límite de espacio en tus discos, planes de nube activos y centro de datos instalado.": "取消你所拥有的硬盘、有效云存储套餐和已安装数据中心的容量上限。",
+    "Refrigeración ilimitada": "无限冷却",
+    "Evita paradas térmicas. Aún necesitas toma de mar, servidores, electricidad e Internet.": "防止因过热而停机。仍需海水取水口、服务器、电力和网络。",
+    "Servicios personales gratuitos": "免费个人服务",
+    "Cubre tus cuotas de suministros y nube. Las compras y los servicios municipales siguen costando dinero.": "免除个人公用事业和云服务订阅费。购物和市政服务仍需付费。"
+  }
+}

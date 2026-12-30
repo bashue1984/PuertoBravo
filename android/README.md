@@ -12,6 +12,12 @@ Download [PuertoBravo-Android-preview-11.apk](https://github.com/bashue1984/Puer
 
 The new running option, spoken Game audio row and bottom-third driving controls below are in development. The linked Preview 11 still uses the lower two thirds for attack and its previous two-finger shortcuts.
 
+## Services and emergencies in development
+
+From **Inventory → Town services, water and power**, compare **Local providers and plans**, check outages, or open **Data center** near the coast. The mayor can combine providers and fund free services. Listen for evacuation warnings, leave unsafe buildings and avoid falling debris. City maintenance, emergency settings and personal cheats have separate controls.
+
+Choose **Weapons** to use a spray can or select flammable items. **Substances** includes sale, disposal and fire options. On turn-based maps, choose **Traveller’s supplies**. Local events and graffiti stay in that era.
+
 ## Attractions and town upkeep in development
 
 Open **Inventory → Town services, water and power**. Choose **Museums and wildlife parks** to explore four exhibits at each site, or **Parks, fairs and circuses** to buy tokens, take a ride, work a shift or redeem vouchers. Listen to the venue listing before setting out. The touring carnival, circus and caravan camp move every three days. Childhood includes school visits and a toy shop with a basket.

@@ -132,6 +132,14 @@ def nombre(o):
     return sin() if sin else o.texto
 
 
+def _claves_hijas(o):
+    """Incluye los ajustes de los subgrupos en el aviso de novedades de su sección."""
+    for hija in getattr(o, "hijas", ()):
+        if getattr(hija, "clave", None):
+            yield hija.clave
+        yield from _claves_hijas(hija)
+
+
 def marcar_registro(app, reg):
     """Todas las opciones del menú de Opciones con su marca, y cada sección dice cuántas nuevas tiene."""
     cfg = app.cfg
@@ -139,8 +147,7 @@ def marcar_registro(app, reg):
         k = getattr(o, "clave", None)
         if k:
             marcar(app, o, k)
-        hijas = getattr(o, "hijas", None)
-        claves = [getattr(h, "clave", None) for h in hijas or ()] + list(getattr(o, "contiene", ()))
+        claves = list(_claves_hijas(o)) + list(getattr(o, "contiene", ()))
         if claves:
             _marcar_entrada(cfg, o, tuple(c for c in claves if c))
 

@@ -25,6 +25,7 @@
     {"id":"multiusos","nombre":"Limpiador multiusos","precio":4,"dosis":6,"tareas":["bano","cocina","arma"],"desc":"Para el baño o la cocina.","dano":8,"alcance":5,"cadencia":1},
     {"id":"cristales","nombre":"Limpiacristales","precio":3,"dosis":5,"tareas":["polvo","arma"],"desc":"Limpieza de cristales y superficies al quitar el polvo.","dano":8,"alcance":5,"cadencia":1},
     {"id":"suelos","nombre":"Friegasuelos","precio":4,"dosis":6,"tareas":["fregar","arma"],"desc":"Para fregar el suelo de casa.","dano":8,"alcance":5,"cadencia":1},
+    {"id":"aerosol","nombre":"Bote de pintura en aerosol","precio":12,"dosis":16,"tareas":["arma"],"desc":"Para pintar superficies o rociar a alguien a pie.","dano":1,"alcance":4,"cadencia":1},
     {"id":"vajilla","nombre":"Lavavajillas líquido","precio":3,"dosis":6,"tareas":["cocina","arma"],"desc":"Para fregar platos y utensilios de cocina.","dano":8,"alcance":5,"cadencia":1}
   ]
 }

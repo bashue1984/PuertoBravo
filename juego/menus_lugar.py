@@ -1319,6 +1319,7 @@ def _taller(p, l):
         if p.pagar(p.precio("pintura", 300)):
             p.son("pintura", cat="interfaz")
             p._fin_persecucion()
+            v.__dict__.pop("grafiti", None)
             v.color = None                                       # de otro color: la radio de la policía ya no lo describe igual
             app.decir(tr("Pintura nueva y matrículas nuevas. La policía ya no busca este vehículo."), True)
 

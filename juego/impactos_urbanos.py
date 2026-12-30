@@ -1,5 +1,6 @@
 """Consecuencias físicas y comerciales de las averías del municipio."""
-from . import conservacion_urbana as CU, premisas_identidad as PI
+from . import conservacion_urbana as CU, premisas_identidad as PI, emergencias_edificios as EE
+from . import siniestros_urbanos as SU
 from .i18n import tr
 
 
@@ -8,6 +9,8 @@ def cierre(p, l, *, cliente=False):
     if not CU.activo(p) or l is None or l.tipo == "salida" or l.get("puerta_interior"):
         return ""
     origen = PI.origen(p, l)
+    if cliente and origen is not None and EE.peligro(p, l):
+        return tr("{nombre}. Evacuación en curso. No entres.").format(nombre=l.nombre)
     if origen is None or CU.abierto(p, CU.edif(origen.id)) and (l is origen or CU.abierto(p, CU.edif(l.id))):
         return ""
     if not cliente:
@@ -46,15 +49,21 @@ def choque(p, v, intensidad):
         CU.impacto(p, v.x, v.y, CU.regla(p, "dano_choque", 15), "vehiculo")
 
 
-def explosion(p, x, y, vehiculo=False):
+def explosion(p, x, y, vehiculo=False, *, radio=0, potencia=0):
     causa = "vehiculo" if vehiculo else "persona"
     dano = CU.regla(p, "dano_explosion", 35)
     if p.mundo.tipo == "interior":
         l = getattr(p.mundo, "lugar", None)
         if l is not None and not getattr(getattr(p, "_combate_interior", None), "a_bordo", False):
             CU.desgaste(p, CU.edif(l.id), dano, causa)
+    elif CU.opcion(p, "desastres_urbanos") and potencia >= CU.regla(p, "potencia_siniestro", 300) and radio > 0:
+        return SU.explosion(p, x, y)
     else:
-        CU.impacto(p, x, y, dano, causa)
+        sitio = CU.objetivo(p, x, y)
+        if (sitio and SU.industrial(sitio) and 0 < CU.salud(p, sitio) <= dano and not CU.protegido(p, sitio)
+                and CU.opcion(p, "desastres_urbanos")):
+            return SU.explosion(p, x, y, origen=sitio)
+        CU.desgaste(p, sitio, dano, causa)
 
 
 def suspendida(p, k, anio=None):

@@ -1,0 +1,28 @@
+{
+  "textos": {
+    "Servicios urbanos y tecnología": "Town services and technology",
+    "Protecciones locales, suministros, seguridad y almacenamiento. Solo sin conexión.": "Local protection, utilities, safety and storage. Offline only.",
+    "Proteger este mapa": "Protect this map",
+    "Repara y protege las instalaciones del mapa que has comprado.": "Repair and protect facilities on a map you own.",
+    "Energía renovable ilimitada": "Unlimited renewable power",
+    "Necesitas el mapa en propiedad, una central renovable y líneas en servicio.": "You must own the map and have a working renewable plant and power lines.",
+    "Proteger mis equipos de extracción": "Protect my extraction equipment",
+    "Repara y protege todos tus equipos de extracción y refino de este mapa. No exige comprar el mapa.": "Repair and protect all the extraction and refining equipment you own here. You do not need to own the map.",
+    "Internet municipal ilimitado": "Unlimited municipal internet",
+    "Como alcalde, elige velocidad ilimitada antes de financiar el día. Al quitarlo vuelve la tarifa normal. El ayuntamiento sigue pagando.": "As mayor, select unlimited speed before funding the day. Turn it off to restore the regular plan. The town still pays for service.",
+    "Refugio personal automático": "Automatic personal shelter",
+    "Te protege de derrumbes, incendios de la red y fuegos forestales. Las armas siguen causando daño.": "Protect yourself from collapses, utility fires and wildfires. Weapons still cause damage.",
+    "Almacenamiento ilimitado": "Unlimited storage",
+    "Quita el límite de espacio en tus discos, planes de nube activos y centro de datos instalado.": "Remove storage limits on your drives, active cloud plans and installed data centre.",
+    "Refrigeración ilimitada": "Unlimited cooling",
+    "Evita paradas térmicas. Aún necesitas toma de mar, servidores, electricidad e Internet.": "Prevent thermal shutdowns. You still need a seawater intake, servers, electricity and internet.",
+    "Servicios personales gratuitos": "Free personal services",
+    "Cubre tus cuotas de suministros y nube. Las compras y los servicios municipales siguen costando dinero.": "Cover your utility and cloud subscriptions. Purchases and municipal services still cost money.",
+    "Vuelve al mapa y activa los servicios urbanos.": "Return to the map and enable town services.",
+    "Necesitas la alcaldía y acceso a Internet. Elige la velocidad antes de financiar el día.": "You need to be mayor and have internet access. Set the speed before funding the day.",
+    "Activa el mantenimiento de la ciudad.": "Enable city maintenance.",
+    "Compra primero la infraestructura de este mapa en la alcaldía.": "Buy the infrastructure for this map from the mayor's office first.",
+    "Compra primero un equipo en Canteras, minas, petróleo y gas.": "Buy some equipment under Quarries, mines, oil and gas first.",
+    "No se puede cambiar la velocidad municipal.": "The municipal connection speed cannot be changed."
+  }
+}

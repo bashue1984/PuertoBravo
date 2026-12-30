@@ -1,0 +1,17 @@
+{
+  "textos": {
+    "Bote de pintura en aerosol": "Spray paint can",
+    "Para pintar superficies o rociar a alguien a pie.": "Paint surfaces or spray someone while on foot.",
+    "A pie, pulsa Espacio junto a una fachada o señal, o elige a alguien o un vehículo con Q, Tab o B. Si insistes, la persona toserá y puede defenderse.": "On foot, press Space beside a wall or sign, or select a person or vehicle with Q, Tab or B. People cough and may fight back if you keep spraying.",
+    "{nombre}, reservas para el fuego, {n}": "{nombre}, available for a fire, {n}",
+    "Intro marca el objeto y abre la selección. Confirma después o cancela con Escape.": "Enter opens the list with this item selected. Confirm there or press Escape to cancel.",
+    "Grafiti en el punto de llegada, {dibujo}.": "Graffiti at the arrival point, {dibujo}.",
+    "Equipo de viaje, año {anio}": "Travel supplies, year {anio}",
+    "Pintar el punto de llegada, {n} usos": "Paint the arrival point, {n} uses left",
+    "Deja una marca en este mapa. Los vecinos pueden perder confianza en ti.": "Leave a mark on this map. Local residents may lose trust in you.",
+    "Fuego no disponible en este turno.": "Fire is unavailable this turn.",
+    "Comprueba la alerta local, la protección del mapa y las opciones de incendios y emergencias.": "Check local warnings, map protection, fire settings and emergency settings.",
+    "Objetos del viajero": "Traveller’s supplies",
+    "El comerciante y el equipo usan tu inventario. Las marcas y los daños se quedan en esta época.": "Trade or use supplies from your inventory. Marks and damage stay in this era."
+  }
+}

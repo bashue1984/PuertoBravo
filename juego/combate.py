@@ -1,4 +1,7 @@
 """Combate, daños, peatones, nivel de búsqueda y policía."""
+from .palabras import decimal
+from .defensa import aturde, cargas
+from .defensa import carga_txt
 from . import impactos_urbanos as IU
 from . import traje_sigilo_estado as TS
 from .antichauvinismo import ataque
@@ -34,7 +37,6 @@ RIVAL_CAE = (tr("cae a la lona."), tr("se va al suelo y no se levanta."), tr("be
 
 def _num(x):
     """Un número como se dice en el idioma del juego: 0,4 en español y 0.4 en inglés; 35 y no 35.0 (issue 121, B8e1)."""
-    from .palabras import decimal
     return f"{float(x):.2f}".rstrip("0").rstrip(".").replace(".", decimal())
 
 
@@ -66,7 +68,6 @@ def ficha_arma(a):
     if a.get("especial") == "aspersor":
         return aspersores.ficha(a)
     if tipo == "defensa":
-        from .defensa import aturde, cargas
         return " ".join((tr('Daño: ninguno, es un espray de defensa. A quien le da en la cara le deja tosiendo, sin ver y sin poder atacar unos {n} segundos.').format(n=_num(aturde(a))),
                          tr('Alcance: {_num} metros.').format(_num=_num(alcance)),
                          tr('Cadencia: una pulverización cada {v} segundos.').format(v=_num(cad)),
@@ -134,7 +135,6 @@ def municion_txt(a, m):
     if a.get("tipo") == "defensa" and a.get("unidad"):         # el extintor de los trucos: sus descargas
         return tr('quedan {n} {unidad}').format(n=m['cargador'], unidad=unidad(a, m['cargador'])) if m['cargador'] > 0 else tr("vacío")
     if a.get("tipo") == "defensa":
-        from .defensa import carga_txt
         return tr('quedan {v}').format(v=carga_txt(m['cargador'])) if m['cargador'] > 0 else tr("vacío")
     return tr('{cargador} {unidad} y {reserva} de reserva').format(cargador=(m['cargador']), unidad=(unidad(a, m['cargador'])), reserva=(m['reserva']))
 
@@ -645,7 +645,7 @@ class Combate:
             return
         self.son(efecto, xy=(x, y), ref=30, maxd=400)
         if e["dano"] > 0 and abs(e.get("z", 0)) < r:
-            IU.explosion(self, x, y)
+            IU.explosion(self, x, y, radio=r, potencia=e["dano"])
         self.sis.alarma_golpes.ruido()
         from . import trucos_mundo
         if jugador:

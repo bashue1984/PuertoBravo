@@ -1,0 +1,33 @@
+{
+  "textos": {
+    "Dar un billón en efectivo": "Eine Billion in bar erhalten",
+    "Suma un billón de unidades al dinero en mano. Se descuenta cualquier deuda de estudios pendiente. No ingresa dinero en el banco.": "Erhöht dein Bargeld um eine Billion. Offene Ausbildungsschulden werden abgezogen. Auf dein Bankkonto wird nichts eingezahlt.",
+    "El vehículo en el que vas no gasta combustible ni queroseno. Sin conexión incluye las herramientas, las cocinas y los hornos de gas y el grupo electrógeno. No aumenta las reservas públicas.": "Dein Fahrzeug verbraucht weder Kraftstoff noch Kerosin. Offline gilt das auch für Werkzeuge, Gasherde, Gasöfen und den Stromgenerator. Die öffentlichen Vorräte bleiben unverändert.",
+    "Un billón en efectivo. Destinas {pago} a estudios. Llevas {saldo}.": "Eine Billion in bar. Davon gehen {pago} an Bildungskosten. Du hast jetzt {saldo}.",
+    "Recibes un billón en efectivo. Llevas {saldo}.": "Du erhältst eine Billion in bar. Du hast jetzt {saldo}.",
+    "Vuelve al mapa y activa los servicios urbanos.": "Kehre zur Karte zurück und aktiviere die städtischen Dienste.",
+    "Necesitas la alcaldía y acceso a Internet. Elige la velocidad antes de financiar el día.": "Du brauchst das Bürgermeisteramt und Internetzugang. Wähle die Geschwindigkeit vor der Tagesfinanzierung.",
+    "Activa el mantenimiento de la ciudad.": "Aktiviere die städtische Instandhaltung.",
+    "Compra primero la infraestructura de este mapa en la alcaldía.": "Kaufe zuerst die Infrastruktur dieser Karte im Rathaus.",
+    "Compra primero un equipo en Canteras, minas, petróleo y gas.": "Kaufe zuerst eine Anlage unter Steinbrüche, Bergwerke, Öl und Gas.",
+    "No se puede cambiar la velocidad municipal.": "Das städtische Internettempo lässt sich nicht ändern.",
+    "Servicios urbanos y tecnología": "Städtische Dienste und Technik",
+    "Protecciones locales, suministros, seguridad y almacenamiento. Solo sin conexión.": "Lokaler Schutz, Versorgung, Sicherheit und Speicherplatz. Nur offline.",
+    "Proteger este mapa": "Diese Karte schützen",
+    "Repara y protege las instalaciones del mapa que has comprado.": "Repariert und schützt die Anlagen auf der von dir gekauften Karte.",
+    "Energía renovable ilimitada": "Unbegrenzte erneuerbare Energie",
+    "Necesitas el mapa en propiedad, una central renovable y líneas en servicio.": "Dir muss die Karte gehören. Du brauchst ein funktionierendes Kraftwerk für erneuerbare Energie und intakte Leitungen.",
+    "Proteger mis equipos de extracción": "Meine Förderanlagen schützen",
+    "Repara y protege todos tus equipos de extracción y refino de este mapa. No exige comprar el mapa.": "Repariert und schützt alle deine Förderanlagen und Raffinerien vor Ort. Du musst die Karte dafür nicht kaufen.",
+    "Internet municipal ilimitado": "Unbegrenztes städtisches Internet",
+    "Como alcalde, elige velocidad ilimitada antes de financiar el día. Al quitarlo vuelve la tarifa normal. El ayuntamiento sigue pagando.": "Wähle im Bürgermeisteramt vor der Tagesfinanzierung unbegrenztes Tempo. Beim Abschalten gilt wieder der normale Tarif. Die Stadt zahlt weiterhin.",
+    "Refugio personal automático": "Automatischer persönlicher Schutz",
+    "Te protege de derrumbes, incendios de la red y fuegos forestales. Las armas siguen causando daño.": "Schützt dich vor Einstürzen, Netzbränden und Waldbränden. Waffen verursachen weiterhin Schaden.",
+    "Almacenamiento ilimitado": "Unbegrenzter Speicherplatz",
+    "Quita el límite de espacio en tus discos, planes de nube activos y centro de datos instalado.": "Hebt das Speicherlimit für deine Laufwerke, aktiven Cloud-Tarife und dein eingerichtetes Rechenzentrum auf.",
+    "Refrigeración ilimitada": "Unbegrenzte Kühlung",
+    "Evita paradas térmicas. Aún necesitas toma de mar, servidores, electricidad e Internet.": "Verhindert das Abschalten bei Überhitzung. Du brauchst weiterhin Meerwasserzufuhr, Server, Strom und Internet.",
+    "Servicios personales gratuitos": "Kostenlose persönliche Dienste",
+    "Cubre tus cuotas de suministros y nube. Las compras y los servicios municipales siguen costando dinero.": "Deckt deine Versorgungs- und Cloudgebühren. Käufe und städtische Dienste bleiben kostenpflichtig."
+  }
+}

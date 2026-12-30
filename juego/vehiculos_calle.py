@@ -31,6 +31,7 @@ import random
 from .ajustes import Ajustes, quien_es
 from .entidades import Vehiculo, Objeto
 from . import incendios_persistentes as F
+from . import emergencias_edificios as EE
 from . import mundo as M
 from . import trucos_obstaculos
 from . import trucos_armas as A
@@ -587,12 +588,13 @@ class VehiculosCalle:
         if f is not None and f["d"] < 120:
             self.decir(frase("frases_restos", vehiculo=v.nombre.lower()))
 
-    def vc_incendio(self, x, y, nombre, segundos=None, *, responsable=False, autor=None, forzar=False):
+    def vc_incendio(self, x, y, nombre, segundos=None, *, responsable=False, autor=None, forzar=False, averia_urbana=None):
         """Algo arde en (x, y): suena, quema a quien se acerca y, en solitario, acuden los bomberos. Devuelve el fuego."""
-        isla = forzar and self.mundo.tipo == "mar" and self.mundo.superficie(x, y) not in ("agua", "fuera")
+        isla = forzar and self.mundo.tipo == "mar" and (averia_urbana or self.mundo.superficie(x, y) not in ("agua", "fuera"))
         if (not self.cfg["bomberos_acuden"] and not forzar) or self.en_servidor or self.mundo.tipo == "mar" and not isla:
             return None
-        if F.enabled(self) and sum(bool(f.get("persistente")) for f in self.vc_fuegos) >= 32:
+        # Una avería tiene duración y extinción propias, incluso con armas incendiarias.
+        if not averia_urbana and F.enabled(self) and sum(bool(f.get("persistente")) for f in self.vc_fuegos) >= 32:
             F.ignite(self, x, y, owner="player" if responsable else autor,
                      culpable=not getattr(self, "_riesgo_sin_testigo", False))
             return None
@@ -600,7 +602,9 @@ class VehiculosCalle:
              "canal": self.son("restos_ardiendo", bucle=True, xy=(x, y), ref=8, maxd=120, vol=0.8)}
         f["d"] = math.hypot(x - self.pos()[0], y - self.pos()[1])
         f["rn_jugador"], f["rn_autor"] = bool(responsable), autor
-        if F.enabled(self):
+        if averia_urbana:
+            f["averia_urbana"] = averia_urbana
+        elif F.enabled(self):
             F.ignite(self, x, y, owner="player" if responsable else autor,
                      culpable=not getattr(self, "_riesgo_sin_testigo", False))
             f["persistente"] = True
@@ -619,9 +623,10 @@ class VehiculosCalle:
     def vc_apagar(self, f, por_ti=False):
         if f not in self.vc_fuegos:
             return
+        if f.get("averia_urbana"):
+            EE.apagado(self, f)
         if f.get("persistente"):
-            from .incendios_persistentes import extinguish
-            extinguish(self, f["x"], f["y"], radius=12, power=100)
+            F.extinguish(self, f["x"], f["y"], radius=12, power=100)
         if f in self.vc_fuegos:
             self.vc_fuegos.remove(f)
         if f.get("canal") is not None:
@@ -638,9 +643,11 @@ class VehiculosCalle:
             self.decir(frase("frases_apagado"))
 
     def _vc_fuegos_paso(self, dt):
-        if not self.vc_fuegos:
-            return
         escena = self.mundo
+        if self.mundo.tipo != "interior":
+            EE.paso(self, dt, AJ("restos_radio"))
+        if not self.vc_fuegos or self.transicion or self.mundo is not escena:
+            return
         x, y = self.pos()
         bombero = self.vc_bombero_tu()
         for f in list(self.vc_fuegos):
@@ -654,16 +661,20 @@ class VehiculosCalle:
             if f["t"] <= 0:
                 self.vc_apagar(f)
                 continue
+            if f.get("averia_urbana"):
+                EE.guardar_foco(self, f)
             from . import realismo_npc
             realismo_npc.fuego(self, f, dt)
             if self.transicion or self.mundo is not escena:
                 return
+            if f.get("averia_urbana") and EE.control_protegido(self):
+                continue
             if not self.j.veh and AJ("restos_dano") > 0 and math.hypot(f["x"] - x, f["y"] - y) < AJ("restos_radio"):
                 f["t_quema"] -= dt
                 if f["t_quema"] <= 0:
                     f["t_quema"] = 1.0
                     causa = f.get("tr_contacto_proteccion")
-                    trucos_obstaculos.con_proteccion(self, causa, self.danar_jugador, AJ("restos_dano"), (f["x"], f["y"]))
+                    trucos_obstaculos.con_proteccion(self, causa, self.danar_jugador, AJ("restos_dano") * f.get("intensidad", 1), (f["x"], f["y"]))
                     if self.transicion or self.mundo is not escena:
                         return
                     if not causa:
@@ -881,6 +892,8 @@ class VehiculosCalle:
                 f["fuerza"] -= AJ("manguera_potencia") * dt
                 if f["fuerza"] <= 0 or f.get("persistente") and not F.proxy_viva(self, f):
                     self.vc_apagar(f, por_ti=True)
+                elif f.get("averia_urbana"):
+                    EE.guardar_foco(self, f)
         for o in self.vehiculos:                                 # los vehículos en llamas, antes de que revienten
             if o is v or o.muerto or o.ardiendo < 0 or A.distancia_area(self, A.posicion(self, o), (x, y, z), jugador=True) >= alcance:
                 continue

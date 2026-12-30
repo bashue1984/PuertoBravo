@@ -1,0 +1,20 @@
+{
+  "textos": {
+    "una estrella azul": "a blue star",
+    "un rayo amarillo": "a yellow lightning bolt",
+    "una calavera roja": "a red skull",
+    "un ancla verde": "a green anchor",
+    " Hay un grafiti en la carrocería, {dibujo}.": " There's graffiti on the bodywork, {dibujo}.",
+    "señal de {calle} con {avenida}": "street sign at {calle} and {avenida}",
+    "pared de la manzana": "wall on this block",
+    " Hay un grafiti en la fachada, {dibujo}.": " There's graffiti on the front of the building, {dibujo}.",
+    " En la {nombre} hay un grafiti, {dibujo}.": " There's graffiti on the {nombre}, {dibujo}.",
+    "rociar a alguien con pintura": "spraying someone with paint",
+    "{nombre} tose y se lanza a por ti.": "{nombre} coughs and lunges at you.",
+    "{nombre} tose por la pintura.": "The paint makes {nombre} cough.",
+    "hacer pintadas en propiedad ajena": "vandalizing someone else's property",
+    "Pintas {dibujo} en {nombre}.": "You spray {dibujo} on {nombre}.",
+    "Sin blanco a tu alcance. Acércate a una fachada, una señal o un vehículo. Con Q eliges a quién rociar.": "Nothing in reach. Move close to a building, a sign or a vehicle. Use Q to choose a person to spray.",
+    " Se acabó la pintura. Vuelves a los puños.": " You're out of paint. You switch back to your fists."
+  }
+}

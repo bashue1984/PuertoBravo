@@ -1,0 +1,33 @@
+{
+  "textos": {
+    "Dar un billón en efectivo": "Otrzymaj bilion w gotówce",
+    "Suma un billón de unidades al dinero en mano. Se descuenta cualquier deuda de estudios pendiente. No ingresa dinero en el banco.": "Dodaje bilion do gotówki po odliczeniu zaległych opłat za naukę. Na konto bankowe nic nie wpływa.",
+    "El vehículo en el que vas no gasta combustible ni queroseno. Sin conexión incluye las herramientas, las cocinas y los hornos de gas y el grupo electrógeno. No aumenta las reservas públicas.": "Pojazd, którym podróżujesz, nie zużywa paliwa ani nafty. W trybie offline dotyczy to również narzędzi, kuchenek i piekarników gazowych oraz agregatu prądotwórczego. Zapasy publiczne nie rosną.",
+    "Un billón en efectivo. Destinas {pago} a estudios. Llevas {saldo}.": "Bilion w gotówce. Na naukę idzie {pago}. Masz teraz {saldo}.",
+    "Recibes un billón en efectivo. Llevas {saldo}.": "Otrzymujesz bilion w gotówce. Masz teraz {saldo}.",
+    "Vuelve al mapa y activa los servicios urbanos.": "Wróć na mapę i włącz usługi miejskie.",
+    "Necesitas la alcaldía y acceso a Internet. Elige la velocidad antes de financiar el día.": "Musisz pełnić funkcję burmistrza i mieć dostęp do internetu. Wybierz prędkość przed opłaceniem dnia.",
+    "Activa el mantenimiento de la ciudad.": "Włącz utrzymanie miasta.",
+    "Compra primero la infraestructura de este mapa en la alcaldía.": "Najpierw kup infrastrukturę tej mapy w ratuszu.",
+    "Compra primero un equipo en Canteras, minas, petróleo y gas.": "Najpierw kup sprzęt w sekcji Kamieniołomy, kopalnie, ropa i gaz.",
+    "No se puede cambiar la velocidad municipal.": "Nie można zmienić prędkości internetu miejskiego.",
+    "Servicios urbanos y tecnología": "Usługi miejskie i technologia",
+    "Protecciones locales, suministros, seguridad y almacenamiento. Solo sin conexión.": "Ochrona lokalna, media, bezpieczeństwo i pamięć masowa. Tylko offline.",
+    "Proteger este mapa": "Chroń tę mapę",
+    "Repara y protege las instalaciones del mapa que has comprado.": "Naprawia i chroni instalacje na zakupionej mapie.",
+    "Energía renovable ilimitada": "Nieograniczona energia odnawialna",
+    "Necesitas el mapa en propiedad, una central renovable y líneas en servicio.": "Musisz mieć tę mapę na własność, działającą elektrownię odnawialną i sprawne linie.",
+    "Proteger mis equipos de extracción": "Chroń mój sprzęt wydobywczy",
+    "Repara y protege todos tus equipos de extracción y refino de este mapa. No exige comprar el mapa.": "Naprawia i chroni wszystkie twoje urządzenia wydobywcze i rafineryjne na tej mapie. Nie musisz kupować mapy.",
+    "Internet municipal ilimitado": "Nieograniczony internet miejski",
+    "Como alcalde, elige velocidad ilimitada antes de financiar el día. Al quitarlo vuelve la tarifa normal. El ayuntamiento sigue pagando.": "Jako burmistrz wybierz nieograniczoną prędkość przed opłaceniem dnia. Po wyłączeniu wróci zwykła taryfa. Miasto nadal płaci.",
+    "Refugio personal automático": "Automatyczne schronienie osobiste",
+    "Te protege de derrumbes, incendios de la red y fuegos forestales. Las armas siguen causando daño.": "Chroni cię przed zawaleniem budynków, pożarami sieci i lasów. Broń wciąż zadaje obrażenia.",
+    "Almacenamiento ilimitado": "Nieograniczona przestrzeń dyskowa",
+    "Quita el límite de espacio en tus discos, planes de nube activos y centro de datos instalado.": "Usuwa limit miejsca na twoich dyskach, w aktywnych planach chmurowych i w zainstalowanym centrum danych.",
+    "Refrigeración ilimitada": "Nieograniczone chłodzenie",
+    "Evita paradas térmicas. Aún necesitas toma de mar, servidores, electricidad e Internet.": "Zapobiega wyłączeniu wskutek przegrzania. Nadal potrzebujesz ujęcia wody morskiej, serwerów, prądu i internetu.",
+    "Servicios personales gratuitos": "Darmowe usługi osobiste",
+    "Cubre tus cuotas de suministros y nube. Las compras y los servicios municipales siguen costando dinero.": "Pokrywa twoje opłaty za media i chmurę. Zakupy i usługi miejskie nadal kosztują."
+  }
+}

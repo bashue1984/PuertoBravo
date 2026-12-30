@@ -1,0 +1,30 @@
+{
+  "textos": {
+    "Vecinos que abandonan restos encendidos en el campo, porcentaje": "Percentage of residents who discard burning items in the countryside",
+    "Compra de alcohol o sustancias en comercios por vecinos adultos, porcentaje": "Percentage of adult residents buying alcohol or substances at shops",
+    "Restos inflamables en el juego": "Flammable waste in the game",
+    "Permite desechar una unidad y elegir si se apagan sus restos. Es una regla ficticia del juego.": "Allows players to discard one unit and choose whether to extinguish it. This is a fictional game rule.",
+    "Comprar un puro para llevar, {precio}": "Buy a cigar for later, {precio}",
+    "Puros para fumar, {n}": "Cigars, {n}",
+    "Comprar un cigarrillo para llevar, {precio}": "Buy a cigarette for later, {precio}",
+    "Cigarrillos, {n}": "Cigarettes, {n}",
+    "Comprar tabaco de liar para llevar, {precio}": "Buy rolling tobacco for later, {precio}",
+    "Tabaco de liar, {n}": "Rolling tobacco, {n}",
+    "Desechar una unidad de {nombre}": "Discard one unit of {nombre}",
+    "Has recogido los restos apagados.": "You put out the remains and picked them up.",
+    "Has dejado los restos encendidos.": "You left the remains burning.",
+    "Apagar y desechar los restos": "Put out the remains and dispose of them",
+    "Fumar y apagar la colilla": "Smoke and put out the butt",
+    "Tirar los restos ardiendo al suelo": "Drop the burning remains on the ground",
+    "Fumar y tirar la colilla encendida al suelo": "Smoke and drop the lit butt on the ground",
+    "Gasta una unidad y recoge los restos apagados. No se inicia ningún incendio.": "Use one unit and pick up the extinguished remains. This won't start a fire.",
+    "Si los restos provocan un incendio serás responsable. Escape cancela sin gastar nada.": "You're responsible for any fire caused by the burning remains. Escape cancels without using anything.",
+    "Descarta una unidad sin tomarla. Elige qué hacer con los restos. Escape conserva la unidad.": "Discard one unit without taking it. Choose what to do with the remains. Press Escape to keep the item.",
+    "Elige qué hacer al terminar. Fumar aumenta la exposición al tabaco. Escape conserva el tabaco sin encender.": "Choose what to do when you're done. Smoking increases tobacco exposure. Press Escape to keep the tobacco unlit.",
+    "Guardas el alcohol en Sustancias.": "Alcohol added to your substances.",
+    "Guardado sin encender. Llevas {n}.": "Stored unlit. You're carrying {n}.",
+    "Solo para adultos. Se guarda sin encender en el inventario. Al fumar puedes apagarlo o, en el campo, tirarlo encendido.": "Adults only. The tobacco stays unlit in your inventory. After smoking, put it out or, in the countryside, drop it while it's still lit.",
+    "Comprar alcohol para llevar, {precio}": "Buy alcohol for later, {precio}",
+    "Una unidad para el inventario de sustancias. Comprar no equivale a beber.": "Adds one unit to your substances. You don't drink it when you buy it."
+  }
+}

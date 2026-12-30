@@ -338,6 +338,9 @@ FOTO = ("dificultad", "velocidad_juego", "tiempo_extra", "reflejos_solos", "punt
         "permitir_trucos", "trucos_amigos", "aliados_policia", "busqueda_laboratorio", "atracos_noche", "desarmar", "familia_ritmo", "gato_comida", "gato_trucos", "gato_aranazo", "mascotas_escapan", "casa_hijos", "casa_hijos_enfado", "familia_tiempo", "familia_cuidados",
         "epoca_presente", "ventanillas", "golpes_vehiculo", "taxi_llaves", "grua_llaves", "alquiler_oficio_dias", "aficiones_material", "instituto", "permiso_salir",
         "ganaderia", "retirada_veterinaria", "ganado_aprovechar", "apicultura", "riesgos_campo", "campo_vida", "casa_rural", "campo_conflictos", "campo_crimen", "servicios_urbanos", "servicios_rurales", "emergencias_campo", "farmacia_clinica",
+        "fauna_poblados", "fenomenos_locales", "colecciones_vivas", "ferias_vivas", "conservacion_urbana",
+        "emergencias_edificios", "proveedores", "cuadrilla_urbana", "danos_urbanos", "desastres_urbanos",
+        "incendios_campo", "averias_red", "averias_mineras", "almacenamiento", "clientes_servicios", "clientes_nube",
         "perfil_juego", "perfil_previo")
 
 

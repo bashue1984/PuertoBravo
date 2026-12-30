@@ -6,7 +6,7 @@ truco del jugador. Una causa ambiental nunca pasa por el daño del jugador.
 import math
 import random
 
-from . import estres_personas as EP, nucleo_estado as NE
+from . import estres_personas as EP, nucleo_estado as NE, incendios_persistentes as F
 from .entidades import Persona
 from . import vehiculos_calle as VC
 
@@ -199,7 +199,7 @@ def paso(p, dt, personas=None):
 
 def fuego(p, f, dt):
     """Un solo reloj por incendio normal; la propagación no repite este daño."""
-    if dt <= 0 or not local(p) or not p.cfg["bomberos_acuden"]:
+    if dt <= 0 or not local(p) or not (p.cfg["bomberos_acuden"] or f.get("averia_urbana")):
         return
     # Los dos actualizadores pueden llegar aquí en el mismo paso del mundo.
     # La marca es efímera: el guardado solo conserva el tiempo de la quemadura.
@@ -215,6 +215,8 @@ def fuego(p, f, dt):
     for q in list(actores(p)):
         if necesidades_npc.oculto(p, q):
             continue
+        if f.get("averia_urbana") and NE.miembro(p, q):
+            continue
         if any(q in getattr(v, "pasajeros", []) for v in p.vehiculos if not v.muerto):
             continue  # igual que el jugador dentro del vehículo, la cabina lo resguarda
         if math.dist(posicion(p, q), (f["x"], f["y"], 0.0)) >= VC.AJ("restos_radio"):
@@ -224,6 +226,9 @@ def fuego(p, f, dt):
             continue
         if q.tipo == "civil":
             p.asustar(q, 12)
+        if "silvestre" in f:
+            F._person_damage(p, q, VC.AJ("restos_dano") * f.get("intensidad", 1), f["fuente"], f["testigo"])
+            continue
         trucos_obstaculos.con_proteccion(p, f.get("tr_contacto_proteccion"), herir,
                                        p, q, VC.AJ("restos_dano"), f.get("rn_jugador") is True,
                                        f.get("rn_autor"))

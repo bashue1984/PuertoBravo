@@ -120,7 +120,7 @@ class Movil(Subsistema):
         if RU.disponible(p):
             if p.truco_fuente("internet_infinito"):
                 return True
-            if not RU.movil(p) and not RU.cobertura_propia(p):
+            if not RU.movil(p) and not RU.cobertura_propia(p) and not RU.respaldo(p, "movil"):
                 return False
         try:
             return getattr(p.mundo, "tipo", "") not in ("mar", "recinto")

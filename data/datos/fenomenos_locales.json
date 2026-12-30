@@ -12,6 +12,8 @@
     {"id": "erupcion", "nombre": "Erupción volcánica", "duracion": 4, "perdida": 15, "cosecha": 30, "corte": "agua"},
     {"id": "supererupcion", "nombre": "Supererupción global", "duracion": 16, "perdida": 28, "cosecha": 50, "corte": "ambos"},
     {"id": "glaciacion", "nombre": "Glaciación", "duracion": 18, "perdida": 14, "cosecha": 42, "corte": "agua"},
+    {"id": "forestal", "nombre": "Incendio forestal", "duracion": 4, "perdida": 15, "cosecha": 28, "corte": "luz"},
+    {"id": "matorral", "nombre": "Incendio de matorral", "duracion": 2, "perdida": 8, "cosecha": 14, "corte": "ninguno"},
     {"id": "ventisca", "nombre": "Ventisca", "duracion": 3, "perdida": 6, "cosecha": 15, "corte": "luz"}
   ]
 }

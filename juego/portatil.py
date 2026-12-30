@@ -25,7 +25,7 @@ import random
 import time
 import unicodedata
 
-from . import redes_urbanas as RU
+from . import almacenamiento, redes_urbanas as RU
 from .i18n import tr
 from .cesta_compras import MAXIMO_UNIDADES
 from . import baterias_truco as BI
@@ -284,6 +284,8 @@ def filtrar(p, construir, aparato, menu_de):
             ocultas += 1
     if aparato == PORTATIL:
         out[0:0] = _opciones_portatil(p, menu_de)
+    if aparato in (PORTATIL, SOBREMESA) and almacenamiento.D.activo(p) and p.datos.get("almacenamiento"):
+        out.append(almacenamiento.opcion_archivos(p, aparato, menu_de))
 
     def texto():
         if aparato == MOVIL and not tiene(p):
@@ -499,7 +501,7 @@ def abrir(p, casa=None):
     if not en_servidor(p):
         if st["donde"]:
             cargar_dejado(p)
-        enchufe = casa or enchufe_aqui(p)
+        enchufe = (casa if RU.suministro(p, "luz") else None) if casa else enchufe_aqui(p)
         if con_bateria(p) and enchufe is None and float(st["bateria"]) <= 0:
             if int(st.get("externa", 0)) > 0:
                 usar_externa(p, hablar=False)

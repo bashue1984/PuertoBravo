@@ -1,7 +1,7 @@
 """Radar, destinos del GPS y paseo automático de la partida."""
 import math
 
-from . import traje_sigilo_estado as TS
+from . import traje_sigilo_estado as TS, grafiti
 from . import mundo as M, seleccion_robo, epocas, mision_al_entrar, policia_personal
 from .entidades import Objeto, Persona, Vehiculo
 from .i18n import tr, polaco as _pl
@@ -12,9 +12,9 @@ PASEO_MARGEN_VIA = M.CALZADA - 1.6 + 0.2       # toda la calzada por la que va l
 def _vehiculo_radar(v):
     nombre = policia_personal.nombre(v, v.nombre)
     if v.ia == "policia":
-        return nombre if nombre != v.nombre else nombre + tr(", policía")
+        return (nombre if nombre != v.nombre else nombre + tr(", policía")) + grafiti.carroceria(v)
     return nombre + (tr(", vehículo aparcado") if v.ia == "aparcado" else
-                     tr(", en marcha") if v.ia or v.tag == "vuelo_visitante" else tr(", vehículo parado"))
+                     tr(", en marcha") if v.ia or v.tag == "vuelo_visitante" else tr(", vehículo parado")) + grafiti.carroceria(v)
 
 
 def _radar_construir(self):

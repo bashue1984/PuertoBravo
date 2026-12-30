@@ -4,6 +4,8 @@
       "id": "salud_social",
       "genetica_pct": 3,
       "fumadores_pct": 15,
+      "colilla_encendida_pct": 2,
+      "compra_inflamable_pct": 5,
       "tabaco_precio": 4,
       "tratamiento_precio": 45,
       "tratamiento_dias": 7,

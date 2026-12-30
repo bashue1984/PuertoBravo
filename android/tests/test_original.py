@@ -584,6 +584,60 @@ class Historia(unittest.TestCase):
         self.ir("atras")
         self.assertIs(s, p.app.pila[-1])
 
+    def test_armas_y_sustancias_comparten_una_sola_reserva(self):
+        p = self._calle()
+        from juego import estado_redes as ER
+        p.cfg["adultos"] = p.cfg["servicios_urbanos"] = True
+        p.j.objetos["bidon"] = p.j.sustancias["alcohol"] = 1
+        p.j.redes.datos["productos"] = {"aerosol": 16}
+        p.teletransportar(*ER.punto(p, "selva"))
+        self.ir("inicio")
+        self.elegir("Inventory")
+        self.elegir("Substances")
+        textos = [v for _, v in self.vista["opciones"]]
+        for nombre in ("Buy Oracle's Tear", "Buy Aurora Echo", "Sell Alcohol", "Discard one unit of Petrol can",
+                       "Effects right now: none", "Dependence: none"):
+            self.assertTrue(any(v.startswith(nombre) for v in textos), (nombre, textos))
+        p.j.dinero = 500
+        self.elegir("Buy Aurora Echo")
+        self.assertEqual(p.j.sustancias["eco_aurora"], 1)
+        pagado = p.j.dinero
+        self.elegir("Sell Aurora Echo")
+        self.elegir("Sell 1 for")
+        self.assertEqual(p.j.sustancias["eco_aurora"], 0)
+        self.assertTrue(pagado < p.j.dinero < 500)
+        self.ir("atras")
+        self.elegir("Weapons")
+        self.assertTrue(any(v.startswith("Equip Spray paint can") for _, v in self.vista["opciones"]))
+        self.elegir("Petrol can, available for a fire")
+        self.elegir("Alcohol")
+        self.elegir("Confirm combined fire")
+        self.assertEqual(p.vc_fuegos[-1]["intensidad"], 3)
+        self.assertEqual(p.j.sustancias["alcohol"] + p.j.objetos["bidon"], 0)
+        self.assertFalse(any("available for a fire" in v for _, v in self.vista["opciones"]))
+
+    def test_tarifa_y_centro_de_datos_sin_teclado(self):
+        p = self._calle()
+        from juego import estado_redes as ER, proveedores, discos
+        p.cfg["servicios_urbanos"] = p.cfg["proveedores"] = p.cfg["almacenamiento"] = True
+        p.j.dinero = 50000
+        p.teletransportar(*ER.punto(p, "costa"))
+        self.ir("inicio")
+        self.elegir("Inventory")
+        self.elegir("Town services, water and power")
+        self.elegir("Local providers and plans")
+        self.elegir("Internet access")
+        self.elegir("Subscribe to Brisa, 56")
+        self.assertEqual(proveedores.kbps(p), 56)
+        self.ir("atras")
+        self.ir("atras")
+        self.elegir("Data center")
+        self.elegir("Build Seawater intake")
+        self.elegir("Build Heat exchanger")
+        self.elegir("Build Server rack")
+        self.assertEqual(discos.capacidad(p), 32000000000)
+        self.assertFalse(discos.fallo(p))
+
     def test_atracciones_averias_y_efectivo_sin_teclado(self):
         p = self._calle()
         from juego import conservacion_urbana as CU, estado_redes as ER, ferias_vivas as FV

@@ -1,5 +1,5 @@
 """Consultas sin avanzar el reloj ni iniciar un desastre al leer el precio de un comercio."""
-from . import entorno_activo, estado_redes as ER
+from . import entorno_activo, estado_redes as ER, conservacion_urbana as CU
 from .i18n import tr
 
 
@@ -10,7 +10,10 @@ def riesgos(p, lugar_id=""):
     mapa = str(lugar.mapa if lugar is not None else p.mundo.id).split("::interior::", 1)[0]
     mid = str(ER.era(p)) + ":" + mapa
     zona = ER.cuenta(p).get("zonas", {}).get(mid, {})
-    return zona.get("ecologia", {}).get("riesgos", {})
+    r = zona.get("ecologia", {}).get("riesgos", {})
+    if r.get("actual") in ("forestal", "matorral") and not CU.opcion(p, "incendios_campo"):
+        return {}
+    return r
 
 
 def activo(p):
@@ -22,7 +25,7 @@ def activo(p):
 
 def corte(p, servicio):
     r = riesgos(p)
-    return bool(r and servicio in ("luz", "agua") and r.get("hasta", 0) > p.dia
+    return bool(r and not CU.protegida(p) and servicio in ("luz", "agua") and r.get("hasta", 0) > p.dia
                 and r.get("corte") in ("ambos", servicio) and not r.get("reparado"))
 
 

@@ -17,7 +17,7 @@ p.sis.mundo_vida; el estado en j.mundo_vida.
 import random
 import re
 
-from . import acceso_transporte, contenido
+from . import acceso_transporte, contenido, fenomenos_locales
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -134,6 +134,7 @@ class MundoVida(Subsistema):
         c["ayudado"] = False
         if c["fase"] == "golpe":
             self.p.son("trueno", vol=0.8)
+            fenomenos_locales.impacto_anunciado(self.p, c["cat"], AJ.lista("catastrofes"))
         self._aviso(AJ.frase("frases_" + c["fase"], rng=azar, cat=c["cat"]))
 
     def fase(self):

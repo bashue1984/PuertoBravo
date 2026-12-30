@@ -1,0 +1,33 @@
+{
+  "textos": {
+    "Dar un billón en efectivo": "Receber um trilhão em dinheiro",
+    "Suma un billón de unidades al dinero en mano. Se descuenta cualquier deuda de estudios pendiente. No ingresa dinero en el banco.": "Adiciona um trilhão ao seu dinheiro em mãos. Desconta as dívidas de estudos pendentes. Não deposita nada no banco.",
+    "El vehículo en el que vas no gasta combustible ni queroseno. Sin conexión incluye las herramientas, las cocinas y los hornos de gas y el grupo electrógeno. No aumenta las reservas públicas.": "O veículo em que você está não consome combustível nem querosene. No modo offline, também vale para ferramentas, fogões e fornos a gás e o gerador. Não aumenta as reservas públicas.",
+    "Un billón en efectivo. Destinas {pago} a estudios. Llevas {saldo}.": "Um trilhão em dinheiro. Você destina {pago} aos estudos. Agora tem {saldo}.",
+    "Recibes un billón en efectivo. Llevas {saldo}.": "Você recebe um trilhão em dinheiro. Agora tem {saldo}.",
+    "Vuelve al mapa y activa los servicios urbanos.": "Volte ao mapa e ative os serviços urbanos.",
+    "Necesitas la alcaldía y acceso a Internet. Elige la velocidad antes de financiar el día.": "Você precisa ser prefeito e ter acesso à internet. Escolha a velocidade antes de financiar o dia.",
+    "Activa el mantenimiento de la ciudad.": "Ative a manutenção da cidade.",
+    "Compra primero la infraestructura de este mapa en la alcaldía.": "Primeiro compre a infraestrutura deste mapa na prefeitura.",
+    "Compra primero un equipo en Canteras, minas, petróleo y gas.": "Primeiro compre equipamentos em Pedreiras, minas, petróleo e gás.",
+    "No se puede cambiar la velocidad municipal.": "Não é possível mudar a velocidade da internet municipal.",
+    "Servicios urbanos y tecnología": "Serviços urbanos e tecnologia",
+    "Protecciones locales, suministros, seguridad y almacenamiento. Solo sin conexión.": "Proteção local, serviços, segurança e armazenamento. Só no modo offline.",
+    "Proteger este mapa": "Proteger este mapa",
+    "Repara y protege las instalaciones del mapa que has comprado.": "Repara e protege as instalações do mapa que você comprou.",
+    "Energía renovable ilimitada": "Energia renovável ilimitada",
+    "Necesitas el mapa en propiedad, una central renovable y líneas en servicio.": "Você precisa ser dono do mapa e ter uma central renovável e linhas em funcionamento.",
+    "Proteger mis equipos de extracción": "Proteger meus equipamentos de extração",
+    "Repara y protege todos tus equipos de extracción y refino de este mapa. No exige comprar el mapa.": "Repara e protege todos os seus equipamentos de extração e refino neste mapa. Você não precisa comprar o mapa.",
+    "Internet municipal ilimitado": "Internet municipal ilimitada",
+    "Como alcalde, elige velocidad ilimitada antes de financiar el día. Al quitarlo vuelve la tarifa normal. El ayuntamiento sigue pagando.": "Como prefeito, escolha a velocidade ilimitada antes de financiar o dia. Ao desativar, volta o plano normal. A prefeitura continua pagando.",
+    "Refugio personal automático": "Abrigo pessoal automático",
+    "Te protege de derrumbes, incendios de la red y fuegos forestales. Las armas siguen causando daño.": "Protege você de desabamentos, incêndios na rede e incêndios florestais. As armas continuam causando danos.",
+    "Almacenamiento ilimitado": "Armazenamento ilimitado",
+    "Quita el límite de espacio en tus discos, planes de nube activos y centro de datos instalado.": "Remove o limite de espaço dos seus discos, planos de nuvem ativos e centro de dados instalado.",
+    "Refrigeración ilimitada": "Refrigeração ilimitada",
+    "Evita paradas térmicas. Aún necesitas toma de mar, servidores, electricidad e Internet.": "Evita paradas por superaquecimento. Ainda é preciso ter captação de água do mar, servidores, eletricidade e internet.",
+    "Servicios personales gratuitos": "Serviços pessoais gratuitos",
+    "Cubre tus cuotas de suministros y nube. Las compras y los servicios municipales siguen costando dinero.": "Cobre suas assinaturas de serviços básicos e de nuvem. Compras e serviços municipais continuam pagos."
+  }
+}

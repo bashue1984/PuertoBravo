@@ -1,6 +1,7 @@
 """Menús del juego: principal, pausa, opciones, móvil, lugares, tiendas, casino y guardado."""
 from .i18n import tr
-from . import ediciones_frente, magia, maquinas_limpieza, menus_equipo_fs
+from . import salidas
+from . import ediciones_frente, magia, maquinas_limpieza, materiales_inventario, menus_equipo_fs, pacifismo
 import json
 import math
 import os
@@ -176,7 +177,6 @@ def pausa(p):
 
 
 def _salida_txt(app):
-    from . import salidas
     elegida = app.cfg["salida_sonido"]
     if not elegida:
         ahora = salidas.por_defecto()
@@ -196,7 +196,6 @@ def _salida_extra_txt(app):
 
 def _cambiar_salida(app, clave, d):
     """Pasa a la salida siguiente o a la anterior y la pone al momento: la elegida, la de Windows o, la segunda, ninguna."""
-    from . import salidas
     lista = [""] + [n for n in salidas.disponibles() if clave == "salida_sonido" or not salidas.coincide(n, app.cfg["salida_sonido"] or salidas.por_defecto())]
     actual = app.cfg[clave]
     i = next((k for k, n in enumerate(lista) if n and salidas.coincide(actual, n)), 0)
@@ -487,6 +486,19 @@ def menu_armas(p, al_elegir=None):
         ops += ediciones_frente.opcion(p)
     ops += ediciones_frente.opcion_portatil(p, vigente, cerrar_menus)
     ops += p.sis.heridas.opciones_inventario(Opcion, lambda: m.refrescar(False))
-    m = Menu(app, tr("Tus armas"), ops, intro=tr("Intro para empuñar. F1 describe el arma: daño, alcance, cadencia y precisión"))
+    def filas():
+        yield from ops
+        if pacifismo.activo(p):
+            return
+        for k, (nombre, bolsa) in materiales_inventario.inventario(p).items():
+            def elegir_material(k=k):
+                if vigente() and p.mundo is mundo and not pacifismo.activo(p):
+                    materiales_inventario.abrir(p, inicial=k)
+
+            texto = tr("{nombre}, reservas para el fuego, {n}").format(nombre=nombre, n=bolsa[k])
+            yield Opcion(texto, elegir_material,
+                         ayuda=tr("Intro marca el objeto y abre la selección. Confirma después o cancela con Escape."))
+
+    m = Menu(app, tr("Tus armas"), filas, intro=tr("Intro para empuñar. F1 describe el arma: daño, alcance, cadencia y precisión"))
     m.i = next((k for k, i in enumerate(fisicas + hechizos + maquinas_limpieza.productos(p)) if i == j.arma), 0)
     app.abrir(m)

@@ -2,7 +2,7 @@
 import math
 
 from . import conservacion_urbana as CU, estado_redes as ER, redes_urbanas as R, saneamiento
-from . import hacienda_local as HL, industrias, produccion_alimentos
+from . import hacienda_local as HL, industrias, produccion_alimentos, equipos_mineros
 from .formato import euros
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -16,6 +16,7 @@ def disponible(p):
 def _red(p):
     nombres = R.sitios(p)
     nombres["calzada"] = tr("Red general de carreteras")
+    nombres["depuradora"] = saneamiento.LUGARES["depuradora"]
     return {k: nombres[k] for k in CU.redes(p) if k in nombres}
 
 
@@ -39,6 +40,8 @@ def _plantas(p):
 
 
 def catalogo(p):
+    for k, (nombre, sitio) in equipos_mineros.instalaciones(p).items():
+        yield k, (nombre, "mineria", ER.punto(p, sitio))
     for categoria, sitios in (("red", _red(p)), ("ocio", _parques(p)), ("fabrica", _plantas(p))):
         for k, nombre in sitios.items():
             yield k, (nombre, categoria, ER.punto(p, k))
@@ -69,11 +72,16 @@ def alternar(p, clave):
     d = CU.datos(p)
     d[clave] = not d.get(clave)
     if not d[clave]:
+        p.son("truco_desactivar", cat="interfaz")
         return tr("Protección desactivada.")
     p.trucos_usar()
     p.son("truco_activar", cat="interfaz")
     if clave == "blindaje":
-        d.update(estado={}, causas={})
+        focos = {k for k, causa in d.get("causas", {}).items() if causa == "incendio"}
+        for k in focos.union(d.get("emergencias", {}), d.get("focos", {})):
+            CU.reparar(p, k)
+        d.update(estado={}, causas={}, emergencias={}, focos={})
+        d.pop("caidas", None)
         R.red(p)["averias"] = []
         return tr("Instalaciones restauradas y protegidas en este mapa.")
     return tr("Las centrales renovables disponibles cubren la demanda día y noche.")
@@ -81,7 +89,8 @@ def alternar(p, clave):
 
 def _motivo(p, k):
     causa = CU.datos(p).get("causas", {}).get(k)
-    return {"vehiculo": tr("Daño de vehículo"), "persona": tr("Daño por acción humana"),
+    return {"incendio": tr("Incendio"), "vehiculo": tr("Daño de vehículo"), "persona": tr("Daño por acción humana"),
+            "industrial": tr("Accidente industrial"), "explosion": tr("Explosión en el barrio"),
             "fauna": tr("Estampida"), "desastre": tr("Catástrofe natural")}.get(
                 causa, tr("Desgaste"))
 
@@ -231,6 +240,7 @@ def abrir(p, titulo):
     secciones = (("urgente", tr("Reparaciones pendientes")), ("red", tr("Redes y centrales")),
                  ("via", tr("Calles y avenidas")), ("casa", tr("Viviendas")),
                  ("edificio", tr("Negocios y otros edificios")),
+                 ("mineria", tr("Equipos de extracción y refino")),
                  ("fabrica", tr("Fábricas y galería comercial")),
                  ("ocio", tr("Museos, parques y espectáculos")))
 

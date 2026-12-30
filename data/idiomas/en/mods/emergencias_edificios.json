@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "una instalación averiada": "a damaged facility",
+    "Peligro de derrumbe": "Risk of collapse",
+    "Incendio": "Fire",
+    "Se ha derrumbado {lugar}.": "{lugar} has collapsed.",
+    "El refugio protege a los ocupantes de este derrumbe.": "The shelter protects the occupants from this collapse.",
+    "{nombre}. Evacuación en curso. No entres.": "{nombre}. Evacuation in progress. Stay out.",
+    "{motivo} en {lugar}. Quedan {n} segundos para evacuar.": "{motivo} at {lugar}. You have {n} seconds to evacuate.",
+    "Pulsa Escape para salir a la calle o F1 para repetir el aviso.": "Press Escape to get outside or F1 to hear the warning again.",
+    "Ya no hay peligro. Se cancela la evacuación.": "The danger has passed. The evacuation is over."
+  }
+}
