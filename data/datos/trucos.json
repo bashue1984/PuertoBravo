@@ -838,7 +838,7 @@
       "tipo": "interruptor",
       "donde": "servidor",
       "nombre": "Combustible infinito",
-      "ayuda": "El vehículo en el que vas no gasta combustible ni queroseno."
+      "ayuda": "El vehículo en el que vas no gasta combustible ni queroseno. Sin conexión incluye las herramientas, las cocinas y los hornos de gas y el grupo electrógeno. No aumenta las reservas públicas."
     },
     {
       "id": "volar_con_cualquiera",

@@ -1,0 +1,33 @@
+{
+  "industrias": [
+    {"id": "tela", "nombre": "Tela tejida", "planta": "textil", "grupo": "insumos", "desde": -7000, "materiales": ["fibra", "fibra"], "unidades": 4, "precio": 14, "coste": 950},
+    {"id": "bloque", "nombre": "Bloques de cantería", "planta": "canteria", "grupo": "obra", "desde": -10000, "materiales": ["piedra", "piedra"], "unidades": 4, "precio": 16, "coste": 1500},
+    {"id": "ladrillo", "nombre": "Ladrillos cocidos", "planta": "ceramica", "grupo": "obra", "desde": -6000, "materiales": ["arcilla", "arcilla"], "unidades": 6, "precio": 11, "coste": 1000},
+    {"id": "tablon", "nombre": "Tablones de madera", "planta": "muebles", "grupo": "insumos", "desde": -8000, "materiales": ["madera", "madera"], "unidades": 4, "precio": 12, "coste": 1250},
+    {"id": "acero", "nombre": "Barras de acero", "planta": "fundicion", "grupo": "insumos", "desde": 1850, "materiales": ["hierro", "hierro", "carbon"], "unidades": 4, "precio": 28, "coste": 5100},
+    {"id": "bronce", "nombre": "Lingotes de bronce", "planta": "fundicion", "grupo": "insumos", "desde": -3000, "materiales": ["cobre", "estano"], "unidades": 3, "precio": 32, "coste": 5100},
+    {"id": "cable", "nombre": "Cable de cobre", "planta": "fundicion", "grupo": "obra", "desde": 1840, "materiales": ["cobre"], "unidades": 3, "precio": 21, "coste": 5100},
+    {"id": "marco", "nombre": "Marcos de aluminio", "planta": "fundicion", "grupo": "obra", "desde": 1890, "materiales": ["aluminio", "aluminio"], "unidades": 3, "precio": 35, "coste": 5100},
+    {"id": "papel_fino", "nombre": "Papel de fibra vegetal", "planta": "papel", "grupo": "insumos", "desde": 100, "materiales": ["fibra"], "unidades": 6, "precio": 9, "coste": 1100},
+    {"id": "libro", "nombre": "Cuento ilustrado", "planta": "imprenta", "grupo": "juegos", "desde": 1450, "materiales": ["papel_fino", "papel_fino"], "unidades": 5, "precio": 16, "coste": 2500},
+    {"id": "tren", "nombre": "Tren de madera", "planta": "jugueteria", "grupo": "juegos", "desde": 1830, "materiales": ["tablon"], "unidades": 3, "precio": 22, "coste": 1600},
+    {"id": "muneca", "nombre": "Muñeca de trapo", "planta": "jugueteria", "grupo": "juegos", "desde": -1800, "materiales": ["tela"], "unidades": 4, "precio": 18, "coste": 1600},
+    {"id": "peonza", "nombre": "Peonza de madera", "planta": "jugueteria", "grupo": "juegos", "desde": -3000, "materiales": ["madera"], "unidades": 5, "precio": 10, "coste": 1600},
+    {"id": "robot", "nombre": "Robot de juguete", "planta": "jugueteria", "grupo": "juegos", "desde": 1960, "materiales": ["acero", "cable"], "unidades": 3, "precio": 58, "coste": 1600},
+    {"id": "vaqueros", "nombre": "Vaqueros y camiseta lisa", "planta": "confeccion", "grupo": "prendas", "desde": 1870, "materiales": ["tela"], "unidades": 3, "precio": 45, "coste": 2800},
+    {"id": "sudadera", "nombre": "Sudadera con capucha y vaqueros", "planta": "confeccion", "grupo": "prendas", "desde": 1930, "materiales": ["tela", "tela"], "unidades": 3, "precio": 70, "coste": 2800},
+    {"id": "traje", "nombre": "Traje de vestir", "planta": "confeccion", "grupo": "prendas", "desde": 1800, "materiales": ["tela", "tela", "tela"], "unidades": 2, "precio": 125, "coste": 2800},
+    {"id": "mono", "nombre": "Mono de trabajo", "planta": "confeccion", "grupo": "prendas", "desde": 1850, "materiales": ["tela", "tela"], "unidades": 3, "precio": 55, "coste": 2800},
+    {"id": "sortija", "nombre": "Sortija de oro con diamante", "planta": "joyero", "grupo": "joyas", "desde": -400, "materiales": ["oro", "diamante"], "unidades": 1, "precio": 1400, "coste": 7500},
+    {"id": "pulsera", "nombre": "Pulsera de plata", "planta": "joyero", "grupo": "joyas", "desde": -3000, "materiales": ["plata", "plata"], "unidades": 1, "precio": 380, "coste": 7500},
+    {"id": "pintura_dulce", "nombre": "Pintura corporal bebible de cacao", "planta": "confiteria", "grupo": "intimos", "desde": 1890, "materiales": ["cacao_dulce"], "unidades": 4, "precio": 22, "coste": 3500},
+    {"id": "chocolate_intimo", "nombre": "Ropa interior de chocolate", "planta": "confiteria", "grupo": "intimos", "desde": 1910, "materiales": ["cacao_dulce", "cacao_dulce"], "unidades": 3, "precio": 36, "coste": 3500},
+    {"id": "lenceria", "nombre": "Lencería fina", "planta": "confeccion", "grupo": "intimos", "desde": 1800, "materiales": ["tela"], "unidades": 2, "precio": 60, "coste": 2800},
+    {"id": "venda", "nombre": "Antifaz de satén", "planta": "confeccion", "grupo": "intimos", "desde": 1800, "materiales": ["tela"], "unidades": 3, "precio": 26, "coste": 2800},
+    {"id": "aceite", "nombre": "Aceite de masaje", "planta": "perfumeria", "grupo": "intimos", "desde": -1000, "materiales": ["esencia"], "unidades": 3, "precio": 22, "coste": 2100},
+    {"id": "velas", "nombre": "Velas aromáticas", "planta": "perfumeria", "grupo": "intimos", "desde": 1700, "materiales": ["esencia"], "unidades": 4, "precio": 14, "coste": 2100},
+    {"id": "juguete", "nombre": "Juguete íntimo", "planta": "perfumeria", "grupo": "intimos", "desde": 1970, "materiales": ["esencia", "cable"], "unidades": 2, "precio": 55, "coste": 2100},
+    {"id": "cera", "nombre": "Cera para muebles", "planta": "muebles", "grupo": "obra", "desde": 1700, "materiales": ["aceite_ballena"], "unidades": 4, "precio": 18, "coste": 1250},
+    {"id": "silla", "nombre": "Silla de madera", "planta": "muebles", "grupo": "obra", "desde": -2500, "materiales": ["tablon", "tablon"], "unidades": 2, "precio": 45, "coste": 1250}
+  ]
+}

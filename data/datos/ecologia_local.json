@@ -1,0 +1,223 @@
+{
+  "ecologia_local": [
+    {
+      "id": "reglas",
+      "tarifa": 12,
+      "jornal": 18,
+      "madera": 6,
+      "fibra": 4,
+      "pescado": 4,
+      "carne_caza": 8,
+      "aceite_ballena": 14,
+      "especies": [
+        {
+          "id": "helechos",
+          "nombre": "Helechos arborescentes",
+          "habitat": "selva",
+          "cupo": 30,
+          "producto": "fibra",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "palma",
+          "nombre": "Palma de fibras",
+          "habitat": "selva",
+          "cupo": 20,
+          "producto": "fibra",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "mono",
+          "nombre": "Monos del dosel",
+          "habitat": "selva",
+          "cupo": 16,
+          "producto": "observar",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "perezoso",
+          "nombre": "Perezoso",
+          "habitat": "selva",
+          "cupo": 8,
+          "producto": "observar",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "jaguar",
+          "nombre": "Jaguar",
+          "habitat": "selva",
+          "cupo": 6,
+          "producto": "carne_caza",
+          "desde": -300000,
+          "hasta": 3000
+        },
+        {
+          "id": "tapir",
+          "nombre": "Tapir",
+          "habitat": "selva",
+          "cupo": 12,
+          "producto": "carne_caza",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "olivo",
+          "nombre": "Olivo de Santa Elena",
+          "habitat": "selva",
+          "cupo": 5,
+          "producto": "observar",
+          "desde": -1200,
+          "hasta": 1993
+        },
+        {
+          "id": "palma_rapa_nui",
+          "nombre": "Palmera de Rapa Nui",
+          "habitat": "selva",
+          "cupo": 9,
+          "producto": "observar",
+          "desde": -1200,
+          "hasta": 1521
+        },
+        {
+          "id": "dodo",
+          "nombre": "Dodo",
+          "habitat": "selva",
+          "cupo": 6,
+          "producto": "carne_caza",
+          "desde": -1200,
+          "hasta": 1660
+        },
+        {
+          "id": "mamut",
+          "nombre": "Mamut",
+          "habitat": "rio",
+          "cupo": 8,
+          "producto": "carne_caza",
+          "desde": -300000,
+          "hasta": -5000
+        },
+        {
+          "id": "trucha",
+          "nombre": "Trucha de río",
+          "habitat": "rio",
+          "cupo": 25,
+          "producto": "pescado",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "salmon",
+          "nombre": "Salmón migratorio",
+          "habitat": "rio",
+          "cupo": 22,
+          "producto": "pescado",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "nutria",
+          "nombre": "Nutria de río",
+          "habitat": "rio",
+          "cupo": 8,
+          "producto": "observar",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "junco",
+          "nombre": "Juncos de ribera",
+          "habitat": "rio",
+          "cupo": 24,
+          "producto": "fibra",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "cocodrilo",
+          "nombre": "Cocodrilo",
+          "habitat": "rio",
+          "cupo": 8,
+          "producto": "carne_caza",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "ballena",
+          "nombre": "Ballena jorobada",
+          "habitat": "costa",
+          "cupo": 8,
+          "producto": "aceite_ballena",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "alca",
+          "nombre": "Alca gigante",
+          "habitat": "costa",
+          "cupo": 6,
+          "producto": "carne_caza",
+          "desde": -1200,
+          "hasta": 1843
+        },
+        {
+          "id": "tortuga",
+          "nombre": "Tortuga marina",
+          "habitat": "costa",
+          "cupo": 12,
+          "producto": "observar",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "atun",
+          "nombre": "Atún rojo",
+          "habitat": "costa",
+          "cupo": 30,
+          "producto": "pescado",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "sardinas",
+          "nombre": "Banco de sardinas",
+          "habitat": "costa",
+          "cupo": 30,
+          "producto": "pescado",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "delfin",
+          "nombre": "Delfín oceánico",
+          "habitat": "costa",
+          "cupo": 16,
+          "producto": "observar",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "coral",
+          "nombre": "Coral de arrecife",
+          "habitat": "costa",
+          "cupo": 15,
+          "producto": "observar",
+          "desde": -4400000,
+          "hasta": 3000
+        },
+        {
+          "id": "bosque_marino",
+          "nombre": "Bosque de algas",
+          "habitat": "costa",
+          "cupo": 30,
+          "producto": "fibra",
+          "desde": -4400000,
+          "hasta": 3000
+        }
+      ]
+    }
+  ]
+}

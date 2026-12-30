@@ -6,6 +6,7 @@ from . import baterias_truco, combustible, defensa_propia, epocas, espiritu_esta
 from . import infancia_pertenencias, pacifismo, posesion_estado, productos_limpieza as PL, redes_urbanas, trucos_armas
 from .formato import euros
 from .i18n import tr
+from . import reservas_locales as RL
 from .menus import Menu, Opcion
 
 
@@ -218,7 +219,7 @@ def _fila(p, a):
                 return menu.refrescar(False)
             if not repostar and not redes_urbanas.suministro(p, "luz"):
                 return _aviso(p, tr("No hay electricidad para cargar la batería."))
-            if not p.pagar(precio):
+            if not (RL.repostar(p, precio) if repostar else p.pagar(precio)):
                 return
             ficha["cargador"] = a["cargador"]
             p.son("repostar" if repostar else "carga_electrica", cat="interfaz")

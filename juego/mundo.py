@@ -342,6 +342,9 @@ SECCIONES_PRIVADAS = tuple(clave for _, claves in ARCHIVOS_PRIVADOS for clave in
 # que no te dejan entrar con mala pinta y la comida por la ventanilla del coche
 SECCIONES_TIENDAS_CASA = ("cesta_ropa", "calzado_gasto", "cocina_pasos", "casa_limpia", "tareas_casa", "patio_casa", "puerta_sucio", "ventanilla_comida", "aparatos_casa", "recetas_aparatos", "fabricas_alimentos")
 SECCIONES_SANEAMIENTO = ("saneamiento", "productos_limpieza", "hacienda_local")
+SECCIONES_ECOLOGIA = ("ecologia_local",)
+SECCIONES_MINEROS = ("recursos_mineros",)
+SECCIONES_INDUSTRIAS = ("industrias",)
 SECCIONES_REDES = ("redes_urbanas",)
 # Conducir el tren y el tranvía (ferrocarril.json): números y frases, los modelos, las líneas con sus paradas y horarios, y los sucesos
 SECCIONES_FERROCARRIL = ("ferrocarril", "trenes", "lineas_tren", "sucesos_tren", "ajuste_sucesos_tren")
@@ -588,6 +591,9 @@ def cargar_datos(con_mods=True, traducir=True):
     _secciones(d, "inquilinos.json", SECCIONES_INQUILINOS)      # unos datos antiguos, sin el archivo: el trato con los inquilinos vale lo de serie
     _secciones(d, "contenido_en_linea.json", SECCIONES_CONTENIDO_EN_LINEA)      # unos datos antiguos, sin el archivo: nada más se juega en línea
     _secciones(d, "saneamiento.json", SECCIONES_SANEAMIENTO)
+    _secciones(d, "ecologia_local.json", SECCIONES_ECOLOGIA)
+    _secciones(d, "recursos_mineros.json", SECCIONES_MINEROS)
+    _secciones(d, "industrias.json", SECCIONES_INDUSTRIAS)
     _secciones(d, "redes_urbanas.json", SECCIONES_REDES)
     _secciones(d, "tiendas_casa.json", SECCIONES_TIENDAS_CASA)      # unos datos antiguos, sin el archivo: vale lo de serie
     _secciones(d, "clasificaciones.json", SECCIONES_CLASIFICACIONES)      # unos datos antiguos, sin el archivo: no hay tablas ni salones
@@ -701,6 +707,9 @@ def cargar_datos(con_mods=True, traducir=True):
     if con_mods and os.path.isdir(rutas.MODS):
         from . import cifrado
         secciones_mod = ("armas", "objetos", "vehiculos", "carreras", "misiones", "comidas", "personajes") + SECCIONES_VIDA + gente.SECCIONES[1:] + SECCIONES_PRIVADAS + SECCIONES_FERROCARRIL + SECCIONES_OCIO + SECCIONES_ACUSTICA + SECCIONES_LIMPIEZA + SECCIONES_IGLESIAS + SECCIONES_ESTADIO + SECCIONES_TRABAJOS_MUNDO + SECCIONES_MUSEOS + SECCIONES_JUSTICIA + SECCIONES_TALLERES + SECCIONES_TACTICA + SECCIONES_BANDA_PROPIA + SECCIONES_VEHICULOS_CALLE + SECCIONES_VIDA_PROT + SECCIONES_MEJORAS + SECCIONES_TRUCOS + SECCIONES_FORO_183 + SECCIONES_ALIENTO_MOTOS + SECCIONES_SERVIDOR_SOCIAL + SECCIONES_MENTE_VIDA + SECCIONES_ACCESIBILIDAD + SECCIONES_FORO_183C + SECCIONES_AGENDA_AYUDAS + SECCIONES_FAMILIA + SECCIONES_OCIO_MESA + SECCIONES_CRIMEN_MEMORIA + SECCIONES_MUNDO_CUENTA + SECCIONES_PODER + SECCIONES_GOLPES_OFICIOS + SECCIONES_MUDANZA + SECCIONES_FAMILIA_PELIGRO + SECCIONES_FAMILIA_VIDA + SECCIONES_SOCIAL_FORO + SECCIONES_FORO_BANDA + SECCIONES_JOYERIA + SECCIONES_CONSTRUCTOR + SECCIONES_ALCALDIA +SECCIONES_PORTATIL + SECCIONES_CAOS + SECCIONES_POLICIA_GOLPES + SECCIONES_VIDA_COTIDIANA + SECCIONES_INQUILINOS + SECCIONES_EVOLUCION + SECCIONES_CARRETERA + SECCIONES_CONTENIDO_EN_LINEA
+        secciones_mod += SECCIONES_ECOLOGIA
+        secciones_mod += SECCIONES_MINEROS
+        secciones_mod += SECCIONES_INDUSTRIAS
         secciones_mod += SECCIONES_TIENDAS_CASA + SECCIONES_BANDA_AJENA + SECCIONES_SANEAMIENTO + SECCIONES_REDES
         secciones_mod += SECCIONES_CLASIFICACIONES
         secciones_mod += SECCIONES_SUENOS_NOCHE + SECCIONES_MARLI + SECCIONES_VIDA_HONRADA + SECCIONES_VIDA_CIVICA + SECCIONES_ESTILOS + SECCIONES_ALMACENES + SECCIONES_RELACIONES + SECCIONES_NATURALEZA + SECCIONES_REGLAS_MUNDO + SECCIONES_AVISOS_MOVIL + SECCIONES_VIDA_COMUN

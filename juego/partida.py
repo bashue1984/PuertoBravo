@@ -51,7 +51,7 @@ from .alquiler import Alquiler
 from . import desguace
 from . import movilidad_personal, equipo_especial, equipo_frente, vigilancia_armas, agua_libre, trucos_ferrocarril
 from . import riesgos_persistentes, misiones_captura, misiones_seguimiento, risa_personaje, air_services
-from . import teclado, sucesion_laboral, trucos_robo, trucos_contacto
+from . import teclado, sucesion_laboral, trucos_robo, trucos_contacto, servicios_urbanos
 from .mochila import Mochila
 from .bolsa import Bolsa
 from .capo import Capo
@@ -2240,10 +2240,11 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         from . import ciclo_vida, familia_cuidados
         ciclo_vida.dia(self)
         familia_cuidados.dia(self)
+        servicios_urbanos.dia(self)
         self.eventos.emitir("dia_nuevo", dia=dia)
 
     def _cobrar_negocios(self):
-        from . import pensiones, sucesion_laboral
+        from . import pensiones
         pensiones.dia(self)
         sucesion_laboral.dia(self)
         from .rehabilitacion import restaurado

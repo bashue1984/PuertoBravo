@@ -7,7 +7,7 @@ from . import contenido
 from . import estres_personas as EP
 from .i18n import tr
 from . import acceso_propietarios, oferta_propietario, recompra_encargado, citas_propietario
-from . import produccion_alimentos, productos_limpieza
+from . import produccion_alimentos, productos_limpieza, menus_industrias
 from . import armas_epocas, ediciones_frente, menus_equipo_fs
 import random
 from . import mundo as M
@@ -27,7 +27,7 @@ from . import ocio
 from . import menus_imperio
 from . import alquiler
 from . import menus_cocina
-from . import combustible as C
+from . import combustible as C, reservas_locales as RL
 from . import realismo as R
 from . import talleres
 from . import menus_taller
@@ -1060,24 +1060,25 @@ def _surtidor(p, l):
                 return
             el = EL.electrico(v.modelo)
             precio = EL.precio_kwh(l) if el else pl
+            propio = not el and RL.propio(p)
             n = p.repostar(v, litros, precio=precio)
             if n and el:
                 app.decir(tr('Cargas {kwh} kilovatios hora en {nombre}: {euros}.{combustible_txt}').format(
                     kwh=int(round(n)), nombre=v.nombre, euros=euros(max(1, int(round(n * precio)))), combustible_txt=p.combustible_txt(v)), True)
             elif n:
-                app.decir(tr('{int} litros a {nombre}: {max} euros.{combustible_txt}').format(int=(int(round(n))), nombre=(v.nombre), max=(max(1, int(round(n * pl)))), combustible_txt=(p.combustible_txt(v))), True)
+                app.decir(tr('{int} litros a {nombre}: {max} euros.{combustible_txt}').format(int=(int(round(n))), nombre=(v.nombre), max=(0 if propio else max(1, int(round(n * pl)))), combustible_txt=(p.combustible_txt(v))), True)
             elif C.capacidad(v) - p.litros(v) < 0.5:
                 app.decir(tr("La batería ya está llena.") if el else tr("El depósito ya está lleno."), True)
         return f
 
     def bidon():
-        if p.pagar(C.PRECIO_BIDON):
+        if RL.repostar(p, C.PRECIO_BIDON):
             p.j.objetos["bidon"] = p.j.objetos.get("bidon", 0) + 1
             p.son("dinero", cat="interfaz")
             app.decir(tr('Bidón de gasolina comprado. Llevas {bidon}.').format(bidon=(p.j.objetos['bidon'])), True)
 
     def bidones(n):                                              # Mayúsculas Intro: cuántos (foro 1057)
-        if p.pagar(C.PRECIO_BIDON * n):
+        if RL.repostar(p, C.PRECIO_BIDON * n, n):
             p.j.objetos["bidon"] = p.j.objetos.get("bidon", 0) + n
             p.son("dinero", cat="interfaz")
             app.decir(tr('Compras {n} bidones de gasolina. Llevas {bidon}.').format(n=n, bidon=p.j.objetos['bidon']), True)
@@ -1090,16 +1091,16 @@ def _surtidor(p, l):
         if EL.electrico(v.modelo):
             return tr('Cargar del todo la batería de {nombre} en el punto de carga: {kwh} kilovatios hora, {euros}').format(
                 nombre=v.nombre, kwh=int(round(hueco)), euros=euros(int(round(hueco * EL.precio_kwh(l)))))
-        return tr('Llenar el depósito de {nombre}: {int} litros, {int2} euros').format(nombre=(v.nombre), int=(int(round(hueco))), int2=(int(round(hueco * pl))))
+        return tr('Llenar el depósito de {nombre}: {int} litros, {int2} euros').format(nombre=(v.nombre), int=(int(round(hueco))), int2=(0 if RL.propio(p) else int(round(hueco * pl))))
 
     def diez():
         if electrico():
             return tr('Cargar diez kilovatios hora: {euros}').format(euros=euros(int(round(10 * EL.precio_kwh(l)))))
-        return tr('Echar diez litros: {int} euros').format(int=(int(round(10 * pl))))
+        return tr('Echar diez litros: {int} euros').format(int=(0 if RL.propio(p) else int(round(10 * pl))))
     return [Opcion(cuanto, echar(None), ayuda=tr("Llena el depósito del vehículo que llevas o del que has dejado aparcado al lado; si es eléctrico, le carga la batería en el punto de carga. Se paga al momento.")),
             Opcion(diez, echar(10),
                    ayuda=tr("Echa diez litros al vehículo que llevas o al que has dejado aparcado al lado, o lo que quepa si falta menos; a uno eléctrico, diez kilovatios hora de batería. Se paga al momento.")),
-            Opcion(lambda: tr('Bidón de gasolina de {LITROS_BIDON} litros: {PRECIO_BIDON} euros. Llevas {get}').format(LITROS_BIDON=(C.LITROS_BIDON), PRECIO_BIDON=(C.PRECIO_BIDON), get=(p.j.objetos.get('bidon', 0))), bidon,
+            Opcion(lambda: tr('Bidón de gasolina de {LITROS_BIDON} litros: {PRECIO_BIDON} euros. Llevas {get}').format(LITROS_BIDON=(C.LITROS_BIDON), PRECIO_BIDON=(0 if RL.propio(p) else C.PRECIO_BIDON), get=(p.j.objetos.get('bidon', 0))), bidon,
                    ayuda=tr("Para llevarlo encima. Si te quedas tirado, se lo echas al depósito desde el móvil, en Servicios. Mayúsculas Intro compra varios de una vez: dices cuántos."),
                    varios=bidones)]
 
@@ -1142,6 +1143,7 @@ def _articulos_tienda(p, l, ordenadores, caja):
     ops += productos_limpieza.tienda(p, l)
     if p.tipo_tienda(l) and produccion_alimentos.disponible(p):
         ops.append(produccion_alimentos.opcion(p))
+    ops += menus_industrias.tienda(p, "todo")
     vende = l.get("vende")                                      # lo que vende además de comida; sin el campo, de todo, como siempre
     hay = (lambda ident: True) if not isinstance(vende, list) else (lambda ident: ident in vende)
     objetos = {o["id"]: o for o in p.datos["objetos"]}

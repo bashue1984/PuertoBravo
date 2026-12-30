@@ -4,7 +4,7 @@ from .i18n import tr
 from .formato import euros as _euros
 from .ajustes import quien_es
 from .menus import Menu, Opcion, EntradaTexto
-from . import joyeria as J
+from . import joyeria as J, menus_industrias
 
 
 def _elegir(p, titulo, opciones, al_elegir, intro=None):
@@ -45,6 +45,7 @@ def menu_lugar(p, l):
 
     def ops():
         lista = [Opcion(l.desc or l.nombre, ayuda=tr("Cómo es este sitio. Intro lo vuelve a leer."))]
+        lista += menus_industrias.tienda(p, "joyas")
         aqui = J.encargos_aqui(p, l)
         listos = [e for e in aqui if int(e.get("listo", 0)) <= p.dia]
         if listos:

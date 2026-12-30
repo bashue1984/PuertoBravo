@@ -3,6 +3,7 @@ import math
 
 from .estado_redes import disponible, era, zona, punto, cuenta
 from .i18n import tr
+from . import reservas_locales as RL
 
 
 # Cada central aporta capacidad a la red pública. Las tomas privadas no se venden a la ciudad.
@@ -86,6 +87,8 @@ def potencia(p):
     for k, (anio, produccion, _, _) in CENTRALES.items():
         if era(p) < anio or k in fallos:
             continue
+        if k in ("gas", "carbon", "diesel") and not RL.publico(p, "crudo" if k == "diesel" else k):
+            continue
         if k == "hidraulica" and ("presa" in fallos or r.get("compuertas")):
             continue
         if k == "solar" and not 360 <= getattr(p, "reloj", 720) < 1080:
@@ -135,7 +138,7 @@ def suministro(p, servicio, *, publico=False):
     if "isla" in equipo:
         return True
     if servicio == "luz":
-        return ("panel" in equipo or "molino" in equipo or "grupo" in equipo and r.get("hasta", 0) > fecha(p)
+        return ("panel" in equipo or "molino" in equipo or "grupo" in equipo and (r.get("hasta", 0) > fecha(p) or RL.infinito(p))
                 or "miniturbina" in equipo and "presa" not in averias(p))
     return "satelite" in equipo and suministro(p, "luz")
 
@@ -160,10 +163,12 @@ def instalar(p, clave):
         cuenta(p).setdefault("planos_red", []).append(clave)
         p.pasar_horas(2)
         return tr("Has aprendido el diseño. Elige instalar para construirlo.")
+    if clave == "grupo" and not (RL.propio(p) or RL.publico(p, "crudo")):
+        return tr("No hay combustible a la venta. Usa una reserva propia de la refinería.")
     if not gratis and not p.pagar(PROPIOS[clave][1]):
         return tr("No has podido pagar la instalación.")
     equipo.append(clave)
-    if clave == "grupo":
+    if clave == "grupo" and RL.repostar(p, 0):
         red(p)["hasta"] = fecha(p) + 7
     if not gratis:
         p.pasar_horas(1)

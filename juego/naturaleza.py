@@ -23,7 +23,7 @@ from .ajustes import Ajustes
 from .i18n import tr
 from .menus import Opcion
 from .subsistemas import Subsistema, registrar
-from . import ocio
+from . import estado_redes as R, ocio
 
 AJ = Ajustes("ajuste_naturaleza", {
     "paseo_horas": 1, "paseo_animo": 6, "observar_minutos": 45, "escuchar_minutos": 20, "escuchar_animo": 4, "nuevo_animo": 3,
@@ -89,6 +89,36 @@ def puede_verse(p, a, ent_id, noche=None):
     return not ests or ocio.estacion(p)[0] in ests
 
 
+def cercano(p):
+    """No se construye el mapa en cada fotograma. Se usan los puntos del GPS una vez calculados."""
+    m = getattr(p, "mundo", None)
+    puntos = getattr(m, "_puntos_redes", None)
+    if not puntos or m.tipo == "recinto" or (p.j.veh and m.tipo != "mar"):
+        return None
+    x, y = p.pos()
+    for k in (("costa",) if m.tipo == "mar" else ("costa", "rio", "orilla", "selva")):
+        x0, y0 = puntos[k]
+        if (x - x0) ** 2 + (y - y0) ** 2 <= 225 and R.disponible(p):
+            return "rio" if k == "orilla" else k
+    return None
+
+
+def ambiente(p, sitio):
+    """Una población perdida deja de sonar, incluso antes del próximo cambio de día."""
+    z = R.zona(p).get("ecologia", {})
+    vivos = z.get("poblaciones", {})
+    if sitio == "costa":
+        sonidos = ["gaviota", "salpicadura"]
+        if vivos.get("ballena", 1):
+            sonidos.append("ballena_canto")
+        return {"sonidos": sonidos}
+    if sitio == "rio":
+        return {"sonidos": ["pajaro", "salpicadura"], "sonidos_noche": ["salpicadura"]}
+    if z.get("bosque", 100) <= 0:
+        return {"sonidos": []}
+    return {"sonidos": ["hojas_rama", "pajaro"], "sonidos_noche": ["buho", "hojas_rama"]}
+
+
 @registrar
 class Naturaleza(Subsistema):
     nombre = "naturaleza"
@@ -123,8 +153,9 @@ class Naturaleza(Subsistema):
     def _al_tiempo(self, minutos=0, dt=0.0):
         p = self.p
         f = self.factor_sonidos() if self.activo() else 0.0
+        sitio = cercano(p) if f > 0 else None
         ent = self.entorno_aqui() if f > 0 and p.j.veh is None else None
-        if ent is None:
+        if ent is None and not sitio:
             self._t, self._siguiente = 0.0, None
             return
         if self._siguiente is None:
@@ -133,7 +164,7 @@ class Naturaleza(Subsistema):
         if self._t < self._siguiente:
             return
         self._t, self._siguiente = 0.0, None
-        self.sonido_suelto(ent)
+        self.sonido_suelto(ambiente(p, sitio) if sitio else ent)
 
     def sonido_suelto(self, ent, azar=_AZAR):
         """Un sonido del entorno a tu alrededor, a unos metros y en una dirección cualquiera. Devuelve su nombre."""

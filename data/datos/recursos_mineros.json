@@ -1,0 +1,16 @@
+{
+  "recursos_mineros": [
+    {"id": "piedra", "nombre": "Piedra de cantera", "sitio": "cantera", "desde": -1000000, "reserva": 3000, "tanda": 18, "precio": 6, "demanda": 0},
+    {"id": "arcilla", "nombre": "Arcilla", "sitio": "cantera", "desde": -1000000, "reserva": 2100, "tanda": 15, "precio": 8, "demanda": 0},
+    {"id": "cobre", "nombre": "Cobre", "sitio": "pozo_mina", "desde": -5000, "reserva": 1800, "tanda": 9, "precio": 17, "demanda": 0},
+    {"id": "oro", "nombre": "Oro", "sitio": "pozo_mina", "desde": -4500, "reserva": 100, "tanda": 1, "precio": 220, "demanda": 0},
+    {"id": "plata", "nombre": "Plata", "sitio": "pozo_mina", "desde": -4000, "reserva": 320, "tanda": 3, "precio": 50, "demanda": 0},
+    {"id": "estano", "nombre": "Estaño", "sitio": "pozo_mina", "desde": -3000, "reserva": 1000, "tanda": 5, "precio": 23, "demanda": 0},
+    {"id": "hierro", "nombre": "Mineral de hierro", "sitio": "pozo_mina", "desde": -1300, "reserva": 3200, "tanda": 12, "precio": 14, "demanda": 0},
+    {"id": "diamante", "nombre": "Diamantes", "sitio": "pozo_mina", "desde": -400, "reserva": 80, "tanda": 1, "precio": 350, "demanda": 0},
+    {"id": "carbon", "nombre": "Carbón mineral", "sitio": "pozo_mina", "desde": -300, "reserva": 7500, "tanda": 16, "precio": 9, "demanda": 1},
+    {"id": "gas", "nombre": "Gas natural", "sitio": "plataforma", "desde": 1880, "reserva": 7000, "tanda": 12, "precio": 12, "demanda": 1},
+    {"id": "crudo", "nombre": "Petróleo crudo", "sitio": "plataforma", "desde": 1850, "reserva": 8500, "tanda": 11, "precio": 15, "demanda": 1},
+    {"id": "aluminio", "nombre": "Bauxita para aluminio", "sitio": "cantera", "desde": 1890, "reserva": 2000, "tanda": 8, "precio": 16, "demanda": 0}
+  ]
+}

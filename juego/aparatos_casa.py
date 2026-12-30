@@ -2,6 +2,7 @@
 from .estado_redes import cuenta, disponible
 from .formato import euros
 from .i18n import tr
+from . import reservas_locales as RL
 from .menus import Menu, Opcion
 from .redes_urbanas import construir_gratis, era, suministro
 
@@ -38,7 +39,9 @@ def equipo(p, l, uso):
 
 def funciona(p, a):
     if a:
-        if a.get("luz") and not suministro(p, "luz"):
+        if a["id"] in ("fogones_gas", "horno_gas") and not RL.gas(p):
+            fallo = tr("No queda gas natural. Prueba el modelo de leña.")
+        elif a.get("luz") and not suministro(p, "luz"):
             fallo = tr("No hay electricidad.")
         elif a.get("agua") and not suministro(p, "agua"):
             fallo = tr("No hay agua corriente.")
@@ -91,6 +94,8 @@ def _texto(operacion):
 def _ayuda(a):
     requisitos = tr("Necesita agua y electricidad.") if a.get("agua") and a.get("luz") else (
         tr("Necesita agua corriente.") if a.get("agua") else tr("Necesita electricidad.") if a.get("luz") else tr("Funciona sin agua corriente ni electricidad."))
+    if a["id"] in ("fogones_gas", "horno_gas"):
+        requisitos = tr("Necesita una unidad de gas por receta. Usa primero tu almacén y luego la red.")
     tiempo = tr("Minutos de uso, {n}.")
     if a["uso"] in ("cocina", "horno"):
         tiempo = tr("Usa el {n} por ciento del tiempo de cocción.")
@@ -238,6 +243,11 @@ def minutos_receta(p, l, receta, base):
 
 def cocina_lista(p, l, receta):
     return all(funciona(p, a) for a in _utensilios(p, l, receta))
+
+
+def gastar_gas(p, l, receta):
+    if any(a["id"] in ("fogones_gas", "horno_gas") for a in _utensilios(p, l, receta)):
+        RL.cocinar(p)
 
 
 def pasos_receta(p, l, receta):

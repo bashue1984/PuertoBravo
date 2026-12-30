@@ -19,6 +19,7 @@ from . import traje_sigilo_estado as TS
 from . import pacifismo
 from . import acceso_vehiculo
 from .i18n import tr
+from . import reservas_locales as RL
 from . import acceso_propietarios
 from . import vehiculos_inventario
 import math
@@ -679,7 +680,7 @@ class Vuelo:
             self.decir(tr("El depósito está lleno."), True)
             return False
         precio = self.vuelo_precio_repostar(v)
-        if not self.pagar(precio):
+        if not RL.repostar(self, precio):
             return False
         v.queroseno = 100.0
         self.son("repostar", cat="interfaz")
@@ -687,6 +688,8 @@ class Vuelo:
         return True
 
     def vuelo_precio_repostar(self, v_o_pct):
+        if RL.propio(self):
+            return 0
         pct = v_o_pct if isinstance(v_o_pct, (int, float)) else getattr(v_o_pct, "queroseno", 100.0)
         return int(math.ceil((100.0 - float(pct)) / 10.0) * self.precio("queroseno", 60))
 
@@ -696,7 +699,7 @@ class Vuelo:
         if v.queroseno >= 50:
             self.decir(tr("Todavía le queda más de medio depósito."), True)
             return False
-        if not self.pagar(self.precio("queroseno_domicilio", 450)):
+        if not RL.repostar(self, self.precio("queroseno_domicilio", 450)):
             return False
         v.queroseno = 50.0
         self.son("repostar", cat="interfaz")
@@ -863,7 +866,7 @@ class Vuelo:
         if pct >= 99:
             self.decir(tr("El depósito está lleno."), True)
             return False
-        if not self.pagar(self.vuelo_precio_repostar(pct)):
+        if not RL.repostar(self, self.vuelo_precio_repostar(pct)):
             return False
         d["queroseno"] = 100.0
         self.son("repostar", cat="interfaz")
