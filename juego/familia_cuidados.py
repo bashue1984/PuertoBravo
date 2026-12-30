@@ -10,6 +10,7 @@ import uuid
 
 from .entidades import Persona
 from .i18n import tr
+from . import identidad_hablada as IH
 from . import alimentos_infinitos as AI, alivio_actividades as AA, contactos_vivos as CV
 from .menus import Menu, Opcion, EntradaTexto
 from . import ciclo_vida
@@ -698,7 +699,7 @@ def menu_cuidados(p, q):
                         lambda l=l: hacer(lambda: residencia_voluntaria(p, q, l)),
                         ayuda=tr("Solo un civil mayor disponible, con al menos 15 de confianza y ya presente en este centro. Patrocinas cuidados diarios con personal y suministros reales; no pasa a ser familiar ni heredero. No traslada a personas de otro lugar.")))
         return ops
-    m = Menu(p.app, tr("Cuidados de {nombre}").format(nombre=q.nombre), lambda: _en_sitio(p, q, escena, opciones) or [])
+    m = Menu(p.app, tr("Cuidados de {nombre}").format(nombre=IH.describir(q.nombre, IH.genero(q))), lambda: _en_sitio(p, q, escena, opciones) or [])
     p.app.abrir(m)
     return True
 

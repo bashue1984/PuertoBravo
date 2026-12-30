@@ -1,9 +1,9 @@
 """Segunda ampliación: habilidades, logros, eventos callejeros, encargos repetibles y noticias."""
 from .ajustes import quien_es
-from . import pacifismo
+from . import pacifismo, patrocinios
 from .i18n import tr
 from .habilidades_catalogo import HABILIDADES as HABILIDADES
-from . import presente_pausa, prensa_trayectoria
+from . import canales_juegos, presente_pausa, prensa_trayectoria
 import math
 import random
 
@@ -285,6 +285,9 @@ class Extras2:
         ops += self.trucos_noticias()                            # lo que ha pasado en tu partida, con el truco de las noticias (trucos.py)
         ops += self.po_noticias() * 2                           # la campaña, el recuento, el pleno y los escándalos (politica.py)
         ops += __import__("juego.constructor", fromlist=["x"]).noticias(self) * 2      # tus obras en la prensa: el permiso del alcalde, los derribos (issue 91)
+        titular = canales_juegos.titular(self)
+        if titular:
+            ops.append(titular)
         return random.choice(ops)
 
     # --------------------------------------------------------- sucesos callejeros
@@ -644,6 +647,10 @@ class Extras2:
         c = m.get("club") if isinstance(m.get("club"), dict) else {}
         self.j.stats["victorias_club"] = self.j.stats.get("victorias_club", 0) + 1
         partes = []
+        if c.get("id") and m.get("titulo"):
+            extra = patrocinios.cobrar(self, m["titulo"], "victoria")
+            if extra:
+                partes.append(extra)
         if c.get("frases"):
             partes.append(quien_es(random.choice(c["frases"]).replace("{n}", str(self.j.stats.get(c.get("id") or "boxeo", 0)))))
         forma = num(c.get("forma"), 2)

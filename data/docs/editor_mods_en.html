@@ -16,6 +16,13 @@ li { margin-bottom: .3em; }
 <h1>Puerto Bravo mod editor manual</h1>
 <p>The mod editor is a separate program, with normal Windows windows and controls, designed to be used with a screen reader and a keyboard. With it you create everything a mod supports without writing a single line by hand. This manual is organized by headings.</p>
 
+<section id="datos-festival-mundo">
+<h2>Sports, games and culture</h2>
+<p>In all three sections, give each entry a stable <code>id</code>, a <code>nombre</code> and an <code>origen</code>. Set <code>desde</code> to the year of the first local appearance in the game. You can use a negative year for an early era. This date need not match the historical invention.</p>
+<p>In <code>encuentros_mundo</code>, choose a compatible <code>motor</code> and <code>modalidad</code> from an existing game. Write short <code>reglas</code> that explain the moves and how to win.</p>
+<p>In <code>sabores_mundo</code> and <code>relatos_mundo</code>, set <code>precio</code> and use <code>alien</code> for entries from Aurora. For food, set <code>hambre</code>, <code>sed</code>, <code>salud</code> and a brief <code>detalle</code>. For performances, put the <code>escenas</code> in playback order. Set <code>motor</code> to <code>plato</code> for food, <code>cine</code> for a film or <code>escena</code> for a live performance. Use 2 to 20 scenes.</p>
+<p>Tickle tag has its own setting in the game. Leave it out of the festival catalogue.</p>
+</section>
 <section id="datos-fauna-reciclaje">
 <h2>Wildlife, catches and recycling</h2>
 <p>In <code>fauna_viva</code>, set habitat, years, prey IDs and portions per animal. Zero portions means inedible. In <code>plagas_interiores</code>, enter one species ID per line for pests, bedbugs, visiting reptiles and crop pests. In <code>saneamiento</code>, set kilograms per bag (<code>kg_bolsa</code>), recycling batch size (<code>lote_reciclaje</code>) and days to process clean rubble (<code>dias_aridos</code>).</p>

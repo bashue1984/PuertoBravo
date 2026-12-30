@@ -15,7 +15,7 @@ Subsistema p.sis.deportes; el estado en j.deportes (estado_evolucion.py).
 """
 import random
 
-from . import contenido, equitacion
+from . import contenido, equitacion, patrocinios
 from .i18n import tr
 from . import alivio_actividades as AA
 from .ajustes import Ajustes
@@ -114,6 +114,8 @@ class Deportes(Subsistema):
 
         def accion(que):
             def g():
+                if not p.app.pila or p.app.pila[-1] is not m:
+                    return
                 p.app.cerrar(m)
                 t = azar.random() * 100
                 if que == "chutar":
@@ -155,7 +157,9 @@ class Deportes(Subsistema):
             st.liga["jugados"] = int(st.liga.get("jugados", 0)) + 1
             st.liga["ultimo"] = p.dia
         p.j.stats["partidos_futbol"] = p.j.stats.get("partidos_futbol", 0) + 1
-        p.app.decir(AJ.frase("frases_final_futbol", a=a, b=b, como=como), True)
+        nombre = tr("Liga de fútbol del barrio") if liga else tr("Fútbol con amigos")
+        extra = patrocinios.cobrar(p, nombre, patrocinios.clasificar(a, b), rival=rival)
+        p.app.decir((AJ.frase("frases_final_futbol", a=a, b=b, como=como) + " " + extra).rstrip(), True)
 
     def liga_txt(self):
         lg = self.st().liga
@@ -200,12 +204,15 @@ class Deportes(Subsistema):
             self._alivio_surf = None
             st.surf = int(st.surf) + cogidas
             self._ganar(AJ.entero("surf_animo") + cogidas, AJ.entero("surf_horas"), alivio)
-            return p.app.decir(AJ.frase("frases_final_surf", n=cogidas, t=total), True)
+            extra = patrocinios.cobrar(p, tr("Sesión de surf"), patrocinios.clasificar(cogidas * 2, total)) if cogidas else ""
+            return p.app.decir((AJ.frase("frases_final_surf", n=cogidas, t=total) + " " + extra).rstrip(), True)
         p.son("olas_casco", cat="ambiente", vol=0.6)
         habil = min(40, int(st.surf)) + self.forma() * 0.5
 
         def hacer(que):
             def g():
+                if not p.app.pila or p.app.pila[-1] is not m:
+                    return
                 p.app.cerrar(m)
                 n = cogidas
                 if que == "esperar":
@@ -329,4 +336,10 @@ def opciones(si_no):
     return [si_no("deportes", tr("Deportes que juegas tú"),
                   tr("Con sí, que es lo de serie, en el Club Deportivo La Alameda y en el polideportivo de San Lucero juegas al fútbol con amigos y en la liga del barrio; "
                      "en las playas con chiringuito alquilas una tabla de surf; y en el hipódromo das clases de equitación y compras tu caballo, que montas por el "
-                     "campo y cuidas cada día. Todo sube tu forma y tu ánimo. Con no, no salen."))]
+                     "campo y cuidas cada día. Todo sube tu forma y tu ánimo. Con no, no salen.")),
+            si_no("encuentros_mundo", tr("Deportes y juegos del mundo"),
+                  tr("Habilita las partidas cortas y su enseñanza en otras épocas. Los deportes físicos requieren también la opción de deportes.")),
+            si_no("sabores_mundo", tr("Cocina de otras culturas"),
+                  tr("Añade platos a los restaurantes y los festivales de cada época. Conservas lo aprendido al desactivar la opción.")),
+            si_no("relatos_mundo", tr("Cine y relatos de otras culturas"),
+                  tr("Incluye espectáculos y películas narradas por escenas. Tú decides cuándo seguir."))]

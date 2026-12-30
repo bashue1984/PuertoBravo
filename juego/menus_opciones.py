@@ -12,7 +12,7 @@ from . import tratos_hampa, criptas, ring_calle      # el infiltrado en la comis
 from . import coche_funebre, sepulturero, carpinteria_ataudes, funeraria_propia, funeraria_comun      # noqa: F401  el trabajo en la funeraria (issue 168)
 from . import mercado_precios       # el mercado de casas, negocios, armas y vehículos (issue 171)
 from . import alcaldia_red      # la alcaldía de un servidor en línea (issue 171)
-from . import decisiones_pendientes, menus_cocina
+from . import decisiones_pendientes, ingresos_juegos, menus_cocina
 from . import vehiculos_electricos
 from . import arsenal_red, golpes_red      # el armero, el taller de armas y los golpes grandes de las bandas en línea (issue 171)
 from . import accesibilidad, alcaldia, apagones, grada, prestigio_vivo, arsenal_banda, ascensos, asistente, avisos_juego, banco_intereses, banda_heridos, bano, cafeina, caos, constructor, defensa, desarme, desgaste, epocas, gestor_mods, golpes_oficios, habilidades_mas, inquilinos_trato, joyas_puestas, mascotas_mas, menus_actualizar, menus_charla, menus_registro, menus_trucos, mercado_vivo, mision_al_entrar, mundo_abierto, musica, negocios_vida, ninera, nochevieja, novatos, pareja_se_entera, policia_golpes, portatil, ropa_hijos, sedes_banda, seguridad_privada, suplantacion, taller_modelos, venta_casa, ventanillas, votar, vozgen      # las opciones de la 1.8.5
@@ -824,6 +824,12 @@ def opciones(app, abrir=True, construir=False):
             si_no("frases_reacciones", tr("Decir cuándo la gente huye o se aparta"),
                   tr("Los gritos y las quejas de la gente, con voz de hombre o de mujer, se oyen siempre. Con sí, además el juego dice con palabras quién sale corriendo o se aparta y hacia dónde, "
                   "como mucho una vez cada pocos segundos; si son varios, lo dice de una vez. Con no, solo se oyen.")),
+            si_no("cosquillas", tr("Bromas con cosquillas de otras personas"),
+                  tr("Permite que una persona de confianza te invite. Pulsa punto y coma en doce segundos para aceptar o deja pasar la invitación. Aunque elijas no, tú puedes iniciar la broma.")),
+            lista_p("cosquillas_amor", tr("Al recibir cosquillas"),
+                    {"otro": tr("Amistad con el mismo género"), "atraccion": tr("Según mi atracción"),
+                     "amistad": tr("Solo cosquillas entre amigos")},
+                    tr("Siempre estrecháis la amistad. Si te atrae esa persona y hay lugar para el amor, puedes confesar tus sentimientos una vez. Por defecto, con tu mismo género siempre juegas a devolver las cosquillas.")),
             lista("charla_peatones", tr("Gente que habla al pasar"),
                   tr("Al pasar a pie o despacio junto a dos personas, a veces se oye lo que van diciendo: una frase suelta y, a veces, la respuesta. Nunca en mitad de una persecución, de una pelea o de una escena. "
                   "Elige cuánto: nunca, pocas veces, que es una cada dos o tres minutos como mucho, de vez en cuando, o a menudo.")),
@@ -1273,6 +1279,7 @@ def opciones(app, abrir=True, construir=False):
             *oficios_jugados.opciones(si_no),            # enfermero, médico, abogado, periodista... jugados (issue 141)
             *vida_civica.opciones(lista_p, si_no, D),    # rescates graves, juicios orales e informante del periódico
             *estilos.opciones(lista_p, si_no, D),        # los estilos de juego: tu banda, la vida honrada y la policía
+            ingresos_juegos.opcion(lista_p),
             *deportes.opciones(si_no),                   # fútbol, surf y caballo (issue 141)
             *naturaleza.opciones(lista_p, si_no, D),     # pasear, observar animales y escuchar (issue 203)
             *metas.opciones(lista_p),                    # metas de vida y resumen (issue 141)

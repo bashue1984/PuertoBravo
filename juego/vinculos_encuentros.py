@@ -25,6 +25,8 @@ def crear_ficha(p, pid, f, x, y):
     pers = {"id": pid, "nombre": (f["nombre"] + " " + f["apellido"]).strip(), "edad": f["edad"],
             "genero": f["genero"], "oficio": f["oficio"], "caracter": f["caracter"], "lugar": lugar.id,
             "desc": f["oficio"], "gustos": random.sample(acts, min(2, len(acts))), "ritmo": random.choice(RITMOS)}
+    if isinstance(f.get("le_atraen"), str):
+        pers["le_atraen"] = f["le_atraen"]
     if regalos:
         pers["regalo"] = random.choice(regalos)
     pers.update(noches.gustos_contacto(p))

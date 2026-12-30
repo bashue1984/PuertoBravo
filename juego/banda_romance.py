@@ -120,8 +120,10 @@ class BandaRomance(Subsistema):
 
     def coquetear(self, f):
         p = self.p
+        if not NL.romance_permitido(p, f):
+            return AJ.frase("frases_coqueteo_no", n=f["n"])
         p.sis.banda_viva.charlar(f)
-        if not NL.romance_permitido(p, f) or not self.le_gustas(f) or int(f.get("lealtad", 50)) < 40:
+        if not self.le_gustas(f) or int(f.get("lealtad", 50)) < 40:
             return AJ.frase("frases_coqueteo_no", n=f["n"])
         self.contacto(f)
         p.son("afinidad_sube", cat="interfaz")
@@ -132,6 +134,9 @@ class BandaRomance(Subsistema):
         return AJ.frase("frases_coqueteo_si", n=f["n"])
 
     def opciones_aviso(self, x):
+        f = self.p.sis.banda_viva.ficha(x["id"])
+        if not f or not NL.romance_permitido(self.p, f):
+            return []
         return [(tr("Decirle que tú también"), "si"), (tr("Decirle que mejor no"), "no")]
 
     def resolver(self, x, como):
@@ -139,7 +144,9 @@ class BandaRomance(Subsistema):
         f = p.sis.banda_viva.ficha(x["id"])
         if f is None:
             return ""
-        if como == "si" and NL.romance_permitido(p, f):
+        if not NL.romance_permitido(p, f):
+            return tr("Esa persona no está disponible.")
+        if como == "si":
             self.contacto(f)
             return AJ.frase("frases_acepta", n=f["n"])
         NL.poner(self.p, f, max(0, int(f.get("lealtad", 50)) - 5))

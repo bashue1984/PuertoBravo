@@ -1625,6 +1625,9 @@ class Prueba(JuegoSonoro):
             if marca and self.t < marca:
                 ocio.estado(p)["circuito"][pr["id"]] = round(self.t, 1)
                 txt += " " + AJ.frase("frases_record_circuito", quien=quien)
+        if self.rivales:
+            self.ctx["puesto_circuito"] = puesto
+            self.ctx["rival_circuito"] = min(self.rivales, key=lambda r: r["total"])["nombre"]
         self.ctx["record"] = "prueba_" + pr["id"]
         self.ctx["record_menor"] = True
         p.j.stats["pruebas"] = p.j.stats.get("pruebas", 0) + 1

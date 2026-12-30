@@ -1187,7 +1187,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             return
         if self.caida and self.tecla_caida(ev):                  # en el aire, con el paracaídas (acrobacias.py)
             return
-        if self.paso_manual(ev):
+        if self.paso_manual(ev) or self.sis.cosquillas.tecla(ev):
             return
         if k == pygame.K_ESCAPE:
             mj.pausa(self)

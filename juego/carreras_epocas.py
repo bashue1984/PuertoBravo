@@ -2,7 +2,7 @@
 import random
 
 from . import estado_redes as ER, espiritu_estado as E, estres_personas as EP, posesion_estado
-from . import flota_viajera
+from . import flota_viajera, patrocinios
 from .estado_infancia import en_curso as infancia
 from .formato import euros
 from .i18n import tr
@@ -102,6 +102,7 @@ def opciones(p, anio, vigente, *, hogar=False):
 class Campeonato(Menu):
     def __init__(self, p, titulo, pistas, anio, hogar, permitido):
         self.p, self.permitido, self.pistas = p, permitido, pistas
+        self.hogar = hogar
         self.datos = _historial(p, anio, hogar)
         self.fecha = ER.era(p) if anio is None else anio
         self.grupo = "orbita" if hogar or self.fecha >= 2100 else "tierra" if self.fecha < 1900 else "aire"
@@ -278,6 +279,8 @@ class Carrera(Menu):
         self.al_entrar()
 
     def meta(self, puesto):
+        if self.final or self.n != len(self.puertas):
+            return
         tiempo = self.relojes[0]
         d = self.copa.datos.setdefault(self.f["id"], dict(total=0, ganadas=0, marca=tiempo))
         premio = self.f["premio"] if puesto == 1 and not d["ganadas"] else 0
@@ -291,6 +294,10 @@ class Carrera(Menu):
         if premio:
             self.final += " " + tr("Primer triunfo, {premio}.").format(premio=euros(premio))
             p.dar_dinero(premio)
+        extra = patrocinios.cobrar(p, tr(self.f["nombre"]), "victoria" if puesto == 1 else "derrota",
+                                     anio=None if self.copa.en_calle else self.copa.fecha, aurora=self.copa.hogar)
+        if extra:
+            self.final += " " + extra
         recibo = EP.preparar_alivio(p)
         p.cambiar_animo(3)
         EP.aliviar_actividad(p, recibo)

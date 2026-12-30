@@ -29,15 +29,21 @@ def vincular(p, q):
     r.pop("retiro_banda", None)
     r["banda"], r["banda_cuerpo_inicial"] = str(f["id"]), r["cuerpo"]
     f["nucleo_persona"], f["nucleo_cuerpo_inicial"] = r["id"], r["cuerpo"]
+    if f.get("g") in ("h", "m"):
+        r["genero"] = f["g"]
     poner(p, f, 100)
     return True
 
 
 def romance_permitido(p, f):
+    """Solo para las propuestas con el protagonista. Las parejas entre NPC deciden por sí mismas."""
     r = NE.banda(p, f)
-    if r is None:
-        return True
-    return not r.get("familia") and C.adulto(p, r["vida"])
+    if r and (r.get("familia") or not C.adulto(p, r["vida"])):
+        return False
+    genero = f.get("g") or (r or {}).get("genero") or f.get("genero")
+    pref = p.cfg["mi_genero"]
+    return (p.me_atrae(genero) and not f.get("solo_amigos")
+            and (pref == "x" or pref in (f.get("le_atraen", "hm") or "")))
 
 
 def corresponde(p, q, f):

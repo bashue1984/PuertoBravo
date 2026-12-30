@@ -17,6 +17,13 @@ li { margin-bottom: .3em; }
 <h1>《布拉沃港·沥青法则》模组编辑器手册</h1>
 <p>模组编辑器是一款独立程序，采用标准的 Windows 窗口和控件设计，专为屏幕阅读器用户和键盘操作而开发。使用它，你无需手动编写任何代码，就能创建模组所支持的全部内容。本手册按标题分节编排。</p>
 
+<section id="datos-festival-mundo">
+<h2>体育、游戏与文化</h2>
+<p>三个部分中的每个条目都需要固定的 <code>id</code>、名称 <code>nombre</code> 和来源 <code>origen</code>。在 <code>desde</code> 中填写它在游戏里首次出现的年份。古代可以用负数。该年份可与真实的发明年份不同。</p>
+<p>在 <code>encuentros_mundo</code> 中，沿用现有游戏的 <code>motor</code> 和 <code>modalidad</code> 组合。在 <code>reglas</code> 中简要说明操作和获胜条件。</p>
+<p>在 <code>sabores_mundo</code> 和 <code>relatos_mundo</code> 中设置价格 <code>precio</code>，并用 <code>alien</code> 标记来自奥罗拉的条目。菜肴需填写 <code>hambre</code>、<code>sed</code>、<code>salud</code> 和简短的说明 <code>detalle</code>。演出需按播放顺序排列 <code>escenas</code>。将 <code>motor</code> 设为 <code>plato</code> 表示菜肴，<code>cine</code> 表示电影，<code>escena</code> 表示现场演出。每个节目包含 2 至 20 幕。</p>
+<p>挠痒游戏有独立的选项，无需加入节庆活动目录。</p>
+</section>
 <section id="datos-fauna-reciclaje">
 <h2>野生动物、捕获物与回收利用</h2>
 <p>在 <code>fauna_viva</code> 中设置栖息地、年代范围、猎物标识符和每只动物可分出的份数。零份表示不可食用。在 <code>plagas_interiores</code> 中，分别为室内害虫、臭虫、来访的爬行动物和农作物害虫填写物种标识符，每行一个。在 <code>saneamiento</code> 中设置每袋的公斤数（<code>kg_bolsa</code>）、每批回收量（<code>lote_reciclaje</code>）和处理干净碎石所需的天数（<code>dias_aridos</code>）。</p>

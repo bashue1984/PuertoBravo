@@ -1,0 +1,10 @@
+{
+  "textos": {
+    "{n}, mujer": "{n}, woman",
+    "{n}, hombre": "{n}, man",
+    "{n}, género sin indicar": "{n}, gender unspecified",
+    "Mujer.": "Woman.",
+    "Hombre.": "Man.",
+    "Género sin indicar.": "Gender unspecified."
+  }
+}

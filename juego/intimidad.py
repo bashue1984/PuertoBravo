@@ -174,7 +174,8 @@ class Intimidad:
         if not familia_cuidados.romance_permitido(self, q):
             return False
         f = ficha(q)
-        return bool(f.get("interes")) and f["confianza"] >= 35 and not f.get("calabazas")
+        return (self._interes_mutuo(f) and f["confianza"] >= 35
+                and not f.get("solo_amigos") and trato_privado.contacto_disponible(self, q, f))
 
     def proponer_aventura(self, q, en_hotel=False, *, aqui=False, al_aceptar=None):
         """Proponerle a alguien que acaba de conocer pasar la noche juntos. Devuelve True si acepta."""
@@ -185,6 +186,8 @@ class Intimidad:
         j = self.j
         f = ficha(q)
         n = f["nombre"]
+        if not self._interes_mutuo(f) or not trato_privado.contacto_disponible(self, q, f):
+            return False
         if self.sin_consentimiento(n):                           # muy afectado, nada íntimo (issue 51)
             return False
         if trato_privado.buscados(self, q):
@@ -286,6 +289,10 @@ class Intimidad:
             return False
         j = self.j
         participante = (self.persona_social(pid) if pid else None) or perfil or {}
+        if pid and (participante.get("id") != pid or not noches.atraccion_contacto(self, participante)):
+            return False
+        if not pid and participante.get("genero") and not self.me_atrae(participante["genero"]):
+            return False
         if participante.get("edad", 18) < 18:                  # nunca con menores, por si un mod o unos datos lo intentan
             return False
         if sintonia is None and escena is None and self.sin_consentimiento(nombre):     # muy afectado, nada íntimo (issue 51)

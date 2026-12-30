@@ -1,0 +1,553 @@
+{
+  "encuentros_mundo": [
+    {
+      "id": "plaza_cuerda",
+      "nombre": "Tira y afloja de la cosecha",
+      "origen": "Fiestas agrícolas de Asia oriental y sudoriental",
+      "reglas": "Consigue cuatro puntos en cinco turnos. Tira si descansan, afianza los pies si tiran y descansa si se afianzan. Descansar recupera dos de energía.",
+      "desde": -1000,
+      "motor": "plaza",
+      "modalidad": "cuerda"
+    },
+    {
+      "id": "plaza_chogan",
+      "nombre": "Chogán",
+      "origen": "Irán, juego a caballo con narradores y músicos",
+      "reglas": "Consigue cinco puntos en cinco jugadas. Pasa si te cierran, cabalga si cubren a tu compañero y remata con la portería libre. Pasar recupera dos de energía.",
+      "desde": 1,
+      "motor": "plaza",
+      "modalidad": "chogan"
+    },
+    {
+      "id": "plaza_tabillas",
+      "nombre": "Tiro a las tabas",
+      "origen": "Mongolia, tiro de fichas en equipo",
+      "reglas": "Versión de puntería. Resta el desvío al carril del blanco. Los carriles van del cero al cuatro. Acierta cuatro veces de cinco.",
+      "desde": 1400,
+      "motor": "plaza",
+      "modalidad": "tabillas"
+    },
+    {
+      "id": "plaza_aros",
+      "nombre": "Aros y estacas",
+      "origen": "Plazas de los pueblos",
+      "reglas": "El viento cambia la distancia. Resta su efecto a los pasos hasta la estaca. Acierta cuatro de cinco.",
+      "desde": -1000,
+      "motor": "plaza",
+      "modalidad": "aros"
+    },
+    {
+      "id": "plaza_cometa",
+      "nombre": "Duelo de cometas",
+      "origen": "Fiesta de las cometas del sur de Asia",
+      "reglas": "Gana cuatro puntos en cinco ráfagas. Con hilo flojo recoge, con brisa cruza y con tensión suelta. Recoger recupera dos de energía.",
+      "desde": 1700,
+      "motor": "plaza",
+      "modalidad": "cometa"
+    },
+    {
+      "id": "plaza_piedras",
+      "nombre": "Piedras saltarinas",
+      "origen": "Juego de orilla imaginado para el campamento",
+      "reglas": "Haz diez rebotes en cinco tiradas. Prueba a ras en calma, de lado con ondas y con fuerza frente a las olas. El tiro bajo recupera dos de energía.",
+      "desde": -250000000,
+      "motor": "plaza",
+      "modalidad": "piedras"
+    },
+    {
+      "id": "plaza_palmas",
+      "nombre": "Ecos del refugio",
+      "origen": "Juego oral imaginado para el campamento",
+      "reglas": "Repite los cinco sonidos en orden. Un movimiento por sonido. Necesitas cuatro aciertos.",
+      "desde": -250000000,
+      "motor": "plaza",
+      "modalidad": "palmas"
+    },
+    {
+      "id": "kabaddi",
+      "nombre": "Kabaddi",
+      "origen": "Subcontinente indio",
+      "reglas": "Tres incursiones. Toca hasta tres defensas y vuelve antes de quedarte sin aire. Un punto por toque al volver. Si te atrapan, el rival suma uno.",
+      "desde": 1900,
+      "motor": "deporte",
+      "modalidad": "kabaddi"
+    },
+    {
+      "id": "cuju",
+      "nombre": "Cuju",
+      "origen": "China antigua",
+      "reglas": "Cuatro patadas a portería. Compensa el desvío del balón para acertar en la abertura. Tres puntos por el centro y uno por el borde.",
+      "desde": -100,
+      "motor": "deporte",
+      "modalidad": "cuju"
+    },
+    {
+      "id": "arco_naadam",
+      "nombre": "Tiro con arco de Naadam",
+      "origen": "Mongolia",
+      "reglas": "Dispara cuatro flechas a las dianas. Resta el desvío del viento a la posición del blanco. Cada acierto vale uno.",
+      "desde": 1300,
+      "motor": "deporte",
+      "modalidad": "arco_naadam"
+    },
+    {
+      "id": "sumo",
+      "nombre": "Sumo",
+      "origen": "Japón",
+      "reglas": "Aprovecha cada desequilibrio. Empuja ante un retroceso, esquiva una carga, gira ante un agarre. Dos pasos de ventaja sacan al rival del círculo. Máximo de cinco cruces.",
+      "desde": 800,
+      "motor": "deporte",
+      "modalidad": "sumo"
+    },
+    {
+      "id": "ssireum",
+      "nombre": "Ssireum",
+      "origen": "Península de Corea",
+      "reglas": "Con las manos en el cinturón de tela, levanta ante un retroceso, barre ante una carga y gira si te agarran. Dos buenas maniobras seguidas derriban al rival. Cinco cruces.",
+      "desde": 500,
+      "motor": "deporte",
+      "modalidad": "ssireum"
+    },
+    {
+      "id": "kurash",
+      "nombre": "Kurash",
+      "origen": "Asia Central, tradición uzbeka",
+      "reglas": "Con la chaqueta sujeta, avanza si retroceden, desvía una carga o gira ante un agarre. Una caída lateral vale un punto. Una proyección de espaldas decide el combate. Cinco cruces.",
+      "desde": 100,
+      "motor": "deporte",
+      "modalidad": "kurash"
+    },
+    {
+      "id": "chinlone",
+      "nombre": "Chinlone",
+      "origen": "Birmania",
+      "reglas": "En un círculo de seis, mantén en el aire la pelota de ratán. Usa el empeine abajo, la rodilla a media altura y la cabeza arriba. Logra cinco enlaces en seis turnos.",
+      "desde": 1800,
+      "motor": "deporte",
+      "modalidad": "chinlone"
+    },
+    {
+      "id": "kemari",
+      "nombre": "Kemari",
+      "origen": "Japón",
+      "reglas": "En círculo, devuelve la pelota con el pie. Un toque de ajuste si viene baja, dos si viene a media altura y tres si viene alta. Encadena cuatro pases sin caída en seis turnos.",
+      "desde": 800,
+      "motor": "deporte",
+      "modalidad": "kemari"
+    },
+    {
+      "id": "sepak_takraw",
+      "nombre": "Sepak takraw",
+      "origen": "Sudeste asiático",
+      "reglas": "Al mejor de cinco puntos. Dirige la pelota de ratán lejos del bloqueo. El remate de tijera necesita una pelota alta.",
+      "desde": 1960,
+      "motor": "deporte",
+      "modalidad": "sepak_takraw"
+    },
+    {
+      "id": "badminton",
+      "nombre": "Bádminton",
+      "origen": "Asia y Europa",
+      "reglas": "Al mejor de cinco puntos. Envía el volante lejos de la cobertura o remata un volante alto. No remates si viene bajo.",
+      "desde": 1873,
+      "motor": "deporte",
+      "modalidad": "badminton"
+    },
+    {
+      "id": "tenis_mesa",
+      "nombre": "Tenis de mesa",
+      "origen": "Europa",
+      "reglas": "Al mejor de cinco puntos. Usa la pala para buscar el lado libre. Un remate contra una bola alta vence incluso a una defensa centrada.",
+      "desde": 1890,
+      "motor": "deporte",
+      "modalidad": "tenis_mesa"
+    },
+    {
+      "id": "voleibol",
+      "nombre": "Voleibol",
+      "origen": "Norteamérica",
+      "reglas": "Al mejor de cinco puntos. Elige dónde colocar la pelota según el bloqueo de la red o remata una colocación alta.",
+      "desde": 1895,
+      "motor": "deporte",
+      "modalidad": "voleibol"
+    },
+    {
+      "id": "dragon",
+      "nombre": "Barcos dragón",
+      "origen": "Fiestas fluviales de China",
+      "reglas": "Seis tramos al ritmo del tambor. Palear a fondo cuesta dos fuerzas. Recupera en ritmo lento y guarda el esfuerzo para los golpes rápidos.",
+      "desde": 1000,
+      "motor": "deporte",
+      "modalidad": "dragon"
+    },
+    {
+      "id": "remo",
+      "nombre": "Remo en equipo",
+      "origen": "Regatas de río",
+      "reglas": "Seis tramos. Sigue el ritmo del equipo, reserva en aguas difíciles y consume dos fuerzas al esprintar en aguas rápidas.",
+      "desde": 1800,
+      "motor": "deporte",
+      "modalidad": "remo"
+    },
+    {
+      "id": "patinaje",
+      "nombre": "Patinaje de velocidad",
+      "origen": "Pistas de hielo",
+      "reglas": "Seis tramos. Recupera fuerzas en curvas, mantén el paso en salidas de curva y gasta dos fuerzas al esprintar en recta.",
+      "desde": 1850,
+      "motor": "deporte",
+      "modalidad": "patinaje"
+    },
+    {
+      "id": "disco",
+      "nombre": "Lanzamiento de disco",
+      "origen": "Juegos de la antigua Grecia",
+      "reglas": "Cuenta el mejor de tres intentos. Aprovecha el viento favorable para girar con fuerza. Si arriesgas con viento en contra puedes salir del círculo.",
+      "desde": -700,
+      "motor": "deporte",
+      "modalidad": "disco"
+    },
+    {
+      "id": "jabalina",
+      "nombre": "Lanzamiento de jabalina",
+      "origen": "Juegos de la antigua Grecia",
+      "reglas": "Cuenta el mejor de tres intentos. Lanza bajo con viento en contra y alto con viento de cola. Un lanzamiento forzado puede quedar fuera de sector.",
+      "desde": -700,
+      "motor": "deporte",
+      "modalidad": "jabalina"
+    },
+    {
+      "id": "longitud",
+      "nombre": "Salto de longitud",
+      "origen": "Juegos de la antigua Grecia",
+      "reglas": "Elige la carrera de impulso según el viento. Busca la tabla con viento a favor. La batida más agresiva puede cruzar la línea. Cuenta el mejor de tres saltos.",
+      "desde": -700,
+      "motor": "deporte",
+      "modalidad": "longitud"
+    },
+    {
+      "id": "criquet",
+      "nombre": "Críquet",
+      "origen": "Campos de Inglaterra y Asia meridional",
+      "reglas": "Persigue el objetivo en seis bolas con dos wickets. Puedes correr una, buscar cuatro por el suelo o seis por el aire. Aprovecha la bola corta para buscar el seis.",
+      "desde": 1700,
+      "motor": "deporte",
+      "modalidad": "criquet"
+    },
+    {
+      "id": "beisbol",
+      "nombre": "Béisbol",
+      "origen": "América",
+      "reglas": "Seis turnos al bate o tres eliminaciones. Un sencillo mueve una base, un doble mueve dos y un jonrón trae a todos a casa. Aprovecha las bolas altas para el jonrón.",
+      "desde": 1850,
+      "motor": "deporte",
+      "modalidad": "beisbol"
+    },
+    {
+      "id": "goalball",
+      "nombre": "Goalball",
+      "origen": "Deporte para personas ciegas",
+      "reglas": "Tres ataques y tres defensas. Lanza al hueco libre y bloquea donde acabará el balón con cascabeles, sumando el desvío anunciado. Un gol vale un punto.",
+      "desde": 1946,
+      "motor": "deporte",
+      "modalidad": "goalball"
+    },
+    {
+      "id": "curling",
+      "nombre": "Curling",
+      "origen": "Hielo de Escocia",
+      "reglas": "Cuatro piedras. Acerca cada una al centro variando la fuerza según la velocidad del hielo. Llega al centro o desplaza la piedra contraria. Gana quien deje más piedras por dentro de la mejor rival.",
+      "desde": 1600,
+      "motor": "deporte",
+      "modalidad": "curling"
+    },
+    {
+      "id": "petanca",
+      "nombre": "Petanca",
+      "origen": "Sur de Francia",
+      "reglas": "Cuatro bolas. Ajusta el impulso a la dureza del suelo para acercarte al boliche o tira a quitar una bola rival. Puntúa cada bola más cercana que la mejor del rival.",
+      "desde": 1910,
+      "motor": "deporte",
+      "modalidad": "petanca"
+    },
+    {
+      "id": "esqui",
+      "nombre": "Eslalon de esquí",
+      "origen": "Alpes",
+      "reglas": "Cruza seis puertas. Mueve los esquís una o dos calles o sigue recto. Un giro brusco cuesta un punto y fallar una puerta cuesta cuatro.",
+      "desde": 1920,
+      "motor": "deporte",
+      "modalidad": "esqui"
+    },
+    {
+      "id": "kayak",
+      "nombre": "Eslalon de kayak",
+      "origen": "Aguas bravas",
+      "reglas": "Cruza seis puertas con la pala. Ten en cuenta la corriente lateral. Cambiar dos calles cuesta un punto. Fallar una puerta cuesta cuatro.",
+      "desde": 1933,
+      "motor": "deporte",
+      "modalidad": "kayak"
+    },
+    {
+      "id": "baloncesto",
+      "nombre": "Baloncesto",
+      "origen": "Norteamérica",
+      "reglas": "Cinco posesiones. Entra a canasta si la zona está libre, pasa ante la presión o lanza desde fuera si se cierran. La canasta exterior vale tres, las demás dos.",
+      "desde": 1891,
+      "motor": "deporte",
+      "modalidad": "baloncesto"
+    },
+    {
+      "id": "rugby",
+      "nombre": "Rugby",
+      "origen": "Islas británicas",
+      "reglas": "Cinco posesiones. Busca el ensayo por el centro libre o pasa atrás ante la presión. Un ensayo vale cinco y el golpe de bote pronto sobre una defensa cerrada vale tres.",
+      "desde": 1871,
+      "motor": "deporte",
+      "modalidad": "rugby"
+    },
+    {
+      "id": "hockey_hierba",
+      "nombre": "Hockey sobre hierba",
+      "origen": "Campos al aire libre",
+      "reglas": "Cinco posesiones. Conduce si el centro está libre, pasa ante la presión y busca un desvío en el área si se cierran. Un punto por gol.",
+      "desde": 1880,
+      "motor": "deporte",
+      "modalidad": "hockey_hierba"
+    },
+    {
+      "id": "hockey_hielo",
+      "nombre": "Hockey sobre hielo",
+      "origen": "Norteamérica",
+      "reglas": "Cinco posesiones. Patina por el centro libre, pasa el disco ante la presión o dispara desde la línea azul si se cierran. Un punto por gol.",
+      "desde": 1880,
+      "motor": "deporte",
+      "modalidad": "hockey_hielo"
+    },
+    {
+      "id": "balonmano",
+      "nombre": "Balonmano",
+      "origen": "Europa",
+      "reglas": "Cinco posesiones. Penetra si se abre el centro, pasa ante la presión y lanza en suspensión ante la defensa cerrada. Un punto por gol.",
+      "desde": 1920,
+      "motor": "deporte",
+      "modalidad": "balonmano"
+    },
+    {
+      "id": "waterpolo",
+      "nombre": "Waterpolo",
+      "origen": "Piscinas de competición",
+      "reglas": "Cinco posesiones. Nada por el centro libre, pasa ante la presión o lanza de lejos ante una defensa cerrada. Un punto por gol.",
+      "desde": 1880,
+      "motor": "deporte",
+      "modalidad": "waterpolo"
+    },
+    {
+      "id": "esgrima",
+      "nombre": "Esgrima con espada",
+      "origen": "Europa",
+      "reglas": "Cinco asaltos. Ataca si retroceden, para y responde a una carga o cambia de línea ante la toma del hierro. Un punto por tocado.",
+      "desde": 1896,
+      "motor": "deporte",
+      "modalidad": "esgrima"
+    },
+    {
+      "id": "tb_ur",
+      "nombre": "Juego real de Ur",
+      "origen": "Mesopotamia",
+      "reglas": "Carrera corta de dos fichas hasta la casilla 15. Elige cuál avanzar con los dados. Entre 5 y 12 puedes enviar al rival al inicio, salvo en la roseta 8. En 4, 8 y 14 vuelves a tirar. Llega o supera la meta con ambas. A los 40 turnos individuales gana quien haya avanzado más.",
+      "desde": -2600,
+      "motor": "tablero",
+      "modalidad": "ur"
+    },
+    {
+      "id": "tb_senet",
+      "nombre": "Senet del Nilo",
+      "origen": "Egipto antiguo",
+      "reglas": "Adaptación de dos peones y 30 casas. Elige un peón según los palos lanzados. Al caer sobre un rival, intercambiáis casas. En la casa del agua, 27, vuelves a la 15. Saca ambos por la 31. Tras 40 turnos individuales gana el mayor avance.",
+      "desde": -2500,
+      "motor": "tablero",
+      "modalidad": "senet"
+    },
+    {
+      "id": "tb_go",
+      "nombre": "Go de captura",
+      "origen": "Tradición china del weiqi",
+      "reglas": "Go breve en una cuadrícula de cuatro por cuatro. Gana quien rodee primero una piedra o grupo rival por todos los lados, sin contar diagonales. Los bordes cierran el paso. No puedes ahogar tu propia piedra. Sin jugada legal hay empate.",
+      "desde": -400,
+      "motor": "tablero",
+      "modalidad": "go"
+    },
+    {
+      "id": "tb_molino",
+      "nombre": "Molino de tres",
+      "origen": "Tradición europea del molino",
+      "reglas": "Tres en raya con movimiento en tres por tres. Coloca tres fichas y luego mueve una por turno a una casilla vecina, sin diagonales. Gana al alinear tres, también en diagonal. Sin movimiento o tras 16 rondas, empate.",
+      "desde": 900,
+      "motor": "tablero",
+      "modalidad": "molino"
+    },
+    {
+      "id": "tb_bagh",
+      "nombre": "Bagh-chal, tigres y cabras",
+      "origen": "Nepal, juegos de pastores",
+      "reglas": "Reto breve en cinco por cinco. Controlas cuatro tigres. El rival coloca una cabra por ronda. Da un paso o salta sobre una cabra a un punto vacío para capturarla. Las diagonales parten de casillas cuya fila y columna suman un número par. Captura cinco en 20 turnos o gana el rebaño.",
+      "desde": 1100,
+      "motor": "tablero",
+      "modalidad": "bagh"
+    },
+    {
+      "id": "tb_mangala",
+      "nombre": "Mangala de los pastores",
+      "origen": "Anatolia y Asia central",
+      "reglas": "Versión de cuatro hoyos por lado. Elige un hoyo para repartir sus semillas una a una hacia el 4 y luego del 1 al 4 del rival. Si la última deja un número par en un hoyo rival, te llevas ese hoyo. Tras 12 rondas o al vaciarse una fila, cada cual suma su fila. Gana la mayor cosecha.",
+      "desde": 1200,
+      "motor": "tablero",
+      "modalidad": "mangala"
+    },
+    {
+      "id": "tb_yut",
+      "nombre": "Yutnori de las cuatro varillas",
+      "origen": "Corea, reuniones del Año Nuevo lunar",
+      "reglas": "Versión corta. Cuatro varillas dan de uno a cinco pasos. Lleva dos fichas hasta la meta 20. En 5 saltas a 10 y en 10 a 15. Caer sobre el rival lo devuelve al inicio. Capturar o sacar cuatro o cinco repite turno. Tras 40 turnos individuales gana el mayor avance.",
+      "desde": 1400,
+      "motor": "tablero",
+      "modalidad": "yut"
+    },
+    {
+      "id": "tb_gyan",
+      "nombre": "Gyan chaupar, serpientes y escaleras",
+      "origen": "Tradición de la India",
+      "reglas": "Adaptación con dos fichas. Elige la ficha que avanza con el dado. Las escaleras ayudan y las serpientes te hacen retroceder. El menú anuncia los saltos. Lleva ambas a la meta 24. Tras 40 turnos individuales gana el mayor avance.",
+      "desde": 1700,
+      "motor": "tablero",
+      "modalidad": "gyan"
+    },
+    {
+      "id": "tb_karuta",
+      "nombre": "Karuta del puerto",
+      "origen": "Japón, cartas de emparejar",
+      "reglas": "Versión oral sin límite de tiempo. Recuerda tres parejas de cartas. Tras barajarlas, escucha el principio y busca su final. Cada acierto es un punto para ti y cada fallo, uno para el rival. Gana dos de tres.",
+      "desde": 1700,
+      "motor": "tablero",
+      "modalidad": "karuta"
+    },
+    {
+      "id": "tb_damas",
+      "nombre": "Damas de bolsillo",
+      "origen": "Tradición europea de las damas",
+      "reglas": "Versión de cinco por cinco. Avanza una casilla en diagonal hacia la fila 1. Si puedes saltar una ficha rival debes hacerlo. Un salto por turno. Gana quien corone, capture todas las fichas o bloquee al contrario.",
+      "desde": 1700,
+      "motor": "tablero",
+      "modalidad": "damas"
+    },
+    {
+      "id": "tb_gomoku",
+      "nombre": "Gomoku en miniatura",
+      "origen": "Japón, cinco en raya",
+      "reglas": "Versión corta de cinco por cinco. Coloca una piedra en una casilla vacía. Completa antes que el rival una fila, columna o diagonal de cinco. Tablero lleno sin línea, empate.",
+      "desde": 1850,
+      "motor": "tablero",
+      "modalidad": "gomoku"
+    },
+    {
+      "id": "tb_yote",
+      "nombre": "Yoté del mercado",
+      "origen": "África occidental",
+      "reglas": "Versión de cuatro por cuatro con cuatro fichas por lado. Coloca una de reserva, mueve un paso o salta sobre el rival para capturar. Sin diagonales. Al capturar también retiras otra ficha rival si la hay. Elimina todas sus fichas o conserva más tras 16 rondas.",
+      "desde": 1850,
+      "motor": "tablero",
+      "modalidad": "yote"
+    },
+    {
+      "id": "tb_nim",
+      "nombre": "Nim de tres montones",
+      "origen": "Juegos matemáticos",
+      "reglas": "Elige un montón y retira de él tantas piedras como quieras, al menos una. El rival hace lo mismo. Gana quien se lleve la última piedra.",
+      "desde": 1902,
+      "motor": "tablero",
+      "modalidad": "nim"
+    },
+    {
+      "id": "tb_mancala",
+      "nombre": "Mancala de cuatro hoyos",
+      "origen": "Juegos de siembra de África y Asia",
+      "reglas": "Adaptación con graneros. Reparte las semillas de un hoyo una por una hacia el 4, luego en tu granero y del 1 al 4 del rival. Nunca siembres en su granero. Acabar en un hoyo propio vacío captura la semilla y las del hoyo opuesto si las hay. Tras 12 rondas o al vaciar una fila, cada cual suma su fila. Más semillas gana.",
+      "desde": 1940,
+      "motor": "tablero",
+      "modalidad": "mancala"
+    },
+    {
+      "id": "aurora_remo",
+      "nombre": "Remo de las campanas",
+      "origen": "Aurora, el delta de las campanas",
+      "reglas": "Hay tres canales. Elige la palada que te deje bajo la campana después de la corriente. Los diques te frenan en los extremos. Toca cuatro campanas en cinco paladas.",
+      "desde": 2186,
+      "motor": "aurora_fisico",
+      "modalidad": "remo"
+    },
+    {
+      "id": "aurora_concha",
+      "nombre": "Lanzamiento de conchas lunares",
+      "origen": "Aurora, Diques de nácar",
+      "reglas": "En cada una de tres mangas, lanza una concha y dale un segundo impulso. Suma las dos fuerzas y la marea. Acertar el blanco vale dos puntos y quedarse a una casilla vale uno. Consigue cinco puntos.",
+      "desde": 2186,
+      "motor": "aurora_fisico",
+      "modalidad": "concha"
+    },
+    {
+      "id": "aurora_raices",
+      "nombre": "Salto de raíces flotantes",
+      "origen": "Aurora, Jardines de ceniza",
+      "reglas": "Recorre seis plataformas y recoge diez semillas. La raíz baja da una semilla y recupera un impulso hasta tres. La alta gasta dos impulsos y da las semillas anunciadas. Escucha también las que vienen.",
+      "desde": 2186,
+      "motor": "aurora_fisico",
+      "modalidad": "raices"
+    },
+    {
+      "id": "aurora_soles",
+      "nombre": "Balón de tres soles",
+      "origen": "Aurora, Puerto de los tres soles",
+      "reglas": "Seis tiros a tres puertas. La iluminada vale dos puntos y las demás uno. La defensa bloquea la última puerta elegida. Una vez puedes curvar el balón para esquivarla. Suma diez puntos.",
+      "desde": 2186,
+      "motor": "aurora_fisico",
+      "modalidad": "soles"
+    },
+    {
+      "id": "aurora_eco",
+      "nombre": "Eco de la otra orilla",
+      "origen": "Aurora, el delta de las campanas",
+      "reglas": "Devuelve las voces del delta en orden inverso. El primer error termina esa serie. Gana dos de las tres series. El relato de la posición repite todas las voces.",
+      "desde": 2186,
+      "motor": "aurora_ingenio",
+      "modalidad": "eco"
+    },
+    {
+      "id": "aurora_nacar",
+      "nombre": "Escalera de nácar",
+      "origen": "Aurora, Diques de nácar",
+      "reglas": "Ordena cuatro perlas de menor a mayor intercambiando vecinas. Tienes un movimiento más que el mínimo necesario. Ganas al formar la escalera antes de agotar los movimientos.",
+      "desde": 2186,
+      "motor": "aurora_ingenio",
+      "modalidad": "nacar"
+    },
+    {
+      "id": "aurora_riego",
+      "nombre": "Riego de los jardines de ceniza",
+      "origen": "Aurora, Jardines de ceniza",
+      "reglas": "Las cuatro flores de la fila deben abrirse en cuatro turnos como máximo. Regar una flor cambia su estado y el de sus vecinas inmediatas. Las abiertas se cierran y las cerradas se abren.",
+      "desde": 2186,
+      "motor": "aurora_ingenio",
+      "modalidad": "riego"
+    },
+    {
+      "id": "aurora_sombras",
+      "nombre": "Sombras gemelas",
+      "origen": "Aurora, Puerto de los tres soles",
+      "reglas": "Dos lunas se disputan las sombras del puerto. En tu turno quita una sombra de una luna o una de cada luna. Juegas contra el farero. Quien quite la última gana.",
+      "desde": 2186,
+      "motor": "aurora_ingenio",
+      "modalidad": "sombras"
+    }
+  ]
+}

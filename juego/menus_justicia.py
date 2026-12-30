@@ -8,6 +8,7 @@ teclas: Intro adelanta, N repite, Tabulador dice el momento, F1 las teclas y Esc
 """
 from . import estres_personas as EP, trato_prision, tribunal_penal
 from .i18n import tr
+from . import identidad_hablada as IH
 import random
 import pygame
 
@@ -698,7 +699,7 @@ def hablar_preso(p, x):
                                 ayuda=tr("Fuera, te pasará encargos.") if x["oficio"] == "encargos" else tr("Fuera, entraría en tu banda.")))
         lista.append(Opcion(tr("Volver"), lambda: p.app.cerrar(m)))
         return lista
-    m = Menu(p.app, tr("Hablas con {nombre}, {apodo}. {c}").format(nombre=x["nombre"], apodo=x["apodo"], c=_may(confianza_txt(p.jus_confianza(x["id"])))), ops)
+    m = Menu(p.app, tr("Hablas con {nombre}, {apodo}. {c}").format(nombre=IH.describir(x["nombre"], x.get("genero")), apodo=x["apodo"], c=_may(confianza_txt(p.jus_confianza(x["id"])))), ops)
     p.app.abrir(m)
 
 

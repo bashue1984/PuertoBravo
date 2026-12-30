@@ -292,6 +292,8 @@ class BandaViva(Subsistema):
         """Una petición de uno de los tuyos: se dice entera (qué pide, hasta cuándo y qué puedes contestar) y queda en
         Notificaciones con su acción y en Lo que te piden los tuyos."""
         p = self.p
+        if tipo == "romance" and not NL.romance_permitido(p, f):
+            return None
         x = {"tipo": tipo, "id": f["id"], "n": f.get("n", ""), "otro": otro["id"] if otro else None, "texto": texto,
              "hasta": p.dia * 1440 + int(p.reloj) + AJ.entero("plazo_horas") * 60}
         x.update(kw)
@@ -511,6 +513,9 @@ class BandaViva(Subsistema):
             if f is None:
                 p.decir(self._acabar(x, AJ.frase("frases_cancelada", n=x.get("n") or tr("Quien te lo pedía"))))
                 continue
+            if x["tipo"] == "romance" and not NL.romance_permitido(p, f):
+                self._acabar(x, tr("Esa persona no está disponible."))
+                continue
             if int(x.get("hasta", 0)) >= ahora:
                 continue
             if x["tipo"] == "pelea" and o is not None:
@@ -556,6 +561,12 @@ class BandaViva(Subsistema):
     def menu_peticion(self, x, al_resolver=None):
         """Lo que se puede contestar a una petición: su texto entero de título, y cada respuesta."""
         p = self.p
+
+        if x["tipo"] == "romance" and not self.opciones_aviso(x):
+            self._acabar(x, tr("Esa persona no está disponible."))
+            if al_resolver:
+                al_resolver()
+            return
 
         def hacer(como):
             def h():

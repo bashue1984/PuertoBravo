@@ -116,6 +116,32 @@ def activo(p):
     return p.modo_adulto() and contenido.permite(p, "noches")
 
 
+def atraccion_contacto(p, pers):
+    """La pareja, la confianza y la lealtad no sustituyen las preferencias de ninguno."""
+    pid = pers.get("id")
+    if not pid or p.sis.amistades.solo_amigos(pid):
+        return False
+    actual = p.persona_social(pid)
+    if not actual:
+        return False
+    yo = p.cfg["mi_genero"]
+    for f in (pers, actual):
+        genero = f.get("genero")
+        if genero in ("h", "m", "x") and not p.me_atrae(genero):
+            return False
+        # Los contactos antiguos no tienen por qué haber indicado a quién buscan.
+        gustos = f.get("le_atraen")
+        if yo in ("h", "m") and isinstance(gustos, (str, list, tuple)) and yo not in gustos:
+            return False
+    # Brava Cita guarda el identificador del perfil, también en las partidas antiguas.
+    if actual.get("perfil"):
+        perfil = next((f for f in p.datos.get("perfiles_citas", ()) if f.get("id") == actual["perfil"]), {})
+        busca = perfil.get("le_gustan") or "todos"
+        if busca != "todos" and isinstance(busca, (str, list)) and p.vp_mi_genero() not in busca:
+            return False
+    return True
+
+
 def aviso_servidor(p):
     p.app.son("error")
     p.decir(tr("En un servidor en línea no se pueden proponer fantasías ni preguntar por los gustos de nadie."), True)
@@ -432,10 +458,10 @@ def contar_deseo(p, pid, pers):
     puedes proponer una noche; cuando ya te lo ha contado todo, un límite. Una vez al día, en persona o por teléfono."""
     if not activo(p):
         return aviso_servidor(p) if p.en_servidor else None
+    if pers.get("edad", 18) < 18 or not atraccion_contacto(p, pers):
+        return
     r = p.relacion(pid)
     n = pers["nombre"]
-    if pers.get("edad", 18) < 18:
-        return
     if p.hielo_ex(r):
         return p.decir(p.frase_hielo("charla", pers), True)
     if r["afinidad"] < AJ("preguntar_afinidad") and p.j.pareja != pid:
@@ -468,7 +494,7 @@ def contar_deseo(p, pid, pers):
 def propuesta_de_hoy(p, pid, pers):
     """A veces es la pareja quien propone la noche: una fantasía que le encanta, o una que le da curiosidad y ya te contó.
     Sale (o no) igual todo el día, y si le dices que hoy no, no insiste."""
-    if not activo(p) or pers.get("edad", 18) < 18:
+    if not activo(p) or pers.get("edad", 18) < 18 or not atraccion_contacto(p, pers):
         return None
     r = p.relacion(pid)
     it = intima(r)
@@ -490,11 +516,15 @@ def opcion_propuesta(p, pid, pers, fid, empezar):
     app = p.app
 
     def abrir():
+        if not atraccion_contacto(p, pers):
+            return
         p.son("susurro", cat="interfaz", vol=0.7)
         r = p.relacion(pid)
 
         def si():
             app.cerrar(m)
+            if not atraccion_contacto(p, pers):
+                return
             saber(r, fid, gusto(p, pid, pers, fid))
             empezar(fid, True)
 
@@ -517,6 +547,8 @@ def menu_fantasias(p, pid, pers, empezar):
     from .menus import Menu, Opcion
     if not activo(p):
         return aviso_servidor(p) if p.en_servidor else None
+    if not atraccion_contacto(p, pers):
+        return
     app = p.app
     n = pers["nombre"]
     MARCA = {"encanta": tr(", le encanta"), "curiosidad": tr(", le da curiosidad"), "no": tr(", no quiere")}
@@ -550,6 +582,8 @@ def menu_fantasias(p, pid, pers, empezar):
 def proponer(p, pid, pers, f, empezar, menu_fantasias_abierto=None):
     """Proponerle una fantasía: preguntándole antes, o sin preguntar. Si no quiere, es que no, y la noche sigue libre."""
     from .menus import Dialogo, Menu, Opcion
+    if not atraccion_contacto(p, pers):
+        return
     app = p.app
     n = pers["nombre"]
     r = p.relacion(pid)
@@ -558,6 +592,8 @@ def proponer(p, pid, pers, f, empezar, menu_fantasias_abierto=None):
 
     def responder(preguntado):
         app.cerrar(m)
+        if not atraccion_contacto(p, pers):
+            return
         g = gusto(p, pid, pers, fid)
         p.son("susurro", cat="interfaz", vol=0.6)
         if g == "no":

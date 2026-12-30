@@ -49,12 +49,13 @@ def _pueden(p, q, f, pid):
     return not pid or _relacion(p, pid)
 
 
-def _relacion(p, pid):
+def _relacion(p, pid, pers=None):
     r = p.j.relaciones.get(pid)
-    return bool(r and not p.mision and not r.get("sep") and not p.hielo_ex(r)
+    pers = pers or p.persona_social(pid)
+    return bool(r and pers and not p.mision and not r.get("sep") and not p.hielo_ex(r)
                 and (r.get("afinidad", 0) >= 55 or p.j.pareja == pid)
-                and not p.sis.amistades.solo_amigos(pid) and not p.sis.agresion_social.le_teme(pid)
-                and not encuentros.dias_de_planton(p, r) and not encuentros.retenida(p, p.persona_social(pid))
+                and noches.atraccion_contacto(p, pers) and not p.sis.agresion_social.le_teme(pid)
+                and not encuentros.dias_de_planton(p, r) and not encuentros.retenida(p, pers)
                 and not p.sis.esquiva.veto(pid, "noche") and r.get("hoy", {}).get("noche") != p.dia)
 
 
@@ -166,9 +167,9 @@ def chofer(p, pers, vigente):
                 or j.estrellas or v.vel or getattr(v, "alt", 0) or getattr(v, "profundidad", 0)
                 or v not in p.vehiculos or not HV._seguro(v, p.mundo)
                 or not noches.presencia_actual(p, pers=pers, solo_estado=True)
-                or j.relaciones.get(pid) is not r or not _relacion(p, pid)):
+                or j.relaciones.get(pid) is not r):
             return False
-        return j.pareja == pid or pers.get("genero") not in ("h", "m") or p.me_atrae(pers["genero"])
+        return _relacion(p, pid, pers)
 
     return [_propuesta(p, v, None, pers, pid, "parado", valido)] if valido() else []
 

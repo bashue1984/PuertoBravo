@@ -24,7 +24,7 @@ entrada es gratis y no se apuesta: el dinero lo arbitra él.
 from .i18n import tr, tr_servidor
 from . import tipos_lugar
 from .formato import euros
-from . import tipos_lugar
+from . import espiritu_estado, ingresos_juegos
 import math
 import random
 
@@ -269,6 +269,7 @@ class Estadio:
             d = self.j.estadio = {}
         if "inicio" not in d:                                    # la primera vez, en una partida nueva o en una antigua: la temporada empieza hoy
             d["inicio"] = int(self.dia)
+            d["proxima_jornada_patrocinio"] = 0
         d.setdefault("temporada", 1)
         d.setdefault("liga", 0)
         d.setdefault("fuerza", AJ("fuerza_inicial"))
@@ -605,6 +606,34 @@ class Estadio:
             euros=euros(cantidad), sel=self.est_seleccion_txt(sel, a, b), cuota=cuota_txt(cuota), cobro=euros(int(cantidad * cuota))), True)
         return True
 
+    def _est_patrocinios(self, st):
+        """El primer cierre de una partida antigua toma como base lo ya jugado."""
+        calendario = self.est_calendario()
+        n = len(calendario)
+        cursor = st.get("proxima_jornada_patrocinio")
+        nueva = type(cursor) is not int or not 0 <= cursor <= n
+        inicio = 0 if nueva else cursor
+        fin = inicio
+        while fin < n and self.est_jugada(fin):
+            fin += 1
+        if nueva and fin == n:
+            # Si se deben varias temporadas, la migración sigue hasta alcanzar la actual.
+            st.pop("proxima_jornada_patrocinio", None)
+            return
+        # No recuperar jornadas disputadas con los patrocinios desactivados.
+        st["proxima_jornada_patrocinio"] = fin
+        if (nueva or inicio == fin or self.en_servidor or ingresos_juegos._modo(self) != "todos"
+                or not activo(self) or not espiritu_estado.local(self)):
+            return
+        municipio = self.alc_pb()
+        equipos = self.est_equipos()
+        for k in range(inicio, fin):
+            for a, b in calendario[k]:
+                ga, gb = self.est_resultado(k, a, b)
+                resultado = "victoria" if ga > gb else "derrota" if ga < gb else "empate"
+                ingresos_juegos.liquidar(self, self.est_marcador(a, b, ga, gb), resultado,
+                                         local=equipos[a]["nombre"], rival=equipos[b]["nombre"], municipio=municipio)
+
     def est_resolver(self, decir=True):
         """Cobra las apuestas de los partidos ya jugados y, si la temporada ha terminado, la cierra. Devuelve lo dicho. En un
         servidor con liga no hace nada: las apuestas las paga él y la temporada la cierra él."""
@@ -632,6 +661,7 @@ class Estadio:
             else:
                 dicho.append(practica or AJ.frase("frases_apuesta_pierde", rival=rival, goles=goles_txt(ga, gb)))
         for _ in range(20):                                       # por si han pasado varias temporadas (una partida antigua, un viaje largo)
+            self._est_patrocinios(st)
             if not self._est_fin_temporada(dicho):
                 break
         if decir and dicho:
@@ -665,6 +695,8 @@ class Estadio:
         st["fuerza"] = round(max(20.0, min(99.0, fuerza)), 1)
         st["apoyo"] = 0.0
         st["temporada"] += 1
+        if "proxima_jornada_patrocinio" in st:
+            st["proxima_jornada_patrocinio"] = 0
         st["inicio"] = ultimo_dia + max(1, AJ.entero("descanso_dias")) - AJ.entero("primer_partido")
         st["vistos"] = []
         self.__dict__.get("_est_cache", {}).clear()

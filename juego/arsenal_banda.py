@@ -24,6 +24,7 @@ Subsistema p.sis.arsenal; el estado en j.arsenal (estado_evolucion.py). Los núm
 import random
 
 from .i18n import tr
+from . import identidad_hablada as IH
 from . import tiempo_juntos
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -544,7 +545,7 @@ class Arsenal(Subsistema):
         if f is not None:
             ops.append(Opcion(tr("Su ficha: hablar, invitarle, su tarea y su rango"), y_cierra(lambda: menu_miembro(p, f)), ayuda=tr("Lo mismo que desde el móvil, en Tu banda.")))
         ops.append(Opcion(tr("Volver"), lambda: app.cerrar(m), ayuda=tr("Vuelve atrás. También sirve Escape.")))
-        m = Menu(app, n, ops, intro=tr("Uno de los tuyos"))
+        m = Menu(app, IH.describir(n, (f or {}).get("g") or IH.genero(a)), ops, intro=tr("Uno de los tuyos"))
         app.abrir(m)
 
     def opciones_viaje(self, Opcion, cerrar_y):

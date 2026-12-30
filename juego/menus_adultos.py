@@ -2,6 +2,7 @@
 from . import efectos_personales, pacifismo, vinculos_encuentros as VE, higiene_citas
 from . import calidad_laboratorio as CL, materiales_inventario as MI
 from .i18n import tr
+from . import identidad_hablada as IH
 from .caja_articulos import CajaArticulos
 from . import produccion_catalogo as PC
 import random
@@ -246,6 +247,8 @@ def vida_social(p, directo=None):
                            + [Opcion(tr("Volver"), lambda: app.cerrar())]))
 
         def pedir():
+            if not noches.atraccion_contacto(p, pers):
+                return
             r = p.relacion(pid)
             if not en_persona():
                 app.son("error")
@@ -272,7 +275,8 @@ def vida_social(p, directo=None):
                 app.decir(respuesta + (" " + cambio if cambio else ""), True)
 
         def noche(actual=False, aseo_resuelto=False):
-            if p.j is not j or not p.modo_adulto() or not familia_cuidados.jugador_adulto(p) or not familia_cuidados.social_vivo(p, pid):
+            if (p.j is not j or not p.modo_adulto() or not familia_cuidados.jugador_adulto(p)
+                    or not familia_cuidados.social_vivo(p, pid) or not noches.atraccion_contacto(p, pers)):
                 return
             r = p.relacion(pid)
             if actual and not noches.presencia_actual(p, pers=pers):
@@ -319,6 +323,7 @@ def vida_social(p, directo=None):
 
                 def pueden_quedar():
                     return (p.j is j and not j.estrellas and not p.mision and familia_cuidados.social_vivo(p, pid)
+                            and noches.atraccion_contacto(p, pers)
                             and (not actual or noches.presencia_actual(p, pers=pers))
                             and (q is None or q in p.personas and not q.muerto and not q.hostil)
                             and (r["afinidad"] >= 55 or j.pareja == pid) and r.get("hoy", {}).get("noche") != p.dia)
@@ -339,7 +344,8 @@ def vida_social(p, directo=None):
 
             def valido():
                 return (p.j is j and p.modo_adulto() and familia_cuidados.jugador_adulto(p)
-                        and familia_cuidados.social_vivo(p, pid) and not p.sin_consentimiento(pers["nombre"])
+                        and familia_cuidados.social_vivo(p, pid) and noches.atraccion_contacto(p, pers)
+                        and not p.sin_consentimiento(pers["nombre"])
                         and not p.hielo_ex(r) and (r["afinidad"] >= 55 or j.pareja == pid)
                         and (not actual or noches.contexto_actual(p) == contexto
                              and noches.presencia_actual(p, pers=pers)))
@@ -441,7 +447,7 @@ def vida_social(p, directo=None):
                 mujer = pers.get("genero", "m" if pers["nombre"].lower().endswith(("a", "e")) and pers["id"] not in ("andres", "ibai") else "h") == "m"
                 oficio = suenos.desc_de(p, pers).split(".")[0].split(" de ")[0].split(" del ")[0].strip().lower()
                 f = fichas[pid] = {"nombre": pers["nombre"], "genero": "m" if mujer else "h", "edad": p.vs_edad_de(pers), "oficio": oficio or "vecino",
-                                   "caracter": "hablador", "confianza": 0, "frases": 0, "disponible": True, "le_atraen": "hm", "invitado": True,
+                                   "caracter": "hablador", "confianza": 0, "frases": 0, "disponible": True, "le_atraen": pers.get("le_atraen", "hm"), "invitado": True,
                                    "limosna": False, "presentado": True, "ofendido": False}
             nuevo = suenos.oficio_de(p, pers)                      # cumplió su sueño y cambió de oficio (suenos.py)
             if nuevo:
@@ -548,8 +554,10 @@ def vida_social(p, directo=None):
                                     ayuda=tr("Se viene contigo de verdad: te sigue a pie y sube al vehículo que lleves. Pasear, llevarle a comer, a un bar, al cine o a la feria le gusta y os acerca. "
                                           "Si te metes en líos con la policía, no. Una vez al día; dura como mucho tres horas del juego.")))
             adulto = p.modo_adulto()                             # sin el contenido para adultos: un beso, un baile, y nada de noches
-            atrae = (te_atrae(p, pers) and not p.sis.amistades.solo_amigos(pid)) or j.pareja == pid     # a quien no te atrae (Me atraen), o es solo amistad, como amistad
-            lista += [Opcion(GESTOS[g][0], exige(lambda g=g: p.gesto(pid, pers, g), coche="gesto" if g in ("baile", "masaje") else None), ayuda=tr("Un gesto de cariño, cara a cara. Hace falta cierta confianza, y cada uno se puede repetir una vez al día."))
+            atrae = noches.atraccion_contacto(p, pers)
+            lista += [Opcion(GESTOS[g][0], exige(lambda g=g: noches.atraccion_contacto(p, pers) and p.gesto(pid, pers, g),
+                                                 coche="gesto" if g in ("baile", "masaje") else None),
+                             ayuda=tr("Un gesto de cariño, cara a cara. Hace falta cierta confianza, y cada uno se puede repetir una vez al día."))
                       for g in GESTOS if atrae and (adulto or g in ("beso", "baile"))]
             if adulto and atrae:
                 lista += [
@@ -632,7 +640,7 @@ def vida_social(p, directo=None):
             p.relacion(pid)
             j.stats["conocidos"] = j.stats.get("conocidos", 0) + 1
             app.decir(tr('Te presentas a {nombre}. {desc}').format(nombre=(pers['nombre']), desc=suenos.desc_de(p, pers)), True)
-        mf = Menu(app, pers["nombre"], ops)
+        mf = Menu(app, pers["nombre"], ops, intro=IH.presentacion(pers))
         app.abrir(mf)
 
     def quitar_del_movil(pers):

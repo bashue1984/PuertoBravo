@@ -16,6 +16,13 @@ li { margin-bottom: .3em; }
 <h1>Handbuch zum Mod-Editor von Puerto Bravo</h1>
 <p>Der Mod-Editor ist ein eigenes Programm mit normalen Windows-Fenstern und -Steuerelementen, gemacht für die Bedienung mit Screenreader und Tastatur. Damit erstellst du alles, was ein Mod unterstützt, ohne eine einzige Zeile von Hand zu schreiben. Dieses Handbuch ist nach Überschriften gegliedert.</p>
 
+<section id="datos-festival-mundo">
+<h2>Sport, Spiele und Kultur</h2>
+<p>Vergib in allen drei Abschnitten eine feste <code>id</code>, einen Namen (<code>nombre</code>) und eine Herkunft (<code>origen</code>). Unter <code>desde</code> steht das Jahr des ersten lokalen Auftritts im Spiel. Für frühe Epochen sind negative Jahre möglich. Das Jahr muss nicht mit der historischen Erfindung übereinstimmen.</p>
+<p>Übernimm in <code>encuentros_mundo</code> die Kombination aus <code>motor</code> und <code>modalidad</code> von einem vorhandenen Spiel. Beschreibe in <code>reglas</code> kurz die Züge und das Spielziel.</p>
+<p>Lege in <code>sabores_mundo</code> und <code>relatos_mundo</code> den Preis <code>precio</code> fest und markiere Beiträge von Aurora mit <code>alien</code>. Gib für Speisen <code>hambre</code>, <code>sed</code>, <code>salud</code> und eine kurze Beschreibung unter <code>detalle</code> an. Ordne die <code>escenas</code> einer Vorstellung in der Reihenfolge der Wiedergabe an. Setze <code>motor</code> für Speisen auf <code>plato</code>, für Filme auf <code>cine</code> und für Livevorstellungen auf <code>escena</code>. Verwende 2 bis 20 Szenen.</p>
+<p>Für das Kitzeln gibt es eine eigene Spieloption. Lass es im Festivalkatalog weg.</p>
+</section>
 <section id="datos-fauna-reciclaje">
 <h2>Wildtiere, Fänge und Recycling</h2>
 <p>Lege in <code>fauna_viva</code> Lebensraum, Zeitraum, Beute-IDs und Portionen pro Tier fest. Null Portionen bedeutet ungenießbar. Trage in <code>plagas_interiores</code> für Gebäudeschädlinge, Bettwanzen, Reptilien und Feldschädlinge je eine Art-ID pro Zeile ein. Unter <code>saneamiento</code> stellst du Kilogramm pro Sack (<code>kg_bolsa</code>), Recyclingmenge je Charge (<code>lote_reciclaje</code>) und Verarbeitungstage für sauberen Bauschutt (<code>dias_aridos</code>) ein.</p>

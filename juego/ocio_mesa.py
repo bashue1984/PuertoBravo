@@ -16,7 +16,7 @@ Todo el contenido está en data/datos/ocio_mesa.json: los números y frases (oci
 sus reglas (juegos_mesa), los rivales (rivales_mesa) y los caracteres con sus frases (caracteres_mesa).
 """
 from .i18n import tr
-from . import alivio_actividades as AA
+from . import alivio_actividades as AA, contactos_vivos, patrocinios
 import random
 
 from .ajustes import Ajustes
@@ -174,7 +174,7 @@ def _rng_nivel(semilla):
 
 def rival_amigo(c):
     return {"id": "amigo", "nombre": c["nombre"], "genero": c.get("genero", "h"), "nivel": _rng_nivel("amigo" + str(c.get("nombre"))),
-            "caracter": "amistoso", "tipo": "amigo"}
+            "caracter": "amistoso", "tipo": "amigo", "ficha": c}
 
 
 def rival_acompanante(p):
@@ -490,7 +490,11 @@ def terminar(p, ctx, resultado, texto=""):
             elif tipo == "acompanante" and p.acompanante:
                 p.acompanante["puntos"] = int(p.acompanante.get("puntos", 0)) + AJ.entero("afinidad")
             elif tipo == "amigo":
-                c = next((y for y in p.j.conocidos if y.get("nombre") == x["nombre"]), None)
+                c = x.get("ficha")
+                if c is None:
+                    c = next((y for y in contactos_vivos.conocidos(p) if y.get("nombre") == x["nombre"]), None)
+                elif not contactos_vivos.vigente(p, c):
+                    c = None
                 if c is not None:
                     c["amistad"] = min(100, int(c.get("amistad", 0) or 0) + AJ.entero("amistad"))
                     c["ultimo"] = p.dia
@@ -500,6 +504,7 @@ def terminar(p, ctx, resultado, texto=""):
             p.cambiar_animo(AJ.entero("animo_familia"))
     if ctx.get("horas"):
         alivio = AA.pasar(p, float(ctx["horas"]), alivio)
+    partes.append(patrocinios.partida(p, ctx, resultado, juego_def(p, ctx["juego"]), mesa=True))
     if apuesta or resultado == "gana":
         partes.append(tr("Tienes {v}.").format(v=euros(p.j.dinero)))
     app.son("mision_ok" if resultado == "gana" else "mision_fallo" if resultado in ("pierde", "abandona") else "menu_ok", vol=0.6)

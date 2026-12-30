@@ -8,7 +8,7 @@ import pygame
 
 from . import mundo as M, tiempo_real
 from . import vehiculos_electricos as EL
-from . import trucos_juegos
+from . import trucos_juegos, patrocinios
 from . import vehicle_conversion
 
 
@@ -175,7 +175,8 @@ class TiroAlBlanco:
             txt += tr(' Premio de {premio} euros.').format(premio=(premio))
         else:
             txt += " " + (practica or tr("Con siete o más hay premio."))
-        p.decir(txt, True)
+        extra = "" if practica else patrocinios.cobrar(p, tr("Tiro al blanco en la feria"), "victoria" if premio else "derrota")
+        p.decir((txt + " " + extra).rstrip(), True)
 
     def actualizar(self, dt):
         self.t -= dt
@@ -268,7 +269,8 @@ class SimonSonoro:
             txt += tr(' Premio de {premio} euros.').format(premio=(premio))
         else:
             txt += " " + (practica or tr("Con cinco rondas hay premio."))
-        p.decir(txt, True)
+        extra = "" if practica else patrocinios.cobrar(p, tr("Memoria de sonidos"), "victoria" if premio else "derrota", deporte=False)
+        p.decir((txt + " " + extra).rstrip(), True)
 
     def actualizar(self, dt):
         self.t -= dt

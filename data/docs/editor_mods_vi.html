@@ -16,6 +16,13 @@ li { margin-bottom: .3em; }
 <h1>Cẩm nang trình chỉnh sửa mod Puerto Bravo</h1>
 <p>Trình chỉnh sửa mod là một chương trình riêng biệt, có các cửa sổ và điều khiển thông thường của Windows, được thiết kế để sử dụng với trình đọc màn hình và bàn phím. Với chương trình này, bạn có thể tạo mọi thứ mà một bản mod hỗ trợ mà không cần phải viết thủ công một dòng mã nào. Cẩm nang này được sắp xếp theo các đề mục.</p>
 
+<section id="datos-festival-mundo">
+<h2>Thể thao, trò chơi và văn hóa</h2>
+<p>Trong cả ba mục, đặt <code>id</code> cố định, tên <code>nombre</code> và nguồn gốc <code>origen</code> cho mỗi nội dung. Điền năm xuất hiện trong trò chơi vào <code>desde</code>. Có thể dùng năm âm cho thời cổ đại. Năm này có thể khác với năm phát minh trong lịch sử.</p>
+<p>Trong <code>encuentros_mundo</code>, chọn một cặp <code>motor</code> và <code>modalidad</code> từ trò chơi có sẵn. Viết ngắn gọn các nước đi và cách thắng trong <code>reglas</code>.</p>
+<p>Trong <code>sabores_mundo</code> và <code>relatos_mundo</code>, đặt giá <code>precio</code> và dùng <code>alien</code> cho nội dung từ Aurora. Với món ăn, nhập <code>hambre</code>, <code>sed</code>, <code>salud</code> và mô tả ngắn trong <code>detalle</code>. Với buổi diễn, sắp xếp <code>escenas</code> theo thứ tự phát. Trong <code>motor</code>, dùng <code>plato</code> cho món ăn, <code>cine</code> cho phim hoặc <code>escena</code> cho buổi diễn trực tiếp. Dùng từ 2 đến 20 cảnh.</p>
+<p>Trò cù nhau có tùy chọn riêng trong trò chơi. Không cần thêm vào danh mục lễ hội.</p>
+</section>
 <section id="datos-fauna-reciclaje">
 <h2>Động vật hoang dã, con vật bắt được và tái chế</h2>
 <p>Trong <code>fauna_viva</code>, đặt môi trường sống, khoảng năm, mã con mồi và số khẩu phần mỗi con. Số 0 nghĩa là không ăn được. Trong <code>plagas_interiores</code>, ghi mỗi dòng một mã loài cho sinh vật gây hại, rệp giường, bò sát ghé qua và sâu hại. Trong <code>saneamiento</code>, đặt số ki lô gam mỗi túi (<code>kg_bolsa</code>), quy mô mỗi mẻ tái chế (<code>lote_reciclaje</code>) và số ngày xử lý vụn xây dựng sạch (<code>dias_aridos</code>).</p>

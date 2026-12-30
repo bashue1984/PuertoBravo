@@ -8,8 +8,9 @@ una Escena (ciudad_viva.py): Intro adelanta, N repite, Tabulador dice el momento
 juegos de la consola tienen sus teclas (ayuda.TECLAS_CONSOLA). La lógica está en vida_protagonista.py.
 """
 from .i18n import tr
+from . import identidad_hablada as IH
 from . import alivio_actividades as AA
-from . import aparatos_casa, emisiones_alienigenas
+from . import aparatos_casa, canales_juegos, emisiones_alienigenas
 from .formato import euros as _euros
 import random
 
@@ -20,7 +21,7 @@ from . import vida_protagonista as V
 from .ciudad_viva import Escena
 from .menus import EntradaTexto, Menu, Opcion
 from .vida_protagonista import AJ
-from . import trucos_juegos
+from . import trucos_juegos, patrocinios
 from . import menus_vida as mv
 from . import estadio
 from . import menus_estadio
@@ -434,6 +435,7 @@ def salon(p, interior):
             lista.append(Opcion(tr("{n}: {d}").format(n=cn["nombre"], d=cn.get("desc", "")).rstrip(": "), (lambda cn=cn: canal(p, l, cn, pers, sofa)),
                                 ayuda=_ayuda_canal(cn)))
         lista += emisiones_alienigenas.opciones(p, "salon", l)
+        lista += canales_juegos.opciones(p, "salon", l)
         d = p.vp()
         if d["consola"]:
             lista.append(Opcion(tr("Jugar a la consola"), lambda: menu_consola(p, l, pers), ayuda=tr("Tus juegos, de oído. Media hora que sube el ánimo.")))
@@ -486,6 +488,9 @@ def _animo_tele(p, que, cuanto, sofa):
 def noticias(p, cn, pers, sofa):
     recibo = AA.preparar(p)
     lista = p.vp_noticias()
+    titular = canales_juegos.titular(p)
+    if titular:
+        lista = [titular] + [t for t in lista if t != titular][:max(0, AJ.entero("noticias_n") - 1)]
 
     def fin():
         AA.terminar(p, AA.pasar(p, AJ("tele_horas") / 2, recibo))                     # el informativo, media «tele» (el número, en el editor: 1.8.3)
@@ -523,6 +528,9 @@ def concurso(p, cn, pers, sofa):
         return f
 
     def fin():
+        if marcador.get("cerrado"):
+            return
+        marcador["cerrado"] = True
         AA.terminar(p, AA.pasar(p, AJ("concurso_horas"), recibo))
         p.j.stats["concursos"] = p.j.stats.get("concursos", 0) + 1
         _animo_tele(p, "concurso", AJ("concurso_animo") * max(1, marcador["bien"]), sofa)
@@ -542,6 +550,11 @@ def concurso(p, cn, pers, sofa):
                     p.dar_dinero(AJ.entero("concurso_premio"))
                     p.j.stats["concursos_ganados"] = p.j.stats.get("concursos_ganados", 0) + 1
                     partes.append(AJ.frase("frases_concurso_premio", euros=AJ.entero("concurso_premio")))
+        if not practica:
+            resultado = "victoria" if marcador["bien"] == len(preguntas) else "derrota"
+            extra = patrocinios.cobrar(p, tr("Concurso de televisión"), resultado, deporte=False)
+            if extra:
+                partes.append(extra)
         c.final = " ".join(partes)
     c = Escena(p, tr("{n}, el concurso").format(n=cn["nombre"]), al_acabar=fin)
     c.al_salir = lambda: p.pasar_horas(0.25)
@@ -711,6 +724,10 @@ class _JuegoConsola:
             if AJ.entero("record_animo"):
                 p.cambiar_animo(AJ.entero("record_animo"))
         if not salir:
+            if not practica and (gana is False or self.ronda >= self.rondas):
+                resultado = ("derrota" if gana is False else "victoria" if hasattr(self, "vidas")
+                             else patrocinios.clasificar(self.puntos * 2, self.rondas))
+                partes.append(patrocinios.cobrar(p, self.jg["nombre"], resultado, deporte=False))
             self.app.son("consola_victoria", vol=0.7)
             if _una_vez(p, "consola"):
                 p.cambiar_animo(AJ("consola_animo"))
@@ -1359,7 +1376,7 @@ def hablar_protagonista(p, q):
 
     def cambiar():
         cambiar_a(p, o, aqui=True)
-    m = Menu(app, tr("Con {n}").format(n=n), [
+    m = Menu(app, tr("Con {n}").format(n=IH.describir(n, jd.get("genero"))), [
         Opcion(tr("Charlar"), charlar, ayuda=tr("Os contáis cómo os va.")),
         *tiempo_juntos.con_persona(p, lambda: m, q, nombre=n),
         Opcion(tr("Darle 50 euros"), dar(50), ayuda=tr("Lo que le des, lo tendrá cuando lleves su vida.")),

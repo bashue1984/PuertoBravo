@@ -2,6 +2,7 @@
 import random
 
 from . import conservacion_urbana as CU, estado_redes as ER, estres_personas as EP, redes_urbanas as R, saneamiento
+from . import patrocinios
 from .formato import euros
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -167,7 +168,13 @@ class Actividad(Menu):
         v.p.son("aplausos", cat="interfaz", pan=(lado - 1) * .7)
         self.app.cerrar(self)
         v.descansar()
-        v.cerrar_turno(tr("Fin de la actividad. Ganas {n} cupones.").format(n=premio), .25)
+        texto = tr("Fin de la actividad. Ganas {n} cupones.").format(n=premio)
+        if self.modo != "paseo":
+            extra = patrocinios.cobrar(v.p, tr(self.acto["nombre"]), "victoria" if self.aciertos >= 2 else "derrota",
+                                        deporte=self.modo != "memoria")
+            if extra:
+                texto += " " + extra
+        v.cerrar_turno(texto, .25)
 
 
 def _vigente(p, j, mundo):

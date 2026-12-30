@@ -16,6 +16,13 @@ li { margin-bottom: .3em; }
 <h1>Manual do editor de mod Puerto Bravo</h1>
 <p>O editor de mod é um programa separado, com janelas e controles normais do Windows, projetado para ser usado com um leitor de tela e um teclado. Com ele você cria tudo que um mod suporta sem escrever uma única linha à mão. Este manual está organizado por títulos.</p>
 
+<section id="datos-festival-mundo">
+<h2>Esportes, jogos e cultura</h2>
+<p>Nas três seções, dê a cada entrada um <code>id</code> estável, um <code>nombre</code> e uma origem em <code>origen</code>. Em <code>desde</code>, indique o ano em que aparece no jogo. Você pode usar um ano negativo para épocas antigas. O ano pode diferir da data histórica da invenção.</p>
+<p>Em <code>encuentros_mundo</code>, use uma combinação de <code>motor</code> e <code>modalidad</code> de um jogo existente. Escreva em <code>reglas</code> uma explicação breve das jogadas e de como vencer.</p>
+<p>Em <code>sabores_mundo</code> e <code>relatos_mundo</code>, defina <code>precio</code> e use <code>alien</code> para entradas de Aurora. Para os pratos, preencha <code>hambre</code>, <code>sed</code>, <code>salud</code> e uma breve descrição em <code>detalle</code>. Para as apresentações, coloque as <code>escenas</code> na ordem de reprodução. Em <code>motor</code>, use <code>plato</code> para comida, <code>cine</code> para filmes ou <code>escena</code> para apresentações ao vivo. Inclua de 2 a 20 cenas.</p>
+<p>As cócegas têm uma opção própria no jogo. Deixe essa brincadeira fora do catálogo do festival.</p>
+</section>
 <section id="datos-fauna-reciclaje">
 <h2>Fauna, capturas e reciclagem</h2>
 <p>Em <code>fauna_viva</code>, defina o ambiente, os anos, os identificadores das presas e as porções por animal. Zero porções indica que não é comestível. Em <code>plagas_interiores</code>, digite um identificador de espécie por linha para pragas, percevejos, répteis visitantes e pragas agrícolas. Em <code>saneamiento</code>, ajuste os quilos por saco (<code>kg_bolsa</code>), o tamanho do lote de reciclagem (<code>lote_reciclaje</code>) e os dias para processar o entulho limpo (<code>dias_aridos</code>).</p>

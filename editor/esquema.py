@@ -2089,6 +2089,8 @@ esquema_proveedores.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_arena_aurora, esquema_carreras_epocas, esquema_flota_viajera, esquema_hogar_aurora  # noqa: E402
 esquema_arena_aurora.agregar(ESQUEMAS, SECCIONES)
 esquema_carreras_epocas.agregar(ESQUEMAS, SECCIONES)
+from . import esquema_festival  # noqa: E402
+esquema_festival.agregar(ESQUEMAS, SECCIONES)
 esquema_flota_viajera.agregar(ESQUEMAS, SECCIONES)
 esquema_hogar_aurora.agregar(ESQUEMAS, SECCIONES)
 from . import esquema_cuaderno_campo, esquema_estudio_natural, esquema_excavaciones  # noqa: E402
