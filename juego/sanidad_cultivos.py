@@ -24,7 +24,7 @@ servidor va con la parcela, en la capacidad «vida». Subsistema p.sis.sanidad_c
 """
 import random
 
-from . import contenido, botanica_comunidad
+from . import cadena_trofica, contenido, botanica_comunidad, plagas_interiores
 from . import trabajos_mundo as TM
 from .ajustes import Ajustes
 from .cultivo import num
@@ -163,7 +163,7 @@ class SanidadCultivos(Subsistema):
             if self._azar.random() * 100 < pct:
                 st.plaga, st.plaga_vista = AJ("plaga_inicio"), False
                 self._stat("plagas")
-        return ajuste
+        return ajuste + cadena_trofica.cultivo(self.p) * f
 
     def dia_sin_cultivo(self):
         """Un día de la parcela sin sembrar: el abono verde que acaba de crecer se entierra."""
@@ -193,16 +193,18 @@ class SanidadCultivos(Subsistema):
         puntos = min(AJ("abono_max_ciclo") - float(self.st.abono_ciclo or 0), 100.0 - self.fert())
         return max(0, int(puntos * AJ.entero("abono_kg_punto")))
 
-    def abonar(self, kilos, origen="estiercol"):
+    def abonar(self, kilos, origen="estiercol", *, automatico=False):
         """Echa abono en la parcela: sube la fertilidad (y, con el cultivo en pie, algo de salud). origen: «estiercol» (el de tu
         ganado), «compra» (el de la cooperativa), «compost», «mantillo» (el de tu bosque, silvicultura.py) o «lodo» (el del fondo de tu
         estanque, acuicultura.py). Dice lo que pasa y devuelve los kilos que se han usado (lo demás
-        se queda donde estaba): quien lo llama solo quita esos."""
+        se queda donde estaba): quien lo llama solo quita esos. Con automatico la cuadrilla hace el trabajo al cambiar
+        de día, sin avanzar otra vez el reloj ni interrumpir al jugador."""
         if not self.si() or not self.p.parcela_tiene():
             return 0
         usados = min(max(0, int(kilos)), self.cabe_abono())
         if usados <= 0:
-            self.p.decir(AJ.frase("frases_abono_tope"), True)
+            if not automatico:
+                self.p.decir(AJ.frase("frases_abono_tope"), True)
             return 0
         puntos = usados / max(1.0, AJ("abono_kg_punto"))
         self._sumar_fert(puntos)
@@ -211,9 +213,10 @@ class SanidadCultivos(Subsistema):
         if pa.get("cultivo"):
             pa["salud"] = min(TM.tope(pa), float(pa.get("salud", 100)) + puntos * AJ("abono_salud"))
         self._stat("kilos_abono", usados)
-        self.p.pasar_horas(AJ("abono_horas"))
-        self.p.son(AJ.sonido("sonidos_abonar", self._azar), cat="interfaz")
-        self.p.decir(AJ.frase("frases_abonar", kilos=usados, origen=ORIGEN.get(origen, ORIGEN["compost"]), fert=int(self.fert())), True)
+        if not automatico:
+            self.p.pasar_horas(AJ("abono_horas"))
+            self.p.son(AJ.sonido("sonidos_abonar", self._azar), cat="interfaz")
+            self.p.decir(AJ.frase("frases_abonar", kilos=usados, origen=ORIGEN.get(origen, ORIGEN["compost"]), fert=int(self.fert())), True)
         return usados
 
     def comprar_abono(self):
@@ -375,6 +378,7 @@ class SanidadCultivos(Subsistema):
             out.append(Opcion(tr("Inspeccionar el cultivo: {h} hora").format(h=AJ.entero("inspeccion_horas")), hacer(self.inspeccionar), callado=True,
                               ayuda=tr("Una vez al día. Encuentra la plaga cuando todavía es pequeña; si no, solo la notas cuando ya está extendida.")))
             if self.plaga() > 0 and self.st.plaga_vista:
+                out.extend(plagas_interiores.parcela(self))
                 out.append(Opcion(tr("Tratar la plaga en ecológico: {e}").format(e=euros(AJ.entero("eco_precio"))), hacer(lambda: self.tratar(False)), callado=True,
                                   ayuda=tr("Insectos que se comen la plaga y jabón potásico. Barato y no daña el suelo, pero no siempre acaba con ella: a veces hay que repetir.")))
                 out.append(Opcion(tr("Tratar la plaga con químico: {e}").format(e=euros(AJ.entero("quimico_precio"))), hacer(lambda: self.tratar(True)), callado=True,

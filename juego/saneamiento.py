@@ -5,18 +5,14 @@ al turno y al vehículo con que se empezó. Al abandonar se ceden a la cuadrilla
 """
 import math
 
-from . import alivio_actividades, maquinas_limpieza as ML, posesion_estado, espiritu_estado, productos_limpieza
-from .ajustes import Ajustes
-from .estado_redes import disponible, punto, zona
+from . import alivio_actividades, maquinas_limpieza as ML, posesion_estado, productos_limpieza
+from . import cubos_edificios, reciclaje_local
+from .estado_redes import punto, zona
 from .formato import euros
 from .i18n import tr
 from .menus import Menu, Opcion
+from .saneamiento_aj import AJ, activo
 from .saneamiento_red import BOCAS, CAMARAS, Galeria, NOMBRES
-
-AJ = Ajustes("saneamiento", {
-    "capacidad": 6, "acumulacion": 2, "minutos": 5, "paga": 15,
-    "radio": 8, "radio_vehiculo": 12,
-})
 
 CUBOS = ("contenedor", "contenedor_2", "contenedor_3")
 LUGARES = {
@@ -64,11 +60,6 @@ AYUDA = {
     "aspirar": tr("Quita el polvo de las alfombras del vestíbulo con una aspiradora."),
     "pulir": tr("Limpia y abrillanta las baldosas del vestíbulo con una pulidora o fregadora."),
 }
-
-
-def activo(p):
-    return (disponible(p) and p.j.salud > 0 and espiritu_estado.puede_actuar(p)
-            and not espiritu_estado.en_espiritu(p) and not posesion_estado.activa(p))
 
 
 def _cantidad(d, k, defecto=0):
@@ -214,11 +205,39 @@ def _cobrar(p, t):
     tarea = t["tarea"]
     oficio = OFICIO.get(tarea, tarea)
     paga = round(t["hecho"] * AJ("paga") * p.mult_trabajo(oficio))
+    clasificacion = descargar(p, t)
     p.terminar_trabajo(None)
     p.dar_dinero(paga)
     p.servicio_hecho(oficio, OFICIOS[oficio], base_pension=paga)
     p.son("mision_ok", cat="interfaz")
-    return tr("Turno terminado. {trabajo}. Cobras {paga}.").format(trabajo=TAREAS[tarea], paga=euros(paga))
+    texto = tr("Turno terminado. {trabajo}. Cobras {paga}.").format(trabajo=TAREAS[tarea], paga=euros(paga))
+    return " ".join(filter(None, (texto, clasificacion)))
+
+
+def descargar(p, t):
+    if (t.get("tarea") != "basura" or not t.get("hecho") or t.get("descargado")
+            or not p.cfg.v.get("recogida_selectiva", True) or not _mismo(p, t)
+            or t["ruta"] or not _cerca(p, "vertedero")):
+        return ""
+    carga = t.get("clasificacion", {})
+    mensaje = reciclaje_local.entregar(p, **carga)
+    if mensaje:
+        t["descargado"] = True
+    return mensaje
+
+
+def _clasificar(p, t, lugar, n):
+    """Las bolsas identificadas conservan su destino. El separador distribuye el resto del contenido de calle."""
+    pendientes = _estado(p).get("depositos", {}).get(lugar, {})
+    carga = t.setdefault("clasificacion", dict.fromkeys(cubos_edificios.CLASES, 0))
+    for k in carga:
+        conocido = min(n, pendientes.get(k, 0))
+        if conocido:
+            pendientes[k] -= conocido
+            carga[k] += conocido
+            n -= conocido
+    for i in range(n):
+        carga[cubos_edificios.CLASES[(t["hecho"] + i) % len(carga)]] += 1
 
 
 def _trabajar(p, t, maquina, camara=None):
@@ -245,6 +264,9 @@ def _trabajar(p, t, maquina, camara=None):
     if n <= 0 or not ML.consumir(p, maquina["id"]):
         return ""
     d[lugar] -= n
+    if tarea == "basura":
+        # Las bolsas retiradas dejan el cubo incluso si se apaga la opción a mitad del turno.
+        _clasificar(p, t, lugar, n)
     t["hecho"] += n
     t["pendiente"][lugar] -= n
     if not t["pendiente"][lugar]:
@@ -281,8 +303,11 @@ def usar(p, ident):
         p.decir(texto, True)
     return True
 
-def _sumar(p, tarea, lugar):
+def _sumar(p, tarea, lugar, clase=None):
     d = _estado(p)[tarea]
+    if clase and d[lugar] < AJ.entero("capacidad") and p.cfg.v.get("recogida_selectiva", True):
+        conocidos = _estado(p).setdefault("depositos", {}).setdefault(lugar, {})
+        conocidos[clase] = conocidos.get(clase, 0) + 1
     d[lugar] = min(max(1, AJ.entero("capacidad")), d[lugar] + 1)
 
 
@@ -292,7 +317,7 @@ def bolsa_casa(p):
         if _estado(p)["basura"][k] >= AJ.entero("capacidad"):
             _sumar(p, "barrer", RUTAS["barrer"][CUBOS.index(k)])
         else:
-            _sumar(p, "basura", k)
+            _sumar(p, "basura", k, "resto")
 
 
 def cisterna(p):
@@ -306,7 +331,7 @@ def _tirar(p, k):
     if _estado(p)["basura"][k] >= AJ.entero("capacidad"):
         p.decir(tr("El cubo está lleno. Busca otro o empieza la recogida."), True)
     elif p.limpieza_estado()["bolsa"]:
-        _sumar(p, "basura", k)
+        _sumar(p, "basura", k, "reciclables")
         p.limpieza_vaciar_bolsa(False)
 
 
@@ -460,6 +485,9 @@ def abrir(p):
                                         ayuda=tr("Entregas la bolsa sin cobrar, como buena acción. Ocupa un sitio en el cubo.")))
         filas.append(Opcion(tr("Localizar cubos, alcantarillas y lugares de trabajo"), lambda: _mapa(p),
                             ayuda=tr("Elige el destino. Al llegar, abre de nuevo Saneamiento para bajar o utilizar el equipo.")))
+        if informe := cubos_edificios.resumen(p):
+            filas.append(Opcion(informe, ayuda=tr("Consulta el último recorrido del camión municipal.")))
+        filas.extend(reciclaje_local.opciones(p))
         filas.append(ML.opcion(p))
         filas.append(productos_limpieza.inventario(p))
         if not t:

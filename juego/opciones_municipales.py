@@ -9,6 +9,8 @@ def seccion_ciudad(seccion, si_no, catastrofes):
                      tr("Los faroleros hacen su ronda al anochecer y al amanecer. Las farolas eléctricas dependen de la red pública.")))
     ops.append(si_no("servicios_urbanos", tr("Servicios urbanos y suministros"),
                      tr("Redes, averías, instalaciones propias, saneamiento y turnos de limpieza. Sin conexión. Al desactivarlo no hay cortes.")))
+    ops.append(si_no("recogida_selectiva", tr("Recogida selectiva y compostaje"),
+                     tr("Activa los cubos de cada edificio, la recogida municipal y el aprovechamiento de los residuos. Requiere los servicios urbanos.")))
     ops.append(si_no("fauna_poblados", tr("Fauna en los poblados"),
                      tr("Los animales desplazados llegan a los asentamientos. Puedes alimentarlos o llamar al rescate. Requiere los servicios urbanos.")))
     ops.append(si_no("fenomenos_locales", tr("Fenómenos naturales y crisis"),

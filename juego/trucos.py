@@ -88,6 +88,7 @@ TIPOS = {
     "legado_epocas": (I, "solo"),
     "todos_hechizos": (I, "solo"),
     "poderes_compatibles": (I, "solo"),
+    "reciclaje_total": (I, "solo"),
     "electricidad_infinita": (I, "solo"),
     "internet_infinito": (I, "solo"),
     "construccion_instantanea": (I, "solo"),

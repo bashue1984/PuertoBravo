@@ -10,7 +10,7 @@ import math
 import uuid
 
 from . import impactos_urbanos as IU
-from . import comercio_catalogo, bano, cafeina, nevera_familiar, servicios_calle as SC
+from . import comercio_catalogo, comercio_fauna, bano, cafeina, nevera_familiar, servicios_calle as SC
 from .partida_local import local
 from . import estres_personas as EP, nucleo_estado as NE, nucleo_espiritu as NS
 from .entidades import Persona
@@ -441,7 +441,7 @@ def _planear(p, q, destino=None, *, sin_ofertas=None):
 
 def _entrar(p, q):
     a = q.necesidades_npc
-    if a.get("recibo_comercio") and a.get("fase") != "camino":
+    if a.get("fase") != "camino" and (a.get("recibo_comercio") or a.get("oferta", {}).get("especialidad")):
         return False
     l = p.mundo.lugares.get(a.get("lugar"))
     if not l or not _abierto_para(p, l, a.get("necesidad")) or q.dist(l.x, l.y) > 2.5:
@@ -474,6 +474,7 @@ def _entrar(p, q):
         bolsillo["dinero"] = max(0, int(_num(bolsillo.get("dinero"))) - precio)
         if hasattr(q, "dinero"):
             q.dinero = max(0, int(_num(q.dinero)) - precio)
+    comercio_fauna.guarnicion(p, l, oferta)
     a.update(fase="cuidado", restante=oferta["minutos"], pagado=precio)
     if oferta.get("socorro"):
         q.necesidades_ayuda_dia = p.dia
@@ -875,7 +876,6 @@ def restaurar(p, aislados=False):
             continue
         cuerpo = r.get("cuerpo", {})
         if isinstance(cuerpo, dict) and isinstance(cuerpo.get("ciclo_vida"), dict):
-            from . import ciclo_vida
             cuerpo["ciclo_vida"] = ciclo_vida.canonico(p, cuerpo["ciclo_vida"])
         if isinstance(cuerpo, dict) and (cuerpo.get("desaparecido") or cuerpo.get("ciclo_vida", {}).get("desaparecido") or cuerpo.get("ciclo_vida", {}).get("muerto")):
             continue

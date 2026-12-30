@@ -13,6 +13,9 @@ def aplicar(esquemas, secciones):
         ("paga", tr("Sueldo base por unidad retirada, en euros"), 15, 10000),
         ("radio", tr("Distancia de trabajo a pie, en metros"), 8, 50),
         ("radio_vehiculo", tr("Distancia de trabajo en vehículo, en metros"), 12, 50),
+        ("kg_bolsa", tr("Kilos de materia orgánica por bolsa"), 4, 100),
+        ("lote_reciclaje", tr("Unidades por lote de reciclaje, incluido un rechazo"), 4, 100),
+        ("dias_aridos", tr("Días para triturar escombros limpios"), 2, 365),
     ):
         campos.append(dict(k=k, e=nombre, t="entero", minimo=1, maximo=maximo, defecto=defecto, ayuda=nombre))
     esquemas["ajuste_saneamiento"] = dict(titulo=titulo, campos=campos)

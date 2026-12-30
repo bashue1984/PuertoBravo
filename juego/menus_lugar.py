@@ -2,7 +2,7 @@
 
 Sale de juego/menus_juego.py (issue 102, 1.8.5). menus_juego lo vuelve a importar: todo se llama como antes."""
 from . import impactos_urbanos as IU
-from . import aparatos_casa, afecto_cotidiano as AC, trato_universal
+from . import aparatos_casa, afecto_cotidiano as AC, trato_universal, plagas_interiores, cubos_edificios
 from . import premisas_identidad as PI, menus_operacion_negocio as MON, negocio_legalidad as NL
 from . import contenido
 from . import estres_personas as EP
@@ -64,6 +64,7 @@ from . import ocio_mesa
 from . import escuelas, pecios
 from . import limpieza as L
 from . import cafeina, carta_acuicola
+from .comedor_local import comprar as _comprar_comida
 from . import mudanza
 from . import guardar_escaso
 from . import convivencia, domicilio, laboratorio
@@ -114,6 +115,8 @@ def _ampliar_edificio(p, l, menu, *, ocio_abierto=False):
         ampliar_menu(menu, "recompra_encargado", lambda: recompra_encargado.opciones(p, sede, menu))
     # Los turnos de las áreas ya los aporta oficios_jugados.extras, incluso al refrescar el menú.
     ampliar_menu(menu, "trato_universal", lambda: trato_universal.opciones_lugar(p, l, menu))
+    ampliar_menu(menu, "plagas_interiores", lambda: plagas_interiores.opciones_lugar(p, l, menu))
+    ampliar_menu(menu, "cubos_edificios", lambda: cubos_edificios.opciones_lugar(p, l, menu))
     ampliar_menu(menu, "salud_social", lambda: p.sis.salud_social.opciones_lugar(l))
     ampliar_menu(menu, "produccion_sustancias", lambda: p.sis.produccion_sustancias.opciones_lugar(l))
     ampliar_menu(menu, "apoyos_movilidad", lambda: p.sis.apoyos_movilidad.opciones_lugar(l))
@@ -449,45 +452,6 @@ def _menu_lugar(p, l, ops, intro=None):
 def _sitio_naturaleza(p, l):
     """Un camino, un prado, la ribera, la espesura, las dunas o una cuadra: lo que se hace lo ponen los subsistemas (naturaleza y deportes)."""
     _menu_lugar(p, l, [Opcion(l.desc or l.nombre, ayuda=tr("Cómo es este sitio. Intro lo vuelve a leer."))])
-
-
-def _comprar_comida(p, c, factor=1.0, *, cobrar=None):
-    """Comer o beber en el local. Lo de una carta (vida.json, cartas) dice en los datos cuánta hambre y cuánta sed quita;
-    lo de la lista general de comidas, solo la salud, y el hambre la quita el comer."""
-    de_carta = "hambre" in c or "sed" in c
-    bebida = c.get("tipo") == "bebida"
-
-    def f():
-        alivio = EP.preparar_alivio(p)
-        precio = int(c["precio"] * factor)
-        j = p.j
-        if de_carta:
-            apetece = p.vida_realista() and ((j.hambre >= 15 and c.get("hambre", 0) > 0) or (j.sed >= 15 and c.get("sed", 0) > 0))
-        else:
-            apetece = p.vida_realista() and j.hambre >= 15           # con vida realista se come por hambre, aunque la salud esté entera
-        apetece = apetece or (cafeina.unidades(c) > 0 and cafeina.activo(p))     # un café se toma sin sed (cafeina.py, 1.8.4)
-        if j.salud >= j.salud_max and not apetece and not TS.alimentacion_libre(p, comida=not bebida):
-            if not p.vida_realista():
-                p.app.decir(tr("No tienes hambre: tu salud está al máximo."), True)
-            elif bebida:
-                p.app.decir(tr("Ahora no tienes sed. La tecla V te dice cómo vas de hambre, de sed y de sueño."), True)
-            else:
-                p.app.decir(tr("Ahora no tienes hambre. La tecla V te dice cómo vas de hambre y de sueño."), True)
-            return
-        if (cobrar or p.pagar)(precio):
-            j.salud = min(j.salud_max, j.salud + c.get("salud", 0))
-            if de_carta:
-                p.mez.sonar("beber" if bebida else "comer", cat="interfaz")      # sin el hambre de serie de p.son: la dicen los datos
-                p.tomar(c.get("hambre", 0), c.get("sed", 0))
-            else:
-                p.son("comer", cat="interfaz")
-            cafe = cafeina.tomar(p, c)                           # el café, el té o la bebida energética (cafeina.py, 1.8.4)
-            p.sis.salud.al_comer(c, getattr(p, "_local", None))      # lo de un puesto de la calle a veces sienta mal (salud.py)
-            EP.aliviar_actividad(p, alivio)
-            if not bebida:
-                AC.comida(p, alivio)
-            p.app.decir(tr('{nombre}. Salud {int}.{hambre}').format(nombre=(c['nombre']), int=(int(j.salud)), hambre=(p.necesidades_txt())) + cafe, True)
-    return f
 
 
 def carta_de(p, l):

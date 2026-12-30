@@ -1,7 +1,7 @@
 """Fábricas de cada localidad. Se procesa una tanda en persona y se conserva cada lote hasta su venta o recogida."""
 from collections import Counter
 
-from . import comida_lotes as CL, ganaderia, redes_urbanas as R, saneamiento
+from . import comida_lotes as CL, comercio_fauna, ganaderia, redes_urbanas as R, saneamiento
 from .estado_redes import SITIOS
 from .formato import euros
 from .i18n import tr
@@ -158,8 +158,9 @@ def _menu(p, d):
             return filas + [Opcion(motivo, ayuda=motivo)]
         if not _cerca(p, d):
             return filas
+        envios = comercio_fauna.envios(p, k)
         if k not in _propias(p):
-            return filas + [Opcion(tr("Comprar por {e}").format(e=euros(d["precio"])), hacer(comprar), ayuda=d["desc"])]
+            return filas + [Opcion(tr("Comprar por {e}").format(e=euros(d["precio"])), hacer(comprar), ayuda=d["desc"])] + envios
         fabrica = _propias(p)[k]
         filas.append(Opcion(tr("Tandas realizadas, {n}. Horas por tanda, {h}").format(n=fabrica["tandas"], h=d["horas"]), ayuda=d["desc"]))
         if k == "f_matadero":
@@ -169,7 +170,7 @@ def _menu(p, d):
                     filas.append(Opcion(tr("Sacrificar {animal} de la granja").format(animal=ganaderia.cuantos(sp, 1)), hacer(sacrificar, sp["id"]), ayuda=d["desc"]))
             if len(filas) == 2:
                 filas.append(Opcion(tr("Trae ganado adulto de tu granja."), ayuda=d["desc"]))
-            return filas + _empleo(p, d, hacer)
+            return filas + envios + _empleo(p, d, hacer)
         requisitos = ", ".join(tr("{nombre}, {n}").format(nombre=p.producto(i)["nombre"], n=n) for i, n in Counter(d["ingredientes"]).items())
         filas.append(Opcion(tr("Producir una tanda con lo que llevas. {ingredientes}").format(ingredientes=requisitos), hacer(producir), ayuda=d["desc"]))
         if k in ("f_carne", "f_leche"):
@@ -182,7 +183,7 @@ def _menu(p, d):
             filas.append(Opcion(tr("Recoger {lote}").format(lote=p.lote_txt(lote)), hacer(retirar, lote, False), ayuda=tr("Te llevas lo que quepa. Lo demás se queda aquí.")))
             filas.append(Opcion(tr("Vender {lote} por {e}").format(lote=p.lote_txt(lote), e=euros(lote["n"] * d["venta"])),
                                 hacer(retirar, lote, True), ayuda=tr("Cobra por el lote entero y lo retira del almacén.")))
-        return filas + _empleo(p, d, hacer)
+        return filas + envios + _empleo(p, d, hacer)
     m = Menu(app, nombre, opciones, intro=d["desc"])
     app.abrir(m)
 

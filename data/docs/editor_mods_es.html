@@ -16,6 +16,11 @@ li { margin-bottom: .3em; }
 <h1>Manual del editor de mods de Puerto Bravo</h1>
 <p>El editor de mods es un programa aparte, con ventanas y controles normales de Windows, pensado para usarse con lector de pantalla y teclado. Con él se crea todo lo que admite un mod sin escribir ni una línea a mano. Este manual está organizado por encabezados.</p>
 
+<section id="datos-fauna-reciclaje">
+<h2>Fauna, capturas y reciclaje</h2>
+<p>En <code>fauna_viva</code>, define el entorno, los años, los identificadores de las presas y las raciones por ejemplar. Cero raciones indica que no es comestible. En <code>plagas_interiores</code>, escribe un identificador de especie por línea para plagas, chinches, reptiles de visita y plagas del cultivo. En <code>saneamiento</code>, ajusta los kilos por bolsa (<code>kg_bolsa</code>), el tamaño del lote de reciclaje (<code>lote_reciclaje</code>) y los días para procesar escombros limpios (<code>dias_aridos</code>).</p>
+</section>
+
 <p>En orbita.json, orbitas contiene cuatro mapas conectados. En filas, # es pared, . es suelo libre, 0 es la entrada y del 1 al 4 corresponden a paradas por orden. En enemigos, 0 quita la patrulla, 1 añade un humano, 2 un alienígena y 3 ambos. equipo_orbital ajusta el combate, el precio del lote y la confianza. Edita las tres especialidades en poderes_orbita.json. Al sustituir las reglas de historica, incluye asedio para definir el arco y las máquinas de asedio.</p>
 
 <p>Edita las reliquias en arsenal_epocas.json y los hechizos y viajeros en historica.json. En orbita.json la quinta parada opcional usa 5 en el mapa y codigo con cuatro cifras. laboratorio_orbital.json ajusta la consola. Define codigo_puerta en la entrada del centro de datos. Para las prisiones usa prisiones_epocas.json.</p>

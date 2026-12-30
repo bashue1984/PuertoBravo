@@ -16,6 +16,11 @@ li { margin-bottom: .3em; }
 <h1>Handbuch zum Mod-Editor von Puerto Bravo</h1>
 <p>Der Mod-Editor ist ein eigenes Programm mit normalen Windows-Fenstern und -Steuerelementen, gemacht für die Bedienung mit Screenreader und Tastatur. Damit erstellst du alles, was ein Mod unterstützt, ohne eine einzige Zeile von Hand zu schreiben. Dieses Handbuch ist nach Überschriften gegliedert.</p>
 
+<section id="datos-fauna-reciclaje">
+<h2>Wildtiere, Fänge und Recycling</h2>
+<p>Lege in <code>fauna_viva</code> Lebensraum, Zeitraum, Beute-IDs und Portionen pro Tier fest. Null Portionen bedeutet ungenießbar. Trage in <code>plagas_interiores</code> für Gebäudeschädlinge, Bettwanzen, Reptilien und Feldschädlinge je eine Art-ID pro Zeile ein. Unter <code>saneamiento</code> stellst du Kilogramm pro Sack (<code>kg_bolsa</code>), Recyclingmenge je Charge (<code>lote_reciclaje</code>) und Verarbeitungstage für sauberen Bauschutt (<code>dias_aridos</code>) ein.</p>
+</section>
+
 <h2>Relikte, Zauber, Reisende und Gefängnisse</h2>
 <p>Bearbeite die zehn Relikte in <code>data/datos/arsenal_epocas.json</code>. Behalte die Kennungen in <code>id</code> bei. <code>alcance</code> bestimmt die Reichweite, <code>radio</code> den Wirkungsradius, <code>dano</code> den Schaden je Gegner und <code>maximo</code> die Zahl der möglichen Treffer pro Einsatz. <code>cadencia</code> ist die Wartezeit in Sekunden. Setze den Kaufpreis unter <code>precio</code> und Menge und Preis eines Nachfüllpakets unter <code>cargas</code> und <code>precio_cargas</code>.</p>
 <p>Unter <code>historica</code> in <code>data/datos/historica.json</code> findest du die Zauber in <code>hechizos</code>. Bei den vier neuen Zaubern kannst du Stärke, Kosten und Wartezeit sowie je nach Zauber den Radius und die Dauer anpassen. In <code>viajeros_epocas</code> steht <code>id</code> für den Pfad, das Kapiteljahr, die Front oder die Unterkunft. Wähle unter <code>parada</code> eine vorhandene Haltestelle, unter <code>lugar</code> den Aufenthalt im Gebäude (<code>interior</code>) oder im Freien (<code>aire</code>). <code>espera</code> gibt die Wartezeit in Sekunden an.</p>

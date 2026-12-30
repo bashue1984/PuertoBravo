@@ -1,0 +1,19 @@
+{
+  "plagas_interiores": [
+    {
+      "id": "interiores",
+      "nombre": "Fauna del edificio y de la parcela",
+      "suciedad": 60,
+      "dias_polvo": 4,
+      "dias_servicio": 9,
+      "minutos": 30,
+      "dias_reptil": 12,
+      "dias_visita": 2,
+      "por_captura": 10,
+      "plagas": ["cucaracha", "raton", "rata", "hormiga", "mosca", "mosquito", "polilla"],
+      "camas": ["chinche"],
+      "reptiles": ["lagartija", "serpiente"],
+      "cultivo": ["pulgon", "langosta_campo"]
+    }
+  ]
+}

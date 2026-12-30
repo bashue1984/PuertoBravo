@@ -379,6 +379,7 @@ POR_DEFECTO = {
     "riesgos_campo": "normal",     # los riesgos de trabajar en el campo: normal | pocos | no (riesgos_campo.py)
     "campo_vida": True,     # la vida rural: concurso, verbena, rescates, catástrofes y prestigio en la cooperativa (campo_vida.py)
     "servicios_urbanos": True,
+    "recogida_selectiva": True,
     "fauna_poblados": True,
     "fenomenos_locales": True,
     "colecciones_vivas": True,
@@ -905,6 +906,9 @@ POR_DEFECTO = {
     "arena_aurora": True,
     "flota_viajera": True,
     "carreras_epocas": True,
+    "fauna_viva": True,
+    "plagas_interiores": True,
+    "oficios_fauna": True,
     "estudios_campo": True,
     "excavaciones": True,
     "muestras_epocas": True,

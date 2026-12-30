@@ -16,6 +16,11 @@ li { margin-bottom: .3em; }
 <h1>Manual do editor de mod Puerto Bravo</h1>
 <p>O editor de mod é um programa separado, com janelas e controles normais do Windows, projetado para ser usado com um leitor de tela e um teclado. Com ele você cria tudo que um mod suporta sem escrever uma única linha à mão. Este manual está organizado por títulos.</p>
 
+<section id="datos-fauna-reciclaje">
+<h2>Fauna, capturas e reciclagem</h2>
+<p>Em <code>fauna_viva</code>, defina o ambiente, os anos, os identificadores das presas e as porções por animal. Zero porções indica que não é comestível. Em <code>plagas_interiores</code>, digite um identificador de espécie por linha para pragas, percevejos, répteis visitantes e pragas agrícolas. Em <code>saneamiento</code>, ajuste os quilos por saco (<code>kg_bolsa</code>), o tamanho do lote de reciclagem (<code>lote_reciclaje</code>) e os dias para processar o entulho limpo (<code>dias_aridos</code>).</p>
+</section>
+
 <section id="community-next-movement-data">
 <h2>Relíquias, feitiços, viajantes e prisões</h2>
 <p>Edite as dez relíquias em <code>data/datos/arsenal_epocas.json</code>. Preserve os identificadores em <code>id</code>. Use <code>alcance</code> para a distância, <code>radio</code> para o raio do efeito, <code>dano</code> para o dano por inimigo e <code>maximo</code> para o limite de inimigos atingidos. Em <code>cadencia</code>, indique o intervalo entre usos em segundos. Defina o preço da relíquia em <code>precio</code>, a quantidade de cargas por lote em <code>cargas</code> e o preço do lote em <code>precio_cargas</code>.</p>

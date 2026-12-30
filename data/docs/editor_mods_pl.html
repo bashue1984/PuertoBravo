@@ -16,6 +16,11 @@ li { margin-bottom: .3em; }
 <h1>Podręcznik edytora modów Puerto Bravo</h1>
 <p>Edytor modów to osobny program, ze zwykłymi oknami i kontrolkami Windows, przygotowany do pracy z czytnikiem ekranu i klawiaturą. Tworzy się w nim wszystko, co może zawierać mod, bez pisania ręcznie ani jednej linijki. Ten podręcznik jest podzielony nagłówkami.</p>
 
+<section id="datos-fauna-reciclaje">
+<h2>Dzikie zwierzęta, zdobycze i recykling</h2>
+<p>W <code>fauna_viva</code> określ siedlisko, zakres lat, identyfikatory zdobyczy i porcje z jednego zwierzęcia. Zero porcji oznacza gatunek niejadalny. W <code>plagas_interiores</code> wpisuj po jednym identyfikatorze gatunku w wierszu dla szkodników, pluskiew, gadów i szkodników upraw. W <code>saneamiento</code> ustaw kilogramy na worek (<code>kg_bolsa</code>), wielkość partii do recyklingu (<code>lote_reciclaje</code>) i liczbę dni przetwarzania czystego gruzu (<code>dias_aridos</code>).</p>
+</section>
+
 <h2>Relikty, zaklęcia, podróżni i więzienia</h2>
 <p>Dziesięć reliktów znajdziesz w <code>data/datos/arsenal_epocas.json</code>. Zachowaj identyfikatory w polu <code>id</code>. Pole <code>alcance</code> określa zasięg, <code>radio</code> promień działania, <code>dano</code> obrażenia jednego wroga, a <code>maximo</code> maksymalną liczbę trafionych wrogów. W <code>cadencia</code> wpisz odstęp między użyciami w sekundach. Ustaw cenę reliktu w <code>precio</code>, a liczbę ładunków w pakiecie i cenę pakietu w <code>cargas</code> i <code>precio_cargas</code>.</p>
 <p>W sekcji <code>historica</code> w pliku <code>data/datos/historica.json</code> znajdziesz listę zaklęć <code>hechizos</code>. W czterech nowych zaklęciach możesz zmienić siłę, koszt i czas odnowienia, a zależnie od zaklęcia także promień i czas działania. Na liście <code>viajeros_epocas</code> pole <code>id</code> wskazuje szlak, rok rozdziału, front lub schronienie. W polu <code>parada</code> wybierz istniejący przystanek. W polu <code>lugar</code> ustaw pobyt w budynku (<code>interior</code>) lub na zewnątrz (<code>aire</code>). W <code>espera</code> wpisz czas oczekiwania w sekundach.</p>

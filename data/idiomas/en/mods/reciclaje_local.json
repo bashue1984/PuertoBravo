@@ -1,0 +1,25 @@
+{
+  "textos": {
+    "Kilos de materia orgánica por bolsa": "Kilograms of organic waste per bag",
+    "Unidades por lote de reciclaje, incluido un rechazo": "Units per recycling batch, including one rejected unit",
+    "Días para triturar escombros limpios": "Days to crush clean rubble",
+    "Planta municipal. Orgánicos, {o}. Reciclables, {r}. Escombros limpios, {e}. Al vertedero, {v}.": "Municipal plant. Organic waste, {o}. Recyclables, {r}. Clean rubble, {e}. Sent to landfill, {v}.",
+    "Gracias a ti, {n} unidades se aprovechan en vez de enterrarse. Cuenta para tu prestigio.": "You saved {n} units from landfill. This counts towards your public standing.",
+    "Centro de reciclaje y compostaje": "Recycling and composting centre",
+    "Los camiones separan la carga. El compost maduro va a campos en barbecho. Solo los escombros limpios dan áridos.": "The trucks sort their loads. Mature compost goes to fallow fields. Only clean rubble becomes aggregate.",
+    "Pasa la fibra, el hierro y los áridos para construcción al almacén industrial de esta localidad.": "Transfer fibre, iron and construction aggregate to the local industrial warehouse.",
+    "La cooperativa abonará tu parcela si está en barbecho y admite abono. Como máximo recibirás la mitad de lo disponible en cada reparto.": "The cooperative will spread compost on your fallow plot if the soil can take it. You can receive up to half the stock on each delivery.",
+    "Tu parcela recibirá compost.": "Your plot will receive compost.",
+    "Solicitud de compost cancelada.": "Compost request cancelled.",
+    "Materiales en el almacén industrial.": "Materials transferred to the industrial warehouse.",
+    "Retirar materiales. Fibra, {f}. Hierro, {h}. Áridos, {a}.": "Collect materials. Fibre, {f}. Iron, {h}. Aggregate, {a}.",
+    "Cancelar reparto de compost": "Cancel compost deliveries",
+    "Solicitar compost para mi parcela": "Request compost for my plot",
+    "Compost en kilos. Disponible, {n}. Para los vecinos, {v}. Para tu parcela, {p}. Cosecha vecinal, {k} kilos.": "Compost in kilograms. In stock, {n}. Delivered to local farmers, {v}. Delivered to your plot, {p}. Local harvest, {k} kilograms.",
+    "Unidades pendientes de completar un lote, {n}. En el vertedero, {v}.": "Units waiting for a full batch, {n}. In landfill, {v}.",
+    "Unidades recuperadas gracias a ti, {n}. Cada entrega cuenta para tu prestigio.": "Units you saved from landfill, {n}. Each recovery counts towards your public standing.",
+    "Recuperar el contenido del vertedero": "Recover the contents of the landfill",
+    "Con el truco se separa todo lo enterrado y se envía de nuevo a la planta para su tratamiento.": "The cheat sorts all buried waste and sends it back to the plant for processing.",
+    "En proceso. Orgánicos, {o}. Reciclables, {r}. Escombros, {e}. Próximo lote listo el día {d}.": "Processing. Organic waste, {o}. Recyclables, {r}. Rubble, {e}. Next batch ready on day {d}."
+  }
+}

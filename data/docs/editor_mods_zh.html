@@ -16,6 +16,11 @@ li { margin-bottom: .3em; }
 <body>
 <h1>《布拉沃港·沥青法则》模组编辑器手册</h1>
 <p>模组编辑器是一款独立程序，采用标准的 Windows 窗口和控件设计，专为屏幕阅读器用户和键盘操作而开发。使用它，你无需手动编写任何代码，就能创建模组所支持的全部内容。本手册按标题分节编排。</p>
+
+<section id="datos-fauna-reciclaje">
+<h2>野生动物、捕获物与回收利用</h2>
+<p>在 <code>fauna_viva</code> 中设置栖息地、年代范围、猎物标识符和每只动物可分出的份数。零份表示不可食用。在 <code>plagas_interiores</code> 中，分别为室内害虫、臭虫、来访的爬行动物和农作物害虫填写物种标识符，每行一个。在 <code>saneamiento</code> 中设置每袋的公斤数（<code>kg_bolsa</code>）、每批回收量（<code>lote_reciclaje</code>）和处理干净碎石所需的天数（<code>dias_aridos</code>）。</p>
+</section>
 <p>orbita.json 中的 orbitas 包含四张相连的地图。在 filas 中，# 表示墙壁，. 表示可通行地面，0 表示入口，1 到 4 依次对应 paradas 中的四个停靠点。将 enemigos 设为 0 表示没有巡逻队，1 表示只有人类，2 表示只有外星人，3 表示两者都有。equipo_orbital 用于设置战斗数值、补给包价格和信任度。可在 poderes_orbita.json 中编辑三种专精。替换 historica 的规则时，请保留 asedio 字段，用来定义弓和攻城武器。</p>
 
 <p>在 arsenal_epocas.json 中编辑遗物，在 historica.json 中编辑法术和旅人。在 orbita.json 中添加可选的第五个停靠点时，在地图上用 5 标记该点，并将 codigo 设置为四位数字。laboratorio_orbital.json 控制探险控制台。在数据中心入口设置 codigo_puerta。用 prisiones_epocas.json 编辑监狱。</p>

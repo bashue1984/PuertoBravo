@@ -1933,6 +1933,14 @@
       "donde": "solo",
       "nombre": "Servicios personales gratuitos",
       "ayuda": "Cubre tus cuotas de suministros y nube. Las compras y los servicios municipales siguen costando dinero."
+    },
+    {
+      "id": "reciclaje_total",
+      "categoria": "servicios_ciudad",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Sin vertedero",
+      "ayuda": "Separa los residuos para reciclaje y compostaje. Cada carga desviada del vertedero mejora tu prestigio. El centro puede recuperar lo ya enterrado. Requiere la recogida selectiva. Solo sin conexión."
     }
   ],
   "armas_trucos": [

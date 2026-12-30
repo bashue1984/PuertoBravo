@@ -7,7 +7,10 @@
       "minutos": 5,
       "paga": 15,
       "radio": 8,
-      "radio_vehiculo": 12
+      "radio_vehiculo": 12,
+      "kg_bolsa": 4,
+      "lote_reciclaje": 4,
+      "dias_aridos": 2
     }
   ],
   "hacienda_local": [

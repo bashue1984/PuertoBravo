@@ -1,5 +1,5 @@
 """Obras locales de viajes por turnos. No mueven el reloj ni el GPS de la calle."""
-from . import trabajo_campo, alumbrado, estado_redes as ER, espiritu_estado, ecologia_local, recursos_mineros, menus_industrias
+from . import menus_fauna, trabajo_campo, alumbrado, estado_redes as ER, espiritu_estado, ecologia_local, recursos_mineros, menus_industrias
 from . import carreras_epocas, infraestructura_epocas as IE, fenomenos_locales as FL, conservacion_urbana as CU, materiales_epocas
 from .almacen_industrial import zona
 from .formato import euros
@@ -150,6 +150,7 @@ def opciones(p, anio, vigente):
     entrada = Opcion(titulo, abrir, ayuda=ayuda)
     return ([entrada]
             + ecologia_local.opciones_epoca(p, anio, vigente)
+            + menus_fauna.opciones(p, anio, vigente)
             + recursos_mineros.opciones_epoca(p, anio, vigente)
             + menus_industrias.opciones_epoca(p, anio, vigente)
             + materiales_epocas.opciones(p, anio, vigente)

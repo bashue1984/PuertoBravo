@@ -2095,5 +2095,8 @@ from . import esquema_cuaderno_campo, esquema_estudio_natural, esquema_excavacio
 esquema_cuaderno_campo.agregar(ESQUEMAS, SECCIONES)
 esquema_estudio_natural.agregar(ESQUEMAS, SECCIONES)
 esquema_excavaciones.agregar(ESQUEMAS, SECCIONES)
+from . import esquema_fauna_viva, esquema_plagas_interiores  # noqa: E402
+esquema_fauna_viva.agregar(ESQUEMAS, SECCIONES)
+esquema_plagas_interiores.agregar(ESQUEMAS, SECCIONES)
 from . import esquema_colecciones_vivas  # noqa: E402
 esquema_colecciones_vivas.aplicar(ESQUEMAS, SECCIONES)

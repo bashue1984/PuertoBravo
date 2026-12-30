@@ -16,6 +16,11 @@ li { margin-bottom: .3em; }
 <h1>Cẩm nang trình chỉnh sửa mod Puerto Bravo</h1>
 <p>Trình chỉnh sửa mod là một chương trình riêng biệt, có các cửa sổ và điều khiển thông thường của Windows, được thiết kế để sử dụng với trình đọc màn hình và bàn phím. Với chương trình này, bạn có thể tạo mọi thứ mà một bản mod hỗ trợ mà không cần phải viết thủ công một dòng mã nào. Cẩm nang này được sắp xếp theo các đề mục.</p>
 
+<section id="datos-fauna-reciclaje">
+<h2>Động vật hoang dã, con vật bắt được và tái chế</h2>
+<p>Trong <code>fauna_viva</code>, đặt môi trường sống, khoảng năm, mã con mồi và số khẩu phần mỗi con. Số 0 nghĩa là không ăn được. Trong <code>plagas_interiores</code>, ghi mỗi dòng một mã loài cho sinh vật gây hại, rệp giường, bò sát ghé qua và sâu hại. Trong <code>saneamiento</code>, đặt số ki lô gam mỗi túi (<code>kg_bolsa</code>), quy mô mỗi mẻ tái chế (<code>lote_reciclaje</code>) và số ngày xử lý vụn xây dựng sạch (<code>dias_aridos</code>).</p>
+</section>
+
 <p>Trong orbita.json, mục orbitas chứa bốn bản đồ nối liền nhau. Trong filas, dấu # là tường, dấu . là lối đi, 0 là lối vào và các số từ 1 đến 4 tương ứng với các điểm dừng trong paradas theo thứ tự. Đặt enemigos bằng 0 nếu không có đội tuần tra, 1 nếu là loài người, 2 nếu là người ngoài hành tinh hoặc 3 nếu có cả hai. Mục equipo_orbital quy định các thông số chiến đấu, giá gói tiếp tế và lòng tin. Chỉnh sửa ba chuyên môn trong poderes_orbita.json. Khi thay thế các quy tắc trong historica, hãy thêm mục asedio để khai báo cung và vũ khí công thành.</p>
 
 <p>Chỉnh sửa di vật trong arsenal_epocas.json, phép thuật và lữ khách trong historica.json. Trong orbita.json, dùng ký hiệu 5 trên bản đồ cho điểm dừng thứ năm nếu có và đặt codigo gồm bốn chữ số. Tệp laboratorio_orbital.json điều khiển bảng điều khiển. Đặt codigo_puerta tại lối vào trung tâm dữ liệu. Dùng prisiones_epocas.json để chỉnh sửa nhà tù.</p>

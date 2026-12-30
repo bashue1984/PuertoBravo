@@ -17,7 +17,8 @@ def test_titulos_locales_y_sin_estado_duplicado(robot):
     p = _partida(robot)
     _abrir(robot, p)
     nuevos = T.de_categoria("servicios_ciudad")
-    assert len(nuevos) == 8 and all(t["donde"] == "solo" and t["ayuda"] for t in nuevos)
+    assert len(nuevos) == 9 and all(t["donde"] == "solo" and t["ayuda"] for t in nuevos)
+    assert "reciclaje_total" in {t["id"] for t in nuevos}
     for k in TS.LOCALES:
         elegir(robot, T.POR_ID[k]["nombre"])
         assert not p.truco_guardado(k)

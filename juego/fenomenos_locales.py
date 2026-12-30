@@ -1,5 +1,6 @@
 """Alertas locales. Las expediciones tienen su propio reloj y no consumen días del presente."""
 from . import entorno_activo, estado_redes as ER, fauna_poblados, infraestructura_epocas as IE
+from . import cadena_trofica, oficios_fauna
 from . import conservacion_urbana as CU, riesgo_exterior as RE, siniestros_urbanos as SU, fuego_silvestre as FS
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -218,6 +219,8 @@ def dia(e):
 def paso(e, *, restaurado=None):
     if e.anio is not None and IE._local(e):
         IE.turno(e, restaurado)
+        cadena_trofica.turno(e.p, e.anio)
+        oficios_fauna.dia(e.p, e.anio)
         if _activo(e):
             return _avanzar(e, _reloj(e) + 1)
     return ""

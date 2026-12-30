@@ -16,6 +16,11 @@ li { margin-bottom: .3em; }
 <h1>Puerto Bravo mod editor manual</h1>
 <p>The mod editor is a separate program, with normal Windows windows and controls, designed to be used with a screen reader and a keyboard. With it you create everything a mod supports without writing a single line by hand. This manual is organized by headings.</p>
 
+<section id="datos-fauna-reciclaje">
+<h2>Wildlife, catches and recycling</h2>
+<p>In <code>fauna_viva</code>, set habitat, years, prey IDs and portions per animal. Zero portions means inedible. In <code>plagas_interiores</code>, enter one species ID per line for pests, bedbugs, visiting reptiles and crop pests. In <code>saneamiento</code>, set kilograms per bag (<code>kg_bolsa</code>), recycling batch size (<code>lote_reciclaje</code>) and days to process clean rubble (<code>dias_aridos</code>).</p>
+</section>
+
 <p>In orbita.json, orbitas holds four connected maps. In filas, # is a wall, . is open floor, 0 is the entrance and 1 to 4 match paradas in order. Use enemigos 0 for no patrol, 1 for human, 2 for alien or 3 for both. equipo_orbital sets combat values, supply price and trust. Edit the three specialties in poderes_orbita.json. Include asedio when replacing historica rules to define the bow and siege engines.</p>
 
 <p>Edit the relics in arsenal_epocas.json and spells and travellers in historica.json. In orbita.json, the optional fifth stop uses 5 on the map and codigo with four digits. laboratorio_orbital.json controls the console. Set codigo_puerta on a data centre entrance. Use prisiones_epocas.json for prisons.</p>
