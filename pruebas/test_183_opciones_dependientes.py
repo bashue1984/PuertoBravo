@@ -135,6 +135,7 @@ def test_el_contenido_para_adultos_y_la_vida_sentimental(robot):
     cfg = app.cfg
     _opciones(robot)
     m = _seccion(robot, "Contenido para adultos")
+    assert not _hay(m, "Encuentros privados en lugares de culto")
     assert not _hay(m, "La noche con alguien") and not _hay(m, "El laboratorio") and not _hay(m, "Escenas privadas") and not _hay(m, "Vida en pareja")
     assert _hay(m, "Me atraen") and _hay(m, "Soy")               # con la vida sentimental apta para todos, que es lo de serie
     # al activarlo se pregunta en otro menú; al volver, la sección dice lo que aparece
@@ -147,7 +148,8 @@ def test_el_contenido_para_adultos_y_la_vida_sentimental(robot):
     assert cfg["adultos"] and app.pila[-1] is m
     assert _hay(m, "La noche con alguien") and _hay(m, "El laboratorio") and _hay(m, "Vida en pareja")
     assert _hay(m, "Sueños eróticos") and _hay(m, "Sueños húmedos") and _hay(m, "Sustancias que te quitan la voluntad")      # los sueños y la voluntad
-    assert "Aparecen 8 opciones más en esta sección" in " | ".join(app.voz.registro[-3:])
+    assert _hay(m, "Encuentros privados en lugares de culto")
+    assert "Aparecen 9 opciones más en esta sección" in " | ".join(app.voz.registro[-3:])
     robot.app.cerrar(m)
     vida = _seccion(robot, "Vida, reputación")
     assert not _hay(vida, "Vida sentimental apta para todos")         # con el contenido para adultos ya hay relaciones

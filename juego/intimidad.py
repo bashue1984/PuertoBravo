@@ -6,6 +6,7 @@ lo que cambia después, y deja el resto a la imaginación. Todas las personas so
 pueden decir que no; un no se respeta y no hay ninguna opción para forzar a nadie.
 """
 from .i18n import tr
+from . import citas_entorno
 import random
 
 from . import embarazo_imprevisto, gente
@@ -181,7 +182,7 @@ class Intimidad:
         """Proponerle a alguien que acaba de conocer pasar la noche juntos. Devuelve True si acepta."""
         if not self.modo_adulto() or not familia_cuidados.romance_permitido(self, q):
             return False
-        if aqui and not noches.presencia_actual(self, q=q):
+        if aqui and (not citas_entorno.permite(self) or not noches.presencia_actual(self, q=q)):
             return False
         j = self.j
         f = ficha(q)
@@ -285,6 +286,8 @@ class Intimidad:
         """
         if validar is not None and not validar():
             return False
+        if sitio == "actual" and not citas_entorno.permite(self):
+            return False
         if not familia_cuidados.jugador_adulto(self) or (pid and not familia_cuidados.social_vivo(self, pid)):
             return False
         j = self.j
@@ -356,6 +359,13 @@ class Intimidad:
         else:
             frase = noches.frase_de(self, "noche:" + tipo, frases, nombre)
         primera = tr('{titulo} con {nombre}, en {donde}. {choice}{extra}').format(titulo=(titulo), nombre=(nombre), donde=(donde), choice=(amb_txt + frase), extra=(extra))
+        if sitio == "actual":
+            texto = citas_entorno.relato(self, citas_entorno.actual(self), nombre)
+            if texto:
+                if escena:
+                    escena = [texto, *escena]
+                else:
+                    primera = texto + " " + primera
         nh = getattr(self, "_noche_hijo", None)                 # buscar un hijo en la noche: solo vale para la noche con quien se habló
         self._noche_hijo = None
         cuenta = dict(nombre=nombre, desconocido=desconocido, escena=escena, horas=horas, animo=animo, primera=primera, extra=extra,

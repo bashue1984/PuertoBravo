@@ -2,7 +2,7 @@
 import math
 import random
 
-from . import encuentros, espiritu_estado, higiene_citas, justicia_npc, necesidades_npc, noches
+from . import citas_entorno, encuentros, espiritu_estado, higiene_citas, justicia_npc, necesidades_npc, noches
 from . import hablar_vehiculos as HV, piloto_vehiculos, posesion_estado, trato_privado
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -130,8 +130,9 @@ def _invitar(p, v, q, f, pid, mando, valido):
                 p.celos(con_quien=pid, tipo="aventura", nombre=nombre)
             p.cambiar_animo(5)
             p.son("noche_juntos", cat="interfaz")
-            p.decir(tr("Tú y {nombre} compartís un momento de intimidad a bordo. El resto queda entre vosotros.").format(
-                nombre=nombre) + p._proteccion(not pid), True)
+            texto = citas_entorno.relato(p, "barco", nombre) if v and v.modelo.get("barco") else ""
+            texto = texto or tr("Tú y {nombre} compartís un momento de intimidad a bordo. El resto queda entre vosotros.").format(nombre=nombre)
+            p.decir(texto + p._proteccion(not pid), True)
 
         if not higiene_citas.ofrecer(p, q, nombre, vigentes, terminar, pid=pid):
             terminar()

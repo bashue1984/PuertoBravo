@@ -642,6 +642,10 @@ def avanzar_fisiologia(p, minutos, personas):
 
 
 def persona(p, q, dt, salto=False, *, sin_ofertas=None):
+    if getattr(q, "paseo_agua", False) and not salto:
+        from . import paseos_agua
+        if paseos_agua.nadar(p, q, dt):
+            return True
     # La visita ya tiene una ruta propia, salvo que el combate tome el control.
     if getattr(q, "_visita_local", None):
         if not q.hostil and q.estado == "huye" and hasattr(q, "_interior_pos_original"):

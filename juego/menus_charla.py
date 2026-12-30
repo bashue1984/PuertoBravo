@@ -6,7 +6,7 @@ from . import identidad_hablada as IH
 from .charla import SITIOS, ficha
 from .menus import EntradaTexto, Menu, Opcion
 from . import opciones_serie as serie      # si cada opción es nueva, está cambiada o de serie
-from . import aspecto_gente, conocidos_mas, encuentros_viaje, equipo_especial, espiritu_estado, justicia_npc
+from . import citas_entorno, noches, trato_universal, aspecto_gente, conocidos_mas, encuentros_viaje, equipo_especial, espiritu_estado, justicia_npc
 from . import hablar_vehiculos as HV, prensa_trayectoria, tiempo_juntos, ventanillas, trato_privado, policia_personal
 
 
@@ -90,7 +90,7 @@ def conversar(p, q):
                 return HV._disponible(p, q, getattr(escena, "vehiculo", None)) and q.dist(*p.pos()) < HV.AL_LADO_HABLAR
         if p.mundo is not mundo or jugador.veh is not mio or not HV._disponible(p, q, None):
             return False
-        if mio and (not ventanillas.bajadas(mio) or ventanillas._kmh(mio) > ventanillas.AJ("hablar_kmh")):
+        if mio and not HV.desde_barco(p, q) and (not ventanillas.bajadas(mio) or ventanillas._kmh(mio) > ventanillas.AJ("hablar_kmh")):
             return False
         return (q in p.personas and q.dist(*p.pos()) < HV.AL_LADO_HABLAR + (1.5 if mio else 0)
                 and all(q not in HV._ocupantes(v) for v in p.vehiculos))
@@ -108,7 +108,7 @@ def conversar(p, q):
 
     def proponer(hotel, actual=False):
         def hacer():
-            if not vigente() or not p.modo_adulto() or not p._interes_mutuo(f):
+            if not vigente() or not p.modo_adulto() or not citas_entorno.permite(p) or not p._interes_mutuo(f):
                 return
             if not p.proponer_aventura(q, en_hotel=hotel, aqui=actual):
                 if q.estado == "huye":
@@ -158,11 +158,19 @@ def conversar(p, q):
             lista.append(Opcion(tr("Abrir su ficha de Vida social"),
                                 lambda: vigente() and p.sis.gente_conocida.abrir_ficha(f["contacto_id"]),
                                 ayuda=tr("Citas, gestos, noches y pedirle que sea tu pareja, como con cualquiera de tu Vida social.")))
-        if disponibles and p.modo_adulto():
+        if disponibles and p.modo_adulto() and citas_entorno.permite(p):
             a_bordo = encuentros_viaje.en_charla(p, q)
             if a_bordo is not None:
                 lista.extend(a_bordo)
             elif p.puede_proponer(q):
+                entorno = citas_entorno.actual(p)
+                if citas_entorno.juntos(p, q, entorno) and f.get("privado_dia") != p.dia and p.vida_sentimental():
+                    def presente():
+                        return (vigente() and citas_entorno.actual(p) == entorno and noches.presencia_actual(p, q=q)
+                                and citas_entorno.juntos(p, q, entorno))
+                    lista.append(Opcion(citas_entorno.propuesta(entorno),
+                                        lambda: trato_universal._privado(p, q, presente, menu, entorno),
+                                        ayuda=citas_entorno.ayuda()))
                 lista.append(Opcion(tr("Proponer pasar un rato juntos aquí"), proponer(False, actual=True),
                                     ayuda=tr("Usa este lugar, sin viajar ni pagar un hotel. Ambos debéis ser adultos y estar presentes. Puede rechazar la propuesta y cualquiera puede parar.")))
                 lista.append(Opcion(tr("Proponerle ir a tu casa"), proponer(False), ayuda=tr('Si no tienes casa en esta localidad, vais a un hotel por {precio} euros.').format(precio=(p.precio('hotel_cita', 70)))))
