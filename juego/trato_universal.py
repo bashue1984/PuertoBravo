@@ -7,6 +7,7 @@ from . import espiritu_estado, familia_cuidados, higiene_citas, noches, nucleo_e
 from . import trato_privado, necesidades_npc, posesion_estado, traje_sigilo_estado, policia_personal
 from .entidades import Persona
 from .i18n import tr
+from . import identidad_hablada as IH
 from .menus import Menu, Opcion
 
 
@@ -193,7 +194,8 @@ def _hablar(p, q, oficio, lugar_vigente, lugar, *, visita=False):
         if (p.vida_sentimental() and familia_cuidados.romance_permitido(p, q)
                 and f["edad"] >= 18 and C.adulto(p, c) and not f.get("calabazas")
                 and trato_privado.contacto_disponible(p, q, f)):
-            ops.append(Opcion(tr("Coquetear") if p.modo_adulto() else tr("Mostrar interés en una cita"), interes, ayuda=ayuda))
+            if p.me_atrae(f.get("genero")):
+                ops.append(Opcion(tr("Coquetear") if p.modo_adulto() else tr("Mostrar interés en una cita"), interes, ayuda=ayuda))
             if f.get("contacto_id"):
                 ops.append(Opcion(tr("Abrir su ficha de Vida social"), contacto, ayuda=ayuda))
             elif p._interes_mutuo(f):
@@ -203,7 +205,7 @@ def _hablar(p, q, oficio, lugar_vigente, lugar, *, visita=False):
         return ops
 
     intro = policia_personal.hablar(p, q) if visita and q.tipo == "policia" else ""
-    m = Menu(p.app, policia_personal.nombre(q, q.nombre) + ", " + oficio, filas, intro=intro or None)
+    m = Menu(p.app, IH.describir(policia_personal.nombre(q, q.nombre), IH.genero(q)) + ", " + oficio, filas, intro=intro or None)
     p.app.abrir(m)
 
 

@@ -12,6 +12,18 @@ Download [PuertoBravo-Android-preview-11.apk](https://github.com/bashue1984/Puer
 
 The new running option, spoken Game audio row and bottom-third driving controls below are in development. The linked Preview 11 still uses the lower two thirds for attack and its previous two-finger shortcuts.
 
+## Sports, games and culture in development
+
+Open **Inventory → Sports, games and culture**. Choose **World sports → Kabaddi** to try a raid or **Board games and puzzles** for a tabletop challenge. Swipe between moves and double tap to play. **Hear the position** and **Hear the rules** repeat the current situation and instructions. Your turn waits while you listen. You can also try dishes or visit **World cinema** and choose when to hear the next scene.
+
+Complete a game, eat a dish or finish a story to remember it. In a time or place where it is new, choose **Introduce to this era**. You can teach one activity or everything you know. Aurora has its own games and dishes.
+
+Open **Earnings** to check the last payout and see what competitors, staff, the host community and broadcasters earned. **Game sponsorships** defaults to **Festival only**. You can include other competitions or switch it off. Open **Venue stations** on your phone to replay results on radio or TV.
+
+Conversations and the core gang list give spoken gender descriptions when known. Your attraction settings apply to invitations involving you, including invitations from core members. **When someone tickles you** lets you keep all responses friendly, follow attraction settings or keep the default of tickle tag with people of your gender.
+
+On foot, **Tickle or accept tickle tag** is beside the talk button outdoors and inside buildings. You can ask a nearby adult within two metres. They can decline. If a trusted adult asks you, choose the same button within twelve seconds to accept or let the invitation expire. When you hear “Your turn!”, you have another twelve seconds to tickle back.
+
 ## Wildlife and waste collection in development
 
 Open **Inventory → Wildlife and catches** to study animals, catch them alive, adopt pets or hire workers. Visit different habitats to find more species. Birds eat insects and worms. Soil, pollination and pests affect your crops. Check buildings for pests and keep rooms clean.

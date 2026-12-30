@@ -629,6 +629,92 @@ class Historia(unittest.TestCase):
             self.elegir("Next page")
         self.fail(nombre)
 
+    def test_festival_sin_teclado(self):
+        p = self._calle()
+        from juego import festival
+        p.j.dinero, p.j.salud = 500, 50
+        self.ir("inicio")
+        self.elegir("Inventory")
+        self._buscar_en_paginas("Sports, games and culture")
+        self.elegir("World sports")
+        self._buscar_en_paginas("Kabaddi")
+        aprendidos = festival.archivo(p)["aprendidos"]
+        self.assertNotIn("kabaddi", aprendidos)
+        self.elegir("Hear the rules")
+        for _ in range(40):
+            clave, nombre = self.vista["opciones"][0]
+            if nombre == "Play again":
+                break
+            self.ir(clave)
+        self.assertEqual(self.vista["opciones"][0][1], "Play again")
+        self.assertIn("kabaddi", aprendidos)
+        ingreso = p.j.redes.datos["patrocinios"]["totales"]["jugador"]
+        self.assertIn(ingreso, (15, 20, 25))
+        self.assertEqual(p.j.dinero, 500 + ingreso)
+        self.ir("atras")
+        self.ir("atras")
+        self.elegir("Food from around the world")
+        self._buscar_en_paginas("Uzbek palov")
+        self.assertIn("com_palov", aprendidos)
+        self.assertGreater(p.j.salud, 50)
+        self.assertEqual(p.j.dinero, 492 + ingreso)
+        self.ir("atras")
+        self.elegir("World cinema")
+        self._buscar_en_paginas("The Missing Platform")
+        self.assertNotIn("fm_tren", aprendidos)
+        self.assertIn("Scene 1 of 3", self.vista["titulo"])
+        self.elegir("Next scene")
+        self.elegir("Next scene")
+        self.assertIn("fm_tren", aprendidos)
+        self.elegir("Repeat scene")
+        self.assertEqual(p.j.dinero, 484 + ingreso)
+        self.elegir("End of performance")
+        self.assertEqual(self.vista["titulo"], "World cinema")
+
+    def test_boton_de_cosquillas_en_calle_y_local(self):
+        p = self._calle()
+        from juego import combate_interiores
+        from juego.entidades import Persona
+        boton = "Tickle or accept tickle tag"
+        self.assertIn(["tecla:semicolon", boton], self.vista["opciones"])
+        self.elegir(boton)
+        self.assertIn("within two metres", self.vista["texto"])
+        q = Persona("civil", *p.pos(), "Eva")
+        q.ficha = {"confianza": 75, "edad": 28}
+        p.personas.append(q)
+        p.cfg["cosquillas"] = True
+        p.cfg["cosquillas_amor"] = "amistad"
+        p.sis.cosquillas.espera = 0
+        self.ir("tick")
+        self.assertIn(boton, self.vista["texto"])
+        self.assertIn("twelve seconds", self.vista["texto"])
+        self.assertNotIn("semicolon", self.vista["texto"])
+        self.elegir(boton)
+        self.assertIn("Your turn!", self.vista["texto"])
+        self.assertIn(boton, self.vista["texto"])
+        self.assertNotIn("semicolon", self.vista["texto"])
+        self.elegir(boton)
+        self.assertIn("Eva agrees", self.vista["texto"])
+        self.assertIsNone(p.sis.cosquillas.propuesta)
+        p.personas.clear()
+        l = p.lugares["tienda_paco"]
+        p.teletransportar(l.x, l.y)
+        self.assertTrue(combate_interiores.abrir(p, l))
+        self.ir("inicio")
+        self.assertIn(["tecla:semicolon", boton], self.vista["opciones"])
+        with patch.object(p.sis.cosquillas, "usar") as usar:
+            self.elegir(boton)
+            usar.assert_called_once_with()
+
+    def test_boton_de_cosquillas_ausente_en_vehiculo(self):
+        p = self._calle()
+        v = p.crear_vehiculo("sedan", *p.pos(), 0, None)
+        v.cerrado = False
+        p._subir(v, False, callar=True)
+        self.ir("inicio")
+        self.assertIs(p.j.veh, v)
+        self.assertNotIn("tecla:semicolon", dict(self.vista["opciones"]))
+
     def test_fauna_y_mascotas_sin_teclado(self):
         p = self._calle()
         from juego import fauna_viva

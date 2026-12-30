@@ -2,6 +2,7 @@
 from . import identidad_prision as IP, nucleo_estado as NE, romance_penal, estres_personas as EP
 from . import justicia as J, tiempo_juntos
 from .i18n import tr
+from . import identidad_hablada as IH
 from .menus import Menu, Opcion
 
 
@@ -162,6 +163,6 @@ def conversar(s, q):
 
     if not NE.local(p):
         return False
-    m = Menu(p.app, q.nombre, opciones)
+    m = Menu(p.app, q.nombre, opciones, intro=IH.presentacion(q))
     p.app.abrir(m)
     return True

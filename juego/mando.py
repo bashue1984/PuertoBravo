@@ -120,6 +120,7 @@ ACCIONES = {
     "atracar": (tr("atracar a un peatón con un arma, o con los puños, quitarle el arma a quien te ataca"), K.K_e, 0, False),
     "gritar": ("gritar", K.K_p, 0, False),
     "reir": (tr("reír"), K.K_h, 0, False),
+    "cosquillas": (tr("Proponer o aceptar cosquillas"), K.K_SEMICOLON, 0, False),
     "acelerar": ("acelerar", K.K_UP, 0, True),
     "frenar": (tr("frenar y marcha atrás"), K.K_DOWN, 0, True),
     "freno_mano": (tr("freno de mano"), K.K_SPACE, 0, True),
@@ -164,7 +165,7 @@ CATEGORIAS = (
     (tr("Destinos y GPS"), tr("El GPS, el objetivo, la lista de lugares, el explorador de mapa y dónde está tu vehículo."),
      ("gps", "quitar_gps", "baliza_radar", "objetivo", "lugares", "mapa", "mi_vehiculo")),
     (tr("Gente, móvil y menús"), tr("Interactuar, hablar, el móvil, el portátil, la pausa, la ayuda y el menú de acciones."),
-     ("interactuar", "hablar", "mirar_jugador", "movil", "portatil", "pausa", "ayuda", "menu_acciones", "nada")),
+     ("interactuar", "hablar", "cosquillas", "mirar_jugador", "movil", "portatil", "pausa", "ayuda", "menu_acciones", "nada")),
 )
 
 
@@ -222,8 +223,6 @@ MENU = {"a": K.K_RETURN, "b": K.K_ESCAPE, "start": K.K_ESCAPE, "y": K.K_F1, "x":
 FAENA = dict(PANTALLA, lt=K.K_r, lb=K.K_h, rb=K.K_a, r3=K.K_w)
 # Un partido desde la grada del estadio (menus_grada.py): la V toca la vuvuzela y la G abre el menú de la grada.
 GRADA = dict(PANTALLA, lt=K.K_v, rb=K.K_g)
-# Una casa, un local o una tienda por dentro (sistemas.py): el móvil, el estado, la hora, el cuerpo y el portátil.
-INTERIOR = dict(PANTALLA, lt=K.K_m, lb=K.K_v, rb=K.K_t, l3=(K.K_v, S), r3=(K.K_m, S))
 # La lista de lugares (menus_juego.py): F2, el horario del sitio elegido.
 MENU_LUGARES = dict(MENU, rt=K.K_F2)
 PALANCAS_AYUDA = {
@@ -350,6 +349,8 @@ MENU_ACCIONES = [
     (tr("Devolver la música y el ambiente"), K.K_F8, C, "ambos", None, None, True),
     (tr("Pregúntale al juego"), K.K_F1, S, "ambos", None, tr("Escribes lo que quieres saber y el juego lo busca en la ayuda."), False),
     (tr("Poner una marca en el registro de la sesión"), K.K_F12, 0, "ambos", None, tr("Para cuando notes algo raro: quien revise el registro sabrá en qué momento fue."), False),
+    (tr("Proponer o aceptar cosquillas"), K.K_SEMICOLON, 0, "pie", None,
+     tr("Proponer cosquillas a un adulto cercano o aceptar su invitación en doce segundos."), False),
     (tr("Reír con la voz del personaje"), K.K_h, 0, "pie", None, tr("Una risa breve; espera a que termine antes de repetir."), False),
     # al final, para que la R, el punto y la coma sin Alt sigan encontrando antes lo suyo (aquí solo se mira Mayúsculas y Control)
     (tr("Volver a la emisora anterior"), K.K_r, pygame.KMOD_ALT, "ambos", "radio", tr("En la radio del vehículo o en el reproductor con auriculares puesto."), True),

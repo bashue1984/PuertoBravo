@@ -62,7 +62,7 @@ def opciones(p, ident, vigente, *, solo_privado=False):
     r = p.j.relaciones.get(pid, {})
     afinidad = r.get("afinidad", 0)
     estado = r.get("vinculo_penal")
-    if estado == "despecho":
+    if estado == "despecho" or (solo_privado and not p.me_atrae(q.genero)):
         return []
     turno = ""
     if q.prision_guardia:
@@ -81,7 +81,7 @@ def opciones(p, ident, vigente, *, solo_privado=False):
         decir(texto)
 
     def invitar(accion):
-        if not actual():
+        if not actual() or not p.me_atrae(q.genero):
             return decir(tr("Esa persona no está disponible."))
         if q.prision_guardia and en_servicio(p, ident):
             return decir(tr("Ahora estoy de servicio.") + turno)
@@ -171,11 +171,12 @@ def opciones(p, ident, vigente, *, solo_privado=False):
     texto = tr("Invitar a dar un paseo con {nombre}. Afinidad {n} de 100.").format(nombre=q.nombre, n=afinidad)
     if estado == "amor":
         texto += tr(" Tenéis una relación.")
-    filas = [Opcion(texto, lambda: invitar("paseo"), ayuda=ayuda + turno)]
-    if estado == "cortejo" and afinidad >= 45:
+    compatible = p.me_atrae(q.genero)
+    filas = [Opcion(texto, lambda: invitar("paseo"), ayuda=ayuda + turno)] if compatible else []
+    if compatible and estado == "cortejo" and afinidad >= 45:
         filas.append(Opcion(tr("Proponer una relación"), lambda: invitar("amor"),
                             ayuda=tr("Una relación comienza solo si ambos aceptáis. Rechazar una propuesta no tiene consecuencias.") + turno))
-    if noches.activo(p) and afinidad >= 25:
+    if compatible and noches.activo(p) and afinidad >= 25:
         filas.append(Opcion(tr("Proponer un encuentro privado"), lambda: invitar("privado"),
                             ayuda=tr("Acércate a menos de tres metros y medio. Si ambos aceptáis, compartiréis un momento íntimo sin obligación de empezar una relación.") + turno))
     if estado == "amor" and afinidad < 100:

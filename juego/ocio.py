@@ -22,7 +22,7 @@ from . import alivio_actividades as AA, contactos_vivos as CV
 from .formato import euros
 import random
 
-from . import azar_comun
+from . import azar_comun, patrocinios
 from . import contenido
 from .ajustes import Ajustes
 from .menus import Menu, Opcion, SALIDAS
@@ -308,6 +308,8 @@ def terminar(p, ctx, resultado, puntos=0.0, texto=""):
             partes.append(_genero(AJ.frase("frases_rival_gana" if resultado == "pierde" else "frases_rival_pierde", n=n)))
         else:
             partes.append(_genero(AJ.frase("frases_rival_gana" if resultado == "pierde" else "frases_rival_pierde", n=n)))
+    ficha = ctx.get("prueba") if g == "pruebas" else de(p, "juegos_ocio", g)
+    partes.append(patrocinios.partida(p, ctx, resultado, ficha))
     if resultado == "gana":
         p.cambiar_animo(3)
     if ctx.get("horas"):

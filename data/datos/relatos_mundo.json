@@ -1,0 +1,270 @@
+{
+  "relatos_mundo": [
+    {
+      "id": "fm_fuego",
+      "nombre": "El primer aplauso",
+      "origen": "Campamento de los viajeros",
+      "desde": -250000000,
+      "motor": "escena",
+      "precio": 1,
+      "alien": false,
+      "escenas": [
+        "Una niña golpea dos piedras. Al otro lado del valle, algo contesta tres veces.",
+        "Su hermano grita. Nada. Ella vuelve a golpear, esta vez cuatro veces, y recibe cinco golpes.",
+        "Al amanecer encuentran al otro grupo. Llevaban toda la noche intentando enseñarles a contar."
+      ]
+    },
+    {
+      "id": "fm_tejedora",
+      "nombre": "La deuda del río",
+      "origen": "Cuento de una barquera del Nilo",
+      "desde": -3000,
+      "motor": "escena",
+      "precio": 2,
+      "alien": false,
+      "escenas": [
+        "El río se lleva la barca de una tejedora. Cada día le pide que se la devuelva.",
+        "Un día encuentra una tabla con su nombre, luego una cuerda y luego una vela cosida con hilo azul.",
+        "En el último viaje descubre a su vecina río arriba, aprendiendo a construir barcos a base de deshacer el suyo."
+      ]
+    },
+    {
+      "id": "fm_foro",
+      "nombre": "Un asiento para dos",
+      "origen": "Farsa romana",
+      "desde": 50,
+      "motor": "escena",
+      "precio": 3,
+      "alien": false,
+      "escenas": [
+        "Un vendedor ofrece la mejor plaza del teatro a dos senadores que no se soportan.",
+        "Los dos llegan con cojines, escoltas y sendos decretos que les dan la razón.",
+        "El público aplaude la disputa. El vendedor se inclina. Los senadores acaban de estrenar su comedia."
+      ]
+    },
+    {
+      "id": "fm_sombra",
+      "nombre": "El farol de papel",
+      "origen": "China, teatro de sombras",
+      "desde": 1200,
+      "motor": "escena",
+      "precio": 4,
+      "alien": false,
+      "escenas": [
+        "La silueta de una barca cruza una pantalla de tela. Una garza de papel lleva una carta en el pico.",
+        "El farol se apaga. En la oscuridad se oye el roce de las varillas y una voz lee la carta al revés.",
+        "Un niño detrás de la pantalla enciende su farol. Desde su lado, el mensaje se lee perfectamente. Dice que ya está en casa."
+      ]
+    },
+    {
+      "id": "fm_java",
+      "nombre": "El gigante diminuto",
+      "origen": "Java, relato inspirado en el wayang",
+      "desde": 1250,
+      "motor": "escena",
+      "precio": 4,
+      "alien": false,
+      "escenas": [
+        "Un gigante exige que el pueblo le dé un cuenco de arroz por cada paso que da.",
+        "Una titiritera acerca la lámpara. La sombra de una hormiga cubre todo el escenario.",
+        "El gigante ve seis patas y hace cuentas. Prefiere compartir su cena antes que pagar la de la hormiga."
+      ]
+    },
+    {
+      "id": "fm_caravana",
+      "nombre": "El agua de la luna",
+      "origen": "Relato de caravana, Asia central",
+      "desde": 1500,
+      "motor": "escena",
+      "precio": 4,
+      "alien": false,
+      "escenas": [
+        "Una mercader vende el reflejo de la luna en un cuenco de agua.",
+        "El comprador protesta al amanecer. La luna ya no está. La mercader le pide que mire el fondo del cuenco.",
+        "En el esmalte hay un mapa de los pozos del desierto. Esa noche el comprador bebe de todos los cielos."
+      ]
+    },
+    {
+      "id": "fm_abanico",
+      "nombre": "El abanico del juez",
+      "origen": "Japón, comedia de narrador único",
+      "desde": 1700,
+      "motor": "escena",
+      "precio": 4,
+      "alien": false,
+      "escenas": [
+        "El narrador abre un abanico. Ahora es el juez. Lo cierra y se convierte en un carpintero acusado de robar viento.",
+        "El fiscal pide que devuelva cada brisa. El carpintero pide prestado el abanico.",
+        "Tres golpes de aire más tarde el juez se declara satisfecho. El carpintero presenta la factura por el trabajo."
+      ]
+    },
+    {
+      "id": "fm_torre",
+      "nombre": "Un segundo más",
+      "origen": "Cine mudo, puerto de 1898",
+      "desde": 1898,
+      "motor": "cine",
+      "precio": 5,
+      "alien": false,
+      "escenas": [
+        "El narrador describe a un relojero encaramado a la torre. Abajo, una novia corre hacia el último barco.",
+        "El relojero agarra el minutero. Los pasajeros se quedan inmóviles salvo un perro que se lleva el ramo.",
+        "La novia alcanza al perro y vuelve corriendo a la torre. El novio era el relojero."
+      ]
+    },
+    {
+      "id": "fm_correo",
+      "nombre": "La bolsa de cartas",
+      "origen": "Bombay, comedia muda",
+      "desde": 1913,
+      "motor": "cine",
+      "precio": 5,
+      "alien": false,
+      "escenas": [
+        "Un repartidor de almuerzos y un cartero suben al mismo tranvía. Al bajar, cada uno lleva el bulto equivocado.",
+        "Una familia abre una fiambrera y encuentra una propuesta de matrimonio. En la oficina de correos huele a comino.",
+        "Un letrero anuncia la respuesta. Sí, pero solo si el cartero se encarga del banquete."
+      ]
+    },
+    {
+      "id": "fm_sonora",
+      "nombre": "Silencio en el muelle",
+      "origen": "Puerto Bravo, cine sonoro",
+      "desde": 1929,
+      "motor": "cine",
+      "precio": 6,
+      "alien": false,
+      "escenas": [
+        "Una actriz ensaya su primera frase para el cine sonoro. La sirena del puerto tapa cada palabra.",
+        "Graban de madrugada. En el estudio se oye una segunda voz que pide ayuda desde una bodega.",
+        "Rescatan al marinero. En el estreno todos guardan silencio hasta que él grita desde la última fila que se oye de maravilla."
+      ]
+    },
+    {
+      "id": "fm_ondas",
+      "nombre": "La hora de las grullas",
+      "origen": "Drama de guerra, 1942",
+      "desde": 1942,
+      "motor": "cine",
+      "precio": 5,
+      "alien": false,
+      "escenas": [
+        "Dos hermanas separadas por la guerra escuchan a diario el mismo parte de radio.",
+        "Un locutor lee una lista de objetos perdidos. Entre ellos hay una grulla de papel con una sola ala.",
+        "Una hermana envía el ala que falta. La otra reconoce los dobleces y encuentra la dirección de vuelta."
+      ]
+    },
+    {
+      "id": "fm_lluvia",
+      "nombre": "Dos tejados bajo la lluvia",
+      "origen": "Kioto, drama familiar",
+      "desde": 1955,
+      "motor": "cine",
+      "precio": 7,
+      "alien": false,
+      "escenas": [
+        "Las goteras de dos casas vecinas llenan cubos distintos. Una viuda descubre que juntas marcan el paso de un viejo baile.",
+        "Un carpintero repara el primer tejado. La mujer pregunta con quién bailará su vecino cuando vuelva a llover.",
+        "En la siguiente tormenta alguien llama a su puerta con el mismo ritmo. Ella ya tiene puestos los zapatos de baile."
+      ]
+    },
+    {
+      "id": "fm_taxi",
+      "nombre": "La última carrera del ferry",
+      "origen": "Hong Kong, intriga nocturna",
+      "desde": 1988,
+      "motor": "cine",
+      "precio": 8,
+      "alien": false,
+      "escenas": [
+        "En el asiento trasero de su taxi, una conductora encuentra un sobre que contiene su propia licencia de mañana.",
+        "La foto muestra al fondo un ferry que dejó de navegar hace diez años. Acude al muelle y oye dos pitidos.",
+        "Un equipo de cine busca a la doble de su protagonista. La conductora acepta con una condición. Ella hará las escenas al volante."
+      ]
+    },
+    {
+      "id": "fm_tren",
+      "nombre": "El andén que falta",
+      "origen": "Seúl, misterio ferroviario",
+      "desde": 2009,
+      "motor": "cine",
+      "precio": 8,
+      "alien": false,
+      "escenas": [
+        "Una estudiante oye por megafonía que su tren saldrá del andén cero.",
+        "Una corriente de aire la lleva hasta una puerta cerrada. Detrás, alguien repite el aviso y se echa a reír.",
+        "Es el estudio de locución. La voz de su infancia acaba de jubilarse y busca a alguien que se atreva a sustituirla."
+      ]
+    },
+    {
+      "id": "fm_cocina",
+      "nombre": "El jurado del callejón",
+      "origen": "Bangkok, comedia culinaria",
+      "desde": 2018,
+      "motor": "cine",
+      "precio": 9,
+      "alien": false,
+      "escenas": [
+        "Tres puestos del mercado disputan el premio al mejor caldo. Un apagón deja al jurado a oscuras.",
+        "Los jueces eligen por unanimidad el cuarto cuenco. Nadie recuerda haberlo presentado.",
+        "Una lavaplatos levanta la mano. Era su cena. Al día siguiente los tres cocineros hacen cola ante su puesto."
+      ]
+    },
+    {
+      "id": "fm_estacion",
+      "nombre": "Retraso de ochenta años",
+      "origen": "Estación orbital terrestre",
+      "desde": 2186,
+      "motor": "cine",
+      "precio": 12,
+      "alien": false,
+      "escenas": [
+        "Una sonda vuelve con una grabación de los nietos de su inventora. Ninguno ha nacido aún.",
+        "La inventora oye una cafetera averiada al fondo y cambia una válvula en la suya.",
+        "El mensaje cambia. Ahora sus nietos le dan las gracias por el café."
+      ]
+    },
+    {
+      "id": "fm_sal",
+      "nombre": "El teatro de sal",
+      "origen": "Aurora, coro de cristales",
+      "desde": 2186,
+      "motor": "escena",
+      "precio": 4,
+      "alien": true,
+      "escenas": [
+        "La actriz deja un cristal de sal en mitad del escenario. Cada espectador le susurra una palabra.",
+        "Al tocar el suelo, el cristal devuelve todas las voces excepto una. La sala espera.",
+        "Un niño reconoce la palabra ausente. Es silencio. Por primera vez en años la compañía consigue representarlo."
+      ]
+    },
+    {
+      "id": "fm_marea",
+      "nombre": "La luna en préstamo",
+      "origen": "Aurora, cine de mareas",
+      "desde": 2186,
+      "motor": "cine",
+      "precio": 10,
+      "alien": true,
+      "escenas": [
+        "Una guardiana alquila la luna más pequeña a unos viajeros. La devuelven puntual, pero al revés.",
+        "El mar sube por las escaleras del observatorio. En el último escalón deja una concha que pide hablar.",
+        "La concha explica que las mareas quieren ver las estrellas. La luna se quedará así un día al año."
+      ]
+    },
+    {
+      "id": "fm_sombra_doble",
+      "nombre": "Una sombra de vacaciones",
+      "origen": "Aurora, comedia de dos soles",
+      "desde": 2186,
+      "motor": "cine",
+      "precio": 8,
+      "alien": true,
+      "escenas": [
+        "Una de las dos sombras de un mensajero pide vacaciones. La otra no puede cubrir ambos turnos.",
+        "El mensajero contrata a una sombra terrestre. Solo sabe trabajar con un sol y se equivoca de calle.",
+        "En la calle equivocada encuentra a la primera sombra, que acaba de abrir una agencia de viajes."
+      ]
+    }
+  ]
+}

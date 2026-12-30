@@ -20,6 +20,7 @@ _ESCRITORIO = (
     "Exportar a un archivo", "Importar una partida desde un archivo", "Abrir la carpeta de partidas exportadas",
     "Exportar e importar tus opciones", "Asistente de configuración",
 )
+_COSQUILLAS = ("semicolon", "Tickle or accept tickle tag")
 _ACCESOS = (
     ("m", "Phone"), ("c", "Where am I?"), ("o", "Current objective"),
     ("l", "Places and GPS"), ("g", "GPS directions"), ("i", "Inventory"),
@@ -54,6 +55,8 @@ def _interior(m):
         if m.p.truco("teletransporte_u"):
             yield "backquote", "Teleport to target"
     yield "j", "Talk"
+    if getattr(m.control, "host", None) is None and m.control.vehiculo() is None:
+        yield _COSQUILLAS
     yield "q", "Select target"
     yield from _radar_interior(m)
     yield "i", "Inventory"
@@ -76,6 +79,8 @@ def _monteferro(m):
         yield "j", "Talk to target or nearest person"
         if m.control.vehiculo() is None:
             yield "g", "Prison directions"
+            if getattr(m.control, "host", None) is None:
+                yield _COSQUILLAS
     yield from _radar_interior(m)
     yield "c", "Where am I?"
     yield "shift+h", "Surrender to guards"
@@ -90,6 +95,27 @@ def _monteferro(m):
     yield "m", "Phone"
     yield "f5", "Quick save"
     yield "escape", "Prison menu" if m.ingreso is not None else "Leave prison"
+
+
+def _indicaciones_cosquillas(p, texto):
+    """La invitación tiene un plazo breve. La voz nombra el botón que aparece en pantalla."""
+    from juego.i18n import tr
+    boton = t(_COSQUILLAS[1])
+    ayuda = tr("Punto y coma o eñe para proponer o aceptar cosquillas a pie.")
+    if ayuda in texto:
+        texto = texto.replace(ayuda, t("On foot, choose {button} to offer or accept tickles.", button=boton))
+    propuesta = p.sis.cosquillas.propuesta
+    if propuesta:
+        nombre = propuesta[3].nombre
+        if p.sis.cosquillas.devolver:
+            aviso = tr("Te ríes con {n} y se afianza vuestra amistad. ¡Te toca! Pulsa punto y coma en doce segundos para devolverle las cosquillas.")
+            pista = t("You laugh with {n} and grow closer. Your turn! Choose {button} within twelve seconds to tickle back.",
+                      n=nombre, button=boton)
+        else:
+            aviso = tr("{n} te pregunta si te puede hacer cosquillas. Pulsa punto y coma en doce segundos para aceptar.")
+            pista = t("{n} asks to tickle you. Choose {button} within twelve seconds to accept.", n=nombre, button=boton)
+        texto = texto.replace(aviso.format(n=nombre), pista)
+    return texto
 
 
 def _indicaciones(texto):
@@ -322,6 +348,9 @@ class Original:
                 botones.append(["tecla:" + k, nombre])
                 if k == "b":
                     botones.append(["tecla:y", "GPS autopilot"] if m.j.veh else ["tecla:u", "Start or stop walking"])
+                if k == "j" and not m.j.veh:
+                    tecla, rotulo = _COSQUILLAS
+                    botones.append(["tecla:" + tecla, rotulo])
                 if k == "j" and self.ventanillas.tiene(m):
                     botones.append(["tecla:shift+p", "Vehicle windows"])
             if m.truco("teletransporte_u"):
@@ -437,6 +466,8 @@ class Original:
         texto = ""
         if mensajes:
             self.ultimo = " ".join(mensajes[-5:])
+            if m is a.partida or isinstance(m, self.interior):
+                self.ultimo = _indicaciones_cosquillas(a.partida, self.ultimo)
             texto = self.ultimo
             mensajes.clear()
         elif clave == "inicio":

@@ -279,7 +279,11 @@
     "Middle third. Double tap to attack. Hold the second tap to keep firing.": "Tercio central. Toca dos veces para atacar. Mantén el segundo toque para seguir disparando.",
     "Bottom third. Double tap to enter, break in or leave a vehicle.": "Tercio inferior. Toca dos veces para subir, forzar un vehículo o bajar.",
     "While driving, swipe up with two fingers in the bottom third for autopilot, or down for the driving profile.": "Al conducir, desliza dos dedos en el tercio inferior hacia arriba para el piloto automático o hacia abajo para cambiar su estilo.",
-    "With two fingers, tap to interact. Outside the driving shortcuts, swipe up for Quick actions or down for Back. Below the top third, swipe left or right to target.": "Toca con dos dedos para interactuar. Fuera de los atajos de conducción, desliza dos dedos hacia arriba para Acciones rápidas o hacia abajo para volver. Por debajo del tercio superior, desliza dos dedos a izquierda o derecha para elegir objetivo."
+    "With two fingers, tap to interact. Outside the driving shortcuts, swipe up for Quick actions or down for Back. Below the top third, swipe left or right to target.": "Toca con dos dedos para interactuar. Fuera de los atajos de conducción, desliza dos dedos hacia arriba para Acciones rápidas o hacia abajo para volver. Por debajo del tercio superior, desliza dos dedos a izquierda o derecha para elegir objetivo.",
+    "Tickle or accept tickle tag": "Proponer o aceptar cosquillas",
+    "On foot, choose {button} to offer or accept tickles.": "A pie, elige {button} para proponer o aceptar cosquillas.",
+    "{n} asks to tickle you. Choose {button} within twelve seconds to accept.": "{n} te pregunta si te puede hacer cosquillas. Elige {button} en doce segundos para aceptar.",
+    "You laugh with {n} and grow closer. Your turn! Choose {button} within twelve seconds to tickle back.": "Te ríes con {n} y se afianza vuestra amistad. ¡Te toca! Elige {button} en doce segundos para devolverle las cosquillas."
   },
   "pt": {
     "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Jogar Puerto Bravo selecionado. Deslize para a direita ou para a esquerda. Toque duas vezes para escolher. Deslize para cima para abrir ações rápidas.",
@@ -561,7 +565,11 @@
     "Middle third. Double tap to attack. Hold the second tap to keep firing.": "Terço central. Toque duas vezes para atacar. Segure o segundo toque para continuar atirando.",
     "Bottom third. Double tap to enter, break in or leave a vehicle.": "Terço inferior. Toque duas vezes para entrar, arrombar ou sair do veículo.",
     "While driving, swipe up with two fingers in the bottom third for autopilot, or down for the driving profile.": "Ao dirigir, deslize dois dedos no terço inferior para cima para o piloto automático ou para baixo para o estilo de condução.",
-    "With two fingers, tap to interact. Outside the driving shortcuts, swipe up for Quick actions or down for Back. Below the top third, swipe left or right to target.": "Toque com dois dedos para interagir. Fora dos atalhos de direção, deslize dois dedos para cima para ações rápidas ou para baixo para voltar. Abaixo do terço superior, deslize para a esquerda ou direita para escolher o alvo."
+    "With two fingers, tap to interact. Outside the driving shortcuts, swipe up for Quick actions or down for Back. Below the top third, swipe left or right to target.": "Toque com dois dedos para interagir. Fora dos atalhos de direção, deslize dois dedos para cima para ações rápidas ou para baixo para voltar. Abaixo do terço superior, deslize para a esquerda ou direita para escolher o alvo.",
+    "Tickle or accept tickle tag": "Propor ou aceitar cócegas",
+    "On foot, choose {button} to offer or accept tickles.": "A pé, escolha {button} para propor ou aceitar cócegas.",
+    "{n} asks to tickle you. Choose {button} within twelve seconds to accept.": "{n} pergunta se pode fazer cócegas em você. Escolha {button} em até doze segundos para aceitar.",
+    "You laugh with {n} and grow closer. Your turn! Choose {button} within twelve seconds to tickle back.": "Você ri com {n} e a amizade de vocês se fortalece. É sua vez! Escolha {button} em até doze segundos para retribuir as cócegas."
   },
   "de": {
     "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Puerto Bravo spielen ausgewählt. Wische nach rechts oder links. Tippe zweimal zum Auswählen. Wische nach oben für Schnellaktionen.",
@@ -843,7 +851,11 @@
     "Middle third. Double tap to attack. Hold the second tap to keep firing.": "Mittleres Drittel. Doppeltippen zum Angreifen. Halte die zweite Berührung zum Weiterschießen.",
     "Bottom third. Double tap to enter, break in or leave a vehicle.": "Unteres Drittel. Doppeltippen zum Einsteigen, Aufbrechen oder Aussteigen.",
     "While driving, swipe up with two fingers in the bottom third for autopilot, or down for the driving profile.": "Am Steuer im unteren Drittel mit zwei Fingern nach oben für den Autopiloten oder nach unten für den Fahrstil wischen.",
-    "With two fingers, tap to interact. Outside the driving shortcuts, swipe up for Quick actions or down for Back. Below the top third, swipe left or right to target.": "Mit zwei Fingern tippen zum Interagieren. Außerhalb der Fahrgesten mit zwei Fingern nach oben für Schnellaktionen oder nach unten für Zurück wischen. Unterhalb des oberen Drittels nach links oder rechts zum Zielen wischen."
+    "With two fingers, tap to interact. Outside the driving shortcuts, swipe up for Quick actions or down for Back. Below the top third, swipe left or right to target.": "Mit zwei Fingern tippen zum Interagieren. Außerhalb der Fahrgesten mit zwei Fingern nach oben für Schnellaktionen oder nach unten für Zurück wischen. Unterhalb des oberen Drittels nach links oder rechts zum Zielen wischen.",
+    "Tickle or accept tickle tag": "Kitzeln anbieten oder annehmen",
+    "On foot, choose {button} to offer or accept tickles.": "Wähle zu Fuß {button}, um Kitzeln anzubieten oder anzunehmen.",
+    "{n} asks to tickle you. Choose {button} within twelve seconds to accept.": "{n} fragt, ob du gekitzelt werden möchtest. Wähle innerhalb von zwölf Sekunden {button}, um zuzustimmen.",
+    "You laugh with {n} and grow closer. Your turn! Choose {button} within twelve seconds to tickle back.": "Du lachst mit {n} und eure Freundschaft wächst. Du bist dran! Wähle innerhalb von zwölf Sekunden {button}, um zurückzukitzeln."
   },
   "pl": {
     "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Wybrano Zagraj w Puerto Bravo. Przesuń w prawo lub w lewo. Stuknij dwa razy, aby wybrać. Przesuń w górę, aby otworzyć szybkie akcje.",
@@ -1125,7 +1137,11 @@
     "Middle third. Double tap to attack. Hold the second tap to keep firing.": "Środkowa część ekranu. Stuknij dwa razy, by zaatakować. Przytrzymaj drugie stuknięcie, by strzelać dalej.",
     "Bottom third. Double tap to enter, break in or leave a vehicle.": "Dolna jedna trzecia ekranu. Stuknij dwa razy, by wsiąść, włamać się lub wysiąść.",
     "While driving, swipe up with two fingers in the bottom third for autopilot, or down for the driving profile.": "Podczas jazdy w dolnej części przesuń dwa palce w górę, by przełączyć autopilota, lub w dół, by zmienić styl jazdy.",
-    "With two fingers, tap to interact. Outside the driving shortcuts, swipe up for Quick actions or down for Back. Below the top third, swipe left or right to target.": "Stuknij dwoma palcami, by wejść w interakcję. Poza skrótami jazdy przesuń dwa palce w górę, by otworzyć szybkie akcje, lub w dół, by wrócić. Poniżej górnej części przesuń w lewo lub w prawo, by wybrać cel."
+    "With two fingers, tap to interact. Outside the driving shortcuts, swipe up for Quick actions or down for Back. Below the top third, swipe left or right to target.": "Stuknij dwoma palcami, by wejść w interakcję. Poza skrótami jazdy przesuń dwa palce w górę, by otworzyć szybkie akcje, lub w dół, by wrócić. Poniżej górnej części przesuń w lewo lub w prawo, by wybrać cel.",
+    "Tickle or accept tickle tag": "Zaproponuj łaskotki lub zgódź się na nie",
+    "On foot, choose {button} to offer or accept tickles.": "Gdy idziesz pieszo, wybierz {button}, aby zaproponować łaskotki lub je przyjąć.",
+    "{n} asks to tickle you. Choose {button} within twelve seconds to accept.": "{n} pyta, czy może cię połaskotać. Aby się zgodzić, wybierz {button} w ciągu dwunastu sekund.",
+    "You laugh with {n} and grow closer. Your turn! Choose {button} within twelve seconds to tickle back.": "Śmiejesz się z {n} i wasza przyjaźń się umacnia. Twoja kolej! Wybierz {button} w ciągu dwunastu sekund, by odwzajemnić łaskotki."
   },
   "ru": {
     "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Выбрано «Играть в Puerto Bravo». Проведите вправо или влево. Дважды коснитесь экрана для выбора. Проведите вверх для быстрых действий.",
@@ -1407,7 +1423,11 @@
     "Middle third. Double tap to attack. Hold the second tap to keep firing.": "Средняя треть экрана. Двойное касание для атаки. Удерживайте второе касание, чтобы продолжать стрельбу.",
     "Bottom third. Double tap to enter, break in or leave a vehicle.": "Нижняя треть экрана. Двойное касание, чтобы сесть в машину, взломать замок или выйти.",
     "While driving, swipe up with two fingers in the bottom third for autopilot, or down for the driving profile.": "За рулём проведите двумя пальцами в нижней трети экрана вверх для автопилота или вниз для смены стиля вождения.",
-    "With two fingers, tap to interact. Outside the driving shortcuts, swipe up for Quick actions or down for Back. Below the top third, swipe left or right to target.": "Коснитесь двумя пальцами для взаимодействия. Вне зоны управления автомобилем проведите двумя пальцами вверх для быстрых действий или вниз для возврата. Ниже верхней трети проведите влево или вправо для выбора цели."
+    "With two fingers, tap to interact. Outside the driving shortcuts, swipe up for Quick actions or down for Back. Below the top third, swipe left or right to target.": "Коснитесь двумя пальцами для взаимодействия. Вне зоны управления автомобилем проведите двумя пальцами вверх для быстрых действий или вниз для возврата. Ниже верхней трети проведите влево или вправо для выбора цели.",
+    "Tickle or accept tickle tag": "Предложить щекотку или согласиться",
+    "On foot, choose {button} to offer or accept tickles.": "Когда вы идёте пешком, выберите «{button}», чтобы предложить щекотку или согласиться.",
+    "{n} asks to tickle you. Choose {button} within twelve seconds to accept.": "{n} спрашивает, можно ли вас пощекотать. Чтобы согласиться, выберите «{button}» в течение двенадцати секунд.",
+    "You laugh with {n} and grow closer. Your turn! Choose {button} within twelve seconds to tickle back.": "Вы смеётесь вместе с {n}, и ваша дружба крепнет. Теперь ваша очередь! Выберите «{button}» в течение двенадцати секунд, чтобы пощекотать в ответ."
   },
   "vi": {
     "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Đã chọn Chơi Puerto Bravo. Vuốt sang phải hoặc trái. Chạm hai lần để chọn. Vuốt lên để mở tác vụ nhanh.",
@@ -1689,7 +1709,11 @@
     "Middle third. Double tap to attack. Hold the second tap to keep firing.": "Một phần ba giữa màn hình. Chạm hai lần để tấn công. Giữ lần chạm thứ hai để tiếp tục bắn.",
     "Bottom third. Double tap to enter, break in or leave a vehicle.": "Một phần ba dưới màn hình. Chạm hai lần để lên xe, phá khóa hoặc xuống xe.",
     "While driving, swipe up with two fingers in the bottom third for autopilot, or down for the driving profile.": "Khi lái xe, ở phần ba dưới màn hình, vuốt hai ngón lên để bật hoặc tắt lái tự động, vuốt xuống để đổi kiểu lái.",
-    "With two fingers, tap to interact. Outside the driving shortcuts, swipe up for Quick actions or down for Back. Below the top third, swipe left or right to target.": "Chạm hai ngón để tương tác. Ngoài vùng điều khiển lái xe, vuốt hai ngón lên để mở thao tác nhanh hoặc xuống để quay lại. Bên dưới phần ba trên cùng, vuốt trái hoặc phải để chọn mục tiêu."
+    "With two fingers, tap to interact. Outside the driving shortcuts, swipe up for Quick actions or down for Back. Below the top third, swipe left or right to target.": "Chạm hai ngón để tương tác. Ngoài vùng điều khiển lái xe, vuốt hai ngón lên để mở thao tác nhanh hoặc xuống để quay lại. Bên dưới phần ba trên cùng, vuốt trái hoặc phải để chọn mục tiêu.",
+    "Tickle or accept tickle tag": "Đề nghị hoặc đồng ý chơi cù lét",
+    "On foot, choose {button} to offer or accept tickles.": "Khi đi bộ, chọn {button} để đề nghị hoặc đồng ý chơi cù lét.",
+    "{n} asks to tickle you. Choose {button} within twelve seconds to accept.": "{n} hỏi có thể cù lét bạn không. Chọn {button} trong vòng mười hai giây để đồng ý.",
+    "You laugh with {n} and grow closer. Your turn! Choose {button} within twelve seconds to tickle back.": "Bạn cùng cười với {n} và tình bạn thêm gắn bó. Đến lượt bạn! Chọn {button} trong vòng mười hai giây để cù lét lại."
   },
   "zh": {
     "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "已选中开始游戏。向右或向左轻扫来浏览。轻点两次来选择。向上轻扫可打开快捷操作。",
@@ -1971,6 +1995,10 @@
     "Middle third. Double tap to attack. Hold the second tap to keep firing.": "屏幕中间三分之一。双击攻击，按住第二下持续射击。",
     "Bottom third. Double tap to enter, break in or leave a vehicle.": "屏幕下方三分之一。双击上车、撬锁或下车。",
     "While driving, swipe up with two fingers in the bottom third for autopilot, or down for the driving profile.": "驾驶时，在屏幕下方三分之一用双指上滑切换自动驾驶，下滑更换驾驶风格。",
-    "With two fingers, tap to interact. Outside the driving shortcuts, swipe up for Quick actions or down for Back. Below the top third, swipe left or right to target.": "双指点按互动。在驾驶快捷手势区域以外，双指上滑打开快捷操作，下滑返回。在顶部三分之一区域以下，双指左右滑动选择目标。"
+    "With two fingers, tap to interact. Outside the driving shortcuts, swipe up for Quick actions or down for Back. Below the top third, swipe left or right to target.": "双指点按互动。在驾驶快捷手势区域以外，双指上滑打开快捷操作，下滑返回。在顶部三分之一区域以下，双指左右滑动选择目标。",
+    "Tickle or accept tickle tag": "提议或同意挠痒痒",
+    "On foot, choose {button} to offer or accept tickles.": "步行时，选择“{button}”即可提议或同意挠痒痒。",
+    "{n} asks to tickle you. Choose {button} within twelve seconds to accept.": "{n}问能不能挠你痒痒。请在十二秒内选择“{button}”表示同意。",
+    "You laugh with {n} and grow closer. Your turn! Choose {button} within twelve seconds to tickle back.": "你和{n}一起大笑，友谊加深了。轮到你了！请在十二秒内选择“{button}”挠回去。"
   }
 }

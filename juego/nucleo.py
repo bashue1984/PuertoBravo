@@ -8,6 +8,7 @@ from .estado_infancia import activa as infancia_activa
 from . import ciclo_vida as C, necesidades_npc as N, nucleo_estado as NE, espiritu_estado as E
 from . import posesion_estado as PE, seleccion_robo, nucleo_regalos, nucleo_espiritu
 from .i18n import tr
+from . import identidad_hablada as IH
 from . import nucleo_lealtad as NL, nucleo_banda as NB
 from . import identidad_prision as IP, policia_personal
 from . import alianza_alienigena as AA, escolta_alienigena, ayuda_alienigena
@@ -62,7 +63,7 @@ class Nucleo(Subsistema):
                 nombres=", ".join(altas)), True)
         return bool(altas)
 
-    def _registrar(self, c, nombre, social=None):
+    def _registrar(self, c, nombre, social=None, genero=None):
         if (not NE.local(self.p) or not c.get("id") or c.get("id") == C.cuerpo(self.p)["id"] or c.get("muerto")
                 or c.get("desaparecido") or NE.historica(self.p, c) is not None):
             return False
@@ -74,6 +75,8 @@ class Nucleo(Subsistema):
             r = miembros.setdefault(c["id"], {"id": c["id"], "cuerpo": c["id"], "cuerpos": [], "vinculos": [], "vida": c, "nombre": nombre,
             "desde": self.p.dia, "lealtad": 100, "bendicion": False,
                 "visitas_espiritu": 0, "ilimitado": False})
+        if genero in ("h", "m", "x"):
+            r["genero"] = genero
         if social:
             r["social"] = social
         return True
@@ -164,7 +167,7 @@ class Nucleo(Subsistema):
             if familiar or amistad:
                 p.decir(tr("{nombre} decide despedirse sin unirse al núcleo.").format(nombre=nombre), True)
             return False
-        if not self._registrar(c, nombre, social):
+        if not self._registrar(c, nombre, social, r.get("genero") or IH.genero(q)):
             return False
         miembro = NE.ficha(p, c)
         if familiar:
@@ -202,7 +205,7 @@ class Nucleo(Subsistema):
         social = social or (f.get("contacto_id") if isinstance(f, dict) else None)
         if self.acuerdo_alienigena(c) and (q.hostil or q.estado in ("ataca", "huye")):
             return False
-        if not self.acepta(q) or not self._registrar(c, q.nombre, social):
+        if not self.acepta(q) or not self._registrar(c, q.nombre, social, IH.genero(q)):
             return False
         q.hostil = q.agresor = q.provocado = False
         if q.estado == "ataca":
@@ -226,7 +229,7 @@ class Nucleo(Subsistema):
                 or not s.vigente_en(p.app.pila[-1]) or not s.disponible(q) or not IP.disponible(p, ident)
                 or q.hostil or q.estado == "ataca" or IP.del_nucleo(p, ident) or not self.acepta(q)):
             return False
-        if not self._registrar(c, q.nombre):
+        if not self._registrar(c, q.nombre, genero=IH.genero(q)):
             return False
         N._preparar(p, q)
         NE.ficha(p, c).update(prision_id=ident, necesidades_id=q.necesidades_id)
@@ -253,7 +256,7 @@ class Nucleo(Subsistema):
                     or any(getattr(q, k, False) for k in ("reducido", "rehen", "dormido", "inconsciente", "t_gas"))):
                 return False
             N._preparar(p, q)
-        if not self._registrar(c, x["nombre"]):
+        if not self._registrar(c, x["nombre"], genero=x.get("genero")):
             return False
         miembro = NE.ficha(p, c)
         miembro["prision_id"] = ident
@@ -281,7 +284,7 @@ class Nucleo(Subsistema):
             edad = 30
         else:
             return False
-        return self._registrar(C.nuevo_cuerpo(p, edad, ident), nombre)
+        return self._registrar(C.nuevo_cuerpo(p, edad, ident), nombre, genero=hijo.get("genero") if hijo else "m")
 
     def agregar_social(self, pid):
         """Entrada explícita para futuras incorporaciones sociales o religiosas."""
@@ -292,7 +295,7 @@ class Nucleo(Subsistema):
         r = C.social(p, pid) if pers is not None else None
         if not isinstance(r, dict) or not self.acepta(social=pid):
             return False
-        return self._registrar(C.cuerpo(p, r), pers["nombre"], pid)
+        return self._registrar(C.cuerpo(p, r), pers["nombre"], pid, pers.get("genero"))
 
     def agregar_familiar(self, ident):
         p = self.p
@@ -302,7 +305,7 @@ class Nucleo(Subsistema):
         if not isinstance(f, dict) or not self.acepta(familiar=ident):
             return False
         c = C.cuerpo(p, f)
-        if not self._registrar(c, (f.get("nombre", "") + " " + f.get("apellido", "")).strip()):
+        if not self._registrar(c, (f.get("nombre", "") + " " + f.get("apellido", "")).strip(), genero=f.get("genero")):
             return False
         NE.ficha(p, c)["familia"] = ident
         return True
@@ -430,18 +433,18 @@ class Nucleo(Subsistema):
             for r in self.estado()["miembros"].values():
                 if not isinstance(r, dict):
                     continue
-                out.append(Opcion(str(r.get("nombre", "")) + ": " + tr("lealtad permanente")
+                out.append(Opcion(IH.describir(r.get("nombre", ""), IH.del_nucleo(p, r)) + ": " + tr("lealtad permanente")
                     + (", " + tr("capacidades ilimitadas") if r.get("ilimitado") else ""),
                     ayuda=tr("Comparte las protecciones compatibles que tengas activadas. Sus pertenencias siguen siendo suyas.")))
             for pid, relacion in p.j.relaciones.items():
                 if self.acepta(social=pid) and NE.contacto(p, pid) is None:
                     pers = p.persona_social(pid)
                     if pers is not None:
-                        out.append(Opcion(tr("Invitar al núcleo: {nombre}").format(nombre=pers["nombre"]),
+                        out.append(Opcion(tr("Invitar al núcleo: {nombre}").format(nombre=IH.describir(pers["nombre"], pers.get("genero"))),
                             lambda pid=pid: invitar(pid), ayuda=tr("Invita a esta persona a compartir la protección del núcleo y conservar sus pertenencias.")))
             for fid, familiar in C.estado(p)["familia"].items():
                 if self.acepta(familiar=fid) and not NE.miembro(p, familiar):
-                    out.append(Opcion(tr("Invitar al núcleo: {nombre}").format(nombre=familiar.get("nombre", "")),
+                    out.append(Opcion(tr("Invitar al núcleo: {nombre}").format(nombre=IH.describir(familiar.get("nombre", ""), familiar.get("genero"))),
                         lambda fid=fid: invitar(fid, True), ayuda=tr("Invita a esta persona a compartir la protección del núcleo y conservar sus pertenencias.")))
             return out
         menu = Menu(p.app, tr("Núcleo leal"), opciones)

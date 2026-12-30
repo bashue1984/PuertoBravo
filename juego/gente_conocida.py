@@ -19,6 +19,7 @@ from . import pareja_altibajos
 from .ajustes import Ajustes
 from .familia import huecos
 from .i18n import tr
+from . import identidad_hablada as IH
 from .menus import EntradaTexto, Menu, Opcion
 from .nombres_gente import NombresGente
 from .subsistemas import Subsistema, registrar
@@ -141,6 +142,8 @@ class GenteConocida(Subsistema):
         if tipo == "social":
             pid = quien["id"]
             r = p.relacion(pid)
+            if "le_atraen" in quien:
+                f["le_atraen"] = quien["le_atraen"]
             f.update(edad=p.vs_edad_de(quien), relacion=p.relacion_ia_txt(pid), confianza=int(min(60, r["afinidad"] * 0.6)) + (15 if self.j.pareja == pid else 0))
             f["oficio"] = str(quien.get("oficio") or "").strip() or str(quien.get("desc") or "").split(".")[0].strip() or f["oficio"]
         else:
@@ -293,7 +296,7 @@ class GenteConocida(Subsistema):
                    ayuda=tr("Todo lo que podéis hacer: quedar, darle un regalo, salir a dar una vuelta. Estáis juntos, así que vale también lo que pide hacerse en persona.")
                    if c["tipo"] == "social" else tr("Eliges la hora y quedáis en un bar de su localidad.")),
             *tiempo_juntos.con_persona(p, lambda: m, q),
-            Opcion(tr("Despedirte"), adios, ayuda=tr("Sigue su camino."))])
+            Opcion(tr("Despedirte"), adios, ayuda=tr("Sigue su camino."))], intro=IH.presentacion(q))
         app.abrir(m)
 
     # ------------------------------------------------------------------ si le haces daño

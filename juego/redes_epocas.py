@@ -1,5 +1,5 @@
 """Obras locales de viajes por turnos. No mueven el reloj ni el GPS de la calle."""
-from . import menus_fauna, trabajo_campo, alumbrado, estado_redes as ER, espiritu_estado, ecologia_local, recursos_mineros, menus_industrias
+from . import festival, menus_fauna, trabajo_campo, alumbrado, estado_redes as ER, espiritu_estado, ecologia_local, recursos_mineros, menus_industrias
 from . import carreras_epocas, infraestructura_epocas as IE, fenomenos_locales as FL, conservacion_urbana as CU, materiales_epocas
 from .almacen_industrial import zona
 from .formato import euros
@@ -83,7 +83,7 @@ def _mantenimiento(e, crear, nombres):
 def opciones(p, anio, vigente):
     if espiritu_estado.observador(p):
         return []
-    campo = trabajo_campo.opciones(p, anio, vigente)
+    campo = trabajo_campo.opciones(p, anio, vigente) + festival.opciones(p, anio, vigente)
     if not ER.disponible(p):
         return carreras_epocas.opciones(p, anio, vigente) + campo
     j, mundo = p.j, p.mundo

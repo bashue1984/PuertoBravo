@@ -2,7 +2,7 @@
 import pygame
 
 from . import ciclo_vida as C, encuentros, espiritu_estado as E, retransmisiones
-from . import emisiones_campo, emisiones_alienigenas
+from . import canales_juegos, emisiones_campo, emisiones_alienigenas
 from .apoyos_movilidad import numero
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -21,11 +21,13 @@ def ayuda():
 class EmisorasLocales(Subsistema):
     nombre = "emisoras_locales"
 
-    def disponible(self, aparato="movil"):
+    def disponible(self, aparato="movil", casa=None):
         p = self.p
         if (not p.cfg.v.get("emisoras_locales", True) or p.app.partida is not p
                 or not E.local(p) or p.transicion or p.j.salud <= 0):
             return False
+        if aparato == "salon":
+            return casa is not None and p.mundo.lugares.get(casa.id) is casa and getattr(p, "_local", None) is casa
         if aparato == "movil":
             return E.en_espiritu(p) or not p.sis.movil.sin_bateria()
         if aparato == "radio":
@@ -106,7 +108,7 @@ class EmisorasLocales(Subsistema):
             out.extend(emisiones_campo.canales(p, aparato, lambda: self.vigente(contexto, aparato)))
             if not out:
                 out.append(Opcion(tr("No hay emisoras de locales en esta época."), ayuda=ayuda()))
-            return out + self.opciones_aurora(aparato)
+            return out + canales_juegos.opciones(p, aparato) + self.opciones_aurora(aparato)
         menu = Menu(p.app, tr("Emisoras de locales"), opciones, espiritu=True)
         p.app.abrir(menu)
         return menu

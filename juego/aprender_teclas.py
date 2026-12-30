@@ -45,7 +45,8 @@ def combinaciones(etiqueta):
 
 def _combinaciones(e):
     b = e.lower()
-    especiales = {"flechas": [(k, frozenset()) for k in _FLECHAS],
+    especiales = {"punto y coma o eñe": [(pygame.K_SEMICOLON, frozenset()), (ord("ñ"), frozenset())],
+                  "flechas": [(k, frozenset()) for k in _FLECHAS],
                   "flechas izquierda y derecha": [(pygame.K_LEFT, frozenset()), (pygame.K_RIGHT, frozenset())],
                   "flecha izquierda y flecha derecha": [(pygame.K_LEFT, frozenset()), (pygame.K_RIGHT, frozenset())],
                   "mayúsculas izquierda con las flechas": [(k, frozenset({"shift"})) for k in _FLECHAS],

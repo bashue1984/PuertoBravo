@@ -2,6 +2,7 @@
 import math
 
 from .i18n import tr
+from . import identidad_hablada as IH
 from .charla import SITIOS, ficha
 from .menus import EntradaTexto, Menu, Opcion
 from . import opciones_serie as serie      # si cada opción es nueva, está cambiada o de serie
@@ -145,9 +146,9 @@ def conversar(p, q):
                                       "la gente mayor no se une nunca, ni quien te habla así: {lista}. El carácter se nota en cómo te habla al saludar. Si acepta, cobra la prima, se queda contigo con su nombre y pelea a tu lado como los demás de tu banda.").format(
                                     lista=(", ".join(p.nunca_reclutan()) or tr("nadie")))))
         disponibles = espiritu_estado.local(p) and adultos()
-        if disponibles and p.modo_adulto():
+        if disponibles and p.modo_adulto() and p.me_atrae(f["genero"]):
             lista.append(Opcion(tr("Coquetear"), lambda: interes(True), ayuda=tr("Puede salir bien o mal, según la confianza, tu ánimo y lo que busque la otra persona. Un no es un no.")))
-        elif disponibles and p.vida_sentimental():     # la vida sentimental apta para todos
+        elif disponibles and p.vida_sentimental() and p.me_atrae(f["genero"]):     # la vida sentimental apta para todos
             lista.append(Opcion(tr("Mostrar interés en una cita"), lambda: interes(False),
                                 ayuda=tr("Le dices que te gustaría quedar algún día. Puede salir bien o mal, según la confianza, tu ánimo y lo que busque la otra persona. Un no es un no.")))
         if disponibles and p.vida_sentimental() and p._interes_mutuo(f) and f.get("contacto_id") not in p.j.relaciones:
@@ -189,7 +190,7 @@ def conversar(p, q):
         titulo = tr("Visita en prisión: {nombre}").format(nombre=policia_personal.nombre(q, f["nombre"]))
         visita = tr("{nombre} viene a visitarte mientras cumples condena.").format(nombre=f["nombre"])
         intro = " ".join(filter(None, (visita, intro)))
-    menu = Menu(app, titulo, ops, intro=intro)
+    menu = Menu(app, titulo, ops, intro=IH.presentacion(q, intro))
     app.abrir(menu)
 
 

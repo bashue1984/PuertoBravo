@@ -62,7 +62,7 @@ MODULOS = ("loteria", "presente_pausa", "ventanillas", "desarme", "votar", "bano
            "aspecto_vehiculos",      # cómo son los vehículos por fuera, y tu descripción de los tuyos
            "alarma_golpes",      # cuánto tarda la policía en un atraco y cuánto botín hay
            "infancia", "infancia_compras", "cuidados_mayores", "comercio_local", "reparto_leche", "trapero", "progreso_protegido", "doble_jugador", "espiritu", "espiritu_acciones", "posesion", "historica", "patrimonio", "salud_social", "bienestar", "terapia", "apoyos_movilidad", "ocio_instalaciones", "servicios_mayores", "emisoras_locales", "produccion_sustancias", "patrimonio_epocas", "vehiculos_epocas", "comida_peligrosa", "nucleo", "nucleo_regalos", "interiores_fisicos", "premisas_epocas", "viaje_poseido", "amistad_infancia", "rutinas_vehiculos", "herencias_hogares", "vuelos_npc", "sobrenatural", "cabildos", "veteranos_campanas",
-           "socorro", "recoleccion_cuerpos", "guerra_mundial", "magia_sombras")
+           "socorro", "recoleccion_cuerpos", "guerra_mundial", "magia_sombras", "cosquillas")
 
 _CLASES = []
 

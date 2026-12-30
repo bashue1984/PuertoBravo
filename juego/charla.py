@@ -84,6 +84,8 @@ def ficha(persona, rng=random):
     g = rng.choice("hm")
     if hasattr(persona, "tono"):                                 # su voz ya se ha oído: que el nombre vaya con ella
         g = "m" if persona.tono > 1.1 else "h"
+    if getattr(persona, "genero", None) in ("h", "m"):
+        g = persona.genero
     edad = rng.randint(19, 74)
     f = {"nombre": rng.choice(G.nombres(g)), "apellido": rng.choice(G.lista("apellidos")), "genero": g, "edad": edad, "oficio": oficio_para(edad, rng, g),
          "caracter": rng.choice(list(CARACTERES)), "confianza": 0, "frases": 0, "disponible": rng.random() < 0.55,
@@ -93,8 +95,6 @@ def ficha(persona, rng=random):
             f.update(nombre=persona.nombre, apellido="")
         if persona.tipo == "policia":
             f["oficio"] = tr("Policía")
-        if getattr(persona, "genero", "") in ("h", "m"):
-            f["genero"] = persona.genero
         vida = getattr(persona, "ciclo_vida", None) or {}
         f["edad"] = int(vida["edad_dias"] / 365) if "edad_dias" in vida else getattr(persona, "edad", edad)
     persona.ficha = f
