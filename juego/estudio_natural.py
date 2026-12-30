@@ -2,7 +2,7 @@
 from math import dist
 
 from . import agua_libre, cuaderno_campo, ecologia_local as ECO, entorno_activo, extras, habitats
-from . import redes_urbanas as R
+from . import cadena_trofica, redes_urbanas as R
 from .i18n import tr
 
 
@@ -118,4 +118,6 @@ def temas(p, anio=None):
                 lectura += " " + tr("Hábitat protegido.")
             sonido = "bajo_agua" if profundidad else ECO.SONIDOS[k]
             agregar("fauna_" + ident, "fauna", sonido, lectura, e.fichas[ident]["nombre"])
+    if not profundidad:
+        lista.extend(cadena_trofica.temas(p, anio))
     return lista

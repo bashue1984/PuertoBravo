@@ -3,7 +3,7 @@ import math
 import random
 
 from . import estado_redes as ER, edificios, estado_infancia, equipos_mineros as EM
-from . import redes_urbanas as R, emergencias_edificios as EE
+from . import redes_urbanas as R, emergencias_edificios as EE, reciclaje_local
 from .almacen_industrial import zona
 from .i18n import tr
 
@@ -116,7 +116,12 @@ def reparar(p, k, anio=None):
     d.get("causas", {}).pop(k, None)
     if anio is None and not _equipo(k):
         EE.reparado(p, k)
-    return 100 - d.get("estado", {}).pop(k, 100)
+    reparado = 100 - d.get("estado", {}).pop(k, 100)
+    if reparado == 100 and anio is None and opcion(p, "recogida_selectiva"):
+        inmueble = getattr(p, "lugares", {}).get(k.removeprefix("edificio:"))
+        if k == "calzada" or k.startswith("via_") or (inmueble and edif(inmueble.id) == k and edificios.es_edificio(inmueble)):
+            reciclaje_local.entregar(p, escombros=1)
+    return reparado
 
 
 def desgaste(p, k, n, causa, anio=None):

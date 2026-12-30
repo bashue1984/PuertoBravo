@@ -314,6 +314,7 @@ FOTO = ("dificultad", "velocidad_juego", "tiempo_extra", "reflejos_solos", "punt
         "atropello_escena", "policia_ordenes", "policia_conductor_marcha", "policia_companero_ayuda", "policia_arma_servicio", "policia_pruebas", "policia_patrulla_operacion",      # 1.8.8: la escena del atropello (PR 226) y de agente (foro)
         "perfil_esconde", "policia_aviso_plazo", "helicoptero_dispara", "policia_moto", "llaves_puerta", "cielo_ambiente", "nombres_peatones", "conocidos_calle",      # 1.8.9: la calle, la policía y el cielo (issue 304 y foro)
         "caza_calidad", "encargos_caza", "rastreo_caza", "caza_mayor", "caza_embestidas", "caza_trofeos", "caza_guisos", "caza_furtiva",
+        "fauna_viva", "plagas_interiores", "oficios_fauna",
         "naturaleza", "naturaleza_sonidos", "naturaleza_avistamientos", "casas_encargo", "sucesos_entorno", "sucesos_campo", "sucesos_mar",
         "prestigio_tope", "prestigio_olvido", "cronicas_origen",
         "consecuencias", "impuestos_facturas", "antecedentes", "justicia_carcel", "horarios", "cuerpo_cambia", "aspecto_personal",
@@ -339,7 +340,7 @@ FOTO = ("dificultad", "velocidad_juego", "tiempo_extra", "reflejos_solos", "punt
         "pareja_se_entera", "cafeina", "venta_casas", "inquilinos_trato", "tope_ingresos", "embarazo_imprevisto", "celos_pareja", "planes_amigos",
         "permitir_trucos", "trucos_amigos", "aliados_policia", "busqueda_laboratorio", "atracos_noche", "desarmar", "familia_ritmo", "gato_comida", "gato_trucos", "gato_aranazo", "mascotas_escapan", "casa_hijos", "casa_hijos_enfado", "familia_tiempo", "familia_cuidados",
         "epoca_presente", "ventanillas", "golpes_vehiculo", "taxi_llaves", "grua_llaves", "alquiler_oficio_dias", "aficiones_material", "instituto", "permiso_salir",
-        "ganaderia", "retirada_veterinaria", "ganado_aprovechar", "apicultura", "riesgos_campo", "campo_vida", "casa_rural", "campo_conflictos", "campo_crimen", "servicios_urbanos", "servicios_rurales", "emergencias_campo", "farmacia_clinica",
+        "ganaderia", "retirada_veterinaria", "ganado_aprovechar", "apicultura", "riesgos_campo", "campo_vida", "casa_rural", "campo_conflictos", "campo_crimen", "servicios_urbanos", "recogida_selectiva", "servicios_rurales", "emergencias_campo", "farmacia_clinica",
         "fauna_poblados", "fenomenos_locales", "colecciones_vivas", "ferias_vivas", "conservacion_urbana",
         "emergencias_edificios", "proveedores", "cuadrilla_urbana", "danos_urbanos", "desastres_urbanos",
         "incendios_campo", "averias_red", "averias_mineras", "almacenamiento", "clientes_servicios", "clientes_nube",

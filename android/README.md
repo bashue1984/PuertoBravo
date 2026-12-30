@@ -12,6 +12,14 @@ Download [PuertoBravo-Android-preview-11.apk](https://github.com/bashue1984/Puer
 
 The new running option, spoken Game audio row and bottom-third driving controls below are in development. The linked Preview 11 still uses the lower two thirds for attack and its previous two-finger shortcuts.
 
+## Wildlife and waste collection in development
+
+Open **Inventory → Wildlife and catches** to study animals, catch them alive, adopt pets or hire workers. Visit different habitats to find more species. Birds eat insects and worms. Soil, pollination and pests affect your crops. Check buildings for pests and keep rooms clean.
+
+Each building has bins for organic waste, recycling and general waste. The daily collection covers unvisited buildings too. Open **Inventory → Town services, water and power → Sanitation, sewers and shifts → Recycling and composting centre**. Request compost for fallow land or transfer building materials to your industrial warehouse.
+
+Turn on **Cheats → Town services and technology → Zero landfill** to separate residual waste automatically. You can also choose **Recover the contents of the landfill** at the centre. Each load diverted from landfill counts as a good deed. You get one point of public standing up to 100. Above that, the usual standing settings apply. This requires separate waste collection and works offline.
+
 ## Recording, research and aquaculture in development
 
 On the phone, choose **The recorder** and buy one. **Record everywhere** catalogues maps, districts, buildings, journeys and vehicles by day and night, with and without rain. Use **Your archive** to browse and play the available sounds. **Sell the new recordings** pays for each new soundscape once. You can still record one location.

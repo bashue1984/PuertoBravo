@@ -1,7 +1,7 @@
 """Inventario por categorías: las acciones siguen perteneciendo a sus sistemas nativos."""
 from .i18n import tr
 from .menus import Menu, Opcion
-from . import carreras_epocas, flota_viajera
+from . import carreras_epocas, flota_viajera, menus_fauna
 from . import materiales_inventario, servicios_urbanos, asamblea_aurora, equipo_especial, traje_sigilo, servicios_calle
 from . import menus_cocina, recoleccion_cuerpos
 from . import retransmisiones, vehiculos_inventario, vehicle_conversion
@@ -164,6 +164,7 @@ def abrir(p):
             lista.append(Opcion(tr("Vehículos"), lambda: vehiculos_inventario.abrir(p, m),
                                 ayuda=tr("Elige un vehículo para conducirlo o prestárselo a tu pareja.")))
         lista.extend(servicios_urbanos.opciones(p))
+        lista.extend(menus_fauna.opciones(p))
         lista.extend(flota_viajera.opcion(p))
         lista.extend(carreras_epocas.opciones(p, None, lambda: m in p.app.pila))
         lista.extend(asamblea_aurora.suministros(p))

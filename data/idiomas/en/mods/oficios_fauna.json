@@ -1,0 +1,30 @@
+{
+  "textos": {
+    "Criadero de peces y marisco": "Fish and shellfish farm",
+    "Caza y despiece": "Hunting and butchering",
+    "Guardar las raciones": "Keep the portions in my inventory",
+    "Guardar la pieza entera": "Keep the whole catch in my inventory",
+    "Vender a la fábrica": "Sell to the factory",
+    "Vender al restaurante": "Sell to the restaurant",
+    "Vender al comedor": "Sell to the dining hall",
+    "Vender al obrador": "Sell to the workshop",
+    "Venta por lote, {bruto}. Jornal, {paga}.": "Sale price per batch, {bruto}. Wages, {paga}.",
+    "Cuadrillas de pesca, acuicultura y caza": "Fishing, fish farming and hunting crews",
+    "Personal contratado. El primer turno empieza en la próxima jornada local.": "Crew hired. Work starts next local day or chapter turn.",
+    "No hay especies disponibles.": "No species available.",
+    "Sin capturas. Se respetan las reservas, las sueltas y los cupos.": "No catch. Crews respect reserves, wildlife releases and quotas.",
+    "Criadero de {animal}. Jornadas para cosechar, {n}.": "{animal} farm. Shifts to harvest, {n}.",
+    "El comprador no admite pedidos. El turno queda en espera.": "The buyer is closed to orders. Work is on hold.",
+    "Sin fondos para el jornal. El contrato sigue en espera.": "You cannot cover wages. The contract remains on hold.",
+    "{animal}. {destino}. Unidades, {n}.": "{animal}. {destino}. Units, {n}.",
+    "Cada equipo cobra {paga} por jornada con entrega. Se respetan los cupos y las reservas. El vivero tiene su propio ciclo.": "Each crew charges {paga} per shift with a delivery. Crews respect quotas and reserves. Farms have their own growing cycle.",
+    "Alternar especies": "Rotate species",
+    "{animal}. Jornadas por cosecha, {n}.": "{animal}. Shifts per harvest, {n}.",
+    "Contrato terminado.": "Contract ended.",
+    "Despedir. {oficio}. {animal}. {destino}.": "Dismiss crew. {oficio}. {animal}. {destino}.",
+    "{oficio}. Contratar personal": "{oficio}. Hire a crew",
+    "{quien}. {oficio}. {parte}": "{quien}. {oficio}. {parte}",
+    "Cofradía local": "Local cooperative",
+    "Los vecinos venden por su cuenta. Ni el jornal ni los ingresos pasan por tu bolsillo.": "Local people supply buyers independently. Their wages and sales do not affect your money."
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "textos": {
+    "Intro paga el plato y lo consume aquí. Se descuenta una ración de la cocina.": "Press Enter to pay and eat here. The kitchen uses one portion.",
+    "Vender al comedor por {e}": "Sell to the dining hall for {e}",
+    "Vender al restaurante por {e}": "Sell to the restaurant for {e}",
+    "Vender al obrador por {e}": "Sell to the food workshop for {e}",
+    "Vender a la fábrica de alimentos por {e}": "Sell to the food processing plant for {e}",
+    "Vender al matadero por {e}": "Sell to the slaughterhouse for {e}",
+    "La cocina recibe {n} raciones de {nombre}.": "The kitchen receives {n} portions of {nombre}.",
+    "Envíos a los restaurantes. Raciones, {n}": "Restaurant deliveries. Portions, {n}",
+    "Producción de la red de esta época ya entregada a los restaurantes. {lista}.": "This era’s suppliers have already delivered these portions to restaurants. {lista}.",
+    "Caldereta de {nombre}": "{nombre} chowder",
+    "Crujiente de {nombre}": "Crispy {nombre}",
+    "Estofado de {nombre}": "{nombre} stew",
+    "Especialidades de pesca y caza": "Fish and game specials",
+    "Cada plato descuenta una ración entregada por ti, por la plantilla o por otros proveedores de esta época.": "Each meal uses one portion supplied by you, your crew or other suppliers in this era.",
+    "No quedan especialidades. Vende más raciones a la cocina.": "Sold out. Sell more portions to the kitchen."
+  }
+}

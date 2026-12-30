@@ -201,7 +201,11 @@ class CasaLimpia(Subsistema):
             partes.append(quien_es(AJ.frase("frases_pareja_limpia", n=pers["nombre"])))
         return partes
 
-    def limpiar(self, l, tareas, *, rendimiento=1):
+    def bolsa_pendiente(self, l):
+        if l.tipo == "casa" and self.activa() and l.id in self.mias():
+            return next((t for t in self.tareas() if t["id"] == "basura" and self.suciedad(l.id, t) >= AJ("limpio_hasta")), None)
+
+    def limpiar(self, l, tareas, *, rendimiento=1, depositar=None):
         """Haces esas tareas tú: pasan sus minutos. Devuelve la frase."""
         hechas = [t for t in tareas if self.suciedad(l.id, t) >= AJ("limpio_hasta")]
         if not hechas:
@@ -210,7 +214,7 @@ class CasaLimpia(Subsistema):
         self._suena(hechas[0])
         for t in hechas:
             self._casa(l.id)[t["id"]] = 0.0
-            if t["id"] == "basura":
+            if t["id"] == "basura" and not (depositar and depositar()):
                 saneamiento.bolsa_casa(self.p)
         minutos = sum(_num(t, "minutos", 15) for t in hechas) / rendimiento
         self.p.pasar_horas(minutos / 60.0)

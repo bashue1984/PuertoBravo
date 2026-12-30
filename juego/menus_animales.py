@@ -8,7 +8,7 @@ import random
 from . import gente
 from . import mascotas_escapan as ME
 from . import mascotas_hogar as H
-from . import menus_extra
+from . import menus_extra, menus_fauna, fauna_viva
 from . import perros
 from . import perros_guardia as PG
 from .i18n import tr
@@ -73,7 +73,8 @@ def _mudar(p, que, nombre, sexo, refrescar):
 def opcion_movil(p):
     """La entrada del móvil: tus animales, si tienes alguno."""
     j, st = p.j, p.j.mascotas_mas
-    if not (j.perro or ME.fugados(p) or (H.activo(p) and (st.gato or st.perros))):
+    if not (j.perro or ME.fugados(p) or (H.activo(p) and (st.gato or st.perros))
+            or (fauna_viva.activo(p) and fauna_viva.bolsa(p, "mascota"))):
         return []
     return [Opcion(lambda: tr("Tus animales: dónde está cada uno"), lambda: menu(p),
                    ayuda=tr("Tu perro, tu gato y los perros que guardan tus sitios: dónde está cada uno, en qué casa vive y qué guarda. Desde aquí los cambias de casa o de sitio, "
@@ -116,6 +117,8 @@ def ops(p, refrescar):
     for f in list(PG.lista(p)) if H.activo(p) else []:
         lista.append(Opcion(lambda f=f: PG.estado_txt(p, f), lambda f=f: menu_guardian(p, f, refrescar),
                             ayuda=tr("Un perro tuyo que guarda un sitio. Intro abre lo que puedes hacer con él.")))
+    if fauna_viva.activo(p):
+        lista += menus_fauna.inventario(p, "mascota")
     lista += ME.opciones_movil(p, lambda: _gps_protectora(p))
     if H.vecino_puede(p) and H.hay_animales(p):
         if st.vecino:

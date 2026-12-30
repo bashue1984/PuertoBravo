@@ -629,6 +629,46 @@ class Historia(unittest.TestCase):
             self.elegir("Next page")
         self.fail(nombre)
 
+    def test_fauna_y_mascotas_sin_teclado(self):
+        p = self._calle()
+        from juego import fauna_viva
+        self.ir("inicio")
+        self.elegir("Inventory")
+        self._buscar_en_paginas("Wildlife and catches")
+        self.elegir("Birds and other flying animals")
+        self.elegir("Blackbird")
+        self.elegir("Adopt as a pet")
+        self.assertEqual(fauna_viva.bolsa(p, "mascota"), {"mirlo": 1})
+        self.ir("atras")
+        self.ir("atras")
+        self._buscar_en_paginas("Adopted pets")
+        self.elegir("Blackbird")
+        self.elegir("Spend time with your pet")
+        self.assertEqual(fauna_viva.bolsa(p, "vinculos")["mirlo"], 3)
+
+    def test_reciclaje_y_prestigio_sin_teclado(self):
+        p = self._calle()
+        from juego import menus_trucos, reciclaje_local
+        p.j.ciudadania = 15
+        self.assertTrue(reciclaje_local.entregar(p, resto=7))
+        menus_trucos.menu_principal(p)
+        self.ir("inicio")
+        self._buscar_en_paginas("Town services and technology")
+        self._buscar_en_paginas("Zero landfill")
+        self.assertTrue(p.truco("reciclaje_total"))
+        self.ir("atras")
+        self.ir("atras")
+        self.ir("inicio")
+        self.elegir("Inventory")
+        self._buscar_en_paginas("Town services, water and power")
+        self._buscar_en_paginas("Sanitation, sewers and shifts")
+        self._buscar_en_paginas("Recycling and composting centre")
+        self._buscar_en_paginas("Recover the contents of the landfill")
+        self.assertEqual(p.j.ciudadania, 16)
+        self.assertEqual(reciclaje_local.estado(p)["vertedero"], 0)
+        self.assertEqual(reciclaje_local.estado(p)["rescate"], 7)
+        self.assertFalse(any(v.startswith("Recover the contents") for _, v in self.vista["opciones"]))
+
     def test_campo_grabadora_y_radio_sin_teclado(self):
         p = self._calle()
         p.j.dinero = 2000

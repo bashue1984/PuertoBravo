@@ -23,7 +23,7 @@ from .ajustes import Ajustes
 from .i18n import tr
 from .menus import Opcion
 from .subsistemas import Subsistema, registrar
-from . import estado_redes as R, ocio, ecologia_local, fauna_poblados, habitats
+from . import estado_redes as R, ocio, ecologia_local, fauna_poblados, habitats, cadena_trofica
 
 AJ = Ajustes("ajuste_naturaleza", {
     "paseo_horas": 1, "paseo_animo": 6, "observar_minutos": 45, "escuchar_minutos": 20, "escuchar_animo": 4, "nuevo_animo": 3,
@@ -164,7 +164,9 @@ class Naturaleza(Subsistema):
         f = self.factor_sonidos() if self.activo() else 0.0
         sitio = cercano(p) if f > 0 else None
         ent = self.entorno_aqui() if f > 0 and p.j.veh is None else None
-        if ent is None and not sitio:
+        cielo = (f > 0 and not sitio and not ent and p.j.veh is None and p.mundo.tipo not in ("interior", "recinto")
+                 and not p.buceando and cadena_trofica.activa(p))
+        if ent is None and not sitio and not cielo:
             self._t, self._siguiente = 0.0, None
             return
         if self._siguiente is None:
@@ -173,7 +175,15 @@ class Naturaleza(Subsistema):
         if self._t < self._siguiente:
             return
         self._t, self._siguiente = 0.0, None
-        self.sonido_suelto(ambiente(p, sitio) if sitio else ent)
+        if cielo:
+            # Donde el mapa ya delimita sus ambientes, se respeta el silencio entre ellos.
+            if any(b.get("naturaleza") for b in getattr(p.mundo, "barrios", ())):
+                return
+            sonidos = cadena_trofica.aves(p, de_noche(p))
+            if sonidos:
+                self.sonido_suelto({"sonidos": sonidos})
+        else:
+            self.sonido_suelto(ambiente(p, sitio) if sitio else ent)
 
     def sonido_suelto(self, ent, azar=_AZAR):
         """Un sonido del entorno a tu alrededor, a unos metros y en una dirección cualquiera. Devuelve su nombre."""
@@ -313,6 +323,12 @@ def opciones(lista_p, si_no, D):
               tr("Con sí, que es lo de serie, en los sitios de naturaleza (los caminos, los prados, las granjas, la ribera del río, la espesura y las dunas "
                  "de Tierra Mansa, y los que traigan los mods) puedes pasear un rato, observar animales y apuntarlos en tu cuaderno de campo, o sentarte "
                  "a escuchar. Todo sube el ánimo. Y por esas zonas suenan a tu alrededor los pájaros, el ganado o el viento. Con no, no sale nada de esto.")),
+        si_no("fauna_viva", tr("Fauna silvestre y capturas"),
+              tr("Activa las poblaciones de aves, insectos, sus alimentos y las capturas en el inventario. Se guardan al desactivar la opción.")),
+        si_no("oficios_fauna", tr("Pesca, criaderos y caza por encargo"),
+              tr("Las cuadrillas abastecen a la localidad. Puedes contratar personal desde el inventario."), depende=D("fauna_viva")),
+        si_no("plagas_interiores", tr("Plagas y visitas de animales"),
+              tr("En los edificios sin limpiar aparecen plagas. También entran reptiles y puedes revisar los cultivos."), depende=D("fauna_viva")),
         lista_p("naturaleza_sonidos", tr("Sonidos sueltos de la naturaleza"),
                 {"normales": tr("normales"), "pocos": tr("pocos"), "muchos": tr("muchos"), "no": tr("no")},
                 tr("Cada cuánto suena algo a tu alrededor al ir a pie por una zona de naturaleza: un pájaro, una vaca, el búho de noche, el viento en las "

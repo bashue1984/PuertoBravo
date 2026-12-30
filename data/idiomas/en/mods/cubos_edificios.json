@@ -1,0 +1,20 @@
+{
+  "textos": {
+    "El camión de los edificios hará la primera recogida al cambiar de día.": "The collection truck will visit the buildings at the start of the next day.",
+    "Carga pendiente de descarga": "Waiting to unload",
+    "Entrega en la planta": "Delivered to the plant",
+    "Camión de edificios. Día {dia}. Direcciones, {n}. {estado}. Orgánicos, {organicos}. Reciclables, {reciclables}. Resto, {resto}.": "Building collection truck. Day {dia}. Addresses, {n}. {estado}. Organic waste, {organicos}. Recycling, {reciclables}. General waste, {resto}.",
+    "Cubo de orgánicos. Unidades, {n}": "Organic waste bin. Units, {n}",
+    "Cubo de reciclables. Unidades, {n}": "Recycling bin. Units, {n}",
+    "Cubo de resto. Unidades, {n}": "General waste bin. Units, {n}",
+    "Una ración en el cubo de orgánicos.": "Put one portion in the organic waste bin.",
+    "Tirar una ración caducada de {nombre}": "Discard one expired portion of {nombre}",
+    "Deja en el cubo de orgánicos una ración caducada sin alterar.": "Put one expired, untreated portion in the organic waste bin.",
+    "Donar para reciclaje la basura recogida en el agua. Objetos, {n}": "Donate litter collected from the water for recycling. Items, {n}",
+    "Vacía la bolsa en reciclables. Es una donación sin paga.": "Empty your bag into the recycling bin. You receive no payment for this donation.",
+    "Sacar la basura de casa al cubo de resto": "Take the household rubbish to the general waste bin",
+    "Completa esta tarea de limpieza aquí y deja libre el contenedor de la calle.": "Complete this cleaning task here and leave room in the street bin.",
+    "Cubos de basura del edificio": "Building waste bins",
+    "Consulta los tres cubos y deja aquí tus residuos. Un camión los recoge cada día.": "Check the three bins and leave your waste here. A truck collects it every day."
+  }
+}

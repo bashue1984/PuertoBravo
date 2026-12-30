@@ -7,6 +7,7 @@ from . import recursos_mineros, reservas_locales as RL, ecologia_local, casas_tr
 from . import colecciones_vivas, proveedores, menus_proveedores, almacenamiento, riesgo_exterior
 from . import conservacion_urbana as CU
 from . import alumbrado, ferias_vivas, menus_conservacion
+from . import cadena_trofica, oficios_fauna, plagas_interiores, cubos_edificios, reciclaje_local
 from .formato import euros
 
 
@@ -224,6 +225,11 @@ def dia(p):
     proveedores.dia(p)
     almacenamiento.dia(p)
     ecologia_local.dia(p)
+    cadena_trofica.turno(p)
+    oficios_fauna.dia(p)
+    plagas_interiores.dia(p)
+    cubos_edificios.dia(p)
+    reciclaje_local.dia(p)
     recursos_mineros.dia(p)
     industrias.comercio_diario(p)
     produccion_alimentos.jornada(p)
