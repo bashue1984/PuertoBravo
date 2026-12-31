@@ -5,7 +5,7 @@ from . import ciclo_vida as C, estres_personas as EP, familia_cuidados, noches, 
 from . import trucos_supervivencia as TS
 from .i18n import tr
 from .menus import Menu, Opcion
-from .necesidades import AJ
+from . import necesidades
 
 
 def _datos(p, q, pid=None):
@@ -54,7 +54,7 @@ def _ducha(p, q):
 
 def entre_vecinos(p, a, b):
     """Llamado solo cuando ambos ya han aceptado la cita."""
-    if not p.vida_realista() or max(_nivel(p, a), _nivel(p, b)) < AJ("sucio_umbral"):
+    if not p.vida_realista() or max(_nivel(p, a), _nivel(p, b)) < necesidades.AJ("sucio_umbral"):
         return
     ca, cb = C.cuerpo(p, a), C.cuerpo(p, b)
     if _prefiere(ca) or _prefiere(cb):
@@ -67,7 +67,7 @@ def entre_vecinos(p, a, b):
 def ofrecer(p, q, nombre, valido, continuar, *, pid=None, reservar=None):
     """Al abrir no se gasta la cita ni se cobra alojamiento. La respuesta es de un solo uso."""
     if (not p.vida_realista() or not NE.local(p) or not noches.activo(p)
-            or max(_nivel(p, p.j), _nivel(p, q)) < AJ("sucio_umbral")):
+            or max(_nivel(p, p.j), _nivel(p, q)) < necesidades.AJ("sucio_umbral")):
         return False
     j, mapa, dia = p.j, p.mundo, p.dia
     otro = _datos(p, q, pid)

@@ -1,4 +1,4 @@
-# Puerto Bravo on Android, Preview 14
+# Puerto Bravo on Android, Preview 15
 
 This is an eight-language development preview based on the community codebase of **Puerto Bravo, Law of the Asphalt**. It runs offline, uses the community game's Python code and stores its own progress on the phone. The Windows release and its updates are independent.
 
@@ -6,14 +6,27 @@ This is an eight-language development preview based on the community codebase of
 
 Use a 64-bit ARM phone running Android 8.0 or newer. The test package also includes x86-64 for the Android emulator. It does not need a Windows installation. Use headphones at a comfortable volume for the direction cues. For self-voicing, install an offline voice for your chosen language in Android’s text-to-speech settings before playing. No screen reader or keyboard is required in this mode. TalkBack is still supported.
 
-Download [PuertoBravo-Android-preview-14.apk](https://github.com/bashue1984/PuertoBravo/releases/download/android-preview-14/PuertoBravo-Android-preview-14.apk). Look for **Puerto Bravo Preview 14** on your phone. If you have the signed GitHub Preview 2 through 13, save your story and install Preview 14 over it to keep your progress. Preview 1 remains separate. Uninstalling or clearing the app's storage removes its saves. There is no supported way to transfer saves between this preview and Windows.
+Download [PuertoBravo-Android-preview-15.apk](https://github.com/bashue1984/PuertoBravo/releases/download/android-preview-15/PuertoBravo-Android-preview-15.apk). Look for **Puerto Bravo Preview 15** on your phone. If you have the signed GitHub Preview 2 through 14, save your story and install Preview 15 over it to keep your progress. Preview 1 remains separate. Uninstalling or clearing the app's storage removes its saves. There is no supported way to transfer saves between this preview and Windows.
+
+## What changed in Preview 15
+
+Preview 15 shares the game code of Windows community edition **1.8.10.13**.
+
+Open **Options → Speech settings** or **Quick actions → Speech settings**. Turn spoken positions such as “1 of 3” on or off and enable detailed descriptions to hear each option’s help when available. Choose an offline **Main voice**, **GPS voice** and **Event voice** from the active Android speech engine. GPS and events use the main voice until you choose another. Voice choices are saved for each game language. With touch exploration enabled, your screen reader handles speech.
+
+Walking and changing direction now let speech finish. Different notifications wait their turn. Updated GPS directions replace outdated directions in the queue. You can still interrupt speech by navigating menus or choosing a target.
+
+- In the middle third during story movement, swipe **two fingers** right to cycle targets (Q), left for the next weapon or spell (comma), up to crouch or stand (X), or down for slow motion (Backspace). Tap with two fingers to interact.
+- Swipe **three fingers** anywhere during story movement. Right opens the phone (M), left opens Places and GPS (L), up opens Quick actions, and down opens Pause or goes back. In a menu, swipe up with one finger for Quick actions.
+- **Run by default** applies both to manual movement and automatic GPS travel. Running footsteps have a distinct pitch. Saved Shift lock no longer overrides your touch preference.
+- Hostiles, police and other people can pull you out of a vehicle. Arrests require a stationary vehicle and still respect wanted status and arrest settings.
 
 ## What changed in Preview 14
 
 Preview 14 shares the game code of Windows community edition **1.8.10.12**.
 
 - During story movement, swipe in the middle or bottom third to move. A one-finger swipe in the top third now scans without moving. Triple-tap the top third to start or stop automatic travel.
-- Hold one finger still to open the phone. For **Quick actions**, swipe up with two fingers in the middle third. In a menu, swipe up with one finger.
+- Hold one finger still to open the phone.
 - On the phone, open **Spirit and reincarnation** to see your karma. Visit Heaven or Hell as a spirit, or as an adult with cheats enabled. Choose a destination, follow the step guidance and choose **Explore this place**. Both realms have ten stops. At the Frozen Wastes you can turn back or pass through the Fire of Creation to Heaven’s back door. These are fictional encounters.
 - Each spell has its own mastery. When a spell reaches 100%, ordinary casts have no accidental mishaps.
 - People around town can ask for help with daily needs. This preview also includes changes to relationships, business ownership, gang bases, equipment and found items.
@@ -116,9 +129,9 @@ For an adult character, open **Life in other eras → Journeys through history**
 - **Vehicle access** on the street uses a one-finger double-tap in the bottom third. It acts like F. Choose **Drive** or board as a passenger when offered. Locked vehicles use the usual break-in prompt.
 - **At the wheel**, triple-tap the bottom third with one finger for vehicle work shifts. A double-tap waits briefly for a possible third tap before exiting. Swipe with two fingers in the bottom third, left for windows, right for radio, up for speed or down to change driving style.
 - **Attack** by double-tapping in the middle third. In interiors without a vehicle shortcut you can also use the bottom third. Hold the second tap to keep firing. This uses Space on foot and left Control in a vehicle. Your weapon still determines the firing rate.
-- **Target** with a two-finger swipe to either side in the middle third, like pressing Q. Tap with two fingers to interact.
+- **Combat** uses two-finger swipes in the middle third. Swipe right to cycle targets, left for the next weapon, up to crouch or down for slow motion. Tap with two fingers to interact.
 - **Phone** opens when you hold one finger still. Hold two fingers still at the top for directions or the indoor guide, in the middle for the current objective or at the bottom for character status.
-- **Quick actions** opens with a two-finger swipe up in the middle third. Swipe down there with two fingers for Back. A single tap repeats the latest message.
+- **Quick actions** opens with a three-finger swipe up anywhere. Swipe three fingers down for Pause or Back, right for the phone or left for Places and GPS. A single tap repeats the latest message.
 - **Controls** in Quick actions restores the action buttons. Open Quick actions again with a one-finger swipe up and choose **Movement** to switch back. The guided walk has no combat, so double-tapping while walking there brings back the buttons.
 - **Menus** keep their own gestures. Swipe right for the next option or left for the previous one. Double-tap to choose. Swipe up with one finger for Quick actions and down to go back. In a story menu, swiping uses the same game commands as the down and up arrows. It follows the game's sound and speech settings. Game audio and Surrender to guards also appear in Quick actions when available on those menus.
 
@@ -157,7 +170,7 @@ A fresh install starts with spoken gestures when touch exploration is off. Updat
 - You can also drag a finger slowly across the visible choices to hear them. Lift your finger to leave a choice selected. Double-tap anywhere to activate it. A quick swipe moves through the list as usual.
 - Swipe down to go back or close a dialog. On the home screen this repeats the instructions. Android Back exits from there.
 - Swipe up for **Quick actions**, including **Repeat message**, **Keys** in a game, and **Gesture help**. The **Keys** panel includes recent messages and, in story mode, extra commands and keyboard shortcuts. Select a modifier such as Shift, then select a key. A swipe down closes the panel. For adjustable items, select the row by swiping to it, then swipe up and choose **Adjust left** or **Adjust right**.
-- During story movement, swipe in the middle or bottom third to move. Swipe up with two fingers in the middle third for **Quick actions**. During story movement, double-tap in the top third to mark a target or in the middle third to attack. In the guided walk, double-tap to return to the controls.
+- During story movement, swipe in the middle or bottom third to move. Swipe up with three fingers anywhere for **Quick actions**. During story movement, double-tap in the top third to mark a target or in the middle third to attack. In the guided walk, double-tap to return to the controls.
 - In a text field, choose **Next character**, **Previous character** or **Next group** and double-tap as often as needed. Return to **Add** to enter the selected character. You can add a space, delete, clear, review or **Submit**. For example, the first Add button inserts a lowercase A. Secret fields give a count when reviewed.
 - Hold one finger still on the home screen for about a second to restore spoken gestures. Holding again leaves gestures on, resets the selection to **Play Puerto Bravo** and repeats the welcome. To use ordinary buttons, swipe up for **Quick actions** on the home screen, swipe right twice from **Repeat message** to **Direct touch**, then double-tap. You can return with the hold or the **Use spoken gestures** button. Your choice carries over when you restart.
 
@@ -178,13 +191,13 @@ In the steps below, **tap** means find the named control and double-tap in spoke
 
 Choose **Play Puerto Bravo**, then **New game** or **New game from birth**. The story uses the community game's menus, characters and simulation. Swipe to the item you want, then double-tap. With direct touch, tap the item or use **Up**, **Down** and **Select**. Select **Next page** for more entries in long menus. At a story scene choose **Next line**, **Repeat line** or **Skip scene**.
 
-On the street, swipe in the middle or bottom third to move. Swipe up with two fingers in the middle third for **Quick actions**. Choose **Phone**, **Inventory** or **Quick save**. Use **Quick save** before leaving the app. To resume a saved story after a restart, choose **Play Puerto Bravo** and **Continue**. Swipe down in the middle third with two fingers or press **Back** to open Pause. Choose **Home** in Quick actions to return to the launcher. The current session stays in memory while the app is open. This does not create a story save.
+On the street, swipe in the middle or bottom third to move. Swipe up with three fingers anywhere for **Quick actions**. Choose **Phone**, **Inventory** or **Quick save**. Use **Quick save** before leaving the app. To resume a saved story after a restart, choose **Play Puerto Bravo** and **Continue**. Swipe down anywhere with three fingers or press **Back** to open Pause. Choose **Home** in Quick actions to return to the launcher. The current session stays in memory while the app is open. This does not create a story save.
 
 ## Missions, indoor movement and business upgrades
 
 In **Play Puerto Bravo**, choosing **Go in and don't ask again here today** at an establishment silences its prompt until midnight. Open **Phone**, choose **Available missions**, then choose a **Postponed** offer. At the entrance this starts the mission. From elsewhere it sets GPS directions. Once you arrive, use **Interact**. Available offers stay on the phone across saves and days.
 
-In a shop’s free roam mode, swipe in the middle or bottom third to move. Swipe up with two fingers in the middle third and choose **Controls** for the action list. Choose **Indoor landmarks** to hear the door, shelves and counter with distances and bearings. **Interact** uses the point within reach. At the door it lets you leave. **Talk**, **Select target**, **Phone** and **Inventory** work indoors.
+In a shop’s free roam mode, swipe in the middle or bottom third to move. Swipe up with three fingers anywhere and choose **Controls** for the action list. Choose **Indoor landmarks** to hear the door, shelves and counter with distances and bearings. **Interact** uses the point within reach. At the door it lets you leave. **Talk**, **Select target**, **Phone** and **Inventory** work indoors.
 
 Under **Options**, choose **The street: people, police and gangs**. Set **When hours pass indoors, the street goes on** to **Enemies enter after you** to let pursuers follow a witnessed entry, even when you return to prison. In spoken mode, swipe to the option, swipe up and choose **Adjust left** or **Adjust right**. The original default is unchanged.
 
@@ -202,7 +215,7 @@ In eligible conversations, **Eat with** and **Spend time with** each add 10 affi
 
 ## Monteferro Prison
 
-In prison, swipe in the middle or bottom third to move. Swipe up with two fingers in the middle third and choose **Controls** for the action list. With TalkBack, use the arrow buttons. Try **Where am I?**, **Prison directions**, **People on the wing** and **Talk to target or nearest person**.
+In prison, swipe in the middle or bottom third to move. Swipe up with three fingers anywhere and choose **Controls** for the action list. With TalkBack, use the arrow buttons. Try **Where am I?**, **Prison directions**, **People on the wing** and **Talk to target or nearest person**.
 
 Choose **Select target**, then **Talk to target or nearest person**. The first chat of the day builds a guard’s trust. Eating or spending time with a guard or inmate also gives 10 trust each time, up to 100. At 100 trust or affinity, you can invite a friendly guard to your core gang without starting a romance. They keep their job and belongings and stay loyal during an escape. Other guards can still respond to the alarm.
 
@@ -215,7 +228,7 @@ Choose **Select target**, then **Talk to target or nearest person**. The first c
 
 - With TalkBack touch exploration enabled, swipe between the native controls and double-tap to activate the focused item. The app sends messages to the screen reader and suppresses its own speech.
 - With touch exploration off, the game speaks through an installed offline Android voice in the selected language, using media volume. It retries a slow or unresponsive service and can try another installed engine. If the selected language is unavailable it can use another local voice. If no voice works, a recorded help message plays in the selected language. Install an offline voice in Android text-to-speech settings, then return to the game. Holding on the opening screen retries speech. The recorded help covers recovery only. Menu narration needs a working voice.
-- In menus swipe up, or during story movement swipe up with two fingers in the middle third, for **Quick actions** and choose **Repeat message**. With direct touch or TalkBack, use **Repeat**. **Keys** offers recent messages and a keyboard panel for additional commands. **Help** provides context. **Back** returns to the previous menu.
+- In menus swipe up, or during story movement swipe up with three fingers anywhere, for **Quick actions** and choose **Repeat message**. With direct touch or TalkBack, use **Repeat**. **Keys** offers recent messages and a keyboard panel for additional commands. **Help** provides context. **Back** returns to the previous menu.
 - A hardware keyboard can send the original shortcuts, including Shift, Ctrl and Alt combinations. Android or your keyboard may reserve some keys. Use **Keys** for those combinations.
 - The app stores the story and guided walk separately. It does not request internet access.
 
@@ -225,7 +238,7 @@ In **Play Puerto Bravo**, choose **Options**, then **Game audio**. The existing 
 
 **Guided city walk** keeps its own directional cues and progress. This preview runs offline. The Android mixer uses stereo placement and up to eight long recordings or loops at once. Windows save transfers, the desktop updater, multiplayer and desktop voice generation are unavailable. Some inherited menus and instructions still mention desktop features.
 
-Preview 14 uses the Windows story, maps and language catalogues, including community translations. This preview is for testing on phones. Please report menus that still require a desktop key, lose focus or fail to speak.
+Preview 15 uses the Windows story, maps and language catalogues, including community translations. This preview is for testing on phones. Please report menus that still require a desktop key, lose focus or fail to speak.
 
 ## Feedback for testing
 

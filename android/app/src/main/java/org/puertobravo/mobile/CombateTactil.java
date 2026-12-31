@@ -4,9 +4,30 @@ package org.puertobravo.mobile;
  * Todos los eventos y temporizadores se ejecutan en el mismo hilo. */
 abstract class CombateTactil {
     enum Accion { REPETIR, RAPIDAS, INTERACTUAR, OBJETIVO, ATRAS, CONTROLES,
+        ARMA, AGACHARSE, TIEMPO, LUGARES,
         RADAR_ANTERIOR, RADAR_SIGUIENTE, BALIZA, AUTOMATICO, VEHICULO, VELOCIDAD, PERFIL_PILOTO,
         CATEGORIA_ANTERIOR, CATEGORIA_SIGUIENTE, TELEFONO, GPS, MISION, ESTADO, RADIO, VENTANILLAS, TURNO,
         MIRAR_FRENTE, MIRAR_DETRAS, MIRAR_IZQUIERDA, MIRAR_DERECHA }
+
+    /** La orden se confirma al levantar el primero. Los otros dos dedos no generan un segundo gesto. */
+    static final class TresDedos {
+        private float x, y;
+        private boolean armado;
+        void iniciar(float px, float py) {
+            x = px;
+            y = py;
+            armado = true;
+        }
+        void cancelar() { armado = false; }
+        Accion terminar(float px, float py, int distancia) {
+            if (!armado) return null;
+            cancelar();
+            float dx = px - x, dy = py - y;
+            if (Math.max(Math.abs(dx), Math.abs(dy)) < distancia) return null;
+            if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? Accion.TELEFONO : Accion.LUGARES;
+            return dy < 0 ? Accion.RAPIDAS : Accion.ATRAS;
+        }
+    }
 
     abstract void programar(Runnable tarea, long ms);
     abstract void quitar(Runnable tarea);
@@ -152,10 +173,13 @@ abstract class CombateTactil {
                     if (Math.abs(dx) <= Math.abs(dy)) {
                         if (arriba) ejecutar(dy < 0 ? Accion.CATEGORIA_ANTERIOR : Accion.CATEGORIA_SIGUIENTE);
                         else if (abajo && conduciendo) ejecutar(dy < 0 ? Accion.VELOCIDAD : Accion.PERFIL_PILOTO);
+                        else if (limiteRadar > 0 && y < 2 * limiteRadar)
+                            ejecutar(dy < 0 ? Accion.AGACHARSE : Accion.TIEMPO);
                         else ejecutar(dy < 0 ? Accion.RAPIDAS : Accion.ATRAS);
                     }
                     else if (arriba) ejecutar(dx < 0 ? Accion.RADAR_ANTERIOR : Accion.RADAR_SIGUIENTE);
                     else if (abajo && conduciendo) ejecutar(dx < 0 ? Accion.VENTANILLAS : Accion.RADIO);
+                    else if (limiteRadar > 0 && y < 2 * limiteRadar && dx < 0) ejecutar(Accion.ARMA);
                     else ejecutar(Accion.OBJETIVO);
                 }
             }

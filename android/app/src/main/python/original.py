@@ -147,12 +147,12 @@ def _indicaciones(texto):
 
 
 class Original:
-    def __init__(self, carpeta):
+    def __init__(self, carpeta, posiciones=True, detalles=False):
         self._ultimo_pulso = None
         self._escena_pulso = None
         self._flechas_nuevas = set()
         self.sonidos = []
-        self.app = crear(carpeta, self.sonidos, _ESCRITORIO)
+        self.app = crear(carpeta, self.sonidos, _ESCRITORIO, posiciones, detalles)
         from juego import menus, prision_prologo, cerraduras, ventanillas, combate_interiores, mejoras_automaticas
         from juego import espera_prision, sistemas, carretera_viaje, ferrocarril, vuelo_pantalla
         from juego import senderos, cronicas_mundo, orbita, frentes_plano
@@ -175,6 +175,11 @@ class Original:
         self.serie = 0
         self.campo = 0
         self.filas = ()
+
+    def configurar_voz(self, posiciones, detalles):
+        self.app.posiciones = bool(posiciones)
+        self.app.detalles = bool(detalles)
+        self.app.cfg.v.update(menu_posicion=bool(posiciones), detalle_voz="normal")
 
     def _menu(self, m):
         filas = tuple(o.texto for o in m.opciones)
@@ -551,8 +556,16 @@ class Original:
         self.en_vehiculo = en_vehiculo
         self.conduciendo = conduciendo
         texto = ""
+        locuciones = []
         if mensajes:
-            self.ultimo = " ".join(mensajes[-5:])
+            for mensaje in mensajes:
+                canal = getattr(mensaje, "canal", "gps" if clave == "tecla:g" else
+                                "avisos" if clave == "tick" and self._movimiento(m) else "principal")
+                if locuciones and locuciones[-1][0] == canal:
+                    locuciones[-1][1] += " " + mensaje
+                else:
+                    locuciones.append([canal, str(mensaje)])
+            self.ultimo = " ".join(mensajes)
             if m is a.partida or isinstance(m, self.interior):
                 self.ultimo = _indicaciones_cosquillas(a.partida, self.ultimo)
             texto = self.ultimo
@@ -571,6 +584,14 @@ class Original:
             datos["accesoVehiculo"] = m is self.app.partida
             datos["conduciendo"] = conduciendo
         datos.update(entorno)
+        if a.abrir_voz:
+            datos["abrirVoz"] = True
+            a.abrir_voz = False
+        if locuciones:
+            if m is a.partida or isinstance(m, self.interior):
+                for fila in locuciones:
+                    fila[1] = _indicaciones_cosquillas(a.partida, fila[1])
+            datos["locuciones"] = locuciones
         if texto and isinstance(m, (self.menus.Menu, self.menus.EntradaTexto)):
             tactil = _indicaciones(texto)
             if tactil != texto:
@@ -581,6 +602,9 @@ class Original:
         if menu and m.opciones:
             datos["seleccion"] = f"fila:{self.serie}:{m.i}"
             datos["totalFilas"] = len(m.opciones)
+            if a.detalles:
+                datos["ayudas"] = {k: m.opciones[int(k.rsplit(":", 1)[1])].ayuda or ""
+                                   for k, _ in opciones if k.startswith("fila:")}
         if entrada:
             datos.update(maximo=m.maximo, campo=self.campo, valor="" if m.secreto else m.texto, secreto=m.secreto)
         return datos

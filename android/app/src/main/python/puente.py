@@ -23,7 +23,7 @@ def _iniciar_idioma(codigo):
     os.environ["PUERTOBRAVO_IDIOMA"] = codigo
 
 
-def accion(modo, clave, raiz, codigo="en"):
+def accion(modo, clave, raiz, codigo="en", posiciones=True, detalles=False):
     if modo not in ("original", "paseo"):
         raise ValueError("Unknown game mode")
     if clave == "inicio":
@@ -38,10 +38,12 @@ def accion(modo, clave, raiz, codigo="en"):
         if modo == "original":
             import data  # Chaquopy extrae los mapas antes de cargar juego.
             from original import Original
-            _sesiones[modo] = Original(carpeta)
+            _sesiones[modo] = Original(carpeta, posiciones, detalles)
         else:
             from paseo import Paseo
             _sesiones[modo] = Paseo(carpeta)
+    if modo == "original":
+        _sesiones[modo].configurar_voz(posiciones, detalles)
     evento = _sesiones[modo].accion(clave)
     if not evento:
         return ""

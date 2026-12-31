@@ -10,7 +10,7 @@ from .entidades import Persona, Vehiculo
 from .i18n import tr
 
 
-def desembarcar(p, v):
+def desembarcar(p, v, *, otros=False):
     """Si el tráfico llevaba una persona real, conserva su identidad, bolsillo y expediente."""
     if (not J.local(p) or v.tag or getattr(v, "conductor_npc", None)
             or getattr(v, "tr_id", None) is not None or v not in p.vehiculos):
@@ -19,7 +19,7 @@ def desembarcar(p, v):
     q = getattr(v, "conductor", None)
     if q is None and len(pasajeros) == 1:
         q = pasajeros[0]
-    if (not N.humano(q) or q.tipo != "civil" or q.tag or q not in pasajeros
+    if (not N.humano(q) or (not otros and q.tipo != "civil") or q.tag or q not in pasajeros
             or getattr(q, "veh", None) not in (None, v) or posesion_estado.dirigido(p, q)):
         return None
     v.pasajeros = [a for a in pasajeros if a is not q]

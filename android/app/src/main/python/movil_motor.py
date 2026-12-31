@@ -66,7 +66,27 @@ def sin_dispositivos():
             sys.modules.pop(nombre, None)
 
 
-def crear(carpeta, sonidos, ocultas):
+class _Frase(str):
+    """El registro de pruebas conserva el texto. El puente también necesita su canal."""
+    def __new__(cls, texto, canal):
+        frase = super().__new__(cls, texto)
+        frase.canal = canal
+        return frase
+
+
+def _guardar_canal(voz):
+    emitir = voz.decir
+
+    def decir(texto, interrumpir=False, guardar=True, hablar=True, canal=None, **kwargs):
+        desde = len(voz.registro)
+        emitir(texto, interrumpir, guardar, hablar, canal=canal, **kwargs)
+        if canal:
+            for i in range(desde, len(voz.registro)):
+                voz.registro[i] = _Frase(voz.registro[i], "gps" if canal == "gps" else "avisos")
+    voz.decir = decir
+
+
+def crear(carpeta, sonidos, ocultas, contar=True, describir=False):
     biblioteca = preparar(carpeta)
     with sin_dispositivos():
         from juego import app, audio, audio_al, menus_actualizar, acustica, testamento_archivo
@@ -108,6 +128,30 @@ def crear(carpeta, sonidos, ocultas):
             return biblioteca.enviar(self, c, sonidos, toma, archivo)
 
     class Juego(app.App):
+        abrir_voz = False
+        posiciones = bool(contar)
+        detalles = bool(describir)
+
+        def pedir_voz(self):
+            self.abrir_voz = True
+
+        def decir_menu(self, texto, entero=None):
+            if entero and self.pila and isinstance(self.pila[-1], Menu):
+                menu = self.pila[-1]
+                if menu.opciones and 0 <= menu.i < len(menu.opciones):
+                    fila = menu.opciones[menu.i]
+                    if entero == fila.texto:
+                        # La presentación inicial del menú incluye el índice aun sin activarlo.
+                        if not self.posiciones:
+                            larga = tr('{texto}. {v} de {len}').format(texto=entero, v=menu.i + 1, len=len(menu.opciones))
+                            if texto.endswith(larga):
+                                texto = texto[:-len(larga)] + entero
+                        if self.detalles and fila.ayuda and not texto.endswith(fila.ayuda):
+                            texto += ". " + fila.ayuda
+            super().decir_menu(texto, entero)
+
+        ritmo_tactil = True
+
         def abrir(self, pantalla):
             # Filtrar la fuente antes del primer anuncio y de cada actualización.
             # Así coinciden siempre la voz, el índice y el botón de Android.
@@ -121,14 +165,15 @@ def crear(carpeta, sonidos, ocultas):
                         pantalla._fuente = [o for o in fuente if visible(o)]
                 # Una fila real mantiene el mismo índice al tocar, deslizar o usar el teclado.
                 ajustes = getattr(pantalla, "registro", None) is not None
-                if biblioteca.fichas and (ajustes or not self.pila and self.partida is None):
+                if ajustes or (biblioteca.fichas and not self.pila and self.partida is None):
+                    voz = Opcion(movil_idioma.t("Speech settings"), self.pedir_voz)
                     sonido = Opcion(movil_idioma.t("Game audio"), lambda: biblioteca.menu(self))
                     secciones = pantalla._fuente
 
                     def con_audio():
                         filas = list(secciones() if callable(secciones) else secciones)
                         if ajustes:
-                            return [sonido, *filas]
+                            return [sonido, voz, *filas] if biblioteca.fichas else [voz, *filas]
                         sitio = next((i for i, o in enumerate(filas) if o.texto == tr("Opciones")), None)
                         if sitio is not None:
                             filas.insert(sitio + 1, sonido)
@@ -137,7 +182,7 @@ def crear(carpeta, sonidos, ocultas):
             super().abrir(pantalla)
 
         def decir(self, texto, interrumpir=False, guardar=True, entero=None, prioridad="normal"):
-            if interrumpir:
+            if interrumpir and self.pila and isinstance(self.pila[-1], Menu):
                 self.voz.registro.clear()
             super().decir(texto, interrumpir, guardar, entero=entero, prioridad=prioridad)
 
@@ -148,7 +193,7 @@ def crear(carpeta, sonidos, ocultas):
                 self.voz.cfg = self.cfg
                 from juego import voces
                 voces.usar_config(self.cfg)
-            self.cfg.v.update(voz_sapi=False, voces_grabadas=False, voces_propias=False,
+            self.cfg.v.update(menu_posicion=self.posiciones, detalle_voz="normal", voz_sapi=False, voces_grabadas=False, voces_propias=False,
                               voces_seguidas=False, musica_ambiente=False, ia_activa=False,
                               red_upnp=False, teclas={}, teclas_menus=False, cuadro_windows="no")
             super().aplicar_volumenes()
@@ -171,6 +216,7 @@ def crear(carpeta, sonidos, ocultas):
         for obj, nombre, valor in cambios:
             setattr(obj, nombre, valor)
         juego = Juego(pruebas=True)
+        _guardar_canal(juego.voz)
         biblioteca.instalar(juego)
         return juego
     finally:

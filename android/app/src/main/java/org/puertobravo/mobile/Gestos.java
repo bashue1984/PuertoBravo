@@ -28,6 +28,8 @@ final class Gestos {
     private Button elegidaPendiente;
     private boolean controles, reconstruir;
     private final CombateTactil calle;
+    private final CombateTactil.TresDedos tres = new CombateTactil.TresDedos();
+    private boolean recogiendo;
     private boolean movimiento, recibido, sostenido, deslizado;
     private float x, y;
     private static final int PLAZO_DOBLE = 440;
@@ -54,6 +56,9 @@ final class Gestos {
                     case RAPIDAS: juego.rapidas(); break;
                     case INTERACTUAR: juego.interactuar(); break;
                     case OBJETIVO: if (juego.enHistoria()) juego.objetivo(); break;
+                    case ARMA: juego.navegar("comma"); break;
+                    case AGACHARSE: juego.navegar("x"); break;
+                    case TIEMPO: juego.navegar("backspace"); break;
                     case RADAR_ANTERIOR: juego.navegar("shift+tab"); break;
                     case RADAR_SIGUIENTE: juego.navegar("tab"); break;
                     case BALIZA: juego.navegar("b"); break;
@@ -198,7 +203,9 @@ final class Gestos {
         Button b = actual();
         if (b == null) return "";
         String estado = b instanceof CompoundButton ? (((CompoundButton)b).isChecked() ? ", " + Idioma.t("on") : ", " + Idioma.t("off")) : "";
-        return b.getText() + estado + ". " + posicion(b) + ".";
+        String ayuda = juego.ayudaFila(b.getTag());
+        return b.getText() + estado + "." + (juego.contarOpciones() ? " " + posicion(b) + "." : "")
+            + (ayuda.isEmpty() ? "" : " " + ayuda);
     }
 
     void foco() {
@@ -294,6 +301,7 @@ final class Gestos {
     }
 
     void cancelar() {
+        tres.cancelar();
         calle.cancelar();
         soltar();
         ui.removeCallbacks(repetirToque);
@@ -351,8 +359,31 @@ final class Gestos {
     }
 
     boolean procesar(MotionEvent e) {
-        if (moviendo()) return partida(e);
         int tipo = e.getActionMasked();
+        int dedos = e.getPointerCount();
+        if (tipo == MotionEvent.ACTION_DOWN) recogiendo = false;
+        if (tipo == MotionEvent.ACTION_POINTER_DOWN && dedos >= 3 && !recogiendo) {
+            cancelar();
+            recogiendo = true;
+            if (dedos == 3) tres.iniciar((e.getX(0) + e.getX(1) + e.getX(2)) / 3,
+                (e.getY(0) + e.getY(1) + e.getY(2)) / 3);
+            return true;
+        }
+        if (recogiendo) {
+            if (tipo == MotionEvent.ACTION_CANCEL || tipo == MotionEvent.ACTION_UP || dedos > 3) tres.cancelar();
+            if (tipo == MotionEvent.ACTION_POINTER_UP && dedos == 3) {
+                CombateTactil.Accion orden = tres.terminar((e.getX(0) + e.getX(1) + e.getX(2)) / 3,
+                    (e.getY(0) + e.getY(1) + e.getY(2)) / 3, distancia);
+                if (orden == CombateTactil.Accion.ATRAS) juego.retroceder();
+                else if (ventana == null && orden == CombateTactil.Accion.RAPIDAS) juego.rapidas();
+                else if (ventana == null && juego.puedeCaminar() && juego.enHistoria()) {
+                    if (orden == CombateTactil.Accion.TELEFONO) juego.accesoHistoria("m");
+                    else if (orden == CombateTactil.Accion.LUGARES) juego.accesoHistoria("l");
+                }
+            }
+            return true;
+        }
+        if (moviendo()) return partida(e);
         if (tipo == MotionEvent.ACTION_DOWN) {
             ui.removeCallbacks(repetirToque);
             soltar();

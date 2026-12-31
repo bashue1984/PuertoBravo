@@ -47,7 +47,8 @@ public final class Sonido {
     };
 
     private final Handler principal = new Handler(Looper.getMainLooper());
-    private final Locucion voz;
+    private final VozAndroid voz;
+    VozAndroid voz() { return voz; }
     private boolean pausa;
     private volatile boolean cerrado;
 
@@ -62,8 +63,10 @@ public final class Sonido {
     public void entorno(JSONObject vista) {
         if (cerrado || pausa) return;
         if (vista.optBoolean("grabada")) {
-            callar();
-            subtitulo = vista.optString("texto");
+            // El pulso vuelve a enviar el mismo diálogo mientras se reproduce.
+            String nuevo = vista.optString("texto");
+            if (!nuevo.isEmpty() && !nuevo.equals(subtitulo)) callar();
+            if (!nuevo.isEmpty()) subtitulo = nuevo;
         } else if (vista.has("opciones")) {
             subtitulo = "";
         }
@@ -166,9 +169,9 @@ public final class Sonido {
 
     public boolean disponibles() { return voz.disponible(); }
 
-    public void decir(String texto, boolean interrumpir) {
+    public void decir(String texto, boolean interrumpir, Locucion.Canal canal) {
         if (!cerrado && !pausa && texto != null && !texto.trim().isEmpty())
-            voz.decir(texto, interrumpir);
+            voz.decir(texto, interrumpir, canal);
     }
 
     private void preparar(File directorio) {

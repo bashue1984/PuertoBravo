@@ -1,6 +1,8 @@
 package org.puertobravo.mobile;
 
 import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.SystemClock;
 import android.media.AudioAttributes;
 import android.os.Handler;
 import android.speech.tts.TextToSpeech;
@@ -10,6 +12,9 @@ import android.util.Log;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -22,10 +27,37 @@ final class VozAndroid extends Locucion {
     private final Context contexto;
     private final Handler principal;
     private String primeraVoz;
+    private final SharedPreferences ajustes;
+    private Map<String, String> catalogo = Collections.emptyMap();
+    private long ultimoIntento;
+
+    private String clave(Canal canal) { return "tts." + Idioma.codigo() + "." + canal.name(); }
+    String elegida(Canal canal) { return ajustes.getString(clave(canal), ""); }
+    Map<String, String> voces() { return catalogo; }
+    void elegir(Canal canal, String nombre) {
+        if (nombre.isEmpty() || catalogo.containsKey(nombre))
+            ajustes.edit().putString(clave(canal), nombre).apply();
+    }
+    @Override void cambiarIdioma() {
+        catalogo = Collections.emptyMap();
+        super.cambiarIdioma();
+    }
+    @Override void decir(String texto, boolean interrumpir, Canal canal) {
+        // Un servicio desconectado durante la partida puede volver sin regresar al inicio.
+        long ahora = SystemClock.elapsedRealtime();
+        if (!disponible() && ahora - ultimoIntento >= 15000) {
+            ultimoIntento = ahora;
+            reintentar();
+        }
+        super.decir(texto, interrumpir, canal);
+    }
 
     VozAndroid(Context contexto, Handler principal, Runnable sinVoz, Runnable recuperada) {
-        super(TextToSpeech.getMaxSpeechInputLength(), sinVoz, recuperada);
+        // Los motores de algunos teléfonos no terminan textos muy largos. Mantener
+        // la frase completa en Locucion y enviar solo fragmentos recuperables.
+        super(Math.min(400, TextToSpeech.getMaxSpeechInputLength()), sinVoz, recuperada);
         this.contexto = contexto;
+        ajustes = contexto.getSharedPreferences("voz", Context.MODE_PRIVATE);
         this.principal = principal;
     }
 
@@ -46,6 +78,8 @@ final class VozAndroid extends Locucion {
             tarea -> new Thread(tarea, "PuertoBravo-voz"));
         private final Locale idioma = Idioma.locale();
         private TextToSpeech voz;
+        private final Map<String, Voice> locales = new LinkedHashMap<>();
+        private Voice automatica, actual;
         private volatile boolean cerrado;
         private volatile String pendiente;
 
@@ -104,6 +138,7 @@ final class VozAndroid extends Locucion {
             }
             // La voz predeterminada gana los empates. No pedir idiomas que requieran descargas.
             voces.sort(Comparator.comparingInt(this::prioridad));
+            for (Voice v : voces) locales.put(v.getName(), v);
             for (Voice v : voces) {
                 if (cerrado) break;
                 try {
@@ -128,23 +163,50 @@ final class VozAndroid extends Locucion {
             } catch (RuntimeException e) {
                 Log.w(TAG, "No se pudo configurar el motor de voz");
             }
+            automatica = actual = elegida;
+            Map<String, String> nombres = new LinkedHashMap<>();
+            for (Voice v : locales.values())
+                nombres.put(v.getName(), v.getLocale().getDisplayName(idioma) + " · " + v.getName());
             boolean lista = elegida != null, otro = lista && !coincide(elegida);
             String nombre = lista ? elegida.getName() : null;
             principal.post(() -> {
                 if (cerrado) return;
                 // Si la voz acepta el texto pero falla al leerlo, probar otra local al reconectar.
                 if (primeraVoz == null) primeraVoz = nombre;
+                if (lista) catalogo = Collections.unmodifiableMap(nombres);
                 Log.i(TAG, idioma.getDisplayLanguage(Locale.ENGLISH)
                     + (!lista ? " TTS unavailable" : otro ? " TTS fallback" : " TTS initialized"));
                 conectado(this, lista, otro);
             });
         }
 
-        @Override public void decir(String texto, String id, boolean interrumpir) {
+        // La misma cola espera a onDone al cambiar de voz. Nunca se solapan dos motores.
+        private void seleccionar(String preferida, String principal) {
+            Voice v = locales.get(preferida);
+            if (v == null) v = locales.get(principal);
+            // Si el motor aceptó una voz pero interrumpió la síntesis, el último
+            // intento usa la alternativa local aunque se haya elegido otra a mano.
+            if (v == null || evitar != null) v = automatica;
+            if (v == actual) return;
+            try {
+                if (voz.setVoice(v) == TextToSpeech.SUCCESS) {
+                    actual = v;
+                    return;
+                }
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Voz no disponible en este motor");
+            }
+            if (actual != automatica && voz.setVoice(automatica) == TextToSpeech.SUCCESS) actual = automatica;
+        }
+
+        @Override public void decir(String texto, String id, boolean interrumpir, Canal canal) {
+            String preferida = elegida(canal), principalElegida = elegida(Canal.PRINCIPAL);
             pendiente = id;
             hilo.execute(() -> {
                 if (!id.equals(pendiente)) return;
                 try {
+                    seleccionar(preferida, principalElegida);
+                    if (!id.equals(pendiente)) return;
                     int modo = interrumpir ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD;
                     if (voz.speak(texto, modo, null, id) == TextToSpeech.SUCCESS) return;
                 } catch (RuntimeException e) {

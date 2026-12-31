@@ -104,7 +104,7 @@ public final class PruebaCombateTactil extends CombateTactil {
         barridoCalle(199, 0, 75, true);
         barridoCalle(20, 0, -70, true);
         barridoCalle(20, 60, 0, true);
-        comprobar("VELOCIDAD", "PERFIL_PILOTO", "VENTANILLAS", "ATRAS", "CATEGORIA_ANTERIOR", "RADAR_SIGUIENTE");
+        comprobar("VELOCIDAD", "PERFIL_PILOTO", "VENTANILLAS", "TIEMPO", "CATEGORIA_ANTERIOR", "RADAR_SIGUIENTE");
         barridoCalle(225, 75, 0, true);
         barridoCalle(85, 0, 70, false);
         comprobar("RADIO", "CATEGORIA_SIGUIENTE");
@@ -291,8 +291,26 @@ public final class PruebaCombateTactil extends CombateTactil {
         mover(50, 20, ahora, false);
         esperar(800);
         mover(50, 20, ahora, true);
-        comprobar("RAPIDAS");
-
+        comprobar("AGACHARSE");
+        barridoCalle(115, 70, 0, false);
+        barridoCalle(184, -85, 0, false);
+        barridoCalle(100, 5, -75, false);
+        barridoCalle(199, 0, 60, false);
+        comprobar("OBJETIVO", "ARMA", "AGACHARSE", "TIEMPO");
+        TresDedos tres = new TresDedos();
+        for (int alto : new int[]{20, 140, 260}) {
+            int[][] gestos = {{70, 2}, {-80, 1}, {2, -60}, {3, 40}, {2, 2}};
+            Accion[] esperado = {Accion.TELEFONO, Accion.LUGARES, Accion.RAPIDAS, Accion.ATRAS, null};
+            for (int i = 0; i < gestos.length; i++) {
+                tres.iniciar(80, alto);
+                if (tres.terminar(80 + gestos[i][0], alto + gestos[i][1], 32) != esperado[i])
+                    throw new AssertionError("Tres dedos, gesto " + i);
+                if (tres.terminar(190, alto, 32) != null) throw new AssertionError("Repetición");
+            }
+        }
+        tres.iniciar(30, 100);
+        tres.cancelar();
+        if (tres.terminar(210, 100, 32) != null) throw new AssertionError("Gesto cancelado");
         probarVehiculo();
         // El paseo se mueve por pasos y no tiene disparador.
         arma = null;

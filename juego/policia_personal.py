@@ -1,5 +1,6 @@
 """Dotaciones pacíficas locales. Cada agente recuerda su propio encuentro."""
 from . import defensa_propia, justicia_npc, nucleo_estado as NE, ventanillas
+from . import expulsion_vehiculos as EV
 from .i18n import tr
 
 ESPERA = 20.
@@ -181,6 +182,10 @@ def paso(p, q, d, dt):
             nombre=nombre(q, q.nombre)), canal="policia", prioridad="urgente")
     q.pacifico_espera = tiempo + dt
     if tiempo and q.pacifico_espera >= ESPERA and d < 3. and not p.truco_no_detienen():
+        if v and EV.jugador(p, q, dt):
+            return True
+        if not EV.quieto(p):
+            return False
         q.t_arresto = q.pacifico_espera
         p.detener()
         return True

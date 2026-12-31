@@ -1,13 +1,20 @@
 package org.puertobravo.mobile;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 /** Cola y recuperación de voz. Todas las respuestas del motor pasan por el hilo principal. */
 abstract class Locucion {
+    enum Canal { PRINCIPAL, GPS, AVISOS }
+    private static final class Frase {
+        final String texto;
+        final Canal canal;
+        Frase(String texto, Canal canal) { this.texto = texto; this.canal = canal; }
+    }
     interface Motor {
-        void decir(String texto, String id, boolean interrumpir);
+        void decir(String texto, String id, boolean interrumpir, Canal canal);
         void parar();
         void cerrar();
     }
@@ -18,7 +25,10 @@ abstract class Locucion {
 
     private final Runnable sinVoz, recuperada;
     private final int limite;
-    private String mensaje, pendiente;
+    private String mensaje;
+    private Canal canal;
+    private final ArrayDeque<Frase> pendientes = new ArrayDeque<>();
+    private static final int MAX_PENDIENTES = 12;
     private int desde, hasta;
     private final List<String> paquetes = new ArrayList<>();
     private int indice, reserva;
@@ -45,6 +55,20 @@ abstract class Locucion {
     }
 
     boolean disponible() { return lista; }
+
+    /** Deslizar, soltar y cambiar de rumbo no deben cortar un aviso a mitad de frase. */
+    static boolean interrumpe(String clave, boolean caminando) {
+        if ("tick".equals(clave) || "reanudar".equals(clave) || clave.startsWith("soltar:") ||
+            clave.startsWith("foco:")) return false;
+        if (!caminando) return true;
+        if (clave.startsWith("calle:")) clave = clave.substring(6);
+        if (clave.startsWith("pulsar:") || clave.startsWith("tecla:")) {
+            String tecla = clave.substring(Math.max(clave.lastIndexOf('+'), clave.lastIndexOf(':')) + 1);
+            return !("up".equals(tecla) || "down".equals(tecla) || "left".equals(tecla) || "right".equals(tecla)
+                || "lshift".equals(tecla) || "rshift".equals(tecla));
+        }
+        return !("norte".equals(clave) || "sur".equals(clave) || "este".equals(clave) || "oeste".equals(clave));
+    }
 
     private void esperar(Runnable tarea, long ms) {
         if (alarma != null) cancelar(alarma);
@@ -133,20 +157,29 @@ abstract class Locucion {
         avisado = false;
     }
 
-    private void cambiarMensaje(String texto) {
-        mensaje = texto;
-        pendiente = null;
+    private void cambiarMensaje(Frase frase) {
+        mensaje = frase == null ? null : frase.texto;
+        canal = frase == null ? Canal.PRINCIPAL : frase.canal;
+        if (frase == null) pendientes.clear();
         desde = 0;
     }
 
-    void decir(String texto, boolean interrumpir) {
-        // Conservar la frase entera, incluso entre fragmentos. Si los avisos del
-        // reloj llegan más deprisa de lo que se leen, sólo interesa el más reciente.
+    void decir(String texto, boolean interrumpir) { decir(texto, interrumpir, Canal.PRINCIPAL); }
+
+    void decir(String texto, boolean interrumpir, Canal destino) {
+        if (texto == null || texto.trim().isEmpty()) return;
         if (!interrumpir && mensaje != null) {
-            if (!mensaje.equals(texto)) pendiente = texto;
+            // Al moverse caduca el rumbo anterior. Los demás avisos distintos conservan el orden.
+            if (destino == Canal.GPS) pendientes.removeIf(f -> f.canal == Canal.GPS);
+            Frase ultima = pendientes.peekLast();
+            if ((canal == destino && mensaje.equals(texto)) ||
+                (ultima != null && ultima.canal == destino && ultima.texto.equals(texto))) return;
+            if (pendientes.size() >= MAX_PENDIENTES) pendientes.removeFirst();
+            pendientes.addLast(new Frase(texto, destino));
             return;
         }
-        cambiarMensaje(texto);
+        pendientes.clear();
+        cambiarMensaje(new Frase(texto, destino));
         if (lista) {
             enviar();
         } else if (!agotado && motor == null && alarma == null) conectar();
@@ -155,6 +188,8 @@ abstract class Locucion {
     private int corte() {
         if (mensaje.length() - desde <= limite) return mensaje.length();
         int fin = desde + limite;
+        for (int i = fin - 1; i > desde + limite / 2; i--)
+            if (".!?。！？".indexOf(mensaje.charAt(i)) >= 0) return i + 1;
         int espacio = mensaje.lastIndexOf(' ', fin - 1);
         if (espacio > desde + limite / 2) return espacio + 1;
         return Character.isHighSurrogate(mensaje.charAt(fin - 1)) ? fin - 1 : fin;
@@ -167,7 +202,7 @@ abstract class Locucion {
         hablando = false;
         turno = Long.toString(++secuencia);
         hasta = corte();
-        motor.decir(mensaje.substring(desde, hasta), turno, interrumpir);
+        motor.decir(mensaje.substring(desde, hasta), turno, interrumpir, canal);
     }
 
     void inicio(String id) {
@@ -195,7 +230,7 @@ abstract class Locucion {
         indice = 0;
         reserva = -1;
         desde = hasta;
-        if (desde == mensaje.length()) cambiarMensaje(pendiente);
+        if (desde == mensaje.length()) cambiarMensaje(pendientes.pollFirst());
         if (mensaje != null) enviar();
     }
 }

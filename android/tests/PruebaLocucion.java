@@ -11,7 +11,9 @@ public final class PruebaLocucion {
     private static final class Servicio implements Locucion.Motor {
         String texto, turno, paquete;
         boolean cerrado, parado, reintento, interrumpe;
-        public void decir(String texto, String turno, boolean interrumpir) {
+        Locucion.Canal canal;
+        public void decir(String texto, String turno, boolean interrumpir, Locucion.Canal canal) {
+            this.canal = canal;
             comprobar(!cerrado);
             interrumpe = interrumpir;
             this.texto = texto;
@@ -188,10 +190,11 @@ public final class PruebaLocucion {
         voz.conectado(voz.actual, true, false);
         String turno = voz.actual.turno;
         voz.inicio(turno);
-        for (int i = 0; i < 500; i++) voz.decir("aviso " + i, false);
+        for (int i = 0; i < 500; i++) voz.decir("aviso " + i, false, Locucion.Canal.GPS);
         comprobar(turno.equals(voz.actual.turno));
         voz.fin(turno);
         comprobar("aviso 499".equals(voz.actual.texto) && !voz.actual.interrumpe);
+        comprobar(voz.actual.canal == Locucion.Canal.GPS);
         turno = voz.actual.turno;
         voz.inicio(turno);
         voz.decir("sobra", false);
@@ -232,6 +235,29 @@ public final class PruebaLocucion {
     }
 
     public static void main(String[] args) {
+        Voz voz = new Voz(new int[2]);
+        voz.decir("primero", true);
+        voz.conectado(voz.actual, true, false);
+        voz.inicio(voz.actual.turno);
+        voz.decir("segundo", false);
+        voz.decir("tercero", false);
+        voz.fin(voz.actual.turno);
+        comprobar("segundo".equals(voz.actual.texto));
+        voz.fin(voz.actual.turno);
+        comprobar("tercero".equals(voz.actual.texto));
+        voz.decir("gira", false, Locucion.Canal.GPS);
+        voz.decir("peligro", false, Locucion.Canal.AVISOS);
+        voz.decir("sigue", false, Locucion.Canal.GPS);
+        voz.fin(voz.actual.turno);
+        comprobar("peligro".equals(voz.actual.texto) && voz.actual.canal == Locucion.Canal.AVISOS);
+        voz.fin(voz.actual.turno);
+        comprobar("sigue".equals(voz.actual.texto) && voz.actual.canal == Locucion.Canal.GPS);
+        voz.decir("menú", true);
+        comprobar(voz.actual.canal == Locucion.Canal.PRINCIPAL && voz.actual.interrumpe);
+        for (String paso : List.of("calle:pulsar:up", "pulsar:shift+left", "tecla:right", "soltar:up", "sur", "tick"))
+            comprobar(!Locucion.interrumpe(paso, true));
+        comprobar(Locucion.interrumpe("tecla:up", false));
+        comprobar(Locucion.interrumpe("calle:tecla:q", true));
         inicioLento();
         agotamientoYReintento();
         idioma();

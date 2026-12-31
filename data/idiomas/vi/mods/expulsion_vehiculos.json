@@ -1,0 +1,6 @@
+{
+  "textos": {
+    "{nombre} te saca de {vehiculo}. Estás a pie.": "{nombre} kéo bạn ra khỏi {vehiculo}. Bạn đang đi bộ.",
+    "{nombre} saca a {conductor} de {vehiculo}.": "{nombre} kéo {conductor} ra khỏi {vehiculo}."
+  }
+}
