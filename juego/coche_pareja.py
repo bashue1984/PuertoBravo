@@ -20,6 +20,7 @@ import random
 
 from types import SimpleNamespace
 
+from . import amistades
 from . import astillero, combustible, contenido, energia_vehiculos, vehiculos_inventario
 from .ajustes import Ajustes
 from .i18n import tr
@@ -252,7 +253,7 @@ class CochePareja:
         pid = pers["id"]
         d = self.cp()
         d["pedido"][pid] = self.dia
-        if self.j.estrellas:
+        if self.j.estrellas and not amistades.miembro_nucleo(self, pid):
             return False, frase("frases_no_policia", pers)
         reciente = self.dia - int(d["incidentes"].get(pid, -999)) < AJ("incidentes_dias")
         if random.random() * 100 >= self.cp_prob(pid):
@@ -307,7 +308,7 @@ class CochePareja:
         if ahora(self) > pr["hasta"] + AJ("tarde_minutos"):
             enfado += AJ("enfado_tarde")
             partes.append(frase("frases_retraso", pers))
-        if self.j.estrellas:
+        if self.j.estrellas and not amistades.miembro_nucleo(self, pers["id"]):
             enfado += AJ("enfado_policia")
             partes.append(frase("frases_policia", pers))
         self._cp_quitar(v)

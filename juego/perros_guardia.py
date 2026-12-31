@@ -320,7 +320,8 @@ def dar_de_comer(p, f):
         return tr("No te queda pienso. Lo venden en la protectora de animales y en las tiendas.")
     if float(f.get("hambre", 0)) < 15:
         return tr("{n} huele el pienso y no lo quiere: no tiene hambre.").format(n=f["nombre"])
-    j.objetos["pienso"] -= 1
+    if not p.truco("consumibles_infinitos"):
+        j.objetos["pienso"] -= 1
     f["hambre"] = max(0.0, float(f.get("hambre", 0)) - 60.0)
     f["confianza"] = min(100.0, float(f.get("confianza", 60)) + 10.0)
     p.son("perro_olfatea", cat="interfaz")

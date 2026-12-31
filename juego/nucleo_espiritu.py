@@ -3,9 +3,9 @@ import copy
 import math
 import uuid
 
-from . import nucleo_estado as NE, ciclo_vida as C, ciclo_epocas as CE
+from . import nucleo_estado as NE, ciclo_vida as C, ciclo_epocas as CE, discapacidad
 from . import necesidades_npc as N, espiritu as E, posesion_estado as PE
-from . import sucesion_laboral as SL, familia_origen
+from . import sucesion_laboral as SL, familia_origen, karma_vidas
 from .i18n import tr
 from .menus import Opcion
 
@@ -200,6 +200,7 @@ def entrar(p, q, causa="voluntad"):
     vida.pop("minutos_rapidos", None)
     vida.pop("edad_rapida_inicial", None)
     vida["enfermedad"] = {}
+    discapacidad.entrar(vida)
     if actor is not None:
         _sanar(actor, p)
         NE.necesidades(p, actor)
@@ -235,6 +236,8 @@ def limite(p, cuerpo, normal):
 def _sanar(actor, p):
     actor.salud = max(_num(actor.salud), N.salud_referencia(p, actor))
     actor.lesion_npc = {}
+    actor.__dict__.pop("caida_cotidiana", None)
+    actor.__dict__.pop("_trayecto_caida", None)
     actor.t_gas = actor.ko = 0.0
     actor.reducido = False
     for k in N.CAMPOS_NPC:
@@ -255,6 +258,7 @@ def _sanar_fila(fila):
     referencia = _num(equipo.get("salud_sin_lesion"), 50.) if isinstance(equipo, dict) else 50.
     fila["salud"] = max(_num(fila.get("salud")), referencia)
     f["lesion_npc"] = {}
+    f.pop("caida_cotidiana", None)
     for k in ("t_gas", "ko"):
         f.pop(k, None)
     f.pop("reducido", None)
@@ -278,6 +282,8 @@ def reencarnar(p, q):
     anterior = r["cuerpo"]
     recibo = uuid.uuid4().hex
     nuevo = C.nuevo_cuerpo(p, E.edad_nueva())
+    discapacidad.renovar(r["vida"], nuevo)
+    karma_vidas.renovar(r["vida"], nuevo)
     for k in ("reloj_id", "epoca_vida", "marca", "marca_salud"):
         if k in r["vida"]:
             nuevo[k] = r["vida"][k]

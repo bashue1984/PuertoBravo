@@ -3,7 +3,7 @@ import copy
 import math
 
 from . import estres_personas as EP, infancia_rutina as R
-from . import ciclo_vida as C
+from . import ciclo_vida as C, discapacidad
 from . import infancia_diario as D, infancia_autonomia as A, notas_infancia as NI
 from . import infancia_familia as F, afecto_cotidiano as AC
 from . import infancia_pertenencias as P, alimentos_infinitos as AI
@@ -75,6 +75,7 @@ class Infancia(Subsistema):
             self.datos.update(inicio_prision=True, plan_escolar={
                 "persona": c["id"], "activo": True, "acciones": ["alimentacion"]})
         c.update(edad_dias=0.0, muerto=False, enfermedad={})
+        discapacidad.nacer(p, c)
         c.pop("agonia", None)
         C.estado(p).pop("muerte_pendiente", None)
         self._sincronizar()

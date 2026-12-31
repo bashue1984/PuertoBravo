@@ -1,6 +1,6 @@
 """Conversaciones breves del módulo. Nadie abandona su ruta ni abre un menú por hablar."""
 from . import calle, espiritu_estado, estres_personas, identidad_prision, justicia_npc
-from . import nucleo_estado, romance_penal
+from . import bodas_nucleo, nucleo_estado, romance_penal
 from .i18n import tr
 
 
@@ -18,13 +18,12 @@ def _reciente(registro, ahora):
     return isinstance(fecha, (int, float)) and 0 <= ahora - fecha < 30
 
 
-def _puede_oir(s, q):
+def _puede_oir(s, q, *, radio=False):
     p = s.p
     cada = calle.CHARLA.get(p.cfg["charla_peatones"])
-    if (not cada or p.t < getattr(s, "_ronda_voz", 0.) or s.destino or p.j.estrellas
-            or q.dist(*p.pos()) > 10 or not justicia_npc.linea_visible(p, q, p.j)):
+    if not cada or p.t < getattr(s, "_ronda_voz", 0.) or s.destino or p.j.estrellas:
         return False
-    return True
+    return radio or q.dist(*p.pos()) <= 10 and justicia_npc.linea_visible(p, q, p.j)
 
 
 def _decir(s, texto):
@@ -84,6 +83,43 @@ def _charlar(p, a, b):
     return frase.format(a=a.nombre, b=b.nombre)
 
 
+def _relevo(s, q, ahora):
+    """Los puestos están separados. La radio permite hablar sin abandonar la ronda."""
+    p = s.p
+    a = nucleo_estado.ficha(p, q)
+    if not a:
+        return False
+    for otro in s.gente:
+        if otro is q or not otro.prision_guardia or not _libre(s, otro):
+            continue
+        texto = bodas_nucleo.trato_guardias(p, a, nucleo_estado.ficha(p, otro))
+        if not texto:
+            continue
+        for uno, dos in ((q, otro), (otro, q)):
+            identidad_prision.expediente(p, uno.prision_id)["ronda_social"] = {"minuto": ahora, "con": dos.prision_id}
+        if _puede_oir(s, q, radio=True):
+            _decir(s, tr("Por radio. {texto}").format(texto=texto))
+        return True
+    return False
+
+
+def fuera(p):
+    """Los compañeros siguen en contacto incluso si solo uno decidió salir del módulo."""
+    if (p.transicion or p.j.salud <= 0 or p.vc_fuegos or p.explosiones
+            or getattr(p, "_combate_interior", None) or not p.app.pila or p.app.pila[-1] is not p):
+        return
+    guardias = [m for m in nucleo_estado.miembros(p).values() if m.get("prision_id") and bodas_nucleo._guardia(p, m)]
+    for i, a in enumerate(guardias):
+        for b in guardias[i + 1:]:
+            texto = bodas_nucleo.trato_guardias(p, a, b)
+            if not texto or p.j.estrellas or not calle.CHARLA.get(p.cfg["charla_peatones"]):
+                continue
+            if any((q := bodas_nucleo._actor(p, m)) and q.dist(*p.pos()) <= 10
+                   and justicia_npc.linea_visible(p, q, p.j) for m in (a, b)):
+                p.decir(tr("Por radio. {texto}").format(texto=texto), prioridad="secundario")
+                return
+
+
 def paso(s, q, dt):
     """Dentro de Escena.contexto, antes del desplazamiento normal de cada persona."""
     p = s.p
@@ -95,6 +131,8 @@ def paso(s, q, dt):
             or any(a.hostil and not a.muerto for a in s.gente)):
         return
     ahora = p.dia * 1440 + p.reloj
+    if q.prision_guardia and _relevo(s, q, ahora):
+        return
     r = identidad_prision.expediente(p, q.prision_id)
     if not r or _reciente(r, ahora):
         return
@@ -104,6 +142,9 @@ def paso(s, q, dt):
         return
     for otro in sorted(s.gente, key=lambda a: q.dist(a.x, a.y)):
         if otro is q or q.dist(otro.x, otro.y) > 4 or not _libre(s, otro):
+            continue
+        if (q.prision_guardia and otro.prision_guardia
+                and nucleo_estado.miembro(p, q) and nucleo_estado.miembro(p, otro)):
             continue
         b = identidad_prision.expediente(p, otro.prision_id)
         if not b or _reciente(b, ahora) or not justicia_npc.linea_visible(p, q, otro):

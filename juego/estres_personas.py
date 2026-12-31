@@ -9,7 +9,7 @@ from .ajustes import Ajustes
 from .entidades import Persona
 from .i18n import tr
 from .menus import Menu, Opcion
-from . import defensa_propia as DP, mente as MN
+from . import defensa_propia as DP, mente as MN, discapacidad
 from . import trucos_supervivencia as TS, espiritu_estado as ES, nucleo_estado as NE
 
 AJ = Ajustes("estres_personas", {"radio_peligro": 40, "radio_dolor": 1, "delito": 4}, {
@@ -104,7 +104,7 @@ def sumar_npc(p, q, n, *, fuente=None):
         return
     d = estado(p, q)
     if n > 0:
-        n *= p.mv_factor_estres()
+        n *= p.mv_factor_estres() * discapacidad.factor_estres(p, q)
     d["estres"] = max(0., min(100., d["estres"] + n))
 
 

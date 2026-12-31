@@ -150,6 +150,35 @@ class Historia(unittest.TestCase):
         self.assertIn("changed", self.ir(gesto + "return")["texto"])
         self.assertEqual(elegidos, [20])
 
+    def test_foco_absoluto_en_pagina_intermedia_y_ultima(self):
+        from juego.menus import Menu, Opcion
+        a = self.original.app
+        elegidos = []
+        menu = Menu(a, "Rows", [Opcion(str(i), lambda i=i: elegidos.append(i)) for i in range(45)],
+                    escapable=False)
+        a.abrir(menu)
+        serie = self.ir("inicio")["seleccion"].split(":")[1]
+        a.cfg["menu_posicion"] = True
+        media = self.elegir("Next page")
+        self.assertEqual(len(media["opciones"]), 22)
+        self.assertEqual(media["totalFilas"], 45)
+        self.assertEqual(media["seleccion"], f"fila:{serie}:20")
+        self.assertIn("21 of 45", media["texto"])
+        self.ir(f"foco:{serie}:35")
+        self.assertEqual(self.ir("inicio")["seleccion"], f"fila:{serie}:35")
+        self.ir(f"barrido:{serie}:return")
+        self.assertEqual(elegidos, [35])
+        final = self.elegir("Next page")
+        self.assertEqual(final["totalFilas"], 45)
+        self.assertEqual(final["seleccion"], f"fila:{serie}:40")
+        self.assertIn("41 of 45", final["texto"])
+        # La página anterior aún puede tener un toque enviado mientras se dibuja la última.
+        self.ir(f"foco:{serie}:35")
+        self.assertEqual(menu.i, 40)
+        self.ir(f"fila:{serie}:35")
+        self.assertEqual(elegidos, [35])
+        self.assertEqual(menu.i, 40)
+
     def test_recorrido_original_y_continuar(self):
         self.empezar()
         p = self.original.app.partida
@@ -334,6 +363,69 @@ class Historia(unittest.TestCase):
         self.iniciar()
         self.assertTrue(self.original.app.cfg["correr_por_defecto"])
 
+    def test_ritmo_de_pasos_al_andar_y_correr(self):
+        from math import dist
+        p = self._calle()
+        inicio = p.pos()
+        with patch("original.monotonic") as reloj:
+            for correr, pasos, metros in ((False, 6, 5.2), (True, 8, 12.)):
+                p.cfg["correr_por_defecto"] = correr
+                p.j.x, p.j.y = inicio
+                p.dist_paso = 0
+                self.ir("pausa")
+                self.ir("reanudar")
+                reloj.return_value = 100.
+                antes = p.t
+                self.ir("calle:pulsar:up")
+                golpes = []
+                for i in range(48):
+                    # El hilo de interfaz se retrasa unos milisegundos. El de juego
+                    # debe mantener los mismos pasos por segundo que en escritorio.
+                    reloj.return_value = 100 + i / 24 + (0, .008, .002, .012)[i % 4]
+                    datos = self.ir("impulso")
+                    if any(s[0].startswith("paso_") for s in datos.get("sonidos", ())):
+                        golpes.append(i + 1)
+                self.ir("calle:soltar:up")
+                self.assertAlmostEqual(p.t - antes, 2.)
+                self.assertAlmostEqual(dist(inicio, p.pos()), metros)
+                self.assertEqual(golpes, list(range(48 // pasos, 49, 48 // pasos)))
+
+    def test_toque_breve_y_cambios_de_direccion_comparten_el_reloj(self):
+        p = self._calle()
+        inicio = p.t
+        y = p.j.y
+        with patch("original.monotonic", return_value=100.) as reloj:
+            self.ir("calle:pulsar:up")
+            self.ir("soltar:up")
+            self.assertGreater(p.j.y, y)
+            self.ir("impulso")
+            self.assertAlmostEqual(p.t - inicio, 1 / 24)
+            for i, tecla in enumerate(("right", "up", "left", "up"), 1):
+                self.ir("calle:pulsar:" + tecla)
+                self.ir("calle:pulsar:" + tecla)
+                reloj.return_value = 100 + i / 24
+                self.ir("impulso")
+                self.ir("soltar:" + tecla)
+                self.assertAlmostEqual(p.t - inicio, (i + 1) / 24)
+            pos = p.pos()
+            reloj.return_value += 30
+            self.ir("impulso")
+            self.assertEqual(p.pos(), pos)
+            self.assertAlmostEqual(p.t - inicio, 6 / 24)
+            # Un pulso algo temprano no debe anular el siguiente toque corto.
+            reloj.return_value += .032
+            self.ir("impulso")
+            self.ir("calle:pulsar:up")
+            self.ir("soltar:up")
+            self.assertGreater(p.j.y, pos[1])
+            reloj.return_value += .035
+            self.ir("impulso")
+            self.assertAlmostEqual(p.t - inicio, 8 / 24)
+            reloj.return_value += .35
+            self.ir("impulso")
+            self.ir("impulso")
+            self.assertAlmostEqual(p.t - inicio, 11 / 24)
+
     def test_pasos_lentos_no_recortan_la_marcha_ni_la_carrera(self):
         from math import dist
         p = self._calle()
@@ -348,8 +440,8 @@ class Historia(unittest.TestCase):
                 self.original._ultimo_pulso = None
                 for _ in tiempos:
                     self.ir("impulso")
-                self.assertAlmostEqual(sum(c.args[0] for c in paso.call_args_list), .44)
-                self.assertTrue(all(0 < c.args[0] <= .05 for c in paso.call_args_list))
+                self.assertAlmostEqual(sum(c.args[0] for c in paso.call_args_list), .4 + 1 / 24, delta=1 / 48)
+                self.assertEqual({c.args[0] for c in paso.call_args_list}, {1 / 24})
             self.ir("calle:soltar:up")
             return dist(inicio, p.pos())
         andando, corriendo = medir(False), medir(True)
@@ -359,7 +451,42 @@ class Historia(unittest.TestCase):
         self.ir("reanudar")
         with patch.object(self.original.app, "paso", wraps=self.original.app.paso) as paso:
             self.ir("impulso")
-            paso.assert_called_once_with(.04)
+            paso.assert_called_once_with(1 / 24)
+
+    def test_atajos_sin_ordenes_accidentales(self):
+        p = self._calle()
+        p.cfg["radar_filtro"] = "todo"
+        self.ir("calle:tecla:f6")
+        self.assertEqual(p.cfg["radar_filtro"], "lugares")
+        self.ir("calle:tecla:shift+f6")
+        self.assertEqual(p.cfg["radar_filtro"], "todo")
+        for orden in ("velocidad", "ventanillas", "radio", "turno"):
+            self.assertFalse(self.ir("calle:tecla:" + orden))
+        for orden in ("g", "o", "v"):
+            self.assertTrue(self.ir("calle:tecla:" + orden)["texto"])
+        v = p.crear_vehiculo("sedan", *p.pos(), 0, None)
+        v.cerrado = False
+        p._subir(v, False, callar=True)
+        estado = v.rumbo, v.vel, p.pos()
+        for tecla, grados in zip("wdsa", range(0, 360, 90)):
+            with patch.object(p, "mirar", wraps=p.mirar) as mirar:
+                self.ir("calle:tecla:mirar:" + tecla)
+                mirar.assert_called_once_with((p.frente() + grados) % 360)
+        self.assertEqual(estado, (v.rumbo, v.vel, p.pos()))
+        self.assertTrue(self.ir("calle:tecla:velocidad")["texto"])
+        with patch.object(p.sis.radio_propia, "tecla_r") as radio:
+            self.ir("calle:tecla:radio")
+            radio.assert_called_once_with(False)
+        with patch.object(p.sis.ventanillas, "tecla", return_value=True) as ventanas:
+            self.ir("calle:tecla:ventanillas")
+            ventanas.assert_called_once()
+        with patch("juego.trucos_trabajos.menu_j", return_value=False), patch.object(p, "alternar_trabajo") as turno:
+            self.ir("calle:tecla:turno")
+            turno.assert_called_once_with()
+        self.ir("calle:tecla:m")
+        self.assertFalse(self.vista["calle"])
+        for orden in ("m", "v", "g", "o", "mirar:s", "f6", "ventanillas", "radio", "turno", "velocidad"):
+            self.assertFalse(self.ir("calle:tecla:" + orden))
 
     def test_gestos_vehiculo(self):
         p = self._calle()
@@ -417,6 +544,14 @@ class Historia(unittest.TestCase):
     def test_gestos_navegacion_prision(self):
         p, s = self.monteferro()
         self.assertTrue(self.vista["radar"])
+        filtro = p.cfg["radar_filtro"]
+        self.ir("calle:tecla:f6")
+        self.assertEqual(s.filtro_recinto, "lugares")
+        self.ir("calle:tecla:tab")
+        self.assertTrue(s._radar and all(isinstance(item[3], dict) for item in s._radar))
+        self.ir("calle:tecla:shift+f6")
+        self.assertEqual((s.filtro_recinto, p.cfg["radar_filtro"]), ("todo", filtro))
+        self.assertTrue(self.ir("calle:tecla:mirar:d")["texto"])
         self.ir("calle:tecla:tab")
         indice = s._indice
         self.ir("calle:tecla:shift+tab")
@@ -502,6 +637,40 @@ class Historia(unittest.TestCase):
         self.elegir(p.j.nombre)
         self.assertIn("Listen to the roof.", self.vista["texto"])
         self.assertEqual(p.j.stats["charlas_dadas"], 1)
+
+    def test_yermos_y_puerta_trasera_sin_teclado(self):
+        from juego import ultratumba
+        self.empezar()
+        p = self.original.app.partida
+        p.cfg["permitir_trucos"] = True
+        p.trucos_usar()
+        inicio = p.pos(), p.mundo, p.j.salud
+
+        def tocar(nombre):
+            for _ in range(30):
+                filas = [v for _, v in self.vista["opciones"]]
+                if any(v.startswith(nombre) for v in filas):
+                    self.elegir(nombre)
+                    return
+                if "Next page" not in filas:
+                    break
+                self.elegir("Next page")
+            self.fail((nombre, self.vista["titulo"], filas))
+
+        tocar("Phone")
+        tocar("Spirit and reincarnation")
+        tocar("Travel to Hell")
+        tocar("Choose a destination on this map")
+        tocar("Frozen Wastes")
+        tocar("Teleport to the selected destination")
+        tocar("Explore this place")
+        tocar("Enter the Frozen Wastes")
+        tocar("Skip scene")
+        self.assertEqual(self.original.app.pila[-1].reino, "cielo")
+        self.assertIn("creacion", ultratumba.consultar(p)["visitante"])
+        tocar("Spirit options")
+        tocar("Return to the mortal world")
+        self.assertEqual((p.pos(), p.mundo, p.j.salud), inicio)
 
     def test_estudio_y_jardines_en_inventario(self):
         from juego import arte_paisaje
@@ -805,6 +974,25 @@ class Historia(unittest.TestCase):
         with patch.object(p.sis.cosquillas, "usar") as usar:
             self.elegir(boton)
             usar.assert_called_once_with()
+
+    def test_broma_y_desafio_sin_teclado(self):
+        p = self._calle()
+        from juego.entidades import Persona
+        boton = "Offer a playful pat or play tag"
+        p.cfg["adultos"] = False
+        self.ir("inicio")
+        self.assertNotIn("tecla:quote", dict(self.vista["opciones"]))
+        p.cfg["adultos"] = p.cfg["cosquillas"] = True
+        q = Persona("civil", *p.pos(), "Eva")
+        q.ficha = {"confianza": 75, "edad": 28}
+        q.hostil, q.estado = True, "ataca"
+        p.personas.append(q)
+        self.ir("inicio")
+        self.assertIn(["tecla:quote", boton], self.vista["opciones"])
+        self.elegir(boton)
+        self.assertIn("catch me", self.vista["texto"])
+        self.assertTrue(q.hostil)
+        self.assertIs(self.original.app.pila[-1], p)
 
     def test_boton_de_cosquillas_ausente_en_vehiculo(self):
         p = self._calle()

@@ -163,7 +163,7 @@ def comer(p, g):
         p.app.son("error")
         p.app.decir(_frase("frases_gato_sin_comida", g), True)
         return False
-    if gasta:
+    if gasta and not p.truco("consumibles_infinitos"):
         p.j.objetos[COMIDA] = raciones(p) - 1
     g["hambre"] = 0
     carino(g, AJ("gato_vinculo_comida"))

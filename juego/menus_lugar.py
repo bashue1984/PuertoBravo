@@ -105,6 +105,8 @@ def _ampliar_edificio(p, l, menu, *, ocio_abierto=False):
     # Solo se añade el servicio al menú de una visita, nunca se abre una puerta para ofrecerlo.
     if (menu.escapable and getattr(menu, "_bano_en_menu", None) is not l
             and (getattr(p, "_local", None) is l or ocio_abierto) and p.sis.bano.tiene(l)):
+        if ocio_abierto:
+            menu._visita_ocio = l
         ampliar_menu(menu, "bano", lambda: p.sis.bano.opciones_lugar(l))
     ampliar_menu(menu, "cuidados_mayores", lambda: menus_cuidados_mayores.opciones_lugar(p, l, menu))
     ampliar_menu(menu, "patrimonio", lambda: p.sis.patrimonio.opciones_lugar(l, menu))
@@ -206,6 +208,7 @@ def lugar(p, l, *, ampliar_sin_menu=False, pasajero=False):
         return
     if PI.es_alias(l):
         return p.sis.premisas_epocas.menu(l)
+    p.sis.puerta_sucio.asear_titular(l)
     p.entrar_bajo_techo(l)                                       # si te sigue el helicóptero de la policía, al entrar deja de verte
     f = {"casa": _casa, "casa_pareja": _casa, "armeria": _armeria, "tienda": _tienda, "farmacia": _farmacia, "comida": _comida,
          "pizzeria": _comida, "hospital": _hospital, "comisaria": _comisaria, "taller": _taller,
@@ -334,7 +337,7 @@ def lugar(p, l, *, ampliar_sin_menu=False, pasajero=False):
         if not menus_comercio_local.es_suyo(p, l):
             sistemas.con_recorrido(p, l, app.pila[-1], Opcion)
         atracos.con_atraco(p, l, app.pila[-1], Opcion)           # todo local con caja en los datos se puede atracar
-        if p.tiene_fuente(l):              # y si tiene fuente, se bebe (necesidades.py)
+        if p.tiene_fuente(l) and not any(o.texto == tr("Beber agua de la fuente") for o in app.pila[-1].opciones):
             app.pila[-1].opciones.insert(max(0, len(app.pila[-1].opciones) - 1),
                                          Opcion(tr("Beber agua de la fuente"), lambda: app.decir(p.beber_en_fuente(), True), ayuda=tr("Gratis. Quita la sed, con la vida realista.")))
         menus_capo.opciones_lugar(p, l, app.pila[-1])            # cajero, fichas del casino y gestor (capo.py)

@@ -38,6 +38,10 @@ def seccion_opciones(seccion, si_no):
         si_no("trucos_amigos", tr("Dejar usar trucos en la partida que abres a tus amigos"),
               tr("Solo cuenta jugando con amigos. Con no, que es lo de serie, mientras tu partida esté abierta a tus amigos nadie usa trucos, ni tú. "
                  "Con sí, tus amigos y tú podéis usar los trucos que no cambian el mundo de todos, si cada uno los tiene permitidos en sus opciones.")),
+        si_no("inicio_sin_discapacidad_fisica", tr("Partidas nuevas sin discapacidad física"),
+              tr("Con Permitir trucos, activa la protección física antes de nacer o de empezar como adulto. Marca la partida nueva con trucos y desactiva sus logros. No cambia la partida en curso ni las guardadas.")),
+        si_no("inicio_sin_discapacidad_mental", tr("Partidas nuevas sin discapacidad mental"),
+              tr("Con Permitir trucos, activa la protección mental antes de nacer o de empezar como adulto. Marca la partida nueva con trucos y desactiva sus logros. No cambia la partida en curso ni las guardadas.")),
     ], tr("Permitir los trucos en tus partidas y en la que abres a tus amigos."))
 
 

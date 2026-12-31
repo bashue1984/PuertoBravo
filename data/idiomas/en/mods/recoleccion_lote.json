@@ -1,5 +1,11 @@
 {
   "textos": {
+    "Incluye a los caídos en peleas entre terceros y a los animales hostiles del mapa actual. Recolectar requiere confirmación, mata a quienes sigan con vida y no se puede repetir.": "Includes people downed by others and hostile animals on this map. Harvesting requires confirmation, kills anyone still alive and can only be done once per body.",
+    "Recoges una unidad de carne del animal.": "You collect one unit of meat from the animal.",
+    "El animal aporta una unidad de carne. Si aún vive, esta acción lo mata.": "The animal yields one unit of meat. If still alive, it will die.",
+    "Total recolectado, {n}. Carne en el inventario, {carne}. Órganos, {organos}.": "Total harvested, {n}. Meat in inventory, {carne}. Organs, {organos}.",
+    "Pide confirmación antes de recolectar de cada cuerpo de la lista. Esta acción mata a quienes aún viven.": "Asks for confirmation before harvesting each listed body once. This kills anyone still alive.",
+    "Solo aparecen personas y animales hostiles que han caído y todavía no se han recolectado.": "Lists downed people and hostile animals that have not been harvested.",
     "Recolectar de todos ({n})": "Harvest all ({n})",
     "Pide confirmación antes de recolectar una vez de cada persona de la lista. Esta acción mata a quienes aún viven.": "Asks for confirmation before harvesting once from each person listed. This kills anyone still alive.",
     "¿Recolectar de todos? Total en la lista, {n}. Con vida, {vivas}. Quienes sigan con vida morirán.": "Harvest all? Total listed, {n}. Still alive, {vivas}. This will kill anyone still alive.",

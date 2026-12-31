@@ -140,10 +140,18 @@ class Recorrido(senderos.Senda):
             if self.niebla:
                 if self.destino is None:
                     return self.orientar()
+                camino = self.camino(self.destino)
+                if not camino:
+                    return self.leer()
                 self.pasos.clear()
-                self.pos = self.puntos[self.destino]
+                lance = magia.intento(self.p, magia.PASO)
+                pasos = camino if lance.pleno else camino[:lance.fuerza(a["fuerza"])]
+                for tecla in pasos:
+                    self.pos = dict(self.salidas(self.pos))[tecla]
+                if self.cuaderno:
+                    self.pagina.d["posicion"] = list(self.pos)
                 self.app.son("teletransporte")
-                return self.leer()
+                return self.app.decir(magia.anotar(self.p, magia.PASO, lance) + " " + self.posicion(), True)
         return super().tecla(ev)
 
     def visitar(self):

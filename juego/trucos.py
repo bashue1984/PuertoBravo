@@ -61,6 +61,7 @@ I, A, M = "interruptor", "accion", "menu"
 TIPOS = {
     "inmunidad_equipo_especial": (I, "solo"), "chaff_permanente": (I, "solo"),
     "inmortal": (I, "solo"), "inmunidad_enfermedades": (I, "solo"), "estres_seguro": (I, "solo"),
+    "sin_discapacidad_fisica": (I, "solo"), "sin_discapacidad_mental": (I, "solo"),
     "sin_estres_peligro": (I, "solo"),
     "sin_estres_policia": (I, "solo"),
     "doble_mortal": (I, "solo"),
@@ -125,6 +126,7 @@ TIPOS = {
     "municion_a_dinero": (I, "amigos"), "mochila_ilimitada": (I, "personaje"), "recoger_todo": (I, "amigos"), "conservar_inventario": (I, "amigos"),
     "excluir_placas": (I, "solo"),
     "conservar_placas": (I, "solo"),
+    "consumibles_infinitos": (I, "solo"),
     "trabajar_buscado": (I, "solo"),
     "omitir_despiste": (I, "solo"),
     "teletransporte_acompanantes": (I, "solo"),
@@ -165,6 +167,7 @@ TIPOS = {
     "reputacion_bandas": (M, "solo"), "guerras_persistentes": (I, "solo"), "territorios_protegidos": (I, "solo"),
     "negocios_sin_prestigio": (I, "amigos"), "negocios_a_plazos": (I, "solo"), "personal_automatico": (I, "amigos"),
     "mejoras_automaticas": (I, "amigos"), "ultima_casa_y_tienda": (I, "solo"), "tienda_campana": (M, "solo"),
+    "seguridad_automatica": (I, "solo"), "bonos_automaticos": (I, "solo"), "alquiler_automatico": (I, "solo"),
     # estudios
     "estudiar_sin_espera": (I, "amigos"), "admision_libre": (I, "amigos"), "partida_nueva_con_estudios": (I, "solo"),
     # una ciudad más viva
@@ -268,9 +271,24 @@ def de_categoria(cat):
     return [t for t in TRUCOS if t["categoria"] == cat]
 
 
+_CON_MEJORAS = ("seguridad_automatica", "bonos_automaticos")
+_POR_DEFECTO = {k: ("mejoras_automaticas",) for k in _CON_MEJORAS}
+_POR_DEFECTO["consumibles_infinitos"] = ("mochila_ilimitada", "conservar_inventario")
+
+
+def _puesto(d, ident):
+    activos = d.get("activos", ())
+    if ident in activos:
+        return True
+    requisitos = _POR_DEFECTO.get(ident)
+    return bool(requisitos and ident not in d.get("gestion_manual", ())
+                and all(k in activos and k in POR_ID for k in requisitos))
+
+
 def puestos(p):
     activos = (getattr(p.j, "trucos", None) or {}).get("activos", ())
     return ([k for k in activos if k in POR_ID and k not in TSU.LOCALES]
+            + [k for k in _POR_DEFECTO if k in POR_ID and k not in activos and p.truco_guardado(k)]
             + [k for k in TSU.LOCALES if k in POR_ID and TSU.guardado(p, k)])
 
 
@@ -311,6 +329,13 @@ class Trucos:
         d.setdefault("avisado", False)
         d.setdefault("usos", 0)
         return d
+
+    def trucos_al_empezar(self):
+        """Solo en una partida nueva, antes de que la infancia determine la salud al nacer."""
+        if self.cfg["permitir_trucos"]:
+            for ident in ("sin_discapacidad_fisica", "sin_discapacidad_mental"):
+                if self.cfg["inicio_" + ident] and self.truco_vale_aqui(ident) and not self.truco_guardado(ident):
+                    self.truco_alternar(ident)
 
     def trucos_marcada(self):
         d = getattr(self.j, "trucos", None)
@@ -354,7 +379,7 @@ class Trucos:
         if ident in TSU.LOCALES:
             return ident in POR_ID and TSU.guardado(self, ident) and not self.trucos_motivo(POR_ID[ident])
         d = getattr(self.j, "trucos", None)
-        if not d or ident not in d.get("activos", ()):
+        if not d or not _puesto(d, ident):
             return False
         if ident in ("dia_marmota", "envejecimiento_instantaneo"):
             infancia = getattr(getattr(self.j, "infancia", None), "datos", {})
@@ -369,7 +394,7 @@ class Trucos:
             return ident in POR_ID and TSU.guardado(self, ident) and not self.trucos_permiso(POR_ID[ident])
         d = getattr(self.j, "trucos", None)
         t = POR_ID.get(ident)
-        return bool(d and ident in d.get("activos", ()) and t is not None and not self.trucos_permiso(t))
+        return bool(d and _puesto(d, ident) and t is not None and not self.trucos_permiso(t))
 
     def truco_vale_aqui(self, ident):
         """¿Se puede usar ese truco aquí y ahora (opción puesta, nivel del servidor o de la partida con amigos)?"""
@@ -379,7 +404,7 @@ class Trucos:
     def truco_guardado(self, ident):
         if ident in TSU.LOCALES:
             return TSU.guardado(self, ident)
-        return ident in self.tru()["activos"]
+        return _puesto(self.tru(), ident)
 
     def trucos_usar(self):
         """Se ha usado un truco: la partida queda marcada, y se dice la primera vez."""
@@ -400,22 +425,30 @@ class Trucos:
             return TSU.alternar(self, t)
         motivo = self.trucos_motivo(t)
         d = self.tru()
-        if ident in d["activos"]:
-            d["activos"].remove(ident)
+        if _puesto(d, ident):
+            if ident in d["activos"]:
+                d["activos"].remove(ident)
+            if ident in _POR_DEFECTO and ident not in d.setdefault("gestion_manual", []):
+                d["gestion_manual"].append(ident)
             self.son("truco_desactivar", cat="interfaz")
             self._truco_al_quitar(ident)
             return tr("{nombre}: quitado.").format(nombre=t["nombre"])
         if motivo:
             self.app.son("error")
             return motivo
-        d["activos"].append(ident)
+        if ident in _POR_DEFECTO and ident in d.get("gestion_manual", ()):
+            d["gestion_manual"].remove(ident)
+        if not _puesto(d, ident):
+            d["activos"].append(ident)
         self.son("truco_activar", cat="interfaz")
         self.trucos_usar()
         self._truco_al_poner(ident)
         return tr("{nombre}: puesto.").format(nombre=t["nombre"])
 
     def _truco_al_poner(self, ident):
-        if ident == "mejoras_automaticas":
+        if ident in ("ultima_casa_y_tienda", "alquiler_automatico"):
+            self.tru()["tienda"] = True
+        if ident in ("mejoras_automaticas", "alquiler_automatico", *_CON_MEJORAS):
             mejoras_automaticas.actualizar(self, forzar=True)
         if ident == "sin_bano":
             bano_reaccion.fin_busqueda(self)
@@ -445,8 +478,6 @@ class Trucos:
             DN.sincronizar(self)
         if ident == "sin_busqueda" and (self.j.estrellas or self.j.puntos_busqueda):
             self.limpiar_busqueda()
-        elif ident == "ultima_casa_y_tienda":
-            self.tru()["tienda"] = True
         elif ident == "velocidad_mundo":
             self.tru().setdefault("velocidad", AJ.entero("velocidad_inicial"))
         elif ident in ("crecer_con_bajas", "comer_saciado"):

@@ -14,9 +14,10 @@ import random
 from . import gente as G
 from . import mundo as M
 from . import noqueo, retransmisiones
+from . import servicios_calle
 from . import policia_mapa as PM, policia_personal
 from .entidades import Objeto, Persona, Vehiculo
-from . import botin_caidos, nucleo_estado as NE, nucleo_combate as NC
+from . import air_services, botin_caidos, nucleo_estado as NE, nucleo_combate as NC
 
 _AJUSTES = {
     "reaccion_cada": 8, "grito_prob": 50, "panico_personas": 3, "panico_segundos": 3, "panico_cada": 20,
@@ -492,6 +493,9 @@ class Calle:
         if self.sis.gente_conocida.al_salir(p):                  # es alguien que conoces (gente_conocida.py): va a lo suyo
             return None
         self.sis.nombres_gente.al_salir(p)                       # o lleva uno de los nombres de tu lista (nombres_gente.py)
+        # Cada caminante llega de otro lugar. Una pareja puede venir de la misma parada.
+        if not hasattr(p, "ganas_bano") and servicios_calle.activo_npc(self, p):
+            p.ganas_bano = random.Random(f"bano-{self.j.semilla}-{self.dia}-{p.bloque}-{p.u}").uniform(5, 69)
         if random.random() >= aj("parejas") / 100.0:
             return None
         q = Persona("civil", 0, 0)
@@ -500,6 +504,8 @@ class Calle:
         self._pos_perimetro(q)
         self.personas.append(q)
         self.sis.nombres_gente.al_salir(q)
+        if hasattr(p, "ganas_bano") and servicios_calle.activo_npc(self, q):
+            q.ganas_bano = min(69., max(0., p.ganas_bano + q.tono * 8 - 8))
         return q
 
     def _charla_peatones(self, dt):
@@ -620,8 +626,10 @@ class Calle:
             return
         self.ambulancia = {"estado": "espera", "t": random.uniform(aj("ambulancia_espera_min"), max(aj("ambulancia_espera_min"), aj("ambulancia_espera_max"))),
                            "x": x, "y": y, "limite": 150.0, "veh": None}
+        air_services.revisar_ambulancia(self)
 
     def _ambulancia(self, dt):
+        air_services.revisar_ambulancia(self)
         a = self.ambulancia
         if not a:
             return
@@ -657,9 +665,7 @@ class Calle:
         elif a["estado"] == "atiende":
             a["t"] -= dt
             if a["t"] <= 0:
-                for p in [p for p in self.personas if p.muerto and not p.tag and p.dist(a["x"], a["y"]) < 30]:
-                    self.personas.remove(p)                      # se los llevan
-                self.sis.caidos.atendidos(a["x"], a["y"])
+                air_services.recoger_paciente(self, a)
                 self.son("curar", xy=(v.x, v.y), ref=8, maxd=60)
                 vigilancia_bugs.servicio_completado(self, v, 'medico', str(a['x']) + ':' + str(a['y']) + ':' + str(self.dia))
                 self.son("puerta_coche", xy=(v.x, v.y), tono=0.82)
@@ -681,6 +687,7 @@ class Calle:
 
     def _ia_ambulancia(self, v, d, dt):
         """La ambulancia: va al sitio con la sirena, sin llevarse a nadie por delante; se arrima a la acera, atiende y se va como un coche más."""
+        air_services.revisar_ambulancia(self)
         a = self.ambulancia
         if not a or a.get("veh") is not v:
             return 0.0, self._decidir_trafico

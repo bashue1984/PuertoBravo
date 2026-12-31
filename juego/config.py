@@ -72,6 +72,8 @@ POR_DEFECTO = {
     "preguntar_cambio_protagonista": True,   # al cambiar de protagonista, preguntar antes si se guarda o no (1.8.3, menus_vida_prot.cambiar_a)
     "permitir_trucos": False,      # los trucos (1.8.2): la sección Trucos del móvil; la partida que los usa no gana logros (trucos.py)
     "trucos_amigos": False,        # dejar usar trucos en la partida que abres a tus amigos (trucos.py)
+    "inicio_sin_discapacidad_fisica": False,
+    "inicio_sin_discapacidad_mental": False,
     "vehiculos_aspecto": "aparte",  # cómo son los vehículos por fuera: aparte (cuando lo pides) | siempre (seguido) | no (solo lo que escribas tú) (aspecto_vehiculos.py)
     "coches_a_la_vista": True,     # coches aparcados con algo de valor a la vista, sin el seguro echado o con algún golpe (tactica.py)        # a veces un barco o un camión tira basura cerca del agua donde estás: denunciarlo o encargarte tú
     "sucesos_apagados": [],        # los sucesos callejeros que no quieres que salgan, por su id (Opciones, La calle)
@@ -258,6 +260,12 @@ POR_DEFECTO = {
     "compartir_nevera": True,      # la familia y las visitas pueden comer de la despensa
     "vida_realista": False,        # hambre y sueño
     "velocidad_edad": 1.0,         # días de edad por día del calendario local
+    "avisos_ayuda": True,
+    "caidas_cotidianas": True,
+    "intervencion_patrullas": True,
+    "crisis_cotidianas": True,
+    "influencias_hostiles": True,
+    "discapacidades": True,        # físicas y mentales, al nacer o adquiridas, con vida realista
     "brotes_ficticios": False,     # enfermedades inventadas de la simulación
     "brotes_delictivos": False,    # sabotaje abstracto del jugador y los criminales NPC
     "combustible": False,          # los vehículos gastan combustible y hay que repostar

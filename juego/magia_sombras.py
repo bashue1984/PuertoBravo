@@ -24,7 +24,7 @@ class Sombras(Subsistema):
     def disipar(self, **datos):
         self.guardias.clear()
 
-    def invocar(self, a):
+    def invocar(self, a, lance):
         p = self.p
         if self.guardias and not self.vigente():
             self.disipar()
@@ -35,7 +35,7 @@ class Sombras(Subsistema):
             return 0
         nuevas = 0
         for q in p.personas:
-            if len(self.guardias) >= a["maximo"]:
+            if len(self.guardias) >= lance.fuerza(a["maximo"]):
                 break
             if (not q.muerto or q.salud > 0 or q in self.invocados or not area.enemigo(p, q)
                     or recoleccion_cuerpos.tomado(p, q) or A.distancia(p, q) > a["radio"]
@@ -50,7 +50,8 @@ class Sombras(Subsistema):
                 usados.append(ident)
                 equipo_especial.estado(p.j)["sombras_usadas"] = usados
             self.invocados.add(q)
-            self.guardias.append(dict(nombre=q.nombre, vida=a["duracion"], espera=a["intervalo"]))
+            self.guardias.append(dict(nombre=q.nombre, vida=a["duracion"], espera=a["intervalo"], lance=lance,
+                                      prestado=p.truco("todos_hechizos")))
             nuevas += 1
         if nuevas:
             self.ficha, self.mundo, self.jugador, self.cuerpo = a, p.mundo, p.j, C.cuerpo(p)
@@ -76,7 +77,7 @@ class Sombras(Subsistema):
             if sombra["vida"] > 0 and sombra["espera"] <= 0:
                 sombra["espera"] += a["intervalo"]
                 atacan.append(sombra)
-        self.guardias[:] = [s for s in self.guardias if s["vida"] > 0]
+        self.guardias[:] = [s for s in self.guardias if s["vida"] > 0 and (not s["prestado"] or p.truco("todos_hechizos"))]
         if not self.guardias:
             p.decir(tr("La guardia de las sombras se disipa."), canal="combate")
         if not atacan:
@@ -84,6 +85,8 @@ class Sombras(Subsistema):
         cerca = sorted((q for q in p.personas if not q.muerto and q.hostil and A.distancia(p, q) <= a["radio"]),
                        key=lambda q: A.distancia(p, q))
         for sombra in atacan:
+            if sombra not in self.guardias:
+                continue
             if not self.guardias or not self.vigente():
                 return self.disipar()
             blanco = next((q for q in cerca if area.valido(p, q) and A.distancia(p, q) <= a["radio"]), None)
@@ -93,4 +96,7 @@ class Sombras(Subsistema):
             p.decir(tr("La sombra de {nombre} ataca a {enemigo}.").format(
                 nombre=sombra["nombre"], enemigo=blanco.nombre), canal="combate")
             p._t_ultimo_ataque = p.t
-            p.danar_persona(blanco, a["fuerza"])
+            if sombra["lance"].pleno:
+                p.danar_persona(blanco, blanco.salud, contacto_letal=True)
+            else:
+                p.danar_persona(blanco, sombra["lance"].fuerza(a["fuerza"]))

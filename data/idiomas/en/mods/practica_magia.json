@@ -1,0 +1,19 @@
+{
+  "textos": {
+    ", fallo deliberado": ", intentional miscast",
+    "Alcanza a todos los combatientes enemigos del mapa actual. No hace falta fijar un blanco.": "Strikes all eligible enemy combatants on the current map. You do not need a target.",
+    "Avanzas hasta {n} metros a pie o {n} pasos hacia la parada del capítulo.": "Move up to {n} metres on foot or {n} steps towards a stop on a chapter map.",
+    "Cada uso válido suma cinco puntos. La potencia y el riesgo de percances crecen hasta el dominio total. Un fallo reduce la potencia y duplica la espera en la calle.": "Each valid cast adds five points. Power and the chance of mishaps increase until you reach mastery. A mishap reduces power and doubles the wait between casts on the street.",
+    "Coma prepara o guarda Paso de niebla. Espacio te acerca a la parada según tu dominio. Intro la visita.": "Comma readies or puts away Mist Step. Space moves you towards a stop. How far you go depends on your mastery. Enter visits the stop.",
+    "Derriba al enemigo que fijes con Q si está a tu alcance.": "Defeat one enemy within reach. Select your target with Q.",
+    "Dominio, {n} por ciento.": "Mastery, {n} percent.",
+    "La potencia aumenta con la práctica. El dominio completo elimina los percances.": "Practice increases power. Full mastery prevents mishaps.",
+    "Las sombras de enemigos caídos protegen la zona y derriban a un enemigo por golpe.": "Shadows of fallen enemies defend the area. Each shadow defeats one enemy per strike.",
+    "No quedan combatientes enemigos al alcance del hechizo en este mapa.": "No eligible enemy combatants remain on this map.",
+    "Recuperas toda tu salud.": "Restore all your health.",
+    "Restaura toda la salud del traje.": "Restore the suit to full health.",
+    "Sin percances al usarlo normalmente. En la lista de hechizos, derecha e Intro preparan un fallo deliberado para un solo lanzamiento. Izquierda lo cancela antes de elegir.": "No accidental mishaps. In the spell list, press Right then Enter to prepare one intentional miscast. Press Left before selecting to cancel it.",
+    "Tú y los aliados del círculo recuperáis toda la salud.": "Restore all your health and that of allies in the circle.",
+    "¡Percance! El hechizo pierde potencia.": "Mishap! Your spell loses power."
+  }
+}

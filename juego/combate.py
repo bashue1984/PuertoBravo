@@ -1,7 +1,6 @@
 """Combate, daños, peatones, nivel de búsqueda y policía."""
 from .palabras import decimal
-from .defensa import aturde, cargas
-from .defensa import carga_txt
+from .defensa import aturde, cargas, carga_txt
 from . import impactos_urbanos as IU, hacienda_local as HL
 from . import traje_sigilo_estado as TS
 from .antichauvinismo import ataque
@@ -11,7 +10,7 @@ from . import limpieza_combate, maquinas_limpieza
 from . import proteccion_jugador as PJ, continuacion_vida, espiritu, posesion_estado as PE, inventario_npc as IN, control_actor as CA
 from .i18n import tr
 from . import ediciones_frente, puesto_fijo, retransmisiones
-from . import reliquias
+from . import reliquias, karma_vidas
 from .estado_infancia import activa as infancia_activa
 import math
 import random
@@ -849,6 +848,7 @@ class Combate:
             ataque(self, p)
         if dano > 0 and self.cfg["guerra_mundial"]:
             self.sis.guerra_mundial.golpe(p)
+        karma_vidas.dano(self, p, dano)
         p.salud -= dano
         if p.salud <= 0:
             p.muerto = True

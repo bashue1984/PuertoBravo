@@ -11,6 +11,7 @@ frases están en los datos (vida.json, sección pactos). Solo en solitario: en u
 de los jugadores.
 """
 from .i18n import tr
+from . import karma_vidas
 import random
 import zlib
 
@@ -275,6 +276,7 @@ class Pactos:
         r, b = self.rec(), self.rec_banda(banda)
         b["tregua"] = self.dia + int(dias)
         self._apuntar_trato(banda, "tregua")
+        karma_vidas.registrar(self, acto="perdon")
         self.cambiar_rep_banda(banda, 4, hablar=False)
         self.son("trato", cat="interfaz")
         self.j.stats["tratos_bandas"] = self.j.stats.get("tratos_bandas", 0) + 1

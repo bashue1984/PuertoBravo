@@ -10,9 +10,10 @@ public final class PruebaLocucion {
 
     private static final class Servicio implements Locucion.Motor {
         String texto, turno, paquete;
-        boolean cerrado, parado, reintento;
-        public void decir(String texto, String turno) {
+        boolean cerrado, parado, reintento, interrumpe;
+        public void decir(String texto, String turno, boolean interrumpir) {
             comprobar(!cerrado);
+            interrumpe = interrumpir;
             this.texto = texto;
             this.turno = turno;
         }
@@ -138,6 +139,70 @@ public final class PruebaLocucion {
         comprobar(voz.plazo == null);
     }
 
+    private static void avisosDelReloj() {
+        Voz voz = new Voz(new int[2]);
+        String frase = "123456789🔔";
+        voz.decir(frase, true);
+        voz.decir(frase, false);
+        voz.conectado(voz.actual, true, false);
+        String turno = voz.actual.turno;
+        voz.inicio(turno);
+        Runnable plazo = voz.plazo;
+        voz.decir("aviso", false);
+        comprobar(turno.equals(voz.actual.turno) && plazo == voz.plazo);
+        voz.fin(turno);
+        comprobar("🔔".equals(voz.actual.texto) && !voz.actual.interrumpe);
+        voz.decir("aviso", false);
+        voz.decir(frase, false); // El mensaje completo se repite durante el segundo fragmento.
+        voz.fin(voz.actual.turno);
+        comprobar("aviso".equals(voz.actual.texto));
+        voz.fin(voz.actual.turno);
+        comprobar(voz.plazo == null);
+    }
+
+    private static void repetirEntreFragmentos() {
+        Voz voz = new Voz(new int[2]);
+        String frase = "Continúe hacia la plaza";
+        voz.decir(frase, false);
+        voz.conectado(voz.actual, true, false);
+        comprobar("Continúe ".equals(voz.actual.texto));
+        voz.fin(voz.actual.turno);
+        String turno = voz.actual.turno;
+        voz.inicio(turno);
+        comprobar("hacia la ".equals(voz.actual.texto));
+        voz.decir("aviso", false);
+        voz.decir(frase, true); // Repetir es una orden expresa, aunque coincida el texto.
+        voz.fin(turno);
+        comprobar("Continúe ".equals(voz.actual.texto) && voz.actual.interrumpe);
+        voz.fin(voz.actual.turno);
+        comprobar("hacia la ".equals(voz.actual.texto) && !voz.actual.interrumpe);
+        voz.fin(voz.actual.turno);
+        comprobar("plaza".equals(voz.actual.texto));
+        voz.fin(voz.actual.turno);
+        comprobar(voz.plazo == null);
+    }
+
+    private static void rafagaYNavegacion() {
+        Voz voz = new Voz(new int[2]);
+        voz.decir("ayuda", true);
+        voz.conectado(voz.actual, true, false);
+        String turno = voz.actual.turno;
+        voz.inicio(turno);
+        for (int i = 0; i < 500; i++) voz.decir("aviso " + i, false);
+        comprobar(turno.equals(voz.actual.turno));
+        voz.fin(turno);
+        comprobar("aviso 499".equals(voz.actual.texto) && !voz.actual.interrumpe);
+        turno = voz.actual.turno;
+        voz.inicio(turno);
+        voz.decir("sobra", false);
+        voz.decir("menú", true);
+        voz.error(turno);
+        voz.fin(turno);
+        comprobar("menú".equals(voz.actual.texto) && voz.actual.interrumpe);
+        voz.fin(voz.actual.turno);
+        comprobar(voz.plazo == null);
+    }
+
     private static void sinMotor() {
         int[] avisos = {0, 0};
         Voz voz = new Voz(avisos);
@@ -171,6 +236,9 @@ public final class PruebaLocucion {
         agotamientoYReintento();
         idioma();
         fragmentos();
+        avisosDelReloj();
+        repetirEntreFragmentos();
+        rafagaYNavegacion();
         sinMotor();
         System.out.println("Voz local, esperas, recuperación y descarte de respuestas tardías correctos");
     }

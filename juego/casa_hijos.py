@@ -23,6 +23,7 @@ from .ajustes import Ajustes, quien_es
 from .formato import euros
 from .menus import Menu, Opcion
 from .subsistemas import Subsistema, registrar
+from . import nucleo_estado
 from . import constructor, epocas, familia as F, menus_familia, venta_casa, venta_lugares
 from .menus_iglesia import Ceremonia
 
@@ -398,7 +399,7 @@ class CasaHijos(Subsistema):
         if p.fp_retenido("hijo", h.get("id")):
             p.app.decir(p.fp_retenido_txt(), True)
             return None
-        if self.j.estrellas:
+        if self.j.estrellas and not nucleo_estado.miembro(p, "hogar:hijo:" + str(h["id"])):
             p.app.son("error")
             p.app.decir(F.huecos(tr("Te busca la policía: no la lleves hasta la puerta de {n}."), h), True)
             return None

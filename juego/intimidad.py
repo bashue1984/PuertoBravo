@@ -6,12 +6,12 @@ lo que cambia después, y deja el resto a la imaginación. Todas las personas so
 pueden decir que no; un no se respeta y no hay ninguna opción para forzar a nadie.
 """
 from .i18n import tr
-from . import citas_entorno
+from . import citas_entorno, consumibles
 import random
 
 from . import embarazo_imprevisto, gente
 from .charla import ficha
-from . import familia_cuidados
+from . import familia_cuidados, amistades, nucleo_estado as NE, pareja_se_entera
 from . import noches, trato_privado
 from . import ciclo_vida, vinculos_encuentros, higiene_citas
 
@@ -165,6 +165,9 @@ class Intimidad:
         q._vida_social_id = pid
         if familia_cuidados.local(self) and (getattr(self.j, "ciclo_vida", None) or ciclo_vida.activo(self)):
             ciclo_vida.cuerpo(self, q)
+        miembro = NE.ficha(self, q)
+        if miembro and not miembro.get("social"):
+            miembro["social"] = pid
         if f.get("apuro_id"):
             vinculos_encuentros.anotar(self, pers, f["apuro_id"])
         self.son("movil", cat="interfaz", vol=0.5)
@@ -178,7 +181,7 @@ class Intimidad:
         return (self._interes_mutuo(f) and f["confianza"] >= 35
                 and not f.get("solo_amigos") and trato_privado.contacto_disponible(self, q, f))
 
-    def proponer_aventura(self, q, en_hotel=False, *, aqui=False, al_aceptar=None):
+    def proponer_aventura(self, q, en_hotel=False, *, aqui=False, al_aceptar=None, cita_bano=None):
         """Proponerle a alguien que acaba de conocer pasar la noche juntos. Devuelve True si acepta."""
         if not self.modo_adulto() or not familia_cuidados.romance_permitido(self, q):
             return False
@@ -226,12 +229,18 @@ class Intimidad:
                 return False
             return True
 
+        testigo = None
+
+        def en_casa(pid):
+            nonlocal testigo
+            testigo = pid
+
         def reservar():
             if aqui:
                 return True
             if sitio == "hotel":
                 return self.pagar(self.precio("hotel_cita", 70))
-            return not self.aventura_en_casa(casa)
+            return not self.aventura_en_casa(casa, al_ver=en_casa)
 
         def continuar():
             if al_aceptar:
@@ -242,11 +251,18 @@ class Intimidad:
 
             def despues():                                          # por la mañana, tras contar la noche
                 self.cambiar_reputacion(1)
-                if j.pareja:
+                if amistades.miembro_nucleo(self, j.pareja):
+                    pid = getattr(q, "_vida_social_id", None) or f.get("contacto_id")
+                    if not NE.interlocutor(self, q):
+                        if j.pareja == testigo:
+                            pareja_se_entera.descubrir(self, {"pid": pid, "tipo": "aventura", "quien": n}, "en_casa")
+                        else:
+                            self.celos(pid, "aventura", n)
+                elif j.pareja:
                     self.celos(tipo="aventura", nombre=n)
                 vinculos_encuentros.despedida(self, q, f)
             if not self.encuentro(n, random.choice(tipos), donde, desconocido=True, perfil=f, sitio=sitio, al_terminar=despues,
-                                 validar=valido if aqui else None,
+                                 validar=valido if aqui else None, cita_bano=cita_bano, invitado=q,
                                  vigente=(lambda: noches.presencia_actual(self, q=q, solo_estado=True)) if aqui else None):
                 return False
             return True
@@ -259,8 +275,7 @@ class Intimidad:
     def _proteccion(self, desconocido):
         """Usa un preservativo si lo llevas. Sin él, con alguien a quien no conoces hay riesgo."""
         j = self.j
-        if j.intimos.get("preservativos", 0) > 0:
-            j.intimos["preservativos"] -= 1
+        if consumibles.usar(self, "preservativos", "intimos"):
             return tr(" Habéis tenido cuidado.")
         if desconocido and not j.its and random.random() < 0.12:
             j.its = self.dia
@@ -268,7 +283,7 @@ class Intimidad:
         return tr(" No lleváis protección.") if desconocido else ""
 
     def encuentro(self, nombre, tipo, donde, desconocido=False, pid=None, sintonia=None, perfil=None, escena=None, fantasia=None, sitio=None,
-                  validar=None, vigente=None, al_contar=None, al_terminar=None):
+                  validar=None, vigente=None, al_contar=None, al_terminar=None, cita_bano=None, invitado=None):
         """Una noche con alguien. Se cuenta sin detalles explícitos y tiene efectos en el ánimo, la salud y la relación.
 
         Con la opción «la noche, paso a paso», antes se juega: decides tú qué haces y la otra persona responde. Lo bien
@@ -300,6 +315,16 @@ class Intimidad:
             return False
         if sintonia is None and escena is None and self.sin_consentimiento(nombre):     # muy afectado, nada íntimo (issue 51)
             return False
+        apertura = None
+        if cita_bano is not None:
+            if not cita_bano.vigente() or not noches.activo(self):
+                return False
+            contacto = pid or participante.get("contacto_id") or getattr(invitado, "_vida_social_id", None)
+            al_terminar = cita_bano.al_volver(invitado, contacto, al_terminar)
+
+            def apertura():
+                return cita_bano.inicio(nombre, participante, invitado, contacto)
+
         fant = noches.fantasia(self, fantasia) if fantasia and pid and noches.activo(self) else None
         if fant is None and escena is None and sintonia is None and self.cfg["escenas_directas"] and self.modo_adulto() and not self.en_servidor:
             from .escenas_privadas import escena_de, ofrecer
@@ -308,7 +333,7 @@ class Intimidad:
                 self.son("puerta_entrar", cat="interfaz", vol=0.6)
                 if ofrecer(self, nombre, tipo, donde, lambda lineas, s: self.encuentro(nombre, tipo, donde, desconocido, pid, sintonia=s, perfil=perfil, escena=lineas, sitio=sitio, validar=validar, vigente=vigente,
                                                al_contar=al_contar, al_terminar=al_terminar),
-                           participante=participante, pid=pid):
+                           participante=participante, pid=pid, apertura=apertura, validar=validar):
                     return True
         if self.cfg["noche_por_pasos"] and sintonia is None and escena is None:
             from .laboratorio import Noche
@@ -316,7 +341,7 @@ class Intimidad:
             self.son("puerta_entrar", cat="interfaz", vol=0.6)
             Noche(self, nombre, donde, lambda s: self.encuentro(nombre, tipo, donde, desconocido, pid, sintonia=s, perfil=perfil, fantasia=fantasia, sitio=sitio, validar=validar, vigente=vigente,
                                                al_contar=al_contar, al_terminar=al_terminar),
-                  habitual=participante.get("ritmo")).empezar()
+                  habitual=participante.get("ritmo")).empezar(apertura() if apertura else "")
             return True
         if tipo not in ENCUENTROS:                              # un tipo que un mod ha quitado: el primero que haya
             tipo = next(iter(ENCUENTROS))
@@ -330,12 +355,11 @@ class Intimidad:
         extra = ""
         if fant is not None:                                    # la fantasía: lo suyo se gasta, si se gasta (la venda o las esposas no)
             art = self.articulo_intimo(fant.get("articulo")) if fant.get("articulo") else None
-            if art and not art.get("duradero") and j.intimos.get(art["id"], 0) > 0:
-                j.intimos[art["id"]] -= 1
+            if art and not art.get("duradero"):
+                consumibles.usar(self, art["id"], "intimos")
         else:
             mejora = MEJORA.get(tipo)
-            if mejora and j.intimos.get(mejora, 0) > 0:
-                j.intimos[mejora] -= 1
+            if mejora and consumibles.usar(self, mejora, "intimos"):
                 animo += noches.AJ.entero("articulo_animo")
                 art = self.articulo_intimo(mejora) or {}
                 extra = (" " + str(art["frase_noche"])) if art.get("frase_noche") else ""
@@ -366,6 +390,8 @@ class Intimidad:
                     escena = [texto, *escena]
                 else:
                     primera = texto + " " + primera
+        if apertura:
+            primera = apertura() + primera
         nh = getattr(self, "_noche_hijo", None)                 # buscar un hijo en la noche: solo vale para la noche con quien se habló
         self._noche_hijo = None
         cuenta = dict(nombre=nombre, desconocido=desconocido, escena=escena, horas=horas, animo=animo, primera=primera, extra=extra,
@@ -477,18 +503,17 @@ class Intimidad:
             return False
         if self.sin_consentimiento(pers["nombre"]):              # muy afectado, nada íntimo (issue 51)
             return False
-        if r["afinidad"] < minimo and self.j.pareja != pid:
+        if r["afinidad"] < minimo and self.j.pareja != pid and not amistades.miembro_nucleo(self, pid):
             self.decir(tr('{nombre} se aparta con una sonrisa. Todavía es pronto para eso.').format(nombre=(pers['nombre'])), True)
             return False
         if self.apesta():                                        # oliendo mal, nada de besos (necesidades.py)
             from .necesidades import AJ as NEC
             self.decir(NEC.frase("frases_gesto_sucio", n=pers["nombre"]), True)
             return False
-        if self._hecho_hoy(r, "gesto_" + clave):
+        if self._hecho_hoy(r, "gesto_" + clave) and not amistades.miembro_nucleo(self, pid):
             self.decir(tr("Eso ya lo habéis hecho hoy. No hay que gastarlo."), True)
             return False
-        if clave == "masaje" and self.j.intimos.get("aceite", 0) > 0:
-            self.j.intimos["aceite"] -= 1
+        if clave == "masaje" and consumibles.usar(self, "aceite", "intimos"):
             afin += 3
         self.sumar_afinidad(pid, afin)
         self.cambiar_animo(animo)

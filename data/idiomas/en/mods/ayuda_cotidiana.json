@@ -1,0 +1,30 @@
+{
+  "textos": {
+    "cansancio": "fatigue",
+    "higiene": "hygiene",
+    "baño": "toilet",
+    "estrés": "stress",
+    "atención médica": "medical attention",
+    "lesión fuera de combate": "non-combat injury",
+    "ayuda para desplazarse": "help getting around",
+    "apoyo para organizar el día": "help planning the day",
+    "{motivo} {n} de 100": "{motivo} {n} out of 100",
+    "Ayudas a {n}.": "You help {n}.",
+    "Ayudas a {n} personas.": "You help {n} people.",
+    "Llega ayuda para atender las lesiones.": "Help arrives to treat the injuries.",
+    "El equipo médico atiende a quienes están enfermos.": "A medical team treats those who are ill.",
+    "Compartís una comida.": "You share a meal.",
+    "Repartes agua.": "You hand out water.",
+    "Encuentras un lugar tranquilo para descansar.": "You find a quiet place to rest.",
+    "Facilitas una ducha y ropa limpia.": "You arrange a shower and clean clothes.",
+    "Indicas dónde está el baño y das privacidad.": "You show them the toilet and give them privacy.",
+    "Escuchas sin prisas y baja el estrés.": "You take time to listen and their stress eases.",
+    "Acompañas a quien necesita ayuda para desplazarse.": "You walk with those who need help getting around.",
+    "Preparáis juntos un plan para el resto del día.": "Together you make a plan for the rest of the day.",
+    "{n} pide ayuda. {motivos}. Abre Peticiones de ayuda en el inventario.": "{n} asks for help. {motivos}. Open Requests for help in your inventory.",
+    "{n} personas piden ayuda. Abre Peticiones de ayuda en el inventario.": "{n} people ask for help. Open Requests for help in your inventory.",
+    "Intro atiende las necesidades indicadas de una persona o de todo el grupo a quince metros o menos. El GPS localiza a quienes están más lejos en la calle. La ayuda es gratuita.": "Press Enter to help one person or everyone within fifteen metres with the needs listed. Use GPS to find people farther away outdoors. Helping is free.",
+    "Activa la vida realista para recibir peticiones.": "Turn on realistic life to receive requests.",
+    "{n}, {motivos}, a {m} metros": "{n}, {motivos}, {m} metres away"
+  }
+}

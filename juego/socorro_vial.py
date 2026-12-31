@@ -5,6 +5,7 @@ import uuid
 from . import epocas, equipo_especial as E, justicia_npc as J, mundo as M
 from . import necesidades_npc as N, recados, traje_sigilo_estado as TS, vehiculos_delincuentes as VD
 from .i18n import tr
+from . import karma_vidas
 
 
 def identidad(v):
@@ -103,6 +104,7 @@ def resolver(s, r, decision):
             return tr("Te falta efectivo para la reparación.")
         v.salud = min(v.salud_max, v.salud + r["importe"] / 6 * 1.4)
     _recordar(s, r, True)
+    karma_vidas.registrar(p)
     if decision == "pagar":
         return tr("Aceptan tu ayuda con la reparación.")
     if decision == "salud":
@@ -200,6 +202,7 @@ def prestar(s, r, accion):
     del d["encargo"]
     d["mensaje"] = dict(nombre=r["nombre"], genero=r["genero"], seg=8.)
     s.publicar("vecino", p.j.nombre)
+    karma_vidas.registrar(p)
     p.dar_dinero(45)
     return tr("Reparto terminado. Has cobrado 45 euros.")
 
@@ -228,6 +231,8 @@ def _turno(s, d, dt):
             r["seg"] = 6.
             if r["hechos"] == 3:
                 del d["encargo"]
+                if r["civil"] and (q := buscar_civil(p, r["civil"])) is not None:
+                    karma_vidas.registrar(p, q)
                 s.publicar("vecino", r["ayudante"]) if r["civil"] else s.publicar("servicio")
     elif r["seg"] <= 0 or r["fase"] == "oferta" and not _coche(p, r):
         _delegar(s, r)

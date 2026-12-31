@@ -1,4 +1,5 @@
-"""Desde el baño solo se llama o se concierta una cita, sin mover a nadie."""
+"""Desde el baño puedes preguntar por una visita o concertar una cita, sin mover a nadie."""
+from . import servicios_calle
 from . import contactos_vivos as CV, encuentros, familia_cuidados, familia_origen, identidad_prision
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -101,10 +102,27 @@ def opciones(p, vigente):
         familia_origen.preparar(p)
 
         def ficha(nombre, pid, k):
+            sitio = servicios_calle.instalacion(p)
+
             def persona():
                 if k is None:
                     return _social(p, pid)
                 return k if CV.vigente(p, k) and _numero(p, k) else None
+
+            def preguntar():
+                if app.pila[-3:] != [padre, agenda, detalle] or not actual() or persona() is not pers:
+                    return
+                ahora = servicios_calle.instalacion(p)
+                if not ahora or ahora[2] is not sitio[2]:
+                    return
+                if not p.sis.movil.cobertura():
+                    return p.decir(tr("Aquí no hay cobertura."), True)
+                presente = ((p.acompanante and p.acompanante.get("pid") == pid)
+                            or encuentros.en_el_lugar(p, pers, sitio[2]))
+                frase = (tr("{n} contesta. «Sí, estoy en {lugar}».") if presente else
+                         tr("{n} contesta. «Ahora no estoy en {lugar}. Podemos quedar para otro momento»."))
+                p.son("movil", cat="interfaz", vol=.6)
+                p.decir(frase.format(n=nombre, lugar=sitio[2].nombre), True)
 
             def hacer(cita=False):
                 if app.pila[-3:] != [padre, agenda, detalle] or not actual():
@@ -130,6 +148,8 @@ def opciones(p, vigente):
                 return
             ops = [Opcion(tr("Llamarle por teléfono"), hacer,
                           ayuda=tr("En persona, charlar os acerca más que una llamada. Una vez al día."))]
+            if k is None and sitio and sitio[0] == "local" and preso is None:
+                ops.append(Opcion(tr("Preguntar si está aquí"), preguntar))
             if _puede_quedar(p, pers, k):
                 ops.append(Opcion(tr("Quedar en un sitio a una hora"), lambda: hacer(True),
                                   ayuda=tr("Elige una hora y un lugar para veros después.")))

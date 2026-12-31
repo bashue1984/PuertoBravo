@@ -782,7 +782,8 @@ class Persecucion:
         if j.objetos.get("pienso") and not d.probo_pienso:      # lleva pienso: a lo mejor se para a comérselo
             d.probo_pienso = True
             if random.random() * 100 < AJ("perro_pienso"):
-                j.objetos["pienso"] -= 1
+                if not self.truco("consumibles_infinitos"):
+                    j.objetos["pienso"] -= 1
                 d.t_come = float(AJ("perro_come"))
                 self.decir(AJ.frase("frases_perro_pienso", perro=nombre))
                 return

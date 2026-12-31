@@ -210,7 +210,7 @@ class Vida:
             self.app.son("error")
             self.decir(tr("Hoy ya has trabajado una jornada. Vuelve mañana."), True)
             return
-        if j.estrellas and not self.truco("trabajar_buscado") and not acceso_propietarios.actual(self):
+        if j.estrellas and not self.truco("trabajar_buscado") and not acceso_propietarios.permite(self, l):
             self.app.son("error")
             self.decir(tr("Con la policía buscándote no te contratan."), True)
             return

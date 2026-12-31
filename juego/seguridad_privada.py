@@ -12,7 +12,7 @@ están en los datos (evolucion.json, secciones seguridad_privada y niveles_segur
 """
 import random
 
-from . import contenido
+from . import contenido, seguridad_titular
 from .formato import euros
 from .i18n import tr
 from .ajustes import Ajustes
@@ -49,10 +49,11 @@ def nivel(nid):
         camaras, guardia = nivel("camaras"), nivel("guardia")
         if camaras and guardia:
             piezas = (camaras, guardia)
-            riesgo = (100 - camaras["robo_pct"]) * (100 - guardia["robo_pct"]) / 100
+            reducciones = {k: round(100 - (100 - camaras.get(k, 0)) * (100 - guardia.get(k, 0)) / 100, 2)
+                           for k in ("robo_pct", "extorsion_pct")}
             return {"id": nid, "nombre": tr("alarma, cámaras y guardia de noche"),
                     "precio": sum(int(x["precio"]) for x in piezas), "cuota": sum(int(x["cuota"]) for x in piezas),
-                    "robo_pct": round(100 - riesgo, 2)}
+                    **reducciones}
     return next((x for x in niveles() if x["id"] == nid), None)
 
 
@@ -70,7 +71,13 @@ class Seguridad(Subsistema):
             return True
 
     def de(self, lid):
-        return nivel(self.j.seguridad.contratos.get(str(lid))) if self.activo() else None
+        if not self.activo():
+            return None
+        lid = str(lid)
+        contratos = self.j.seguridad.contratos
+        if lid not in contratos and (l := self.p.lugares.get(lid)) is not None and l.tipo != "casa":
+            lid = seguridad_titular.sede_contrato(self.p, l).id
+        return nivel(contratos.get(lid))
 
     def reduce_robo(self, casa_id):
         """Lo que baja la probabilidad de un robo en casa, de 0 a 1 (capo.py)."""
@@ -85,7 +92,10 @@ class Seguridad(Subsistema):
         """¿La seguridad de tus negocios aleja hoy a la banda que iba a extorsionarte? (honrado.py)"""
         if not self.activo():
             return False
-        mejor = max([float(n.get("extorsion_pct", 0)) for n in (self.de(lid) for lid in self.p.j.propiedades) if n] or [0.0])
+        propios = seguridad_titular.titulos(self.j)
+        niveles_activos = (nivel(nid) for lid, nid in self.j.seguridad.contratos.items()
+                           if lid in propios and lid in self.p.lugares and self.p.lugares[lid].tipo != "casa")
+        mejor = max((float(n.get("extorsion_pct", 0)) for n in niveles_activos if n), default=0.0)
         if mejor and random.random() * 100 < mejor:
             return True
         return False
@@ -99,10 +109,12 @@ class Seguridad(Subsistema):
         p, st = self.p, self.j.seguridad
         if not self.activo() or not st.contratos:
             return
-        for lid in [k for k in st.contratos if k not in p.j.propiedades]:
-            st.contratos.pop(lid)
+        propios = seguridad_titular.titulos(p.j)
         total = 0
         for lid, nid in list(st.contratos.items()):
+            if lid not in propios:
+                st.contratos.pop(lid)
+                continue
             n = nivel(nid) or {}
             cuota = int(n.get("cuota", 0))
             if cuota and p.j.dinero + p.j.banco < total + cuota:
@@ -121,48 +133,64 @@ class Seguridad(Subsistema):
     def opciones_lugar(self, l):
         """En una casa o un negocio tuyo: la seguridad contratada (golpes_oficios.con_lugar)."""
         p = self.p
-        if not self.activo() or getattr(l, "id", None) not in p.j.propiedades or getattr(l, "tipo", "") not in ("casa", "negocio"):
+        if not self.activo() or getattr(l, "id", None) not in seguridad_titular.titulos(p.j):
+            return []
+        if p.en_servidor:
+            if l.tipo not in ("casa", "negocio") or l.id not in p.j.propiedades:
+                return []
+        elif not seguridad_titular.asegurable(p, l):
             return []
         return [Opcion(lambda: tr("Seguridad: {n}. Intro para cambiarla").format(n=(self.de(l.id) or {}).get("nombre", tr("ninguna"))), lambda: self.menu(l),
                        ayuda=tr("Una alarma, cámaras o un guardia de noche: menos robos en casa y menos extorsiones a tus negocios, con una cuota cada medianoche."))]
 
-    def _presupuesto(self, l):
+    def presupuesto_integral(self, l):
         p = self.p
         n = nivel("integral")
-        if not n or l.tipo != "casa" or p.en_servidor or not self.activo() or l.id not in p.j.propiedades:
+        if not n or p.en_servidor or not self.activo() or not seguridad_titular.asegurable(p, l):
             return None
         # Son los mismos muebles que en Amueblar. Si se venden, se pueden reponer sin contratar otra vez.
         instalados = p.j.muebles.get(l.id, [])
-        faltan = {x["id"]: int(x["precio"]) for x in p.datos.get("muebles", []) if (x.get("contra_robos") or x.get("caja_fuerte")) and x["id"] not in instalados}
+        muebles = p.datos.get("muebles", []) if l.tipo == "casa" else ()
+        faltan = {x["id"]: int(x["precio"]) for x in muebles if (x.get("contra_robos") or x.get("caja_fuerte")) and x["id"] not in instalados}
         actual = self.de(l.id) or {}
         credito = int(actual.get("precio", 0)) if actual.get("id") in ("alarma", "camaras", "guardia", "integral") else 0
         return max(0, n["precio"] - credito) + sum(faltan.values()), n["cuota"], tuple(faltan)
 
+    def instalar_integral(self, lid, faltan):
+        """Registra el paquete ya pagado, tanto en el menú como en la contratación automática."""
+        self.j.seguridad.contratos[lid] = "integral"
+        if faltan:
+            self.j.muebles.setdefault(lid, []).extend(faltan)
+
     def _opcion_integral(self, l, cerrar):
         p, j = self.p, self.j
-        cuenta = self._presupuesto(l)
+        cuenta = self.presupuesto_integral(l)
         if cuenta is None:
             return []
         precio, cuota, faltan = cuenta
         instalada = j.seguridad.contratos.get(l.id) == "integral" and not faltan
 
         def poner():
-            if p.j is not j or cuenta != self._presupuesto(l):
+            if p.j is not j or cuenta != self.presupuesto_integral(l):
                 return p.app.decir(tr("La oferta ha cambiado. Vuelve a abrir Seguridad."), True)
             if instalada:
                 return p.app.decir(tr("Ya tienes toda la seguridad instalada."), True)
-            if not p.pagar(precio):
+            if not p.pagar_sin_fiar(precio):
                 return
-            j.seguridad.contratos[l.id] = "integral"
-            j.muebles.setdefault(l.id, []).extend(faltan)
+            self.instalar_integral(l.id, faltan)
             p.son("alarma_robo", cat="interfaz", vol=0.4)
             cerrar()
             p.app.decir(tr("Seguridad completa en {l}. Pagas {p} y luego {c} cada medianoche.").format(l=l.nombre, p=euros(precio), c=euros(cuota)), True)
 
-        texto = tr("Seguridad completa instalada. {c} al día").format(c=euros(cuota)) if instalada else (
-            tr("Seguridad completa con guardia de noche, alarma, cámaras y caja fuerte. {p} y {c} al día").format(p=euros(precio), c=euros(cuota)))
-        return [Opcion(texto, poner, ayuda=tr("Combina la vigilancia y las cámaras con alarma. Instala también la alarma de la puerta y la caja fuerte del armario. "
-                                             "Se descuenta lo que ya tienes. Si cancelas o no puedes pagar la cuota, los dos muebles se quedan."))]
+        if l.tipo == "casa":
+            oferta = tr("Seguridad completa con guardia de noche, alarma, cámaras y caja fuerte. {p} y {c} al día")
+            ayuda = tr("Combina la vigilancia y las cámaras con alarma. Instala también la alarma de la puerta y la caja fuerte del armario. "
+                       "Se descuenta lo que ya tienes. Si cancelas o no puedes pagar la cuota, los dos muebles se quedan.")
+        else:
+            oferta = tr("Seguridad completa con guardia de noche, alarma y cámaras. {p} y {c} al día")
+            ayuda = tr("El guardia y las cámaras con alarma reducen las extorsiones. Se descuenta lo que ya tienes.")
+        texto = tr("Seguridad completa instalada. {c} al día").format(c=euros(cuota)) if instalada else oferta.format(p=euros(precio), c=euros(cuota))
+        return [Opcion(texto, poner, ayuda=ayuda)]
 
     def menu(self, l):
         p, app, st = self.p, self.p.app, self.j.seguridad

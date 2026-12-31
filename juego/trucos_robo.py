@@ -6,6 +6,7 @@ from . import nucleo_estado as NE, nucleo_combate as NC
 
 from .entidades import Objeto, Persona, Vehiculo
 from .i18n import tr
+from . import karma_vidas
 from .trucos_ajustes import AJ
 from . import mochila, espiritu_estado as espiritu, seleccion_robo
 from . import defensa_propia, policia_personal
@@ -151,6 +152,8 @@ def _tomar(p, q, manual=False):
 def _resultado(p, q, dinero, cuantos, manual):
     if not dinero and not cuantos:
         return False
+    if not practica(q):
+        karma_vidas.registrar(p, acto="robo")
     if manual and not practica(q):
         if not getattr(q, "agresor", False):
             q.provocado = True
@@ -289,6 +292,8 @@ def vehiculo(p, v, manual=False):
         if (manual or not trucos_contacto.protegido(p, q)) and presente(p, q) and _tomar(p, q):
             ocupantes += 1
     hay = bool(objetos or dinero or ocupantes)
+    if hay:
+        karma_vidas.registrar(p, acto="robo")
     if manual:
         if hay:
             p.delito(2, "atraco", siempre=random.random() < .3)

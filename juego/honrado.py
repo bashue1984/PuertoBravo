@@ -10,8 +10,9 @@ incidencias_trabajo y buenas_acciones). La opción «Nivel de consecuencias» de
 estaba; lo que se elige (un contrato, un título, un crédito) sigue disponible con cualquier nivel. En un servidor en línea
 no cuenta nada de lo que mueve dinero.
 """
+from . import amistades
 from . import conservacion_urbana as CU, hacienda_local as HL
-from . import acceso_propietarios, espiritu_estado
+from . import acceso_propietarios, consumibles, espiritu_estado
 from .i18n import tr, tr_servidor
 from . import pacifismo
 from . import negocio_legalidad as NL, venta_lugares
@@ -311,7 +312,8 @@ class Honrado:
         """No te llega en un comercio donde te aprecian: te lo apuntan. Devuelve si se ha fiado."""
         j = self.j
         l = getattr(self, "_local", None)
-        if not self.hon_nivel() or l is None or l.tipo not in COMERCIOS or j.estrellas:
+        if (not self.hon_nivel() or l is None or l.tipo not in COMERCIOS
+                or (j.estrellas and not acceso_propietarios.permite(self, l))):
             return False
         h = self.hon()
         falta = int(precio - j.dinero)
@@ -1667,7 +1669,7 @@ class Honrado:
         if _n(o, "coste") > 0 and not self.pagar_sin_fiar(int(_n(o, "coste"))):
             return None
         if pide:
-            j.objetos[pide] -= 1
+            consumibles.usar(self, pide)
         if _n(o, "horas") > 0:
             alivio = AA.pasar(self, _n(o, "horas"), alivio)
         mal = random.random() * 100 < _n(o, "riesgo")
@@ -1875,7 +1877,7 @@ class Honrado:
         faltan = int(r.get("compromiso_dia", self.dia)) + AJ.entero("boda_dias") - self.dia
         if pronto and faltan > 0:
             return tr('Una boda no se prepara en un día: podréis casaros dentro de {faltan} {v}.').format(faltan=(faltan), v=(tr('día') if faltan == 1 else tr('días')))
-        if j.estrellas:
+        if j.estrellas and not amistades.miembro_nucleo(self, pers["id"]):
             return tr("Con la policía buscándote no hay boda que valga.")
         return ""
 

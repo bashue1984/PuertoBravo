@@ -8,6 +8,9 @@ from movil_motor import crear
 
 _MAX_FILAS = 20
 _PULSO = .075          # intervalo de PuertoBravo.pulso en la actividad
+# A velocidad normal, ocho fotogramas por paso al andar y seis al correr.
+# Partida cuenta la distancia de cada zancada y admite como máximo 50 ms.
+_FOTOGRAMA = 1 / 24
 # No se ofrece el actualizador de ejecutables, el juego en red ni las opciones
 # de programas, dispositivos o ficheros que sólo existen en la edición de PC.
 _ESCRITORIO = (
@@ -23,6 +26,7 @@ _ESCRITORIO = (
     "Exportar e importar tus opciones", "Asistente de configuración",
 )
 _COSQUILLAS = ("semicolon", "Tickle or accept tickle tag")
+_PALMADA = ("quote", "Offer a playful pat or play tag")
 _ACCESOS = (
     ("m", "Phone"), ("c", "Where am I?"), ("o", "Current objective"),
     ("l", "Places and GPS"), ("g", "GPS directions"), ("i", "Inventory"),
@@ -59,6 +63,8 @@ def _interior(m):
     yield "j", "Talk"
     if getattr(m.control, "host", None) is None and m.control.vehiculo() is None:
         yield _COSQUILLAS
+        if getattr(m, "p", None) is not None and m.p.modo_adulto():
+            yield _PALMADA
     yield "q", "Select target"
     yield from _radar_interior(m)
     yield "i", "Inventory"
@@ -83,6 +89,8 @@ def _monteferro(m):
             yield "g", "Prison directions"
             if getattr(m.control, "host", None) is None:
                 yield _COSQUILLAS
+                if m.p.modo_adulto():
+                    yield _PALMADA
     yield from _radar_interior(m)
     yield "c", "Where am I?"
     yield "shift+h", "Surrender to guards"
@@ -141,6 +149,8 @@ def _indicaciones(texto):
 class Original:
     def __init__(self, carpeta):
         self._ultimo_pulso = None
+        self._escena_pulso = None
+        self._flechas_nuevas = set()
         self.sonidos = []
         self.app = crear(carpeta, self.sonidos, _ESCRITORIO)
         from juego import menus, prision_prologo, cerraduras, ventanillas, combate_interiores, mejoras_automaticas
@@ -187,6 +197,9 @@ class Original:
                 or not isinstance(m, self.menus.Menu)):
             return
         i = int(partes[2])
+        # Una fila encolada antes de cambiar de página conserva la misma serie.
+        if partes[0] != "pagina" and i // _MAX_FILAS != m.i // _MAX_FILAS:
+            return
         if i >= len(m.opciones) or i >= len(self.filas) or self.filas[i] != m.opciones[i].texto:
             self.app.decir(t("This menu has changed. Choose again."), True)
             return
@@ -217,8 +230,69 @@ class Original:
     def _radar(self, m):
         return m is self.app.partida or (isinstance(m, (self.prision, self.interior)) and _paseo_interior(m))
 
+    def _avanzar(self, m, toque=False):
+        # El reloj conserva la fracción de fotograma entre llamadas. Un retraso
+        # de Android no debe cambiar la longitud de las zancadas ni acumular
+        # una cola de movimientos al volver de una pausa.
+        ahora = monotonic()
+        anterior = self._ultimo_pulso
+        if anterior is None or ahora - anterior > .4:
+            anterior = ahora - _FOTOGRAMA
+        pasos = round((ahora - anterior) / _FOTOGRAMA)
+        if toque:
+            # Un gesto que empieza y termina entre pulsos toma prestado un
+            # fotograma del mismo reloj. Nunca encadenar adelantos.
+            if pasos < 0:
+                return
+            anterior = max(anterior, ahora - _FOTOGRAMA)
+            pasos = 1
+        elif pasos > 3:
+            pasos = 3
+            anterior = ahora - pasos * _FOTOGRAMA
+        for _ in range(pasos):
+            self._flechas_nuevas.clear()
+            anterior += _FOTOGRAMA
+            self._ultimo_pulso = anterior
+            self.app.paso(_FOTOGRAMA)
+            if not self.app.activo or not self.app.pila or self.app.pila[-1] is not m:
+                self._ultimo_pulso = None
+                break
+
     def _entrada(self, m, clave):
         a = self.app
+        if clave.startswith("tecla:mirar:"):
+            # Los atajos de vuelo, las marchas y los cambios de carril comparten
+            # W/A/S/D. El gesto siempre consulta, incluso con un vehículo en marcha.
+            direccion = clave.removeprefix("tecla:mirar:")
+            if direccion in ("w", "d", "s", "a") and self._radar(m):
+                grados = "wdsa".index(direccion) * 90
+                p = a.partida
+                if m is p:
+                    p.mirar((p.frente() + grados) % 360)
+                elif not m.terminada and m.control_valido():
+                    with m.contexto():
+                        p.mirar((p.frente() + grados) % 360)
+            return
+        if clave == "tecla:g" and isinstance(m, (self.prision, self.interior)) and self._radar(m):
+            m.guia()
+            return
+        if clave in ("tecla:turno", "tecla:radio", "tecla:velocidad", "tecla:ventanillas"):
+            if not self._conduciendo(m):
+                return
+            if clave == "tecla:turno":
+                from juego import trucos_trabajos
+                if not trucos_trabajos.menu_j(m):
+                    m.alternar_trabajo()
+            elif clave == "tecla:radio":
+                m.sis.radio_propia.tecla_r(False)
+            elif clave == "tecla:ventanillas":
+                if not m.sis.ventanillas.tecla():
+                    m.decir(t("Vehicle windows") + ", " + t("off"), True)
+            else:
+                from juego.i18n import tr
+                v = m.j.veh
+                m.decir(tr("{int} kilómetros por hora.").format(int=int(abs(v.vel) * 3.6)) + m.altura_txt(v), True)
+            return
         if clave == "audio":
             if self.medios.fichas and (m is a.pila[0] or m is a.partida):
                 self.medios.menu(a)
@@ -259,6 +333,9 @@ class Original:
             return
         k, mod, texto = tecla
         if tipo == "soltar":
+            if k in self._flechas_nuevas and k in a.teclas:
+                self._avanzar(m, toque=True)
+            self._flechas_nuevas.discard(k)
             a.teclas.discard(k)
             if k == CODIGO["escape"]:
                 a._saliendo_menus = False
@@ -274,10 +351,10 @@ class Original:
             movimiento = flecha and self._movimiento(m)
             a.inyectar(k, mod, texto, soltar=tipo != "pulsar" and not movimiento)
             if movimiento and a.pila[-1] is m:
-                # Una pulsación táctil muy breve puede terminar entre dos fotogramas.
-                # Tiene que existir al menos un fotograma con la flecha pulsada.
-                a.paso(.05)
-                if tipo != "pulsar":
+                if tipo == "pulsar":
+                    self._flechas_nuevas.add(k)
+                else:
+                    self._avanzar(m, toque=True)
                     a.teclas.discard(k)
 
     def _ruta(self, m):
@@ -354,6 +431,8 @@ class Original:
                 if k == "j" and not m.j.veh:
                     tecla, rotulo = _COSQUILLAS
                     botones.append(["tecla:" + tecla, rotulo])
+                    if m.modo_adulto():
+                        botones.append(["tecla:" + _PALMADA[0], _PALMADA[1]])
                 if k == "j" and self.ventanillas.tiene(m):
                     botones.append(["tecla:shift+p", "Vehicle windows"])
             if m.truco("teletransporte_u"):
@@ -375,8 +454,10 @@ class Original:
     def accion(self, clave):
         a = self.app
         antes = a.pila[-1]
-        if clave in ("inicio", "pausa", "reanudar", "tick") or id(antes) != getattr(self, "_escena_pulso", None):
+        if clave in ("inicio", "pausa", "reanudar", "tick") or id(antes) != self._escena_pulso:
             self._ultimo_pulso = None
+            self._escena_pulso = id(antes)
+            self._flechas_nuevas.clear()
         if clave.startswith("calle:"):
             # Un gesto iniciado en la calle no debe mover el cursor ni aceptar una
             # pregunta que se abrió mientras esperaba su turno en el hilo del juego.
@@ -386,9 +467,11 @@ class Original:
                 return {}
             if clave == "tecla:f" and antes is not a.partida:
                 return {}
-            if clave in ("tecla:y", "tecla:shift+y") and not self._conduciendo(antes):
+            if clave in ("tecla:y", "tecla:shift+y", "tecla:turno", "tecla:radio",
+                         "tecla:velocidad", "tecla:ventanillas") and not self._conduciendo(antes):
                 return {}
-            if clave in ("tecla:tab", "tecla:shift+tab", "tecla:b", "tecla:u"):
+            if clave in ("tecla:tab", "tecla:shift+tab", "tecla:b", "tecla:u", "tecla:shift+f6", "tecla:f6",
+                         "tecla:g", "tecla:o", "tecla:v", "tecla:m") or clave.startswith("tecla:mirar:"):
                 if not self._radar(antes):
                     return {}
                 # Al volante U daría media vuelta. Y activa o reanuda el piloto del GPS.
@@ -420,19 +503,7 @@ class Original:
             self.medios.anterior = None
             return self.medios.entorno(a, antes)
         if clave == "impulso":
-            # El hilo de Android omite pulsos mientras procesa audio o entradas.
-            # Conservar la velocidad de escritorio sin acumular un atraso al pausar.
-            ahora = monotonic()
-            previo = self._ultimo_pulso
-            self._ultimo_pulso, self._escena_pulso = ahora, id(antes)
-            dt = .04 if previo is None or ahora - previo > .4 else max(0., min(.12, ahora - previo))
-            pasos = 1 if dt <= .05 else 2 if dt <= .10 else 3
-            for _ in range(pasos):
-                if not a.activo or not a.pila or a.pila[-1] is not antes:
-                    self._ultimo_pulso = self._escena_pulso = None
-                    break
-                if dt:
-                    a.paso(dt / pasos)
+            self._avanzar(antes)
             clave = "tick"
         elif clave == "tick":
             # Partida limita cada paso a 50 ms. Dos medios pasos conservan los
@@ -509,6 +580,7 @@ class Original:
             datos["grabada"] = True
         if menu and m.opciones:
             datos["seleccion"] = f"fila:{self.serie}:{m.i}"
+            datos["totalFilas"] = len(m.opciones)
         if entrada:
             datos.update(maximo=m.maximo, campo=self.campo, valor="" if m.secreto else m.texto, secreto=m.secreto)
         return datos

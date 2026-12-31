@@ -283,7 +283,13 @@
     "Tickle or accept tickle tag": "Proponer o aceptar cosquillas",
     "On foot, choose {button} to offer or accept tickles.": "A pie, elige {button} para proponer o aceptar cosquillas.",
     "{n} asks to tickle you. Choose {button} within twelve seconds to accept.": "{n} te pregunta si te puede hacer cosquillas. Elige {button} en doce segundos para aceptar.",
-    "You laugh with {n} and grow closer. Your turn! Choose {button} within twelve seconds to tickle back.": "Te ríes con {n} y se afianza vuestra amistad. ¡Te toca! Elige {button} en doce segundos para devolverle las cosquillas."
+    "You laugh with {n} and grow closer. Your turn! Choose {button} within twelve seconds to tickle back.": "Te ríes con {n} y se afianza vuestra amistad. ¡Te toca! Elige {button} en doce segundos para devolverle las cosquillas.",
+    "Start swipes below the top third to move. Hold one finger still for the phone.": "Desliza desde los dos tercios inferiores para moverte. Mantén un dedo quieto para abrir el móvil.",
+    "At the top, swipe with one finger to scan and two fingers up or down to change radar category.": "Arriba, desliza un dedo para explorar y dos hacia arriba o abajo para cambiar la categoría del radar.",
+    "Driving, bottom third. Triple tap for a shift. Swipe with two fingers up for speed, down for driving style, left for windows or right for radio.": "Al volante, abajo. Tres toques para el turno. Desliza dos dedos arriba para la velocidad, abajo para el estilo, a la izquierda para las ventanillas o a la derecha para la radio.",
+    "Tap with two fingers to interact. In the middle, swipe two fingers up for Quick actions, down for Back or sideways to target.": "Toca con dos dedos para interactuar. En el centro, desliza dos dedos arriba para las acciones rápidas, abajo para volver o a los lados para fijar un objetivo.",
+    "Hold two fingers still at the top for GPS, in the middle for the mission objective or at the bottom for status.": "Mantén dos dedos quietos arriba para el GPS, en el centro para el objetivo de la misión o abajo para tu estado.",
+    "Offer a playful pat or play tag": "Proponer una palmada de broma o jugar a pillar"
   },
   "pt": {
     "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Jogar Puerto Bravo selecionado. Deslize para a direita ou para a esquerda. Toque duas vezes para escolher. Deslize para cima para abrir ações rápidas.",
@@ -569,7 +575,13 @@
     "Tickle or accept tickle tag": "Propor ou aceitar cócegas",
     "On foot, choose {button} to offer or accept tickles.": "A pé, escolha {button} para propor ou aceitar cócegas.",
     "{n} asks to tickle you. Choose {button} within twelve seconds to accept.": "{n} pergunta se pode fazer cócegas em você. Escolha {button} em até doze segundos para aceitar.",
-    "You laugh with {n} and grow closer. Your turn! Choose {button} within twelve seconds to tickle back.": "Você ri com {n} e a amizade de vocês se fortalece. É sua vez! Escolha {button} em até doze segundos para retribuir as cócegas."
+    "You laugh with {n} and grow closer. Your turn! Choose {button} within twelve seconds to tickle back.": "Você ri com {n} e a amizade de vocês se fortalece. É sua vez! Escolha {button} em até doze segundos para retribuir as cócegas.",
+    "Start swipes below the top third to move. Hold one finger still for the phone.": "Deslize a partir dos dois terços inferiores para se mover. Mantenha um dedo parado para abrir o telefone.",
+    "At the top, swipe with one finger to scan and two fingers up or down to change radar category.": "No alto, deslize um dedo para explorar e dois para cima ou para baixo para mudar a categoria do radar.",
+    "Driving, bottom third. Triple tap for a shift. Swipe with two fingers up for speed, down for driving style, left for windows or right for radio.": "Ao dirigir, na parte inferior, toque três vezes para o turno. Deslize dois dedos para cima para ouvir a velocidade, para baixo para o estilo, à esquerda para os vidros ou à direita para o rádio.",
+    "Tap with two fingers to interact. In the middle, swipe two fingers up for Quick actions, down for Back or sideways to target.": "Toque com dois dedos para interagir. No meio, deslize dois dedos para cima para ações rápidas, para baixo para voltar ou para os lados para marcar um alvo.",
+    "Hold two fingers still at the top for GPS, in the middle for the mission objective or at the bottom for status.": "Mantenha dois dedos parados no alto para o GPS, no meio para o objetivo da missão ou embaixo para o estado.",
+    "Offer a playful pat or play tag": "Propor um tapinha de brincadeira ou jogar pega-pega"
   },
   "de": {
     "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Puerto Bravo spielen ausgewählt. Wische nach rechts oder links. Tippe zweimal zum Auswählen. Wische nach oben für Schnellaktionen.",
@@ -855,7 +867,13 @@
     "Tickle or accept tickle tag": "Kitzeln anbieten oder annehmen",
     "On foot, choose {button} to offer or accept tickles.": "Wähle zu Fuß {button}, um Kitzeln anzubieten oder anzunehmen.",
     "{n} asks to tickle you. Choose {button} within twelve seconds to accept.": "{n} fragt, ob du gekitzelt werden möchtest. Wähle innerhalb von zwölf Sekunden {button}, um zuzustimmen.",
-    "You laugh with {n} and grow closer. Your turn! Choose {button} within twelve seconds to tickle back.": "Du lachst mit {n} und eure Freundschaft wächst. Du bist dran! Wähle innerhalb von zwölf Sekunden {button}, um zurückzukitzeln."
+    "You laugh with {n} and grow closer. Your turn! Choose {button} within twelve seconds to tickle back.": "Du lachst mit {n} und eure Freundschaft wächst. Du bist dran! Wähle innerhalb von zwölf Sekunden {button}, um zurückzukitzeln.",
+    "Start swipes below the top third to move. Hold one finger still for the phone.": "Wische unterhalb des oberen Drittels zum Bewegen. Halte einen Finger still für das Telefon.",
+    "At the top, swipe with one finger to scan and two fingers up or down to change radar category.": "Wische oben mit einem Finger zum Scannen, mit zwei Fingern hoch oder runter für die Radarkategorie.",
+    "Driving, bottom third. Triple tap for a shift. Swipe with two fingers up for speed, down for driving style, left for windows or right for radio.": "Beim Fahren unten dreimal tippen für die Schicht. Mit zwei Fingern hoch für Tempo, runter für Fahrstil, links für Fenster oder rechts für Radio wischen.",
+    "Tap with two fingers to interact. In the middle, swipe two fingers up for Quick actions, down for Back or sideways to target.": "Mit zwei Fingern tippen für Interaktion. In der Mitte mit zwei Fingern hoch für Schnellaktionen, runter für Zurück oder seitwärts zum Zielen wischen.",
+    "Hold two fingers still at the top for GPS, in the middle for the mission objective or at the bottom for status.": "Halte zwei Finger oben für GPS, in der Mitte für das Missionsziel oder unten für den Status still.",
+    "Offer a playful pat or play tag": "Einen Klaps zum Spaß oder Fangenspielen anbieten"
   },
   "pl": {
     "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Wybrano Zagraj w Puerto Bravo. Przesuń w prawo lub w lewo. Stuknij dwa razy, aby wybrać. Przesuń w górę, aby otworzyć szybkie akcje.",
@@ -1141,7 +1159,13 @@
     "Tickle or accept tickle tag": "Zaproponuj łaskotki lub zgódź się na nie",
     "On foot, choose {button} to offer or accept tickles.": "Gdy idziesz pieszo, wybierz {button}, aby zaproponować łaskotki lub je przyjąć.",
     "{n} asks to tickle you. Choose {button} within twelve seconds to accept.": "{n} pyta, czy może cię połaskotać. Aby się zgodzić, wybierz {button} w ciągu dwunastu sekund.",
-    "You laugh with {n} and grow closer. Your turn! Choose {button} within twelve seconds to tickle back.": "Śmiejesz się z {n} i wasza przyjaźń się umacnia. Twoja kolej! Wybierz {button} w ciągu dwunastu sekund, by odwzajemnić łaskotki."
+    "You laugh with {n} and grow closer. Your turn! Choose {button} within twelve seconds to tickle back.": "Śmiejesz się z {n} i wasza przyjaźń się umacnia. Twoja kolej! Wybierz {button} w ciągu dwunastu sekund, by odwzajemnić łaskotki.",
+    "Start swipes below the top third to move. Hold one finger still for the phone.": "Przesuń palcem poniżej górnej jednej trzeciej ekranu, by się poruszać. Przytrzymaj jeden palec, by otworzyć telefon.",
+    "At the top, swipe with one finger to scan and two fingers up or down to change radar category.": "U góry przesuń jednym palcem, by skanować, lub dwoma w górę albo w dół, by zmienić kategorię radaru.",
+    "Driving, bottom third. Triple tap for a shift. Swipe with two fingers up for speed, down for driving style, left for windows or right for radio.": "Za kierownicą u dołu stuknij trzy razy, by obsłużyć zmianę. Przesuń dwoma palcami w górę, by usłyszeć prędkość, w dół dla stylu jazdy, w lewo dla szyb lub w prawo dla radia.",
+    "Tap with two fingers to interact. In the middle, swipe two fingers up for Quick actions, down for Back or sideways to target.": "Stuknij dwoma palcami, by wejść w interakcję. Na środku przesuń dwoma w górę dla szybkich akcji, w dół, by wrócić, lub w bok, by wybrać cel.",
+    "Hold two fingers still at the top for GPS, in the middle for the mission objective or at the bottom for status.": "Przytrzymaj dwa palce u góry dla GPS, na środku dla celu misji lub u dołu dla stanu postaci.",
+    "Offer a playful pat or play tag": "Zaproponuj żartobliwe klepnięcie lub zabawę w berka"
   },
   "ru": {
     "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Выбрано «Играть в Puerto Bravo». Проведите вправо или влево. Дважды коснитесь экрана для выбора. Проведите вверх для быстрых действий.",
@@ -1427,7 +1451,13 @@
     "Tickle or accept tickle tag": "Предложить щекотку или согласиться",
     "On foot, choose {button} to offer or accept tickles.": "Когда вы идёте пешком, выберите «{button}», чтобы предложить щекотку или согласиться.",
     "{n} asks to tickle you. Choose {button} within twelve seconds to accept.": "{n} спрашивает, можно ли вас пощекотать. Чтобы согласиться, выберите «{button}» в течение двенадцати секунд.",
-    "You laugh with {n} and grow closer. Your turn! Choose {button} within twelve seconds to tickle back.": "Вы смеётесь вместе с {n}, и ваша дружба крепнет. Теперь ваша очередь! Выберите «{button}» в течение двенадцати секунд, чтобы пощекотать в ответ."
+    "You laugh with {n} and grow closer. Your turn! Choose {button} within twelve seconds to tickle back.": "Вы смеётесь вместе с {n}, и ваша дружба крепнет. Теперь ваша очередь! Выберите «{button}» в течение двенадцати секунд, чтобы пощекотать в ответ.",
+    "Start swipes below the top third to move. Hold one finger still for the phone.": "Для движения начните жест ниже верхней трети экрана. Удерживайте один палец, чтобы открыть телефон.",
+    "At the top, swipe with one finger to scan and two fingers up or down to change radar category.": "Вверху проведите одним пальцем для обзора или двумя вверх или вниз для смены категории радара.",
+    "Driving, bottom third. Triple tap for a shift. Swipe with two fingers up for speed, down for driving style, left for windows or right for radio.": "За рулём внизу тройное касание управляет сменой. Двумя пальцами вверх — скорость, вниз — стиль езды, влево — окна, вправо — радио.",
+    "Tap with two fingers to interact. In the middle, swipe two fingers up for Quick actions, down for Back or sideways to target.": "Коснитесь двумя пальцами для взаимодействия. В центре проведите двумя пальцами вверх для быстрых действий, вниз для возврата или в сторону для выбора цели.",
+    "Hold two fingers still at the top for GPS, in the middle for the mission objective or at the bottom for status.": "Удерживайте два пальца вверху для GPS, в центре для цели задания или внизу для состояния персонажа.",
+    "Offer a playful pat or play tag": "Предложить шуточный шлепок или игру в салки"
   },
   "vi": {
     "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Đã chọn Chơi Puerto Bravo. Vuốt sang phải hoặc trái. Chạm hai lần để chọn. Vuốt lên để mở tác vụ nhanh.",
@@ -1713,7 +1743,13 @@
     "Tickle or accept tickle tag": "Đề nghị hoặc đồng ý chơi cù lét",
     "On foot, choose {button} to offer or accept tickles.": "Khi đi bộ, chọn {button} để đề nghị hoặc đồng ý chơi cù lét.",
     "{n} asks to tickle you. Choose {button} within twelve seconds to accept.": "{n} hỏi có thể cù lét bạn không. Chọn {button} trong vòng mười hai giây để đồng ý.",
-    "You laugh with {n} and grow closer. Your turn! Choose {button} within twelve seconds to tickle back.": "Bạn cùng cười với {n} và tình bạn thêm gắn bó. Đến lượt bạn! Chọn {button} trong vòng mười hai giây để cù lét lại."
+    "You laugh with {n} and grow closer. Your turn! Choose {button} within twelve seconds to tickle back.": "Bạn cùng cười với {n} và tình bạn thêm gắn bó. Đến lượt bạn! Chọn {button} trong vòng mười hai giây để cù lét lại.",
+    "Start swipes below the top third to move. Hold one finger still for the phone.": "Vuốt từ hai phần ba phía dưới để di chuyển. Giữ yên một ngón để mở điện thoại.",
+    "At the top, swipe with one finger to scan and two fingers up or down to change radar category.": "Ở trên, vuốt một ngón để quét, vuốt hai ngón lên hoặc xuống để đổi loại ra đa.",
+    "Driving, bottom third. Triple tap for a shift. Swipe with two fingers up for speed, down for driving style, left for windows or right for radio.": "Khi lái xe, chạm ba lần ở dưới để đổi ca. Vuốt hai ngón lên để nghe tốc độ, xuống để đổi kiểu lái, sang trái để chỉnh cửa sổ hoặc sang phải để đổi đài.",
+    "Tap with two fingers to interact. In the middle, swipe two fingers up for Quick actions, down for Back or sideways to target.": "Chạm hai ngón để tương tác. Ở giữa, vuốt hai ngón lên để mở thao tác nhanh, xuống để quay lại hoặc sang bên để chọn mục tiêu.",
+    "Hold two fingers still at the top for GPS, in the middle for the mission objective or at the bottom for status.": "Giữ yên hai ngón ở trên để nghe GPS, ở giữa để nghe mục tiêu nhiệm vụ hoặc ở dưới để nghe trạng thái.",
+    "Offer a playful pat or play tag": "Đề nghị vỗ đùa hoặc chơi đuổi bắt"
   },
   "zh": {
     "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "已选中开始游戏。向右或向左轻扫来浏览。轻点两次来选择。向上轻扫可打开快捷操作。",
@@ -1999,6 +2035,12 @@
     "Tickle or accept tickle tag": "提议或同意挠痒痒",
     "On foot, choose {button} to offer or accept tickles.": "步行时，选择“{button}”即可提议或同意挠痒痒。",
     "{n} asks to tickle you. Choose {button} within twelve seconds to accept.": "{n}问能不能挠你痒痒。请在十二秒内选择“{button}”表示同意。",
-    "You laugh with {n} and grow closer. Your turn! Choose {button} within twelve seconds to tickle back.": "你和{n}一起大笑，友谊加深了。轮到你了！请在十二秒内选择“{button}”挠回去。"
+    "You laugh with {n} and grow closer. Your turn! Choose {button} within twelve seconds to tickle back.": "你和{n}一起大笑，友谊加深了。轮到你了！请在十二秒内选择“{button}”挠回去。",
+    "Start swipes below the top third to move. Hold one finger still for the phone.": "从屏幕中部或下部开始滑动来移动。单指长按打开手机。",
+    "At the top, swipe with one finger to scan and two fingers up or down to change radar category.": "在上部，单指滑动扫描方向，双指上下滑动切换雷达类别。",
+    "Driving, bottom third. Triple tap for a shift. Swipe with two fingers up for speed, down for driving style, left for windows or right for radio.": "驾驶时，在下部单指轻点三次控制班次。双指上滑听车速，下滑切换驾驶风格，左滑开关车窗，右滑换台。",
+    "Tap with two fingers to interact. In the middle, swipe two fingers up for Quick actions, down for Back or sideways to target.": "双指轻点互动。在中部双指上滑打开快捷操作，下滑返回，左右滑动选择目标。",
+    "Hold two fingers still at the top for GPS, in the middle for the mission objective or at the bottom for status.": "双指长按上部听导航，中部听任务目标，下部听角色状态。",
+    "Offer a playful pat or play tag": "提议开玩笑地轻拍或玩捉人游戏"
   }
 }

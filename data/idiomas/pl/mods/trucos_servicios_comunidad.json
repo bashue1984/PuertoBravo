@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "Conservar las placas encontradas": "Zachowaj znalezione odznaki",
+    "Impide que los policías y guardias de tu núcleo devuelvan automáticamente las placas encontradas. Aún puedes entregarlas en persona. Solo sin conexión.": "Policjanci i strażnicy z twojej najbliższej grupy przestaną automatycznie zwracać znalezione odznaki i zbierać je z podłogi więzienia. Nadal możesz oddać je osobiście. Tylko offline.",
+    "Consumibles infinitos": "Nieskończony zapas przedmiotów zużywalnych",
+    "Usar ganzúas, botiquines, preservativos y otros consumibles no reduce las existencias. Necesitas tenerlos. Vender, regalar y transferir sí los descuenta. Se activa por defecto al combinar la mochila sin límite y conservar el inventario al ser detenido.": "Używanie wytrychów, apteczek, prezerwatyw i innych przedmiotów zużywalnych nie zmniejsza zapasu. Musisz mieć te przedmioty. Sprzedaż, podarowanie lub przekazanie nadal zmniejsza zapas. Domyślnie włączone, gdy masz plecak bez limitu i zachowujesz ekwipunek po aresztowaniu.",
+    "Comprar seguridad completa automáticamente": "Automatycznie kupuj pełny pakiet ochrony",
+    "Por defecto con las mejoras automáticas. Instala alarma, cámaras y guardia en tus casas y negocios y los muebles de seguridad en casa. Descuenta lo instalado y cobra en efectivo. La cuota se paga cada medianoche. Desactivarlo no cancela los contratos.": "Domyślnie włączone przy automatycznych ulepszeniach. Kupuje alarmy, kamery i ochronę nocną do domów i firm oraz dodatkowe zabezpieczenia do domów. Odlicza wartość zainstalowanego sprzętu i pobiera resztę w gotówce. Opłaty są pobierane o północy. Wyłączenie opcji nie rozwiązuje zawartych umów.",
+    "Mantener el ánimo de la plantilla en 100 con pagas extra": "Utrzymuj morale załogi na poziomie 100 dzięki premiom",
+    "Por defecto con las mejoras automáticas. Paga en efectivo solo a quienes estén por debajo de 100 hasta que lleguen a 100. Si baja el ánimo, vuelve a pagar. Sin dinero suficiente, espera.": "Domyślnie włączone przy automatycznych ulepszeniach. Premie w gotówce dostają tylko pracownicy z morale poniżej 100, aż osiągną 100. Kiedy morale spadnie, premie są wypłacane ponownie. Jeśli brakuje gotówki, wypłaty są wstrzymane.",
+    "Alquilar automáticamente todas las casas disponibles": "Automatycznie wynajmuj wszystkie dostępne domy",
+    "Incluye la última vivienda libre. Conservas la tienda de campaña y las viviendas de la historia, incluida la de la abuela. Espera si vives con tu pareja, usas el garaje o tienes una casa rural abierta. Desactívalo antes de recuperar una casa.": "Obejmuje również ostatni wolny dom. Zachowujesz namiot i domy związane z fabułą, w tym dom babci. Pomija domy dzielone z partnerem, zajęte garaże i działające pensjonaty. Wyłącz tę opcję przed odzyskaniem domu.",
+    "Banda de una sola persona": "Jednoosobowa orkiestra",
+    "Toca todos los instrumentos de tu grupo a la vez. Solo sin conexión.": "Graj na wszystkich instrumentach swojego zespołu jednocześnie. Tylko offline.",
+    "Sin vertedero": "Bez wysypiska",
+    "Separa los residuos para reciclaje y compostaje. Cada carga desviada del vertedero mejora tu prestigio. El centro puede recuperar lo ya enterrado. Requiere la recogida selectiva. Solo sin conexión.": "Segreguj odpady do recyklingu i kompostowania. Każdy ładunek, który nie trafi na wysypisko, podnosi twój prestiż. Centrum może też odzyskać zakopane odpady. Wymaga selektywnej zbiórki odpadów. Tylko offline."
+  }
+}

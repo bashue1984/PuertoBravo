@@ -304,13 +304,18 @@ def progreso(p):
 
 # =================================================================== protectora
 def protectora(p, l):
-    NOMBRES_PERRO = gente.lista("perros")
     app = p.app
     j = p.j
+    ofertas = {}     # Los animales disponibles se sortean una sola vez por visita.
 
+    def refrescar():
+        if app.pila and app.pila[-1] is m:
+            m.refrescar(False)
 
     def adoptar(nombre, rz=None, sexo="h"):
         def f():
+            if j.perro or not app.pila or app.pila[-1] is not m:
+                return
             if not p.sis.mascotas.cabe_otro_perro():             # los que guardan tus sitios cuentan (perros_guardia.py)
                 app.son("error")
                 if mascotas_escapan.fuera(p, "perro", "guardian"):
@@ -341,9 +346,10 @@ def protectora(p, l):
         j.mascotas_mas.perro_casa, j.mascotas_mas.perro_sexo = "", ""
         app.cerrar()
         app.decir(tr('Dejas a {nombre} en la protectora. Aquí lo cuidarán bien.').format(nombre=(nombre)), True)
-    pienso = __import__("juego.menus_juego", fromlist=["x"])._comprar_objeto(p, "pienso")
-    if j.perro:
-        ops = [Opcion(lambda: p.perro_txt(), ayuda=tr("Dónde está tu perro, cuánta hambre tiene y cuánto confía en ti.")), pienso,
+
+    def con_perro():
+        pienso = __import__("juego.menus_juego", fromlist=["x"])._comprar_objeto(p, "pienso")
+        return [Opcion(lambda: p.perro_txt(), ayuda=tr("Dónde está tu perro, cuánta hambre tiene y cuánto confía en ti.")), pienso,
                Opcion(tr('Cómo está y qué necesita {perro}').format(perro=(j.perro)), lambda: menu_perro(p),
                       ayuda=tr("Abre el menú de tu perro: acariciarlo, darle de comer, adiestrarlo, mandarlo a buscar o mandarlo a casa.")),
                Opcion(lambda: tr('Clase con el adiestrador: {precio} euros. {perro} está {nivel}').format(precio=perros.AJ.entero("clase_precio"), perro=j.perro, nivel=perros.nivel_txt(p)),
@@ -352,15 +358,25 @@ def protectora(p, l):
                                "Con un adiestramiento de {n}, un perro guardián sabe atacar a quien te agrede.").format(n=perros.AJ.entero("nivel_atacar"))),
                Opcion(tr('Dejar a {perro} en la protectora').format(perro=(j.perro)), dejar,
                       ayuda=tr("Te despides de tu perro para siempre y se queda aquí. No te devuelven el donativo. Luego puedes adoptar otro."))]
-    else:
+
+    def sin_perro():
+        if "perros" not in ofertas:
+            nombres = gente.lista("perros")
+            ofertas["perros"] = [(n, perros.sortear_raza(), random.choice("hm")) for n in random.sample(nombres, min(4, len(nombres)))]
         ops = []
-        for n in random.sample(NOMBRES_PERRO, min(4, len(NOMBRES_PERRO))):
-            rz, sx = perros.sortear_raza(), random.choice("hm")
+        for n, rz, sx in ofertas["perros"]:
             ops.append(Opcion(tr('Adoptar a {n}, {sexo}, {raza}: {precio} euros de donativo').format(n=n, raza=rz.get("nombre", ""), sexo=tr("hembra") if sx == "m" else tr("macho"),
                                                                                                        precio=p.precio('adoptar_perro', 200)), adoptar(n, rz, sx),
                               ayuda=str(rz.get("desc", "")) + " " + perros.raza_txt(rz) + " " +
                               tr("Un perro te acompaña a todas partes, avisa de los enemigos y encuentra objetos por el olfato. Si es guardián y lo adiestras, te defiende de quien te agrede.")))
-    app.abrir(Menu(app, lambda: tr('{nombre}. Tienes {dinero} euros').format(nombre=(l.nombre), dinero=(j.dinero)), ops + p.sis.mascotas.opciones_protectora(Opcion)))      # el veterinario y el gato (mascotas_mas.py)
+        return ops
+
+    def opciones():
+        ops = con_perro() if j.perro else sin_perro()
+        return ops + p.sis.mascotas.opciones_protectora(Opcion, refrescar, ofertas)
+
+    m = Menu(app, lambda: tr('{nombre}. Tienes {dinero} euros').format(nombre=l.nombre, dinero=j.dinero), opciones)
+    app.abrir(m)
 
 
 def menu_perro(p):

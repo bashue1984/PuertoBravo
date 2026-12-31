@@ -24,7 +24,7 @@ def _ubicacion(p):
     """Solo lugares visibles de este mapa. La puerta exterior sigue siendo un lugar, sin cambiar de dueño."""
     mundo = p.mundo
     publico = PUBLICOS.get(mundo.id)
-    propias = getattr(p.j, "territorios", None)
+    propias = getattr(p.j, "territorios", None) or getattr(getattr(p.j, "sedes", None), "lista", None)
     if not (publico or propias) or not _a_pie(p):
         return None
     px, py = p.pos()

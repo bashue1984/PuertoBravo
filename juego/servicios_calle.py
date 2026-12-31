@@ -97,6 +97,17 @@ def _disponible(p):
     return menu_disponible(p) and bano.activo(p)
 
 
+def local_de_visita(p):
+    """Una habitación de casa o una visita de ocio pueden abrirse sin fijar el comercio activo."""
+    for pantalla in reversed(p.app.pila):
+        if pantalla is p:
+            break
+        lugar = getattr(pantalla, "_hogar_compartido", None) or getattr(pantalla, "_visita_ocio", None)
+        if lugar is not None and getattr(pantalla, "p", p) is p and p.mundo.lugares.get(lugar.id) is lugar:
+            return lugar
+    return getattr(p, "_local", None)
+
+
 def instalacion(p):
     """Tipo, objeto que acredita la presencia y, solo en un local, lugar para la tarifa."""
     preso = identidad_prision.actividad(p)
@@ -105,9 +116,6 @@ def instalacion(p):
     for pantalla in reversed(p.app.pila):
         if pantalla is p:
             break
-        casa = getattr(pantalla, "_hogar_compartido", None)
-        if casa is not None and getattr(pantalla, "p", None) is p:
-            return "local", casa, casa
         veh = getattr(pantalla, "sanitario_a_bordo", None)
         if veh is not None and pantalla.p is p:
             return "vehiculo", veh, None
@@ -115,7 +123,7 @@ def instalacion(p):
     if veh is not None and not getattr(veh, "muerto", False):
         return "vehiculo", veh, None
     escena = getattr(p, "_combate_interior", None)
-    l = escena.l if escena and escena in p.app.pila else getattr(p, "_local", None)
+    l = escena.l if escena and escena in p.app.pila else local_de_visita(p)
     if l is not None and p.sis.bano.tiene(l):
         if l.id == "mf_prision":
             return "prision", l, None
@@ -157,10 +165,11 @@ def _alcance(p, l):
             and math.dist(p.pos(), (l.x, l.y)) <= _RADIO)
 
 
-def _elegido(p):
+def _elegido(p, *, amistoso=False):
     from . import delitos_peatones, justicia_npc, necesidades_npc as N, trucos_armas
     q = seleccion_robo.obtener_seleccion(p)
-    if (not N.humano(q) or q not in p.personas or N.oculto(p, q) or delitos_peatones.protegido(p, q)
+    if (not N.humano(q) or q not in p.personas or N.oculto(p, q)
+            or delitos_peatones.protegido(p, q) and not (amistoso and NE.interlocutor(p, q))
             or math.dist(trucos_armas.posicion(p), trucos_armas.posicion(p, q)) > 3
             or not justicia_npc.linea_visible(p, p.j, q)):
         return None
@@ -205,9 +214,10 @@ def _aqui(p, q, *, automatico=False):
 
 def _abrir(p, cerrar_inventario):
     inventario = p.app.pila[-1]
-    from . import trato_privado, encuentros_bano, contactos_bano
+    from . import trato_privado, encuentros_bano, contactos_bano, ayuda_bano
     j, mapa = p.j, p.mundo
     escena, vehiculo = getattr(p, "_combate_interior", None), p.j.veh
+    visita = encuentros_bano.Visita(p)
 
     def vigente():
         return (p.j is j and p.mundo is mapa and menu_disponible(p) and p.app.pila and p.app.pila[-1] is m
@@ -248,10 +258,16 @@ def _abrir(p, cerrar_inventario):
                               lambda: marcar(l), ayuda=tr("El GPS te guía a la cabina gratuita más cercana. Úsala a cinco metros o menos.")))
         ops.append(Opcion(tr("Hacer tus necesidades aquí"), dirigir,
                           ayuda=tr("Si alguien te ve en público es una falta leve. Un accidente nunca es delito.")))
-        en_calle = bano.activo(p) and not escena and not sitio and not p.interior and not getattr(p, "_local", None)
+        def calle_actual():
+            return (bano.activo(p) and not escena and not instalacion(p)
+                    and not p.interior and not getattr(p, "_local", None))
+
+        en_calle = calle_actual()
         if en_calle:
-            ops.extend(trato_privado.opciones(p, lambda: _elegido(p), vigente, lambda: p.app.cerrar(m)))
-        ops.extend(encuentros_bano.opciones(p, vigente))
+            ops.extend(trato_privado.opciones(p, lambda: _elegido(p, amistoso=True), lambda: vigente() and calle_actual(),
+                                              lambda: p.app.cerrar(m), visita))
+        ops.extend(encuentros_bano.opciones(p, vigente, visita))
+        ops.append(ayuda_bano.opcion(p, vigente))
         ops.extend(contactos_bano.opciones(p, vigente))
         q = _elegido(p) if en_calle else None
         if q is not None and not pacifismo.activo(p):

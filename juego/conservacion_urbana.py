@@ -163,7 +163,7 @@ def redes(p):
 
 
 def _exterior(p):
-    return p.mundo.origen if p.mundo.tipo == "interior" else p.mundo
+    return ER.mapa_exterior(p)
 
 
 def inmuebles(p):

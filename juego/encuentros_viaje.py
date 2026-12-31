@@ -2,7 +2,8 @@
 import math
 import random
 
-from . import citas_entorno, encuentros, espiritu_estado, higiene_citas, justicia_npc, necesidades_npc, noches
+from . import amistades, citas_entorno, encuentros, espiritu_estado, higiene_citas, justicia_npc, necesidades_npc, noches
+from . import nucleo_estado as NE
 from . import hablar_vehiculos as HV, piloto_vehiculos, posesion_estado, trato_privado
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -42,7 +43,7 @@ def _pueden(p, q, f, pid):
             or not trato_privado._perfil(f) or not math.isfinite(f["confianza"])
             or not noches.presencia_actual(p, q=q, solo_estado=True)
             or not p._interes_mutuo(f) or not p.puede_proponer(q)
-            or f.get("encuentro_viaje") == p.dia):
+            or (f.get("encuentro_viaje") == p.dia and not NE.interlocutor(p, q))):
         return False
     if (getattr(q, "_vida_social_id", None) or f.get("contacto_id")) != pid:
         return False
@@ -52,11 +53,12 @@ def _pueden(p, q, f, pid):
 def _relacion(p, pid, pers=None):
     r = p.j.relaciones.get(pid)
     pers = pers or p.persona_social(pid)
+    nucleo = amistades.miembro_nucleo(p, pid)
     return bool(r and pers and not p.mision and not r.get("sep") and not p.hielo_ex(r)
-                and (r.get("afinidad", 0) >= 55 or p.j.pareja == pid)
+                and (nucleo or r.get("afinidad", 0) >= 55 or p.j.pareja == pid)
                 and noches.atraccion_contacto(p, pers) and not p.sis.agresion_social.le_teme(pid)
                 and not encuentros.dias_de_planton(p, r) and not encuentros.retenida(p, pers)
-                and not p.sis.esquiva.veto(pid, "noche") and r.get("hoy", {}).get("noche") != p.dia)
+                and not p.sis.esquiva.veto(pid, "noche") and (nucleo or r.get("hoy", {}).get("noche") != p.dia))
 
 
 def _mando(s, v, q, conduciendo):
@@ -82,7 +84,7 @@ def _parar(p, v):
     v.vel = 0.
 
 
-def _invitar(p, v, q, f, pid, mando, valido):
+def _invitar(p, v, q, f, pid, mando, valido, cita_bano):
     if not valido():
         return
     if q is not None and trato_privado.buscados(p, q):
@@ -132,6 +134,8 @@ def _invitar(p, v, q, f, pid, mando, valido):
             p.son("noche_juntos", cat="interfaz")
             texto = citas_entorno.relato(p, "barco", nombre) if v and v.modelo.get("barco") else ""
             texto = texto or tr("Tú y {nombre} compartís un momento de intimidad a bordo. El resto queda entre vosotros.").format(nombre=nombre)
+            if cita_bano:
+                texto = cita_bano.inicio(nombre, f, q, pid) + texto
             p.decir(texto + p._proteccion(not pid), True)
 
         if not higiene_citas.ofrecer(p, q, nombre, vigentes, terminar, pid=pid):
@@ -148,13 +152,13 @@ def _invitar(p, v, q, f, pid, mando, valido):
     p.app.abrir(menu)
 
 
-def _propuesta(p, v, q, f, pid, mando, valido):
+def _propuesta(p, v, q, f, pid, mando, valido, cita_bano):
     return Opcion(tr("Proponer un encuentro a bordo con {nombre}").format(nombre=f["nombre"]),
-                  lambda: _invitar(p, v, q, f, pid, mando, valido),
+                  lambda: _invitar(p, v, q, f, pid, mando, valido, cita_bano),
                   ayuda=tr("Solo entre adultos con interés mutuo. Quien conduce puede parar y cualquiera puede decir que no."))
 
 
-def chofer(p, pers, vigente):
+def chofer(p, pers, vigente, *, cita_bano=None):
     """El conductor social tiene su propia relación. No se duplica en el pasaje."""
     j, v, pid = p.j, p.j.veh, pers["id"]
     if not v or not encuentros.en_su_coche(p, pers):
@@ -165,17 +169,18 @@ def chofer(p, pers, vigente):
         if (not vigente() or p.j is not j or j.veh is not v or not encuentros.en_su_coche(p, pers)
                 or not espiritu_estado.local(p) or not p.vida_sentimental() or not p.modo_adulto()
                 or espiritu_estado.en_espiritu(p) or posesion_estado.activa(p) or p.nivel_deterioro() >= 3
-                or j.estrellas or v.vel or getattr(v, "alt", 0) or getattr(v, "profundidad", 0)
+                or (j.estrellas and not amistades.miembro_nucleo(p, pid))
+                or v.vel or getattr(v, "alt", 0) or getattr(v, "profundidad", 0)
                 or v not in p.vehiculos or not HV._seguro(v, p.mundo)
                 or not noches.presencia_actual(p, pers=pers, solo_estado=True)
                 or j.relaciones.get(pid) is not r):
             return False
         return _relacion(p, pid, pers)
 
-    return [_propuesta(p, v, None, pers, pid, "parado", valido)] if valido() else []
+    return [_propuesta(p, v, None, pers, pid, "parado", valido, cita_bano)] if valido() else []
 
 
-def opciones(p, personas, vehiculo=None, *, conduciendo=False):
+def opciones(p, personas, vehiculo=None, *, conduciendo=False, cita_bano=None, vigente=None):
     s = _cabina(p)
     v = vehiculo
     lista = []
@@ -186,13 +191,15 @@ def opciones(p, personas, vehiculo=None, *, conduciendo=False):
         pid = getattr(q, "_vida_social_id", None) or f.get("contacto_id")
         mando = _mando(s, v, q, conduciendo)
 
-        def valido(q=q, f=f, pid=pid, mando=mando, presente=HV.contexto(p, q)):
-            return (presente is not None and presente() and _juntos(p, s, v, q) and _pueden(p, q, f, pid)
+        def valido(q=q, f=f, pid=pid, mando=mando, presente=HV.contexto(p, q), *, al_listar=False):
+            return ((al_listar or vigente is None or vigente()) and presente is not None and presente()
+                    and _juntos(p, s, v, q) and _pueden(p, q, f, pid)
                     and _mando(s, v, q, conduciendo) == mando)
 
-        if mando == "ocupado" or not valido():
+        # El menú todavía se está construyendo. La vigencia se comprueba al pulsar.
+        if mando == "ocupado" or not valido(al_listar=True):
             continue
-        lista.append(_propuesta(p, v, q, f, pid, mando, valido))
+        lista.append(_propuesta(p, v, q, f, pid, mando, valido, cita_bano))
     return lista
 
 

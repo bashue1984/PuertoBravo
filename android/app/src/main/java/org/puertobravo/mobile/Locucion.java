@@ -1,6 +1,5 @@
 package org.puertobravo.mobile;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -8,7 +7,7 @@ import java.util.List;
 /** Cola y recuperación de voz. Todas las respuestas del motor pasan por el hilo principal. */
 abstract class Locucion {
     interface Motor {
-        void decir(String texto, String id);
+        void decir(String texto, String id, boolean interrumpir);
         void parar();
         void cerrar();
     }
@@ -19,7 +18,8 @@ abstract class Locucion {
 
     private final Runnable sinVoz, recuperada;
     private final int limite;
-    private final ArrayDeque<String> mensajes = new ArrayDeque<>();
+    private String mensaje, pendiente;
+    private int desde, hasta;
     private final List<String> paquetes = new ArrayList<>();
     private int indice, reserva;
     private boolean ultimo, agotado, lista, otroIdioma, avisado;
@@ -106,11 +106,11 @@ abstract class Locucion {
     void reintentar() {
         if (lista || motor != null || alarma != null) return;
         reiniciar();
-        if (!mensajes.isEmpty()) conectar();
+        if (mensaje != null) conectar();
     }
 
     void callar() {
-        mensajes.clear();
+        cambiarMensaje(null);
         if (!lista) {
             soltar();
             reiniciar();
@@ -123,7 +123,7 @@ abstract class Locucion {
     }
 
     void cerrar() {
-        mensajes.clear();
+        cambiarMensaje(null);
         soltar();
         reiniciar();
     }
@@ -133,35 +133,47 @@ abstract class Locucion {
         avisado = false;
     }
 
+    private void cambiarMensaje(String texto) {
+        mensaje = texto;
+        pendiente = null;
+        desde = 0;
+    }
+
     void decir(String texto, boolean interrumpir) {
-        if (interrumpir) mensajes.clear();
-        if (mensajes.size() >= 8) mensajes.removeLast();
-        mensajes.addLast(texto);
+        // Conservar la frase entera, incluso entre fragmentos. Si los avisos del
+        // reloj llegan más deprisa de lo que se leen, sólo interesa el más reciente.
+        if (!interrumpir && mensaje != null) {
+            if (!mensaje.equals(texto)) pendiente = texto;
+            return;
+        }
+        cambiarMensaje(texto);
         if (lista) {
-            if (interrumpir || turno == null) enviar();
+            enviar();
         } else if (!agotado && motor == null && alarma == null) conectar();
     }
 
-    private int corte(String texto) {
-        if (texto.length() <= limite) return texto.length();
-        int espacio = texto.lastIndexOf(' ', limite - 1);
-        if (espacio > limite / 2) return espacio + 1;
-        return Character.isHighSurrogate(texto.charAt(limite - 1)) ? limite - 1 : limite;
+    private int corte() {
+        if (mensaje.length() - desde <= limite) return mensaje.length();
+        int fin = desde + limite;
+        int espacio = mensaje.lastIndexOf(' ', fin - 1);
+        if (espacio > desde + limite / 2) return espacio + 1;
+        return Character.isHighSurrogate(mensaje.charAt(fin - 1)) ? fin - 1 : fin;
     }
 
     private void enviar() {
-        String texto = mensajes.getFirst();
+        boolean interrumpir = turno != null;
         // Los gestos sucesivos cambian el texto, pero no prolongan la espera de un motor mudo.
-        if (turno == null || hablando) esperar(this::fallo, 6000);
+        if (!interrumpir || hablando) esperar(this::fallo, 6000);
         hablando = false;
         turno = Long.toString(++secuencia);
-        motor.decir(texto.substring(0, corte(texto)), turno);
+        hasta = corte();
+        motor.decir(mensaje.substring(desde, hasta), turno, interrumpir);
     }
 
     void inicio(String id) {
         if (turno == null || !turno.equals(id) || hablando) return;
         hablando = true;
-        esperar(this::fallo, 10000 + 300L * corte(mensajes.getFirst()));
+        esperar(this::fallo, 10000 + 300L * (hasta - desde));
         if (otroIdioma != avisado) {
             avisado = otroIdioma;
             if (avisado) sinVoz.run();
@@ -182,9 +194,8 @@ abstract class Locucion {
         Collections.swap(paquetes, 0, indice);
         indice = 0;
         reserva = -1;
-        String texto = mensajes.removeFirst();
-        int fin = corte(texto);
-        if (fin < texto.length()) mensajes.addFirst(texto.substring(fin));
-        if (!mensajes.isEmpty()) enviar();
+        desde = hasta;
+        if (desde == mensaje.length()) cambiarMensaje(pendiente);
+        if (mensaje != null) enviar();
     }
 }

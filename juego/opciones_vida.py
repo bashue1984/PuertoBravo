@@ -4,6 +4,24 @@ from .i18n import tr
 from .menus import Menu, Opcion
 
 
+def opciones_apoyo(si_no, D):
+    """Ajustes de ayuda vecinal y bienestar que comparten los menús de Vida."""
+    return [
+        si_no("avisos_ayuda", tr("Avisos de peticiones de ayuda"),
+              tr("Anuncia las peticiones cercanas y los encuentros de apoyo. Aunque desactives los avisos, puedes consultar Peticiones de ayuda en el inventario."), depende=D("vida_realista")),
+        si_no("caidas_cotidianas", tr("Caídas y torceduras al caminar"),
+              tr("Los peatones pueden sufrir caídas y torceduras. Desactivar esta opción evita nuevos accidentes al caminar. Puedes seguir ayudando a quienes ya se lesionaron."), depende=D("vida_realista")),
+        si_no("intervencion_patrullas", tr("Intervención de las rondas en las peticiones de ayuda"),
+              tr("Durante una guerra religiosa activa, una ronda inquisitorial o una brigada del sanatorio puede interferir en una consulta. Puedes pedir una revisión independiente."), depende=D("vida_realista")),
+        si_no("crisis_cotidianas", tr("Peticiones de apoyo emocional"),
+              tr("En la calle y dentro de edificios, alguien puede gritar o hablar a fragmentos. Abre Peticiones de ayuda en el inventario para buscar atención profesional o rezar las oraciones de la Estrella."), depende=D("vida_realista")),
+        si_no("influencias_hostiles", tr("Espíritus hostiles"),
+              tr("Un espíritu puede intentar controlar a alguien y obligarle a atacar. Es independiente de la salud mental. Puedes interrumpirlo desde Peticiones de ayuda. No ocurre en modo pacifista."), depende=D("vida_realista")),
+        si_no("discapacidades", tr("Discapacidades físicas y mentales"),
+              tr("Con vida realista, tú y los demás podéis tener una discapacidad desde el nacimiento o adquirirla más adelante. Desactivar esta opción suspende los efectos sin borrar el progreso."), depende=D("vida_realista")),
+    ]
+
+
 def por_tema(ops):
     """Cada opción pertenece a un solo tema. Las nuevas sin tema quedan en Vida cotidiana."""
     temas = (
@@ -31,7 +49,8 @@ def por_tema(ops):
          "justicia_carcel contactos_carcel contactos_carcel_favores trabajos_turbios juicios_orales juicios_revision "
          "informante_prensa informante_calle mercado_negro precios_receptador localizador_receptadores carcel_fuera"),
         (tr("Salud, envejecimiento y descanso"),
-         "ayudas_movilidad servicios_mayores cuerpo_cambia velocidad_edad brotes_ficticios brotes_delictivos enfermedades "
+         "avisos_ayuda caidas_cotidianas intervencion_patrullas "
+         "ayudas_movilidad servicios_mayores cuerpo_cambia velocidad_edad discapacidades crisis_cotidianas influencias_hostiles brotes_ficticios brotes_delictivos enfermedades "
          "farmacia_clinica sueno_calidad dormir_calle dormir_calle_riesgo dormir_calle_donde voces_interiores estres "
          "envejecer muerte_permanente muerte_permanente_relevo suenos_noche suenos_modo suenos_mundo suenos_pesadillas "
          "suenos_sin_logica suenos_cortes suenos_ruidos suenos_huella suenos_diario"),

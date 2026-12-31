@@ -39,6 +39,8 @@ public final class PuertoBravo extends Activity {
     private boolean activo, reloj, pendiente, panel, inicializando, caminar;
     private String locutor="";
     private JSONObject vista;
+    private String filaMenu="";
+    private int versionFoco;
     private AlertDialog ventana;
     private Gestos gestos;
     private ToqueDirecto mixto;
@@ -64,7 +66,6 @@ public final class PuertoBravo extends Activity {
     private TextView guia;
     private Button usarGestos;
     private final TecladoFisico tecladoFisico = new TecladoFisico(this::presentarControles, this::soltar);
-    private long protegerHasta;
     private final AccessibilityManager.TouchExplorationStateChangeListener ruta = valor -> {
         if(!valor && directo){
             directo=false;
@@ -95,14 +96,14 @@ public final class PuertoBravo extends Activity {
         pistaGestos.setVisibility(usaGestos() || libre?View.VISIBLE:View.GONE);
         if(libre)pistaGestos.setText(guiaMovimiento());
     }
-    void indicador(int indice,int cantidad,boolean movimiento){
+    int totalFilas(){return vista==null?0:vista.optInt("totalFilas");}
+    void indicador(String posicion,boolean movimiento){
         if(enPortada() || !usaGestos() || pistaGestos==null)return;
         if(movimiento){
             pistaGestos.setText(guiaMovimiento());
             return;
         }
-        String numero=cantidad>0?(indice+1)+" "+Idioma.t("of")+" "+cantidad+"  ·  ":"";
-        pistaGestos.setText(numero+Idioma.t("Swipe left or right. Double tap to choose. Swipe up for actions, down for back.")+
+        pistaGestos.setText(posicion+"  ·  "+Idioma.t("Swipe left or right. Double tap to choose. Swipe up for actions, down for back.")+
             (caminar?" "+Idioma.t("Hold still for movement."):""));
     }
     private String ayudaBotones(){
@@ -112,12 +113,13 @@ public final class PuertoBravo extends Activity {
         return Idioma.t("Top third. Swipe left or right with two fingers for radar. Double tap to mark. Triple tap for auto-walk or autopilot.")+" "+
             (vehiculos?Idioma.t("Middle third. Double tap to attack. Hold the second tap to keep firing.")+" "+
                 Idioma.t("Bottom third. Double tap to enter, break in or leave a vehicle.")+" "+
-                Idioma.t("While driving, swipe up with two fingers in the bottom third for autopilot, or down for the driving profile."):
+                Idioma.t("Driving, bottom third. Triple tap for a shift. Swipe with two fingers up for speed, down for driving style, left for windows or right for radio."):
                 Idioma.t("Below the top third, double tap to attack. Hold the second tap to keep firing."));
     }
     private String guiaMovimiento(){
+        if(admiteRadar())return Idioma.t("Start swipes below the top third to move. Hold one finger still for the phone.")+" "+Idioma.t("At the top, swipe with one finger to scan and two fingers up or down to change radar category.");
         return Idioma.t("Swipe to move. Keep your finger down to keep moving. Lift to stop.")+" "+
-            (admiteRadar()?guiaRadar(accesoVehiculo()):enHistoria()?Idioma.t("Double tap to attack. Hold the second tap to keep firing."):
+            (enHistoria()?Idioma.t("Double tap to attack. Hold the second tap to keep firing."):
              Idioma.t("Double tap for controls."))+" "+Idioma.t("Hold still for Quick actions.");
     }
     void avisoMovimiento(){leerControl(guiaMovimiento());}
@@ -126,10 +128,12 @@ public final class PuertoBravo extends Activity {
         String botones=directo && !explora()?ayudaBotones():
             Idioma.t("Swipe right or left through controls. Double tap anywhere to choose. Tap once to repeat. Drag slowly over a choice to hear it. Lift, then double tap to choose.");
         return botones+" "+Idioma.t("In menus, swipe up for Quick actions and down for Back.")+" "+portada+" "+
-            Idioma.t("Swipe to move. Keep your finger down to keep moving. Lift to stop.")+" "+
+            Idioma.t("Start swipes below the top third to move. Hold one finger still for the phone.")+" "+
+            Idioma.t("At the top, swipe with one finger to scan and two fingers up or down to change radar category.")+" "+
             guiaRadar(true)+" "+
-            Idioma.t("With two fingers, tap to interact. Outside the driving shortcuts, swipe up for Quick actions or down for Back. Below the top third, swipe left or right to target.")+" "+
-            Idioma.t("Hold still for Quick actions.")+" "+Idioma.t("Choose Controls for buttons. In Quick actions choose Movement to return.");
+            Idioma.t("Tap with two fingers to interact. In the middle, swipe two fingers up for Quick actions, down for Back or sideways to target.")+" "+
+            Idioma.t("Hold two fingers still at the top for GPS, in the middle for the mission objective or at the bottom for status.")+" "+
+            Idioma.t("Choose Controls for buttons. In Quick actions choose Movement to return.");
     }
     private String indicaciones(){
         if(explora())return Idioma.t("Use your screen reader to select controls.");
@@ -184,22 +188,37 @@ public final class PuertoBravo extends Activity {
             actualizarGuia();
             ultimo="Puerto Bravo. "+indicaciones();
         }
-        gestos.pantalla(raiz,enPortada()?null:acciones,null);
+        Button elegida=filaElegida();
+        gestos.pantalla(raiz,enPortada()?null:acciones,elegida);
         if(ventana!=null && ventana.isShowing())gestos.abrir(ventana.getWindow().getDecorView());
-        if(activo)hablar(enPortada()?ultimo:usaGestos()?Idioma.t("Spoken gestures.")+" "+gestos.etiqueta():ultimo);
+        if(activo && explora() && !panel && elegida!=null){
+            // Al mostrar de nuevo todas las filas, la elegida puede quedar fuera de pantalla.
+            elegida.post(()->{
+                if(!activo || panel || !explora() || elegida!=gestos.actual() ||
+                        !elegida.isAttachedToWindow() || !elegida.isShown())return;
+                elegida.requestRectangleOnScreen(new android.graphics.Rect(0,0,elegida.getWidth(),elegida.getHeight()),true);
+                if(!elegida.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS,null))
+                    hablar(gestos.etiqueta());
+            });
+        }else if(activo)hablar(enPortada()?ultimo:usaGestos()?Idioma.t("Spoken gestures.")+" "+gestos.etiqueta():ultimo);
     }
-    void leerControl(String texto){
-        protegerHasta=SystemClock.uptimeMillis()+2200;
-        hablar(texto);
-    }
+    void leerControl(String texto){hablar(texto);}
     void repetirMensaje(){leerControl(ultimo);}
     void instrucciones(){leerControl(ayudaGestos());}
-    void seleccionar(String clave){enviar("foco:"+clave.substring(5));}
+    private Button filaElegida(){
+        return acciones==null || filaMenu.isEmpty()?null:(Button)acciones.findViewWithTag(filaMenu);
+    }
+    boolean seleccionar(String clave){
+        // Al arrastrar, el motor mueve el cursor sin devolver una pantalla nueva.
+        if(!enviar("foco:"+clave.substring(5)))return false;
+        filaMenu=clave;
+        return true;
+    }
     // En el menú real, el motor lleva el cursor, la locución y el efecto de las flechas.
     // Los gestos de portada y de los cuadros Android usan su propio cursor.
     private boolean teclaMenu(String tecla){
         if(panel || !enHistoria() || inicializando || entrada!=null || vista==null || caminar)return false;
-        String fila=vista.optString("seleccion");
+        String fila=filaMenu;
         if(!fila.startsWith("fila:"))return false;
         int limite=fila.lastIndexOf(':');
         if(limite<=5)return false;
@@ -398,7 +417,7 @@ public final class PuertoBravo extends Activity {
         barra=pie=cruceta=null;
         pistaGestos=null;
         modo=""; reloj=false; pantalla=""; panel=false; inicializando=false;
-        pendiente=false; enCurso=0; firma=""; vista=null; entrada=null;
+        pendiente=false; enCurso=0; firma=""; vista=null; filaMenu=""; entrada=null;
         ui.removeCallbacks(pulso);
         raiz.removeAllViews();
         nuevaPagina();
@@ -544,7 +563,8 @@ public final class PuertoBravo extends Activity {
         enviar("inicio");
     }
     private boolean explora(){return lector.isEnabled() && lector.isTouchExplorationEnabled();}
-    private void hablar(String texto) {
+    private void hablar(String texto){hablar(texto,true);}
+    private void hablar(String texto,boolean interrumpir) {
         if(!activo || texto==null || texto.trim().isEmpty())return;
         boolean usarLector=explora();
         String siguiente=usarLector?"touch exploration":"Android TTS";
@@ -553,23 +573,43 @@ public final class PuertoBravo extends Activity {
             Log.i("PuertoBravo","Speech route: "+locutor);
         }
         if(usarLector) raiz.announceForAccessibility(texto);
-        else sonido.decir(texto,true);
+        else sonido.decir(texto,interrumpir);
     }
+    private static final double FOTOGRAMA_MS=1000.0/24;
+    private double proximoPulso;
     private final Runnable pulso=new Runnable(){
         @Override public void run(){
             if(!activo || modo.isEmpty() || !reloj)return;
             boolean calle=caminar && enHistoria();
-            if(!panel && !pendiente && enCurso==0)enviar(calle?"impulso":"tick");
-            ui.postDelayed(this,calle?40:75);
+            if(!calle || panel){
+                proximoPulso=0;
+                if(!panel && !pendiente && enCurso==0)enviar("tick");
+                ui.postDelayed(this,75);
+                return;
+            }
+            // Una entrada o el audio pueden ocupar el motor justo al vencer el
+            // plazo. Esperar a que quede libre sin perder otro fotograma entero.
+            if(pendiente || enCurso!=0){
+                ui.postDelayed(this,8);
+                return;
+            }
+            // Mismo ritmo que original._FOTOGRAMA. Los plazos absolutos evitan
+            // sumar el retraso de cada callback. Nunca encolar pulsos atrasados.
+            long ahora=SystemClock.uptimeMillis();
+            if(ahora-proximoPulso>FOTOGRAMA_MS/2)proximoPulso=ahora;
+            enviar("impulso");
+            proximoPulso+=FOTOGRAMA_MS;
+            ui.postAtTime(this,Math.round(proximoPulso));
         }
     };
-    private void enviar(String clave){
-        if(modo.isEmpty() || (inicializando && !clave.equals("inicio") && !clave.equals("pausa")))return;
+    private boolean enviar(String clave){
+        if(modo.isEmpty() || (inicializando && !clave.equals("inicio") && !clave.equals("pausa")))return false;
         final boolean tick=clave.equals("tick") || clave.equals("impulso");
         if(tick)pendiente=true;
-        if(enCurso>10 && !clave.startsWith("soltar:") && !clave.equals("pausa"))return;
+        if(enCurso>10 && !clave.startsWith("soltar:") && !clave.equals("pausa"))return false;
         enCurso++;
-        final int n=generacion;
+        if(clave.startsWith("foco:"))versionFoco++;
+        final int n=generacion, foco=versionFoco;
         final String tipo=modo, idioma=Idioma.codigo();
         Context ctx=getApplicationContext();
         MOTOR.execute(()->{
@@ -583,7 +623,7 @@ public final class PuertoBravo extends Activity {
                     enCurso--;
                     if(tick)pendiente=false;
                     if(clave.equals("inicio"))inicializando=false;
-                    if(dato!=null && !clave.equals("pausa"))actualizar(dato,tick?"tick":clave);
+                    if(dato!=null && !clave.equals("pausa"))actualizar(dato,tick?"tick":clave,foco!=versionFoco);
                 });
             } catch(Exception e){
                 Log.e("PuertoBravo","Offline mode failed: "+tipo,e);
@@ -597,13 +637,15 @@ public final class PuertoBravo extends Activity {
                 });
             }
         });
+        return true;
     }
-    private void actualizar(JSONObject v,String clave) {
+    private void actualizar(JSONObject v,String clave,boolean focoAnterior) {
         if(v.optBoolean("salir")){inicio();return;}
         if(v.has("reloj") && v.optBoolean("reloj")!=reloj){
             reloj=v.optBoolean("reloj");
             ui.removeCallbacks(pulso);
-            if(reloj && activo)ui.postDelayed(pulso,75);
+            proximoPulso=0;
+            if(reloj && activo)ui.postDelayed(pulso,v.optBoolean("calle")?Math.round(FOTOGRAMA_MS):75);
         }
         // Al volver con un panel abierto hay que restaurar el fondo en este único envío.
         // El menú no tiene reloj y no se repetirán los canales hasta que cambien.
@@ -631,10 +673,11 @@ public final class PuertoBravo extends Activity {
                 historial.add(texto);
             }
         }
-        boolean anunciar=!panel && !v.optBoolean("grabada") && !texto.isEmpty() && (!clave.equals("tick") || nueva ||
-            explora() || SystemClock.uptimeMillis()>=protegerHasta);
+        boolean anunciar=!panel && !v.optBoolean("grabada") && !texto.isEmpty();
+        // Los pulsos, las teclas soltadas y la sincronización del foco esperan el fin de la locución.
+        boolean interrumpir=!clave.equals("tick") && !clave.startsWith("soltar:") && !clave.startsWith("foco:");
         if(!v.has("opciones")){
-            if(anunciar)hablar(texto);
+            if(anunciar)hablar(texto,interrumpir);
             return;
         }
         JSONArray lista=v.optJSONArray("opciones");
@@ -652,6 +695,9 @@ public final class PuertoBravo extends Activity {
             entrada.setSelection(entrada.length());
         }
         boolean reconstruir=!id.equals(firma);
+        // El motor procesa las órdenes en serie. Una respuesta pendiente de la misma
+        // página no debe deshacer ni volver a leer una fila ya explorada con el dedo.
+        if(focoAnterior && !reconstruir && v.has("seleccion"))return;
         if(reconstruir){
             if(!panel)mixto.cancelar();
             firma=id;
@@ -687,15 +733,15 @@ public final class PuertoBravo extends Activity {
         boolean barrido=clave.startsWith("barrido:");
         boolean tecla=barrido || clave.startsWith("tecla:") || clave.startsWith("pagina:") ||
             clave.equals("norte") || clave.equals("sur") || clave.equals("este") || clave.equals("oeste");
-        boolean leerFoco=reconstruir || nueva || (tecla && v.has("seleccion"));
-        if(leerFoco){
-            Button elegida=null;
-            if(v.has("seleccion"))elegida=(Button)acciones.findViewWithTag(v.optString("seleccion"));
-            gestos.pantalla(raiz,acciones,elegida);
-        }
-        if(nueva && !escribir && explora())pagina.post(()->pagina.scrollTo(0,0));
+        String seleccion=v.optString("seleccion");
+        boolean leerFoco=reconstruir || nueva || (v.has("seleccion") && (tecla || !seleccion.equals(filaMenu)));
+        filaMenu=seleccion;
+        if(leerFoco)gestos.pantalla(raiz,acciones,filaElegida());
+        if(nueva && !escribir && explora())pagina.post(()->{
+            if(vista==v && explora() && !panel)pagina.scrollTo(0,0);
+        });
         if(!panel && navegacionHablada() && !v.optBoolean("grabada") && gestos.moviendo() && (cambioTipo || nueva)){
-            leerControl((anunciar?texto+" ":"")+guiaMovimiento());
+            hablar((anunciar?texto+" ":"")+guiaMovimiento(),interrumpir);
         }else if(!panel && !v.optBoolean("grabada") && navegacionHablada() && leerFoco && !gestos.moviendo()){
             String encabezado=(nueva && !texto.startsWith(t)?t+". ":"")+(anunciar?texto+" ":"");
             String pista=escribir?" "+Idioma.t("Choose a character, then Add. Find Submit to finish."):"";
@@ -703,8 +749,8 @@ public final class PuertoBravo extends Activity {
             Button actual=gestos.actual();
             boolean yaLeido=anunciar && v.has("seleccion") && (tecla || (actual!=null &&
                 texto.contains(actual.getText()) && texto.matches("(?s).* [0-9]+ "+Idioma.t("of")+" [0-9]+[.]?$")));
-            leerControl(encabezado+(yaLeido?"":gestos.etiqueta())+pista);
-        }else if(anunciar)hablar(texto);
+            hablar(encabezado+(yaLeido?"":gestos.etiqueta())+pista,interrumpir);
+        }else if(anunciar)hablar(texto,interrumpir);
     }
     private void aceptar(){
         if(entrada!=null)enviar("texto:"+entrada.getText());
@@ -863,7 +909,8 @@ public final class PuertoBravo extends Activity {
         if(panel && navegacionHablada())gestos.foco();
         else if(!panel)hablar(ultimo);
         ui.removeCallbacks(pulso);
-        if(reloj)ui.postDelayed(pulso,75);
+        proximoPulso=0;
+        if(reloj)ui.postDelayed(pulso,caminar && enHistoria()?Math.round(FOTOGRAMA_MS):75);
     }
     @Override protected void onDestroy(){
         generacion++;

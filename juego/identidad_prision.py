@@ -150,8 +150,10 @@ def acompanar_salida(p):
         q.ficha = dict(nombre=q.nombre, genero=q.genero, confianza=p.jus_confianza(ident), presentado=True)
         pid = clave(ident)
         relacion = p.j.relaciones.get(pid) or {}
+        # Los mismos valores de reserva del módulo. La ficha personal tiene la última palabra.
+        q.ficha.update(disponible=True, le_atraen="hm")
         if relacion.get("vinculo_penal") == "amor":
-            q.ficha.update(disponible=True, le_atraen="hm", interes=True)
+            q.ficha["interes"] = True
         q.ficha.update(r.pop("perfil_guardia", {}))
         charla.ficha(q)
         contacto = relacion.get("contacto")

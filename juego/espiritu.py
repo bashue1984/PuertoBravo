@@ -2,7 +2,7 @@
 import copy
 import uuid
 
-from . import ciclo_vida as C, doble_recompensa as R, espiritu_estado as E, infancia_diario as D
+from . import ciclo_vida as C, doble_recompensa as R, espiritu_estado as E, infancia_diario as D, discapacidad
 from . import progreso_protegido as PP, mundo_compartido as MC, posesion_estado as PE, familia_origen
 from .ajustes import Ajustes
 from .estado_infancia import activa as infancia_activa
@@ -86,6 +86,7 @@ class Espiritu(Subsistema):
         a["formas"][a["cuerpo"]].update(modo="espiritu", retorno=True)
         familia_origen.actualizar_trato(p)
         c = C.cuerpo(p)
+        discapacidad.entrar(c)
         c["muerto"] = False
         C.estado(p).pop("muerte_pendiente", None)
         for clave in ("agonia", "desaparecido", "muerte_pendiente"):
@@ -187,6 +188,7 @@ class Espiritu(Subsistema):
                     familiar.update(cuerpo=cuerpo_viejo, muerto=True, jugador=False)
         a["vidas"][viejo]["cuerpo"] = copy.deepcopy(cuerpo_viejo)
         nuevo = C.nuevo_cuerpo(p, edad_nueva())
+        discapacidad.renovar(cuerpo_viejo, nuevo)
         if p.truco("legado_epocas") and isinstance(cuerpo_viejo.get("magia"), dict):
             nuevo["magia"] = copy.deepcopy(cuerpo_viejo["magia"])
         fusion = cuerpo_viejo.get(PP.FUSION)

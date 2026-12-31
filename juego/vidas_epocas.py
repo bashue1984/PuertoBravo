@@ -10,7 +10,7 @@ from .historia_ajustes import numero
 PRESENTE = "presente"
 PASADO = "1929"
 COMUNES = ("alma", "doble_jugador", "presente_desde") + MC.CLAVES
-TRUCOS_COMUNES = ("activos", "marcada", "avisado", "usos")
+TRUCOS_COMUNES = ("activos", "marcada", "avisado", "usos", "gestion_manual")
 
 
 def epoca(p, mapa=None):

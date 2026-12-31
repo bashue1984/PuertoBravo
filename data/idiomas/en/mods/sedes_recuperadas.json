@@ -1,5 +1,10 @@
 {
   "textos": {
+    "Esta base ya no está disponible.": "This base is no longer available.",
+    "Marcar la entrada de la base en el GPS": "Mark the base entrance on GPS",
+    "La base sigue en pie. Intenta dar el golpe en la entrada para ocuparla si la banda sigue deshecha.": "The building is still there. Try the raid again at the entrance to take it over if the gang is still shattered.",
+    "Ocupar esta base sin combatir. {n} plazas, {e} euros cada medianoche": "Take over this base without a fight. {n} places, {e} euros due each midnight",
+    "Te quedas con el edificio, sin conquistar el barrio ni cobrar por un asalto. Dentro puedes convertirlo en base militar.": "Claim the building without taking the neighbourhood or collecting raid pay. Once inside, you can designate it as a military base.",
     "Puerto Bravo está en pausa. Cierra Frente Sonoro para volver a la base.": "Puerto Bravo is paused. Close Frente Sonoro to return to the base.",
     "Frente Sonoro no terminó normalmente. Ya puedes continuar en Puerto Bravo.": "Frente Sonoro closed unexpectedly. You can keep playing Puerto Bravo.",
     "Esta base militar ya no está disponible.": "This military base is no longer available.",

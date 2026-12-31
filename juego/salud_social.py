@@ -3,7 +3,7 @@ import hashlib
 import math
 import random
 
-from . import ciclo_vida as C, espiritu_estado as E, proteccion_jugador as PJ
+from . import ciclo_vida as C, espiritu_estado as E, proteccion_jugador as PJ, discapacidad
 from . import familia_cuidados as F, necesidades_npc as N, trucos_robo
 from . import estres_personas as EP, nucleo_estado as NE, sanatorios_datos
 from . import fuego_silvestre, pacifismo, posesion_estado, produccion_catalogo
@@ -114,7 +114,7 @@ class SaludSocial(Subsistema):
         return True
 
     def movilidad(self, q=None):
-        salida = 1.
+        salida = discapacidad.movilidad(self.p, q)
         for ident, a in self.afecciones(q).items():
             d = self.definicion(ident)
             if d is None:
@@ -293,15 +293,7 @@ class SaludSocial(Subsistema):
             return False
         hospital = any(l.tipo == "hospital" and (F._aqui(p, l) if q is None else q.dist(l.x, l.y) <= 3)
                        for l in p.mundo.lugares.values())
-        for ident, a in list(self.estado(q)["afecciones"].items()):
-            d = self.definicion(ident)
-            if hospital and d is not None and d.get("genetica"):
-                del self.estado(q)["afecciones"][ident]
-                self.estado(q).setdefault("curadas", []).append(ident)
-                continue
-            a["medicada"] = p.dia + max(1, AJ.entero("tratamiento_dias"))
-            a["severidad"] = max(0., numero(a.get("severidad")) - 30)
-        C.curar(p, q)
+        self.atender_afecciones(q, hospital=hospital)
         if q is None:
             p.sis.salud.curar(hablar=False)
             p.sis.heridas.curar(todo=True)
@@ -312,6 +304,26 @@ class SaludSocial(Subsistema):
         elif hasattr(q, "salud"):
             q.salud = max(q.salud, 100)
         return True
+
+    def atender_afecciones(self, q, hospital=False):
+        """Consulta sanitaria sin cobros ni curación de heridas."""
+        p = self.p
+        if not self.activo():
+            return False
+        cuerpo = C.cuerpo(p, q)
+        if cuerpo.get("muerto") or cuerpo.get("desaparecido"):
+            return False
+        s = self.estado(q)
+        atendida = bool(s["afecciones"])
+        for ident, a in list(s["afecciones"].items()):
+            d = self.definicion(ident)
+            if hospital and d is not None and d.get("genetica"):
+                del s["afecciones"][ident]
+                s.setdefault("curadas", []).append(ident)
+                continue
+            a["medicada"] = p.dia + max(1, AJ.entero("tratamiento_dias"))
+            a["severidad"] = max(0., numero(a.get("severidad")) - 30)
+        return C.curar(p, q) or atendida
 
     def _al_dia(self, dia):
         p = self.p
@@ -394,7 +406,8 @@ class SaludSocial(Subsistema):
     def descripcion(self, q=None):
         nombres = [tr(d["nombre"]) for ident in self.afecciones(q)
                    if (d := self.definicion(ident)) is not None]
-        return tr("Afecciones: {lista}.").format(lista=", ".join(nombres)) if nombres else tr("Sin afecciones activas.")
+        texto = tr("Afecciones: {lista}.").format(lista=", ".join(nombres)) if nombres else tr("Sin afecciones activas.")
+        return " ".join(filter(None, (texto, discapacidad.descripcion(self.p, q))))
 
     def opciones_lugar(self, l):
         p = self.p

@@ -6,10 +6,14 @@ from .i18n import tr
 from . import defensa_propia, trucos_robo, inventario_npc, posesion_estado
 
 
+def animal(q):
+    return q.tipo in ("perro_policia", "perro", "animal", "bestia")
+
+
 def soltar(p, q, *, atropello=False):
     """La misma baja física genera su botín una vez; no concede crédito de combate."""
     if (not q.muerto or getattr(q, "_botin_caida_soltado", False)
-            or q.tipo in ("aliado", "perro") or getattr(q, "inofensivo", False)
+            or q.tipo == "aliado" or animal(q) or getattr(q, "inofensivo", False)
             or getattr(q, "deportivo", False)):
         return False
     if p.sis.nucleo.conservar_bienes(q):

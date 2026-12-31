@@ -1,6 +1,6 @@
 """Menús del juego: principal, pausa, opciones, móvil, lugares, tiendas, casino y guardado."""
 from .i18n import tr
-from . import salidas
+from . import ANIO, AUTOR, CAFE, FALLOS, MASTODON, VERSION, WEB, salidas
 from . import ediciones_frente, magia, maquinas_limpieza, materiales_inventario, menus_equipo_fs, pacifismo
 import json
 import math
@@ -77,7 +77,6 @@ def principal(app):
 
 def acerca(app):
     """Versión, autor, licencia, enlaces y la invitación a un café."""
-    from . import ANIO, AUTOR, CAFE, FALLOS, MASTODON, VERSION, WEB
 
     def abrir(url, que):
         def hacer():
@@ -446,19 +445,54 @@ def menu_armas(p, al_elegir=None):
             al_elegir()
 
     def elegir(ident):
+        if not vigente():
+            return
         if ident == "punos":
-            return lambda: combate_sin_armas.menu(p, al_elegir=cerrar_menus) if vigente() else None
-        def f():
-            if not vigente():
+            return combate_sin_armas.menu(p, al_elegir=cerrar_menus)
+        cerrar_menus()
+        if app.partida is p and p.j is j:
+            p.elegir_arma(ident)
+
+    def mismo_grimorio():
+        return (app.partida is p and p.j is j and p.mundo is mundo
+                and j.comunidad.ciclo_vida.get("jugador") is cuerpo)
+
+    def abrir_hechizos():
+        if not vigente() or not mismo_grimorio():
+            return
+        fallo = None
+
+        def cambiar(ident, delta):
+            nonlocal fallo
+            fallo = ident if delta > 0 else None
+
+        def preparar(ident):
+            if app.pila[-2:] != [m, sub] or not mismo_grimorio() or ident not in magia.aprendidos(p):
                 return
-            if ident in magia.IDS and (mundo is not p.mundo or cuerpo is not j.comunidad.ciclo_vida.get("jugador")
-                                       or ident not in magia.aprendidos(p)):
-                return
-            cerrar_menus()
-            if app.partida is p and p.j is j:
-                p.elegir_arma(ident)
-        return f
-    ops = []
+            app.cerrar(sub)
+            elegir(ident)
+            if mismo_grimorio() and j.arma == ident:
+                p._percance_magia = magia.firma(p, ident) if fallo == ident and magia.dominio(p, ident) == 100 else None
+
+        disponibles = magia.aprendidos(p)
+        filas = []
+        for ident in disponibles:
+            a = magia.ficha(p, ident)
+            texto = a["nombre"] + (tr(", en la mano") if ident == j.arma else "")
+            ajuste = None
+            if magia.dominio(p, ident) == 100:
+                ajuste = lambda delta, ident=ident: cambiar(ident, delta)
+            filas.append(Opcion(lambda ident=ident, t=texto: t + (tr(", fallo deliberado") if fallo == ident else ""),
+                                lambda ident=ident: preparar(ident), ajuste=ajuste, ayuda=magia.ayuda(a, p) + " " + magia.controles()))
+        if not filas:
+            filas.append(Opcion(tr("En este momento no tienes hechizos disponibles."), ayuda=magia.controles()))
+        sub = Menu(app, tr("Hechizos"), filas)
+        if j.arma in disponibles:
+            sub.i = disponibles.index(j.arma)
+        app.abrir(sub)
+
+    ops = [Opcion(tr("Hechizos"), abrir_hechizos,
+                  ayuda=tr("Abre la lista de hechizos disponibles. Intro prepara uno. F1 explica su efecto y su coste."))]
     for ident in p.orden_armas:
         if ident in j.armas and not p.armas_d[ident].get("origen_fs"):
             a = combate_sin_armas.arma(p, p.armas_d[ident]) if ident == "punos" else p.armas_d[ident]
@@ -473,13 +507,8 @@ def menu_armas(p, al_elegir=None):
                 t += tr(', {v} disparos').format(v=(j.armas[ident]['cargador'] + j.armas[ident]['reserva']))
             elif a["tipo"] == "defensa":
                 t += ", " + municion_txt(a, j.armas[ident])
-            ops.append(Opcion(t + ", " + ficha_corta(a) + (tr(", en la mano") if ident == j.arma else ""), elegir(ident), ayuda=ayuda_arma(a)))
-    fisicas = [i for i in p.orden_armas if i in j.armas and not p.armas_d[i].get("origen_fs")]
-    hechizos = magia.aprendidos(p)
-    for ident in hechizos:
-        a = magia.ficha(p, ident)
-        texto = a["nombre"] + (tr(", en la mano") if ident == j.arma else "")
-        ops.append(Opcion(texto, elegir(ident), ayuda=magia.ayuda(a) + " " + magia.controles()))
+            texto = t + ", " + ficha_corta(a) + (tr(", en la mano") if ident == j.arma else "")
+            ops.append(Opcion(texto, lambda ident=ident: elegir(ident), ayuda=ayuda_arma(a)))
     ops += maquinas_limpieza.opciones_productos(p, cerrar_menus)
     ops += menus_equipo_fs.opcion(p, al_elegir=cerrar_menus)
     if p.datos.get("coleccion_frente"):
@@ -500,5 +529,4 @@ def menu_armas(p, al_elegir=None):
                          ayuda=tr("Intro marca el objeto y abre la selección. Confirma después o cancela con Escape."))
 
     m = Menu(app, tr("Tus armas"), filas, intro=tr("Intro para empuñar. F1 describe el arma: daño, alcance, cadencia y precisión"))
-    m.i = next((k for k, i in enumerate(fisicas + hechizos + maquinas_limpieza.productos(p)) if i == j.arma), 0)
     app.abrir(m)

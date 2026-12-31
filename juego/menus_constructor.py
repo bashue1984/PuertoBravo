@@ -6,7 +6,7 @@ import pygame
 from . import acceso_propietarios
 from .i18n import tr
 from .ajustes import quien_es
-from .menus import Menu, Opcion, EntradaTexto
+from .menus import Menu, Opcion, EntradaTexto, _es_salida
 from . import constructor as C, implementos_obra, maquinaria_obra
 
 
@@ -614,25 +614,14 @@ def opciones_lugar(p, l, menu):
     if C.puede_esconderse(p, l):
         extra.insert(0, Opcion(tr("Esconderte en el cuarto secreto"), lambda: (_al_juego(p), C.esconderse(p, l)), callado=True,
                                ayuda=tr("Con hasta {n} estrellas de búsqueda. Pasan unas horas y dejan de buscarte.").format(n=C.AJ.entero("escondite_estrellas"))))
-    from .menus import SALIDAS
     fuente = menu._fuente
-    base = list(fuente() if callable(fuente) else fuente)
-    textos_base = {o.texto for o in base}
-    # Opciones que otros menús del lugar acaban de añadir (lavadora, terapia, agua de la fuente...): al envolver la
-    # fuente para refrescar no se pueden perder.
-    previas = [o for o in menu.opciones if o.texto not in textos_base and not o.texto.startswith(SALIDAS)]
 
     def ops():
         lista = list(fuente() if callable(fuente) else fuente)
         textos = {o.texto for o in lista}
-        pos = len(lista) - 1 if lista and lista[-1].texto.startswith(SALIDAS) else len(lista)
-        din = []
-        for o in previas:
-            if o.texto not in textos:
-                din.append(o)
-                textos.add(o.texto)
+        pos = len(lista) - 1 if lista and _es_salida(lista[-1]) else len(lista)
         nuevas = [o for o in extra if o.texto not in textos]
-        return lista[:pos] + din + nuevas + lista[pos:]
+        return lista[:pos] + nuevas + lista[pos:]
     menu._fuente = ops
     menu.refrescar(False)
 

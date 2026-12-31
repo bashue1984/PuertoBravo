@@ -2,7 +2,7 @@
 import math
 import pygame
 from .i18n import tr
-from . import pacifismo, pactos_penal
+from . import consumibles, pacifismo, pactos_penal
 from .menus import Menu, Opcion
 
 
@@ -13,11 +13,7 @@ def tiempo(con_ganzua):
 def gastar(p, con_ganzua):
     if pacifismo.avisar(p):
         return False
-    if con_ganzua:
-        if p.j.objetos.get("ganzua", 0) <= 0:
-            return False
-        p.j.objetos["ganzua"] -= 1
-    return True
+    return not con_ganzua or consumibles.usar(p, "ganzua")
 
 
 class Intento(Menu):

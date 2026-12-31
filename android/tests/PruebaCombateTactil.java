@@ -104,7 +104,22 @@ public final class PruebaCombateTactil extends CombateTactil {
         barridoCalle(199, 0, 75, true);
         barridoCalle(20, 0, -70, true);
         barridoCalle(20, 60, 0, true);
-        comprobar("PILOTO", "PERFIL_PILOTO", "OBJETIVO", "ATRAS", "RAPIDAS", "RADAR_SIGUIENTE");
+        comprobar("VELOCIDAD", "PERFIL_PILOTO", "VENTANILLAS", "ATRAS", "CATEGORIA_ANTERIOR", "RADAR_SIGUIENTE");
+        barridoCalle(225, 75, 0, true);
+        barridoCalle(85, 0, 70, false);
+        comprobar("RADIO", "CATEGORIA_SIGUIENTE");
+        toqueCalle(210, true);
+        toqueCalle(225, true);
+        esperar(250);
+        comprobar();
+        toqueCalle(220, true);
+        esperar(550);
+        comprobar("TURNO");
+        toqueCalle(235, true);
+        toqueCalle(225, true);
+        cancelar();
+        esperar(500);
+        comprobar();
         barridoCalle(220, 0, -70, false);
         barridoCalle(222, 0, 70, false);
         barridoCalle(220, 0, 0, true);
@@ -220,7 +235,7 @@ public final class PruebaCombateTactil extends CombateTactil {
         dos(80, 10, 40);
         dos(0, -80, 100);
         dos(0, 0, 100);
-        comprobar("RADAR_ANTERIOR", "RADAR_SIGUIENTE", "OBJETIVO", "RAPIDAS", "INTERACTUAR");
+        comprobar("RADAR_ANTERIOR", "RADAR_SIGUIENTE", "OBJETIVO", "CATEGORIA_ANTERIOR", "INTERACTUAR");
         tocar(30);
         tocar(35);
         esperar(439);
@@ -252,7 +267,31 @@ public final class PruebaCombateTactil extends CombateTactil {
         comprobar("-space");
         iniciar(40, 50, ahora, 100);
         mover(100, 50, ahora, true);
-        comprobar("+right", "-right");
+        comprobar("MIRAR_DERECHA");
+        for (int[] d : new int[][] {{0, -90}, {0, 90}, {-90, 0}}) {
+            iniciar(40, 50, ahora, 100, true, true);
+            mover(40 + d[0], 50 + d[1], ahora, false);
+            esperar(800);
+            mover(40 + d[0], 50 + d[1], ahora, true);
+        }
+        comprobar("MIRAR_FRENTE", "MIRAR_DETRAS", "MIRAR_IZQUIERDA");
+        iniciar(40, 150, ahora, 100, true, false);
+        esperar(700);
+        mover(40, 150, ahora, true);
+        comprobar("TELEFONO");
+        for (int py : new int[]{50, 150, 250}) {
+            iniciar(40, py, ahora, 100, true, false);
+            dosDedos(50, py);
+            esperar(720);
+            mover(50, py, ahora, true);
+        }
+        comprobar("GPS", "MISION", "ESTADO");
+        iniciar(40, 150, ahora, 100, true, false);
+        dosDedos(50, 150);
+        mover(50, 20, ahora, false);
+        esperar(800);
+        mover(50, 20, ahora, true);
+        comprobar("RAPIDAS");
 
         probarVehiculo();
         // El paseo se mueve por pasos y no tiene disparador.

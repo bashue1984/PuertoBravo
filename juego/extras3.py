@@ -177,7 +177,8 @@ class Extras3:
         if j.perro_hambre < 15:
             self.decir(tr('{perro} huele el pienso y no lo quiere: no tiene hambre.').format(perro=(j.perro)), True)
             return
-        j.objetos["pienso"] -= 1
+        if not self.truco("consumibles_infinitos"):
+            j.objetos["pienso"] -= 1
         antes = self.perro_asustado()
         j.perro_hambre = max(0.0, j.perro_hambre - 60.0)
         j.perro_confianza = min(100.0, j.perro_confianza + 25.0)

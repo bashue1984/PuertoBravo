@@ -1,7 +1,7 @@
 {
   "textos": {
     "Fusión de armadura": "Hợp nhất giáp",
-    "Al activarlo, tu cuerpo conserva el mayor blindaje que lleves o consigas. No se suman piezas repetidas. Desde 100, el blindaje es infinito, pero aún puedes perder salud. Si desactivas el truco, el blindaje se gasta normalmente. Al reactivarlo recuperas el máximo guardado para ese cuerpo. Solo en solitario.": "Khi bật mã này, cơ thể bạn giữ mức giáp cao nhất mà bạn đang có hoặc nhận được. Vật phẩm trùng lặp không cộng dồn. Từ 100 trở lên, giáp là vô hạn nhưng bạn vẫn có thể mất máu. Tắt mã để giáp hao mòn như bình thường. Bật lại để khôi phục mức giáp cao nhất đã lưu cho cơ thể này. Chỉ dùng khi chơi một mình.",
+    "Cada modelo de armadura, ropa, calzado o complemento que te pongas suma su blindaje una vez por cuerpo. Las prendas sin blindaje suman un punto. Al mejorar una pieza solo sumas la diferencia. Desde 100 tienes una reserva infinita, pero aún puedes perder salud. Al desactivarlo vuelves al equipo normal. Al reactivarlo recuperas el total guardado. Solo en solitario.": "Với mỗi cơ thể, từng mẫu giáp, quần áo, giày dép hoặc phụ kiện bạn mặc sẽ cộng điểm giáp một lần. Trang phục không có giáp cộng một điểm. Khi nâng cấp một món đồ, bạn chỉ nhận thêm phần chênh lệch. Từ 100 điểm trở lên, bạn có giáp vô hạn nhưng vẫn có thể mất máu. Tắt mã để trở lại trang bị bình thường. Bật lại để khôi phục tổng điểm đã lưu. Chỉ áp dụng khi chơi đơn.",
     " [fusionado]": " [đã hợp nhất]",
     " [fusionado, infinito]": " [đã hợp nhất, vô hạn]"
   }

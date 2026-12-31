@@ -3,6 +3,10 @@
     {
       "id": "salud_social",
       "genetica_pct": 3,
+      "discapacidad_nacer_pct": 3,
+      "discapacidad_anual_pct": 0.4,
+      "movilidad_nivel_pct": 12,
+      "estres_nivel_pct": 5,
       "fumadores_pct": 15,
       "colilla_encendida_pct": 2,
       "compra_inflamable_pct": 5,

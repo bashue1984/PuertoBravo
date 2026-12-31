@@ -16,7 +16,7 @@ pruebas_crimen); qué pruebas deja cada suceso, en la sección sucesos_crimen. U
 (campo «camara» del lugar).
 """
 from . import traje_sigilo_estado as TS
-from . import pacifismo
+from . import consumibles, pacifismo
 from .i18n import tr
 import math
 import random
@@ -74,7 +74,8 @@ class PruebasCrimen:
         if "huellas" in s["pruebas"]:
             if self.j.objetos.get("guantes", 0) > 0:
                 guantes = AJ.frase("frases_guantes")
-                if AJ("guantes_desgaste") and not self.truco("disfraces_duraderos") and random.random() * 100 < AJ("guantes_desgaste"):
+                if (AJ("guantes_desgaste") and not self.truco("disfraces_duraderos") and not consumibles.conservar(self)
+                        and random.random() * 100 < AJ("guantes_desgaste")):
                     self.j.objetos["guantes"] -= 1
                     if self.j.objetos["guantes"] <= 0:
                         self.j.objetos.pop("guantes", None)

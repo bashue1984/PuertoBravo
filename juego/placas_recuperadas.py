@@ -84,6 +84,32 @@ def devolver_nucleo(p, pl):
     return bool(nombre and _entrega(p, pl, nombre))
 
 
+def recoger_en_modulo(p, sala):
+    """El guardia custodia lo que queda en el suelo. No pasa por el inventario del jugador."""
+    if (p.objetos is not sala.objetos or getattr(p, "_combate_interior", None) is not sala
+            or not NE.miembros(p) or not NE.local(p) or p.transicion or p.j.salud <= 0
+            or p.truco("conservar_placas") or espiritu.observador(p) or posesion_estado.activa(p)):
+        return
+    placas = [o for o in p.objetos if o.tipo == "placa_policia" and not getattr(o, "recogido", False)
+              and not getattr(o, "_placa_recogida", False) and not getattr(o, "_recogido_por_vecino", False)]
+    if not placas or not p.sup_placa_activa():
+        return
+    guardia = next((q for q in sala.gente if getattr(q, "prision_guardia", False)
+                    and not q.hostil and sala.disponible(q) and NE.miembro(p, q)), None)
+    if guardia is None:
+        return
+    # No atribuir una recogida ni alterar pruebas, cargos o confianza del protagonista.
+    for o in placas:
+        o.recogido = o._placa_recogida = o._recogido_por_vecino = True
+        p.objetos.remove(o)
+        if o.canal:
+            o.canal.parar()
+    p.son("recoger", cat="interfaz")
+    texto = (tr("{nombre} recoge una placa del suelo.") if len(placas) == 1
+             else tr("{nombre} recoge {n} placas del suelo."))
+    p.decir(texto.format(nombre=guardia.nombre, n=len(placas)), True)
+
+
 def _entrega(p, pl, nombre=None):
     # Retirar el lote antes del primer sonido o aviso. Un segundo Intro, o una
     # conversación pendiente con otro agente, ya no puede cobrarlo de nuevo.

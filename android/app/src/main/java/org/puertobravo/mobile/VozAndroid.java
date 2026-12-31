@@ -140,12 +140,13 @@ final class VozAndroid extends Locucion {
             });
         }
 
-        @Override public void decir(String texto, String id) {
+        @Override public void decir(String texto, String id, boolean interrumpir) {
             pendiente = id;
             hilo.execute(() -> {
                 if (!id.equals(pendiente)) return;
                 try {
-                    if (voz.speak(texto, TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.SUCCESS) return;
+                    int modo = interrumpir ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD;
+                    if (voz.speak(texto, modo, null, id) == TextToSpeech.SUCCESS) return;
                 } catch (RuntimeException e) {
                     Log.w(TAG, "El motor no pudo iniciar la lectura");
                 }

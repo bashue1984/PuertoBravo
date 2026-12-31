@@ -19,6 +19,7 @@ from .necesidades import HAMBRE_POR_MINUTO, SUENO_POR_MINUTO, AJ
 from . import realismo
 from . import sucesion_laboral
 from . import realismo_npc
+from . import caidas_cotidianas as caidas
 from . import justicia_npc, policia_personal
 from . import trucos_robo
 from . import reacciones_derrota
@@ -26,7 +27,7 @@ from . import sistemas, posesion_estado as PE, inventario_npc, nucleo_banda as N
 
 CAMPOS = ("hambre", "sed", "sueno", "suciedad")
 CAMPOS_NPC = CAMPOS + ("ganas_bano",)
-_EXTRAS = ("cafeina", "desgaste_armas", "desaparecido", "equipo_especial", "cuerpo_recolectado", "lesion_npc", "tr_bolsillo", "tr_robo_tomado", "tr_atacante", "agresor", "provocado", "dinero",
+_EXTRAS = ("crisis_cotidiana", "caida_cotidiana", "cafeina", "desgaste_armas", "desaparecido", "equipo_especial", "cuerpo_recolectado", "lesion_npc", "tr_bolsillo", "tr_robo_tomado", "tr_atacante", "agresor", "provocado", "dinero",
            "atracado", "_atraco_pagado", "_atraco_rechazado", "ciclo_vida", "_vida_social_id", "plaga_criminal", "plaga_denunciada", "control_actor", "ficha", "policia_pacifico")
 _BASE = ("tipo", "nombre", "arma", "salud", "hostil", "estado", "tag", "bloque", "u", "sentido",
          "vel", "activo", "avisado", "banda", "punteria", "provocado", "inofensivo", "tono")
@@ -135,7 +136,7 @@ def factor_paso(p, q):
         return 1.0
     return ((.88 if _num(getattr(q, "hambre", 0)) >= 82 else 1)
             * (.88 if _num(getattr(q, "sed", 0)) >= 85 else 1)
-            * (.85 if _num(getattr(q, "sueno", 0)) >= 85 else 1))
+            * (.85 if _num(getattr(q, "sueno", 0)) >= 85 else 1) * caidas.factor_paso(p, q))
 
 
 def factor_punteria(p, q):
@@ -174,6 +175,7 @@ def descripcion(p, q):
     estres = " ".join(x for x in (EP.descripcion(p, q), p.sis.apoyos_movilidad.descripcion(q)) if x)
     if not activo(p):
         return " " + estres if estres else ""
+    estres = " ".join(filter(None, (estres, caidas.descripcion(p, q))))
     numeros = {k: int(min(100, max(0, _num(getattr(q, k, 0))))) for k in CAMPOS_NPC}
     texto = tr("Hambre {hambre} de 100; sed {sed} de 100; sueño {sueno} de 100; suciedad {suciedad} de 100.").format(**numeros)
     if bano.modo(p) != "no":
@@ -583,6 +585,7 @@ def _cuerpo(p, q, minutos):
     if ritmo > 0 and not accion and (q.hambre >= 45 or q.sed >= 45) and q.necesidades_lugar:
         nevera_familiar.residente(p, q)
     SC.avanzar_npc(p, q, ritmo, dormido, accion)
+    caidas.avanzar(p, q, minutos)
     if a.get("fase") == "camino" and a.get("necesidad") == "ganas_bano" and (not q.ganas_bano or not SC.activo_npc(p, q)):
         interrumpir(p, q)
     if libre_necesidades:
@@ -617,11 +620,15 @@ def avanzar(p, minutos, catchup=False):
         for q in gente:
             if not humano(q):
                 continue
-            if catchup and vueltas < 96:
+            # Durante una actividad compartida conserva el destino y la ruta.
+            # El hambre, la sed y el resto de su cuerpo sí avanzan.
+            if catchup and vueltas < 96 and not getattr(q, "_cuidados_compartidos", False):
                 persona(p, q, tramo * 2, salto=True, sin_ofertas=sin_ofertas)
             _cuerpo(p, q, tramo)
         restante -= tramo
         vueltas += 1
+    from . import ayuda_bano
+    ayuda_bano.pasar(p, gente, _num(minutos))
 
 
 def avanzar_fisiologia(p, minutos, personas):
@@ -741,7 +748,8 @@ def cargar_persona(q, d):
     reacciones_derrota.cargar_persona(q, d)
     if not isinstance(d, dict):
         return
-    for k in ("cafeina", "desgaste_armas", "desaparecido", "equipo_especial", "cuerpo_recolectado"):
+    q.__dict__.pop("_trayecto_caida", None)
+    for k in ("crisis_cotidiana", "caida_cotidiana", "cafeina", "desgaste_armas", "desaparecido", "equipo_especial", "cuerpo_recolectado"):
         if k not in d:
             q.__dict__.pop(k, None)
     for k in CAMPOS_NPC:
@@ -769,7 +777,7 @@ def cargar_persona(q, d):
             q.necesidades_lugar = q.necesidades_mapa = None
             return
         if a["fase"] not in ("volver", "salir"):
-            if oferta.get("accion") not in ("comer", "fuente", "dormir", "descansar", "ducha", "lavarse"):
+            if oferta.get("accion") not in ("comer", "fuente", "dormir", "descansar", "ducha", "lavarse", "bano"):
                 q.necesidades_npc = {}
                 q.necesidades_lugar = q.necesidades_mapa = None
                 return
@@ -793,7 +801,8 @@ def guardar(p, actores=None, mapa=None, actor_vista=False):
     actor_vista = actor_vista or p.mundo.id in getattr(p.j.posesion, "mundos", {})
     gente = list(actores) if actores is not None else list(globals()["actores"](p))
     if not local(p) or not (activo(p) or getattr(p, "_necesidades_npc", None) or any(
-            getattr(q, "lesion_npc", None) or getattr(q, "ciclo_vida", None) or getattr(q,"equipo_especial",None)
+            getattr(q, "crisis_cotidiana", None) or getattr(q, "caida_cotidiana", None)
+            or getattr(q, "lesion_npc", None) or getattr(q, "ciclo_vida", None) or getattr(q,"equipo_especial",None)
             or getattr(q, "_risa_derrota_consumida", False) is True or _num(getattr(q, "t_gas", 0)) > 0 for q in gente)):
         return None
     e = _estado(p)
@@ -838,11 +847,12 @@ def cargar(p, d):
     rutinas = getattr(getattr(p, "sis", None), "rutinas_vehiculos", None)
     if rutinas is not None:
         rutinas.invalidar()
-    p.__dict__.pop("_necesidades_npc", None)
+    for campo in ("_necesidades_npc", "_minutos_bano_social", "_revisar_ayuda_bano", "_aviso_ayuda_bano", "_siguiente_crisis_calle"):
+        p.__dict__.pop(campo, None)
     for q in actores(p):
         for k in CAMPOS_NPC:
             setattr(q, k, 0.0)
-        for k in ("necesidades_id", "cafeina", "desgaste_armas", "_invitacion_calle", "necesidades_ayuda_dia", "necesidades_compras", "lesion_npc", "_necesidades_banda_cargada", "ciclo_vida", "_vida_social_id", "plaga_criminal", "plaga_denunciada", "equipo_especial", "cuerpo_recolectado", "_risa_derrota_consumida", "t_gas", "control_actor"):
+        for k in ("necesidades_id", "crisis_cotidiana", "caida_cotidiana", "_trayecto_caida", "cafeina", "desgaste_armas", "_invitacion_calle", "necesidades_ayuda_dia", "necesidades_compras", "lesion_npc", "_necesidades_banda_cargada", "ciclo_vida", "_vida_social_id", "plaga_criminal", "plaga_denunciada", "equipo_especial", "cuerpo_recolectado", "_risa_derrota_consumida", "t_gas", "control_actor"):
             q.__dict__.pop(k, None)
         q.necesidades_npc = {}
         q.necesidades_lugar = q.necesidades_mapa = None

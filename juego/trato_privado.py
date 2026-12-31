@@ -2,14 +2,15 @@
 import random
 import uuid
 
-from . import charla, higiene_citas, delitos_peatones, equipo_especial, estres_personas, justicia_npc, noches
+from . import charla, higiene_citas, delitos_peatones, equipo_especial, estres_personas, justicia_npc, noches, nucleo_estado
 from .i18n import tr
 from .menus import Opcion
 
 
 def _libre(p, q):
     return (q in p.personas and q.salud > 0 and not q.muerto and not q.hostil
-            and not delitos_peatones.protegido(p, q) and not equipo_especial.incapacitado(p, q)
+            and not delitos_peatones.por_edad_o_familia(p, q) and not equipo_especial.incapacitado(p, q)
+            and (nucleo_estado.interlocutor(p, q) or not nucleo_estado.historica(p, q))
             and not any(getattr(q, k, None) for k in ("rehen", "reducido", "dormido", "provocado", "desaparecido"))
             and q.estado not in ("huye", "ataca"))
 
@@ -42,11 +43,11 @@ def aplazamiento(nombre):
 
 
 def buscados(p, q):
-    return bool(p.j.estrellas or justicia_npc.denunciado(p, q))
+    return bool(p.j.estrellas or justicia_npc.denunciado(p, q)) and not nucleo_estado.interlocutor(p, q)
 
 
 def aplazar(p, q):
-    """Un aplazamiento no reserva hotel, consume la necesidad ni acepta un encuentro futuro."""
+    """Un aplazamiento no reserva hotel ni acepta un encuentro futuro."""
     if not _mutuo(p, q) or not justicia_npc.linea_visible(p, p.j, q):
         p.decir(tr("Con la policía detrás no es momento."), True)
         return
@@ -82,7 +83,8 @@ def iniciativa_npc(p, q, otro):
         return False
     q.ganas_bano = 0.
     if random.random() < .5:
-        if justicia_npc.denunciado(p, q) or justicia_npc.denunciado(p, otro):
+        if ((justicia_npc.denunciado(p, q) or justicia_npc.denunciado(p, otro))
+                and not (nucleo_estado.interlocutor(p, q) and nucleo_estado.interlocutor(p, otro))):
             if justicia_npc._ve(p, p.j, q) and justicia_npc._ve(p, p.j, otro):
                 p.decir(tr("{a} y {b} se dan un beso, se abrazan y se acarician la espalda. Quedan en volver a verse cuando despisten a la policía.").format(a=q.nombre, b=otro.nombre))
             return True
@@ -100,26 +102,25 @@ def _vigente(p, q):
             and 0 <= p.reloj - invitacion[3] < 30 and _mutuo(p, q) and justicia_npc.linea_visible(p, p.j, q))
 
 
-def opciones(p, elegido, actual, terminar):
+def opciones(p, elegido, actual, terminar, visita):
     def responder(q, pendiente, aceptar):
-        if not actual() or not (_vigente(p, q) if pendiente else elegido() is q and _mutuo(p, q)):
+        if not actual() or not visita.vigente() or not (_vigente(p, q) if pendiente else elegido() is q and _mutuo(p, q)):
             return
+        if not pendiente and not pendiente_de_retomar(p, q) and p.j.bano.ganas < 1:
+            return
+        visita.atender()
         q.__dict__.pop("_invitacion_calle", None)
         if not aceptar:
             q.__dict__.pop("_cita_aplazada", None)
             p.app.pila[-1].refrescar(False)
             p.decir(tr("Declinas la invitación. Cada cual sigue su camino."), True)
             return
-        if not pendiente and not pendiente_de_retomar(p, q) and p.j.bano.ganas < 1:
-            return
         terminar()
         def aceptar_cita():
             if not q.ficha.get("apuro_id"):
                 q.ficha["apuro_id"] = uuid.uuid4().hex
-            if not pendiente:
-                p.j.bano.ganas = 0.
 
-        p.proponer_aventura(q, al_aceptar=aceptar_cita)
+        p.proponer_aventura(q, al_aceptar=aceptar_cita, cita_bano=visita)
 
     lista = []
     for q in p.personas:

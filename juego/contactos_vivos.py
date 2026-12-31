@@ -57,6 +57,29 @@ def conocidos(p):
     return [k for k in (getattr(p.j, "conocidos", None) or ()) if conocido(p, k)]
 
 
+def de_persona(p, q):
+    """Busca el número vigente por identidad. Las agendas antiguas no siempre tenían identificadores."""
+    f = getattr(q, "ficha", None) or {}
+    social = getattr(q, "_vida_social_id", None) or f.get("contacto_id")
+    datos = (getattr(q, "conocido", None) or {}).get("datos")
+    vida = (getattr(q, "ciclo_vida", None) or {}).get("id")
+    for k in conocidos(p):
+        if k is datos:
+            return k
+        if k.get("doble_id") or getattr(q, "_doble_id", None):
+            coincide = p.sis.doble_jugador.mismo_contacto(q, k)
+        elif k.get("apuro_id") or f.get("apuro_id"):
+            coincide = k.get("apuro_id") == f.get("apuro_id")
+        elif k.get("vida_id"):
+            coincide = k["vida_id"] == vida
+        elif k.get("social_id"):
+            coincide = k["social_id"] == social
+        else:
+            coincide = not k.get("familia_id") and p.sis.doble_jugador.mismo_contacto(q, k)
+        if coincide:
+            return k
+
+
 def vigente(p, k):
     return any(x is k for x in p.j.conocidos) and conocido(p, k)
 

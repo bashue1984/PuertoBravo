@@ -611,9 +611,9 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             return f"{h}:{m:02d}"
         return tr('{h12} y {m:02d} {franja}').format(h12=(h12), m=(m), franja=(franja)) if m else tr('{h12} en punto {franja}').format(h12=(h12), franja=(franja))
 
-    def estado_musica(self):
+    def estado_musica(self, *, sin_busqueda=False):
         """Qué música de ambiente corresponde a la situación."""
-        if self.j.estrellas:
+        if self.j.estrellas and not sin_busqueda:
             return "tension"
         x, y = self.pos()
         if any(e.hostil and not e.muerto and e.activo and e.tipo != "policia" and (e.tipo != "banda" or e.avisado) and e.dist(x, y) < 45 for e in self.personas):

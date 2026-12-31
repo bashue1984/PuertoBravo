@@ -12,6 +12,7 @@ números y las frases, en data/datos/vida_comun.json (sección fin_cita). En un 
 """
 import random
 
+from . import amistades
 from . import encuentros
 from .ajustes import Ajustes
 from .familia import huecos
@@ -66,7 +67,8 @@ class FinCita(Subsistema):
         p = self.p
         if p.en_servidor or grado(p) == "no":
             return
-        como = "mal" if p.sucio() or p.j.estrellas else "bien" if bien else "regular"
+        mal = p.sucio() or p.j.estrellas and not amistades.miembro_nucleo(p, pers["id"])
+        como = "mal" if mal else "bien" if bien else "regular"
         a = p.acompanante
         if a and a["pid"] != pers["id"]:                         # ibas con otra persona: esta se va
             return self._adios(pers, lugar, como)

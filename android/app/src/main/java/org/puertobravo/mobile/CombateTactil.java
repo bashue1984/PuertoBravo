@@ -4,7 +4,9 @@ package org.puertobravo.mobile;
  * Todos los eventos y temporizadores se ejecutan en el mismo hilo. */
 abstract class CombateTactil {
     enum Accion { REPETIR, RAPIDAS, INTERACTUAR, OBJETIVO, ATRAS, CONTROLES,
-        RADAR_ANTERIOR, RADAR_SIGUIENTE, BALIZA, AUTOMATICO, VEHICULO, PILOTO, PERFIL_PILOTO }
+        RADAR_ANTERIOR, RADAR_SIGUIENTE, BALIZA, AUTOMATICO, VEHICULO, VELOCIDAD, PERFIL_PILOTO,
+        CATEGORIA_ANTERIOR, CATEGORIA_SIGUIENTE, TELEFONO, GPS, MISION, ESTADO, RADIO, VENTANILLAS, TURNO,
+        MIRAR_FRENTE, MIRAR_DETRAS, MIRAR_IZQUIERDA, MIRAR_DERECHA }
 
     abstract void programar(Runnable tarea, long ms);
     abstract void quitar(Runnable tarea);
@@ -16,7 +18,7 @@ abstract class CombateTactil {
     private static final int DOBLE = 440;
     private final int distancia, margen, radio;
     private float x, y, limiteRadar;
-    private boolean arriba, balizaPendiente, tercero;
+    private boolean arriba, doblePendiente, tercero;
     private boolean abajo, accesoVehiculo, conduciendo;
     private long inicio, anterior = -1;
     private boolean activo, segundo, dos, arrastre, disparando;
@@ -42,7 +44,7 @@ abstract class CombateTactil {
         boolean doble = anterior >= 0 && t >= anterior && t - anterior <= DOBLE
             && arriba == radar && abajo == vehiculo && accesoVehiculo == acceso && conduciendo == alVolante
             && Math.hypot(px - x, py - y) <= radio;
-        boolean triple = doble && balizaPendiente;
+        boolean triple = doble && doblePendiente;
         cancelar();
         limiteRadar = limite;
         arriba = radar;
@@ -74,20 +76,23 @@ abstract class CombateTactil {
         abajo = accesoVehiculo && limiteRadar > 0 && centroY >= 2 * limiteRadar;
         x = centroX;
         y = centroY;
+        if (limiteRadar > 0) programar(largo, 620);
     }
 
     private void leer() {
         if (anterior < 0) return;
         anterior = -1;
-        boolean baliza = balizaPendiente;
-        balizaPendiente = false;
-        ejecutar(baliza ? Accion.BALIZA : Accion.REPETIR);
+        boolean doble = doblePendiente;
+        doblePendiente = false;
+        ejecutar(!doble ? Accion.REPETIR : arriba ? Accion.BALIZA : Accion.VEHICULO);
     }
 
     private void abrir() {
-        if (!activo || arrastre || dos || segundo) return;
+        if (!activo || arrastre || segundo) return;
+        Accion accion = limiteRadar <= 0 ? Accion.RAPIDAS : !dos ? Accion.TELEFONO :
+            arriba ? Accion.GPS : y >= 2 * limiteRadar ? Accion.ESTADO : Accion.MISION;
         cancelar();
-        ejecutar(Accion.RAPIDAS);
+        ejecutar(accion);
     }
 
     private void disparar() {
@@ -121,7 +126,7 @@ abstract class CombateTactil {
         quitar(disparar);
         anterior = -1;
         activo = dos = segundo = arrastre = disparando = false;
-        tercero = balizaPendiente = false;
+        tercero = doblePendiente = false;
     }
 
     /** Con dos dedos las coordenadas son las del centro, incluso al levantar el primero. */
@@ -145,11 +150,24 @@ abstract class CombateTactil {
                 if (toque) ejecutar(Accion.INTERACTUAR);
                 else if (recorrido >= distancia) {
                     if (Math.abs(dx) <= Math.abs(dy)) {
-                        if (abajo && conduciendo) ejecutar(dy < 0 ? Accion.PILOTO : Accion.PERFIL_PILOTO);
+                        if (arriba) ejecutar(dy < 0 ? Accion.CATEGORIA_ANTERIOR : Accion.CATEGORIA_SIGUIENTE);
+                        else if (abajo && conduciendo) ejecutar(dy < 0 ? Accion.VELOCIDAD : Accion.PERFIL_PILOTO);
                         else ejecutar(dy < 0 ? Accion.RAPIDAS : Accion.ATRAS);
                     }
                     else if (arriba) ejecutar(dx < 0 ? Accion.RADAR_ANTERIOR : Accion.RADAR_SIGUIENTE);
+                    else if (abajo && conduciendo) ejecutar(dx < 0 ? Accion.VENTANILLAS : Accion.RADIO);
                     else ejecutar(Accion.OBJETIVO);
+                }
+            }
+            return;
+        }
+        // El escáner nunca mantiene una tecla de movimiento ni gira un vehículo.
+        if (arriba && arrastre) {
+            if (fin) {
+                cancelar();
+                if (recorrido >= distancia) {
+                    if (Math.abs(dx) > Math.abs(dy)) ejecutar(dx < 0 ? Accion.MIRAR_IZQUIERDA : Accion.MIRAR_DERECHA);
+                    else ejecutar(dy < 0 ? Accion.MIRAR_FRENTE : Accion.MIRAR_DETRAS);
                 }
             }
             return;
@@ -161,22 +179,22 @@ abstract class CombateTactil {
             if (tecla != null) seguir();
         }
         if (!fin) return;
-        if (segundo && !arrastre && abajo) {
+        if (segundo && !arrastre && abajo && !conduciendo) {
             cancelar();
             if (t - inicio <= DOBLE) ejecutar(Accion.VEHICULO);
-        } else if (segundo && !arrastre && !arriba) {
+        } else if (segundo && !arrastre && !arriba && !abajo) {
             disparar();
             cancelar();
         } else if (arrastre || t - inicio > DOBLE) {
             cancelar();
         } else if (tercero) {
             cancelar();
-            ejecutar(Accion.AUTOMATICO);
+            ejecutar(arriba ? Accion.AUTOMATICO : Accion.TURNO);
         } else {
-            // En el tercio superior B espera al tercer toque para no preceder a U.
-            boolean baliza = segundo;
+            // Esperar al tercer toque sin marcar una baliza ni salir del vehículo antes de tiempo.
+            boolean doble = segundo;
             cancelar();
-            balizaPendiente = baliza;
+            doblePendiente = doble;
             anterior = t;
             programar(simple, DOBLE);
         }

@@ -13,13 +13,13 @@ from .i18n import tr
 from . import identidad_hablada as IH
 from . import alimentos_infinitos as AI, alivio_actividades as AA, contactos_vivos as CV
 from .menus import Menu, Opcion, EntradaTexto
-from . import ciclo_vida
+from . import ciclo_vida, discapacidad
 from . import ciclo_vida as C
 from . import necesidades_npc
 from . import necesidades_npc as N
 from . import equipo_especial as E
 from . import trucos_robo, equipo_especial, policia_personal
-from . import sucesion_laboral, familia_origen, tiempo_juntos
+from . import sucesion_laboral, familia_origen, tiempo_juntos, nucleo_estado
 
 
 TAG = "familia_cuidados"
@@ -99,6 +99,8 @@ def _crear(p, nombre, edad, lugar, padres, origen, *, ident=None, genero="h"):
          "fisico": {"hambre": 0., "sed": 0., "sueno": 0., "suciedad": 0.},
          "salud": 100., "bienestar": 50., "educacion": 0., "cuidado": None}
     _vida(p)["familia"][ident] = f
+    if origen == "nacimiento":
+        discapacidad.nacer(p, f["cuerpo"])
     entrando_mapa(p)
     return f
 
@@ -468,7 +470,8 @@ def disponible(p, q):
             or getattr(q, "dormido", False) or getattr(q, "inconsciente", False)
             or equipo_especial.incapacitado(p, q) or equipo_especial.incapacitado(p, p.j)
             or getattr(q, "deportivo", False) or getattr(q, "acecha", False)
-            or getattr(q, "puesto", None) is not None or policia_personal.en_servicio(p, q) and p.j.estrellas
+            or getattr(q, "puesto", None) is not None
+            or policia_personal.en_servicio(p, q) and p.j.estrellas and not nucleo_estado.interlocutor(p, q)
             or getattr(q, "_tr_conflictos_objetivo", None) is not None
             or a.get("fase") == "cuidado" and a.get("oferta", {}).get("accion") in ("dormir", "descansar")
             or (getattr(q, "ciclo_vida", None) or {}).get("muerto")):
@@ -508,18 +511,6 @@ def _beneficio(p, q, accion, dia):
             f["educacion"] = max(f.get("educacion", 0.), r["educacion"])
 
 
-def _tiempo_compartido(p, q, minutos):
-    anterior = getattr(q, "_cuidados_compartidos", False)
-    q._cuidados_compartidos = True
-    try:
-        p.pasar_horas(minutos / 60.)
-    finally:
-        if anterior:
-            q._cuidados_compartidos = anterior
-        else:
-            q.__dict__.pop("_cuidados_compartidos", None)
-
-
 def actividad(p, q, accion):
     if accion not in ("jugar", "aprender") or not disponible(p, q):
         return False
@@ -532,7 +523,7 @@ def actividad(p, q, accion):
     # Reserva antes del salto del reloj: una segunda pulsación no duplica la sesión.
     r["dias"][accion] = dia
     alivio = AA.preparar(p)
-    _tiempo_compartido(p, q, 20 if accion == "jugar" else 30)
+    tiempo_juntos.pasar_minutos(p, q, 20 if accion == "jugar" else 30)
     if not disponible(p, q):
         return False
     r["dias"].pop(accion, None)
@@ -550,7 +541,7 @@ def _consumir(p, q, info, minutos):
     dia = p.dia
     alivio = AA.preparar(p)
     comida = AA._estres().preparar_alivio(p, q)
-    _tiempo_compartido(p, q, minutos)
+    tiempo_juntos.pasar_minutos(p, q, minutos)
     if not disponible(p, q):
         return False  # El tiempo puede terminar una vida; no se revive ni se cura a distancia.
     q.hambre = max(0., q.hambre - max(0., float(info.get("hambre", 0))))

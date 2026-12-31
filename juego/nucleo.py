@@ -215,6 +215,7 @@ class Nucleo(Subsistema):
             r["recoge_placas"] = True
         if isinstance(f, dict) and f.get("le_atraen"):
             r["perfil_boda"] = {k: f[k] for k in ("disponible", "le_atraen", "genero", "quiere_casarse",
+                                "interes", "quiere_pareja", "acepta_otras_parejas",
                                 "acepta_otras_bodas", "parentesco", "solo_amigos") if k in f}
         if getattr(q, "_familia_id", None):
             r["familia"] = q._familia_id
@@ -379,6 +380,10 @@ class Nucleo(Subsistema):
     def _tiempo(self, minutos, dt=0.0):
         if not NE.local(self.p):
             return
+        if minutos > 0 and len(NE.miembros(self.p)) > 1 and self.p.t >= getattr(self, "_proxima_ronda", 0.):
+            from . import ronda_social
+            self._proxima_ronda = self.p.t + 10.
+            ronda_social.fuera(self.p)
         AA.paso(self.p, dt)
         for q in N.actores(self.p):
             if NE.miembro(self.p, q):

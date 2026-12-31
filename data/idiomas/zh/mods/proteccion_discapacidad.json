@@ -1,0 +1,24 @@
+{
+  "textos": {
+    "Discapacidades físicas y mentales": "身体和精神残疾",
+    "Con vida realista, tú y los demás podéis tener una discapacidad desde el nacimiento o adquirirla más adelante. Desactivar esta opción suspende los efectos sin borrar el progreso.": "开启真实生活模式后，你和其他人可能出生时就有残疾，也可能在日后出现残疾。关闭此选项会暂停相关影响并保留进度。",
+    "Partidas nuevas sin discapacidad física": "在新游戏中预防身体残疾",
+    "Con Permitir trucos, activa la protección física antes de nacer o de empezar como adulto. Marca la partida nueva con trucos y desactiva sus logros. No cambia la partida en curso ni las guardadas.": "开启“允许使用作弊码”后，身体残疾防护会在出生前或以成年人身份开始游戏时生效。新游戏将标记为使用了作弊码，无法获得成就。当前游戏和已有存档不受影响。",
+    "Partidas nuevas sin discapacidad mental": "在新游戏中预防精神残疾",
+    "Con Permitir trucos, activa la protección mental antes de nacer o de empezar como adulto. Marca la partida nueva con trucos y desactiva sus logros. No cambia la partida en curso ni las guardadas.": "开启“允许使用作弊码”后，精神残疾防护会在出生前或以成年人身份开始游戏时生效。新游戏将标记为使用了作弊码，无法获得成就。当前游戏和已有存档不受影响。",
+    "Protección contra discapacidades físicas": "预防身体残疾",
+    "Solo para tu personaje. Evita nuevas discapacidades físicas y suspende los efectos de las que ya tengas sin borrar el progreso. Para activarlo antes de nacer, ve a Opciones, Trucos.": "仅对你的角色生效。预防新的身体残疾，暂停已有身体残疾的影响，并保留进度。要在出生前开启此保护，请进入“选项”中的“作弊码”。",
+    "Protección contra discapacidades mentales": "预防精神残疾",
+    "Solo para tu personaje. Evita nuevas discapacidades mentales y suspende los efectos de las que ya tengas sin borrar el progreso. Para activarlo antes de nacer, ve a Opciones, Trucos.": "仅对你的角色生效。预防新的精神残疾，暂停已有精神残疾的影响，并保留进度。要在出生前开启此保护，请进入“选项”中的“作弊码”。",
+    "Peticiones de apoyo emocional": "情绪支持请求",
+    "En la calle y dentro de edificios, alguien puede gritar o hablar a fragmentos. Abre Peticiones de ayuda en el inventario para buscar atención profesional o rezar las oraciones de la Estrella.": "在街上或建筑物内，有人可能会大喊大叫或说话断断续续。打开物品栏中的“求助请求”，寻求专业帮助或诵读星辰祷文。",
+    "Espíritus hostiles": "敌对灵体",
+    "Un espíritu puede intentar controlar a alguien y obligarle a atacar. Es independiente de la salud mental. Puedes interrumpirlo desde Peticiones de ayuda. No ocurre en modo pacifista.": "灵体可能试图控制某人，迫使其发起攻击。这与此人的心理健康无关。你可以通过“求助请求”阻止灵体。和平主义模式下不会发生这种情况。",
+    "Intervención de las rondas en las peticiones de ayuda": "巡逻队干预求助",
+    "Durante una guerra religiosa activa, una ronda inquisitorial o una brigada del sanatorio puede interferir en una consulta. Puedes pedir una revisión independiente.": "在宗教战争期间，宗教审判巡逻队或疗养院小队可能会干扰咨询。你可以申请独立复核。",
+    "Caídas y torceduras al caminar": "步行时跌倒或扭伤",
+    "Los peatones pueden sufrir caídas y torceduras. Desactivar esta opción evita nuevos accidentes al caminar. Puedes seguir ayudando a quienes ya se lesionaron.": "行人可能跌倒或扭伤。关闭此选项可以防止新的步行意外。你仍可帮助已经受伤的人。",
+    "Avisos de peticiones de ayuda": "求助通知",
+    "Anuncia las peticiones cercanas y los encuentros de apoyo. Aunque desactives los avisos, puedes consultar Peticiones de ayuda en el inventario.": "播报附近的求助请求和可以提供帮助的偶遇事件。即使关闭通知，仍可从物品栏中查看“求助请求”。"
+  }
+}

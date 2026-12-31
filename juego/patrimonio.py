@@ -2,7 +2,7 @@
 import copy
 import math
 
-from . import ciclo_vida as C, espiritu_estado as E, navegacion_interiores as N
+from . import acceso_propietarios, ciclo_vida as C, espiritu_estado as E, navegacion_interiores as N
 from .i18n import tr
 from .menus import Menu, Opcion
 from .formato import euros
@@ -35,7 +35,7 @@ class Patrimonio(Subsistema):
 
     def presente(self, l):
         return (self.p.cfg["patrimonio_visitas"] and not E.observador(self.p) and N.presente(self.p, l)
-                and C.edad(self.p) >= 18 and not self.j.estrellas)
+                and C.edad(self.p) >= 18 and (not self.j.estrellas or acceso_propietarios.permite(self.p, l)))
 
     def _estado(self):
         d = self.j.comunidad.patrimonio

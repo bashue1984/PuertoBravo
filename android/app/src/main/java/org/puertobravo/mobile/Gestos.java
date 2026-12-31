@@ -59,7 +59,20 @@ final class Gestos {
                     case BALIZA: juego.navegar("b"); break;
                     case AUTOMATICO: juego.navegar("u"); break;
                     case VEHICULO: if (juego.accesoVehiculo()) juego.navegar("f"); break;
-                    case PILOTO: if (juego.conduciendo()) juego.navegar("y"); break;
+                    case CATEGORIA_ANTERIOR: juego.navegar("shift+f6"); break;
+                    case CATEGORIA_SIGUIENTE: juego.navegar("f6"); break;
+                    case MIRAR_FRENTE: juego.navegar("mirar:w"); break;
+                    case MIRAR_DETRAS: juego.navegar("mirar:s"); break;
+                    case MIRAR_IZQUIERDA: juego.navegar("mirar:a"); break;
+                    case MIRAR_DERECHA: juego.navegar("mirar:d"); break;
+                    case TELEFONO: juego.navegar("m"); break;
+                    case GPS: juego.navegar("g"); break;
+                    case MISION: juego.navegar("o"); break;
+                    case ESTADO: juego.navegar("v"); break;
+                    case TURNO: if (juego.conduciendo()) juego.navegar("turno"); break;
+                    case VELOCIDAD: if (juego.conduciendo()) juego.navegar("velocidad"); break;
+                    case VENTANILLAS: if (juego.conduciendo()) juego.navegar("ventanillas"); break;
+                    case RADIO: if (juego.conduciendo()) juego.navegar("radio"); break;
                     case PERFIL_PILOTO: if (juego.conduciendo()) juego.navegar("shift+y"); break;
                     case ATRAS: juego.retroceder(); break;
                     case CONTROLES: alternarMovimiento(); break;
@@ -103,7 +116,7 @@ final class Gestos {
         juego.presentarControles();
         if (movimiento) {
             principal = null;
-            juego.indicador(-1, 0, true);
+            juego.indicador("", true);
             return;
         }
         // Primero las elecciones de la partida, después la cruceta y los controles permanentes.
@@ -137,7 +150,7 @@ final class Gestos {
         if (reconstruir) pantalla(raizActual, opcionesActuales, elegidaPendiente);
         else {
             juego.presentarControles();
-            if (movimiento) juego.indicador(-1, 0, true);
+            if (movimiento) juego.indicador("", true);
             else marcar();
         }
     }
@@ -158,7 +171,7 @@ final class Gestos {
                 Button opcion = lista.get(i);
                 opcion.setVisibility(i >= inicio && i < inicio + POR_PAGINA ? View.VISIBLE : View.GONE);
             }
-            if (ventana == null) juego.indicador(indice, lista.size(), false);
+            if (ventana == null) juego.indicador(posicion(b), false);
         }
         b.setSelected(juego.navegacionHablada());
         if (b.isSelected()) b.post(() -> {
@@ -167,11 +180,25 @@ final class Gestos {
         });
     }
 
+    private String posicion(Button b) {
+        // El índice de la etiqueta fila:serie:índice es absoluto. Los botones de
+        // paginación, la cruceta y los atajos no forman parte del menú del juego.
+        int numero = botones().indexOf(b) + 1, total = botones().size();
+        if (ventana == null && juego.totalFilas() > 0 && b.getTag() instanceof String) {
+            String clave = (String)b.getTag();
+            if (clave.startsWith("fila:")) {
+                numero = Integer.parseInt(clave.substring(clave.lastIndexOf(':') + 1)) + 1;
+                total = juego.totalFilas();
+            }
+        }
+        return numero + " " + Idioma.t("of") + " " + total;
+    }
+
     String etiqueta() {
         Button b = actual();
         if (b == null) return "";
         String estado = b instanceof CompoundButton ? (((CompoundButton)b).isChecked() ? ", " + Idioma.t("on") : ", " + Idioma.t("off")) : "";
-        return b.getText() + estado + ". " + (botones().indexOf(b)+1) + " "+Idioma.t("of")+" " + botones().size() + ".";
+        return b.getText() + estado + ". " + posicion(b) + ".";
     }
 
     void foco() {
@@ -192,15 +219,14 @@ final class Gestos {
 
     private void elegir(int i) {
         List<Button> lista = botones();
+        Object clave = lista.get(i).getTag();
+        if (ventana == null && clave instanceof String && ((String)clave).startsWith("fila:")
+                && !juego.seleccionar((String)clave)) return;
         Button b = actual();
         if (b != null) b.setSelected(false);
         if (ventana == null) principal = lista.get(i);
         else dialogo = lista.get(i);
         marcar();
-        if (ventana == null && actual().getTag() instanceof String) {
-            String clave = (String)actual().getTag();
-            if (clave.startsWith("fila:")) juego.seleccionar(clave);
-        }
         foco();
     }
 

@@ -27,6 +27,7 @@ en data/datos/familia_vida.json, editable con el editor de mods.
 import random
 
 from .i18n import tr
+from . import nucleo_estado
 from . import alivio_actividades as AA
 from .ajustes import Ajustes
 from .menus import Menu, Opcion
@@ -476,7 +477,7 @@ def motivo_salida(p, h):
         return tr("En un servidor en línea no hay hijos.")
     if (h.get("hoy") or {}).get("salida") == p.dia:
         return tr("ya habéis salido hoy")
-    if p.j.estrellas:
+    if p.j.estrellas and not (p.fam_es_adulto(h) and nucleo_estado.miembro(p, "hogar:hijo:" + str(h["id"]))):
         return tr("con la policía buscándote no es momento de salir con tus hijos")
     if not p.fam_es_adulto(h) and p.fam_retirado(h):
         return tr("está unos días fuera de casa, por los servicios sociales")

@@ -1,0 +1,24 @@
+{
+  "textos": {
+    "Discapacidades físicas y mentales": "Niepełnosprawności fizyczne i psychiczne",
+    "Con vida realista, tú y los demás podéis tener una discapacidad desde el nacimiento o adquirirla más adelante. Desactivar esta opción suspende los efectos sin borrar el progreso.": "W trybie realistycznego życia ty i inne osoby możecie urodzić się z niepełnosprawnością lub nabyć ją później. Wyłączenie tej opcji wstrzymuje jej skutki i zachowuje postępy.",
+    "Partidas nuevas sin discapacidad física": "Nowe gry bez niepełnosprawności fizycznej",
+    "Con Permitir trucos, activa la protección física antes de nacer o de empezar como adulto. Marca la partida nueva con trucos y desactiva sus logros. No cambia la partida en curso ni las guardadas.": "Jeśli opcja „Zezwalaj na kody” jest włączona, ochrona przed wystąpieniem niepełnosprawności fizycznej działa już przed narodzinami lub od początku gry dorosłą postacią. Nowa gra zostaje oznaczona jako korzystająca z kodów i nie można w niej zdobywać osiągnięć. Bieżąca gra i zapisy pozostają bez zmian.",
+    "Partidas nuevas sin discapacidad mental": "Nowe gry bez niepełnosprawności psychicznej",
+    "Con Permitir trucos, activa la protección mental antes de nacer o de empezar como adulto. Marca la partida nueva con trucos y desactiva sus logros. No cambia la partida en curso ni las guardadas.": "Jeśli opcja „Zezwalaj na kody” jest włączona, ochrona przed wystąpieniem niepełnosprawności psychicznej działa już przed narodzinami lub od początku gry dorosłą postacią. Nowa gra zostaje oznaczona jako korzystająca z kodów i nie można w niej zdobywać osiągnięć. Bieżąca gra i zapisy pozostają bez zmian.",
+    "Protección contra discapacidades físicas": "Ochrona przed niepełnosprawnością fizyczną",
+    "Solo para tu personaje. Evita nuevas discapacidades físicas y suspende los efectos de las que ya tengas sin borrar el progreso. Para activarlo antes de nacer, ve a Opciones, Trucos.": "Tylko dla twojej postaci. Zapobiega nowym niepełnosprawnościom fizycznym i wstrzymuje skutki obecnych, zachowując postępy. Aby włączyć ochronę przed narodzinami, wybierz Opcje, Kody.",
+    "Protección contra discapacidades mentales": "Ochrona przed niepełnosprawnością psychiczną",
+    "Solo para tu personaje. Evita nuevas discapacidades mentales y suspende los efectos de las que ya tengas sin borrar el progreso. Para activarlo antes de nacer, ve a Opciones, Trucos.": "Tylko dla twojej postaci. Zapobiega nowym niepełnosprawnościom psychicznym i wstrzymuje skutki obecnych, zachowując postępy. Aby włączyć ochronę przed narodzinami, wybierz Opcje, Kody.",
+    "Peticiones de apoyo emocional": "Prośby o wsparcie emocjonalne",
+    "En la calle y dentro de edificios, alguien puede gritar o hablar a fragmentos. Abre Peticiones de ayuda en el inventario para buscar atención profesional o rezar las oraciones de la Estrella.": "Na ulicy i w budynkach ktoś może krzyczeć lub mówić urywanymi zdaniami. Otwórz „Prośby o pomoc” w ekwipunku, aby uzyskać fachową pomoc lub odmówić modlitwy Gwiazdy.",
+    "Espíritus hostiles": "Wrogie duchy",
+    "Un espíritu puede intentar controlar a alguien y obligarle a atacar. Es independiente de la salud mental. Puedes interrumpirlo desde Peticiones de ayuda. No ocurre en modo pacifista.": "Duch może próbować przejąć nad kimś kontrolę i zmusić tę osobę do ataku. Nie zależy to od jej zdrowia psychicznego. Możesz temu przeszkodzić w sekcji „Prośby o pomoc”. W trybie pacyfistycznym takie zdarzenia nie występują.",
+    "Intervención de las rondas en las peticiones de ayuda": "Interwencje patroli przy udzielaniu pomocy",
+    "Durante una guerra religiosa activa, una ronda inquisitorial o una brigada del sanatorio puede interferir en una consulta. Puedes pedir una revisión independiente.": "W czasie wojny religijnej patrol inkwizycji lub oddział sanatorium może zakłócić konsultację. Możesz poprosić o niezależną ocenę.",
+    "Caídas y torceduras al caminar": "Upadki i skręcenia stawów podczas chodzenia",
+    "Los peatones pueden sufrir caídas y torceduras. Desactivar esta opción evita nuevos accidentes al caminar. Puedes seguir ayudando a quienes ya se lesionaron.": "Piesi mogą upaść lub skręcić staw. Wyłączenie tej opcji zapobiega kolejnym wypadkom podczas chodzenia. Nadal możesz pomagać osobom, które już doznały urazu.",
+    "Avisos de peticiones de ayuda": "Powiadomienia o prośbach o pomoc",
+    "Anuncia las peticiones cercanas y los encuentros de apoyo. Aunque desactives los avisos, puedes consultar Peticiones de ayuda en el inventario.": "Informuje o prośbach o pomoc w pobliżu i spotkaniach, podczas których możesz udzielić wsparcia. Po wyłączeniu powiadomień nadal możesz otworzyć „Prośby o pomoc” w ekwipunku."
+  }
+}

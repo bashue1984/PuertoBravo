@@ -18,7 +18,7 @@ def informe(s):
     partes = []
     if congelada(s):
         partes.append(tr("Patrulla congelada. Turnos, {n}.").format(n=s.d["hielo"]))
-    if s.d.get("eco_aliado") is True:
+    if s.d.get("eco_aliado"):
         partes.append(tr("Eco aliado en servicio."))
     return " ".join(partes)
 
@@ -29,8 +29,13 @@ def congelada(s):
 
 
 def apoyo(s):
-    if s.d.get("eco_aliado") is True and activo(s) and _combate(s.p):
-        return programa_llaves.reglas(s.p)["apoyo"]
+    eco = s.d.get("eco_aliado")
+    if eco and activo(s) and _combate(s.p):
+        base = programa_llaves.reglas(s.p)["apoyo"]
+        if eco is True:
+            return base
+        if type(eco) is int:
+            return max(0, min(eco, base))
     return 0
 
 
@@ -63,18 +68,30 @@ def _acciones(s):
             continue
         if (k == "sintesis" and d.get("lote_creado")) or (k == "eco" and d.get("eco_aliado")):
             continue
-        yield k, nombre, 0 if p.truco("baterias_infinitas") else r[k], detalle
+        yield k, nombre, 0 if p.truco("baterias_infinitas") else r[k], detalle, None
         if ident and p.cfg["epoca_magia"] and (ident in aprendidos or p.truco("todos_hechizos")):
             a = magia.ficha(p, ident)
             if a:
-                yield k, a["nombre"], 0 if p.truco("concentracion_infinita") else a["coste"], detalle
+                nivel = magia.dominio(p, ident)
+                efecto = detalle
+                if k == "reparacion" and nivel == 100:
+                    efecto = tr("Restaura toda la salud del traje.")
+                elif nivel < 100:
+                    efecto = tr("La potencia aumenta con la práctica. El dominio completo elimina los percances.")
+                yield (k, a["nombre"], 0 if p.truco("concentracion_infinita") else a["coste"],
+                       tr("Dominio, {n} por ciento.").format(n=nivel) + " " + efecto, ident)
 
 
-def _usar(s, accion, r):
+def _usar(s, accion, r, lance=None):
     p, d = s.p, s.d
     if accion in ("nova", "frio") and not s.patrulla:
         return "", tr("Sector despejado.")
     if accion == "nova":
+        if lance and not lance.pleno:
+            blanco = next(iter(s.patrulla))
+            ficha = s.patrulla[blanco]
+            ficha["salud"] -= lance.fuerza(magia.ficha(p, magia.CATACLISMO)["fuerza"])
+            return "trueno", s.abatir(blanco) if ficha["salud"] <= 0 else s.contacto(blanco)
         bajas = list(s.patrulla)
         mensajes = [tr("La nova alcanza a {n} corsarios.").format(n=len(bajas))]
         for clave in bajas:
@@ -86,7 +103,7 @@ def _usar(s, accion, r):
         d["hielo"] = r["hielo"]
         return "teletransporte", tr("El campo de hielo detiene a la patrulla.")
     if accion == "sintesis":
-        n = r["cantidad"]
+        n = lance.fuerza(r["cantidad"]) if lance else r["cantidad"]
         if not RI.abastecer(p, agua=n, materiales=n, piezas=n):
             return "", tr("Faltan recursos. Recoge o compra un lote.")
         d["lote_creado"] = True
@@ -94,12 +111,13 @@ def _usar(s, accion, r):
     if accion == "reparacion":
         if d["salud"] >= 100:
             return "", tr("Ya tienes toda la salud.")
-        d["salud"] = min(100, d["salud"] + r["cura"])
+        cura = (100 if lance.pleno else lance.fuerza(r["cura"])) if lance else r["cura"]
+        d["salud"] = min(100, d["salud"] + cura)
         return "curar", tr("Traje reparado.")
     if accion == "eco":
         if not d.get("baja"):
             return "", tr("Necesitas un corsario abatido. Una tregua no deja ningún eco.")
-        d["eco_aliado"] = True
+        d["eco_aliado"] = lance.fuerza(r["apoyo"]) if lance and not lance.pleno else True
         return "teletransporte", tr("Eco aliado en servicio.")
     return "", ""
 
@@ -118,15 +136,18 @@ def abrir(s, camara=False):
     def ejecutar(op):
         if not vigente() or op not in _acciones(s):
             return
-        k, nombre, coste, _ = op
+        k, nombre, coste, _, ident = op
         if d["energia"] < coste:
             sonidos_orbita.sonar(s.app, "rechazo")
             return s.anunciar(tr("Necesitas {n} de energía.").format(n=coste))
-        sonido, texto = _usar(s, k, r)
+        lance = magia.intento(p, ident) if ident else None
+        sonido, texto = _usar(s, k, r, lance)
         if not sonido:
             sonidos_orbita.sonar(s.app, "rechazo")
             return s.anunciar(texto)
         d["energia"] -= coste
+        if lance:
+            texto += " " + magia.anotar(p, ident, lance)
         s.app.cerrar(menu)
         s.app.son(sonido, vol=.5)
         s.leer(nombre + ". " + texto)

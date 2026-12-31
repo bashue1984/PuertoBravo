@@ -4,7 +4,7 @@ from .i18n import tr
 from .formato import euros as _euros
 from .ajustes import quien_es
 from .menus import Menu, Opcion, EntradaTexto
-from . import joyeria as J, menus_industrias
+from . import amistades, joyeria as J, menus_industrias
 
 
 def _elegir(p, titulo, opciones, al_elegir, intro=None):
@@ -289,7 +289,7 @@ def turno(p, l):
 
 # ====================================================================== regalar y el perista
 def opciones_regalo(p, pid, pers, en_mano, cerca, lejos):
-    """Las joyas de tu joyero en el menú de regalo (menus_adultos.py). Un regalo al día, como los demás."""
+    """Las joyas comparten el límite diario de los demás regalos fuera del núcleo."""
     if not J.activo(p):
         return []
     out = []
@@ -299,11 +299,11 @@ def opciones_regalo(p, pid, pers, en_mano, cerca, lejos):
             mano = en_mano()
             if not cerca():
                 return lejos()
-            if p._hecho_hoy(r, "regalo"):
+            hoy = r.setdefault("hoy", {})
+            if hoy.get("regalo") == p.dia and not amistades.miembro_nucleo(p, pid):
                 return p.decir(tr("Ya le has hecho un regalo hoy. No hay que agobiar."), True)
-            if J.regalar(p, pid, pers, uid, mano=mano) is None:
-                r["hoy"].pop("regalo", None)
-            else:
+            if J.regalar(p, pid, pers, uid, mano=mano) is not None:
+                hoy["regalo"] = p.dia
                 p.app.cerrar()
         out.append(Opcion(tr("De tu joyero: {cosa}").format(cosa=J.pieza_txt(pz)), dar, callado=True,
                           ayuda=tr("Sin pagar nada: es tuya. Cuanto más vale, más le llega, y más si lleva su nombre grabado o es su cumpleaños.")))

@@ -2,7 +2,7 @@
 escondites del contrabando, la gestión de la discoteca y el sabotaje de las empresas de la bolsa."""
 from .i18n import tr
 from . import negocio_legalidad as NL
-from .menus import Menu, Opcion
+from .menus import Menu, Opcion, _fin_actividades
 from . import imperio as I, menus_operacion_negocio as MON, menus_honrado as MH
 from . import menus_contrabando, venta_lugares
 
@@ -403,16 +403,13 @@ def opciones_lugar(p, l, menu):
                             ayuda=tr("Con algo en la mano que no sean los puños. Rompes lo que puedas y te vas: salta la alarma, te busca la policía, el local te recuerda y sus acciones caen.")))
     if not extra:
         return
-    from .menus import SALIDAS
     fuente = menu._fuente
-    textos = {o.texto for o in extra}
 
-    def ops():                                                   # como el atraco: se quedan aunque el menú se vuelva a leer
+    def ops():
         lista = list(fuente() if callable(fuente) else fuente)
-        if any(o.texto in textos for o in lista):
-            return lista
-        pos = len(lista) - 1 if lista and lista[-1].texto.startswith(SALIDAS) else len(lista)
-        lista[pos:pos] = extra
+        textos = {o.texto for o in lista}
+        pos = _fin_actividades(lista)
+        lista[pos:pos] = [o for o in extra if o.texto not in textos]
         return lista
     menu._fuente = ops
     menu.refrescar(False)

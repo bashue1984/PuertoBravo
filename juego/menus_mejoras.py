@@ -10,7 +10,7 @@ from .i18n import tr
 
 from . import ceder as C
 from . import contrato_boda, divorcio as D, menus_contrato
-from .menus import Menu, Opcion, SALIDAS
+from .menus import Menu, Opcion, _fin_actividades
 
 
 def _volver_al_juego(p):
@@ -76,11 +76,14 @@ def _insertar(menu, extra, cambiantes=None):
 
     def ops():
         lista = list(fuente() if callable(fuente) else fuente)
-        if any(o in lista for o in extra):
-            return lista
-        mas = list(extra) + (list(cambiantes()) if cambiantes else [])
-        pos = len(lista) - 1 if lista and lista[-1].texto.startswith(SALIDAS) else len(lista)
-        return lista[:pos] + mas + lista[pos:]
+        # Dos acciones distintas pueden tener el mismo nombre.
+        mas = []
+        for o in list(extra) + (list(cambiantes()) if cambiantes else []):
+            if o not in lista and o not in mas:
+                mas.append(o)
+        pos = _fin_actividades(lista)
+        lista[pos:pos] = mas
+        return lista
     menu._fuente = ops
     menu.refrescar(False)
 

@@ -16,7 +16,7 @@ lo suyo, en j.banda_viva.romance.
 """
 import random
 
-from . import contenido
+from . import contenido, amistades
 from .i18n import tr
 from . import nucleo_lealtad as NL
 from .ajustes import Ajustes
@@ -227,6 +227,10 @@ class BandaRomance(Subsistema):
             otros = [o for o in vivos.values() if o is not f and not self.es_tuyo(o)]
             if ahora != "ex" and otros and azar.random() * 100 < AJ("celos_pct"):
                 o = azar.choice(otros)
+                if NL.leal(p, o):
+                    if not NL.leal(p, f) and amistades.celos_grado(p) != "nunca":
+                        avisos.append(amistades.aviso_nucleo(o["n"], f["n"]))
+                    continue
                 NL.poner(self.p, o, max(0, int(o.get("lealtad", 50)) - 2))
                 avisos.append(AJ.frase("frases_celos", n=o["n"], m=f["n"]))
         if self.activo():

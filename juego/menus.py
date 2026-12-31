@@ -121,51 +121,87 @@ SALIDAS = (tr("Volver"), tr("Salir"), tr("Dejarlo"), tr("Cancelar"), tr("Seguir"
            tr("Continuar"), tr("Levantarte"), tr("Plantarte"), tr("Retirarte"), tr("Terminar"), tr("Reanudar"))
 
 
-def ampliar_menu(menu, clave, generar):
-    """Añade opciones sin perder los servicios que el lugar ya incorporó.
+def _es_salida(o):
+    """Una noticia, un nombre o un aviso de lista vacía no son formas de volver."""
+    texto = o.texto
+    if texto in SALIDAS:
+        return True
+    if not o.accion or o.ajuste:
+        return False
+    for inicio in SALIDAS:
+        if inicio and texto.startswith(inicio):
+            resto = texto[len(inicio):]
+            if inicio == tr("No"):
+                return resto.startswith((",", ".", ":", "，", "。", " —", " -"))
+            if not resto[0].isalnum():
+                return True
+    return False
 
-    Los servicios nativos pueden añadir filas a ``opciones`` después de abrir
-    el menú. Se conservan esas mismas acciones, mientras la fuente original
-    sigue regenerando precios, existencias y condiciones al volver.
-    """
+
+def _fin_actividades(ops):
+    """Las actividades preceden al recorrido, la despedida y la salida."""
+    for i, o in enumerate(ops):
+        if getattr(o, "_final_del_local", False):
+            return i
+    return len(ops) - 1 if ops and _es_salida(ops[-1]) else len(ops)
+
+
+def ampliar_menu(menu, clave, generar):
+    """Agrupa los proveedores consecutivos sin descartar fuentes intermedias."""
     datos = getattr(menu, "_ampliacion_menu", None)
     if datos is None:
-        datos = menu._ampliacion_menu = {"fuente": menu._fuente, "generadores": {}, "nativas": [],
-                                        "base": tuple(getattr(menu, "_opciones_base", ()))}
-    conocidas = getattr(menu, "_opciones_base", ())
-    base = datos["base"]
-    final = next((i for i, o in enumerate(base) if getattr(o, "_final_del_local", False)),
-                 len(base) - 1 if base and base[-1].texto.startswith(SALIDAS) else len(base))
-    nuevas = []
-    for i, o in enumerate(menu.opciones):
-        if o in conocidas or any(o is fila[2] for fila in datos["nativas"]):
-            continue
-        posicion = sum(fila in base for fila in menu.opciones[:i])
-        tipo = "inicio" if posicion == 0 else "final" if posicion >= final else "dentro"
-        nuevas.append((tipo, posicion, o))
-    if clave in datos["generadores"] and not nuevas:
+        datos = menu._ampliacion_menu = {"claves": set()}
+    if clave in datos["claves"]:
         return
-    datos["nativas"].extend(nuevas)
-    datos["generadores"].setdefault(clave, generar)
+    fuente = menu._fuente
+    if fuente is not datos.get("actual"):
+        # Otro servicio puede haber envuelto el grupo anterior. Cada grupo
+        # conserva su propia fuente y solo regenera las filas que le tocan.
+        proveedores = []
 
-    def opciones():
-        fuente = datos["fuente"]
-        ops = list(fuente() if callable(fuente) else fuente)
-        datos["base"] = tuple(ops)
-        corte = next((i for i, o in enumerate(ops) if getattr(o, "_final_del_local", False)),
-                     len(ops) - 1 if ops and ops[-1].texto.startswith(SALIDAS) else len(ops))
-        nativas = [fila for fila in datos["nativas"] if fila[2] not in ops]
-        resultado = [o for tipo, _, o in nativas if tipo == "inicio"]
-        for i in range(corte + 1):
-            resultado += [o for tipo, pos, o in nativas if tipo == "dentro" and min(pos, corte) == i]
-            if i < corte:
-                resultado.append(ops[i])
-        for proveedor in datos["generadores"].values():
-            resultado.extend(proveedor())
-        resultado += [o for tipo, _, o in nativas if tipo == "final"]
-        return resultado + ops[corte:]
-    menu._fuente = opciones
+        def opciones():
+            ops = list(fuente() if callable(fuente) else fuente)
+            corte = _fin_actividades(ops)
+            ops[corte:corte] = [o for proveedor in proveedores for o in proveedor()]
+            return ops
+
+        datos["actual"] = menu._fuente = opciones
+        datos["proveedores"] = proveedores
+    datos["claves"].add(clave)
+    datos["proveedores"].append(generar)
     menu.refrescar(False)
+
+
+def _con_inserciones(menu, ops):
+    """Conserva solo lo insertado entre dos lecturas, por identidad y en orden."""
+    anteriores = getattr(menu, "_opciones_base", ())
+    guardadas = getattr(menu, "_inserciones", {})
+    if not guardadas and len(menu.opciones) <= len(anteriores):
+        return ops
+
+    # Una sustitución o una lista rehecha no son servicios añadidos. Comprueba
+    # que las filas de la fuente anterior siguen presentes en el mismo orden.
+    base = [o for o in anteriores if o not in guardadas]
+    conocidas = set(base)
+    solo_inserciones = [o for o in menu.opciones if o in conocidas] == base
+    final = _fin_actividades(base)
+    posiciones = {}
+    n = 0
+    for o in menu.opciones:
+        if o in conocidas:
+            n += 1
+        elif o in guardadas:
+            posiciones[o] = guardadas[o]
+        elif solo_inserciones:
+            posiciones[o] = n if n == 0 or n < final else None
+
+    # Una fila retirada deja de conservarse. Si la fuente la incorpora,
+    # desde ahora depende de esa fuente, incluso cuando vuelva a retirarla.
+    menu._inserciones = {o: pos for o, pos in posiciones.items() if o not in ops}
+    corte = _fin_actividades(ops)
+    for o, pos in reversed(menu._inserciones.items()):
+        ops.insert(corte if pos is None else min(pos, corte), o)
+    return ops
 
 
 class Menu:
@@ -191,9 +227,10 @@ class Menu:
         return self._titulo() if callable(self._titulo) else self._titulo
 
     def refrescar(self, hablar=True):
-        self.opciones = list(self._fuente() if callable(self._fuente) else self._fuente)
+        ops = list(self._fuente() if callable(self._fuente) else self._fuente)
+        self.opciones = _con_inserciones(self, ops)
         # Todo menú del que se puede salir con Escape tiene también, al final, una opción para volver.
-        if self.escapable and not any(o.texto.startswith(SALIDAS) for o in self.opciones[-2:]):
+        if self.escapable and not any(_es_salida(o) for o in self.opciones[-2:]):
             self.opciones.append(Opcion(tr("Volver"), self._volver, ayuda=tr("Vuelve atrás. También sirve Escape.")))
         self.i = max(0, min(self.i, len(self.opciones) - 1))
         for opcion in self.opciones:
@@ -295,7 +332,7 @@ class Menu:
         elif k == pygame.K_F1:
             if self.opciones and (ayuda := self.opciones[self.i].ayuda):
                 _dice_menu(self.app, ayuda, entero=ayuda)
-            elif self.opciones and self.opciones[self.i].texto.startswith(SALIDAS):
+            elif self.opciones and _es_salida(self.opciones[self.i]):
                 _dice_menu(self.app, tr("Sale de este menú y vuelve a donde estabas. También sirve Escape."))
             else:
                 _dice_menu(self.app, tr("Flechas arriba y abajo para moverte, Intro para elegir, izquierda y derecha para cambiar un valor, Escape para volver."))

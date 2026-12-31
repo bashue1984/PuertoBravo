@@ -287,7 +287,8 @@ def abrir(p, menu_adulto=None):
 
 CAMPOS_ACTOR = ("salud", "muerto", "hostil", "estado", "activo", "tono", "t_paso", "t_estado", "t_disparo",
                 "ko", "reducido", "t_gas", "prision_ruta", "prision_aislamiento")
-PERFIL_GUARDIA = ("disponible", "le_atraen", "interes", "ofendido", "calabazas", "solo_amigos", "caracter")
+PERFIL_GUARDIA = ("disponible", "le_atraen", "interes", "ofendido", "calabazas", "solo_amigos", "caracter",
+                  "quiere_casarse", "acepta_otras_bodas", "parentesco")
 
 
 class Parte(Menu):
@@ -299,12 +300,9 @@ class Parte(Menu):
 
 class Escena(CI.Escena):
     def __init__(self, p, lugar, guardado=None):
-        super().__init__(p, lugar, guardado)
+        super().__init__(p, lugar, guardado, plano=plano_prision.Monteferro(zonas(p)))
         self.prologo = prision(p)
         self.plano = None  # el recinto usa el reloj judicial, no la actividad de una tienda
-        self.mundo.plano = plano_prision.Monteferro(zonas(p))
-        for o in self.objetos:
-            o.x, o.y = self.mundo.punto_libre(o.x, o.y)
         d = guardado if isinstance(guardado, dict) else {}
         self.destino = self.mundo.plano.por_id.get(str(d.get("destino", "")))
         self._tramo = None
@@ -989,6 +987,8 @@ class Escena(CI.Escena):
                 datos(self.p)["prision_rapida"] = False
             return self.menu_estado(self.p)
         if ev.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+            if PR.recoger_placa(self):
+                return
             with self.contexto():
                 cerca = [o for o in self.p.objetos if o.dist(*self.p.pos()) < 3]
                 if cerca:
@@ -1093,6 +1093,8 @@ class Visita(Escena):
         if ev.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
             z = self.zona()
             if z and z["accion"] == "cancela" and math.dist(self.xy, (z["x"], z["y"])) <= 3:
+                if PR.recoger_placa(self, puerta=True):
+                    return
                 self.app.cerrar(self)
                 return
         if self.visita is not None and ev.key != pygame.K_ESCAPE and self.vigente_en(self):

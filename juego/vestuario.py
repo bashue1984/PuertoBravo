@@ -179,7 +179,7 @@ def _despiste(p, txt):
     return txt
 
 
-def poner_prenda(p, pr):
+def poner_prenda(p, pr, *, despistar=True):
     j = p.j
     p.sis.proteccion.fusionar_ropa("ropa", pr)
     j.ropa = pr["nombre"].lower()
@@ -190,7 +190,7 @@ def poner_prenda(p, pr):
     tope = int(pr.get("blindaje", 0) or 0)
     if p.sis.proteccion.refuerzos(tope):                         # los de la ropa (proteccion_piezas.py)
         txt += tr(' Lleva refuerzos: blindaje {tope}.').format(tope=(tope))
-    return _despiste(p, txt)
+    return _despiste(p, txt) if despistar else txt
 
 
 def poner_calzado(p, ca):

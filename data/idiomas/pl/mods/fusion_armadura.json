@@ -1,7 +1,7 @@
 {
   "textos": {
     "Fusión de armadura": "Zespolenie z pancerzem",
-    "Al activarlo, tu cuerpo conserva el mayor blindaje que lleves o consigas. No se suman piezas repetidas. Desde 100, el blindaje es infinito, pero aún puedes perder salud. Si desactivas el truco, el blindaje se gasta normalmente. Al reactivarlo recuperas el máximo guardado para ese cuerpo. Solo en solitario.": "Po włączeniu kodu ciało zachowuje najwyższą wartość pancerza, jaką masz lub zdobędziesz. Powtórzone elementy nie sumują się. Od 100 punktów pancerz jest nieskończony, ale nadal możesz tracić zdrowie. Po wyłączeniu kodu pancerz zużywa się normalnie. Ponowne włączenie przywraca najwyższą zapisaną wartość dla tego ciała. Tylko w grze jednoosobowej.",
+    "Cada modelo de armadura, ropa, calzado o complemento que te pongas suma su blindaje una vez por cuerpo. Las prendas sin blindaje suman un punto. Al mejorar una pieza solo sumas la diferencia. Desde 100 tienes una reserva infinita, pero aún puedes perder salud. Al desactivarlo vuelves al equipo normal. Al reactivarlo recuperas el total guardado. Solo en solitario.": "Każdy model pancerza, odzieży, obuwia lub dodatku, który zakładasz, zwiększa wartość pancerza raz na każde ciało. Ubrania bez ochrony dodają jeden punkt. Ulepszenie przedmiotu dodaje tylko różnicę. Od 100 punktów masz nieskończony zapas pancerza, ale nadal możesz tracić zdrowie. Po wyłączeniu kodu liczy się tylko zwykłe wyposażenie. Po ponownym włączeniu odzyskujesz zapisaną sumę. Tylko w grze jednoosobowej.",
     " [fusionado]": " [zespolony]",
     " [fusionado, infinito]": " [zespolony, nieskończony]"
   }

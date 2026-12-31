@@ -3,7 +3,7 @@ import math
 
 from .i18n import tr
 from . import identidad_hablada as IH
-from . import cartelera_artes
+from . import bromas_contactos, cartelera_artes
 from .charla import SITIOS, ficha, HOSTILES, sin_agresion
 from . import nucleo_estado, necesidades_npc, posesion_estado, seleccion_robo, romance_penal
 from .menus import EntradaTexto, Menu, Opcion
@@ -42,15 +42,21 @@ def llamar_nucleo(p, q):
             motivo = disponible()
             if motivo:
                 app.cerrar(menu)
-            app.decir(motivo or p.responder(q, intencion), True)
+            texto = motivo or p.responder(q, intencion)
+            if not motivo and intencion == "amistad":
+                menu.refrescar(False)
+            app.decir(texto, True)
         return hacer
 
-    opciones = [Opcion(tr("Saludar"), decir("saludar")),
-                Opcion(tr("Preguntar qué se cuenta"), decir("rumor")),
-                Opcion(tr("Preguntar a qué se dedica"), decir("trabajo_npc")),
-                Opcion(tr("Hacer un cumplido"), decir("cumplido")),
-                Opcion(tr("Pedirle el número y ser amigos"), decir("amistad")),
-                Opcion(tr("Colgar"), lambda: app.cerrar(menu))]
+    def opciones():
+        ops = [Opcion(tr("Saludar"), decir("saludar")),
+               Opcion(tr("Preguntar qué se cuenta"), decir("rumor")),
+               Opcion(tr("Preguntar a qué se dedica"), decir("trabajo_npc")),
+               Opcion(tr("Hacer un cumplido"), decir("cumplido"))]
+        if bromas_contactos.numero(p, q) is None:
+            ops.append(Opcion(tr("Pedirle el número y ser amigos"), decir("amistad")))
+        return ops + [Opcion(tr("Colgar"), lambda: app.cerrar(menu))]
+
     menu = Menu(app, tr("Llamada del núcleo leal con {nombre}").format(nombre=q.nombre), opciones,
                 intro=IH.presentacion(q, tr("Acércate para compartir una comida o pasar tiempo juntos.")))
     app.abrir(menu)
@@ -71,9 +77,13 @@ def conversar(p, q):
             if intencion in HOSTILES and nucleo_estado.interlocutor(p, q):
                 menu.refrescar(False)
                 return app.decir(sin_agresion(), True)
+            if intencion == "amistad" and not presente_en_charla():
+                return app.decir(tr("Esa persona ya no está disponible para hablar."), True)
             antes = f["confianza"]
             texto = p.responder(q, intencion, dato)
             extra = p.reaccion_tras(q, intencion, antes) if not q.hostil else ""         # a veces, además de contestar, hace algo
+            if intencion == "amistad":
+                menu.refrescar(False)
             app.decir(texto + (" " + extra if extra else ""), True)
             if q.estado in ("huye", "ataca", "sigue") or q.hostil:
                 app.cerrar(menu)
@@ -122,11 +132,11 @@ def conversar(p, q):
                 and all(isinstance(n, (int, float)) and math.isfinite(n) and n >= 18
                         for n in (f.get("edad"), getattr(q, "edad", 18))))
 
-    def vigente():
+    def presente_en_charla():
         if (not app.pila or app.pila[-1] is not menu or not espiritu_estado.local(p) or p.j is not jugador
                 or p.transicion or jugador.salud <= 0 or equipo_especial.incapacitado(p, jugador)
                 or getattr(p, "_combate_interior", None) is not escena or getattr(q, "ficha", None) is not f
-                or not adultos() or f.get("ofendido") or q.estado in ("huye", "ataca") or justicia_npc.sometido(p, q)
+                or f.get("ofendido") or q.estado in ("huye", "ataca") or justicia_npc.sometido(p, q)
                 or any(getattr(q, k, None) for k in ("rehen", "reducido", "dormido", "inconsciente", "ko", "t_gas"))):
             return False
         if en_vehiculo is not None:
@@ -143,6 +153,9 @@ def conversar(p, q):
             return False
         return (q in p.personas and q.dist(*p.pos()) < HV.AL_LADO_HABLAR + (1.5 if mio else 0)
                 and all(q not in HV._ocupantes(v) for v in p.vehiculos))
+
+    def vigente():
+        return presente_en_charla() and adultos()
 
     def interes(adulto):
         if vigente() and p.modo_adulto() == adulto and (adulto or p.vida_sentimental()):
@@ -164,7 +177,16 @@ def conversar(p, q):
                     app.cerrar(menu)
         return hacer
 
+    def jugar():
+        if not presente_en_charla():
+            return app.decir(tr("Esa persona ya no está disponible para hablar."), True)
+        if escena:
+            with escena.contexto():
+                return bromas_contactos.palmada(p, q)
+        return bromas_contactos.palmada(p, q)
+
     def ops():
+        contacto = bromas_contactos.numero(p, q)
         lista = [Opcion(lambda: tr('{nombre}, {edad} años, {oficio}. {capitalize}').format(nombre=(f['nombre']), edad=(f['edad']), oficio=(f['oficio']), capitalize=(p.confianza_txt(f).capitalize())),
                         ayuda=tr("Quién es y cuánta confianza te tiene. Con más confianza acepta más cosas: ser amigos, hacerte un favor o unirse a tu banda.")),
                  *([Opcion(tr("Fijarte en cómo es"), lambda: app.decir(aspecto_gente.texto(p, f), True), ayuda=aspecto_gente.AYUDA)]     # issue 213
@@ -181,14 +203,21 @@ def conversar(p, q):
                  Opcion(tr("Contar un chiste"), decir("chiste"), ayuda=tr("Si le hace gracia, sube la confianza y tu ánimo; si no, baja un poco. Depende de su carácter.")),
                  Opcion(tr('Invitar a un café: {precio} euros').format(precio=(p.precio('cafe_invitar', 4))), decir("invitar"), ayuda=tr("Sube mucho la confianza. Una vez por persona.")),
                  Opcion(tr('Darle {precio} euros').format(precio=(p.precio('limosna', 10))), decir("limosna"), ayuda=tr("Sube la confianza y, la primera vez, tu prestigio entre los vecinos.")),
-                 Opcion(tr("Pedirle el número y ser amigos"), decir("amistad"), ayuda=tr("Hace falta que le caigas bien. Tus conocidos están en el móvil y te cuentan cosas.")),
+                 (Opcion(tr("Llamar a {n}").format(n=f["nombre"]),
+                         lambda: bromas_contactos.llamar(p, q, contacto, presente_en_charla),
+                         ayuda=tr("Suena el móvil. Al colgar, si estáis juntos, podéis elegir una broma."))
+                  if contacto is not None else Opcion(tr("Pedirle el número y ser amigos"), decir("amistad"),
+                         ayuda=tr("Hace falta que le caigas bien. Tus conocidos están en el móvil y te cuentan cosas."))),
                  Opcion(tr("Pedirle un favor"), favor, ayuda=tr("Hace falta confianza, y uno al día por persona. Lo que haga depende de cómo estés: si te busca la policía con poco nivel, te esconde; "
                                                          "si vienes con poca salud, te apaña; si no, te da una pista de algo que hay cerca o habla bien de ti en el barrio.")),
                  Opcion(tr("Escribir lo que quieras decirle"), libre, ayuda=tr("Con el modo IA activado en Opciones, la persona contesta con total libertad a lo que escribas."))]
+        if p.cfg["cosquillas"] and p.modo_adulto() and not mio and not en_vehiculo and not bromas_contactos._familia(p, q):
+            lista.append(Opcion(tr("Proponer una palmada de broma"), jugar,
+                                ayuda=tr("Una sola palmada en el trasero, con permiso.")))
         lista += p.sis.veteranos_campanas.opciones(q)
         lista += familia_cuidados.opciones_persona(p, q)
         lista += tiempo_juntos.con_persona(p, lambda: menu, q, nombre=f["nombre"])
-        lista += cartelera_artes.musico(p, q, f["nombre"], vigente)
+        lista += cartelera_artes.musico(p, q, f["nombre"], presente_en_charla)
         lista += menus_mente_vida.opciones_charla(p, q, lambda: app.cerrar(menu))
         if not p.en_servidor and q.tipo != "aliado":
             lista.append(Opcion(lambda: tr('Proponerle que se una a tu banda: prima de {prima_recluta} euros').format(prima_recluta=(p.prima_recluta())), reclutar,
