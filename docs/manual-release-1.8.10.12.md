@@ -1,4 +1,4 @@
-# Puerto Bravo cheats 1.8.10.12
+# PuertoBravo cheats 1.8.10.12
 
 For a fresh Windows installation, extract the portable ZIP into a short, separate folder. If you already play the community edition, back up your saves and check for updates in the game. The updater handles the changes package automatically. Keep Héctor’s official installation separate.
 
