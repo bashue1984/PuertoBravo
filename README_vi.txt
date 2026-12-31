@@ -1,6 +1,10 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-Trò chơi âm thanh thế giới mở, bằng tiếng Việt, tiếng Anh, tiếng Tây Ban Nha, tiếng Bồ Đào Nha Brasil, tiếng Nga, tiếng Ba Lan và tiếng Trung giản thể, hoàn toàn tiếp cận. Bản cộng đồng 1.8.10.12, dựa trên phiên bản chính thức 1.8.10.
+Trò chơi âm thanh thế giới mở, bằng tiếng Việt, tiếng Anh, tiếng Tây Ban Nha, tiếng Bồ Đào Nha Brasil, tiếng Nga, tiếng Ba Lan và tiếng Trung giản thể, hoàn toàn tiếp cận. Bản cộng đồng 1.8.10.13, dựa trên phiên bản chính thức 1.8.10.
 Trải nghiệm hoàn toàn bằng thính giác, sử dụng bàn phím hoặc tay cầm Xbox / PlayStation.
+
+1.8.10.13
+
+Chạy theo mặc định cũng áp dụng khi đi theo GPS và trong nhà. Cảnh sát, kẻ tấn công, kẻ trộm và chủ xe ở gần có thể kéo bạn hoặc tài xế khác ra khỏi xe đang dừng hoặc đi chậm. Di chuyển sẽ đặt lại thời gian chờ bắt giữ. Mức truy nã và cài đặt cảnh sát vẫn có hiệu lực.
 
 1.8.10.12
 

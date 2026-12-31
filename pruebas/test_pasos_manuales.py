@@ -25,6 +25,25 @@ def partida(robot, activo=True):
     return p
 
 
+@pytest.mark.parametrize("modo", ("flecha", "gps", "interior"))
+def test_correr_por_defecto_sigue_el_rumbo_real_sin_cambiar_las_restricciones(robot, modo):
+    p = partida(robot, activo=False)
+    inicio = p.pos()
+    destino = inicio[0], inicio[1] + 18
+    if modo == "flecha":
+        p.app.teclas.add(pygame.K_UP)
+    elif modo == "gps":
+        p.gps = {"ruta": [destino]}
+        p.paseo_auto = True
+        p.t_paseo_atasco = 0.
+    for correr, agachado, velocidad in [(False, False, 2.6), (True, False, 6.), (True, True, 1.3)]:
+        p.j.x, p.j.y = inicio
+        p.cfg["correr_por_defecto"], p.j.agachado = correr, agachado
+        for _ in range(24):
+            p.caminar(1 / 24, hacia=destino if modo == "interior" else None)
+        assert math.dist(inicio, p.pos()) == pytest.approx(velocidad)
+
+
 @pytest.mark.parametrize("corre", (False, True))
 def test_pasos_cada_pulsacion_mueve_y_suena_sin_fotograma_ni_espera(robot, corre):
     p = partida(robot)

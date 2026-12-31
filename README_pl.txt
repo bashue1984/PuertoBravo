@@ -1,6 +1,10 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-Gra audio z otwartym światem, po polsku, po hiszpańsku, po angielsku, po wietnamsku, po portugalsku (Brazylia), po rosyjsku i po chińsku (uproszczonym), w pełni dostępna. Wersja społecznościowa 1.8.10.12, oparta na oficjalnej wersji 1.8.10.
+Gra audio z otwartym światem, po polsku, po hiszpańsku, po angielsku, po wietnamsku, po portugalsku (Brazylia), po rosyjsku i po chińsku (uproszczonym), w pełni dostępna. Wersja społecznościowa 1.8.10.13, oparta na oficjalnej wersji 1.8.10.
 Gra się słuchem, na klawiaturze albo padzie Xbox lub PlayStation.
+
+1.8.10.13
+
+Domyślny bieg działa też na trasach GPS i we wnętrzach. Pobliscy policjanci, napastnicy, złodzieje i powracający właściciele mogą wyciągnąć ciebie lub innego kierowcę z zatrzymanego lub wolno jadącego pojazdu. Ruch zeruje czas do aresztowania. Nadal liczą się poziom poszukiwania i ustawienia policji.
 
 1.8.10.12
 

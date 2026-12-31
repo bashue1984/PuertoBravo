@@ -39,6 +39,7 @@ from .estado_infancia import activa as infancia_activa
 from .ajustes import Ajustes, quien_es
 from . import golpes_comun as C
 from . import defensa_propia
+from . import expulsion_vehiculos as EV
 from . import justicia_entrega
 from . import gente as G
 from . import trucos_robo
@@ -491,7 +492,7 @@ class PoliciaGolpes:
     # ------------------------------------------------------------------ los agentes: cogerte con vida
     def pd_agente(self, p, d, dt):
         """Lo que hace un agente a pie de los tuyos en un golpe. None: lo de siempre (disparar). True: ya se ha movido.
-        «fin»: te ha detenido."""
+        «fin»: te ha detenido. «expulsion»: te ha sacado, todavía no te ha detenido."""
         if not self.pd_activo() or getattr(p, "po_id", None) is not None:
             return None
         pd = self.pd_estado()
@@ -508,8 +509,10 @@ class PoliciaGolpes:
             return True
         if d > 1.8:
             self._pd_andar(p, px, py, d, dt)
-        if j.veh is not None:                                    # en un vehículo: los pinchos; parado, te sacan y te esposan
+        if j.veh is not None:                                    # al parar, primero te sacan. Las esposas requieren otro turno.
             if d < 3.0 and abs(j.veh.vel) < 1.5:
+                if EV.jugador(self, p, dt):
+                    return "expulsion"
                 p.t_arresto += dt
                 if p.t_arresto > 1.6:
                     self.pd_detener_golpe("detenido")
@@ -520,7 +523,7 @@ class PoliciaGolpes:
         en_suelo = self.t < getattr(self, "pd_t_aturdido", -99.0) or self.t < self.pol_t_derribado
         if d < 3.0 and en_suelo:
             p.t_arresto += dt
-            if p.t_arresto > AJ("esposar_seg"):
+            if p.t_arresto > AJ("esposar_seg") and EV.quieto(self):
                 self.pd_detener_golpe("reducido")
                 return "fin"
             return True

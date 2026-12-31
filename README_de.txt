@@ -1,6 +1,10 @@
 PUERTO BRAVO: GESETZ DES ASPHALTS
-Ein Audiospiel mit offener Welt, auf Deutsch, Spanisch, Englisch, Vietnamesisch, brasilianischem Portugiesisch, Russisch, Polnisch und vereinfachtem Chinesisch, und vollständig barrierefrei. Community-Version 1.8.10.12 auf Grundlage der offiziellen Version 1.8.10.
+Ein Audiospiel mit offener Welt, auf Deutsch, Spanisch, Englisch, Vietnamesisch, brasilianischem Portugiesisch, Russisch, Polnisch und vereinfachtem Chinesisch, und vollständig barrierefrei. Community-Version 1.8.10.13 auf Grundlage der offiziellen Version 1.8.10.
 Gespielt wird nach Gehör, mit der Tastatur oder mit einem Xbox- oder PlayStation-Controller.
+
+1.8.10.13
+
+Die Laufoption gilt jetzt auch für GPS-Routen und Wege in Gebäuden. Polizisten, Angreifer, Diebe und zurückkehrende Eigentümer in der Nähe können dich oder andere Fahrer aus stehenden oder langsamen Fahrzeugen ziehen. Wenn du dich bewegst, beginnt die Wartezeit für eine Festnahme von vorn. Fahndungsstufe und Polizeieinstellungen gelten weiterhin.
 
 1.8.10.12
 

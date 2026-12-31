@@ -1,6 +1,6 @@
 # Puerto Bravo: Ley del Asfalto
 
-**Community edition — source version 1.8.10.12, based on official 1.8.10.**
+**Community edition — source version 1.8.10.13, based on official 1.8.10.**
 
 [Share a religious or other recording](https://github.com/bashue1984/PuertoBravo/issues/new?template=sonidos.md) · [Suggest an improvement or report a bug](https://github.com/bashue1984/PuertoBravo/issues/new/choose) · [Contribute code or translations](CONTRIBUTING.md)
 
@@ -8,7 +8,9 @@ This is the full English manual for the [bashue1984 community fork](https://gith
 
 **Community features include:** [vehicle flight, landing anywhere, water travel, jetpacks and hyperdrives](docs/travel-community-1.8.3.3.md), and [romance in your current location](docs/romance-current-location.md). Download the version shown on the published release; source changes may be ahead of that release.
 
-See the [1.8.10.12 release notes](docs/manual-release-1.8.10.12.md), the [1.8.10.11 release notes](docs/manual-release-1.8.10.11.md), the [1.8.10.10 release notes](docs/manual-release-1.8.10.10.md), the [1.8.10.9 release notes](docs/manual-release-1.8.10.9.md), the [1.8.10.8 release notes](docs/manual-release-1.8.10.8.md), the [1.8.10.7 release notes](docs/manual-release-1.8.10.7.md), the [1.8.10.6 release notes](docs/manual-release-1.8.10.6.md), the [1.8.10.5 release notes](docs/manual-release-1.8.10.5.md), the [1.8.10.4 release notes](docs/manual-release-1.8.10.4.md), the [1.8.10.3 release notes](docs/manual-release-1.8.10.3.md), the [1.8.10.2 release notes](docs/manual-release-1.8.10.2.md), the [1.8.10.1 release notes](docs/manual-release-1.8.10.1.md), the [1.8.7.3 release notes](docs/manual-release-1.8.7.3.md), the [in-game change log](data/docs/novedades_en.html), the [1.8.6.1 community guide](docs/community-1.8.6.1.md), the [earlier 1.8.4.1 integration](docs/community-1.8.4.1.md), [laughing and shouting controls](docs/VOICE_ACTIONS.md), and [music updates and local tracks](docs/music-updates.md).
+See the [1.8.10.13 release notes](docs/manual-release-1.8.10.13.md), the [1.8.10.12 release notes](docs/manual-release-1.8.10.12.md), the [1.8.10.11 release notes](docs/manual-release-1.8.10.11.md), the [1.8.10.10 release notes](docs/manual-release-1.8.10.10.md), the [1.8.10.9 release notes](docs/manual-release-1.8.10.9.md), the [1.8.10.8 release notes](docs/manual-release-1.8.10.8.md), the [1.8.10.7 release notes](docs/manual-release-1.8.10.7.md), the [1.8.10.6 release notes](docs/manual-release-1.8.10.6.md), the [1.8.10.5 release notes](docs/manual-release-1.8.10.5.md), the [1.8.10.4 release notes](docs/manual-release-1.8.10.4.md), the [1.8.10.3 release notes](docs/manual-release-1.8.10.3.md), the [1.8.10.2 release notes](docs/manual-release-1.8.10.2.md), the [1.8.10.1 release notes](docs/manual-release-1.8.10.1.md), the [1.8.7.3 release notes](docs/manual-release-1.8.7.3.md), the [in-game change log](data/docs/novedades_en.html), the [1.8.6.1 community guide](docs/community-1.8.6.1.md), the [earlier 1.8.4.1 integration](docs/community-1.8.4.1.md), [laughing and shouting controls](docs/VOICE_ACTIONS.md), and [music updates and local tracks](docs/music-updates.md).
+
+In 1.8.10.13, run by default now applies to GPS routes and indoor directions as well as manual movement. Nearby police, attackers, thieves and returning owners can pull you or another driver out of a stopped or slow vehicle. Moving away resets the arrest timer. Your wanted level and police settings still apply.
 
 In 1.8.10.12, open **Spirit and reincarnation** on your phone to visit Heaven and Hell. The [guide to the afterlife and spell mastery](docs/spells-and-the-afterlife.md) explains the Frozen Wastes, spirit rescues and how to master all seven spells.
 
@@ -73,7 +75,7 @@ Simplified Chinese covers the official base; some community-specific text remain
 
 > *Este README también está en español: [léelo en español](README_es.md).*
 
-An open-world audio game, in Spanish, English, Brazilian Portuguese, Russian, Vietnamese, Polish, German and Simplified Chinese, and fully accessible. It is played by ear alone: with the keyboard or with a controller (Xbox, PlayStation, Nintendo or another, with the button names you choose), and with a screen reader (NVDA, JAWS or the Windows voice). You never need to see the screen. Community source version 1.8.10.12, based on official version 1.8.10.
+An open-world audio game, in Spanish, English, Brazilian Portuguese, Russian, Vietnamese, Polish, German and Simplified Chinese, and fully accessible. It is played by ear alone: with the keyboard or with a controller (Xbox, PlayStation, Nintendo or another, with the button names you choose), and with a screen reader (NVDA, JAWS or the Windows voice). You never need to see the screen. Community source version 1.8.10.13, based on official version 1.8.10.
 
 It is an original game. Its city, its story, its characters and its music are its own.
 

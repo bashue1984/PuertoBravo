@@ -1,0 +1,6 @@
+{
+  "textos": {
+    "{nombre} te saca de {vehiculo}. Estás a pie.": "{nombre} вытаскивает вас из транспорта {vehiculo}. Теперь вы пешком.",
+    "{nombre} saca a {conductor} de {vehiculo}.": "{nombre} вытаскивает водителя по имени {conductor} из транспорта {vehiculo}."
+  }
+}

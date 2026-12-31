@@ -22,7 +22,7 @@ from . import gente as G
 from . import mundo as M
 from . import necesidades_npc as NN, nucleo_estado as NE, nucleo_combate as NC
 from . import ventanillas, seleccion_robo
-from . import policia_mapa as PM, policia_personal as PP
+from . import policia_mapa as PM, policia_personal as PP, expulsion_vehiculos as EV
 from .entidades import Objeto, Persona, Vehiculo
 from .menus import Dialogo
 
@@ -1411,10 +1411,10 @@ class Combate:
             trucos_policia.paso(self, dt)
             trucos_conflictos.paso(self, dt)
         j = self.j
-        px, py = self.pos()
-        vel_j = abs(j.veh.vel) if j.veh else 0.0
         a_cubierto = retransmisiones.fuera_de_vista(self)
-        for p in list(self.personas):
+        expulsor = EV.paso(self, dt, not a_cubierto and not espiritu.en_espiritu(self)) if entorno else None
+        px, py = self.pos()
+        for p in [q for q in self.personas if q is not expulsor]:
             NN.enlazar(self, p)
             if PE.controlado(self, p) and PE.sistema(self).controlar_persona(p, dt):
                 continue
@@ -1577,7 +1577,7 @@ class Combate:
                 continue
             if p.tipo == "policia":                              # en un golpe, te quieren coger con vida (policia_golpes.py, 1.8.4, issue 90)
                 r = self.pd_agente(p, d, dt)
-                if r == "fin":
+                if r in ("fin", "expulsion"):
                     return
                 if r:
                     continue
@@ -1587,6 +1587,8 @@ class Combate:
                 self.marcar_agresor(p)
             if not equipo_especial.vision(self,p,j) or equipo_especial.turno_npc(self,p,dt):
                 continue
+            if j.veh and d < 3. and EV.jugador(self, p, dt):
+                return
             a = IN.arma(self, p)
             cuerpo = a["tipo"] == "cuerpo"
             alcance = a["alcance"] if cuerpo else min(a["alcance"], 30.0)
@@ -1599,13 +1601,8 @@ class Combate:
                     p.t_paso = 0.33
                     self.son("paso_npc", xy=(p.x, p.y), ref=3, maxd=30, vol=0.9, tono=0.85)
             if arresto:
-                if d < 3.0 and vel_j < 1.5:
-                    p.t_arresto += dt
-                    if p.t_arresto > 1.6:
-                        self.detener()
-                        return
-                else:
-                    p.t_arresto = 0.0
+                if EV.arresto(self, p, d, dt):
+                    return
                 continue
             if d > alcance + (0.5 if cuerpo else 0):
                 p.t_disparo = max(p.t_disparo, 0.6)

@@ -1,0 +1,6 @@
+{
+  "textos": {
+    "{nombre} te saca de {vehiculo}. Estás a pie.": "{nombre} tira você de {vehiculo}. Você está a pé.",
+    "{nombre} saca a {conductor} de {vehiculo}.": "{nombre} tira {conductor} de {vehiculo}."
+  }
+}

@@ -1,6 +1,10 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-Audiojuego de mundo abierto, en español, en inglés, en vietnamita, en portugués de Brasil, en ruso, en polaco y en chino simplificado, y totalmente accesible. Edición comunitaria 1.8.10.12, basada en la versión oficial 1.8.10.
+Audiojuego de mundo abierto, en español, en inglés, en vietnamita, en portugués de Brasil, en ruso, en polaco y en chino simplificado, y totalmente accesible. Edición comunitaria 1.8.10.13, basada en la versión oficial 1.8.10.
 Se juega con el oído, con teclado o con mando de Xbox o de PlayStation.
+
+1.8.10.13
+
+Correr por defecto se aplica también a las rutas del GPS y a los recorridos interiores. Los policías, atacantes, ladrones y dueños que vuelven a su vehículo pueden sacarte a ti o a otro conductor si están cerca y el vehículo está parado o va despacio. Al moverte se reinicia la espera para detenerte. Se respetan las estrellas y los ajustes de la policía.
 
 1.8.10.12
 

@@ -1498,15 +1498,21 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             if hablar:
                 self.decir(tr("Sales de la cobertura."), True)
 
-    def corriendo_ahora(self):
+    def corriendo_ahora(self, ruta=False):
         """¿Corre? Con la tecla mantenida o, si el jugador lo prefiere, encendido con una pulsación."""
         t = self.app.teclas
         if self.j.agachado or not self.vc_puede_correr() or self.al_sin_aliento():      # con una pierna o las costillas rotas no se corre (vehiculos_calle.py), ni sin aliento (aliento.py)
             return False
-        if (self.cfg["correr_por_defecto"] and movimiento_modos.modo(self) == "pie"
-                and (pygame.K_UP in t or pygame.K_DOWN in t or self.cfg["movimiento"] == "brujula"
-                     and (pygame.K_LEFT in t or pygame.K_RIGHT in t))):
-            return True
+        # La ruta del GPS y la de un interior también desplazan al jugador
+        # aunque no se haya inyectado ninguna flecha.
+        if ruta or pygame.K_UP in t or pygame.K_DOWN in t or (
+                self.cfg["movimiento"] == "brujula" and (pygame.K_LEFT in t or pygame.K_RIGHT in t)):
+            if self.cfg["correr_por_defecto"] and movimiento_modos.modo(self) == "pie":
+                return True
+            if getattr(self.app, "ritmo_tactil", False):
+                # El modo táctil no tiene una tecla con la que liberar el
+                # bloqueo de Mayúsculas que pudiera traer una partida guardada.
+                return pygame.K_LSHIFT in t
         if self.cfg["correr_alternar"]:
             return bool(getattr(self, "correr_fijo", False))
         return pygame.K_LSHIFT in t                              # solo la izquierda: la derecha queda para las combinaciones
@@ -1824,7 +1830,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             self.forzando["canal"].parar()
             self.forzando = None
             self.decir(tr("Dejas de forzar la cerradura."))
-        correr = self.corriendo_ahora()
+        correr = self.corriendo_ahora(ruta=solo or hacia is not None)
         vel = self._velocidad_pie(correr)
         n = math.hypot(dx, dy)
         if self.cfg["movimiento"] == "brujula" and not solo:
@@ -1916,7 +1922,10 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             peso = .06 if j.tumbado else .12 if j.agachado else .32 if correr else .22
             self.son(suela(tipo), vol=peso, pan=pan,
                      tono=(.91 if tipo == "bota" else 1.08 if tipo == "dura" else 1.) * (1.08 if correr else 1.))
-            self.son(nombre, vol=0.18 if j.tumbado else 0.35 if j.agachado else 0.6, tono=random.uniform(0.93, 1.07), pan=(-0.15 if self.pie else 0.15) if self.cfg["pasos_alternos"] else 0.0)
+            # En el teléfono un paso aislado también debe distinguirse sin
+            # esperar a oír la cadencia ni interrumpir las instrucciones habladas.
+            tono_paso = random.uniform(1.16, 1.24) if correr and getattr(self.app, "ritmo_tactil", False) else random.uniform(0.93, 1.07)
+            self.son(nombre, vol=0.18 if j.tumbado else 0.35 if j.agachado else 0.6, tono=tono_paso, pan=(-0.15 if self.pie else 0.15) if self.cfg["pasos_alternos"] else 0.0)
             if self.pie and self.vc_cojea():                     # con una pierna rota, un pie se arrastra (vehiculos_calle.py)
                 self.son("pie_arrastra", vol=0.4, pan=-0.15 if self.cfg["pasos_alternos"] else 0.0)
 

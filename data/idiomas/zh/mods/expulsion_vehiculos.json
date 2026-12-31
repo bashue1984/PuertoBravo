@@ -1,0 +1,6 @@
+{
+  "textos": {
+    "{nombre} te saca de {vehiculo}. Estás a pie.": "{nombre}把你拉出了{vehiculo}。你现在步行。",
+    "{nombre} saca a {conductor} de {vehiculo}.": "{nombre}把{conductor}拉出了{vehiculo}。"
+  }
+}
