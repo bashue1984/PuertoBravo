@@ -16,6 +16,8 @@
     "{nombre} ya sabe usar los demás equipos conectados y puede organizar planes.": "{nombre}现在会使用其他联网设备，还能约人出游。",
     "Enviar un recado a {nombre}": "给{nombre}捎个口信",
     "Llamar desde una cabina o enviar un recado desde la posta.": "使用公用电话或从驿站捎口信。",
-    "Consultar la guía sin batería ni cobertura.": "没有电池或信号也能查阅电话簿。"
+    "Consultar la guía sin batería ni cobertura.": "没有电池或信号也能查阅电话簿。",
+    "Teléfono móvil": "手机",
+    "Mensajes": "消息"
   }
 }

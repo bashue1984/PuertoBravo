@@ -16,6 +16,8 @@
     "{nombre} ya sabe usar los demás equipos conectados y puede organizar planes.": "{nombre} теперь умеет пользоваться другими сетевыми устройствами и договариваться о встречах.",
     "Enviar un recado a {nombre}": "Отправить сообщение для {nombre}",
     "Llamar desde una cabina o enviar un recado desde la posta.": "Позвони из таксофона или отправь сообщение со станции посыльных.",
-    "Consultar la guía sin batería ni cobertura.": "Справочник можно читать без батареи и без связи."
+    "Consultar la guía sin batería ni cobertura.": "Справочник можно читать без батареи и без связи.",
+    "Teléfono móvil": "Мобильный телефон",
+    "Mensajes": "Сообщения"
   }
 }

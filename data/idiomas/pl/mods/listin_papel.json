@@ -16,6 +16,8 @@
     "{nombre} ya sabe usar los demás equipos conectados y puede organizar planes.": "{nombre} potrafi już korzystać z innych urządzeń podłączonych do sieci i umawiać się na wspólne wyjścia.",
     "Enviar un recado a {nombre}": "Wyślij wiadomość do {nombre}",
     "Llamar desde una cabina o enviar un recado desde la posta.": "Zadzwoń z budki telefonicznej lub wyślij wiadomość ze stacji posłańców.",
-    "Consultar la guía sin batería ni cobertura.": "Przeglądaj książkę telefoniczną bez baterii ani zasięgu."
+    "Consultar la guía sin batería ni cobertura.": "Przeglądaj książkę telefoniczną bez baterii ani zasięgu.",
+    "Teléfono móvil": "Telefon komórkowy",
+    "Mensajes": "Wiadomości"
   }
 }

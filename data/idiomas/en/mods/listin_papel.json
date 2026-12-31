@@ -16,6 +16,8 @@
     "{nombre} ya sabe usar los demás equipos conectados y puede organizar planes.": "{nombre} can now use other connected equipment and arrange outings.",
     "Enviar un recado a {nombre}": "Send a message to {nombre}",
     "Llamar desde una cabina o enviar un recado desde la posta.": "Use a public phone or send a message from the messenger station.",
-    "Consultar la guía sin batería ni cobertura.": "Read the directory without a battery or signal."
+    "Consultar la guía sin batería ni cobertura.": "Read the directory without a battery or signal.",
+    "Teléfono móvil": "Mobile phone",
+    "Mensajes": "Messages"
   }
 }
