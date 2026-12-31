@@ -979,6 +979,7 @@ def test_las_opciones_estan_en_el_menu_con_su_ayuda(robot):
              "atropello_escena": True, "policia_dureza": "normal",      # y la escena del atropello (PR 226) y lo dura que es la policía (foro 1300)
              "criptas_salas": "todas", "criptas_trampas": "oido", "criptas_restaurar": "oido", "criptas_equipo": "normal", "criptas_permiso": True, "criptas_compania": True,
              "criptas": "normal", "ring_calle": "normal",               # y las criptas del cementerio y las peleas clandestinas (1.8.9, PR 236 y 237)
+             "cosquillas": True, "cosquillas_amor": "otro",
              "nombres_peatones": "no", "nombres_lista": [], "conocidos_calle": "normal",      # y los nombres de los peatones y cruzarte con quien conoces (issue 304)
              "cielo_ambiente": "normal", "cielo_avisos": "primera",      # y los aparatos que cruzan el cielo (foro)
              "policia_moto": True, "golpes_alarma": "como_ahora", "golpes_botin": "como_ahora",      # y la policía en moto (PR 314), la alarma y el botín
@@ -995,6 +996,8 @@ def test_las_opciones_estan_en_el_menu_con_su_ayuda(robot):
     movidas = {"soltar_municion", "soltar_armas", "recoger_al_pasar", "rivales", "tragaperras"}
     assert calle is not m and len(calle.opciones) == len(serie.keys() - movidas) + 2 - 1
     assert movidas.isdisjoint(getattr(o, "clave", None) for o in calle.opciones)
+    for k in ("cosquillas", "cosquillas_amor"):
+        assert sum(getattr(o, "clave", None) == k for o in calle.opciones) == 1
     for o in calle.opciones[:-1]:
         assert o.ayuda and len(o.ayuda) > 80, _texto(o)
     assert _texto(calle.opciones[-1]) == "Volver"
