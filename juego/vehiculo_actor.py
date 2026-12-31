@@ -99,6 +99,7 @@ def entrar(p, q, v):
     if not bicicleta(v) and v.ia == "aparcado" and not en_marcha and not getattr(v, "prestado", False):
         v.puente = True
     v.conductor, v.pasajeros, q.veh = q, [q], v
+    v._parquimetro = None
     v.viaje_npc = True
     v.ia, v.ocupado, v.vel = None, True, 0.
     if q in p.personas:

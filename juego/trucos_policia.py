@@ -118,9 +118,9 @@ def guardar(p):
     """Antes de guardar o de retirar las personas de un mapa: conserva su identidad y su bolsillo."""
     e = estado(p)
     registros = e.get("agentes", {})
-    if not isinstance(registros, dict):
+    if not isinstance(registros, dict) or not registros:
         return
-    for q in p.personas:
+    for q in justicia_npc._personas(p):
         ident = getattr(q, "_tr_rebelde_id", None)
         if ident not in registros:
             continue
@@ -190,7 +190,7 @@ def paso(p, dt):
         return
     e = estado(p, True)
     guardar(p)
-    vivos = {getattr(q, "_tr_rebelde_id", None): q for q in p.personas if not q.muerto}
+    vivos = {getattr(q, "_tr_rebelde_id", None): q for q in justicia_npc._personas(p) if not q.muerto}
     for ident, registro in list(e["agentes"].items()):
         if not isinstance(registro, dict) or _numero(registro.get("salud")) <= 0:
             e["agentes"].pop(ident, None)

@@ -9,6 +9,7 @@ de internet) junto con la ficha de la persona, y la respuesta es libre. Sin eso,
 sin conexión: las intenciones de este archivo y la base de respuestas por temas de respuestas.py.
 """
 from .i18n import tr
+from . import listin_papel
 from . import alivio_actividades as AA
 import json
 import math
@@ -360,10 +361,6 @@ class Charla:
             AA.terminar(self, alivio)
             return tr('Le das {precio} euros. {nombre}: ').format(precio=(self.precio('limosna', 10)), nombre=(nombre)) + random.choice([tr("Gracias, de verdad. No hay mucha gente así."), tr("No hacía falta, pero gracias."), tr("Que te lo paguen con salud.")])
         if intencion == "amistad":
-            if epocas.en_otra(self):                             # en otra época no hay número que apuntar en tu móvil de hoy (1.8.4)
-                self._trato(f, 4)
-                AA.terminar(self, alivio)
-                return tr('{nombre}: Cuando quieras, ya sabes dónde encontrarme: por aquí, en el barrio.').format(nombre=(nombre))
             if CV.de_persona(self, q) is not None:
                 return tr('{nombre}: Si ya tienes mi número. Llámame cuando quieras.').format(nombre=(nombre))
             if f["confianza"] < 30:
@@ -377,12 +374,13 @@ class Charla:
                 nuevo["vida_id"] = cuerpo["id"]
             if getattr(q, "_vida_social_id", None):
                 nuevo["social_id"] = q._vida_social_id
+            papel = listin_papel.anotar(self, nuevo)
             j.conocidos.append(nuevo)
             familia_origen.recortar(j.conocidos)
             self.son("pareja", cat="interfaz", vol=0.5)
             self.cambiar_animo(4)
             AA.terminar(self, alivio)
-            return tr('{nombre}: Venga, apunta mi número. Ya tienes a {nombre} entre tus conocidos, en el móvil.').format(nombre=(nombre))
+            return papel or tr('{nombre}: Venga, apunta mi número. Ya tienes a {nombre} entre tus conocidos, en el móvil.').format(nombre=(nombre))
         if intencion == "insultar":
             self._trato(f, c["insulto"])
             f["ofendido"] = True
@@ -437,7 +435,7 @@ class Charla:
                 ops.append(tr('En {nombre_lugar} buscan a alguien para un trabajo. Yo no me metería.').format(nombre_lugar=(self.nombre_lugar(l))))
         return random.choice(ops)
 
-    def llamar_conocido(self, k):
+    def llamar_conocido(self, k, via="movil"):
         """Un conocido te cuenta algo útil, una vez al día."""
         if k.get("doble_id") and not self.sis.doble_jugador.contacto_vivo(k):
             return self.sis.doble_jugador.no_responde(k)
@@ -445,6 +443,8 @@ class Charla:
             return familia_origen.llamar(self, k)
         if not CV.conocido(self, k):
             return tr("Esta persona ha fallecido.")
+        if motivo := listin_papel.impedimento(self, k, via):
+            return motivo
         if k.get("ultimo") == self.dia:
             return tr('{nombre} ya te ha contado hoy todo lo que sabía.').format(nombre=(k['nombre']))
         alivio = AA.preparar(self)
@@ -514,7 +514,6 @@ from . import familia_cuidados
 from . import ia
 from . import necesidades_npc
 from . import foro_183c
-from . import epocas
 from . import respuestas
 
 

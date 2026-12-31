@@ -19,11 +19,19 @@ def desembarcar(p, v, *, otros=False):
     q = getattr(v, "conductor", None)
     if q is None and len(pasajeros) == 1:
         q = pasajeros[0]
-    if (not N.humano(q) or (not otros and q.tipo != "civil") or q.tag or q not in pasajeros
+    ladron = getattr(v, "_conductor_robo", None) is q
+    if (not N.humano(q) or (not ladron and ((not otros and q.tipo != "civil") or q.tag)) or q not in pasajeros
             or getattr(q, "veh", None) not in (None, v) or posesion_estado.dirigido(p, q)):
         return None
-    v.pasajeros = [a for a in pasajeros if a is not q]
     v.conductor = None
+    v.__dict__.pop("_conductor_robo", None)
+    v.__dict__.pop("_devolver_en", None)
+    return bajar_pasajero(p, v, q)
+
+
+def bajar_pasajero(p, v, q):
+    """Devuelve a pie a la misma persona sin cambiar su historial ni los demás asientos."""
+    v.pasajeros = [a for a in v.pasajeros if a is not q]
     q.veh = None
     q.x, q.y = p.mundo.punto_libre(v.x + 2, v.y + 2)
     q.bloque = None

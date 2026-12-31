@@ -4,6 +4,8 @@ import uuid
 from . import delitos_peatones as D, justicia_npc as J, necesidades_npc as N
 from . import posesion_estado as PE, trucos_conflictos as C, trucos_policia as TP
 from . import vehiculos_delincuentes as VD, traje_sigilo_estado as sigilo
+from . import realismo_vehiculos as RV, mundo as M, estacionamiento
+from . import equipo_especial as E, justicia_npc_custodia as custodia
 from .i18n import tr
 
 
@@ -15,7 +17,8 @@ def _calle(p):
 
 def _accesible(p, v):
     return (not v.muerto and v.salud > 0 and v.ardiendo < 0 and abs(v.vel) < 1.5
-            and abs(getattr(v, "alt", 0.)) < 1. and getattr(v, "profundidad", 0.) < 1.
+            and not getattr(v, "alt", 0.) and not getattr(v, "profundidad", 0.)
+            and not getattr(v, "volando", False) and getattr(v, "fase", None) in (None, "tierra")
             and not getattr(v, "remolcado_por", None) and not getattr(v, "red_dueno", False)
             and getattr(v, "mapa", p.mundo.id) == p.mundo.id
             and all(getattr(v, k, None) is None for k in ("po_id", "sv_id", "id_red", "tr_id"))
@@ -95,17 +98,133 @@ def jugador(p, q, dt, motivo="ataque"):
     return True
 
 
-def _ocupable(p, v):
+def _ocupable(p, v, *, registrado=False):
     return (not v.tag and not getattr(v, "vehiculo_inventario", None)
             and not getattr(v, "de_trabajo", False) and not getattr(v, "prestado", False)
-            and not p.es_mio(v) and not p.es_patrulla(v) and not p.sis.rutinas_vehiculos.protegido(v)
-            and not v.modelo.get("barco") and not v.modelo.get("vuela") and not v.modelo.get("ferroviario"))
+            and (registrado or not p.es_mio(v)) and not p.es_patrulla(v) and not p.sis.rutinas_vehiculos.protegido(v)
+            and not v.modelo.get("ferroviario"))
+
+
+def _sin_conductor(p, v):
+    """Ni un semáforo ni la parada del trabajador dejan un vehículo a disposición de la calle."""
+    if (v is p.j.veh or v.ia not in ("aparcado", None) or v.ocupado or v.tag or abs(v.vel) >= .1
+            or getattr(v, "pasajeros", ()) or getattr(v, "conductor", None) or not _accesible(p, v)
+            or any(getattr(v, k, False) for k in ("vehiculo_inventario", "de_trabajo", "prestado", "alquilado",
+                                                  "desplegado", "viaje_npc", "vista_npc", "remolque"))
+            or (getattr(v, "traido", False) and not v.modelo.get("montura"))
+            or p.es_patrulla(v) or (getattr(v, "_rv_id", None) and p.sis.rutinas_vehiculos.protegido(v))
+            or p.sis.vehiculo_puerta.lugar_de(v) is not None
+            or v.modelo.get("ferroviario") or v.modelo["id"] in ("ambulancia", "bomberos", "grua")):
+        return False
+    for tarea in (p.mision, p.trabajo, p.forzando, p.chofer):
+        if isinstance(tarea, dict) and any(a is v for a in tarea.values()):
+            return False
+    return True
+
+
+def _liberar_plaza(p, v):
+    if v.plaza is not None:
+        p.plazas_usadas.add(v.plaza)
+        if p.plazas_activas.get(v.plaza) is v:
+            p.plazas_activas.pop(v.plaza)
+        v.plaza = None
+
+
+def denunciado(p, v):
+    """Solo una infracción observada en este mapa, nunca una avería o una multa de aparcamiento."""
+    d = getattr(v, "delitos_vehiculo", None)
+    return bool(isinstance(d, dict) and d.get("denunciado") is True and d.get("mapa") == p.mundo.id
+                and d.get("eventos") and J.denunciado(p, v))
+
+
+def _autor(p, v, q):
+    """La matrícula no identifica al responsable. Hace falta la misma denuncia en su expediente."""
+    d = v.delitos_vehiculo
+    if d.get("conductor_id") != E.fuente_id(q) or not J.denunciado(p, q):
+        return False
+    claves = J._estado(q).get("eventos", ())
+    return any(k == "infraccion:" + e or k.startswith(e + ":") for e in d["eventos"] for k in claves
+               if isinstance(k, str) and isinstance(e, str))
+
+
+def _incautar(p, agente, v):
+    if not denunciado(p, v) or abs(v.vel) >= .5 or not custodia._leal(p, agente):
+        return False
+    VD.detener(p, v)
+    return _sin_conductor(p, v) and estacionamiento.delito(p, agente, v)
+
+
+def retirar(p, agente, vehiculo):
+    """El depósito retiene la única ficha. El motor se aleja sin dejar otro coche en el radar."""
+    v = vehiculo
+    if (not _calle(p) or p.cfg["sin_policia"] or not custodia._leal(p, agente)
+            or v not in p.vehiculos or not _sin_conductor(p, v) or not _a_pie(p, agente, v)):
+        return False
+    p.son_puerta(v, xy=(v.x, v.y))
+    _liberar_plaza(p, v)
+    v._parquimetro = None
+    p.quitar_vehiculo(v)
+    canal = p.son(v.modelo["motor"], xy=(v.x, v.y), ref=6, maxd=90)
+    if canal:
+        p.__dict__.setdefault("_salidas_deposito", []).append((p.mundo, v, canal, 0.))
+    return True
+
+
+def _salidas(p, dt):
+    pendientes = getattr(p, "_salidas_deposito", None)
+    if not pendientes:
+        return
+    p._salidas_deposito = []
+    for mundo, v, canal, t in pendientes:
+        t += dt
+        if mundo is not p.mundo or t >= 3.:
+            canal.parar()
+            continue
+        dx, dy = M.DIRS[v.dir]
+        recorrido = min(12., v.modelo["acel"] * t) * t
+        canal.mover(v.x + dx * recorrido, v.y + dy * recorrido)
+        p._salidas_deposito.append((mundo, v, canal, t))
+
+
+def _aparcado(p, q, v):
+    """Una orden de retirada no es un robo. Ningún delito del conductor se atribuye al jugador."""
+    if (q.estado == "sigue" or getattr(q, "acecha", False) or getattr(q, "_cuidados_compartidos", False)
+            or N._ocupado(p, q) or p.sis.rutinas_vehiculos.reserva_trayecto(q)):
+        return False
+    if denunciado(p, v):
+        return q.tipo == "policia" and not p.cfg["sin_policia"] and _incautar(p, q, v)
+    if q.tipo == "policia":
+        if not TP.rebelde(p, q):
+            return estacionamiento.incautar(p, q, v)
+    elif q.tipo in ("banda", "enemigo") and q.hostil:
+        if q.tag or not q.activo or q.estado == "huye":
+            return False
+    elif not (D._calle(p) and D._autor(p, q)):
+        return False
+    if (not _ocupable(p, v, registrado=q.tipo == "policia") or p.t < getattr(q, "_proximo_hurto", 0.) or RV.danado(p, v)
+            or p.mundo.tipo in ("recinto", "interior") or (p.mundo.tipo == "mar" and not v.modelo.get("barco"))
+            or (getattr(v, "delitos_vehiculo", None) or {}).get("activo")
+            or (p.gasta(v) and p.litros(v) <= 0) or p.sis.rutinas_vehiculos.propietario(v)):
+        return False
+    if v.cerrado:
+        p.son("cristal", xy=(v.x, v.y))
+        if v.con_alarma and v.alarma is None:
+            v.alarma = p.son("alarma", bucle=True, xy=(v.x, v.y), ref=8, maxd=110, vol=.8)
+            v.t_alarma = 18.
+        v.cerrado = False
+    _liberar_plaza(p, v)
+    p.son_puerta(v, xy=(v.x, v.y))
+    if J._ve(p, p.j, q):
+        p.decir(tr("{nombre} se lleva {vehiculo} sin permiso.").format(nombre=q.nombre, vehiculo=v.nombre))
+    _ocupar(p, q, v, v, "robo_rebelde" if q.tipo == "policia" else "robo")
+    return True
 
 
 def _ocupar(p, q, v, victima, motivo):
-    if (v not in p.vehiculos or not _ocupable(p, v) or getattr(v, "pasajeros", ())
+    if (v not in p.vehiculos or not _ocupable(p, v, registrado=motivo == "robo_rebelde") or getattr(v, "pasajeros", ())
             or getattr(v, "conductor", None) or v.ocupado or q not in p.personas):
         return
+    v._parquimetro = None
     if motivo == "recuperar":
         # El título sigue siendo suyo. Su rutina volverá a utilizar el coche.
         v.propio = v.robado = False
@@ -117,18 +236,24 @@ def _ocupar(p, q, v, victima, motivo):
         q._proximo_hurto = p.t + 90.
         p.personas.remove(q)
         v.conductor, v.pasajeros, q.veh = q, [q], v
+        v._conductor_robo = q
         v.ocupado, v.motor_apagado, v.ia = True, False, "trafico"
-        v.vel_obj = max(v.vel_obj, 8.)
+        if v.modelo.get("barco") and p.mundo.tipo == "mar":
+            v.ia, v.destino = "barco", (v.x, v.y)
+        v.en_marcha, v.puente = True, False
+        v.vel_obj = min(v.modelo["vel_max"], max(v.vel_obj, 8.))
         q.x, q.y = v.x, v.y
-        v.propio = False
+        v.propio = p.es_mio(v) or bool(v.modelo.get("montura") and getattr(v, "traido", False))
+        if v.propio:
+            v._devolver_en = p.t + 45.
     if p.ultimo_veh is v:
         p.ultimo_veh = None
 
 
 def _motivo(p, q, v, conductor):
     if q.tipo == "policia":
-        if (conductor is not p.j and not p.cfg["sin_policia"] and not TP.rebelde(p, q)
-                and (J.denunciado(p, conductor) or J.denunciado(p, v))):
+        if (conductor is not p.j and not p.cfg["sin_policia"] and custodia._leal(p, q)
+                and (J.denunciado(p, conductor) or denunciado(p, v))):
             return "policia"
         return None
     if conductor is not p.j:
@@ -149,6 +274,14 @@ def _motivo(p, q, v, conductor):
 
 
 def _otro(p, q, v, conductor, motivo):
+    delito = motivo == "policia" and denunciado(p, v)
+    autor = delito and _autor(p, v, conductor)
+    viajeros = [a for a in v.pasajeros if a is not conductor] if delito else []
+    if any(not N.humano(a) or a.tag or _amigo(p, a) or a in p.personas
+           or getattr(a, "veh", None) not in (None, v) for a in viajeros):
+        return False
+    if v.ia in ("delincuente", "aparcado", None) and not delito:
+        return False
     if v.ia == "rutina":
         s = p.sis.rutinas_vehiculos
         r = s.propietario(v)
@@ -160,7 +293,13 @@ def _otro(p, q, v, conductor, motivo):
     v.ocupado, v.vel, v.ia = False, 0., "aparcado"
     conductor.estado, conductor.t_estado = "huye", 12.
     p.son_puerta(v, xy=(v.x, v.y))
-    if motivo == "ataque":
+    if delito:
+        for a in viajeros:
+            D.bajar_pasajero(p, v, a)
+        if autor:
+            custodia.detener_conductor(p, conductor, q)
+        _incautar(p, q, v)
+    elif motivo == "ataque":
         J.registrar(p, q, conductor)
     elif motivo in ("robo", "recuperar"):
         _ocupar(p, q, v, conductor, motivo)
@@ -175,23 +314,40 @@ def paso(p, dt, visible):
     if dt <= 0:
         return
     _vigilar(p, dt)
+    _salidas(p, dt)
+    if not _calle(p):
+        return
+    estacionamiento.paso(p)
     p._t_expulsiones = getattr(p, "_t_expulsiones", 0.) - dt
-    if p._t_expulsiones > 0 or not _calle(p):
+    if p._t_expulsiones > 0:
         return
     p._t_expulsiones = .25
     cercanos = {}
     for v in p.vehiculos:
+        if (getattr(v, "_devolver_en", None) is not None and p.t >= v._devolver_en
+                and v is not p.j.veh and not v.muerto and getattr(v, "propio", False) and getattr(v, "_conductor_robo", None)
+                and D.desembarcar(p, v, otros=True)):
+            v.ia, v.ocupado, v.vel = None, False, 0.
+            if v.canal:
+                v.canal.parar()
+                v.canal = None
+            p.son_puerta(v, xy=(v.x, v.y))
         if v is p.j.veh:
             if not visible or not _accesible(p, v) or not _ocupable(p, v):
                 continue
             conductor = p.j
+        elif not v.ocupado:
+            if not _sin_conductor(p, v):
+                continue
+            conductor = None
         else:
-            if (not v.ocupado or v.ia not in ("trafico", "huida", "rutina") or v.tag
+            if (v.ia not in ("trafico", "huida", "rutina", "barco", "aparcado", "delincuente", None) or v.tag
                     or not getattr(v, "pasajeros", ()) or getattr(v, "vehiculo_inventario", None)
                     or not _accesible(p, v)):
                 continue
             conductor = VD.conductor(p, v)
-            if (not N.humano(conductor) or conductor.tag or _amigo(p, conductor)
+            if (not N.humano(conductor) or (conductor.tag and getattr(v, "_conductor_robo", None) is not conductor)
+                    or _amigo(p, conductor)
                     or conductor in p.personas or getattr(v, "conductor", None) not in (None, conductor)
                     or (getattr(v, "conductor", None) is None and len(v.pasajeros) != 1)
                     or sigilo.activo(p, conductor) or getattr(conductor, "veh", None) not in (None, v)):
@@ -207,6 +363,10 @@ def paso(p, dt, visible):
             continue
         for v, conductor in cercanos.get((int(q.x // 4), int(q.y // 4)), ()):
             if q is conductor or q in getattr(v, "pasajeros", ()) or not _a_pie(p, q, v):
+                continue
+            if conductor is None:
+                if _aparcado(p, q, v):
+                    return q
                 continue
             motivo = _motivo(p, q, v, conductor)
             if not motivo:

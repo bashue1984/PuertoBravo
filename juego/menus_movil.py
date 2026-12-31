@@ -2,7 +2,7 @@
 
 Sale de juego/menus_juego.py (issue 102, 1.8.5). menus_juego lo vuelve a importar: todo se llama como antes."""
 from .i18n import tr
-from . import acceso_transporte
+from . import acceso_transporte, estacionamiento
 import math
 from .combate import ayuda_arma, ficha_corta
 from .menus import Menu, Opcion
@@ -29,7 +29,7 @@ def _prefijos_movil():
         "ahora": (tr("Objetivo actual"), tr("Volver al objetivo: marcarlo en el GPS y en el radar"), tr("Llamar al 112, emergencias"), tr("Misiones disponibles"),
                   tr("Decisiones pendientes"), tr("Diario: lo que ha pasado y repetir misiones"), tr("Agenda: {r}"), tr("Abandonar la misión en curso")),
         "moverse": (tr("Lugares y GPS"), tr("Explorar el mapa con el cursor"), tr("Marcadores personales"), tr("Exploración: "), tr("Dónde está mi vehículo"),
-                    tr("Mis vehículos"), tr("Servicios: vehículo, chófer, guardaespaldas, ambulancia y taxi"), tr("Pedir comida a domicilio")),
+                    tr("Mis vehículos"), estacionamiento.titulo(), tr("Servicios: vehículo, chófer, guardaespaldas, ambulancia y taxi"), tr("Pedir comida a domicilio")),
         "tu": (tr("Inventario"), tr("El campo: granja, cultivos, ganado, caza y pesca"), tr("Propiedades"), tr("Tu perro. "), tr("Habilidades y logros"), tr("Sustancias y mercancía")),
         "gente": (tr("Vida social: relaciones"), tr("Vida sentimental: conocer a alguien, citas, compromiso y boda"), tr("Brava Cita, la aplicación de citas"),
                   tr("Tus conocidos: {len}"), tr("El Muelle, la red social: {n} seguidores")),
@@ -563,6 +563,9 @@ def movil(p, aparato="movil", enchufe=None):
                   Opcion(tr("Clasificaciones"), lambda: menus_clasificaciones.en_partida(p),
                          ayuda=tr("Sin conexión, la clasificación de las partidas de este ordenador, con la de ahora; en un servidor, la del servidor, con tu sitio en ella. "
                                   "Cada tabla con lo que mide y su desempate, y la ficha de cada uno con Intro."))]
+        if not p.en_servidor and not espiritu_estado.observador(p):
+            lista.append(Opcion(estacionamiento.titulo(), lambda: estacionamiento.abrir(p),
+                                ayuda=tr("Gestiona el aparcamiento y los permisos de cada barrio. Consulta y paga tus multas.")))
         lista += __import__("juego.retransmisiones", fromlist=["x"]).opciones_movil(p)
         lista += __import__("juego.seguimiento_remoto", fromlist=["x"]).opciones_movil(p)
         lista += __import__("juego.desapariciones_noticias", fromlist=["x"]).opciones_movil(p)

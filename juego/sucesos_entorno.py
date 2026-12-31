@@ -468,7 +468,11 @@ class SucesosEntorno(Subsistema):
             return
         p.j.conocidos.append({"nombre": f["nombre"], "genero": f["genero"], "edad": f["edad"], "oficio": f["oficio"], "caracter": f["caracter"],
                               "mapa": p.mundo.id, "dia": p.dia, "ultimo": 0})
-        del p.j.conocidos[:-30]
+        from . import familia_origen, listin_papel
+        papel = listin_papel.anotar(p, p.j.conocidos[-1])
+        familia_origen.recortar(p.j.conocidos)
+        if papel:
+            return p.decir(papel)
         p.decir(AJ.frase("frases_conocer", dueno=f["nombre"]))
 
     def auto(self, ev):

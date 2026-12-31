@@ -13,7 +13,8 @@ La persona es un peatón de la calle más (`q.conocido` dice quién es), así qu
 frases, en calle_cielo.json, sección gente_conocida. Solo jugando en solitario."""
 import random
 
-from . import agresion_social, conocidos_mas, encuentros, epocas, tiempo_juntos
+from . import agresion_social, conocidos_mas, encuentros, tiempo_juntos
+from . import contactos_vivos as CV, listin_papel as LP
 from . import mundo as M
 from . import pareja_altibajos
 from .ajustes import Ajustes
@@ -90,7 +91,7 @@ class GenteConocida(Subsistema):
         p, j = self.p, self.j
         vistos = j.gente_conocida.vistos
         r = []
-        if p.vida_sentimental():
+        if p.vida_sentimental() and not LP.historica(p):
             for pid in list(j.relaciones):
                 pers = p.persona_social(pid)
                 if pers is None or vistos.get("s:" + pid) == p.dia or not self._libre(pid, pers):
@@ -98,6 +99,13 @@ class GenteConocida(Subsistema):
                 r.append(("s:" + pid, "social", pers))
         for k in j.conocidos:
             clave = "c:" + str(k.get("nombre", "")) + "|" + str(k.get("oficio", ""))
+            if "epoca_listin" in k:
+                if not LP.misma(p, k) or not CV.conocido(p, k):
+                    continue
+                if k.get("vida_id"):
+                    clave = "c:" + str(k["vida_id"])
+            elif LP.historica(p):
+                continue
             if k.get("nombre") and k.get("mapa") == p.mundo.id and vistos.get(clave) != p.dia:
                 r.append((clave, "conocido", k))
         return r
@@ -118,7 +126,7 @@ class GenteConocida(Subsistema):
         """¿Es buen momento para cruzarte con alguien?"""
         p = self.p
         hora = p.reloj / 60.0
-        return (self.q is None and self.t <= 0 and not p.j.estrellas and not p.mision and not epocas.en_otra(p)
+        return (self.q is None and self.t <= 0 and not p.j.estrellas and not p.mision
                 and AJ("desde") <= hora < AJ("hasta") and not p.guerra)
 
     # ------------------------------------------------------------------ sale a la calle
@@ -288,15 +296,33 @@ class GenteConocida(Subsistema):
         def adios():
             app.cerrar(m)
             app.decir(self._hielo(q, "charla") or self.frase("frases_despedida", q), True)
-        m = Menu(app, self.quien_txt(q), [
-            Opcion(tr("Saludar"), decir(lambda: self.saludar(q)), ayuda=tr("Te contesta según su carácter y cómo estéis. La primera vez del día os acerca un poco.")),
-            Opcion(tr("Hablar con tus palabras"), libre, ayuda=tr("Escribes lo que quieras decirle y te contesta.")),
-            Opcion(tr("Preguntar qué se cuenta"), decir(rumor), ayuda=tr("Lo que te diga sale de lo que de verdad está pasando en tu partida.")),
-            Opcion(tr("Abrir su ficha de Vida social") if c["tipo"] == "social" else tr("Quedar para tomar algo"), ficha,
-                   ayuda=tr("Todo lo que podéis hacer: quedar, darle un regalo, salir a dar una vuelta. Estáis juntos, así que vale también lo que pide hacerse en persona.")
-                   if c["tipo"] == "social" else tr("Eliges la hora y quedáis en un bar de su localidad.")),
-            *tiempo_juntos.con_persona(p, lambda: m, q),
-            Opcion(tr("Despedirte"), adios, ayuda=tr("Sigue su camino."))], intro=IH.presentacion(q))
+        def presente():
+            return (app.partida is p and app.pila and app.pila[-1] is m and self.q is q and q in p.personas
+                    and not q.muerto and not q.hostil and q.estado != "huye" and q.conocido is c
+                    and c["agredido"] is None and q.dist(*p.pos()) <= AJ("al_lado_metros"))
+
+        def opciones():
+            from . import bromas_contactos
+            k = c["datos"]
+            extra = []
+            if "epoca_listin" in k and LP.misma(p, k):
+                if LP.nivel(k) < 3:
+                    extra.append(LP.clase(p, k, presente, lambda: m))
+                if LP.nivel(k):
+                    extra.append(Opcion(tr("Llamar a {n}").format(n=k["nombre"]),
+                                        lambda: bromas_contactos.llamar(p, q, k, presente)))
+            return [
+                Opcion(tr("Saludar"), decir(lambda: self.saludar(q)), ayuda=tr("Te contesta según su carácter y cómo estéis. La primera vez del día os acerca un poco.")),
+                Opcion(tr("Hablar con tus palabras"), libre, ayuda=tr("Escribes lo que quieras decirle y te contesta.")),
+                Opcion(tr("Preguntar qué se cuenta"), decir(rumor), ayuda=tr("Lo que te diga sale de lo que de verdad está pasando en tu partida.")),
+                *extra,
+                *([Opcion(tr("Abrir su ficha de Vida social") if c["tipo"] == "social" else tr("Quedar para tomar algo"), ficha,
+                       ayuda=tr("Todo lo que podéis hacer: quedar, darle un regalo, salir a dar una vuelta. Estáis juntos, así que vale también lo que pide hacerse en persona.")
+                       if c["tipo"] == "social" else tr("Eliges la hora y quedáis en un bar de su localidad."))] if LP.nivel(k) >= 3 else []),
+                *tiempo_juntos.con_persona(p, lambda: m, q),
+                Opcion(tr("Despedirte"), adios, ayuda=tr("Sigue su camino."))]
+
+        m = Menu(app, self.quien_txt(q), opciones, intro=IH.presentacion(q))
         app.abrir(m)
 
     # ------------------------------------------------------------------ si le haces daño

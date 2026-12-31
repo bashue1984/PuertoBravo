@@ -60,9 +60,11 @@ def herramientas(p):
     catalogo = _objetos(p)
 
     def opciones():
-        from . import rehabilitacion, movilidad_personal, hiperimpulso
+        from . import rehabilitacion, movilidad_personal, hiperimpulso, listin_papel
         lista = movilidad_personal.opciones_inventario(p)
         lista.extend(hiperimpulso.opciones_inventario(p))
+        if listin_papel.R.disponible(p):
+            lista.append(listin_papel.entrada(p))
         acciones = {}
         if p.j.perro:
             def dar_pienso():

@@ -42,6 +42,17 @@ def inicializar(p):
     return e
 
 
+def aurora(p):
+    """Una primera visita despierta ambas balizas, también en partidas anteriores."""
+    e = consultar(p)
+    if not puede(p) or not e.get("abierto") or e.get("balizas_aurora"):
+        return
+    for clave, nombre, reino in (("navegante", "Naira", "cielo"), ("guardia", "Orun", "infierno")):
+        e["almas"]["aurora:" + clave] = dict(nombre=nombre, zona="aurora", reino=reino,
+            paso=0, rebelde=False, prefiere_paz=reino == "cielo")
+    e["balizas_aurora"] = True
+
+
 def despedir(p, c, nombre=None):
     """Una copia mínima del difunto, sin devolverlo a sus antiguos contactos."""
     if (not E.local(p) or not c.get("muerto") or not c.get("id") or c.get("despedida")
@@ -63,7 +74,7 @@ def despedir(p, c, nombre=None):
     c["despedida"] = True
     lista = e["almas"]
     lista[clave] = {"nombre": nombre or c.get("nombre") or tr("Un viajero"),
-                    "zona": ZONAS[len(lista) % len(ZONAS)], "reino": reino,
+                    "zona": "aurora" if c.get("especie") == "aurora" else ZONAS[len(lista) % len(ZONAS)], "reino": reino,
                     "paso": 0, "rebelde": reino == "infierno" and K.riesgo(p, c) >= .5,
                     "prefiere_paz": AZAR.random() < .4}
 
@@ -155,6 +166,8 @@ def retornos(p):
         if a["reino"] == "espera":
             q = Persona("civil", *p.pos(), a["nombre"])
             q.ciclo_vida = C.nuevo_cuerpo(p, 18)
+            if a.get("zona") == "aurora":
+                q.ciclo_vida["especie"] = "aurora"
             p.personas.append(q)
             a.update(reino="mortal", cuerpo=q.ciclo_vida["id"])
             p.decir(tr("{n} ha vuelto a la vida y te saluda.").format(n=q.nombre))

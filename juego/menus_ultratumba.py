@@ -8,6 +8,10 @@ from .menus import Menu, Opcion
 
 
 def _relato(reino, zona):
+    if zona == "aurora":
+        if reino == "cielo":
+            return tr("Una navegante de Aurora te enseña a reconocer su hogar de oído. Dos pulsos cortos anuncian el amanecer. En el tercero responden las voces de quienes han vuelto.")
+        return tr("Entre los restos de una nave, una baliza de Aurora repite una llamada de auxilio. Una voz alienígena intenta responder, pero solo oye su propio eco.")
     if reino == "cielo":
         return {
             "cristiana": tr("Junto a las lámparas una familia deja sitio en su mesa para alguien que nunca conoció. Su anfitriona habla de la comunión con Cristo."),
@@ -96,7 +100,8 @@ def _servicio(s):
             s.destino, s.guia = i, True
             p.app.cerrar(menu)
     ops = [Opcion(_estado(p))]
-    for i, zona in enumerate(Mapas.ZONAS[1:6], 1):
+    for zona in (*U.ZONAS, "aurora"):
+        i = Mapas.ZONAS.index(zona)
         personas = [a["nombre"] for a in U.consultar(p)["almas"].values()
                     if a["reino"] == s.reino and a["zona"] == zona]
         if personas:
@@ -130,6 +135,8 @@ def visitar(s, zona):
     if zona in ("testamento", "cuspide"):
         return visiones_ultratumba.abrir(s, zona)
     p, reino, posicion = s.p, s.reino, s.pos
+    if zona == "aurora":
+        U.aurora(p)
     e = U.consultar(p)
 
     def valida():
@@ -189,8 +196,9 @@ def visitar(s, zona):
         if len(ops) == 1 and reino == "infierno":
             ops.append(Opcion(tr("Ya no quedan espíritus que necesiten ayuda en este lugar.")))
         relato = {"cristiana": relatos_patio, "judia": relatos_patio, "musulmana": relatos_jardin,
-                  "hindu": relatos_oriente, "budista": relatos_oriente}[zona]
-        ops.extend(relato.opciones(p, reino, zona, e, aplicar))
+                  "hindu": relatos_oriente, "budista": relatos_oriente}.get(zona)
+        if relato:
+            ops.extend(relato.opciones(p, reino, zona, e, aplicar))
         # Los títulos que empiezan por «Seguir» o «Volver a» son actividades.
         ops.append(Opcion(tr("Volver"), lambda: valida() and p.app.cerrar(menu)))
         return ops

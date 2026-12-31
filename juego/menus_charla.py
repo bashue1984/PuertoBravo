@@ -3,7 +3,7 @@ import math
 
 from .i18n import tr
 from . import identidad_hablada as IH
-from . import bromas_contactos, cartelera_artes
+from . import bromas_contactos, cartelera_artes, listin_papel as LP
 from .charla import SITIOS, ficha, HOSTILES, sin_agresion
 from . import nucleo_estado, necesidades_npc, posesion_estado, seleccion_robo, romance_penal
 from .menus import EntradaTexto, Menu, Opcion
@@ -187,6 +187,7 @@ def conversar(p, q):
 
     def ops():
         contacto = bromas_contactos.numero(p, q)
+        papel = CV.de_persona(p, q) if LP.historica(p) else None
         lista = [Opcion(lambda: tr('{nombre}, {edad} años, {oficio}. {capitalize}').format(nombre=(f['nombre']), edad=(f['edad']), oficio=(f['oficio']), capitalize=(p.confianza_txt(f).capitalize())),
                         ayuda=tr("Quién es y cuánta confianza te tiene. Con más confianza acepta más cosas: ser amigos, hacerte un favor o unirse a tu banda.")),
                  *([Opcion(tr("Fijarte en cómo es"), lambda: app.decir(aspecto_gente.texto(p, f), True), ayuda=aspecto_gente.AYUDA)]     # issue 213
@@ -203,10 +204,13 @@ def conversar(p, q):
                  Opcion(tr("Contar un chiste"), decir("chiste"), ayuda=tr("Si le hace gracia, sube la confianza y tu ánimo; si no, baja un poco. Depende de su carácter.")),
                  Opcion(tr('Invitar a un café: {precio} euros').format(precio=(p.precio('cafe_invitar', 4))), decir("invitar"), ayuda=tr("Sube mucho la confianza. Una vez por persona.")),
                  Opcion(tr('Darle {precio} euros').format(precio=(p.precio('limosna', 10))), decir("limosna"), ayuda=tr("Sube la confianza y, la primera vez, tu prestigio entre los vecinos.")),
-                 (Opcion(tr("Llamar a {n}").format(n=f["nombre"]),
+                 *([LP.clase(p, papel, presente_en_charla, lambda: menu)]
+                   if papel and LP.nivel(papel) < 3 and LP.misma(p, papel) else []),
+                 (Opcion(LP.ficha(p, papel)) if papel and not LP.nivel(papel) else
+                  Opcion(tr("Llamar a {n}").format(n=f["nombre"]),
                          lambda: bromas_contactos.llamar(p, q, contacto, presente_en_charla),
                          ayuda=tr("Suena el móvil. Al colgar, si estáis juntos, podéis elegir una broma."))
-                  if contacto is not None else Opcion(tr("Pedirle el número y ser amigos"), decir("amistad"),
+                  if contacto is not None else Opcion(tr("Apuntar sus datos y ser amigos") if LP.historica(p) else tr("Pedirle el número y ser amigos"), decir("amistad"),
                          ayuda=tr("Hace falta que le caigas bien. Tus conocidos están en el móvil y te cuentan cosas."))),
                  Opcion(tr("Pedirle un favor"), favor, ayuda=tr("Hace falta confianza, y uno al día por persona. Lo que haga depende de cómo estés: si te busca la policía con poco nivel, te esconde; "
                                                          "si vienes con poca salud, te apaña; si no, te da una pista de algo que hay cerca o habla bien de ti en el barrio.")),
@@ -284,7 +288,7 @@ def conversar(p, q):
     app.abrir(menu)
 
 
-def conocidos(p):
+def conocidos(p, via="movil"):
     app = p.app
 
     def ops():
@@ -296,6 +300,17 @@ def conocidos(p):
                 lista += familia_origen.opciones_contacto(p, k, lambda: m)
                 lista += tiempo_juntos.con_contacto(p, lambda: m, k, presentes)
                 continue
+            if "epoca_listin" in k:
+                if motivo := LP.impedimento(p, k, via):
+                    lista.append(Opcion(LP.ficha(p, k), ayuda=motivo))
+                    continue
+                if via in ("correo", "cabina") or LP.nivel(k) < 3:
+                    titulo = (tr("Enviar un recado a {nombre}").format(nombre=k["nombre"])
+                              if via == "correo" else tr("Llamar a {n}").format(n=k["nombre"]))
+                    lista.append(Opcion(titulo, lambda k=k: CV.vigente(p, k) and app.decir(p.llamar_conocido(k, via), True)))
+                    if via == "movil" and LP.nivel(k) >= 2:
+                        lista += conocidos_mas.opcion(p, k)
+                    continue
             amistad = int(k.get("amistad", 0))
             lista.append(Opcion(tr('{nombre}, {oficio}, de {v}. Os conocisteis el día {dia}').format(nombre=(k['nombre']), oficio=(k['oficio']), v=(p.mapas[k['mapa']].nombre if k['mapa'] in p.mapas else tr('por ahí')), dia=(k['dia']))
                                 + (tr('. Amistad {amistad} de 100').format(amistad=(amistad)) if amistad else ""),

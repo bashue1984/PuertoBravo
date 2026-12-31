@@ -196,6 +196,15 @@ def _neutralizar(p, v):
 def agente(p, q, dt):
     if dt <= 0 or not A.local(p) or q.muerto or TP.rebelde(p, q) or E.incapacitado(p, q):
         return False
+    # Tras inmovilizarlo a distancia, acércate a la puerta para identificar al conductor.
+    v = getattr(q, "_vd_pol_objetivo", None)
+    if (v and not p.cfg["sin_policia"] and not p.j.estrellas and v is not p.j.veh
+            and not v.muerto and v.ardiendo < 0 and abs(v.vel) < .1 and v in p.vehiculos
+            and (getattr(v, "delitos_vehiculo", None) or {}).get("neutralizado")
+            and 3. <= q.dist(v.x, v.y) < 8. and J.denunciado(p, v) and J.linea_visible(p, q, v)
+            and not p._agresores(q.x, q.y, 8)):
+        p._andar_hacia(q, v.x, v.y, 3.7, dt)
+        return True
     candidatos = _cerca(p, q, 45)
     if not candidatos:
         return False

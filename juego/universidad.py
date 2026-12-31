@@ -447,7 +447,11 @@ class Universidad:
             if not any(k.get("nombre") == comp["nombre"] and k.get("oficio") == tr("estudiante") for k in j.conocidos):
                 j.conocidos.append({"nombre": comp["nombre"], "genero": comp.get("genero", "h"), "edad": 21, "oficio": tr("estudiante"), "caracter": "amistoso",
                                     "mapa": self.mundo.id, "dia": self.dia, "ultimo": self.dia, "amistad": comp["amistad"]})
-                del j.conocidos[:-30]
+                from . import familia_origen, listin_papel
+                papel = listin_papel.anotar(self, j.conocidos[-1])
+                familia_origen.recortar(j.conocidos)
+                if papel:
+                    return papel
             return AJ.frase("frases_numero", companero=comp["nombre"])
         return ""
 

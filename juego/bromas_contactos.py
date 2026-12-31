@@ -49,7 +49,8 @@ def _telefono(p):
 def llamar(p, q, contacto, vigente):
     if not vigente() or contacto is None or numero(p, q) is not contacto:
         return p.decir(tr("Esa persona ya no está disponible para hablar."), True)
-    motivo = _telefono(p)
+    from . import listin_papel
+    motivo = listin_papel.impedimento(p, contacto, "movil") or _telefono(p)
     if motivo:
         return p.decir(motivo, True)
     p.app.abrir(Broma(p, q, contacto))

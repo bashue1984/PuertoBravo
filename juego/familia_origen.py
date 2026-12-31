@@ -164,9 +164,9 @@ def preparar(p):
 
 
 def recortar(conocidos):
-    """Los números familiares no consumen el cupo de conocidos de la calle."""
-    otros = [id(k) for k in conocidos if not k.get("familia_id")][-30:]
-    conocidos[:] = [k for k in conocidos if k.get("familia_id") or id(k) in otros]
+    """Los números familiares y las fichas de papel no consumen el cupo de conocidos de la calle."""
+    otros = [id(k) for k in conocidos if not k.get("familia_id") and "epoca_listin" not in k][-30:]
+    conocidos[:] = [k for k in conocidos if k.get("familia_id") or "epoca_listin" in k or id(k) in otros]
 
 
 def resolver(p, contacto):

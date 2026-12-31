@@ -1,4 +1,4 @@
-# Puerto Bravo on Android, Preview 15
+# Puerto Bravo on Android, Preview 16
 
 This is an eight-language development preview based on the community codebase of **Puerto Bravo, Law of the Asphalt**. It runs offline, uses the community game's Python code and stores its own progress on the phone. The Windows release and its updates are independent.
 
@@ -6,11 +6,27 @@ This is an eight-language development preview based on the community codebase of
 
 Use a 64-bit ARM phone running Android 8.0 or newer. The test package also includes x86-64 for the Android emulator. It does not need a Windows installation. Use headphones at a comfortable volume for the direction cues. For self-voicing, install an offline voice for your chosen language in Android’s text-to-speech settings before playing. No screen reader or keyboard is required in this mode. TalkBack is still supported.
 
-Download [PuertoBravo-Android-preview-15.apk](https://github.com/bashue1984/PuertoBravo/releases/download/android-preview-15/PuertoBravo-Android-preview-15.apk). Look for **Puerto Bravo Preview 15** on your phone. If you have the signed GitHub Preview 2 through 14, save your story and install Preview 15 over it to keep your progress. Preview 1 remains separate. Uninstalling or clearing the app's storage removes its saves. There is no supported way to transfer saves between this preview and Windows.
+Download [PuertoBravo-Android-preview-16.apk](https://github.com/bashue1984/PuertoBravo/releases/download/android-preview-16/PuertoBravo-Android-preview-16.apk). Look for **Puerto Bravo Preview 16** on your phone. If you have the signed GitHub Preview 2 through 15, save your story and install Preview 16 over it to keep your progress. Preview 1 remains separate. Uninstalling or clearing the app's storage removes its saves. There is no supported way to transfer saves between this preview and Windows.
 
-## What changed in Preview 15
+## What changed in Preview 16
 
-Preview 15 shares the game code of Windows community edition **1.8.10.13**.
+Preview 16 shares the game code of Windows community edition **1.8.10.13**.
+
+Open **Phone → Parking meters, permits and tickets** to mark the nearest meter or the municipal impound lot on your GPS, pay for parking, buy a 30-day permit from the local authority for your neighbourhood zone or settle a ticket. With parking enforcement active, the first 15 game minutes are free. Parking costs €2 per hour. If you overstay, you get a €25 ticket. If you leave the vehicle there for another 15 minutes without paying, police can impound it. Collect it at the municipal lot for €50. Police can also impound vehicles flagged for a reported crime, independently of the parking timer.
+
+Other people can drive away in unattended parked vehicles. Breaking into a locked car can set off its alarm. Vehicles in your inventory and those reserved for active jobs or missions are protected from this kind of theft.
+
+## Paper phone book
+
+With urban services enabled, open **Inventory → Tools and equipment → Paper phone book** to get a free paper phone book. Record a friend’s details and read the book without a battery or signal. Send written messages from a messenger station. From 1890, you can also use a payphone. Calls stay in the same era.
+
+Once the town has a powered private satellite link or a self-contained network, talk to a friend to teach three lessons. Start with mobile calls, then computer messages, then other connected devices and planning outings. An earlier introduction of the technology in 1929 also counts. The devices still need network coverage.
+
+## Aurora in the afterlife
+
+In Heaven, choose **Observatory of Aurora’s skies** to meet Naira and learn to recognise her home by ear. In Hell, visit **The trench of lost signals** to hear the distress beacon and help Orun. Use **Choose a destination on this map**, then **Explore this place** when you arrive.
+
+## Speech, controls and driving from Preview 15
 
 Open **Options → Speech settings** or **Quick actions → Speech settings**. Turn spoken positions such as “1 of 3” on or off and enable detailed descriptions to hear each option’s help when available. Choose an offline **Main voice**, **GPS voice** and **Event voice** from the active Android speech engine. GPS and events use the main voice until you choose another. Voice choices are saved for each game language. With touch exploration enabled, your screen reader handles speech.
 
@@ -19,7 +35,7 @@ Walking and changing direction now let speech finish. Different notifications wa
 - In the middle third during story movement, swipe **two fingers** right to cycle targets (Q), left for the next weapon or spell (comma), up to crouch or stand (X), or down for slow motion (Backspace). Tap with two fingers to interact.
 - Swipe **three fingers** anywhere during story movement. Right opens the phone (M), left opens Places and GPS (L), up opens Quick actions, and down opens Pause or goes back. In a menu, swipe up with one finger for Quick actions.
 - **Run by default** applies both to manual movement and automatic GPS travel. Running footsteps have a distinct pitch. Saved Shift lock no longer overrides your touch preference.
-- Hostiles, police and other people can pull you out of a vehicle. Arrests require a stationary vehicle and still respect wanted status and arrest settings.
+- Hostiles, police, owners or thieves can pull drivers out of stopped or slow vehicles. After being pulled out, you can be arrested if you stay still. Moving resets the arrest timer. Wanted status and arrest settings still apply.
 
 ## What changed in Preview 14
 
@@ -238,7 +254,7 @@ In **Play Puerto Bravo**, choose **Options**, then **Game audio**. The existing 
 
 **Guided city walk** keeps its own directional cues and progress. This preview runs offline. The Android mixer uses stereo placement and up to eight long recordings or loops at once. Windows save transfers, the desktop updater, multiplayer and desktop voice generation are unavailable. Some inherited menus and instructions still mention desktop features.
 
-Preview 15 uses the Windows story, maps and language catalogues, including community translations. This preview is for testing on phones. Please report menus that still require a desktop key, lose focus or fail to speak.
+Preview 16 uses the Windows story, maps and language catalogues, including community translations. This preview is for testing on phones. Please report menus that still require a desktop key, lose focus or fail to speak.
 
 ## Feedback for testing
 

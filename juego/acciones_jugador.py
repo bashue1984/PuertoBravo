@@ -3,6 +3,7 @@ import random
 
 from . import gente, espiritu_estado as espiritu
 from .i18n import tr
+from . import estacionamiento
 
 
 def recoger(self, o):
@@ -126,4 +127,6 @@ def interactuar(self):
                 self.son("murmullo", xy=(p.x, p.y))
                 self.decir(f"{p.nombre}: {gente.frase_calle(self.reloj)}", True)
             return
+    if estacionamiento.interactuar(self):
+        return
     self.decir(tr("Aquí no hay nada con lo que interactuar. Pulsa Tabulador para explorar con el radar."), True)

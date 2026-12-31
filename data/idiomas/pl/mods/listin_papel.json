@@ -1,0 +1,23 @@
+{
+  "textos": {
+    "Conseguir una guía telefónica en papel gratis": "Weź bezpłatną papierową książkę telefoniczną",
+    "Guía telefónica en papel": "Papierowa książka telefoniczna",
+    "Apuntar sus datos y ser amigos": "Zapisz dane kontaktowe i nawiąż przyjaźń",
+    "{nombre} figura en tu guía. Puedes enviarle un recado desde la posta.": "W twojej książce telefonicznej jest już {nombre}. Możesz wysłać wiadomość ze stacji posłańców.",
+    "{nombre}. {lugar}. {medio}.": "{nombre}. {lugar}. {medio}.",
+    "Recados en papel": "Pisemne wiadomości",
+    "Teléfono fijo y recados": "Telefon stacjonarny i pisemne wiadomości",
+    "Móvil, ordenador y otros equipos": "Telefon komórkowy, komputer i inne urządzenia",
+    "No puedes llamar a otra época.": "Nie możesz zadzwonić do innej epoki.",
+    "Enseñar a usar tecnología moderna, {n} de 3": "Naucz obsługi nowoczesnych urządzeń, {n} z 3",
+    "Instala una red por satélite con energía o una red autónoma en esta localidad.": "Zainstaluj w tej miejscowości łącze satelitarne z zasilaniem lub samodzielną sieć.",
+    "{nombre} aprende a llamar con un móvil.": "{nombre} uczy się dzwonić z telefonu komórkowego.",
+    "{nombre} aprende a consultar y enviar mensajes con un ordenador.": "{nombre} uczy się czytać i wysyłać wiadomości na komputerze.",
+    "{nombre} ya sabe usar los demás equipos conectados y puede organizar planes.": "{nombre} potrafi już korzystać z innych urządzeń podłączonych do sieci i umawiać się na wspólne wyjścia.",
+    "Enviar un recado a {nombre}": "Wyślij wiadomość do {nombre}",
+    "Llamar desde una cabina o enviar un recado desde la posta.": "Zadzwoń z budki telefonicznej lub wyślij wiadomość ze stacji posłańców.",
+    "Consultar la guía sin batería ni cobertura.": "Przeglądaj książkę telefoniczną bez baterii ani zasięgu.",
+    "Teléfono móvil": "Telefon komórkowy",
+    "Mensajes": "Wiadomości"
+  }
+}
