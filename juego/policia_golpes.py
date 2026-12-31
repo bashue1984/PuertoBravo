@@ -917,7 +917,9 @@ def opciones_comisaria(p, l, Opcion, refrescar=None):
             texto = tr("Recoger {v} del depósito: {precio}").format(v=x["nombre"], precio=euros(x["precio"]))
         else:
             texto = tr("{v}, en el depósito hasta el día {d}: {precio}").format(v=x["nombre"], d=x["dia"], precio=euros(x["precio"]))
-        out.append(Opcion(texto, recoger, ayuda=tr("La policía se quedó tu vehículo tras un golpe. Desde el día que se dice, pagando, te lo devuelven delante de esta comisaría.")))
+        ayuda = (tr("Acude a cualquier comisaría para recoger el vehículo.") if x.get("estacionamiento") else
+                 tr("La policía se quedó tu vehículo tras un golpe. Desde el día que se dice, pagando, te lo devuelven delante de esta comisaría."))
+        out.append(Opcion(texto, recoger, ayuda=ayuda))
     return out
 
 

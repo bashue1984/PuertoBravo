@@ -6,6 +6,8 @@ Trải nghiệm hoàn toàn bằng thính giác, sử dụng bàn phím hoặc t
 
 Chạy theo mặc định cũng áp dụng khi đi theo GPS và trong nhà. Cảnh sát, kẻ tấn công, kẻ trộm và chủ xe ở gần có thể kéo bạn hoặc tài xế khác ra khỏi xe đang dừng hoặc đi chậm. Di chuyển sẽ đặt lại thời gian chờ bắt giữ. Mức truy nã và cài đặt cảnh sát vẫn có hiệu lực.
 
+Nhân vật khác có thể lấy xe không có người trông. Mở mục đồng hồ đỗ xe trên điện thoại. Miễn phí 15 phút đầu. Trả 2 € mỗi giờ hoặc mua giấy phép địa phương 30 ngày. Quá hạn sẽ bị phạt 25 €. Sau 15 phút nữa, cảnh sát có thể giữ xe. Theo GPS đến bãi tạm giữ và nhấn Enter để nhận xe với phí 50 €. Cảnh sát cũng giữ xe đã dừng nếu có tố giác phạm tội và xác minh riêng trách nhiệm của tài xế.
+
 1.8.10.12
 
 Mở mục linh hồn và tái sinh trên điện thoại để đến Thiên đường và Địa ngục. Khi bật gian lận, người trưởng thành có thể đến đó khi còn sống. Mỗi bản đồ có mười điểm. Nhấn L để chọn đích, U để bước tới, J để tương tác và M để trở về hoặc tái sinh.

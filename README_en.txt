@@ -6,6 +6,8 @@ You play it by ear, with the keyboard or with an Xbox or PlayStation controller.
 
 Run by default now applies to GPS routes and indoor directions as well as manual movement. Nearby police, attackers, thieves and returning owners can pull you or another driver out of a stopped or slow vehicle. Moving away resets the arrest timer. Your wanted level and police settings still apply.
 
+NPCs can take unattended vehicles. Use your phone to open Parking meters, permits and tickets. The first 15 minutes are free. Pay €2 per hour or buy a local 30-day permit. After expiry you get a €25 ticket. After 15 more minutes, police can impound the vehicle. Follow the GPS to the municipal impound lot and press Enter to collect your vehicle for €50. Police also seize stopped vehicles reported for crimes. They check the driver separately.
+
 1.8.10.12
 
 Open Spirit and reincarnation on the phone to explore Heaven and Hell as a spirit or, with cheats, as a living adult. Each map has ten stops. Press L to choose a destination, U to walk, J to interact and M to return or reincarnate.

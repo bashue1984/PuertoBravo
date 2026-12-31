@@ -302,6 +302,7 @@ class RutinasVehiculos(Subsistema):
             return False
         self.p.personas.remove(q)
         v.conductor, v.pasajeros, q.veh = q, [q], v
+        v._parquimetro = None
         v.ocupado, v.motor_apagado, v.ia = True, False, "rutina"
         q.x, q.y = v.x, v.y
         self.p.son("puerta_coche", xy=(v.x, v.y))
@@ -530,6 +531,6 @@ class RutinasVehiculos(Subsistema):
 
     def movido(self, v):
         r = self._registro_coche(v)
-        q = self.actores.get(r["id"]) if r else None
+        q = getattr(v, "_conductor_robo", None) or (self.actores.get(r["id"]) if r else None)
         if q is not None and getattr(v, "conductor", None) is q and q in getattr(v, "pasajeros", ()):
             q.x, q.y = v.x, v.y

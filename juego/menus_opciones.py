@@ -530,6 +530,9 @@ def opciones(app, abrir=True, construir=False):
                        "tirado; otras te espera quien se lo llevó, con navaja o pistola, o su banda, y si era una represalia, unos cuantos de los que van a por ti. "
                        "Con siempre a las buenas, basta con ir a por él. Con siempre a las malas, siempre hay pelea, con uno más."),
                     depende=D("robo_vehiculos", cuando=lambda c: c["robo_vehiculos"] != "no")),
+            si_no("parquimetros", tr("Parquímetros y multas de aparcamiento"),
+                  tr("Los primeros 15 minutos son gratis. Después hay una multa. Si pasan otros 15 minutos sin pagar ni mover el vehículo, la policía puede retirarlo. Usa el móvil para pagar o conseguir un permiso."),
+                  depende=CON_POLICIA),
             si_no("normas_trafico", tr("Normas de tráfico: multas y carné por puntos"),
                   tr("Saltarte un semáforo en rojo o ir muy por encima del límite cuesta una multa y puntos del carné, pero solo si te ve la policía. "
                   "Sin puntos te retiran el carné, y conducir delante de un agente pasa a ser un delito. Los puntos se recuperan con un curso en una academia. "

@@ -155,6 +155,8 @@ def _llamar(p, ident):
     portatiles = p.j.flota_portatil.unidades
     if isinstance(portatiles, dict) and ident in portatiles:
         return tr("Tu montura ya está guardada. Abre Vehículos en el inventario para recuperarla.")
+    if any(x["ficha"].get("modelo") == ident for x in p.pd_deposito()):
+        return tr("Acude a cualquier comisaría para recoger el vehículo.")
     v = next((v for v in p.vehiculos if not v.muerto and v.modelo["id"] == ident), None)
     if v and (v.ocupado or v.ardiendo >= 0 or v.tag or v.ia not in ("aparcado", None)):
         return tr("La montura está ocupada.")

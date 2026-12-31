@@ -6,6 +6,8 @@ Gra się słuchem, na klawiaturze albo padzie Xbox lub PlayStation.
 
 Domyślny bieg działa też na trasach GPS i we wnętrzach. Pobliscy policjanci, napastnicy, złodzieje i powracający właściciele mogą wyciągnąć ciebie lub innego kierowcę z zatrzymanego lub wolno jadącego pojazdu. Ruch zeruje czas do aresztowania. Nadal liczą się poziom poszukiwania i ustawienia policji.
 
+Inne postacie mogą zabrać pozostawione pojazdy. Otwórz parkometry w telefonie. Pierwsze 15 minut jest bezpłatne. Zapłać 2 € za godzinę lub kup lokalne zezwolenie na 30 dni. Po upływie czasu mandat wynosi 25 €. Po kolejnych 15 minutach policja może odholować pojazd. Jedź według GPS na parking miejski i naciśnij Enter, aby odebrać pojazd za 50 €. W razie przestępstwa policja sprawdza oddzielnie pojazd i kierowcę.
+
 1.8.10.12
 
 W telefonie wybierz dział ducha i reinkarnacji. Odwiedź Niebo i Piekło jako duch lub z kodami jako żyjąca osoba dorosła. Każda mapa ma dziesięć miejsc. L wybiera cel, U robi krok, J otwiera działania, a M pozwala wrócić lub odrodzić się.

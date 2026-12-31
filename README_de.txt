@@ -6,6 +6,8 @@ Gespielt wird nach Gehör, mit der Tastatur oder mit einem Xbox- oder PlayStatio
 
 Die Laufoption gilt jetzt auch für GPS-Routen und Wege in Gebäuden. Polizisten, Angreifer, Diebe und zurückkehrende Eigentümer in der Nähe können dich oder andere Fahrer aus stehenden oder langsamen Fahrzeugen ziehen. Wenn du dich bewegst, beginnt die Wartezeit für eine Festnahme von vorn. Fahndungsstufe und Polizeieinstellungen gelten weiterhin.
 
+Andere Figuren können unbeaufsichtigte Fahrzeuge mitnehmen. Öffne die Parkuhren auf dem Handy. Die ersten 15 Minuten sind frei. Zahle 2 € je Stunde oder kaufe einen Parkausweis für 30 Tage. Nach Ablauf kostet der Strafzettel 25 €. Nach weiteren 15 Minuten kann die Polizei das Fahrzeug abschleppen. Folge dem GPS zum städtischen Verwahrplatz und drücke Eingabe, um es für 50 € abzuholen. Bei Straftaten prüft die Polizei Fahrzeug und Fahrer getrennt.
+
 1.8.10.12
 
 Öffne am Telefon Geist und Wiedergeburt. Besuche Himmel und Hölle als Geist oder mit Cheats als lebende erwachsene Person. Auf jeder Karte gibt es zehn Orte. L wählt das Ziel, U geht einen Schritt, J öffnet Aktionen und M bietet Rückkehr oder Wiedergeburt an.

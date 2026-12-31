@@ -16,7 +16,7 @@ from .i18n import tr
 import random
 
 from . import aspecto_vehiculos, furgon_blindado, palmares, vehiculo_ajustado, ventanillas, a_deber
-from . import realismo_vehiculos
+from . import realismo_vehiculos, estacionamiento
 from . import realismo_vehiculos as RV
 from . import persecucion, retransmisiones, policia_personal
 from . import sistemas
@@ -182,6 +182,7 @@ class Realismo:
         if getattr(v, "alquilado", False):
             d["alquilado"] = True
         realismo_vehiculos.guardar_vehiculo(v, d)
+        estacionamiento.guardar(v, d)
         if getattr(v, "fianza_taxi", 0):                         # el taxi alquilado con sus llaves: lo que te devuelven (taxi_alquilado.py)
             d["fianza_taxi"] = int(v.fianza_taxi)
             d["de_trabajo"] = True
@@ -193,6 +194,7 @@ class Realismo:
         return d
 
     def averias_de_dict(self, v, d):
+        estacionamiento.restaurar(v, d)
         trucos_robo.cargar_vehiculo(v, d)
         if d.get("km"):
             v.km = float(d["km"])

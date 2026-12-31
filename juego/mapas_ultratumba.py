@@ -7,7 +7,7 @@ from .menus import Menu, Opcion
 from .peregrinaciones import Camino
 
 
-ZONAS = ("portal", "cristiana", "musulmana", "judia", "hindu", "budista", "servicio", "testamento", "cuspide", "creacion")
+ZONAS = ("portal", "cristiana", "musulmana", "judia", "hindu", "budista", "servicio", "testamento", "cuspide", "creacion", "aurora")
 PLANOS = {
     "cielo": ("1...7...2",
               ".##.6.##.",
@@ -15,11 +15,11 @@ PLANOS = {
               "3...0...4",
               ".#.###.#.",
               ".#.....#.",
-              "8...5....",
+              "8...5...A",
               "########9"),
     "infierno": ("#1..7..2#",
                  "#.#...#.#",
-                 "..#.#.#..",
+                 "A.#.#.#..",
                  "3...6...4",
                  ".##.#.##.",
                  "...#0#...",
@@ -35,12 +35,12 @@ def nombres(reino):
                 tr("Jardín musulmán de los arroyos"), tr("Patio judío de los olivos"),
                 tr("Terraza hindú de las guirnaldas"), tr("Estanque budista de los lotos"),
                 tr("Casa de acogida de los espíritus"), tr("Reino de luz de Madre/Padre Dios"), cuspide,
-                tr("Puerta trasera del Cielo"))
+                tr("Puerta trasera del Cielo"), tr("Observatorio de los cielos de Aurora"))
     return (tr("Portal de las cenizas"), tr("Refugio cristiano de la vigilia"),
             tr("Pozo musulmán de la misericordia"), tr("Sala judía de la reparación"),
             tr("Puente hindú de los retornos"), tr("Campana budista de la compasión"),
             tr("Casa de auxilio de los espíritus"), tr("Trono del Poder Soberano Oscuro, la serpiente"), cuspide,
-            tr("Yermos helados"))
+            tr("Yermos helados"), tr("Fosa de las señales perdidas"))
 
 
 def ayuda(salto):
@@ -77,6 +77,11 @@ class Mapa(Camino):
         titulo = tr("Cielo, mapa del más allá") if reino == "cielo" else tr("Infierno, mapa del más allá")
         ruta = (reino, titulo, "", PLANOS[reino], [(nombre, "") for nombre in self.nombres[1:]])
         super().__init__(p, ruta, lambda _: self.vigente())
+        # Camino reconoce los dígitos 0–9. Ampliamos el índice después
+        # de construirlo para mantener todas las rutas antiguas.
+        i = ZONAS.index("aurora")
+        self.puntos[i] = next(xy for xy, c in self.mapa.items() if c == "A")
+        self.mapa[self.puntos[i]] = str(i)
         self.espiritu = True
         self._fuente = self._opciones
         self._radar = None
@@ -203,6 +208,8 @@ class Mapa(Camino):
             self.app.son("viento_playa", cat="ambiente", vol=.3)
         elif self.pos == self.puntos[9]:
             self.app.son("puerta_entrar" if self.reino == "cielo" else "viento_playa", cat="ambiente", vol=.35)
+        elif self.pos == self.puntos[ZONAS.index("aurora")]:
+            self.app.son("notificacion", cat="interfaz", vol=.35, tono=1.18 if self.reino == "cielo" else .72)
         self.al_entrar()
 
     def _andar(self, k):

@@ -1,0 +1,21 @@
+{
+  "textos": {
+    "Conseguir una guía telefónica en papel gratis": "免费领取纸质电话簿",
+    "Guía telefónica en papel": "纸质电话簿",
+    "Apuntar sus datos y ser amigos": "记下联系方式并成为朋友",
+    "{nombre} figura en tu guía. Puedes enviarle un recado desde la posta.": "{nombre}已记入电话簿。你可以到驿站给对方捎个口信。",
+    "{nombre}. {lugar}. {medio}.": "{nombre}，地点为{lugar}。{medio}。",
+    "Recados en papel": "书面留言",
+    "Teléfono fijo y recados": "固定电话和书面留言",
+    "Móvil, ordenador y otros equipos": "手机、电脑和其他设备",
+    "No puedes llamar a otra época.": "你无法跨时代打电话。",
+    "Enseñar a usar tecnología moderna, {n} de 3": "教对方使用现代科技，第{n}课，共3课",
+    "Instala una red por satélite con energía o una red autónoma en esta localidad.": "请在本地安装有电力供应的卫星通信链路或独立运行的网络。",
+    "{nombre} aprende a llamar con un móvil.": "{nombre}学会了用手机打电话。",
+    "{nombre} aprende a consultar y enviar mensajes con un ordenador.": "{nombre}学会了用电脑查看和发送消息。",
+    "{nombre} ya sabe usar los demás equipos conectados y puede organizar planes.": "{nombre}现在会使用其他联网设备，还能约人出游。",
+    "Enviar un recado a {nombre}": "给{nombre}捎个口信",
+    "Llamar desde una cabina o enviar un recado desde la posta.": "使用公用电话或从驿站捎口信。",
+    "Consultar la guía sin batería ni cobertura.": "没有电池或信号也能查阅电话簿。"
+  }
+}

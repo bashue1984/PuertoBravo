@@ -82,7 +82,7 @@ def descripcion(p, q):
     c = _estado(q).get('custodia', {})
     if isinstance(c, dict):
         fase = c.get('fase')
-        if fase == 'entrega':
+        if fase == 'entrega' and c.get('modo') != 'conductor':
             texto += ' ' + tr('Se ha entregado voluntariamente y espera a un agente.')
         elif fase == 'escolta':
             texto += ' ' + tr('Va esposado y acompañado a comisaría.')

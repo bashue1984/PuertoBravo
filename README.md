@@ -12,6 +12,8 @@ See the [1.8.10.13 release notes](docs/manual-release-1.8.10.13.md), the [1.8.10
 
 In 1.8.10.13, run by default now applies to GPS routes and indoor directions as well as manual movement. Nearby police, attackers, thieves and returning owners can pull you or another driver out of a stopped or slow vehicle. Moving away resets the arrest timer. Your wanted level and police settings still apply.
 
+NPCs can take unattended vehicles. Use your phone to open Parking meters, permits and tickets. The first 15 minutes are free. Pay €2 per hour or buy a local 30-day permit. After expiry you get a €25 ticket. After 15 more minutes, police can impound the vehicle. Follow the GPS to the municipal impound lot and press Enter to collect your vehicle for €50. Police also seize stopped vehicles reported for crimes. They check the driver separately.
+
 In 1.8.10.12, open **Spirit and reincarnation** on your phone to visit Heaven and Hell. The [guide to the afterlife and spell mastery](docs/spells-and-the-afterlife.md) explains the Frozen Wastes, spirit rescues and how to master all seven spells.
 
 In 1.8.10.11, open **Music, art and gardens** with I or the phone. Core gang officers and guards return found badges automatically unless you enable **Keep found badges** in Cheats. Read the [guide to core gang marriages, performances, public speaking and municipal finance](docs/core-gang-arts-and-finance.md).

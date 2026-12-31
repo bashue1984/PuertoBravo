@@ -1,0 +1,21 @@
+{
+  "textos": {
+    "Conseguir una guía telefónica en papel gratis": "Obter uma lista telefônica impressa grátis",
+    "Guía telefónica en papel": "Lista telefônica impressa",
+    "Apuntar sus datos y ser amigos": "Anotar os dados de contato e fazer amizade",
+    "{nombre} figura en tu guía. Puedes enviarle un recado desde la posta.": "{nombre} está na sua lista telefônica. Você pode enviar uma mensagem pelo posto de mensageiros.",
+    "{nombre}. {lugar}. {medio}.": "{nombre}. {lugar}. {medio}.",
+    "Recados en papel": "Mensagens escritas",
+    "Teléfono fijo y recados": "Telefone fixo e mensagens escritas",
+    "Móvil, ordenador y otros equipos": "Celular, computador e outros dispositivos",
+    "No puedes llamar a otra época.": "Não é possível ligar para outra época.",
+    "Enseñar a usar tecnología moderna, {n} de 3": "Ensinar a usar tecnologia moderna, {n} de 3",
+    "Instala una red por satélite con energía o una red autónoma en esta localidad.": "Instale uma conexão via satélite com alimentação elétrica ou uma rede autônoma nesta cidade.",
+    "{nombre} aprende a llamar con un móvil.": "{nombre} aprende a fazer chamadas pelo celular.",
+    "{nombre} aprende a consultar y enviar mensajes con un ordenador.": "{nombre} aprende a ler e enviar mensagens pelo computador.",
+    "{nombre} ya sabe usar los demás equipos conectados y puede organizar planes.": "{nombre} agora sabe usar os outros dispositivos conectados e combinar passeios.",
+    "Enviar un recado a {nombre}": "Enviar uma mensagem para {nombre}",
+    "Llamar desde una cabina o enviar un recado desde la posta.": "Use um telefone público ou envie uma mensagem pelo posto de mensageiros.",
+    "Consultar la guía sin batería ni cobertura.": "Consulte a lista telefônica mesmo sem bateria ou sinal."
+  }
+}

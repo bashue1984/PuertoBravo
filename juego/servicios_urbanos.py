@@ -140,7 +140,7 @@ def abrir(p):
         if k == "correo":
             p.pasar_horas(1)
         if vigente():
-            menus_charla.conocidos(p)
+            menus_charla.conocidos(p, via=k)
 
     def visita(k):
         nombre = R.sitios(p)[k]

@@ -20,7 +20,7 @@ from . import equipo_especial
 from . import teclado
 from . import vuelo_libre
 from . import conduccion_cardinal, movimiento_modos
-from . import agua_libre, botin_vehiculos, vehiculos_inventario, acompanantes_comunidad
+from . import agua_libre, botin_vehiculos, vehiculos_inventario, acompanantes_comunidad, estacionamiento
 from . import realismo_vehiculos as RV
 from . import misiones_captura
 from . import foro_183c
@@ -184,7 +184,10 @@ class Conduccion:
         self.decir(tr("Motor en marcha."), True)
 
     def _motor(self, v, propio):
-        if equitacion.tipo(v):                             # los cascos solo suenan al avanzar
+        if equitacion.tipo(v) and (propio or abs(v.vel) <= .1):  # el jugador usa equitacion.paso
+            if not propio and v.canal:
+                v.canal.parar()
+                v.canal = None
             return
         if v.canal is None:
             if propio:
@@ -471,10 +474,11 @@ class Conduccion:
             return self._subir(v, False)
         if not chofer and self.sis.novatos.preguntar_robo(v, self._entrar_salir):
             return
-        if v.ia in ("trafico", "huida", "rutina") and v.ocupado:
+        if v.ocupado and (v.ia in ("trafico", "huida", "rutina") or getattr(v, "_conductor_robo", None)):
             if abs(v.vel) > 6:
                 self.decir(tr("Va demasiado rápido para abrir la puerta."), True)
                 return
+            recuperar = getattr(v, "propio", False) and getattr(v, "_conductor_robo", None) is not None
             self.son_puerta(v, xy=(v.x, v.y))
             if not misiones_captura.desembarcar(self, v) and not self.sis.rutinas_vehiculos.desembarcar(v):
                 p = delitos_peatones.desembarcar(self, v)
@@ -484,12 +488,13 @@ class Conduccion:
                 p.estado = "huye"
                 p.t_estado = 12
                 self.voz_persona(p, "grito", vol=1.0)
-            self.cm_suceso("robo_coche", v.x, v.y)
-            karma_vidas.registrar(self, acto="robo")
-            self.delito(2, tr("robo de vehículo con violencia"))
+            if not recuperar:
+                self.cm_suceso("robo_coche", v.x, v.y)
+                karma_vidas.registrar(self, acto="robo")
+                self.delito(2, tr("robo de vehículo con violencia"))
             v.ocupado = False
             v.en_marcha = True                                   # se lo quitas a su conductor: el motor sigue en marcha (issue 61)
-            self._subir(v, True)
+            self._subir(v, not recuperar)
             return
         if v.cerrado:
             con_ganzua = j.objetos.get("ganzua", 0) > 0
@@ -570,6 +575,8 @@ class Conduccion:
         if (getattr(self, "heli", None) or {}).get("veh") is v:
             v.conversion_reference = "helicoptero_policia"
         self.sis.rutinas_vehiculos.desembarcar(v)
+        if getattr(v, "_conductor_robo", None):
+            delitos_peatones.desembarcar(self, v, otros=True)
         air_services.detach(self, v)
         j = self.j
         if getattr(v, "tag", None) == "camuflado":              # por cualquier otra vía: deja de ser un coche camuflado
@@ -614,6 +621,7 @@ class Conduccion:
             v.robado = robado_antes
         puesto_fijo.limpiar(self)
         j.veh = v
+        v._parquimetro = None
         if getattr(v, "vehiculo_inventario", None):
             acompanantes_comunidad.al_cambiar_asiento(self)
         misiones_captura.subir(self, v)
@@ -827,6 +835,7 @@ class Conduccion:
         if not forzado:
             self.son_puerta(v)
             aviso = agua_libre.amarrar_al_bajar(self, v) if v.modelo.get("barco") else ""
+            aviso += estacionamiento.aparcar(self, v)
             if v.modelo.get("vuela") and not self.es_mio(v) and self.puede_ser_mio(v) and not getattr(v, "avisado_suyo", False):
                 v.avisado_suyo = True                            # un helicóptero robado se pierde si coges otro (foro, 1.7.6): se avisa una vez
                 aviso = tr(" No es tuyo: si coges otro vehículo o te alejas, se pierde. Para quedártelo, ponlo a tu nombre en el móvil, en Mis vehículos.")
@@ -1801,8 +1810,9 @@ class Conduccion:
             self.sis.rutinas_vehiculos.movido(v)
             if __import__("juego.seguimiento_remoto", fromlist=["x"]).distancia_audio(self, v.x, v.y) < 100:
                 self._motor(v, False)
-                v.canal.mover(v.x, v.y)
-                v.canal.tono(v.modelo["tono"] * (0.6 + 1.3 * abs(v.vel) / v.modelo["vel_max"]))
+                if v.canal:
+                    v.canal.mover(v.x, v.y)
+                    v.canal.tono(v.modelo["tono"] * (0.6 + 1.3 * abs(v.vel) / v.modelo["vel_max"]))
             elif v.canal:
                 v.canal.parar()
                 v.canal = None
@@ -1908,6 +1918,8 @@ class Conduccion:
 
     def bajar_enemigos(self, v):
         """El vehículo de los enemigos ha llegado: se bajan y van a por ti. El vehículo se queda ahí, vacío."""
+        v.__dict__.pop("_conductor_robo", None)
+        v.__dict__.pop("_devolver_en", None)
         gente = [q for q in getattr(v, "pasajeros", []) if not q.muerto]
         v.pasajeros = []
         v.desplegado, v.ocupado, v.hostil, v.tag, v.ia, v.vel = True, False, False, None, "aparcado", 0.0

@@ -17,14 +17,14 @@ def test_dos_planos_y_cinco_comunidades_en_cada_uno():
     assert set(U.PLANOS) == {"cielo", "infierno"}
     assert len(set(U.PLANOS.values())) == 2
     assert set(U.ZONAS[1:6]) == CD.CULTOS
-    assert U.ZONAS[0] == "portal" and U.ZONAS[6:] == ("servicio", "testamento", "cuspide", "creacion")
+    assert U.ZONAS[0] == "portal" and U.ZONAS[6:] == ("servicio", "testamento", "cuspide", "creacion", "aurora")
     cat = json.loads((Path(__file__).resolve().parents[1] / "data/idiomas/en/mods/mapas_ultratumba.json").read_bytes())["textos"]
     for reino, filas in U.PLANOS.items():
         assert len(set(map(len, filas))) == 1
         assert len(U.nombres(reino)) == len(U.ZONAS)
         for n, nombre in enumerate(U.nombres(reino)):
             assert cat[nombre]
-            assert "".join(filas).count(str(n)) == 1
+            assert "".join(filas).count("A" if n == 10 else str(n)) == 1
     for es, en in cat.items():
         assert not problema(es, en), (es, en)
 

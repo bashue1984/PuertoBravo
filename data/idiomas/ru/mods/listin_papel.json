@@ -1,0 +1,21 @@
+{
+  "textos": {
+    "Conseguir una guía telefónica en papel gratis": "Взять бесплатный бумажный телефонный справочник",
+    "Guía telefónica en papel": "Бумажный телефонный справочник",
+    "Apuntar sus datos y ser amigos": "Записать контактные данные и подружиться",
+    "{nombre} figura en tu guía. Puedes enviarle un recado desde la posta.": "В твоём справочнике есть запись «{nombre}». Можно отправить сообщение со станции посыльных.",
+    "{nombre}. {lugar}. {medio}.": "{nombre}. {lugar}. {medio}.",
+    "Recados en papel": "Письменные сообщения",
+    "Teléfono fijo y recados": "Стационарный телефон и письменные сообщения",
+    "Móvil, ordenador y otros equipos": "Мобильный телефон, компьютер и другие устройства",
+    "No puedes llamar a otra época.": "Нельзя позвонить в другую эпоху.",
+    "Enseñar a usar tecnología moderna, {n} de 3": "Научить пользоваться современной техникой, {n} из 3",
+    "Instala una red por satélite con energía o una red autónoma en esta localidad.": "Установи в этом городе спутниковую связь с электропитанием или автономную сеть.",
+    "{nombre} aprende a llamar con un móvil.": "{nombre} учится звонить по мобильному телефону.",
+    "{nombre} aprende a consultar y enviar mensajes con un ordenador.": "{nombre} учится читать и отправлять сообщения с компьютера.",
+    "{nombre} ya sabe usar los demás equipos conectados y puede organizar planes.": "{nombre} теперь умеет пользоваться другими сетевыми устройствами и договариваться о встречах.",
+    "Enviar un recado a {nombre}": "Отправить сообщение для {nombre}",
+    "Llamar desde una cabina o enviar un recado desde la posta.": "Позвони из таксофона или отправь сообщение со станции посыльных.",
+    "Consultar la guía sin batería ni cobertura.": "Справочник можно читать без батареи и без связи."
+  }
+}

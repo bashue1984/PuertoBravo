@@ -1,0 +1,21 @@
+{
+  "textos": {
+    "Conseguir una guía telefónica en papel gratis": "Get a free paper phone book",
+    "Guía telefónica en papel": "Paper phone book",
+    "Apuntar sus datos y ser amigos": "Write down their details and become friends",
+    "{nombre} figura en tu guía. Puedes enviarle un recado desde la posta.": "{nombre} is in your directory. You can send a message from the messenger station.",
+    "{nombre}. {lugar}. {medio}.": "{nombre}. {lugar}. {medio}.",
+    "Recados en papel": "Written messages",
+    "Teléfono fijo y recados": "Landline and written messages",
+    "Móvil, ordenador y otros equipos": "Mobile phone, computer and other devices",
+    "No puedes llamar a otra época.": "You cannot call another era.",
+    "Enseñar a usar tecnología moderna, {n} de 3": "Teach modern technology, {n} of 3",
+    "Instala una red por satélite con energía o una red autónoma en esta localidad.": "Install a powered satellite link or a self-contained network in this town.",
+    "{nombre} aprende a llamar con un móvil.": "{nombre} learns to make mobile calls.",
+    "{nombre} aprende a consultar y enviar mensajes con un ordenador.": "{nombre} learns to read and send messages on a computer.",
+    "{nombre} ya sabe usar los demás equipos conectados y puede organizar planes.": "{nombre} can now use other connected equipment and arrange outings.",
+    "Enviar un recado a {nombre}": "Send a message to {nombre}",
+    "Llamar desde una cabina o enviar un recado desde la posta.": "Use a public phone or send a message from the messenger station.",
+    "Consultar la guía sin batería ni cobertura.": "Read the directory without a battery or signal."
+  }
+}

@@ -63,6 +63,21 @@ def confesar(p, q):
     return True
 
 
+def detener_conductor(p, q, agente):
+    """El agente ha identificado al autor al sacarlo. Se mantiene la espera física de las esposas."""
+    if (not _leal(p, agente) or not _disponible(p, q) or sometido(p, q) or not J.denunciado(p, q)
+            or not _cerca(p, agente, q, 6) or not any(l.tipo == 'comisaria' for l in p.mundo.lugares.values())):
+        return False
+    r = J._estado(q)
+    claves = [m['clave'] for m in r.get('confesables', ()) if isinstance(m, dict) and m.get('denunciado')
+              and not m.get('cumplido') and isinstance(m.get('clave'), str)]
+    r['custodia'] = dict(fase='entrega', modo='conductor', esposas=0., agente=E.fuente_id(agente),
+                         motivo='conductor_denunciado', puntos=J._numero(r.get('puntos')), claves=claves)
+    N.interrumpir(p, q)
+    _quieto(q)
+    return True
+
+
 def retener_por_denuncia(p, acusado, agente, caso_id):
     c = D.caso(p, caso_id)
     if (not isinstance(c, dict) or c.get('estado') != 'investigando' or not _leal(p, agente)
@@ -214,14 +229,18 @@ def _ingresar(p, q, agente, c, l):
     nivel = J.nivel(p, q)
     horas = 8 if nivel < 3 else max(8., 8 + aj('rendicion_horas') * (nivel - 2))
     programa = max(1., AJ('taller_horas')) * 60.
-    pena = max(programa, horas * 60. * max(0., min(100., AJ('conformidad_pct'))) / 100.)
+    conductor = c.get('modo') == 'conductor'
+    pena = horas * 60. if conductor else max(programa, horas * 60. * max(0., min(100., AJ('conformidad_pct'))) / 100.)
     c.update(fase='custodia', tiempo=0., programa=0., programa_requerido=programa,
              pena=pena, pena_sin_rebaja=horas*60., conducta=AJ('conducta_inicial'),
              rehabilitado=False, agente=E.fuente_id(agente))
     q.arma = None
     q.necesidades_lugar, q.necesidades_mapa = l.id, c['mapa']
     _quieto(q)
-    p.decir(tr('{nombre} ingresa en {centro}. Su confesión reduce el tiempo de custodia; debe cumplirlo y completar el programa de reinserción.').format(nombre=q.nombre, centro=l.nombre))
+    if conductor:
+        p.decir(tr('{nombre} ingresa en {centro} para cumplir la pena y completar el programa de reinserción.').format(nombre=q.nombre, centro=l.nombre))
+    else:
+        p.decir(tr('{nombre} ingresa en {centro}. Su confesión reduce el tiempo de custodia; debe cumplirlo y completar el programa de reinserción.').format(nombre=q.nombre, centro=l.nombre))
     return True
 
 
@@ -313,7 +332,7 @@ def _cumplir(p, r, cuerpo, minutos, liberado):
     _cuidar(cuerpo, minutos)
     if c['tiempo'] < J._numero(c.get('pena')) or c['programa'] < J._numero(c.get('programa_requerido')):
         return minutos
-    c.update(fase='libre', rehabilitado=True, motivo='confesion_y_programa_cumplido')
+    c.update(fase='libre', rehabilitado=True, motivo='pena_y_programa_cumplido' if c.get('modo') == 'conductor' else 'confesion_y_programa_cumplido')
     r['puntos'] = max(0., J._numero(r.get('puntos')) - J._numero(c.get('puntos')))
     for m in r.get('confesables', []):
         if isinstance(m, dict) and m.get('clave') in c.get('claves', []):

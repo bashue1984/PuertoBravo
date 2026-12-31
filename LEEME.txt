@@ -6,6 +6,8 @@ Se juega con el oído, con teclado o con mando de Xbox o de PlayStation.
 
 Correr por defecto se aplica también a las rutas del GPS y a los recorridos interiores. Los policías, atacantes, ladrones y dueños que vuelven a su vehículo pueden sacarte a ti o a otro conductor si están cerca y el vehículo está parado o va despacio. Al moverte se reinicia la espera para detenerte. Se respetan las estrellas y los ajustes de la policía.
 
+Los personajes pueden llevarse vehículos sin conductor. Abre Parquímetros, permisos y multas en el móvil. Los primeros 15 minutos son gratis. Paga 2 € por hora o compra un permiso local de 30 días. Al vencer el tiempo recibes una multa de 25 €. Otros 15 minutos después, la policía puede retirar el vehículo. Sigue el GPS al depósito municipal y pulsa Intro para recogerlo por 50 €. La policía también retira vehículos denunciados cuando se detienen. Investiga al conductor por separado.
+
 1.8.10.12
 
 Abre Espíritu y reencarnación en el móvil. Explora el Cielo y el Infierno como espíritu o, con trucos, en tu cuerpo adulto. Cada mapa tiene diez paradas. L elige destino, U avanza, J permite interactuar y M ofrece volver o reencarnar.

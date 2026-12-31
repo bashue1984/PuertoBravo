@@ -1,6 +1,10 @@
 # Puerto Bravo cheats · Spells and the afterlife
 
-Community edition 1.8.10.12. These instructions use the English menus.
+Community edition 1.8.10.13. These instructions use the English menus.
+
+## Spirits from Aurora
+
+Use **L** in Heaven to choose **Observatory of Aurora’s skies**. In Hell choose **The trench of lost signals**. Press **U** to walk or follow the guide. Press **J** when you arrive. The first visit activates both beacons even on an older save. Naira welcomes arrivals at the observatory. Listen to Orun at the wreck in Hell and guide him to Heaven. Revisit him at the observatory and ask whether he wants to return to life. His new body appears on a safe street in the mortal world.
 
 ## Your first visit
 

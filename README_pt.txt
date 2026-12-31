@@ -6,6 +6,8 @@ Você joga só pelo som, com o teclado ou com um controle Xbox ou PlayStation.
 
 Correr por padrão também funciona nas rotas de GPS e dentro de edifícios. Policiais, agressores, ladrões e donos que voltam ao veículo podem tirar você ou outro motorista de veículos parados ou lentos. Mover-se reinicia a contagem para a prisão. O nível de procurado e as opções da polícia continuam valendo.
 
+Outros personagens podem levar veículos sem motorista. Abra os parquímetros pelo celular. Os primeiros 15 minutos são grátis. Pague 2 € por hora ou compre uma licença local de 30 dias. Ao vencer o prazo, a multa é de 25 €. Após mais 15 minutos, a polícia pode levar o veículo. Siga o GPS ao depósito municipal e pressione Enter para recuperá-lo por 50 €. Em caso de crime, a polícia investiga o veículo e o motorista separadamente.
+
 1.8.10.12
 
 No celular, abra Espírito e reencarnação. Visite o Céu e o Inferno como espírito ou, com truques, em seu corpo adulto. Cada mapa tem dez paradas. L escolhe o destino, U dá um passo, J permite interagir e M oferece voltar ou reencarnar.

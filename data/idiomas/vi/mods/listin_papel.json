@@ -1,0 +1,21 @@
+{
+  "textos": {
+    "Conseguir una guía telefónica en papel gratis": "Nhận danh bạ điện thoại bằng giấy miễn phí",
+    "Guía telefónica en papel": "Danh bạ điện thoại bằng giấy",
+    "Apuntar sus datos y ser amigos": "Ghi lại thông tin liên lạc và kết bạn",
+    "{nombre} figura en tu guía. Puedes enviarle un recado desde la posta.": "Đã có tên {nombre} trong danh bạ của bạn. Bạn có thể gửi lời nhắn từ trạm đưa tin.",
+    "{nombre}. {lugar}. {medio}.": "{nombre}. {lugar}. {medio}.",
+    "Recados en papel": "Lời nhắn trên giấy",
+    "Teléfono fijo y recados": "Điện thoại bàn và lời nhắn trên giấy",
+    "Móvil, ordenador y otros equipos": "Điện thoại di động, máy tính và các thiết bị khác",
+    "No puedes llamar a otra época.": "Bạn không thể gọi điện sang thời đại khác.",
+    "Enseñar a usar tecnología moderna, {n} de 3": "Dạy cách dùng công nghệ hiện đại, {n} trên 3",
+    "Instala una red por satélite con energía o una red autónoma en esta localidad.": "Lắp đường truyền vệ tinh có nguồn điện hoặc mạng tự vận hành tại thị trấn này.",
+    "{nombre} aprende a llamar con un móvil.": "{nombre} học cách gọi điện bằng điện thoại di động.",
+    "{nombre} aprende a consultar y enviar mensajes con un ordenador.": "{nombre} học cách đọc và gửi tin nhắn trên máy tính.",
+    "{nombre} ya sabe usar los demás equipos conectados y puede organizar planes.": "{nombre} đã biết sử dụng các thiết bị kết nối khác và có thể hẹn đi chơi.",
+    "Enviar un recado a {nombre}": "Gửi lời nhắn cho {nombre}",
+    "Llamar desde una cabina o enviar un recado desde la posta.": "Dùng điện thoại công cộng hoặc gửi lời nhắn từ trạm đưa tin.",
+    "Consultar la guía sin batería ni cobertura.": "Tra danh bạ mà không cần pin hay sóng điện thoại."
+  }
+}

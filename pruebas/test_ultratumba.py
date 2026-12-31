@@ -38,6 +38,33 @@ def _ir(robot, s, n):
     assert robot.app.pila[-1] is not s
 
 
+def test_balizas_de_aurora_reencarnacion_y_paz(robot):
+    p, s = _abrir(robot)
+    e = U.consultar(p)
+    assert "aurora:guardia" not in e["almas"]
+    _ir(robot, s, 10)
+    a = e["almas"]["aurora:guardia"]
+    _elegir(robot, "Escuchar a Orun")
+    _elegir(robot, "Acompañar a Orun")
+    assert a["reino"] == "cielo"
+    robot.tecla(pygame.K_ESCAPE)
+    robot.tecla(pygame.K_m)
+    _elegir(robot, "Viajar al Cielo")
+    _ir(robot, s, 10)
+    _elegir(robot, "Preguntar a Naira")
+    _elegir(robot, "Preguntar a Orun")
+    assert e["almas"]["aurora:navegante"]["decision"] == "quedarse"
+    robot.tecla(pygame.K_ESCAPE)
+    robot.tecla(pygame.K_m)
+    _elegir(robot, "Regresar al mundo mortal")
+    U.retornos(p)
+    U.retornos(p)
+    U.aurora(p)
+    assert e["almas"]["aurora:guardia"]["reino"] == "mortal"
+    cuerpos = [q for q in p.personas if getattr(q, "ciclo_vida", {}).get("id") == a["cuerpo"]]
+    assert len(cuerpos) == 1 and cuerpos[0].ciclo_vida["especie"] == "aurora"
+
+
 def test_cuerpo_sin_trucos_no_cruza_ni_crea_datos(robot):
     p = partida(robot)
     menus_espiritu.abrir(p)

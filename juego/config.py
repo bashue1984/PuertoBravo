@@ -272,6 +272,7 @@ POR_DEFECTO = {
     "averias": False,              # pinchazos y revisiones: los vehículos se desgastan con los kilómetros
     "robo_vehiculos": "moderado",  # te pueden robar el vehículo aparcado en la calle: moderado | bajo | alto | no (1.8.4, foro, robo_vehiculos.py)
     "robo_vehiculos_recuperar": "mixto",  # al ir a por él: mixto (a veces lo han dejado tirado) | pacifico | duro
+    "parquimetros": True,
     "normas_trafico": False,       # multas y carné por puntos por saltarte semáforos o correr delante de la policía
     "ventanillas": "realista",     # las ventanillas con Mayúsculas P: realista | sencillo | no (1.8.5, foro 976, ventanillas.py)
     "elecciones_votar": "todo",    # votar y ser miembro de mesa en las elecciones: todo | votar | no (1.8.5, issue 114, votar.py)

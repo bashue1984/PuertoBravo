@@ -5753,13 +5753,13 @@
     "id": "community-next-unreleased",
     "version": "1.8.10.13",
     "apartados": 0,
-    "parrafos": 1,
+    "parrafos": 2,
     "cantidad_puntos": 0,
     "bloques_revisados": {
-      "en": "b47727d4566dfb8ab15a88cb8c1b680a7af0883d9f4a60164099af2eb73916b3",
-      "es": "57db9b0d1975cbeb6fe29d70260f1ae574174b2f299869cd07fff5bfd336b2ed",
-      "zh": "b52a65b9d938eba97a06a559c9bb36b67239c502c13fd9f8e05450113e36b9f2",
-      "vi": "b9a7dceebebcddc99e5298ca88fc75a67455904fdea76df5d52189a8032d9909"
+      "en": "30ef79adde34ccf6889f75508ae4b39c86bbce8ea013a333cc7b72c9628d2b5d",
+      "es": "3c5007a1c61b0c2b1ec142291a02daa71c15f708a3d012a1b6d000f62ab6a329",
+      "zh": "95ef7d93567e93b9303c5cb53082f1209e1ca13206b0e8b5587ec407be9953ad",
+      "vi": "ca357d7b4dfa5fdad78001e48c4baaa2a6399e7fd96028e2dd42d0836dd3a1a6"
     }
   },
   "historial_novedades_1857": {
