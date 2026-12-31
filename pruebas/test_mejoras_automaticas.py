@@ -75,7 +75,11 @@ def test_los_plazos_van_antes_que_la_mejora_y_se_respetan_los_titulos(robot):
     assert not TM.deuda_total(p) and p.hon_emp(l)["nivel"] == 2 and p.j.dinero == 0
     p.j.dinero = 10 ** 6
     robot.frames(1)
-    assert p.hon_emp(l)["nivel"] == 2 and p.j.dinero == 10 ** 6
+    seguridad = p.sis.seguridad.de(l.id)
+    assert seguridad["id"] == "integral"
+    assert p.hon_emp(l)["nivel"] == 2 and p.j.dinero == 10 ** 6 - seguridad["precio"]
+    robot.frames(2)
+    assert p.j.dinero == 10 ** 6 - seguridad["precio"]
     p.j.titulos["administracion"] = {"ok": True}
     robot.frames(1)
     assert p.hon_emp(l)["nivel"] == 3

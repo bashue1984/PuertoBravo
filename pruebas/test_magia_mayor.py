@@ -47,6 +47,7 @@ def test_las_cuatro_lecciones_exigen_practicar_y_saber_sutura(robot):
     p.app.pila[:] = [p]
     robot.tecla(pygame.K_i)
     elegir(robot, "Armas")
+    elegir(robot, "Hechizos")
     elegir(robot, "Cosecha de estrellas")
     assert p.j.arma == magia.COSECHA and not set(magia.MAYORES).intersection(p.j.armas)
     p.app.empezar_partida(json.loads(json.dumps(p.a_dict(), allow_nan=False)))
@@ -67,6 +68,9 @@ def test_demostraciones_no_crean_botin_ni_aliados(robot, nombre, efecto):
 
 def test_cataclismo_solo_un_golpe_por_enemigo_en_radio_y_una_denuncia(robot, monkeypatch):
     p = _calle(robot)
+    p.truco_alternar("todos_hechizos")
+    C.cuerpo(p)["magia"] = dict(v=1, oficio="mago", hechizos=[magia.CATACLISMO], dominio={magia.CATACLISMO: 50})
+    monkeypatch.setattr(magia._AZAR, "random", lambda: .99)
     p.objetivo = centro = _enemigo(p, 17, 0, 300)
     otro = _enemigo(p, 19, 0, 300)
     p.personas.append(otro)
@@ -83,7 +87,7 @@ def test_cataclismo_solo_un_golpe_por_enemigo_en_radio_y_una_denuncia(robot, mon
     monkeypatch.setattr(reaccion_magia, "avisar", lambda p: avisos.append(p.j.foco))
     a = magia.ficha(p, magia.CATACLISMO)
     _lanzar(robot, magia.CATACLISMO)
-    assert centro.salud == otro.salud == 300 - a["fuerza"]
+    assert centro.salud == otro.salud == 300 - 45
     assert all(q.salud == 300 for q in protegidos)
     assert avisos == [100 - a["coste"]] and p.j.t_ataque > 0
     p.objetivo = protegidos[1]
@@ -97,13 +101,13 @@ def test_se_vuelve_a_comprobar_el_bando_entre_impactos(robot, monkeypatch):
     otro = _enemigo(p, 18, 0, 300)
     real = p.danar_persona
 
-    def golpe(q, dano):
-        real(q, dano)
+    def golpe(q, dano, **kw):
+        real(q, dano, **kw)
         otro.hostil = False
 
     monkeypatch.setattr(p, "danar_persona", golpe)
     _lanzar(robot, magia.CATACLISMO)
-    assert centro.salud < 300 and otro.salud == 300
+    assert centro.muerto and otro.salud == 300
 
 
 def test_cosecha_abastece_reservas_reales_incluso_con_trucos(robot):
@@ -130,13 +134,16 @@ def test_circulo_con_pacifismo_no_resucita_ni_cura_enemigos(robot):
     caido.muerto, caido.salud = True, 0
     enemigo = _enemigo(p, 17, 0, 10)
     _lanzar(robot, magia.CIRCULO)
-    assert p.j.salud == p.j.salud_max and q.salud == 10 + magia.ficha(p, magia.CIRCULO)["fuerza"]
+    assert p.j.salud == p.j.salud_max and q.salud == p.salud_max_aliado(q)
     assert otro.salud == 40 and enemigo.salud == 10 and lejos.salud == 50 and caido.salud == 0
     assert not set(magia.VIOLENTOS).intersection(magia.aprendidos(p))
 
 
-def test_guardia_respeta_el_cuerpo_y_no_repite_la_baja(robot):
+def test_guardia_respeta_el_cuerpo_y_no_repite_la_baja(robot, monkeypatch):
     p = _calle(robot)
+    p.truco_alternar("todos_hechizos")
+    C.cuerpo(p)["magia"] = dict(v=1, oficio="mago", hechizos=[magia.GUARDIA], dominio={magia.GUARDIA: 50})
+    monkeypatch.setattr(magia._AZAR, "random", lambda: .99)
     _poner(p, "concentracion_infinita")
     q = _enemigo(p, 17, 0, 10)
     p.danar_persona(q, 300)
@@ -150,7 +157,7 @@ def test_guardia_respeta_el_cuerpo_y_no_repite_la_baja(robot):
     a = magia.ficha(p, magia.GUARDIA)
     assert len(p.sis.sombras.guardias) == 1
     p.eventos.emitir("tiempo", minutos=1, dt=a["intervalo"])
-    assert blanco.salud == 300 - a["fuerza"] and civil.salud == 100
+    assert blanco.salud == 294 and civil.salud == 100
     assert q.muerto and q.ciclo_vida == cuerpo and puntos == p.j.stats["enemigos"] and p.objetos == botin
     p.eventos.emitir("tiempo", minutos=10, dt=a["duracion"])
     assert not p.sis.sombras.guardias

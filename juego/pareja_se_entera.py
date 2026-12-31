@@ -149,10 +149,20 @@ def _prensa(p):
         return False
 
 
+def _externa(p, asunto):
+    """Solo una relación con otra persona. Una salida de amigos y el club no cuentan."""
+    pid = asunto.get("pid")
+    return (amistades.celos_grado(p) != "nunca" and asunto.get("tipo") != "club"
+            and bool(pid or asunto.get("quien")) and pid != p.j.pareja
+            and not amistades.miembro_nucleo(p, pid) and not p.sis.amistades.es_conyuge(pid)
+            and not p.sis.amistades.es_amistad(pid))
+
+
 def indiscrecion(p, con_quien=None, tipo="cita", nombre=None):
     """Has hecho algo con otra persona. Se apunta y, si hay forma, tu pareja se entera ya. True si se ha enterado."""
     j = p.j
-    if not j.pareja or amistades.descartar_celos(p):
+    nucleo = amistades.miembro_nucleo(p, j.pareja)
+    if not j.pareja or amistades.descartar_celos(p) and not nucleo:
         return False
     pers = p.persona_social(j.pareja)
     if pers is None:
@@ -160,6 +170,11 @@ def indiscrecion(p, con_quien=None, tipo="cita", nombre=None):
     r = p.relacion(j.pareja)
     tipo = tipo if tipo in TIPOS else "cita"
     asunto = {"dia": p.dia, "min": int(ahora(p)), "mapa": p.mundo.id, "pid": con_quien or "", "quien": _quien_txt(p, con_quien, nombre), "tipo": tipo}
+    if nucleo:
+        if not _externa(p, asunto):
+            return False
+        if modo(p) == "al_momento":
+            return _azar(AJ("al_momento_pct")) and descubrir(p, asunto, "al_momento")
     g = _grado(p)
     vista = AJ("noche_vista") if tipo in _PRIVADOS else 1.0
     como = None
@@ -182,12 +197,21 @@ def indiscrecion(p, con_quien=None, tipo="cita", nombre=None):
 def descubrir(p, asunto, como):
     """Tu pareja se ha enterado: se dice cómo y pasa lo de siempre (adultos.celos_descubre)."""
     j = p.j
-    if not j.pareja or amistades.descartar_celos(p):
+    nucleo = amistades.miembro_nucleo(p, j.pareja)
+    if not j.pareja or amistades.descartar_celos(p) and not nucleo:
         return False
     pers = p.persona_social(j.pareja)
     if pers is None:
         return False
     r = p.relacion(j.pareja)
+    if nucleo:
+        if not _externa(p, asunto):
+            return False
+        quien = _quien_txt(p, asunto.get("pid"), asunto.get("quien"))
+        r["secretos"] = [a for a in r.get("secretos", ()) if isinstance(a, dict)
+                         and (a.get("pid") or a.get("quien")) != (asunto.get("pid") or quien)]
+        p.decir(amistades.aviso_nucleo(pers["nombre"], quien))
+        return True
     r["secretos"] = []
     r["sospecha"] = 0
     r["detective_hasta"] = -1
@@ -217,18 +241,22 @@ def al_muelle(p, asunto):
 def dia(p):
     """A medianoche: lo que tu pareja puede descubrir de los días de antes, la sospecha que baja y el detective."""
     j = p.j
-    if not j.pareja or amistades.descartar_celos(p) or modo(p) == "al_momento":
+    nucleo = amistades.miembro_nucleo(p, j.pareja)
+    if not j.pareja or (amistades.descartar_celos(p) and not nucleo) or modo(p) == "al_momento":
         return
     pers = p.persona_social(j.pareja)
     if pers is None:
         return
     r = p.relacion(j.pareja)
     r["secretos"] = [a for a in r.get("secretos", []) if isinstance(a, dict) and p.dia - int(a.get("dia", 0)) <= AJ("olvido_dias")]
-    r["sospecha"] = max(0.0, float(r.get("sospecha", 0) or 0) - AJ("sospecha_baja_dia"))
+    if nucleo:
+        r["secretos"] = [a for a in r["secretos"] if _externa(p, a)]
+    else:
+        r["sospecha"] = max(0.0, float(r.get("sospecha", 0) or 0) - AJ("sospecha_baja_dia"))
     g = _grado(p)
     v = vigilancia(p, r)
     # el detective: lo contrata cuando se fía poco de ti, y mira también lo de los días de antes
-    if not _detective_activo(p, r) and confianza(p, r) < AJ("detective_confianza") and _azar(AJ("detective_pct") * g):
+    if not nucleo and not _detective_activo(p, r) and confianza(p, r) < AJ("detective_confianza") and _azar(AJ("detective_pct") * g):
         r["detective_hasta"] = p.dia + AJ.entero("detective_dias")
         for a in list(r["secretos"]):
             if _azar(AJ("detective_pasado_pct") * g):
@@ -241,6 +269,8 @@ def dia(p):
         if _azar(AJ("pistas_pct") * v * (AJ("pistas_noche") if a.get("tipo") in _PRIVADOS else 1.0)):
             if _azar(AJ("pista_confirma_pct")):
                 descubrir(p, a, "pistas")
+                return
+            if nucleo:
                 return
             r["sospecha"] = min(100.0, float(r.get("sospecha", 0) or 0) + AJ("sospecha_pista"))
             p.son("animo_baja", cat="interfaz", vol=0.5)

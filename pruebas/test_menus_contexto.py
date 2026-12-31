@@ -62,8 +62,8 @@ def test_inventario_capturado_no_abre_submenus_ni_equipa_otro_personaje(robot, i
     p.elegir_arma("punos")
     MJ.menu_armas(p)
     menu = p.app.pila[-1]
-    orden = [i for i in p.orden_armas if i in p.j.armas]
-    accion = menu.opciones[orden.index(ident)].accion
+    nombre = "Combate sin armas" if ident == "punos" else p.armas_d[ident]["nombre"]
+    accion = next(o.accion for o in menu.opciones if o.texto.startswith(nombre))
     if cambio == "cerrado":
         p.app.cerrar(menu)
     else:

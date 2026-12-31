@@ -20,7 +20,7 @@ Subsistema p.sis.conocidos_mas; lo suyo, en cada conocido (j.conocidos). Solo si
 """
 import random
 
-from . import relaciones_comun as RC, tiempo_juntos
+from . import amistades, contactos_vivos, nucleo_estado as NE, relaciones_comun as RC, tiempo_juntos
 from .ajustes import Ajustes
 from .formato import euros
 from .i18n import tr
@@ -104,6 +104,12 @@ def opcion(p, k):
 def menu(p, k):
     app = p.app
 
+    def del_nucleo():
+        if not contactos_vivos.vigente(p, k):
+            return False
+        pid = k.get("social_id")
+        return amistades.miembro_nucleo(p, pid) if pid else NE.ficha(p, k.get("vida_id"))
+
     def decir(texto):
         if texto:
             app.decir(texto, True)
@@ -111,7 +117,7 @@ def menu(p, k):
 
     def mensaje():
         hoy = k.setdefault("hoy_mas", {})
-        if hoy.get("mensaje") == p.dia:
+        if hoy.get("mensaje") == p.dia and not del_nucleo():
             return decir(tr("Hoy ya le has escrito. Mejor no agobiar."))
         hoy["mensaje"] = p.dia
         p.son("movil", cat="interfaz", vol=0.6)
@@ -123,7 +129,7 @@ def menu(p, k):
         def dar(g):
             def f():
                 hoy = k.setdefault("hoy_mas", {})
-                if hoy.get("regalo") == p.dia:
+                if hoy.get("regalo") == p.dia and not del_nucleo():
                     app.cerrar(mr)
                     return decir(tr("Hoy ya le has mandado un regalo."))
                 if not p.pagar_sin_fiar(_n(g.get("precio")) + AJ.entero("envio")):
@@ -135,7 +141,8 @@ def menu(p, k):
                 decir(RC.frase(AJ.lista("frases_regalo"), k, regalo=g.get("nombre", "")))
             return f
         ops = [Opcion(tr("{regalo}: {precio}, con el envío").format(regalo=str(g.get("nombre", "")).capitalize(), precio=euros(_n(g.get("precio")) + AJ.entero("envio"))), dar(g),
-                      ayuda=tr("Se lo llevan a casa. Cuanto mejor el regalo, más os acerca. Un regalo al día."))
+                      ayuda=tr("Puedes enviarle varios regalos al día. Pagas el envío de cada uno.") if del_nucleo()
+                      else tr("Se lo llevan a casa. Cuanto mejor el regalo, más os acerca. Un regalo al día."))
                for g in RC.datos(p, "regalos_conocidos")]
         mr = Menu(app, tr("Qué le mandas a {n}").format(n=k.get("nombre", "")), ops + [Opcion(tr("Volver"), lambda: app.cerrar(mr))])
         app.abrir(mr)
@@ -213,8 +220,11 @@ def menu(p, k):
         lista = [Opcion(lambda: tr("{n}: amistad {a} de 100").format(n=k.get("nombre", ""), a=amistad(k))
                         + (tr(". Le debes {euros}").format(euros=euros(_n(k.get("debe")))) if _n(k.get("debe")) > 0 else ""),
                         ayuda=tr("Cuanta más amistad, más favores le puedes pedir. Los mensajes, los regalos, las quedadas y echarle una mano la suben."))]
-        lista += [Opcion(tr("Mandarle un mensaje"), mensaje, ayuda=tr("Un mensaje sin motivo, para saber de su vida. Acerca un poco. Uno al día.")),
-                  Opcion(tr("Mandarle un regalo a domicilio"), regalos, ayuda=tr("Eliges el regalo; pagas también el envío. Uno al día.")),
+        lista += [Opcion(tr("Mandarle un mensaje"), mensaje, ayuda=tr("Con alguien de tu núcleo puedes repetirlo hoy.") if del_nucleo()
+                         else tr("Un mensaje sin motivo, para saber de su vida. Acerca un poco. Uno al día.")),
+                  Opcion(tr("Mandarle un regalo a domicilio"), regalos,
+                         ayuda=tr("Puedes enviarle varios regalos al día. Pagas el envío de cada uno.") if del_nucleo()
+                         else tr("Eliges el regalo; pagas también el envío. Uno al día.")),
                   Opcion(tr("Ofrecerle tu ayuda"), ayudar,
                          ayuda=tr("Algunos días tiene un apuro: si estás en su localidad, le echas una mano unas horas y os hacéis mucho más amigos. Una vez al día."))]
         if _n(k.get("debe")) > 0:

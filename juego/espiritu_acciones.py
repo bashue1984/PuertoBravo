@@ -10,7 +10,7 @@ from .menus import Menu, Opcion
 from .subsistemas import Subsistema, registrar
 from . import espiritu_estado as espiritu, espiritu_guardas as G, posesion_estado as PE
 from . import ciclo_vida as C, estres_personas as E, necesidades_npc as N, nucleo_estado as NE
-from . import iglesias, sucesion_laboral, movimiento_modos as MM, pacifismo
+from . import iglesias, sucesion_laboral, movimiento_modos as MM, pacifismo, ultratumba
 from . import menus_juego as MJ, combate_interiores as CI
 
 AJ = Ajustes("espiritu_acciones", {
@@ -226,6 +226,9 @@ class EspirituAcciones(Subsistema):
 
     def actualizar(self, dt):
         p = self.p
+        if (dt > 0 and p.app.pila and p.app.pila[-1] is p
+                and ultratumba.consultar(p).get("retornos")):
+            ultratumba.retornos(p)
         if PE.activa(p) or not espiritu.poderes(p):
             self.exposicion.clear()
             self.recarga.clear()

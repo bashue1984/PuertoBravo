@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "de nacimiento": "present from birth",
+    "adquirida a los {edad} años": "acquired at age {edad}",
+    "Discapacidad física {origen}. Apoyo de movilidad, nivel {n} de 3.": "Physical disability {origen}. Mobility support, level {n} of 3.",
+    "Discapacidad mental {origen}. Apoyo para el estrés, nivel {n} de 3.": "Mental disability {origen}. Stress support, level {n} of 3.",
+    "El apoyo diario reduce a la mitad el efecto sobre la marcha o el estrés. Al volver al espíritu desaparece la discapacidad física y baja un nivel la mental. Al llegar a cero el cambio es permanente.": "Daily support halves the effect on walking or stress. Returning to spirit clears physical disability and reduces mental disability by one level. Once either reaches zero, it stays at zero.",
+    "Discapacidad de nacimiento por tipo, porcentaje": "Chance of each disability at birth, percent",
+    "Discapacidad adquirida por tipo y año, porcentaje": "Yearly chance of acquiring each disability, percent",
+    "Reducción de movilidad por nivel, porcentaje": "Mobility reduction per level, percent",
+    "Aumento de estrés por nivel, porcentaje": "Extra stress per level, percent"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "textos": {
+    "Discapacidades físicas y mentales": "Deficiências físicas e mentais",
+    "Con vida realista, tú y los demás podéis tener una discapacidad desde el nacimiento o adquirirla más adelante. Desactivar esta opción suspende los efectos sin borrar el progreso.": "Com a vida realista, você e as outras pessoas podem nascer com uma deficiência ou adquiri-la mais tarde. Desativar esta opção suspende os efeitos sem apagar o progresso.",
+    "Partidas nuevas sin discapacidad física": "Novas partidas sem deficiência física",
+    "Con Permitir trucos, activa la protección física antes de nacer o de empezar como adulto. Marca la partida nueva con trucos y desactiva sus logros. No cambia la partida en curso ni las guardadas.": "Se Permitir truques estiver ativado, a proteção contra deficiência física começa antes do nascimento ou no início da vida adulta. A nova partida fica marcada com truques e não rende conquistas. A partida atual e as salvas não mudam.",
+    "Partidas nuevas sin discapacidad mental": "Novas partidas sem deficiência mental",
+    "Con Permitir trucos, activa la protección mental antes de nacer o de empezar como adulto. Marca la partida nueva con trucos y desactiva sus logros. No cambia la partida en curso ni las guardadas.": "Se Permitir truques estiver ativado, a proteção contra deficiência mental começa antes do nascimento ou no início da vida adulta. A nova partida fica marcada com truques e não rende conquistas. A partida atual e as salvas não mudam.",
+    "Protección contra discapacidades físicas": "Proteção contra deficiências físicas",
+    "Solo para tu personaje. Evita nuevas discapacidades físicas y suspende los efectos de las que ya tengas sin borrar el progreso. Para activarlo antes de nacer, ve a Opciones, Trucos.": "Só para seu personagem. Evita novas deficiências físicas e suspende os efeitos das atuais sem apagar o progresso. Para ativar antes de nascer, vá a Opções, Truques.",
+    "Protección contra discapacidades mentales": "Proteção contra deficiências mentais",
+    "Solo para tu personaje. Evita nuevas discapacidades mentales y suspende los efectos de las que ya tengas sin borrar el progreso. Para activarlo antes de nacer, ve a Opciones, Trucos.": "Só para seu personagem. Evita novas deficiências mentais e suspende os efeitos das atuais sem apagar o progresso. Para ativar antes de nascer, vá a Opções, Truques.",
+    "Peticiones de apoyo emocional": "Pedidos de apoio emocional",
+    "En la calle y dentro de edificios, alguien puede gritar o hablar a fragmentos. Abre Peticiones de ayuda en el inventario para buscar atención profesional o rezar las oraciones de la Estrella.": "Na rua e dentro de edifícios, alguém pode gritar ou falar em frases entrecortadas. Abra Pedidos de ajuda no inventário para buscar atendimento profissional ou rezar as orações da Estrela.",
+    "Espíritus hostiles": "Espíritos hostis",
+    "Un espíritu puede intentar controlar a alguien y obligarle a atacar. Es independiente de la salud mental. Puedes interrumpirlo desde Peticiones de ayuda. No ocurre en modo pacifista.": "Um espírito pode tentar controlar alguém e obrigar a pessoa a atacar. Isso independe da saúde mental dela. Você pode intervir em Pedidos de ajuda. Isso não acontece no modo pacifista.",
+    "Intervención de las rondas en las peticiones de ayuda": "Intervenção das patrulhas nos pedidos de ajuda",
+    "Durante una guerra religiosa activa, una ronda inquisitorial o una brigada del sanatorio puede interferir en una consulta. Puedes pedir una revisión independiente.": "Durante uma guerra religiosa, uma patrulha inquisitorial ou uma brigada do sanatório pode interferir em uma consulta. Você pode solicitar uma avaliação independente.",
+    "Caídas y torceduras al caminar": "Quedas e torções ao caminhar",
+    "Los peatones pueden sufrir caídas y torceduras. Desactivar esta opción evita nuevos accidentes al caminar. Puedes seguir ayudando a quienes ya se lesionaron.": "Pedestres podem sofrer quedas e torções. Desativar esta opção evita novos acidentes ao caminhar. Você ainda pode ajudar quem já se machucou.",
+    "Avisos de peticiones de ayuda": "Avisos de pedidos de ajuda",
+    "Anuncia las peticiones cercanas y los encuentros de apoyo. Aunque desactives los avisos, puedes consultar Peticiones de ayuda en el inventario.": "Anuncia pedidos de ajuda nas proximidades e encontros de apoio. Mesmo com os avisos desativados, você pode consultar Pedidos de ajuda no inventário."
+  }
+}

@@ -1,6 +1,6 @@
 """Continuación del alma y móvil de observación, con callbacks ligados al cuerpo."""
 from .i18n import tr
-from . import familia_origen
+from . import familia_origen, menus_ultratumba
 from .menus import Menu, Opcion
 from . import memorias_vidas, menus_civicos, ciclo_vida as C, espiritu_estado as E, posesion_estado as PE
 
@@ -91,6 +91,8 @@ def abrir(p):
             lista.append(Opcion(lambda: tr("Poderes del espíritu: {estado}").format(
                 estado=tr("activados") if p.truco("espiritu_poderes") else tr("desactivados")),
                 poderes, ayuda=tr("Sin poderes, solo observas y viajas. Con este truco puedes actuar sobre el mundo.")))
+        if E.local(p):
+            lista.extend(menus_ultratumba.opciones(p, valido))
         lista.append(familia_origen.opcion_arbol(p, valido))
         lista.extend(memorias_vidas.opciones(p, valido))
         return lista

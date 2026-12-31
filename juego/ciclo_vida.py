@@ -16,7 +16,7 @@ from . import pacifismo
 from .i18n import tr
 from .menus import Menu, Opcion, ampliar_menu
 from .estado_infancia import en_curso as _infancia_activa
-from . import infancia_salud
+from . import infancia_salud, discapacidad, ultratumba
 from .entidades import Objeto
 from . import necesidades_npc as N
 from . import sucesion_laboral
@@ -310,6 +310,7 @@ def _edad_dia(p, c, dias, jugador=False):
             return
     elif c["edad_dias"] >= _num(c.get("limite_dias"), 90 * ANIO):
         _terminal(c, "vejez")
+    discapacidad.cumplir(p, c, int(edad_actual / ANIO), int(c["edad_dias"] / ANIO))
     enfermedad = c.get("enfermedad")
     if _inmune(p, None if jugador else c):
         curar(p, None if jugador else c)
@@ -334,9 +335,10 @@ def dia(p):
     if p.dia <= antes or p.truco("dia_marmota"):
         return
     e["dia"] = p.dia
+    dias = p.dia - antes
+    ultratumba.dia(p, dias)
     if not activo(p):
         return
-    dias = p.dia - antes
     if calendario_activo(p):
         e["tiempo_edad"] += dias * velocidad(p)
     e["tiempo_salud"] += dias
@@ -504,10 +506,10 @@ def baja(p, q, causa_jugador, autor=None):
         return
     if not isinstance(getattr(q, "ciclo_vida", None), dict) and not activo(p) and not getattr(p.j, "ciclo_vida", None):
         return
-    cerrar_cuerpo(p, cuerpo(p, q), causa_jugador)
+    cerrar_cuerpo(p, cuerpo(p, q), causa_jugador, nombre=q.nombre)
 
 
-def cerrar_cuerpo(p, c, causa_jugador=False, causa="violencia"):
+def cerrar_cuerpo(p, c, causa_jugador=False, causa="violencia", nombre=None):
     """Una muerte comprobada cierra el cuerpo canónico y sus alias guardados."""
     if not local(p) or not isinstance(c, dict) or not c.get("id"):
         return False
@@ -519,9 +521,11 @@ def cerrar_cuerpo(p, c, causa_jugador=False, causa="violencia"):
     for grupo in ("familia", "sociales", "personal_cuidados", "residentes"):
         for r in e.get(grupo, {}).values():
             if r.get("cuerpo", {}).get("id") == c["id"]:
+                nombre = nombre or r.get("nombre")
                 r["cuerpo"], r["muerto"] = c, True
                 if grupo == "sociales":
                     identidad_prision.baja(p, r, c)
+    ultratumba.despedir(p, c, nombre)
     herencias = getattr(getattr(p, "sis", None), "herencias_hogares", None)
     if herencias is not None:
         herencias.fallecimiento(c)
@@ -575,6 +579,7 @@ def _agonia(p, q, c, r, minutos, jugador):
         r["muerto"] = True
     herencias = getattr(getattr(p, "sis", None), "herencias_hogares", None)
     if not jugador:
+        ultratumba.despedir(p, c, getattr(q, "nombre", None) or (r or {}).get("nombre"))
         CV.baja(p, c)
         if herencias is not None:
             herencias.fallecimiento(c)
@@ -775,14 +780,17 @@ def descripcion(p, q=None):
     if not activo(p):
         return ""
     c = cuerpo(p, q)
-    return tr("Edad: {edad} años.").format(edad=int(edad(p, q))) + (" " + tr("Tiene fiebre brava.") if c.get("enfermedad") else "")
+    texto = tr("Edad: {edad} años.").format(edad=int(edad(p, q)))
+    fiebre = tr("Tiene fiebre brava.") if c.get("enfermedad") else ""
+    return " ".join(filter(None, (texto, fiebre, discapacidad.descripcion(p, c))))
 
 
 def menu(p):
     if not local(p):
         return
     texto = descripcion(p) or tr("La vida realista está desactivada.")
-    opciones = [Opcion(texto, ayuda=texto), EV.opcion(p, lambda: m)]
+    ayuda = texto + " " + discapacidad.ayuda() if discapacidad.descripcion(p) else texto
+    opciones = [Opcion(texto, ayuda=ayuda), EV.opcion(p, lambda: m)]
     from . import familia_cuidados
     opciones.append(Opcion(tr("Familia, escuela y cuidados"), lambda: familia_cuidados.menu(p),
                            ayuda=tr("Revisa los familiares reales, dónde están y sus cuidados.")))

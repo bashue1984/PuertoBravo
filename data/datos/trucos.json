@@ -381,6 +381,14 @@
       "ayuda": "Impide que los policías y guardias de tu núcleo devuelvan automáticamente las placas encontradas. Aún puedes entregarlas en persona. Solo sin conexión."
     },
     {
+      "id": "consumibles_infinitos",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Consumibles infinitos",
+      "ayuda": "Usar ganzúas, botiquines, preservativos y otros consumibles no reduce las existencias. Necesitas tenerlos. Vender, regalar y transferir sí los descuenta. Se activa por defecto al combinar la mochila sin límite y conservar el inventario al ser detenido."
+    },
+    {
       "id": "conservar_inventario",
       "categoria": "dinero",
       "tipo": "interruptor",
@@ -1077,6 +1085,30 @@
       "donde": "amigos",
       "nombre": "Mejorar solos tus negocios con lo que ganan",
       "ayuda": "Una vez saldadas las compras a plazos, tus negocios y locales propios suben tantos niveles como permitan el dinero, los títulos y el prestigio. Se paga primero con la caja de cada negocio y el resto con tu efectivo. Se respetan las reservas y los topes diarios. Funciona también con el tiempo parado. En el negocio, la opción Mejorar indica si te falta algún título o prestigio."
+    },
+    {
+      "id": "seguridad_automatica",
+      "categoria": "propiedades",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Comprar seguridad completa automáticamente",
+      "ayuda": "Por defecto con las mejoras automáticas. Instala alarma, cámaras y guardia en tus casas y negocios y los muebles de seguridad en casa. Descuenta lo instalado y cobra en efectivo. La cuota se paga cada medianoche. Desactivarlo no cancela los contratos."
+    },
+    {
+      "id": "bonos_automaticos",
+      "categoria": "propiedades",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Mantener el ánimo de la plantilla en 100 con pagas extra",
+      "ayuda": "Por defecto con las mejoras automáticas. Paga en efectivo solo a quienes estén por debajo de 100 hasta que lleguen a 100. Si baja el ánimo, vuelve a pagar. Sin dinero suficiente, espera."
+    },
+    {
+      "id": "alquiler_automatico",
+      "categoria": "propiedades",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Alquilar automáticamente todas las casas disponibles",
+      "ayuda": "Incluye la última vivienda libre. Conservas la tienda de campaña y las viviendas de la historia, incluida la de la abuela. Espera si vives con tu pareja, usas el garaje o tienes una casa rural abierta. Desactívalo antes de recuperar una casa."
     },
     {
       "id": "ultima_casa_y_tienda",
@@ -1781,6 +1813,22 @@
       "donde": "solo",
       "nombre": "Inmunidad a enfermedades ficticias",
       "ayuda": "Solo el jugador queda protegido y se cura de la fiebre brava, incluidos los brotes criminales. La edad sigue avanzando."
+    },
+    {
+      "id": "sin_discapacidad_fisica",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Protección contra discapacidades físicas",
+      "ayuda": "Solo para tu personaje. Evita nuevas discapacidades físicas y suspende los efectos de las que ya tengas sin borrar el progreso. Para activarlo antes de nacer, ve a Opciones, Trucos."
+    },
+    {
+      "id": "sin_discapacidad_mental",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Protección contra discapacidades mentales",
+      "ayuda": "Solo para tu personaje. Evita nuevas discapacidades mentales y suspende los efectos de las que ya tengas sin borrar el progreso. Para activarlo antes de nacer, ve a Opciones, Trucos."
     },
     {
       "id": "envejecimiento_instantaneo",

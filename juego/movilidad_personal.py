@@ -524,7 +524,8 @@ def repostar(p, tienda=False):
     else:
         if p.j.objetos.get("bidon", 0) <= 0:
             return _aviso(p, tr("You need a fuel can, or you can refill the jetpack at a shop."))
-        p.j.objetos["bidon"] -= 1
+        if not p.truco("consumibles_infinitos"):
+            p.j.objetos["bidon"] -= 1
     s["combustible"] = 100.0
     p.son("repostar", vol=.5)
     p.decir(tr("Jetpack fuel: 100 percent."), True)

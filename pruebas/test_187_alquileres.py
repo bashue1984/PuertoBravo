@@ -86,12 +86,20 @@ def _a_la_puerta(robot, p, l):
     return robot.app.pila[-1]
 
 
-def _atracar(robot, p):
+def _atracar(robot, p, *, a_bordo=False):
     """En el mar, ir al muelle del que se ha salido y atracar. Devuelve el embarcadero de tierra al que se llega."""
     muelle = next(m for m in p.lugares.values() if m.mapa == p.mundo.id and m.tipo == "muelle" and p.lug(m.get("a_lugar")))
+    destino = p.lug(muelle.get("a_lugar"))
+    v = p.j.veh
     _a_la_puerta(robot, p, muelle)
-    elegir(robot, "Atracar y desembarcar")
-    return p.lug(muelle.get("a_lugar"))
+    if a_bordo:
+        elegir(robot, "Atracar y seguir a bordo")
+        assert p.mundo.id == destino.mapa and p.j.veh is v and not p.j.alquiler.en
+        robot.tecla(pygame.K_f)
+    else:
+        elegir(robot, "Atracar y desembarcar")
+    elegir(robot, "No")  # Dejar la moto en el muelle sin guardarla en el inventario.
+    return destino
 
 
 def test_la_moto_de_agua_se_paga_con_fianza_queda_amarrada_y_la_recogen_a_medianoche(robot):
@@ -132,7 +140,8 @@ def test_amarrada_la_recogen_a_medianoche_y_en_otro_muelle_se_dice_donde_esta(ro
     st = p.j.alquiler
     _a_la_puerta(robot, p, p.lugares["emb_puerto"])
     elegir(robot, "Alquilar una moto de agua")
-    destino = _atracar(robot, p)
+    destino = _atracar(robot, p, a_bordo=True)
+    assert p.j.veh is None and st.en == destino.id
     otro = next(e for e in p.lugares.values() if e.tipo == "embarcadero" and e.id != destino.id and e.mapa == destino.mapa and p.lug(e.get("a_lugar")))
     textos = [o.texto for o in _a_la_puerta(robot, p, otro).opciones]
     assert any(t.startswith("La moto de agua de alquiler está amarrada en") for t in textos), textos

@@ -1,6 +1,18 @@
 PUERTO BRAVO: GESETZ DES ASPHALTS
-Ein Audiospiel mit offener Welt, auf Deutsch, Spanisch, Englisch, Vietnamesisch, brasilianischem Portugiesisch, Russisch, Polnisch und vereinfachtem Chinesisch, und vollständig barrierefrei. Community-Version 1.8.10.11 auf Grundlage der offiziellen Version 1.8.10.
+Ein Audiospiel mit offener Welt, auf Deutsch, Spanisch, Englisch, Vietnamesisch, brasilianischem Portugiesisch, Russisch, Polnisch und vereinfachtem Chinesisch, und vollständig barrierefrei. Community-Version 1.8.10.12 auf Grundlage der offiziellen Version 1.8.10.
 Gespielt wird nach Gehör, mit der Tastatur oder mit einem Xbox- oder PlayStation-Controller.
+
+1.8.10.12
+
+Öffne am Telefon Geist und Wiedergeburt. Besuche Himmel und Hölle als Geist oder mit Cheats als lebende erwachsene Person. Auf jeder Karte gibt es zehn Orte. L wählt das Ziel, U geht einen Schritt, J öffnet Aktionen und M bietet Rückkehr oder Wiedergeburt an.
+
+Erlebe zehn Geschichten aus fünf Traditionen und hilf Geistern. Karma entsteht über Jahre. In der Eiswüste tilgt das Feuer der Schöpfung alte Schulden und bringt dich durch die Hintertür in den Himmel. Unverwundbarkeit schützt deine Kraft. Die göttlichen Gesichter und die Schlange sind unverwundbar.
+
+Unter I, Waffen, Zauber bringt jeder gültige Einsatz fünf Punkte für diesen Zauber. Bei 100 % sind nur absichtliche Fehler möglich.
+
+Mit J kannst du gemeinsam essen, Zeit verbringen und Freunde in die Kerngruppe einladen. Neue Hilfen bei Stürzen, Krisen und im Alltag ergänzen die Optionen für Behinderungen. Verbessert wurden Partnerschaften, der Umgang mit Dienstmarken, die Übernahme verlassener Bandenstützpunkte und die Liste der Gefallenen.
+
+Du kommst leichter in eigene Betriebe. Cheats automatisieren Sicherheit, Prämien und Vermietung. Unbegrenzte Verbrauchsartikel werden beim Verkauf und Verschenken weiterhin abgezogen.
 
 1.8.10.8
 

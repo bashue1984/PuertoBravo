@@ -309,9 +309,9 @@ class Convivencia:
         j = self.j
         pid, n = pers["id"], pers["nombre"]
         r = self.relacion(pid)
-        if j.pareja != pid:
+        if not amistades.es_pareja(self, pid):
             return tr('{n} y tú no sois pareja.').format(n=(n))
-        if r.get("hoy", {}).get("dinero") == self.dia:
+        if r.get("hoy", {}).get("dinero") == self.dia and not amistades.miembro_nucleo(self, pid):
             return tr('Hoy ya le has dado dinero a {n}. No hace falta más.').format(n=(n))
         if not self.pagar_sin_fiar(int(euros)):
             return ""
@@ -328,22 +328,23 @@ class Convivencia:
     def compra_de_pareja(self):
         """Lo que se compró tu pareja con el dinero que le diste, dicho un día después. Cadena vacía si no hay nada que contar."""
         j = self.j
-        if not j.pareja:
-            return ""
-        pers = self.persona_social(j.pareja)
-        r = self.relacion(j.pareja) if pers is not None else {}
-        c = r.get("compra")
-        if not c or self.dia <= int(c.get("dia", self.dia)):
-            return ""
-        r.pop("compra", None)
-        return AJ.frase("frases_compra", n=pers["nombre"], cosa=c.get("cosa", "algo"))
+        compras = []
+        for pid, r in list(j.relaciones.items()):
+            c = r.get("compra") if isinstance(r, dict) else None
+            if not c or self.dia <= int(c.get("dia", self.dia)) or not amistades.es_pareja(self, pid):
+                continue
+            pers = self.persona_social(pid)
+            if pers is not None:
+                r.pop("compra", None)
+                compras.append(AJ.frase("frases_compra", n=pers["nombre"], cosa=c.get("cosa", "algo")))
+        return " ".join(compras)
 
     # ------------------------------------------------------------------ en casa
     def charla_en_casa(self):
         j = self.j
         pers = self.conviviente()
         r = self.relacion(j.convive)
-        if j.convive_hoy.get("charla") == self.dia:
+        if j.convive_hoy.get("charla") == self.dia and not amistades.miembro_nucleo(self, j.convive):
             return tr('Ya habéis hablado un buen rato hoy. {nombre} está a lo suyo.').format(nombre=(pers['nombre']))
         j.convive_hoy["charla"] = self.dia
         self.sumar_afinidad(j.convive, 2)
@@ -354,7 +355,7 @@ class Convivencia:
         """Quien vive contigo cocina para los dos o, a veces, te pide que cocines tú. Una vez al día."""
         j = self.j
         pers = self.conviviente()
-        if j.convive_hoy.get("comida") == self.dia:
+        if j.convive_hoy.get("comida") == self.dia and not amistades.miembro_nucleo(self, j.convive):
             return tr("Hoy ya habéis comido juntos. Queda algo en la nevera para mañana.")
         alivio = EP.preparar_alivio(self)
         j.convive_hoy["comida"] = self.dia
@@ -370,14 +371,18 @@ class Convivencia:
         self.cambiar_animo(4)
         return AJ.frase("frases_cocinas_tu" if tu else "frases_cocina", n=pers["nombre"]) + tr(' Salud {int}.{necesidades_txt}').format(int=(int(j.salud)), necesidades_txt=(self.necesidades_txt()))
 
-    def aventura_en_casa(self, casa):
+    def aventura_en_casa(self, casa, *, al_ver=None):
         """Traes a otra persona a la casa donde vive tu pareja. Si está y le dan celos, se acabó. Devuelve True si hay ruptura."""
         j = self.j
         pers = self.conviviente()
         if pers is None or casa is None or casa.id != j.convive_casa or not self.pareja_en_casa():
             return False
         pid = j.convive
-        if pid != j.pareja or amistades.descartar_celos(self):
+        if pid != j.pareja:
+            return False
+        if amistades.descartar_celos(self):
+            if al_ver and amistades.miembro_nucleo(self, pid):
+                al_ver(pid)   # Solo se recuerda la invitación si el encuentro llega a celebrarse.
             return False
         r = self.relacion(pid)
         r["afinidad"] = max(0, r["afinidad"] - 45)
@@ -418,11 +423,11 @@ class Convivencia:
             self.app.son("error")
             self.decir(tr('{n} está en {v}. Para hacer planes tenéis que estar en la misma localidad.').format(n=(n), v=(self.nombre_lugar(l) if l else tr('otra localidad'))), True)
             return False
-        if j.estrellas:
+        if j.estrellas and not amistades.miembro_nucleo(self, pid):
             self.app.son("error")
             self.decir(tr("Con la policía detrás no es momento de planes."), True)
             return False
-        if r.get("hoy", {}).get("plan") == self.dia:
+        if r.get("hoy", {}).get("plan") == self.dia and not amistades.miembro_nucleo(self, pid):
             self.decir(tr('Hoy ya habéis hecho un plan. {n} quiere dejar algo para mañana.').format(n=(n)), True)
             return False
         if not self.pagar(int(pl.get("precio", 0))):
@@ -568,14 +573,15 @@ def opciones_casa(p, casa, Menu, Opcion):
 
         def dinero():
             menu_dinero(p, pers)
-        ops = [Opcion(tr("Hablar un rato"), decir(p.charla_en_casa), ayuda=tr("Os acerca un poco. Una vez al día.")),
-               Opcion(tr("Comer juntos"), decir(p.comer_en_casa), ayuda=tr("Cocina para los dos o, a veces, te toca a ti. Da salud y quita el hambre y la sed de la vida realista. Una vez al día.")),
-               Opcion(tr("Hacer un plan juntos"), planear, ayuda=tr("Un paseo, el cine, una cena, una travesía en barco... Cada plan se cuenta con una escena distinta. Uno al día.")),
+        repetir = tr("Con alguien de tu núcleo puedes repetirlo hoy.") if amistades.miembro_nucleo(p, p.j.convive) else ""
+        ops = [Opcion(tr("Hablar un rato"), decir(p.charla_en_casa), ayuda=repetir or tr("Os acerca un poco. Una vez al día.")),
+               Opcion(tr("Comer juntos"), decir(p.comer_en_casa), ayuda=repetir or tr("Cocina para los dos o, a veces, te toca a ti. Da salud y quita el hambre y la sed de la vida realista. Una vez al día.")),
+               Opcion(tr("Hacer un plan juntos"), planear, ayuda=repetir or tr("Un paseo, el cine, una cena, una travesía en barco... Cada plan se cuenta con una escena distinta. Uno al día.")),
                Opcion(tr('Todo lo demás con {n}: regalos, gestos, pasar la noche').format(n=(n)), social, ayuda=tr("Abre su ficha, la misma que tienes en el móvil, en Vida social.")),
                Opcion(lambda: p.peticion_txt() or tr('{n} no te ha pedido nada estos días').format(n=(n)),
                       ayuda=tr("De vez en cuando te pide algo: una cena a domicilio, un plan, que duermas en casa, un mueble o un detalle. Si lo haces, os acerca; si lo dejas pasar, se resiente.")),
                Opcion(tr('Darle dinero a {n} para que se compre algo').format(n=(n)), dinero,
-                      ayuda=tr("Le das algo de dinero, a tu elección. Os acerca más cuanto más le das, una vez al día, y al día siguiente te cuenta qué se compró.")),
+                      ayuda=repetir or tr("Le das algo de dinero, a tu elección. Os acerca más cuanto más le das, una vez al día, y al día siguiente te cuenta qué se compró.")),
                Opcion(tr("Mudaros a otra casa tuya"), mudarse, ayuda=tr("Elige otra de tus casas, de esta localidad o de otra, y os vais a vivir allí los dos."))]
         ops += tiempo_juntos.opciones(p, lambda: m, n, pers=pers, vigente=lambda: p.pareja_en_casa() and p.j.convive_casa == casa.id)
         ops += mudanza.opciones_ficha(p, pers, lambda: m.refrescar(False))
@@ -634,10 +640,11 @@ def menu_dinero(p, pers, al_terminar=None):
             if al_terminar:
                 al_terminar()
         return f
-    ops = [Opcion(tr('{e} euros').format(e=(e)), dar(e), ayuda=tr("Se lo das ahora, si te llega. Cuanto más, más os acerca. Una vez al día.")) for e in DINEROS]
+    repetir = tr("Con alguien de tu núcleo puedes repetirlo hoy.") if amistades.miembro_nucleo(p, pers["id"]) else ""
+    ops = [Opcion(tr('{e} euros').format(e=(e)), dar(e), ayuda=repetir or tr("Se lo das ahora, si te llega. Cuanto más, más os acerca. Una vez al día.")) for e in DINEROS]
     ops.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
     m = Menu(app, lambda: tr('¿Cuánto le das a {nombre}? Tienes {dinero} euros').format(nombre=(pers['nombre']), dinero=(p.j.dinero)), ops,
-             intro=tr("Cuanto más le das, más os acerca, una vez al día. Al día siguiente te cuenta qué se compró"))
+             intro=repetir or tr("Cuanto más le das, más os acerca, una vez al día. Al día siguiente te cuenta qué se compró"))
     app.abrir(m)
 
 
@@ -652,7 +659,8 @@ def menu_planes(p, pers):
             ops.append(Opcion(f"{pl['nombre']}: {motivo}", ayuda=tr("Este plan no se puede hacer aquí. Prueba en otra localidad.")))
         else:
             ops.append(Opcion(tr('{nombre}: {int} euros, {get} horas').format(nombre=(pl['nombre']), int=(int(pl.get('precio', 0))), get=(pl.get('horas', 2))), (lambda pl=pl: p.hacer_plan(pers, pl)),
-                              ayuda=tr("Se cuenta con una escena, distinta cada vez. Os acerca y te sube el ánimo. Un plan al día.")))
+                              ayuda=tr("Con alguien de tu núcleo puedes repetirlo hoy.") if amistades.miembro_nucleo(p, pers["id"])
+                              else tr("Se cuenta con una escena, distinta cada vez. Os acerca y te sube el ánimo. Un plan al día.")))
     ops.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
     m = Menu(app, lambda: tr('Planes con {nombre}. Tienes {dinero} euros').format(nombre=(pers['nombre']), dinero=(p.j.dinero)), ops, intro=tr("Cada plan se cuenta de una manera, y no siempre igual"))
     app.abrir(m)

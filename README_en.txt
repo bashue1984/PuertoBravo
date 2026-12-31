@@ -1,6 +1,20 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-An open-world audio game, in English, Spanish, Vietnamese, Brazilian Portuguese, German, Russian, Polish and Simplified Chinese. Community edition 1.8.10.11, based on official version 1.8.10.
+An open-world audio game, in English, Spanish, Vietnamese, Brazilian Portuguese, German, Russian, Polish and Simplified Chinese. Community edition 1.8.10.12, based on official version 1.8.10.
 You play it by ear, with the keyboard or with an Xbox or PlayStation controller.
+
+1.8.10.12
+
+Open Spirit and reincarnation on the phone to explore Heaven and Hell as a spirit or, with cheats, as a living adult. Each map has ten stops. Press L to choose a destination, U to walk, J to interact and M to return or reincarnate.
+
+Follow ten stories inspired by five traditions. Help spirits find peace or watch a duel in Hell. Defeated spirits rise immediately. Karma reflects years of choices. In the Frozen Wastes, the Fire of Creation settles old debts and sends you through Heaven’s back door. Invincibility protects your strength. The divine faces and the serpent cannot be harmed.
+
+Press I and open Weapons, then Spells. Each valid cast adds five points to that spell. At 100%, mishaps only happen by choice. All Spells preserves your own progress.
+
+Use J to share meals, spend time together and invite friends to your core gang. Contact calls, gifts, multiple partnerships and private encounters between consenting adults now respect availability and preferences. Help people with daily needs, falls and crises. Review the disability and protection options.
+
+Owners get more reliable access to their businesses. Cheats can automate security, staff bonuses and rentals. Infinite consumables preserve items on use. Sales and gifts still reduce your stock. The weapons catalogue now opens independently.
+
+While wanted, Skip losing the police in missions also allows base raids. Claim an undefended base at its entrance. Automatic pickup expands the downed list to include victims of NPC fights and hostile animals. Core guards can collect badges and stay in touch across shifts.
 
 1.8.10.8
 

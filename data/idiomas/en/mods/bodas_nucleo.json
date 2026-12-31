@@ -1,5 +1,17 @@
 {
   "textos": {
+    "Dura {horas} horas. Puedes quedar varias veces con alguien de tu núcleo.": "Lasts {horas} hours. You can have several dates a day with a core gang member.",
+    "Puedes enviarle varios regalos al día. Pagas el envío de cada uno.": "You can send several gifts a day. You pay for each delivery.",
+    "Con alguien de tu núcleo puedes repetirlo hoy.": "You can repeat this today with a core gang member.",
+    "Pedir matrimonio a {nombre} en el núcleo": "Propose marriage to {nombre}",
+    "Proponer un encuentro íntimo aquí": "Ask for a dalliance here",
+    "Para iniciar otra relación, todas las personas implicadas deben estar de acuerdo.": "Everyone involved must agree to another relationship.",
+    "{nombre} acepta ser tu pareja en el núcleo. Las otras relaciones siguen intactas.": "{nombre} agrees to be your partner in the core gang. Your other relationships stay intact.",
+    "Solo termina esta relación. Las demás siguen intactas.": "Only this relationship ends. Your other relationships stay intact.",
+    "Puedes repetir los regalos al núcleo. Cada uno se paga por separado.": "You can give core gang members several gifts a day. You pay for each gift separately.",
+    "{nombre} te recuerda que puedes invitar a {quien} al núcleo. La decisión de unirse es suya.": "{nombre} reminds you to invite {quien} to the core gang. Joining is up to {quien}.",
+    "{testigo} le recuerda a {nombre} que puede invitar a {quien} al núcleo. La decisión de unirse es de {quien}.": "{testigo} reminds {nombre} to invite {quien} to the core gang. Joining is up to {quien}.",
+    "Le recuerdas a {nombre} que puede invitar a {quien} al núcleo. La decisión de unirse es de {quien}.": "You remind {nombre} to invite {quien} to the core gang. Joining is up to {quien}.",
     "Matrimonios del núcleo": "Core gang marriages",
     "Consulta todas las bodas, propón matrimonio o deja que los miembros elijan a sus parejas.": "Review marriages, propose to a partner or let core gang members choose their own spouses.",
     "Matrimonios de tu personaje": "Your marriages",
@@ -15,6 +27,10 @@
     "{nombre} acepta la propuesta. ¿Quieres celebrar la boda?": "{nombre} accepts your proposal. Do you want to go ahead with the wedding?",
     "La boda no sustituye a ningún cónyuge anterior.": "You keep all your existing spouses.",
     "Por ahora no hay una propuesta mutua.": "No two people have agreed to marry one another yet.",
-    "{a} y {b} se eligen mutuamente y celebran su boda.": "{a} and {b} choose each other and get married."
+    "{a} y {b} se eligen mutuamente y celebran su boda.": "{a} and {b} choose each other and get married.",
+    "Parejas entre miembros del núcleo": "Dating within the core gang",
+    "Invitar a {nombre} a elegir con quién salir": "Invite {nombre} to choose a dating partner",
+    "Cada persona elige con quién salir. Si ambas aceptan, conservan sus otras parejas y matrimonios.": "Each person chooses who to date. If both agree, they keep their other partners and spouses.",
+    "Por ahora no hay dos personas que quieran empezar a salir.": "Nobody has agreed to start dating yet."
   }
 }

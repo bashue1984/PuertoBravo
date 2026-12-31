@@ -17,6 +17,7 @@ from . import ayuda, i18n, teclado
 _NOMBRES = {"intro": pygame.K_RETURN, "escape": pygame.K_ESCAPE, "espacio": pygame.K_SPACE, "retroceso": pygame.K_BACKSPACE,
             "tabulador": pygame.K_TAB, "re pág": pygame.K_PAGEUP, "av pág": pygame.K_PAGEDOWN, "inicio": pygame.K_HOME, "fin": pygame.K_END,
             "suprimir": pygame.K_DELETE, "insertar": pygame.K_INSERT, "coma": pygame.K_COMMA, "punto": pygame.K_PERIOD,
+            "apóstrofo": pygame.K_QUOTE, "apostrophe": pygame.K_QUOTE,
             "flecha arriba": pygame.K_UP, "flecha abajo": pygame.K_DOWN, "flecha izquierda": pygame.K_LEFT, "flecha derecha": pygame.K_RIGHT}
 _MODS = {"mayúsculas": "shift", "control": "ctrl", "alt": "alt"}
 _FLECHAS = (pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT)

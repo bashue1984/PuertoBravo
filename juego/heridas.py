@@ -23,7 +23,7 @@ Subsistema p.sis.heridas; el estado en j.heridas.
 """
 import random
 
-from . import contenido, espiritu_estado as E, proteccion_jugador as PJ, retransmisiones
+from . import consumibles, contenido, espiritu_estado as E, proteccion_jugador as PJ, retransmisiones
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -224,12 +224,8 @@ class Heridas(Subsistema):
             elif usos == AJ.entero("silenciador_aviso"):
                 p.decir(AJ.frase("frases_silenciador_aviso", arma=a.get("nombre", "")))
         tipo = m.get("municion", "normal")
-        if tipo != "normal":
-            k = "mun_" + tipo
-            if int(p.j.objetos.get(k, 0) or 0) > 0:
-                p.j.objetos[k] -= 1
-            else:
-                m["municion"] = "normal"
+        if tipo != "normal" and not consumibles.usar(p, "mun_" + tipo):
+            m["municion"] = "normal"
 
     def municion(self, a):
         if not self.si("municion_especial") or a.get("tipo") != "fuego":

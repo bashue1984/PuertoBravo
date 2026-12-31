@@ -373,8 +373,10 @@ class App:
             aviso = opciones_propias.aviso_al_cargar(self, guardado)
             if aviso:
                 self.decir(aviso)
-        if infancia and not guardado and enlace is None:
-            self.partida.sis.infancia.iniciar(prision=infancia == "prision")
+        if not guardado and enlace is None:
+            self.partida.trucos_al_empezar()
+            if infancia:
+                self.partida.sis.infancia.iniciar(prision=infancia == "prision")
         self.partida.al_entrar()
 
     def volver_al_menu(self):

@@ -13,6 +13,10 @@ Guards and police officers in your core gang return found badges automatically. 
 
 An adult inmate who is in love with you can also marry you in prison. Speak with them in person using **J** and choose **Ask to marry**. If you already have a spouse, invite the inmate into the core gang first. The wedding leaves both sentences in place.
 
+In Monteferro, an available guard in your core gang picks up any badges left on the floor, even when you exclude them from automatic pickup. The guard announces the collection. It does not change your police record or give you credit for their work. To keep a badge on the floor for manual collection, turn on both **Keep found badges** and **Exclude police badges from automatic pickup**. Select it with **Tab** or **Q** in the Objects category. **U** walks to it. With teleportation on, the grave accent key or **Shift+U** takes you there. **Enter** picks it up, even at the gate. If you can teleport, Enter can take you to the selected badge and collect it in one step.
+
+Guards in your core gang can keep in touch across shifts. They can talk by radio once per game day. If both are interested, they can date on the second day of contact and marry on the third. With time stopped you can still invite a member to choose a spouse. Choose **Core gang marriages → Invite [name] to choose a spouse**. The guards keep their jobs and existing marriages.
+
 ### More than one spouse
 
 Open **Core gang → Core gang marriages** to review weddings, propose or invite a member to choose a spouse. Invite any additional partner to the core gang first. Both people must be eligible adults and agree. Your attraction settings apply to your own proposals. Other members choose according to their own preferences. Ordinary proposals in this register need 85 affinity or, for an eligible person present with you, 85 trust. Prison proposals use the prison relationship and duty checks.

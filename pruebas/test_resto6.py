@@ -11,6 +11,31 @@ def _cerrar_todo(app, p):
         app.cerrar(app.pila[-1])
 
 
+def test_el_beso_puede_esperar_hasta_que_se_acerque(robot):
+    from juego import laboratorio as L
+    p = robot.nueva_partida()
+    app = robot.app
+    app.cfg["adultos"] = True
+    n = L.Noche(p, "Vera", "la taberna", lambda s: None)
+    n.ritmo = "jugando"
+    n.empezar()
+    robot.tecla(pygame.K_RETURN)
+    app.pila[-1].i = 1
+    robot.tecla(pygame.K_RETURN)
+    assert "te busca la boca" in app.pila[-1].titulo
+    puntos = n.puntos
+    for paso in (2, 3):
+        m = app.pila[-1]
+        m.i = [o.texto for o in m.opciones].index("Darle un beso")
+        robot.tecla(pygame.K_RETURN)
+        assert "Vera sonríe y te lo devuelve" in app.pila[-1].titulo
+        assert n.paso == paso and n.puntos == puntos
+        assert all(o.texto != "Darle un beso" for o in app.pila[-1].opciones)
+        robot.tecla(pygame.K_RETURN)
+        puntos = n.puntos
+    robot.saltar_dialogos()
+
+
 def test_la_noche_paso_a_paso(robot):
     from juego import laboratorio as L
     p = robot.nueva_partida()
@@ -233,7 +258,9 @@ def test_aventura_en_hotel_se_cobra_al_empezar_y_usa_los_relatos_de_su_caracter(
         q = Persona("civil", *p.pos())
         p.personas.append(q)
         f = ficha(q)
-        f.update(confianza=95, interes=True, calabazas=False, caracter="seco", edad=30)
+        # La prueba de cobro requiere una pareja compatible, al margen de la ficha aleatoria.
+        f.update(confianza=95, interes=True, calabazas=False, caracter="seco", edad=30,
+                 disponible=True, genero="h" if p.cfg["atraccion"] == "hombres" else "m", le_atraen="hm")
         p.j.dinero = dinero = 1000
         p.j.intimos["preservativos"] = 2
         assert p.proponer_aventura(q, en_hotel=True)

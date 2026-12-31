@@ -1,4 +1,5 @@
 """Una noche entre amistades. Las dos visitas terminan en el punto de partida."""
+from . import amistades
 from . import afecto_cotidiano as AC, ciclo_vida as C, contactos_vivos as CV, espiritu_estado as EE
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -9,7 +10,9 @@ def _amistad(p, avance=None):
     if not d or not d.get("amistad_persona"):
         return None
     sistema = p.sis.amistad_infancia
-    if not sistema.vigente() or p.jus_preso() or p.j.estrellas or p.j.salud <= 0 or EE.en_espiritu(p):
+    if not sistema.vigente() or p.jus_preso() or p.j.salud <= 0 or EE.en_espiritu(p):
+        return None
+    if p.j.estrellas and (d.get("fase") != "adulta" or not amistades.miembro_nucleo(p, d["amistad_persona"]["id"])):
         return None
     f = sistema.registro_actual()
     if (not CV.disponible(p, f) or f.get("mapa") != p.mundo.id or C.cuerpo(p).get("muerto")

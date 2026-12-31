@@ -24,7 +24,7 @@ el estado en j.vida_mas.
 """
 import random
 
-from . import contenido, hacienda_local as HL
+from . import consumibles, contenido, hacienda_local as HL
 from . import i18n
 from .i18n import tr
 from . import alivio_actividades as AA
@@ -378,7 +378,7 @@ class VidaMas(Subsistema):
             return no
         m = self.material(a)
         resto = ""
-        if m is not None and m.get("gasta") and not p.truco("material_aficiones"):
+        if m is not None and m.get("gasta") and not p.truco("material_aficiones") and not consumibles.conservar(p):
             n = int(p.j.objetos.get(m["objeto"], 0)) - 1
             if n > 0:
                 p.j.objetos[m["objeto"]] = n

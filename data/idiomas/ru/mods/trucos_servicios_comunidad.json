@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "Conservar las placas encontradas": "Оставлять найденные жетоны себе",
+    "Impide que los policías y guardias de tu núcleo devuelvan automáticamente las placas encontradas. Aún puedes entregarlas en persona. Solo sin conexión.": "Полицейские и охранники из ядра твоей банды перестанут автоматически сдавать найденные жетоны и подбирать их с пола тюрьмы. Ты по-прежнему можешь сдать их лично. Только без подключения к сети.",
+    "Consumibles infinitos": "Бесконечные расходные материалы",
+    "Usar ganzúas, botiquines, preservativos y otros consumibles no reduce las existencias. Necesitas tenerlos. Vender, regalar y transferir sí los descuenta. Se activa por defecto al combinar la mochila sin límite y conservar el inventario al ser detenido.": "При использовании отмычек, аптечек, презервативов и других расходных материалов их количество не уменьшается. Предметы должны быть у тебя. Продажа, дарение и передача по-прежнему уменьшают запас. Включено по умолчанию при безразмерном рюкзаке и сохранении инвентаря при аресте.",
+    "Comprar seguridad completa automáticamente": "Автоматически покупать полный комплект охраны",
+    "Por defecto con las mejoras automáticas. Instala alarma, cámaras y guardia en tus casas y negocios y los muebles de seguridad en casa. Descuenta lo instalado y cobra en efectivo. La cuota se paga cada medianoche. Desactivarlo no cancela los contratos.": "Включено по умолчанию вместе с автоматическими улучшениями. Покупает сигнализацию, камеры и ночную охрану для жилья и предприятий, а также дополнительные средства защиты для дома. Учитывает стоимость установленного оборудования и списывает разницу наличными. Плата взимается в полночь. Отключение не отменяет действующие договоры.",
+    "Mantener el ánimo de la plantilla en 100 con pagas extra": "Поддерживать настроение сотрудников на уровне 100 с помощью премий",
+    "Por defecto con las mejoras automáticas. Paga en efectivo solo a quienes estén por debajo de 100 hasta que lleguen a 100. Si baja el ánimo, vuelve a pagar. Sin dinero suficiente, espera.": "Включено по умолчанию вместе с автоматическими улучшениями. Премии наличными получают только сотрудники с настроением ниже 100, пока оно не достигнет 100. Если настроение ухудшится, выплаты возобновятся. При нехватке наличных выплаты приостанавливаются.",
+    "Alquilar automáticamente todas las casas disponibles": "Автоматически сдавать всё свободное жильё",
+    "Incluye la última vivienda libre. Conservas la tienda de campaña y las viviendas de la historia, incluida la de la abuela. Espera si vives con tu pareja, usas el garaje o tienes una casa rural abierta. Desactívalo antes de recuperar una casa.": "Сдаётся даже последнее свободное жильё. У тебя остаются палатка и сюжетные дома, включая квартиру бабушки. Пропускаются жильё, где ты живёшь с партнёром, занятые гаражи и действующие гостевые дома. Отключи эту опцию перед тем, как вернуть себе жильё.",
+    "Banda de una sola persona": "Человек-оркестр",
+    "Toca todos los instrumentos de tu grupo a la vez. Solo sin conexión.": "Играй на всех инструментах своей группы одновременно. Только без подключения к сети.",
+    "Sin vertedero": "Без свалки",
+    "Separa los residuos para reciclaje y compostaje. Cada carga desviada del vertedero mejora tu prestigio. El centro puede recuperar lo ya enterrado. Requiere la recogida selectiva. Solo sin conexión.": "Сортируй отходы для переработки и компостирования. Каждая партия, которую удалось не отправить на свалку, повышает твой престиж. Центр также может извлечь уже захороненные отходы. Нужен раздельный сбор мусора. Только без подключения к сети."
+  }
+}

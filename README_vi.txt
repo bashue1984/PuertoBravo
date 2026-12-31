@@ -1,6 +1,20 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-Trò chơi âm thanh thế giới mở, bằng tiếng Việt, tiếng Anh, tiếng Tây Ban Nha, tiếng Bồ Đào Nha Brasil, tiếng Nga, tiếng Ba Lan và tiếng Trung giản thể, hoàn toàn tiếp cận. Bản cộng đồng 1.8.10.11, dựa trên phiên bản chính thức 1.8.10.
+Trò chơi âm thanh thế giới mở, bằng tiếng Việt, tiếng Anh, tiếng Tây Ban Nha, tiếng Bồ Đào Nha Brasil, tiếng Nga, tiếng Ba Lan và tiếng Trung giản thể, hoàn toàn tiếp cận. Bản cộng đồng 1.8.10.12, dựa trên phiên bản chính thức 1.8.10.
 Trải nghiệm hoàn toàn bằng thính giác, sử dụng bàn phím hoặc tay cầm Xbox / PlayStation.
+
+1.8.10.12
+
+Mở mục linh hồn và tái sinh trên điện thoại để đến Thiên đường và Địa ngục. Khi bật gian lận, người trưởng thành có thể đến đó khi còn sống. Mỗi bản đồ có mười điểm. Nhấn L để chọn đích, U để bước tới, J để tương tác và M để trở về hoặc tái sinh.
+
+Khám phá mười câu chuyện lấy cảm hứng từ năm truyền thống. Giúp các linh hồn hoặc xem đấu tay đôi ở Địa ngục. Người thua đứng dậy ngay. Nghiệp quả phản ánh nhiều năm lựa chọn. Trong vùng đất băng giá, Lửa Sáng Tạo xóa nợ cũ và đưa bạn qua cửa sau của Thiên đường. Chế độ bất khả xâm phạm bảo vệ sức mạnh của bạn. Không ai có thể làm hại hai gương mặt thần linh hay con rắn.
+
+Nhấn I, chọn vũ khí rồi chọn phép thuật. Mỗi lần thi triển hợp lệ tăng năm điểm cho phép đó. Ở mức 100%, chỉ có lỗi cố ý. Gian lận mở mọi phép vẫn giữ tiến độ đã luyện.
+
+Nhấn J để ăn cùng nhau, dành thời gian cho nhau hoặc mời bạn bè vào nhóm thân tín. Các cuộc gọi, quà tặng, quan hệ với nhiều bạn đời và cuộc gặp riêng có sự đồng thuận giữa người lớn đều tính đến sở thích và lịch trình. Bạn có thể giúp người khác trong sinh hoạt, khi bị ngã hoặc gặp khủng hoảng. Hãy xem các tùy chọn về khuyết tật và bảo vệ.
+
+Chủ cơ sở có thể vào cửa thuận tiện hơn. Gian lận cho phép tự động trang bị an ninh, trả thưởng và cho thuê nhà. Vật phẩm tiêu hao vô hạn vẫn giảm khi bán, tặng hoặc chuyển đi. Danh mục vũ khí đã có thể mở riêng.
+
+Khi bỏ qua bước cắt đuôi cảnh sát, bạn có thể đánh căn cứ lúc bị truy nã. Tiếp quản căn cứ không còn phòng thủ tại cửa. Tự động nhặt đồ mở rộng danh sách người gục ngã, gồm nạn nhân của trận chiến giữa các nhân vật và động vật thù địch. Cai ngục thân tín có thể nhặt phù hiệu và giữ liên lạc giữa các ca.
 
 1.8.10.8
 

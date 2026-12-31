@@ -1,6 +1,6 @@
 """Búsqueda individual por actos reales denunciados, solo en partidas locales."""
 from . import traje_sigilo_estado as TS
-from . import estres_personas as EP
+from . import estres_personas as EP, karma_vidas
 from contextlib import contextmanager
 import math
 
@@ -258,6 +258,7 @@ def registrar(p, autor, victima, puntos=1., tipo='agresion', testigo=None, event
         memoria = []
     recuerdo = next((m for m in memoria if isinstance(m, dict) and m.get('clave') == clave), None)
     if recuerdo is None:
+        karma_vidas.violencia(p, autor, victima, "robo" if tipo in ("robo_vehiculo", "hurto") else "agresion")
         EP.delito(p, autor, victima)
         recuerdo = dict(clave=clave, puntos=puntos, tipo=str(tipo)[:80], denunciado=False)
         record['confesables'] = [m for m in memoria if isinstance(m, dict)][-31:] + [recuerdo]

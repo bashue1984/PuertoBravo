@@ -84,7 +84,7 @@ class NocheDescriptiva(Noche):
         self.al_acabar(antes.strip(), self.puntos / self.maximo if self.maximo else 0.5)
 
 
-def ofrecer(p, nombre, tipo, donde, completar, *, participante=None, pid=None):
+def ofrecer(p, nombre, tipo, donde, completar, *, participante=None, pid=None, apertura=None, validar=None):
     """Empieza la escena privada de una noche. completar(lineas, sintonia) la cuenta y aplica sus efectos.
 
     Devuelve False si no hay escena para ese tipo o la opción no vale ahora (sin contenido para adultos, o en un servidor):
@@ -104,7 +104,7 @@ def ofrecer(p, nombre, tipo, donde, completar, *, participante=None, pid=None):
     sin_preservativo = tr("{n} quiere hacerlo con protección y no llevas preservativos: se compran en la tienda discreta del club. Lo dejáis para otro día, y esta noche os sigue quedando libre.")
     participante = participante or {}
 
-    def juntos(relato):
+    def juntos(relato, prefijo=""):
         momento = hueco(relato[0] if relato else escena.get("momento") or tr("{n} se acomoda a tu lado."), n=nombre)
 
         def elegir(respuesta):
@@ -142,7 +142,7 @@ def ofrecer(p, nombre, tipo, donde, completar, *, participante=None, pid=None):
                             escapable=False)
             p.app.abrir(descanso)
 
-        menu = Menu(p.app, momento, [
+        menu = Menu(p.app, prefijo + momento, [
             Opcion(tr("Quedaros cerca en silencio"), lambda: elegir(tr("Os quedáis abrazados. {n} espera contigo hasta que te apetece hablar.")), ayuda=momento),
             Opcion(tr("Decir lo que este momento significa para ti"), lambda: elegir(tr("{n} escucha hasta el final. «Me alegra que me lo hayas contado.»")), ayuda=momento),
             Opcion(tr("Pedir una pausa"), pausa, ayuda=tr("Os apartáis un momento. Podéis volver cuando estéis listos o dejarlo aquí, sin que pase nada.")),
@@ -155,7 +155,12 @@ def ofrecer(p, nombre, tipo, donde, completar, *, participante=None, pid=None):
             mostrar(tr("Habláis de vuestros límites y de protección. Podéis cambiar de idea.") + " " + pregunta, False)
 
         def aceptar():
+            if not p.app.pila or p.app.pila[-1] is not menu:
+                return
             p.app.cerrar(menu)
+            if apertura and (not p.modo_adulto() or p.sin_consentimiento(nombre)
+                             or (validar and not validar())):
+                return
             nh = getattr(p, "_noche_hijo", None)
             buscando = bool(nh and pid and nh[0] == pid and nh[1] == "intentar")      # buscáis un hijo: no hace falta (menus_familia)
             if con_preservativo and not buscando and not p.j.intimos.get("preservativos", 0):
@@ -170,7 +175,7 @@ def ofrecer(p, nombre, tipo, donde, completar, *, participante=None, pid=None):
             if banco_propio:
                 k, _ = _turno(p, "persona:" + (pid or clave), len(banco_propio))
                 relato = banco_propio[k]
-            juntos(relato)
+            juntos(relato, apertura() if apertura else "")
 
         opciones = [Opcion(tr("Hablar de lo que quiere cada uno"), conversar, ayuda=tr("Antes de decidir, habláis de lo que os apetece, de vuestros límites y de protección."))] if hablar else []
         opciones += [Opcion(tr("Decir que sí"), aceptar, ayuda=texto),

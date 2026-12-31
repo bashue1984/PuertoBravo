@@ -1,6 +1,18 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-Audiogame de mundo aberto, em português do Brasil, inglês, espanhol, vietnamita, russo, polonês e chinês simplificado, totalmente acessível. Edição comunitária 1.8.10.11, baseada na versão oficial 1.8.10.
+Audiogame de mundo aberto, em português do Brasil, inglês, espanhol, vietnamita, russo, polonês e chinês simplificado, totalmente acessível. Edição comunitária 1.8.10.12, baseada na versão oficial 1.8.10.
 Você joga só pelo som, com o teclado ou com um controle Xbox ou PlayStation.
+
+1.8.10.12
+
+No celular, abra Espírito e reencarnação. Visite o Céu e o Inferno como espírito ou, com truques, em seu corpo adulto. Cada mapa tem dez paradas. L escolhe o destino, U dá um passo, J permite interagir e M oferece voltar ou reencarnar.
+
+Conheça dez histórias inspiradas em cinco tradições e ajude espíritos. O carma reflete anos de escolhas. Nos ermos congelados, o Fogo da Criação quita dívidas antigas e leva você pela porta dos fundos do Céu. A invencibilidade protege sua força. Os rostos divinos e a serpente não podem sofrer dano.
+
+Pressione I, escolha Armas e depois Feitiços. Cada uso válido soma cinco pontos ao feitiço. Com 100%, só há falhas intencionais.
+
+Com J, faça refeições em companhia, passe tempo com amigos e convide pessoas para o núcleo. Ajude em quedas, crises e necessidades diárias. Confira as opções de deficiência. Melhoramos os relacionamentos, a coleta de distintivos, a tomada de bases sem defesa e a lista de caídos.
+
+Ficou mais fácil entrar nos seus negócios. Truques automatizam segurança, bônus e aluguel. Consumíveis infinitos ainda são descontados ao vender ou presentear.
 
 1.8.10.8
 

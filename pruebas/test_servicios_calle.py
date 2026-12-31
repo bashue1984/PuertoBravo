@@ -195,6 +195,65 @@ def test_sin_hambre_no_desactiva_la_higiene_ni_el_bano(robot):
     assert q.hambre > 0 and not p.j.hambre
 
 
+def test_abrir_encuentros_sin_nadie_alivia_una_vez_y_no_reutiliza_el_menu(robot):
+    p, q = _interes(robot)
+    p.personas.remove(q)
+    antes = p.dia, p.reloj, p.j.dinero
+    inventario.abrir(p)
+    elegir(robot, "Baños")
+    assert p.j.bano.ganas == 70 and not p.j.stats.get("banos")
+    pedir = "Proponer un encuentro privado"
+    antigua = next(o.accion for o in p.app.pila[-1].opciones if o.texto == pedir)
+    elegir(robot, pedir)
+    assert any("No hay nadie disponible" in o.texto for o in p.app.pila[-1].opciones)
+    assert p.j.bano.ganas == 0 and p.j.stats["banos"] == 1
+    robot.tecla(pygame.K_ESCAPE)
+    elegir(robot, pedir)
+    robot.tecla(pygame.K_ESCAPE)
+    robot.tecla(pygame.K_ESCAPE)
+    p.j.bano.ganas = 40
+    elegir(robot, "Baños")
+    menu = p.app.pila[-1]
+    antigua()
+    assert p.app.pila[-1] is menu and p.j.bano.ganas == 40 and p.j.stats["banos"] == 1
+    assert (p.dia, p.reloj, p.j.dinero) == antes
+
+
+def test_proponer_una_cita_alivia_aunque_la_otra_persona_diga_que_no(robot, monkeypatch):
+    from juego import intimidad
+    p, q = _interes(robot)
+    q.ficha["confianza"] = 35
+    seleccion_robo.anotar(p, q, "q")
+    antes = p.dia, p.reloj, p.j.dinero
+    inventario.abrir(p)
+    elegir(robot, "Baños")
+    monkeypatch.setattr(intimidad.random, "uniform", lambda a, b: a)
+    elegir(robot, "Proponer una cita en privado")
+    assert "Hoy no" in robot.dicho() and q in p.personas and not p.j.stats.get("aventuras")
+    assert p.j.bano.ganas == 0 and p.j.stats["banos"] == 1
+    assert (p.dia, p.reloj, p.j.dinero) == antes
+
+
+@pytest.mark.parametrize("fila", ["Proponer una cita", "Aceptar la invitación", "Rechazar la invitación"])
+def test_una_propuesta_fuera_de_alcance_o_caducada_no_alivia(robot, fila):
+    from juego import trato_privado as T
+    p, q = _interes(robot)
+    seleccion_robo.anotar(p, q, "q")
+    if not fila.startswith("Proponer"):
+        assert T.iniciativa_npc(p, q, p.j)
+    inventario.abrir(p)
+    elegir(robot, "Baños")
+    menu = p.app.pila[-1]
+    if fila.startswith("Proponer"):
+        q.x += 50
+    else:
+        p.reloj += 31
+    antes = p.dia, p.reloj, p.j.dinero
+    elegir(robot, fila)
+    assert p.app.pila[-1] is menu and p.j.bano.ganas == 70 and not p.j.stats.get("banos")
+    assert (p.dia, p.reloj, p.j.dinero) == antes
+
+
 @pytest.mark.parametrize("acepta", [True, False])
 def test_invitacion_antes_de_actuar_guarda_solo_si_se_pide(robot, acepta):
     p, q = _interes(robot)
@@ -202,31 +261,38 @@ def test_invitacion_antes_de_actuar_guarda_solo_si_se_pide(robot, acepta):
     inventario.abrir(p)
     elegir(robot, "Baños")
     elegir(robot, "Proponer una cita")
+    assert p.j.bano.ganas == 0 and p.j.stats["banos"] == 1
     robot.saltar_dialogos()
     elegir(robot, "Seguir en contacto" if acepta else "Solo una noche")
+    assert p.j.bano.ganas == 0 and p.j.stats["banos"] == 1
     assert not p.j.puntos_busqueda and not getattr(q, "provocado", False)
     assert bool(p.j.conocidos) == bool(q.ficha.get("contacto_id")) == acepta
 
 
+@pytest.mark.parametrize("con_ganas", [True, False])
 @pytest.mark.parametrize("acepta", [True, False])
-def test_propuesta_npc_no_acepta_por_el_jugador(robot, acepta):
+def test_propuesta_npc_no_acepta_por_el_jugador(robot, acepta, con_ganas):
     from juego import trato_privado as T
-    p, q = _interes(robot, False)
-    dia, inicio = p.dia, p.reloj
+    p, q = _interes(robot, con_ganas)
+    dia, inicio, saldo, ganas = p.dia, p.reloj, p.j.dinero, p.j.bano.ganas
     q.ganas_bano = 95
     assert T.iniciativa_npc(p, q, p.j)
     assert p.app.pila[-1] is p and not q.ganas_bano and not p.j.conocidos
     inventario.abrir(p)
     elegir(robot, "Baños")
+    assert p.j.bano.ganas == ganas and not p.j.stats.get("banos")
     elegir(robot, "Aceptar la invitación" if acepta else "Rechazar la invitación")
     assert not T._vigente(p, q)
+    assert p.j.bano.ganas == 0 and p.j.stats.get("banos", 0) == int(con_ganas)
     if acepta:
         robot.saltar_dialogos()
         elegir(robot, "Solo una noche")
     else:
         assert not T.iniciativa_npc(p, q, q)
         assert q in p.personas
+        assert (p.dia, p.reloj, p.j.dinero) == (dia, inicio, saldo)
     assert not p.j.puntos_busqueda and not p.j.conocidos
+    assert p.j.bano.ganas == 0 and p.j.stats.get("banos", 0) == int(con_ganas)
     # Pasar la noche aplica el reloj ordinario, aceptar no ensucia la ropa.
     if acepta:
         from juego import realismo

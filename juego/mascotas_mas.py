@@ -199,28 +199,38 @@ class Mascotas(Subsistema):
     def enfermo(self):
         return activo(self.p) and self.j.mascotas_mas.enfermo
 
-    def opciones_protectora(self, Opcion):
+    def opciones_protectora(self, Opcion, refrescar=None, ofertas=None):
         """En la protectora: el veterinario, la vacuna y adoptar un gato."""
         p, st = self.p, self.j.mascotas_mas
-        ops = ME.opciones_protectora(p, lambda: p.app.pila[-1].refrescar(False))
+        ops = ME.opciones_protectora(p, refrescar)
         if not activo(p):
             return ops
         if p.j.perro:
             precio = AJ.entero("veterinario_precio") if st.enfermo else AJ.entero("vacuna_precio")
+            consulta = (p.j.perro, st.enfermo, st.vacuna)
 
             def vet():
+                if consulta != (p.j.perro, st.enfermo, st.vacuna):
+                    return
                 if not p.pagar(precio):
                     return
                 st.enfermo, st.vacuna = False, p.dia + AJ.entero("vacuna_dias")
                 p.sis.avisos.sonar_y_decir("ladrido", self._frase("frases_cura"), True)
+                if refrescar:
+                    refrescar()
             vacunado = st.vacuna >= p.dia
             ops.append(Opcion(tr("Veterinario para {perro}: {e} euros").format(perro=p.j.perro, e=precio) + (tr(". Vacunado hasta el día {d}").format(d=st.vacuna) if vacunado else ""), vet,
                               ayuda=tr("Cura a tu perro si está enfermo y le pone la vacuna, que le protege unos días.")))
         if not st.gato and not ME.fuera(p, "gato"):              # si se te ha escapado, primero se hacen las paces con él
-            nombre = random.choice(AJ.lista("nombres_gato") or [tr("Mishi")])
-            sexo = random.choice("hm")
+            if ofertas is None:
+                ofertas = {}
+            if "gato" not in ofertas:
+                ofertas["gato"] = (random.choice(AJ.lista("nombres_gato") or [tr("Mishi")]), random.choice("hm"))
+            nombre, sexo = ofertas["gato"]
 
             def adoptar():
+                if st.gato or ME.fuera(p, "gato") or not activo(p):
+                    return
                 casa = H.preferida(p)
                 if casa is None:
                     p.app.decir(tr("Para un gato hace falta una casa tuya sin alquilar."), True)
@@ -231,9 +241,11 @@ class Mascotas(Subsistema):
                 p.son("mascota_gato", cat="interfaz")
                 p.app.decir((tr("{n} se viene a vivir a {c}. Allí le darás de comer y le harás caso, en el menú de la casa. En el móvil, Tus animales, l{o} cambias de casa.")
                             .replace("{o}", "a" if sexo == "m" else "o").format(n=nombre, c=p.nombre_lugar(casa)) + " " + gato_casa.regalo(p)).strip(), True)
+                if refrescar:
+                    refrescar()
             ops.append(Opcion(tr("Adoptar a {n}, un gato para tu casa, {sexo}: {e} euros").format(n=nombre, sexo=H.sexo_txt(sexo), e=AJ.entero("gato_precio")), adoptar,
                               ayuda=tr("Vive en una casa tuya, la de esta localidad o la primera que tengas, y no sale contigo. Si lo cuidas, te sube el ánimo al llegar a esa casa.")))
-        return ops + gato_casa.opciones_compra(p) + menus_animales.opciones_protectora(p)
+        return ops + gato_casa.opciones_compra(p, refrescar) + menus_animales.opciones_protectora(p, refrescar)
 
     # ------------------------------------------------------------------ el gato
     def opciones_casa(self, Opcion, refrescar=None):

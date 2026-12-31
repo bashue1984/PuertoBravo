@@ -54,7 +54,7 @@ def _interes(p, f, relacion=None):
 
 def _presente(p, l, vendedor):
     tipo, r, _, _ = vendedor
-    if (tipo == "jefe" or p.j.contrato.get("sucesion_lugar") == l.id or p.j.estrellas or p.mision
+    if (tipo == "jefe" or p.j.contrato.get("sucesion_lugar") == l.id or p.mision
             or p.j.veh or p.mundo.lugares.get(l.id) is not l or math.dist(p.pos(), (l.x, l.y)) > 16
             or p.nivel_deterioro() >= 3 or not ciclo_vida.adulto(p) or espiritu_estado.en_espiritu(p)
             or posesion_estado.activa(p) or not contactos_vivos.conocido(p, r)):
@@ -82,6 +82,8 @@ def _presente(p, l, vendedor):
     if len(actores) > 1:
         return None
     q = actores[0] if actores else None
+    if q is None and p.j.estrellas and not nucleo_estado.contacto(p, pid):
+        return None
     if q is not None:
         f = getattr(q, "ficha", None) or {}
         if (not acceso_propietarios.es_dueno_npc(p, l, q) or not trato_privado._libre(p, q)
@@ -99,7 +101,7 @@ def _presente(p, l, vendedor):
         if (not pers or not rel or not _interes(p, pers, rel) or p.hielo_ex(rel)
                 or rel.get("sep") or encuentros.dias_de_planton(p, rel)
                 or any(pid in (f.get("pareja_pid"), p.sis.banda_romance.pid(f)) for f in p.j.banda_gente)
-                or not contactos_vivos.conocido(p, {"social_id": pid}) or nucleo_estado.contacto(p, pid)
+                or not contactos_vivos.conocido(p, {"social_id": pid})
                 or p.sis.amistades.solo_amigos(pid) or p.sis.agresion_social.le_teme(pid)
                 or p.fp_retenido("pareja", pid) is not None
                 or q is None and not noches.presencia_actual(p, pers=pers)):

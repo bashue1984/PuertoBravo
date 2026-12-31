@@ -1,6 +1,20 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-Audiojuego de mundo abierto, en español, en inglés, en vietnamita, en portugués de Brasil, en ruso, en polaco y en chino simplificado, y totalmente accesible. Edición comunitaria 1.8.10.11, basada en la versión oficial 1.8.10.
+Audiojuego de mundo abierto, en español, en inglés, en vietnamita, en portugués de Brasil, en ruso, en polaco y en chino simplificado, y totalmente accesible. Edición comunitaria 1.8.10.12, basada en la versión oficial 1.8.10.
 Se juega con el oído, con teclado o con mando de Xbox o de PlayStation.
+
+1.8.10.12
+
+Abre Espíritu y reencarnación en el móvil. Explora el Cielo y el Infierno como espíritu o, con trucos, en tu cuerpo adulto. Cada mapa tiene diez paradas. L elige destino, U avanza, J permite interactuar y M ofrece volver o reencarnar.
+
+Descubre diez relatos inspirados en cinco tradiciones. Ayuda a los espíritus o presencia un duelo en el Infierno. Los vencidos se levantan al instante. El karma refleja años de decisiones. En los Yermos helados, el Fuego de la Creación salda las deudas y te lleva a la puerta trasera del Cielo. La invencibilidad protege tu fuerza. Nada puede herir a los rostros divinos ni a la serpiente.
+
+Pulsa I y abre Armas y luego Hechizos. Cada lanzamiento válido suma cinco puntos al hechizo. Al 100 % solo hay fallos deliberados. El truco de todos los hechizos conserva tu progreso.
+
+Con J puedes compartir comidas, pasar tiempo juntos e invitar al núcleo. Las llamadas, los regalos, las parejas múltiples y los encuentros privados entre adultos que consienten respetan las preferencias y la disponibilidad. Ayuda en las tareas diarias, las caídas y las crisis. Revisa las opciones de discapacidad y protección.
+
+Mejora el acceso a tus negocios. Los trucos permiten automatizar la seguridad, las pagas extra y los alquileres. Los consumibles infinitos solo se descuentan al venderlos, regalarlos o transferirlos. El catálogo de armas ya se abre por separado.
+
+Omitir la huida de la policía permite asaltar bases durante una búsqueda. Reclama una base sin defensa en la entrada. La recogida automática amplía la lista de caídos a víctimas de peleas entre personajes y animales hostiles. Los guardias del núcleo recogen placas y hablan entre turnos.
 
 1.8.10.8
 

@@ -8,6 +8,21 @@ from .i18n import tr
 from .menus import Opcion
 
 
+def pasar_minutos(p, q, minutos):
+    """El acompañante se queda durante la actividad, sin congelar el resto del mundo."""
+    if q is None:
+        return p.pasar_horas(minutos / 60.)
+    anterior = getattr(q, "_cuidados_compartidos", None)
+    q._cuidados_compartidos = True
+    try:
+        p.pasar_horas(minutos / 60.)
+    finally:
+        if anterior is None:
+            q.__dict__.pop("_cuidados_compartidos", None)
+        else:
+            q._cuidados_compartidos = anterior
+
+
 def _afinidad(p, pid):
     r = p.relacion(pid)
     if r["afinidad"] < 100:
@@ -188,7 +203,7 @@ def con_persona(p, obtener_menu, q, *, nombre=None, visita=None, vigente=None, c
     def miembro():
         return nucleo_estado.miembro(p, q) or (pid and nucleo_estado.contacto(p, pid))
 
-    return _opciones(p, obtener_menu, nombre or q.nombre, disponible, mejorar, invitar, miembro)
+    return _opciones(p, obtener_menu, nombre or q.nombre, disponible, mejorar, invitar, miembro, participante=q)
 
 
 def opciones(p, obtener_menu, nombre, *, ident=None, pers=None, vigente=None):
@@ -231,12 +246,12 @@ def opciones(p, obtener_menu, nombre, *, ident=None, pers=None, vigente=None):
 
     if ident is not None:
         # Los menús del módulo gestionan el cambio de banda y las obligaciones del puesto.
-        return _opciones(p, obtener_menu, nombre, disponible, mejorar)
+        return _opciones(p, obtener_menu, nombre, disponible, mejorar, participante=q)
     return _opciones(p, obtener_menu, nombre, disponible, mejorar,
                      lambda: p.sis.nucleo.agregar_social(pid), lambda: nucleo_estado.contacto(p, pid))
 
 
-def _opciones(p, obtener_menu, nombre, disponible, mejorar, invitar=None, miembro=None, *, hasta=None):
+def _opciones(p, obtener_menu, nombre, disponible, mejorar, invitar=None, miembro=None, *, hasta=None, participante=None):
     jugador = p.j
 
     def compartir(comer):
@@ -251,7 +266,7 @@ def _opciones(p, obtener_menu, nombre, disponible, mejorar, invitar=None, miembr
         texto = tr("Compartes una comida con {nombre}.") if comer else tr("Pasas un rato con {nombre}.")
         texto = texto.format(nombre=nombre) + tr(" Afinidad {n} de 100.").format(n=afinidad)
         if not (p.truco("velocidad_mundo") and trucos_tiempo.porcentaje(p) == 0):
-            p.pasar_horas(.25 if hasta is None else min(.25, max(0., hasta - p.reloj) / 60.))
+            pasar_minutos(p, participante, 15 if hasta is None else min(15, max(0., hasta - p.reloj)))
         if p.j is jugador and p.app.pila and p.app.pila[-1] is menu:
             menu.refrescar(False)
             p.decir(texto, True)

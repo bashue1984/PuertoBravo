@@ -3,7 +3,6 @@ import copy
 import math
 import random
 
-from . import impactos_urbanos as IU
 from .entidades import Persona, Vehiculo, Objeto
 from .i18n import tr
 from .trucos_ajustes import AJ
@@ -288,9 +287,10 @@ def _explosion(p, e):
     if not defensa_propia.uso(p, e):
         p.delito(3, tr("uso de explosivos"), siempre=p.mundo.policia and random.random() < .5)
     if z < r or altura_libre(p, jugador=True, alcance=e["tr_alcance"]):
-        from . import trucos_mundo
+        # El catálogo de armas también se importa antes de cargar el mundo.
+        from . import impactos_urbanos, trucos_mundo
         if e["dano"] > 0:
-            IU.explosion(p, x, y, radio=r, potencia=e["dano"])
+            impactos_urbanos.explosion(p, x, y, radio=r, potencia=e["dano"])
         trucos_mundo.explosion(p, x, y)
     for q in list(p.personas):
         if q.muerto or p._va_contigo(q) or (q.tipo in ("aliado", "perro") and not p.cfg["fuego_amigo"]):

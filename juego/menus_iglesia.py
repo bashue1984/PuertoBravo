@@ -516,7 +516,11 @@ def _motivo(p, pers, pronto=True):
             return tr("Estáis separados: primero tendríais que reconciliaros.")
         if p.j.pareja != pers["id"]:
             return tr("Antes tenéis que volver a estar juntos.")
-        return tr("Con la policía buscándote no hay boda que valga.") if p.j.estrellas else ""
+        # La pantalla del museo importa Ceremonia mientras sistemas.Local aún se está definiendo.
+        from . import amistades
+        if p.j.estrellas and not amistades.miembro_nucleo(p, pers["id"]):
+            return tr("Con la policía buscándote no hay boda que valga.")
+        return ""
     return p.hon_boda_motivo(pers, pronto=pronto)
 
 

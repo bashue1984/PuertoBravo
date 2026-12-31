@@ -1,7 +1,7 @@
 {
   "textos": {
     "Fusión de armadura": "护甲融合",
-    "Al activarlo, tu cuerpo conserva el mayor blindaje que lleves o consigas. No se suman piezas repetidas. Desde 100, el blindaje es infinito, pero aún puedes perder salud. Si desactivas el truco, el blindaje se gasta normalmente. Al reactivarlo recuperas el máximo guardado para ese cuerpo. Solo en solitario.": "开启后，当前身体会保留你已有或新获得的最高护甲值。重复装备不会叠加。达到 100 后护甲无限，但你仍可能损失生命值。关闭后护甲会正常损耗。重新开启即可恢复为这个身体保存的最高护甲值。仅限单人游戏。",
+    "Cada modelo de armadura, ropa, calzado o complemento que te pongas suma su blindaje una vez por cuerpo. Las prendas sin blindaje suman un punto. Al mejorar una pieza solo sumas la diferencia. Desde 100 tienes una reserva infinita, pero aún puedes perder salud. Al desactivarlo vuelves al equipo normal. Al reactivarlo recuperas el total guardado. Solo en solitario.": "对每个身体而言，穿戴的每款护甲、衣物、鞋或配饰只会累加一次护甲值。没有护甲值的衣物加一点。升级装备只增加差额。达到100点后，护甲储备无限，但生命值仍可能下降。关闭此作弊选项会恢复正常装备效果，重新开启则恢复已保存的护甲总值。仅限单人游戏。",
     " [fusionado]": " [已融合]",
     " [fusionado, infinito]": " [已融合，无限]"
   }

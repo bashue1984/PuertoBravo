@@ -219,13 +219,13 @@ def opciones_lugar(p, l):
 
 
 # ====================================================================== la protectora
-def opciones_protectora(p):
+def opciones_protectora(p, refrescar=None):
     """Adoptar otro perro y el veterinario de los que guardan."""
     if not H.activo(p):
         return []
     app = p.app
     ops = []
-    if p.j.perro and PG.cabe_otro(p):
+    if p.j.perro and p.sis.mascotas.cabe_otro_perro():
         ops.append(Opcion(tr("Adoptar otro perro, para que guarde tus sitios"), lambda: _adoptar_otro(p),
                           ayuda=tr("Tienes {n} de {m} perros. El nuevo guarda tu casa y luego, en el móvil, Tus animales, eliges qué guarda o te lo llevas contigo.").format(
                               n=PG.total(p), m=PG.max_perros(p))))
@@ -234,11 +234,13 @@ def opciones_protectora(p):
         precio = AJ.entero("veterinario_precio") * len(malos)
 
         def vet():
-            if not p.pagar(precio):
+            if PG.necesitan_veterinario(p) != malos or not p.pagar(precio):
                 return
             PG.curar(p)
             p.son("ladrido", cat="interfaz", vol=0.6)
             app.decir(tr("El veterinario cura a {n} y les pone la vacuna.").format(n=H.nombres_y([f["nombre"] for f in malos])), True)
+            if refrescar:
+                refrescar()
         ops.append(Opcion(tr("Veterinario para tus perros guardianes enfermos o heridos: {e} euros").format(e=precio), vet,
                           ayuda=tr("Los cura del todo y los vacuna. Te los traen y los devuelven a su sitio.")))
     return ops
@@ -250,14 +252,16 @@ def _adoptar_otro(p):
 
     def f(n, rz, sx):
         def g():
-            if not PG.cabe_otro(p):
+            if not app.pila or app.pila[-1] is not m or not p.j.perro or not H.activo(p):
+                return
+            if not p.sis.mascotas.cabe_otro_perro():
                 app.son("error")
                 app.decir(tr("Ya tienes todos los perros que deja la opción Cuántos perros puedes tener."), True)
                 return
             if not p.pagar(p.precio("adoptar_perro", 200)):
                 return
-            _cerrar(app, m)
             casa = PG.adoptar(p, n, rz["id"], sx)
+            _cerrar(app, m)
             p.son("ladrido", cat="interfaz")
             app.decir((tr("{n} se va a guardar {c}.").format(n=n, c=p.nombre_lugar(casa)) if casa is not None else
                        tr("{n} espera en la protectora a que le digas qué guardar.").format(n=n))

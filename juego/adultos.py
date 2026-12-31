@@ -6,7 +6,7 @@ a la salud, a la reputación en la calle y a las relaciones.
 
 El ánimo y la reputación existen siempre, con o sin esta opción, y también dependen del resto del juego.
 """
-from . import pacifismo
+from . import consumibles, pacifismo
 from . import calidad_laboratorio as CL
 from .i18n import tr
 import math
@@ -265,11 +265,9 @@ class Adultos:
         if s is None or self.fam_bloquea_sustancias():         # embarazada, nada (familia.py)
             return
         recibo = EP.preparar_alivio(self)
-        if de_inventario:
-            if j.sustancias.get(ident, 0) <= 0:
-                self.decir(tr('No te queda {lower}.').format(lower=(s['nombre'].lower())), True)
-                return
-            j.sustancias[ident] -= 1
+        if de_inventario and not consumibles.usar(self, ident, "sustancias"):
+            self.decir(tr('No te queda {lower}.').format(lower=(s['nombre'].lower())), True)
+            return
         ident = s.get("base_ultra", ident)  # La calidad de venta no crea efectos ni contadores nuevos.
         activas = sum(1 for e in j.efectos if e["id"] == ident and not e.get("bajon"))
         mezclas = self._mezclas(ident)                           # antes de añadirla: cuenta la toma nueva una vez
@@ -404,6 +402,11 @@ class Adultos:
                 continue
             dias = self.dia - r.get("ultimo", self.dia)
             if r["estado"] == "pareja":
+                if amistades.miembro_nucleo(self, pid):
+                    if pid == j.pareja:
+                        amistades.descartar_celos(self)
+                    if dias >= 3:
+                        continue
                 if dias >= 3:
                     if pid == j.pareja:
                         amistades.descartar_celos(self)  # Una partida antigua puede traer pistas ya superadas.
@@ -414,10 +417,12 @@ class Adultos:
                     j.animo += 3
                     if random.random() < 0.12:
                         self.dar_dinero(random.randint(20, 80), tr('{nombre} te ha dejado un detalle en casa').format(nombre=(p['nombre'])))
-                if r["afinidad"] < 30 and not self.sis.prision_fuera.aguanta_pareja(pid) and not self.sep_separar(pid, "desgaste"):      # casados: os separáis (divorcio.py)
+                if (r["afinidad"] < 30 and not amistades.miembro_nucleo(self, pid)
+                        and not self.sis.prision_fuera.aguanta_pareja(pid) and not self.sep_separar(pid, "desgaste")):
                     self.marcar_ruptura(r)
                     r.pop("compromiso", None)
-                    j.pareja = ""
+                    if j.pareja == pid:
+                        j.pareja = ""
                     self.son("ruptura", cat="interfaz")
                     self.cambiar_animo(-25, tr('{nombre} te ha dejado').format(nombre=(p['nombre'])))
                     self.decir(self.sis.prision_fuera.motivo_ruptura(r))      # y por qué, que antes no se decía (prision_fuera.py)
@@ -431,6 +436,8 @@ class Adultos:
     def marcar_ruptura(self, r):
         """Se acaba una relación, la dejes tú o te deje: pasa a ex y se apunta el día, para los días de hielo (hielo_ex)."""
         r["estado"] = "ex"
+        r.pop("pareja_nucleo", None)
+        r.pop("boda_nucleo", None)
         r["ruptura_dia"] = self.dia
         hijos = self.fam_ruptura(r)                              # vuestros hijos: la custodia (familia.py)
         if hijos:
@@ -452,7 +459,7 @@ class Adultos:
                 return ""
             return tr("hoy mismo") if n == 0 else tr("hace un día") if n == 1 else tr('hace {n} días').format(n=n)
         partes = []
-        if j.pareja == pid:
+        if amistades.es_pareja(self, pid):
             comp = r.get("compromiso")
             if comp == "casados":
                 partes.append(tr('{yo} y tú estáis casados: es tu marido o tu mujer, y tú lo eres de {yo}.').format(yo=yo) +
@@ -544,8 +551,10 @@ class Adultos:
         aventura o club. Con la opción realista (1.8.4) solo si hay forma de enterarse, ahora o días después
         (pareja_se_entera.py); con «al momento», como antes: a veces en el acto, esté donde esté."""
         j = self.j
-        if not j.pareja or j.pareja == con_quien:
+        if not j.pareja or amistades.es_pareja(self, con_quien):
             return False
+        if amistades.miembro_nucleo(self, j.pareja):
+            return pareja_se_entera.indiscrecion(self, con_quien, tipo, nombre)
         tipo = self.sis.amistades.tipo_celos(con_quien, tipo)   # una salida de amigos no es un ligue, y la opción Celos de tu pareja (amistades.py)
         if tipo is None:
             return False

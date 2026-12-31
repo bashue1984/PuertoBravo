@@ -143,7 +143,7 @@ def tienda(p):
 def abrir(p):
     if desviar(p):
         return
-    from . import menus_juego, mochila, retransmisiones
+    from . import ayuda_bano, menus_juego, mochila, retransmisiones
     # Solo la opción explícita de directos puede entregar su televisor; este menú no activa trucos.
     retransmisiones.asegurar_televisor(p)
 
@@ -161,6 +161,8 @@ def abrir(p):
                  Opcion(tr("Objetos de valor y mercancía"), lambda: mochila.menu_mochila(p),
                         ayuda=tr("Abre la mochila real. Puedes consultar su espacio y dejar un objeto en el suelo; el armario se usa desde una casa o tu tienda."))]
         lista.extend(servicios_calle.opciones(p, lambda: p.app.cerrar(m)))
+        if servicios_calle.menu_disponible(p):
+            lista.append(ayuda_bano.opcion(p, lambda: p.app.pila and p.app.pila[-1] is m))
         if vehicle_conversion.local(p):
             lista.append(Opcion(tr("Vehículos"), lambda: vehiculos_inventario.abrir(p, m),
                                 ayuda=tr("Elige un vehículo para conducirlo o prestárselo a tu pareja.")))

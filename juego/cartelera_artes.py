@@ -75,8 +75,9 @@ def musico(p, q, nombre, vigente):
         return []
 
     def tocar():
-        if vigente() and _apto(q) and q in p.personas:
-            p.decir(musica.actuacion_npc(p, nombre, p.dia, q=q), True)
+        if not _activo(p) or not vigente() or not _apto(q):
+            return p.decir(tr("Esa persona ya no está disponible para hablar."), True)
+        p.decir(musica.actuacion_npc(p, nombre, p.dia, q=q), True)
 
     return [Opcion(tr("Pedirle que toque algo"), tocar)]
 

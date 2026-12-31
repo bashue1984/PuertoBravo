@@ -1,7 +1,13 @@
 {
   "textos": {
+    "{a} y {b} se cuentan cómo les ha ido el día.": "{a} and {b} catch up on their day.",
+    "{a} y {b} deciden empezar a salir.": "{a} and {b} decide to start dating.",
+    "{a} y {b} están saliendo.": "{a} and {b} are dating.",
+    "Por radio. {texto}": "Over the radio. {texto}",
+    "{nombre} recoge una placa del suelo.": "{nombre} picks up a badge from the floor.",
+    "{nombre} recoge {n} placas del suelo.": "{nombre} picks up {n} badges from the floor.",
     "Conservar las placas encontradas": "Keep found badges",
-    "Impide que los policías y guardias de tu núcleo devuelvan automáticamente las placas encontradas. Aún puedes entregarlas en persona. Solo sin conexión.": "Stop police officers and guards in your core gang from automatically returning found badges. You can still hand them in yourself. Offline only.",
+    "Impide que los policías y guardias de tu núcleo devuelvan automáticamente las placas encontradas. Aún puedes entregarlas en persona. Solo sin conexión.": "Stop core gang officers and guards from returning your badges or collecting them from the prison floor. You can still hand them in yourself. Offline only.",
     "{nombre} devuelve las placas que encontraste. Placas entregadas: {n}.": "{nombre} returns the badges you found. Badges returned: {n}.",
     "No puedes actuar contra alguien de tu núcleo leal.": "You can’t take hostile action against a member of your core gang.",
     "Acércate para compartir una comida o pasar tiempo juntos.": "Meet in person to share a meal or spend time together.",

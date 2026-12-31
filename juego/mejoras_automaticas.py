@@ -1,6 +1,9 @@
 """Inversión voluntaria en los niveles de las empresas y locales propios."""
+import time
+
 from . import almacenes_locales as AL, espiritu_estado as E, locales
 from . import negocio_legalidad as NL, pacifismo, premisas_identidad as PI
+from .formato import euros
 from .i18n import tr
 from .trucos_ajustes import _num
 
@@ -105,11 +108,54 @@ def _subir(p, l, local):
 
 def actualizar(p, *, forzar=False):
     """Después de la operación en curso, incluso con la partida en pausa."""
-    if p is None or not p.truco("mejoras_automaticas"):
+    if p is None:
         return
-    if p.transicion or p.en_servidor or not E.puede_actuar(p) or p.j.salud <= 0 or deuda_total(p):
+    niveles = p.truco("mejoras_automaticas")
+    opciones = (p.truco("seguridad_automatica"), p.truco("bonos_automaticos"), p.truco("alquiler_automatico"))
+    if not niveles and not any(opciones):
+        return
+    if p.transicion or p.en_servidor or not E.puede_actuar(p) or p.j.salud <= 0:
         p._firma_mejoras = None
+        p._estado_titular = None
         return
+    deuda = deuda_total(p)
+    if deuda:
+        p._firma_mejoras = None
+    elif niveles:
+        _niveles(p, forzar)
+    if any(opciones) and E.local(p):
+        _gestionar(p, opciones, deuda, forzar)
+
+
+def _gestionar(p, opciones, deuda, forzar):
+    """Agrupa los cambios de una acción. No repasa el catálogo en cada fotograma."""
+    # Los registros de propiedad se inicializan después del catálogo de trucos.
+    from . import alquiler_titular, bonos_titular, seguridad_titular
+
+    seguridad, bonos, alquiler = opciones
+    j = p.j
+
+    def estado():
+        return (id(j), p.dia, opciones, deuda, j.dinero, len(j.propiedades), len(j.locales),
+                len(j.seguridad.contratos), len(j.alquiladas))
+
+    ahora = time.monotonic()
+    if (not forzar and getattr(p, "_estado_titular", None) == estado()
+            and ahora < getattr(p, "_revision_titular", 0)):
+        return
+    antes = j.dinero
+    s = seguridad_titular.asegurar(p) if seguridad and not deuda else 0
+    b = bonos_titular.bonos(p) if bonos and not deuda else 0
+    a = alquiler_titular.alquilar(p) if alquiler else 0
+    # Una sustitución de personal o una bajada de ánimo puede no cambiar las cuentas.
+    p._estado_titular = estado()
+    p._revision_titular = ahora + 2
+    if s or b or a:
+        p.decir(tr("Gestión automática. Seguridad instalada en {s} propiedades. Pagas extra: {b}. Nuevos alquileres: {a}. Gasto: {g}.").format(
+            s=s, b=b, a=a, g=euros(antes - j.dinero)))
+
+
+def _niveles(p, forzar):
     if not forzar and getattr(p, "_firma_mejoras", None) == _firma(p):
         return
     pendientes = [(l, e) for l, e in _propios(p) if not p.sis.licitaciones.precintado(l)

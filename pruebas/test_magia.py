@@ -51,7 +51,7 @@ def test_practica_y_leccion_son_distintas_y_no_son_mercancia(robot):
     assert d["hechizos"] == ["magia_sutura"]
 
 
-def test_teclas_curacion_espera_guardado_y_pacifismo(robot):
+def test_teclas_curacion_espera_guardado_y_pacifismo(robot, monkeypatch):
     p = escuela(robot)
     elegir(robot, "Practicar como bruja")
     elegir(robot, "Aprender")
@@ -59,6 +59,7 @@ def test_teclas_curacion_espera_guardado_y_pacifismo(robot):
     p.cfg["pacifismo"] = True
     robot.tecla(pygame.K_i)
     elegir(robot, "Armas")
+    elegir(robot, "Hechizos")
     elegir(robot, "Sutura de luz")
     assert p.j.arma == "magia_sutura"
     robot.tecla(pygame.K_0)
@@ -67,9 +68,9 @@ def test_teclas_curacion_espera_guardado_y_pacifismo(robot):
     assert p.arma()["id"] == "magia_sutura"
     p.j.salud = 61
     robot.tecla(pygame.K_SPACE)
-    assert p.j.salud == 86 and p.j.t_ataque > 0
+    assert p.j.salud == 62 and p.j.t_ataque > 0 and magia.dominio(p, magia.SUTURA) == 5
     robot.tecla(pygame.K_SPACE)
-    assert p.j.salud == 86
+    assert p.j.salud == 62 and magia.dominio(p, magia.SUTURA) == 5
     p.app.empezar_partida(json.loads(json.dumps(p.a_dict(), allow_nan=False)))
     q = robot.p
     q.app.pila[:] = [q]
@@ -79,8 +80,9 @@ def test_teclas_curacion_espera_guardado_y_pacifismo(robot):
     q.elegir_arma(None, -1)
     assert q.j.arma == "magia_sutura"
     q.j.t_ataque = 0
+    monkeypatch.setattr(magia._AZAR, "random", lambda: .99)
     robot.tecla(pygame.K_SPACE)
-    assert q.j.salud == q.j.salud_max
+    assert q.j.salud == 64 and magia.dominio(q, magia.SUTURA) == 10
 
 
 def test_hallazgo_depende_del_recorrido_y_solo_mueve_el_cursor(robot):
@@ -100,6 +102,9 @@ def test_hallazgo_depende_del_recorrido_y_solo_mueve_el_cursor(robot):
     recorrido = p.app.pila[-1]
     robot.tecla(pygame.K_COMMA)
     robot.tecla(pygame.K_SPACE)
+    assert magia.dominio(p, magia.PASO) == 5 and p.pos() == antes
+    for _ in range(len(recorrido.camino(1))):
+        robot.tecla(pygame.K_SPACE)
     assert recorrido.pos == recorrido.puntos[1] and p.pos() == antes
     p.app.pila[:] = [p]
     p.elegir_arma("magia_paso")
@@ -127,11 +132,11 @@ def test_el_paso_necesita_una_inscripcion_y_terreno_libre(robot, monkeypatch):
     assert not avisos and p.j.x == 15.
     p.j.foco = 100
     robot.tecla(pygame.K_SPACE)
-    assert p.j.x == 23 and p.j.foco == 85 and avisos == [(15., 0.)]
+    assert p.j.x == 16 and p.j.foco == 85 and avisos == [(15., 0.)]
     p.j.t_ataque = 0
     monkeypatch.setattr(p.mundo, "transitable", lambda x, y: False)
     robot.tecla(pygame.K_SPACE)
-    assert p.j.x == 23 and p.j.foco == 85 and avisos == [(15., 0.)]
+    assert p.j.x == 16 and p.j.foco == 85 and avisos == [(15., 0.)]
 
 
 def test_rayo_solo_con_una_q_vigente_y_sin_pacifismo(robot, monkeypatch):
@@ -200,12 +205,12 @@ def test_solo_el_legado_permite_lanzar_en_el_presente(robot):
     p.elegir_arma("magia_sutura")
     p.j.salud = 50
     robot.tecla(pygame.K_SPACE)
-    assert p.j.salud == 75
+    assert p.j.salud == 51 and magia.dominio(p, magia.SUTURA) == 5
     p.j.t_ataque = 0
     p.en_servidor = True
     try:
         p.atacar()
-        assert p.j.salud == 75
+        assert p.j.salud == 51 and magia.dominio(p, magia.SUTURA) == 5
     finally:
         p.en_servidor = False
 
@@ -245,7 +250,7 @@ def test_ambas_patrullas_reaccionan_a_una_curacion_real_en_1929(robot):
     assert not any(r.get("magia") for r in d["rondas"].values())
     p.j.salud -= 25
     robot.tecla(pygame.K_SPACE)
-    assert p.j.salud == p.j.salud_max
+    assert p.j.salud == p.j.salud_max - 24 and magia.dominio(p, magia.SUTURA) == 5
     for tipo in ("inquisicion", "psiquiatria"):
         assert d["rondas"][tipo]["magia"] and d["rondas"][tipo]["busca"] > 0
     assert not p.j.estrellas

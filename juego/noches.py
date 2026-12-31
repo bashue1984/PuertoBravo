@@ -19,7 +19,7 @@ Los números y las frases están en la sección ajustes_noches; lo de aquí es s
 import random
 import math
 
-from . import contenido
+from . import contenido, servicios_calle
 from .ajustes import Ajustes, hueco
 from .i18n import tr
 from . import encuentros, guardar_escaso, pareja_se_entera as PSE, sistemas
@@ -232,7 +232,7 @@ def sitio_actual(p):
         return "actual", escena.l.nombre, 0
     if p.j.veh:
         return "actual", p.j.veh.nombre, 0
-    lugar = getattr(p, "_local", None) or p.lugar_cercano(16)
+    lugar = servicios_calle.local_de_visita(p) or p.lugar_cercano(16)
     return "actual", lugar.nombre if lugar else p.mundo.describir(*p.pos()), 0
 
 

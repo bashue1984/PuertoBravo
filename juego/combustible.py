@@ -7,7 +7,7 @@ asistencia en carretera desde el móvil. Viene desactivada. En partidas locales 
 diésel ferroviarios y a los vehículos de otros conductores y trabajos. Las aeronaves conservan su queroseno y opción
 de vuelo; bicicletas y ferrocarriles eléctricos no consumen gasolina. El servidor conserva sus propias reglas.
 """
-from . import contenido, energia_vehiculos
+from . import acceso_transporte, contenido, energia_vehiculos
 from . import vehiculos_electricos as EL, redes_urbanas
 from .i18n import tr
 from . import reservas_locales as RL
@@ -209,7 +209,8 @@ class Combustible:
             self.app.son("error")
             self.decir(EL.frase("frases_bidon", vehiculo=v.nombre), True)
         elif self.repostar(v, LITROS_BIDON, gratis=True):
-            j.objetos["bidon"] -= 1
+            if not self.truco("consumibles_infinitos"):
+                j.objetos["bidon"] -= 1
             self.decir(tr('Vacías el bidón en el depósito de {nombre}.{combustible_txt}').format(nombre=(v.nombre), combustible_txt=(self.combustible_txt(v))), True)
         else:
             self.decir(tr("El depósito está lleno."), True)
@@ -222,7 +223,7 @@ class Combustible:
             self.app.son("error")
             self.decir(tr("La asistencia viene a donde esté tu vehículo: tienes que estar en él o al lado."), True)
             return False
-        if self.j.estrellas:
+        if self.j.estrellas and not acceso_transporte.sede_local(self, "grua"):
             self.app.son("error")
             self.decir(tr("Con la policía buscándote, la grúa no se acerca."), True)
             return False

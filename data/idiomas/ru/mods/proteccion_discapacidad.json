@@ -1,0 +1,24 @@
+{
+  "textos": {
+    "Discapacidades físicas y mentales": "Физические и психические нарушения",
+    "Con vida realista, tú y los demás podéis tener una discapacidad desde el nacimiento o adquirirla más adelante. Desactivar esta opción suspende los efectos sin borrar el progreso.": "В режиме реалистичной жизни у вас и других людей могут быть врождённые или приобретённые нарушения. Если отключить эту настройку, их действие приостановится, а прогресс сохранится.",
+    "Partidas nuevas sin discapacidad física": "Новые игры без физических нарушений",
+    "Con Permitir trucos, activa la protección física antes de nacer o de empezar como adulto. Marca la partida nueva con trucos y desactiva sus logros. No cambia la partida en curso ni las guardadas.": "Если включена настройка «Разрешить читы», защита от физических нарушений действует до рождения или с начала игры за взрослого персонажа. Новая игра получает отметку об использовании читов, достижения в ней отключаются. Текущая игра и сохранения не меняются.",
+    "Partidas nuevas sin discapacidad mental": "Новые игры без психических нарушений",
+    "Con Permitir trucos, activa la protección mental antes de nacer o de empezar como adulto. Marca la partida nueva con trucos y desactiva sus logros. No cambia la partida en curso ni las guardadas.": "Если включена настройка «Разрешить читы», защита от психических нарушений действует до рождения или с начала игры за взрослого персонажа. Новая игра получает отметку об использовании читов, достижения в ней отключаются. Текущая игра и сохранения не меняются.",
+    "Protección contra discapacidades físicas": "Защита от физических нарушений",
+    "Solo para tu personaje. Evita nuevas discapacidades físicas y suspende los efectos de las que ya tengas sin borrar el progreso. Para activarlo antes de nacer, ve a Opciones, Trucos.": "Только для вашего персонажа. Предотвращает новые физические нарушения и приостанавливает действие имеющихся, сохраняя прогресс. Чтобы включить защиту до рождения, откройте «Опции», «Читы».",
+    "Protección contra discapacidades mentales": "Защита от психических нарушений",
+    "Solo para tu personaje. Evita nuevas discapacidades mentales y suspende los efectos de las que ya tengas sin borrar el progreso. Para activarlo antes de nacer, ve a Opciones, Trucos.": "Только для вашего персонажа. Предотвращает новые психические нарушения и приостанавливает действие имеющихся, сохраняя прогресс. Чтобы включить защиту до рождения, откройте «Опции», «Читы».",
+    "Peticiones de apoyo emocional": "Просьбы об эмоциональной поддержке",
+    "En la calle y dentro de edificios, alguien puede gritar o hablar a fragmentos. Abre Peticiones de ayuda en el inventario para buscar atención profesional o rezar las oraciones de la Estrella.": "На улице и в зданиях кто-то может кричать или говорить обрывками фраз. Откройте «Просьбы о помощи» в инвентаре, чтобы обратиться к специалисту или прочитать молитвы Звезды.",
+    "Espíritus hostiles": "Враждебные духи",
+    "Un espíritu puede intentar controlar a alguien y obligarle a atacar. Es independiente de la salud mental. Puedes interrumpirlo desde Peticiones de ayuda. No ocurre en modo pacifista.": "Дух может попытаться подчинить себе человека и заставить его напасть. Это не зависит от психического здоровья человека. Вмешаться можно через раздел «Просьбы о помощи». В режиме пацифиста такого не происходит.",
+    "Intervención de las rondas en las peticiones de ayuda": "Вмешательство патрулей при оказании помощи",
+    "Durante una guerra religiosa activa, una ronda inquisitorial o una brigada del sanatorio puede interferir en una consulta. Puedes pedir una revisión independiente.": "Во время религиозной войны патруль инквизиции или бригада санатория может помешать консультации. Вы можете запросить независимую проверку.",
+    "Caídas y torceduras al caminar": "Падения и растяжения при ходьбе",
+    "Los peatones pueden sufrir caídas y torceduras. Desactivar esta opción evita nuevos accidentes al caminar. Puedes seguir ayudando a quienes ya se lesionaron.": "Пешеходы могут упасть или получить растяжение. Отключите эту настройку, чтобы предотвратить новые происшествия при ходьбе. Тем, кто уже пострадал, по-прежнему можно помочь.",
+    "Avisos de peticiones de ayuda": "Оповещения о просьбах о помощи",
+    "Anuncia las peticiones cercanas y los encuentros de apoyo. Aunque desactives los avisos, puedes consultar Peticiones de ayuda en el inventario.": "Сообщает о просьбах о помощи поблизости и встречах для оказания поддержки. Даже при отключённых оповещениях раздел «Просьбы о помощи» доступен в инвентаре."
+  }
+}

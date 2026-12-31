@@ -14,7 +14,7 @@ import json
 import math
 import random
 
-from . import gente as G
+from . import gente as G, ciclo_vida
 from . import familia_origen, contactos_vivos as CV, policia_personal, espiritu_estado, posesion_estado, nucleo_estado, seleccion_robo
 from . import mundo as M
 
@@ -147,7 +147,7 @@ def conversable(p, q):
         return not q.hostil and q.estado not in ("ataca", "huye") and necesidades_npc.humano(q)
     return (q.tipo in ("policia", "banda") and espiritu_estado.local(p)
             and (q.tipo != "policia" or not p.j.estrellas or policia_personal.pacifico(p, q)
-                 or nucleo_estado.unidos(p, p.j, q))
+                 or nucleo_estado.unidos(p, p.j, q) or nucleo_estado.interlocutor(p, q))
             and not q.hostil and q.estado not in ("ataca", "huye")
             and not getattr(q, "prision_id", None) and necesidades_npc.humano(q)
             and not necesidades_npc.oculto(p, q) and not policia_personal.provocado(p, q))
@@ -364,8 +364,7 @@ class Charla:
                 self._trato(f, 4)
                 AA.terminar(self, alivio)
                 return tr('{nombre}: Cuando quieras, ya sabes dónde encontrarme: por aquí, en el barrio.').format(nombre=(nombre))
-            if any((k.get("apuro_id") == f["apuro_id"] if f.get("apuro_id") else self.sis.doble_jugador.mismo_contacto(q, k))
-                   for k in CV.conocidos(self)):
+            if CV.de_persona(self, q) is not None:
                 return tr('{nombre}: Si ya tienes mi número. Llámame cuando quieras.').format(nombre=(nombre))
             if f["confianza"] < 30:
                 return tr('{nombre}: Bueno, ya nos iremos viendo. Aún no te conozco tanto.').format(nombre=(nombre))
@@ -373,8 +372,8 @@ class Charla:
             if f.get("apuro_id"):
                 nuevo["apuro_id"] = f["apuro_id"]
             self.sis.doble_jugador.marcar_contacto(q, nuevo)
-            cuerpo = getattr(q, "ciclo_vida", None)
-            if not nuevo.get("doble_id") and isinstance(cuerpo, dict) and cuerpo.get("id"):
+            cuerpo = ciclo_vida.cuerpo(self, q)
+            if not nuevo.get("doble_id") and cuerpo.get("id"):
                 nuevo["vida_id"] = cuerpo["id"]
             if getattr(q, "_vida_social_id", None):
                 nuevo["social_id"] = q._vida_social_id

@@ -164,7 +164,7 @@ def pedir(p, pers, lugar, en_tuyo=False):
     motivo = motivo_ahora(p)
     if motivo:
         return False, motivo
-    from . import encuentros
+    from . import amistades, encuentros
     cara = encuentros.cara_a_cara(p, pers)
     casa = encuentros.base(p, pers)                              # si vive contigo, su sitio es vuestra casa (foro 907)
     if not cara and casa is not None and casa.mapa != p.mundo.id:
@@ -175,7 +175,7 @@ def pedir(p, pers, lugar, en_tuyo=False):
     r = p.relacion(pid)
     if r.get("hoy", {}).get("llevar_no") == p.dia:
         return False, tr("{n} ya te ha dicho que hoy no puede.").format(n=pers["nombre"])
-    if p.j.estrellas > AJ.entero("busqueda_max"):
+    if p.j.estrellas > AJ.entero("busqueda_max") and not amistades.miembro_nucleo(p, pid):
         p.son("movil", cat="interfaz", vol=0.5)
         return False, frase("frases_no_policia", pers)
     if random.random() * 100 >= prob_si(p, pid):

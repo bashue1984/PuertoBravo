@@ -33,14 +33,14 @@ def enemigo(p, q):
                                  (cuerpo.get("edad_dias", 18 * C.ANIO), 18 * C.ANIO)))
 
 
-def valido(p, q):
+def valido(p, q, *, mapa_entero=False):
     """Revalidar justo antes de cada golpe. El primero puede disolver el grupo o terminar la misión."""
     return (permitido(p) and necesidades_npc.humano(q) and enemigo(p, q)
             and not (getattr(q, "ciclo_vida", None) or {}).get("muerto")
             and not noqueo.indefenso(q) and not equipo_especial.incapacitado(p, q)
             and not any(getattr(q, k, None) for k in ("inconsciente", "dormido", "atrop_suelo"))
             and not justicia_npc.sometido(p, q) and not trucos_contacto.protegido(p, q)
-            and A.valido(p, q) and justicia_npc.linea_visible(p, p.j, q))
+            and A.valido(p, q) and (mapa_entero or justicia_npc.linea_visible(p, p.j, q)))
 
 
 def objetivos(p, alcance, radio, maximo):

@@ -4,6 +4,7 @@ import math
 from . import asamblea_aurora, ciclo_vida as C, delitos_peatones, estres_personas, flota_visitantes, necesidades_npc as N
 from . import nucleo_estado as NE, posesion_estado, retransmisiones, socorro_vial
 from .i18n import tr
+from . import karma_vidas
 
 
 def bando(p):
@@ -50,6 +51,7 @@ def _resolver(p, q):
     # Los captores reciben la ubicación solo de quien ya disfruta con los delitos.
     lado = "captura" if estres_personas.actitud(p, q) == "disfruta" else "ayuda"
     C.cuerpo(p, q)["bando_alienigena"] = lado
+    karma_vidas.registrar(p, q, "rescate" if lado == "ayuda" else "agresion")
     mensaje = (tr("{n} entrega a los captores humanos la posición del visitante de la Aurora.")
                if lado == "captura" else tr("{n} abre la cápsula y pone a salvo al visitante de la Aurora."))
     texto = mensaje.format(n=q.nombre)

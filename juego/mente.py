@@ -19,7 +19,7 @@
 Igual para protagonistas hombres y mujeres. En un servidor en línea no hay voces, estrés ni diario. Todo el contenido
 está en data/datos/mente_vida.json (secciones mente, voces_interiores, pensamientos, estres, afrontar_estres y diario).
 """
-from . import contenido, nucleo_estado
+from . import contenido, nucleo_estado, discapacidad
 from .i18n import tr
 import random
 import time
@@ -449,7 +449,7 @@ class Mente:
         d = self.mv()
         antes = d["estres"]
         if n > 0:
-            n *= self.mv_factor_estres() * self.mv_efecto("estres")
+            n *= self.mv_factor_estres() * self.mv_efecto("estres") * discapacidad.factor_estres(self, None)
             if self.mv_secuela("sangre_fria"):
                 n *= 0.5
         d["estres"] = max(0.0, min(100.0, antes + n))

@@ -12,7 +12,7 @@ y cómo se arregla. Los sitios y las frases, en los datos (tiendas_casa.json, se
 from .i18n import tr
 from .ajustes import Ajustes, quien_es
 from .subsistemas import Subsistema, registrar
-from . import vida_sigue as VS
+from . import acceso_propietarios, necesidades, vestuario, vida_sigue as VS
 
 AJ = Ajustes("puerta_sucio", {}, {
     "tipos_suave": ["joyeria", "casino", "club"], "tipos_realista": ["concesionario", "cine"],
@@ -41,6 +41,50 @@ class PuertaSucio(Subsistema):
         return (l.id in AJ.lista("lugares_siempre") or l.tipo in AJ.lista("tipos_suave") or (l.tipo == "comida" and bool(l.get("caro")))
                 or (self.modo() == "realista" and l.tipo in AJ.lista("tipos_realista")))
 
+    def _gastada(self, clase, nombre):
+        ru = self.p.sis.ropa_usada
+        return (ru.inservible(clase, nombre) or (self.modo() == "realista" and VS.ropa_activa(self.p)
+                                                and ru.desgaste(nombre, clase) >= VS.AJR("gastada")))
+
+    def asear_titular(self, l, *, reservado=False):
+        """Solo al entrar o reservar, nunca al consultar horarios, rutas o menús a distancia."""
+        p, j = self.p, self.j
+        if (not l or p.en_servidor or p.transicion or j.salud <= 0 or p.mundo.id != l.mapa
+                or not acceso_propietarios.permite(p, l)):
+            return
+        exigente = self.mira(l)
+        olor = p.apesta() and (exigente or l.tipo in necesidades.AJ.lista("locales_exigentes"))
+        ropa = exigente and (p.vs_mancha_visible() or self._gastada("prendas", j.ropa)
+                             or self._gastada("calzado", j.calzado))
+        if not (olor or ropa or reservado and p.sucio()):
+            return
+        p.ha_duchado()
+        p.son("salpicadura", cat="interfaz", vol=.45)
+        avisos = [tr("Te aseas antes de entrar en tu negocio.")]
+        if VS.ropa_activa(p):
+            ru = p.sis.ropa_usada
+            if p.vs_ropa()["m"] and not ru.inservible("prendas", j.ropa):
+                p.vs_lavar_prenda(p.vs_ropa())
+                p.son("lavadora", cat="interfaz", vol=.6)
+                avisos.append(tr("Se lava la ropa que llevas puesta."))
+            for clase, nombre, buscar, basico in (("prendas", j.ropa, vestuario.prenda, "calle"),
+                                                   ("calzado", j.calzado, vestuario.calzado, "zap_calle")):
+                if not (ru.inservible(clase, nombre) or exigente and self._gastada(clase, nombre)):
+                    continue
+                # Si el modelo ya no se vende, el básico de la tienda. No fiar compras automáticas.
+                pieza = buscar(p, nombre) or next((x for x in p.datos.get(clase, []) if x.get("id") == basico), None)
+                precio = pieza.get("precio") if pieza else None
+                if type(precio) is not int or precio < 0 or precio > j.dinero or not p.pagar(precio):
+                    avisos.append(tr("No se pudo renovar {nombre}. Puedes entrar igualmente.").format(nombre=nombre))
+                    continue
+                ru.nueva(clase, pieza["nombre"])
+                if clase == "prendas":
+                    vestuario.poner_prenda(p, pieza, despistar=False)
+                else:
+                    vestuario.poner_calzado(p, pieza)
+                avisos.append(tr("Compras y estrenas {nombre} por {precio} euros.").format(nombre=pieza["nombre"], precio=precio))
+        p.decir(" ".join(avisos))
+
     def no_deja(self, l):
         """La frase de por qué no entras, o cadena vacía."""
         p = self.p
@@ -51,9 +95,8 @@ class PuertaSucio(Subsistema):
         m = p.vs_mancha_visible()
         if m is not None:
             return quien_es(AJ.frase("frases_mancha", mancha=m["nombre"]))
-        ru = p.sis.ropa_usada
         for clase, nombre in (("prendas", p.j.ropa), ("calzado", p.j.calzado)):
-            if ru.inservible(clase, nombre) or (self.modo() == "realista" and VS.ropa_activa(p) and ru.desgaste(nombre, clase) >= VS.AJR("gastada")):
+            if self._gastada(clase, nombre):
                 return quien_es(AJ.frase("frases_gastada"))
         return ""
 

@@ -2,7 +2,7 @@
 import uuid
 
 from .i18n import tr
-from . import alivio_actividades as AA, estres_personas as EP
+from . import alivio_actividades as AA, botin_caidos, consumibles, estres_personas as EP
 from .menus import Menu, Opcion
 from .subsistemas import registrar, Subsistema
 from .entidades import Persona
@@ -24,7 +24,7 @@ def titulo(p):
 
 
 def ayuda_mapa():
-    return tr("Con Recoger todo, consulta a las personas fallecidas o incapacitadas en el mapa actual sin desplazarte. La recolección requiere confirmación, es letal si viven y no se puede repetir.")
+    return tr("Incluye a los caídos en peleas entre terceros y a los animales hostiles del mapa actual. Recolectar requiere confirmación, mata a quienes sigan con vida y no se puede repetir.")
 
 
 def _ocupantes(v):
@@ -122,12 +122,6 @@ class Caidos(Subsistema):
     def retirar(self, q):
         self._bajas.pop(q, None)
 
-    def atendidos(self, x, y):
-        if self._mundo is self.p.mundo:
-            for q in tuple(self._bajas):
-                if not q.tag and q.dist(x, y) < 30:
-                    self.retirar(q)
-
     def conservar(self, q):
         """Los heridos vivos siguen en la simulación hasta recuperarse o recibir ayuda."""
         p = self.p
@@ -151,7 +145,8 @@ def _caido(p, q, mapa):
         return False
     # Los interiores son mapas propios. Nunca se trata la puerta como si fuera su ocupante.
     if (N.oculto(p, q) or getattr(q, "desaparecido", False) or q is p.j or PE.controlado(p, q)
-            or q.tipo in ("jugador", "aliado", "perro", "perro_policia") or getattr(q, "de_banda", False)
+            or q.tipo in ("jugador", "aliado", "perro") or getattr(q, "de_banda", False)
+            or (botin_caidos.animal(q) and (not q.hostil or getattr(q, "companero", False) or getattr(q, "mascota", False)))
             or (getattr(p.j, "banda_nombre", "") and getattr(q, "banda", "") == p.j.banda_nombre)
             or getattr(q, "inofensivo", False) or getattr(q, "deportivo", False) or NE.estate(p, q)):
         return False
@@ -189,11 +184,18 @@ def recoger(p, q, *, anunciar=True):
     token = E.estado(q).setdefault("id_cuerpo",str(uuid.uuid4()))
     q.cuerpo_recolectado = True
     p.sis.caidos.retirar(q)
+    from . import air_services
+    air_services.retirar_paciente(p, q)
     if not isinstance(E.estado(p.j).get("cuerpos"),list):
         E.estado(p.j)["cuerpos"]=[]
     E.estado(p.j)["cuerpos"].append(token)
-    p.j.objetos[ORGANOS] = int(p.j.objetos.get(ORGANOS,0))+1
     p.j.objetos[CARNE] = int(p.j.objetos.get(CARNE,0))+1
+    if botin_caidos.animal(q):
+        AA.terminar(p, alivio)
+        if anunciar:
+            p.decir(tr("Recoges una unidad de carne del animal."), True)
+        return True
+    p.j.objetos[ORGANOS] = int(p.j.objetos.get(ORGANOS,0))+1
     # La muerte, si la había, conserva su autor. La acción sobre el cadáver es
     # un delito distinto y no concede otra baja, botín ni Espíritu.
     p.delito(3, tr("recolección ilícita de un cuerpo"), victima=q)
@@ -257,9 +259,12 @@ def _confirmar(p, q, sitio, lista=None):
         if lista is not None and p.app.pila and p.app.pila[-1] is lista:
             lista.refrescar(False)
 
+    ayuda = (tr("El animal aporta una unidad de carne. Si aún vive, esta acción lo mata.")
+             if botin_caidos.animal(q) else
+             tr("Acción abstracta e irreversible sobre esta persona real. Si vive, causa su muerte por los mecanismos normales. Entrega una unidad de órganos y una de carne; nunca se repite con el mismo cuerpo."))
     m=Menu(p.app,tr("¿Recolectar de {nombre}? Si sigue vivo, esta acción lo mata.").format(nombre=q.nombre),[
         Opcion(tr("No, volver"),lambda:p.app.cerrar(m),ayuda=tr("No cambias el cuerpo ni recibes objetos.")),
-        Opcion(tr("Sí, recolectar una sola vez"),si,ayuda=tr("Acción abstracta e irreversible sobre esta persona real. Si vive, causa su muerte por los mecanismos normales. Entrega una unidad de órganos y una de carne; nunca se repite con el mismo cuerpo."))])
+        Opcion(tr("Sí, recolectar una sola vez"),si,ayuda=ayuda)])
     p.app.abrir(m)
 
 
@@ -286,7 +291,7 @@ def _confirmar_lote(p, sitio, lista, personas):
                 n += 1
         if p.app.pila and p.app.pila[-1] is lista and _en_sitio(p, sitio, lambda: True):
             lista.refrescar(False)
-            p.decir(tr("Has recolectado de {n} personas. Carne en el inventario, {carne}. Órganos, {organos}.").format(
+            p.decir(tr("Total recolectado, {n}. Carne en el inventario, {carne}. Órganos, {organos}.").format(
                 n=n, carne=p.j.objetos.get(CARNE, 0), organos=p.j.objetos.get(ORGANOS, 0)), True)
 
     opciones = [Opcion(tr("No, volver"), lambda: p.app.cerrar(aviso), ayuda=tr("No cambias el cuerpo ni recibes objetos."))]
@@ -318,14 +323,15 @@ def menu(p):
                 x, y, _ = A.posicion(p, q)
                 texto = p.situar(x, y, texto)
             personas.append((q, q.muerto))
-            filas.append(Opcion(texto, lambda q=q: elegir(q), ayuda=ayuda))
+            detalle = tr("El animal aporta una unidad de carne. Si aún vive, esta acción lo mata.") if botin_caidos.animal(q) else ayuda
+            filas.append(Opcion(texto, lambda q=q: elegir(q), ayuda=detalle))
         if personas:
             filas.insert(0, Opcion(tr("Recolectar de todos ({n})").format(n=len(personas)),
                                    lambda: _en_sitio(p, sitio, lambda: _confirmar_lote(p, sitio, m, personas)),
-                                   ayuda=tr("Pide confirmación antes de recolectar una vez de cada persona de la lista. Esta acción mata a quienes aún viven.")))
+                                   ayuda=tr("Pide confirmación antes de recolectar de cada cuerpo de la lista. Esta acción mata a quienes aún viven.")))
         else:
             vacio = tr("No hay cuerpos disponibles en este mapa") if mapa else tr("No hay cuerpos disponibles cerca")
-            filas.append(Opcion(vacio, ayuda=tr("Solo aparecen personas reales fallecidas o incapacitadas que todavía no se han recolectado. No se crean víctimas ni objetos al abrir este menú.")))
+            filas.append(Opcion(vacio, ayuda=tr("Solo aparecen personas y animales hostiles que han caído y todavía no se han recolectado.")))
         filas.extend(opcion_comida(p, lambda: m))
         filas.extend(opciones_mercado(p, lambda: m))
         if not p.cfg["mercado_negro"] and any(p.j.objetos.get(k, 0) for k in (CARNE, ORGANOS)):
@@ -340,7 +346,7 @@ def comer(p):
     if not E.local(p) or p.j.objetos.get(CARNE,0)<=0:
         return False
     alivio = EP.preparar_alivio(p)
-    p.j.objetos[CARNE]-=1
+    consumibles.usar(p, CARNE)
     p.j.salud=min(p.j.salud_max,p.j.salud+10)
     p.son("comer",cat="interfaz")
     EP.aliviar_actividad(p, alivio)

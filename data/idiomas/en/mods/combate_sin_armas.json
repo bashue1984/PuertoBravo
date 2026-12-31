@@ -1,5 +1,8 @@
 {
   "textos": {
+    "Hechizos": "Spells",
+    "En este momento no tienes hechizos disponibles.": "You have no spells available right now.",
+    "Abre la lista de hechizos disponibles. Intro prepara uno. F1 explica su efecto y su coste.": "Open the list of available spells. Press Enter to equip one. F1 explains its effect and focus cost.",
     "Patadas": "Kicks",
     "Puños: dar puñetazos": "Fists: punch",
     "Pies: dar patadas": "Feet: kick",

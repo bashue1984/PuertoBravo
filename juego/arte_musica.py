@@ -1,6 +1,6 @@
 """Conciertos narrados. El repertorio viaja con la persona y el equipo necesita energía real."""
 from . import alivio_actividades as AA, baterias_truco, espiritu_estado, estado_redes, i18n
-from . import posesion_estado, redes_urbanas, reservas_locales
+from . import consumibles, posesion_estado, redes_urbanas, reservas_locales
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -177,7 +177,8 @@ def _alimentar(p):
                 return fuente
         if not _cargas(p, fuente):
             continue
-        if fuente in ("pilas", "externa") and (baterias_truco.activo(p) or p.truco("conservar_inventario")):
+        if fuente in ("pilas", "externa") and (baterias_truco.activo(p) or p.truco("conservar_inventario")
+                                               or consumibles.conservar(p)):
             return fuente
         if fuente == "pilas":
             p.j.objetos["pilas"] -= 1

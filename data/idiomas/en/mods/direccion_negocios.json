@@ -1,5 +1,16 @@
 {
   "textos": {
+    "Consumibles infinitos": "Infinite consumables",
+    "Usar ganzúas, botiquines, preservativos y otros consumibles no reduce las existencias. Necesitas tenerlos. Vender, regalar y transferir sí los descuenta. Se activa por defecto al combinar la mochila sin límite y conservar el inventario al ser detenido.": "Use lockpicks, first aid kits, condoms and other consumables without using them up. You must own them. Sales, gifts and transfers still deduct items. On by default when both unlimited backpack capacity and keeping inventory on arrest are enabled.",
+    "Seguridad completa con guardia de noche, alarma y cámaras. {p} y {c} al día": "Full security with a night guard, alarm and cameras. {p} and {c} per day",
+    "El guardia y las cámaras con alarma reducen las extorsiones. Se descuenta lo que ya tienes.": "A guard, cameras and an alarm deter extortion. You get credit for existing equipment.",
+    "Comprar seguridad completa automáticamente": "Automatically buy full security",
+    "Por defecto con las mejoras automáticas. Instala alarma, cámaras y guardia en tus casas y negocios y los muebles de seguridad en casa. Descuenta lo instalado y cobra en efectivo. La cuota se paga cada medianoche. Desactivarlo no cancela los contratos.": "On by default with automatic upgrades. Buys alarms, cameras and night guards for homes and businesses, plus home security fittings. You get credit for installed equipment and pay the balance in cash. Fees are due at midnight. Turning this off keeps existing contracts.",
+    "Mantener el ánimo de la plantilla en 100 con pagas extra": "Keep staff morale at 100 with bonuses",
+    "Por defecto con las mejoras automáticas. Paga en efectivo solo a quienes estén por debajo de 100 hasta que lleguen a 100. Si baja el ánimo, vuelve a pagar. Sin dinero suficiente, espera.": "On by default with automatic upgrades. Pays cash bonuses only to workers below 100 morale until they reach 100. Pays again if morale drops. Waits if you are short of cash.",
+    "Alquilar automáticamente todas las casas disponibles": "Automatically rent out all available homes",
+    "Incluye la última vivienda libre. Conservas la tienda de campaña y las viviendas de la historia, incluida la de la abuela. Espera si vives con tu pareja, usas el garaje o tienes una casa rural abierta. Desactívalo antes de recuperar una casa.": "Includes your last available home. Keeps your tent and story homes, including Grandma's. Skips homes shared with a partner, occupied garages and active guesthouses. Turn this off before reclaiming a home.",
+    "Gestión automática. Seguridad instalada en {s} propiedades. Pagas extra: {b}. Nuevos alquileres: {a}. Gasto: {g}.": "Automatic management. Security installed at {s} properties. Staff bonuses paid, {b}. New leases, {a}. Spent {g}.",
     "bajos": "low",
     "normales": "normal",
     "altos": "high",

@@ -1250,7 +1250,7 @@ def personas_aqui(p, lugar):
 
 def empezar_paseo(p, pers, plan=None, noche=False):
     """Se viene contigo. Con `plan` (una actividad), es una cita: el plan pasa al llegar a un sitio que sirve para él."""
-    from . import familia_cuidados
+    from . import amistades, familia_cuidados
     if not familia_cuidados.social_vivo(p, pers["id"]) or not familia_cuidados.jugador_adulto(p):
         return False
     j = p.j
@@ -1262,7 +1262,7 @@ def empezar_paseo(p, pers, plan=None, noche=False):
     if p.acompanante:
         p.decir(tr('Ya vas con {nombre}.').format(nombre=(p.acompanante['nombre'])), True)
         return False
-    if p._hecho_hoy(r, "paseo") and not noche:
+    if p._hecho_hoy(r, "paseo") and not noche and not amistades.miembro_nucleo(p, pers["id"]):
         p.decir(tr('Hoy ya habéis salido. {nombre} tiene cosas que hacer.').format(nombre=(pers['nombre'])), True)
         return False
     from . import encuentros
@@ -1349,7 +1349,7 @@ def paso_acompanante(p, dt):
     a = p.acompanante
     if a.get("amistad_recibo") and not p.sis.amistad_infancia.paseo.paso(a):
         return
-    from . import familia_cuidados
+    from . import amistades, familia_cuidados
     if not familia_cuidados.social_vivo(p, a["pid"]):
         p.acompanante = None
         return
@@ -1379,7 +1379,7 @@ def paso_acompanante(p, dt):
     if a["metros"] >= 400 and a["puntos"] < 8:                       # el paseo en sí también cuenta
         a["metros"] = 0.0
         a["puntos"] += 1
-    if j.estrellas >= 2 and "susto" not in a["sitios"]:
+    if j.estrellas >= 2 and "susto" not in a["sitios"] and not amistades.miembro_nucleo(p, a["pid"]):
         a["sitios"].append("susto")
         a["puntos"] -= 3
         p.decir(tr('{nombre} se asusta con la policía detrás. No era el plan.').format(nombre=(a['nombre'])))

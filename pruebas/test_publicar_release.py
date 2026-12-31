@@ -16,7 +16,7 @@ pytestmark = pytest.mark.unit
 
 
 def test_versiones_y_archivos_del_flujo_de_publicacion():
-    assert (P.BASE_VERSION, P.VERSION, P.PREVIOUS_VERSION) == ("1.8.10", "1.8.10.11", "1.8.10.10")
+    assert (P.BASE_VERSION, P.VERSION, P.PREVIOUS_VERSION) == ("1.8.10", "1.8.10.12", "1.8.10.11")
     assert (P.BASE_VERSION, P.VERSION) == (VERSION_BASE, VERSION)
     assert actualizador.es_mas_nueva(VERSION, P.PREVIOUS_VERSION)
     assert P.TAG == "cheats-v" + VERSION

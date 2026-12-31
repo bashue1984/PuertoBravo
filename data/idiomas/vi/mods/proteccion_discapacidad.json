@@ -1,0 +1,24 @@
+{
+  "textos": {
+    "Discapacidades físicas y mentales": "Khuyết tật thể chất và tâm thần",
+    "Con vida realista, tú y los demás podéis tener una discapacidad desde el nacimiento o adquirirla más adelante. Desactivar esta opción suspende los efectos sin borrar el progreso.": "Trong chế độ cuộc sống thực tế, bạn và những người khác có thể bị khuyết tật từ khi sinh ra hoặc về sau. Tắt tùy chọn này sẽ tạm dừng các ảnh hưởng và giữ nguyên tiến độ.",
+    "Partidas nuevas sin discapacidad física": "Ngăn khuyết tật thể chất trong trò chơi mới",
+    "Con Permitir trucos, activa la protección física antes de nacer o de empezar como adulto. Marca la partida nueva con trucos y desactiva sus logros. No cambia la partida en curso ni las guardadas.": "Khi bật Cho phép mã gian lận, chế độ bảo vệ khỏi khuyết tật thể chất có hiệu lực trước khi sinh hoặc khi bắt đầu chơi với nhân vật trưởng thành. Trò chơi mới được đánh dấu là đã dùng mã gian lận và không thể nhận thành tích. Trò chơi hiện tại và các bản lưu không thay đổi.",
+    "Partidas nuevas sin discapacidad mental": "Ngăn khuyết tật tâm thần trong trò chơi mới",
+    "Con Permitir trucos, activa la protección mental antes de nacer o de empezar como adulto. Marca la partida nueva con trucos y desactiva sus logros. No cambia la partida en curso ni las guardadas.": "Khi bật Cho phép mã gian lận, chế độ bảo vệ khỏi khuyết tật tâm thần có hiệu lực trước khi sinh hoặc khi bắt đầu chơi với nhân vật trưởng thành. Trò chơi mới được đánh dấu là đã dùng mã gian lận và không thể nhận thành tích. Trò chơi hiện tại và các bản lưu không thay đổi.",
+    "Protección contra discapacidades físicas": "Ngăn khuyết tật thể chất",
+    "Solo para tu personaje. Evita nuevas discapacidades físicas y suspende los efectos de las que ya tengas sin borrar el progreso. Para activarlo antes de nacer, ve a Opciones, Trucos.": "Chỉ áp dụng cho nhân vật của bạn. Ngăn khuyết tật thể chất mới và tạm dừng ảnh hưởng của khuyết tật hiện có mà vẫn giữ nguyên tiến độ. Để bật trước khi sinh, vào Tùy chọn, Mã gian lận.",
+    "Protección contra discapacidades mentales": "Ngăn khuyết tật tâm thần",
+    "Solo para tu personaje. Evita nuevas discapacidades mentales y suspende los efectos de las que ya tengas sin borrar el progreso. Para activarlo antes de nacer, ve a Opciones, Trucos.": "Chỉ áp dụng cho nhân vật của bạn. Ngăn khuyết tật tâm thần mới và tạm dừng ảnh hưởng của khuyết tật hiện có mà vẫn giữ nguyên tiến độ. Để bật trước khi sinh, vào Tùy chọn, Mã gian lận.",
+    "Peticiones de apoyo emocional": "Yêu cầu hỗ trợ tinh thần",
+    "En la calle y dentro de edificios, alguien puede gritar o hablar a fragmentos. Abre Peticiones de ayuda en el inventario para buscar atención profesional o rezar las oraciones de la Estrella.": "Trên đường phố và trong các tòa nhà, có người có thể la hét hoặc nói ngắt quãng. Mở mục Yêu cầu trợ giúp trong túi đồ để tìm sự hỗ trợ của chuyên gia hoặc đọc các lời cầu nguyện của Ngôi Sao.",
+    "Espíritus hostiles": "Linh hồn thù địch",
+    "Un espíritu puede intentar controlar a alguien y obligarle a atacar. Es independiente de la salud mental. Puedes interrumpirlo desde Peticiones de ayuda. No ocurre en modo pacifista.": "Một linh hồn có thể tìm cách kiểm soát người khác và ép họ tấn công. Điều này không liên quan đến sức khỏe tâm thần của họ. Bạn có thể can thiệp qua mục Yêu cầu trợ giúp. Việc này không xảy ra trong chế độ hòa bình.",
+    "Intervención de las rondas en las peticiones de ayuda": "Đội tuần tra can thiệp vào yêu cầu trợ giúp",
+    "Durante una guerra religiosa activa, una ronda inquisitorial o una brigada del sanatorio puede interferir en una consulta. Puedes pedir una revisión independiente.": "Trong chiến tranh tôn giáo, đội tuần tra của tòa án dị giáo hoặc một đội của viện điều dưỡng có thể cản trở buổi tư vấn. Bạn có thể yêu cầu đánh giá độc lập.",
+    "Caídas y torceduras al caminar": "Té ngã và bong gân khi đi bộ",
+    "Los peatones pueden sufrir caídas y torceduras. Desactivar esta opción evita nuevos accidentes al caminar. Puedes seguir ayudando a quienes ya se lesionaron.": "Người đi bộ có thể bị ngã hoặc bong gân. Tắt tùy chọn này để ngăn tai nạn mới khi đi bộ. Bạn vẫn có thể giúp những người đã bị thương.",
+    "Avisos de peticiones de ayuda": "Thông báo yêu cầu trợ giúp",
+    "Anuncia las peticiones cercanas y los encuentros de apoyo. Aunque desactives los avisos, puedes consultar Peticiones de ayuda en el inventario.": "Thông báo khi có người gần đó cần giúp đỡ và khi bạn gặp người cần hỗ trợ. Dù tắt thông báo, bạn vẫn có thể xem mục Yêu cầu trợ giúp trong túi đồ."
+  }
+}

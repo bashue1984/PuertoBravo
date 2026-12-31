@@ -2,7 +2,7 @@
 import random
 from typing import NamedTuple
 
-from . import ciclo_vida, contactos_vivos, encuentros, familia_cuidados, familia_origen, locales, noches
+from . import amistades, ciclo_vida, contactos_vivos, encuentros, familia_cuidados, familia_origen, locales, noches
 from .i18n import tr
 from .laboratorio import RITMOS
 from .menus import Menu, Opcion
@@ -139,7 +139,7 @@ def invitar(p, a, lugar):
 def formar_pareja(p, pid):
     """La decisión se toma al aceptar una relación, nunca por el número de visitas de pago."""
     a = next((a for a in plantilla() if a.pid == pid), None)
-    if a is None or not a.nuevo_oficio or p.j.pareja != pid:
+    if a is None or not a.nuevo_oficio or not amistades.es_pareja(p, pid):
         return ""
     r = p.j.relaciones[pid]
     if r.get("dejo_club") or not r.get("contacto"):

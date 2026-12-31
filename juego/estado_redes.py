@@ -68,8 +68,16 @@ def respaldo(p, servicio):
     return contrato.get("marca") == "Horizonte" and contrato["fin"] > p.dia
 
 
+def mapa_exterior(p):
+    """Los recintos guardan el origen. Las plantas permanentes indican el mapa de su localidad."""
+    m = p.mundo
+    if m.tipo != "interior":
+        return m
+    return getattr(m, "origen", None) or p.mapas.get(m.localidad, m)
+
+
 def punto(p, ident, *, exterior=False):
-    m = p.mundo.origen if exterior and p.mundo.tipo == "interior" else p.mundo
+    m = mapa_exterior(p) if exterior else p.mundo
     tabla = getattr(m, "_puntos_redes", None)
     if tabla is None:
         tabla = {}

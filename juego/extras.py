@@ -1,5 +1,5 @@
 """Actividades libres: pesca, atracos a peatones, guardaespaldas, sirenas y lotería."""
-from . import pacifismo
+from . import pacifismo, karma_vidas
 from .i18n import tr
 from . import nucleo_estado as NE, nucleo_combate as NC
 from . import alivio_actividades as AA
@@ -180,6 +180,7 @@ class Extras:
             return
         botin = random.randint(5, 70)
         p._atraco_pagado = True
+        karma_vidas.registrar(self, acto="robo")
         self.hon_negro(botin)
         self.dar_dinero(botin)
         self.decir(tr('El peatón te da la cartera: {botin} euros, y sale corriendo.').format(botin=(botin)), True)

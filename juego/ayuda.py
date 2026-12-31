@@ -86,6 +86,7 @@ TECLAS = {
         (tr("Control X"), tr("ponerte a cubierto tras una pared o un vehículo parado, o salir. A cubierto te alcanzan mucho menos; si te mueves, sales")),
         (tr("Retroceso"), tr("tiempo lento: todo va más despacio mientras te quede concentración. Otra pulsación lo quita")),
         (tr("Punto y coma o eñe"), tr("proponer cosquillas a un adulto cercano a pie o aceptar su invitación en doce segundos")),
+        (tr("Apóstrofo"), tr("proponer una palmada de broma a otra persona adulta de confianza. Cada turno requiere permiso")),
         ("H", tr("reír con la voz del personaje. Espera a que termine la risa antes de repetir. Si todavía no está preparada, no se reproduce más tarde por sí sola")),
         ("P", tr("gritar para espantar a los peatones. De servicio como policía o con una recompensa pendiente, da el alto. La pesca tiene prioridad")),
         ("E", tr("con un arma en la mano, atracar al peatón que tengas al lado. Con los puños, intentar quitarle el arma a quien te ataca, si lo tienes a un par de metros")),

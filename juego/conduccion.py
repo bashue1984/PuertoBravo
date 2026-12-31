@@ -1,7 +1,8 @@
 """Vehículos: conducción del jugador (asistida o libre), tráfico, policía motorizada."""
 from . import impactos_urbanos as IU
 from .i18n import tr
-from . import equitacion, pasaje, barcos_calle
+from . import karma_vidas
+from . import consumibles, equitacion, pasaje, barcos_calle
 from . import puesto_fijo, retransmisiones, pacifismo, implementos_montados
 from . import espiritu_estado as espiritu
 import math
@@ -484,6 +485,7 @@ class Conduccion:
                 p.t_estado = 12
                 self.voz_persona(p, "grito", vol=1.0)
             self.cm_suceso("robo_coche", v.x, v.y)
+            karma_vidas.registrar(self, acto="robo")
             self.delito(2, tr("robo de vehículo con violencia"))
             v.ocupado = False
             v.en_marcha = True                                   # se lo quitas a su conductor: el motor sigue en marcha (issue 61)
@@ -540,15 +542,15 @@ class Conduccion:
         if f["t"] <= 0:
             f["canal"].parar()
             self.forzando = None
+            if f["ganzua"] and not consumibles.usar(self, "ganzua"):
+                return
             v.cerrado = False
-            if f["ganzua"]:
-                self.j.objetos["ganzua"] -= 1
-            elif v.con_alarma:
+            if not f["ganzua"] and v.con_alarma:
                 v.alarma = self.son("alarma", bucle=True, xy=(v.x, v.y), ref=8, maxd=110, vol=0.8)
                 v.t_alarma = 18.0
                 self.decir(tr("¡Salta la alarma!"))
                 self.delito(1.2, tr("robo de vehículo"), siempre=bool(v.tag))
-            else:
+            elif not f["ganzua"]:
                 self.delito(0.5, tr("robo de vehículo"))
             if not v.tag and not getattr(v, "tr_guantera_tomada", False):
                 v.tr_guantera_tomada = True

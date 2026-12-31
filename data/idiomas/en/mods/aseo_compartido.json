@@ -1,0 +1,30 @@
+{
+  "textos": {
+    "Preguntar si está aquí": "Ask if they’re here",
+    "{n} contesta. «Sí, estoy en {lugar}».": "{n} answers. “Yes, I’m at {lugar}.”",
+    "{n} contesta. «Ahora no estoy en {lugar}. Podemos quedar para otro momento».": "{n} answers. “I’m away from {lugar} right now. We could meet another time.”",
+    "Primero vas al baño, aunque nadie pueda acompañarte. Elige a alguien presente. Ambos debéis estar de acuerdo.": "You use the toilet first, even if nobody can join you. Choose someone who is here. You both have to agree.",
+    "Proponer juegos de agua al empezar": "Suggest water sports first",
+    "Solo para esta visita. Si la otra persona no quiere, se omiten. Podéis ir al baño igualmente.": "For this visit only. If the other person declines, you skip the activity. You can both still use the toilet.",
+    "{n} prefiere saltarse los juegos de agua. Lo respetas y ambos vais al baño en privado.": "{n} would rather skip water sports. You respect that and both use the toilet in private.",
+    "{n} y tú aceptáis empezar con juegos de agua en privado. Os ayudáis mutuamente a ir al baño.": "You and {n} agree to start with water sports in private. You help each other take care of your bathroom needs.",
+    "{n} y tú aceptáis empezar con juegos de agua en privado. «Yo no necesito ir al baño, pero puedo ayudarte». Le devuelves el cariño con besos y caricias.": "You and {n} agree to start with water sports in private. “I don’t need the toilet, but I can help you.” You return the affection with kisses and a gentle embrace.",
+    "{n} no necesita ir al baño, pero se ofrece a ayudarte. Aceptas y le devuelves el cariño con besos y caricias.": "{n} doesn’t need the toilet but offers to help you. You accept and return the affection with kisses and a gentle embrace.",
+    "{n} y tú vais al baño en privado antes de seguir.": "You and {n} use the toilet in private before continuing.",
+    "{n} pide ayuda para encontrar un baño. Abre Baños en el inventario.": "{n} asks for help finding a toilet. Open Toilets in your inventory.",
+    "{n} personas piden ayuda para encontrar un baño. Abre Baños en el inventario.": "{n} people ask for help finding a toilet. Open Toilets in your inventory.",
+    "Peticiones de ayuda": "Requests for help",
+    "Puedes ayudar a una persona o a todo el grupo a encontrar un baño. Cada una lo usa en privado. No hace falta una cita.": "You can help one person or the whole group find a toilet. Each person has privacy. No date is required.",
+    "La petición ya no está activa.": "That request is no longer active.",
+    "Ayudas a {n} a encontrar un baño y le das privacidad.": "You help {n} find a toilet and give them some privacy.",
+    "Ayudas a {n} personas. Se turnan para usar el baño en privado.": "You help {n} people. They take turns using the toilet in private.",
+    "Activa la vida realista y el uso del baño para recibir peticiones.": "Turn on realistic life and toilet needs to receive requests.",
+    "Ayudar a todos los que están cerca ({n})": "Help everyone nearby ({n})",
+    "{n}, necesidad {g} de 100, a {m} metros": "{n}, need {g} out of 100, {m} metres away",
+    "Acércate a {n}, a {m} metros": "Move closer to {n}, {m} metres away",
+    "Puedes ayudar a quince metros o menos.": "You can help within fifteen metres.",
+    "Marcar a {n} en el GPS, a {m} metros": "Set GPS to {n}, {m} metres away",
+    "Nadie ha pedido ayuda aquí.": "Nobody here has asked for help.",
+    "Cerca: {n}": "Nearby: {n}"
+  }
+}

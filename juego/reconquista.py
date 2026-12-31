@@ -833,23 +833,30 @@ class Reconquista:
         return (tr("Sin informantes: te enteras el mismo día, si acaso por un rumor, o cuando ya han llegado."), tr("Te llega el rumor un día antes, con el barrio."),
                 tr("Chivatazo dos días antes, con la banda y el barrio."), tr("Lo sabes en cuanto lo deciden: banda, barrio, día, hora y fuerza."))[max(0, min(3, int(nivel)))]
 
-    def golpe_motivo(self, banda):
-        """Por qué no puedes dar ahora un golpe al escondite de esa banda, o vacío."""
+    def _estado_golpe(self, banda):
+        """Motivo del bloqueo y si cabe ocupar el edificio en vez de asaltarlo."""
         b = self.rec_banda(banda)
         if self.mundo.tipo != "ciudad":
-            return tr("Los escondites están en las ciudades. Ve a una.")
+            return tr("Los escondites están en las ciudades. Ve a una."), False
         if self.mision or self.trabajo or self.guerra:
-            return tr("Termina antes lo que tienes entre manos.")
-        if self.j.estrellas:
-            return tr("Con la policía detrás no es momento.")
+            return tr("Termina antes lo que tienes entre manos."), False
+        if self.j.estrellas and not self.truco("omitir_despiste"):
+            return tr("Con la policía detrás no es momento."), False
         if self.dia <= b["fuera"]:
-            return tr('{banda} está desmantelada: no hay a quién golpear.').format(banda=(banda))
+            return tr('{banda} está desmantelada: no hay a quién golpear.').format(banda=(banda)), False
         falta = int(b["golpe"]) + AJ.entero("golpe_espera") - self.dia
         if falta > 0:
-            return tr('Después del último golpe, {banda} se ha escondido bien. Tus fuentes tardarán {_dias} en dar con ellos.').format(banda=(banda), _dias=(_dias(falta)))
+            return tr('Después del último golpe, {banda} se ha escondido bien. Tus fuentes tardarán {_dias} en dar con ellos.').format(banda=(banda), _dias=(_dias(falta))), False
         if b["fuerza"] < AJ("golpe_fuerza_min"):
-            return tr('{banda} está tan deshecha que no tiene ni escondite que asaltar.').format(banda=(banda))
-        return ""
+            return tr('{banda} está tan deshecha que no tiene ni escondite que asaltar.').format(banda=(banda)), True
+        return "", False
+
+    def base_desguarnecida(self, banda):
+        return self._estado_golpe(banda)[1]
+
+    def golpe_motivo(self, banda):
+        """Por qué no puedes dar ahora un golpe al escondite de esa banda, o vacío."""
+        return self._estado_golpe(banda)[0]
 
     def empezar_golpe(self, banda):
         """Golpe preventivo: una misión corta contra el escondite de una banda que se está rehaciendo. Cada vez, de una manera."""
@@ -1077,6 +1084,8 @@ def menu_reconquista(p):
             def golpe():
                 motivo = p.golpe_motivo(nombre)
                 if motivo:
+                    if p.sis.sedes.ofrecer_base(nombre, mb, motivo):
+                        return
                     app.son("error")
                     return app.decir(motivo, True)
 

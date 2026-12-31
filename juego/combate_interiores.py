@@ -127,6 +127,14 @@ def _plano(d, campos):
             and (d[k] is None or isinstance(d[k], (str, bool, int, float)))}
 
 
+def _objeto(d):
+    """Solo la placa necesita conservar un diccionario de procedencia."""
+    f = _plano(d, _OBJETO)
+    if f.get("tipo") == "placa_policia" and isinstance(d.get("tag"), dict):
+        f["tag"] = _plano(d["tag"], ("agente", "g", "culpa"))
+    return f
+
+
 def guardar(p):
     """Solo objetos ya existentes y sus efectos; nunca guarda una segunda persona."""
     if not local(p) or not getattr(p, "_combates_interiores", None):
@@ -313,7 +321,7 @@ class Escena:
     pausa_mundo = False
     _recinto_control = True
 
-    def __init__(self, p, lugar, guardado=None):
+    def __init__(self, p, lugar, guardado=None, *, plano=None):
         self.p, self.app, self.l = p, p.app, lugar
         self.mundo = Recinto(p.mundo, lugar)
         self.posiciones = {}
@@ -333,14 +341,17 @@ class Escena:
         self.terminada = False
         self.control = CR.Control(self)
         p.sis.interiores_fisicos.iniciar(self, guardado)
+        if plano is not None:
+            # No recortar las coordenadas del módulo al rectángulo de una sala genérica.
+            self.mundo.plano = plano
         d = guardado if isinstance(guardado, dict) else {}
         for fila in d.get("objetos", []) if isinstance(d.get("objetos", []), list) else []:
-            if not isinstance(fila, dict) or fila.get("tipo") not in ("dinero", "municion", "arma", "valor"):
+            if not isinstance(fila, dict) or fila.get("tipo") not in ("dinero", "municion", "arma", "valor", "placa_policia"):
                 continue
-            f = _plano(fila, _OBJETO)
+            f = _objeto(fila)
             if not all(isinstance(f.get(k), (int, float)) and math.isfinite(f[k]) for k in ("x", "y")):
                 continue
-            o = Objeto(f["tipo"], str(f.get("nombre", "")), *self.mundo.punto_libre(f["x"], f["y"]))
+            o = Objeto(f["tipo"], str(f.get("nombre", "")), f["x"], f["y"])
             o.__dict__.update(f)
             o.x, o.y = self.mundo.punto_libre(o.x, o.y)
             self.objetos.append(o)
@@ -416,7 +427,7 @@ class Escena:
         self.app.decir(tr("Combate en {lugar}. {n} personas presentes. Q apunta; Espacio ataca a pie y Control desde el vehículo. I abre el inventario. Escape vuelve al menú del edificio.").format(lugar=self.l.nombre, n=sum(not q.muerto for q in self.gente + self.visitantes)), True)
 
     def a_dict(self):
-        return {"objetos": [_plano(o.__dict__, _OBJETO) for o in self.objetos if not getattr(o, "recogido", False)],
+        return {"objetos": [_objeto(o.__dict__) for o in self.objetos if not getattr(o, "recogido", False)],
                 "explosiones": [_plano(e, _EXPLOSION) for e in self.explosiones],
                 "fuegos": [_plano(f, _FUEGO) for f in self.fuegos],
                 **self.p.sis.interiores_fisicos.guardar_posiciones(self)}
@@ -493,6 +504,9 @@ class Escena:
     def restaurar(self):
         if self._contexto is None:
             return
+        placa = RR.placa(getattr(self.p, "_seleccion_explicita", None))
+        if placa is not None:
+            RR.comprobar_placa(self, placa)
         anterior, cuerpos, pose, v, vp = self._contexto
         self._contexto = None
         p, j = self.p, self.p.j
@@ -564,7 +578,7 @@ class Escena:
         self.paseo.detener()
         self.destino = z
         self._radar, self._indice = [], -1
-        if (self._eleccion or {}).get("origen") == "tab":
+        if (self._eleccion or {}).get("origen") == "tab" or RR.placa(self._eleccion) is not None:
             self._eleccion = self.objetivo = None
 
     def cancelar_destino(self):
@@ -600,6 +614,8 @@ class Escena:
             else:
                 EE.avisar(self)
             return
+        if k == pygame.K_F6:
+            return RR.categoria(self, -1 if getattr(ev, "mod", 0) & pygame.KMOD_SHIFT else 1)
         if k == pygame.K_TAB:
             with self.contexto():
                 return RR.recorrer(self, -1 if getattr(ev, "mod", 0) & pygame.KMOD_SHIFT else 1)
@@ -619,6 +635,8 @@ class Escena:
                 return
             if k in (pygame.K_a, pygame.K_d, pygame.K_x, pygame.K_s):
                 return  # La visita nunca pone en marcha el motor ni cambia el modo de vuelo.
+        if k in (pygame.K_RETURN, pygame.K_KP_ENTER) and PR.recoger_placa(self):
+            return
         if p.sis.interiores_fisicos.tecla(self, ev):
             if k == pygame.K_F1:
                 self.app.decir(RR.ayuda() + (" " + PR.ayuda() if PR.vigente(self) else ""))
@@ -630,13 +648,14 @@ class Escena:
             self.app.decir(tr("Las flechas mueven a pie dentro de las paredes. Q fija un objetivo; Mayúsculas Q abre las categorías con su truco local activo y, si no, incluye civiles. Espacio ataca a pie y Control desde el vehículo. I abre todas tus pertenencias; M abre el móvil y los micrófonos de esta escena; J permite conversar con las personas presentes; E conserva las reglas normales del atraco. Intro recoge un objeto cercano. El tiempo del mundo afecta a los NPC; tus armas mantienen su tiempo. Escape vuelve al edificio. La calle y sus proyectiles esperan fuera."), True)
             self.app.decir(RR.ayuda())
             self.app.decir(tr("Punto y coma o eñe para proponer o aceptar cosquillas a pie."))
+            self.app.decir(tr("Apóstrofo para proponer una palmada de broma a pie."))
             self.app.decir(tr("H ríe y P grita a pie. Mayúsculas H conserva la rendición. En un vehículo, usa las acciones de voz de Mis vehículos."))
             return
         permitidas = {pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT, pygame.K_LSHIFT,
                       pygame.K_RSHIFT, pygame.K_SPACE, pygame.K_LCTRL, pygame.K_RCTRL, pygame.K_q,
                       pygame.K_e, pygame.K_i, pygame.K_j, pygame.K_m, pygame.K_r, pygame.K_v, pygame.K_t, pygame.K_c,
                       pygame.K_o, pygame.K_x, pygame.K_z, pygame.K_h, pygame.K_p, pygame.K_BACKSPACE,
-                      pygame.K_COMMA, pygame.K_SEMICOLON, ord("ñ"), pygame.K_HOME, pygame.K_F3, pygame.K_F7, pygame.K_F8,
+                      pygame.K_COMMA, pygame.K_SEMICOLON, pygame.K_QUOTE, ord("ñ"), pygame.K_HOME, pygame.K_F3, pygame.K_F7, pygame.K_F8,
                       pygame.K_PAGEUP, pygame.K_PAGEDOWN, pygame.K_PERIOD,
                       pygame.K_w, pygame.K_a, pygame.K_s, pygame.K_d, pygame.K_RETURN, pygame.K_KP_ENTER}
         if pygame.K_0 <= k <= pygame.K_9:
@@ -665,8 +684,9 @@ class Escena:
             else:
                 eleccion = getattr(p, "_seleccion_explicita", None)
                 p.tecla(ev)
-                if (k == pygame.K_q and self.destino and p.objetivo is not None
-                        and getattr(p, "_seleccion_explicita", None) is not eleccion):
+                nueva = getattr(p, "_seleccion_explicita", None)
+                if (k == pygame.K_q and self.destino and nueva is not eleccion
+                        and (p.objetivo is not None or RR.placa(nueva) is not None or self.destino.get("placa"))):
                     self.cancelar_destino()
 
     def actualizar(self, dt):
@@ -729,6 +749,9 @@ class Escena:
                 TM._minas(p, mundo)
                 TM._fuego(p, mundo)
             TM._recoger(p)
+            if self.objetos and self.l.id == "mf_prision" and not self.terminada:
+                from . import placas_recuperadas
+                placas_recuperadas.recoger_en_modulo(p, self)
             p.sis.posesion.vigilar()
             if self.terminada:
                 return

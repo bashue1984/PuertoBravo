@@ -1,6 +1,18 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-Gra audio z otwartym światem, po polsku, po hiszpańsku, po angielsku, po wietnamsku, po portugalsku (Brazylia), po rosyjsku i po chińsku (uproszczonym), w pełni dostępna. Wersja społecznościowa 1.8.10.11, oparta na oficjalnej wersji 1.8.10.
+Gra audio z otwartym światem, po polsku, po hiszpańsku, po angielsku, po wietnamsku, po portugalsku (Brazylia), po rosyjsku i po chińsku (uproszczonym), w pełni dostępna. Wersja społecznościowa 1.8.10.12, oparta na oficjalnej wersji 1.8.10.
 Gra się słuchem, na klawiaturze albo padzie Xbox lub PlayStation.
+
+1.8.10.12
+
+W telefonie wybierz dział ducha i reinkarnacji. Odwiedź Niebo i Piekło jako duch lub z kodami jako żyjąca osoba dorosła. Każda mapa ma dziesięć miejsc. L wybiera cel, U robi krok, J otwiera działania, a M pozwala wrócić lub odrodzić się.
+
+Poznaj dziesięć historii z pięciu tradycji i pomagaj duchom. Karma zależy od wyborów z wielu lat. Na lodowych pustkowiach Ogień Stworzenia uwalnia od dawnych długów i prowadzi do Nieba tylnymi drzwiami. Niezniszczalność chroni siłę. Boskich twarzy ani węża nie można zranić.
+
+Naciśnij I, wybierz broń, a następnie zaklęcia. Każde prawidłowe użycie dodaje pięć punktów do danego zaklęcia. Przy 100% pomyłka jest możliwa tylko z wyboru.
+
+Klawisz J pozwala wspólnie jeść, spędzać czas i zapraszać znajomych do głównej grupy. Pomagaj innym po upadkach, w kryzysie i na co dzień. Sprawdź opcje niepełnosprawności. Ulepszono związki, zbieranie odznak, przejmowanie opuszczonych baz i listę poległych.
+
+Łatwiej wejdziesz do własnej firmy. Kody automatyzują ochronę, premie i wynajem. Nieskończone zapasy nadal maleją przy sprzedaży i rozdawaniu.
 
 1.8.10.8
 

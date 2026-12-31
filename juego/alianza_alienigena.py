@@ -8,6 +8,7 @@ from . import escolta_alienigena as escolta, nave_alienigena as nave
 from .estado_infancia import en_curso as infancia_activa
 from .entidades import Persona
 from .i18n import tr
+from . import karma_vidas
 from .menus import Menu, Opcion
 
 
@@ -89,6 +90,7 @@ def rescatar(p, k):
     a = estado(p, True)
     ayuda_alienigena.decidir(p, a, "ayuda")
     a["rescatados"].append(k)
+    karma_vidas.registrar(p, acto="rescate")
     p.sis.socorro.recordar(k)
     if a.get("baliza") == k:
         a.pop("baliza")
@@ -153,6 +155,7 @@ def _entregar(p, k):
     a = estado(p, True)
     ayuda_alienigena.decidir(p, a, "captura")
     a.setdefault("entregados", []).append(k)
+    karma_vidas.registrar(p, acto="agresion")
     if a.get("baliza") == k:
         a.pop("baliza")
     a["espera"] = 0.

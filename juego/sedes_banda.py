@@ -385,18 +385,60 @@ class Sedes(Subsistema):
                     self.j.sedes.asalto = {}
         self._firma = None
 
-    def _aqui(self, l):
+    def _aqui(self, l, *, ocupacion=False):
         p = self.p
-        if (not self.activo() or not espiritu_estado.local(p) or espiritu_estado.observador(p) or not p.j.territorios
+        if (not self.activo() or not espiritu_estado.local(p) or espiritu_estado.observador(p)
                 or p.mundo.id != l.mapa or p.mundo.lugares.get(l.id) is not l or p.lugares.get(l.id) is not l):
+            return False
+        if not p.j.territorios and not ocupacion and not (self.sede_de_lugar(l) or {}).get("base_rival"):
             return False
         x, y = p.pos()
         return (x - l.x) ** 2 + (y - l.y) ** 2 <= (16 if p.j.veh else 7) ** 2
 
-    def _opcion_tomar(self, l, menu):
+    def ofrecer_base(self, banda, anterior, motivo, puerta=None):
+        """La banda ya no combate, pero su edificio puede seguir en el mapa."""
+        app = self.p.app
+        if not app.pila or app.pila[-1] is not anterior or not self.p.base_desguarnecida(banda):
+            return False
+        l = self.base_de(banda)
+        if l is None or (puerta is not None and l is not puerta):
+            return False
+        if self._aqui(l, ocupacion=True):
+            ops = self._opcion_tomar(l, lambda: aviso, anterior=anterior)
+        else:
+            marca = self.marca_base(l)
+            if not self.ficha_base(l) or not self.marca_vigente(marca):
+                return False
+
+            def guiar():
+                if not app.pila or app.pila[-1] is not aviso:
+                    return
+                app.cerrar(aviso)
+                if self.base_de(banda) is not l or not self.marca_vigente(marca):
+                    return app.decir(tr("Esta base ya no está disponible."), True)
+                self.marcar_base(l)
+
+            ops = [Opcion(tr("Marcar la entrada de la base en el GPS"), guiar,
+                          ayuda=tr("La base sigue en pie. Intenta dar el golpe en la entrada para ocuparla si la banda sigue deshecha."))]
+        if not ops:
+            return False
+        ops.append(Opcion(tr("Volver"), lambda: app.cerrar(aviso), ayuda=tr("Vuelve atrás. También sirve Escape.")))
+        aviso = Menu(app, motivo, ops)
+        app.abrir(aviso)
+        return True
+
+    def _opcion_tomar(self, l, menu, *, anterior=None):
         clave = self._clave(l.mapa, l.id)
-        ficha = self._pendientes().get(clave)
-        if not ficha or self.ficha_base(l) != ficha or not self._aqui(l):
+        pendiente = self._pendientes().get(clave)
+        ficha = pendiente or (self.ficha_base(l) if anterior is not None else None)
+        jugador, banda = self.j, l.d.get("banda")
+
+        def disponible():
+            return (self.j is jugador and self._aqui(l, ocupacion=True) and self.ficha_base(l) == ficha
+                    and self._pendientes().get(clave) is pendiente
+                    and (anterior is None or (self.base_de(banda) is l and self.marca_vigente(self.marca_base(l))
+                                              and self.p.base_desguarnecida(banda))))
+        if not ficha or not disponible():
             return []
         d = self.def_tipo("piso_franco")
         if not d:
@@ -404,9 +446,14 @@ class Sedes(Subsistema):
         app = self.p.app
 
         def tomar():
-            if (not app.pila or app.pila[-1] is not menu() or not self._aqui(l) or self._pendientes().get(clave) is not ficha
-                    or self.ficha_base(l) != ficha):
+            if not app.pila or app.pila[-1] is not menu():
                 return
+            if anterior is not None and (len(app.pila) < 2 or app.pila[-2] is not anterior):
+                return
+            if not disponible() or (pendiente is None and not self.ganar_base(ficha)):
+                if anterior is not None:
+                    app.cerrar(menu())
+                return app.decir(tr("Esta base ya no está disponible."), True)
             self._migrar()
             uid = max([int(x.get("uid", 0)) for x in self.lista()] + [0]) + 1
             lid = PREFIJO + str(uid)
@@ -417,8 +464,13 @@ class Sedes(Subsistema):
             self.p.bp()["sede"] = max(self.lista(), key=lambda x: int(self.def_tipo(x["tipo"]).get("plazas", 0)))["tipo"]
             self.colocar(forzar=True)
             app.cerrar(menu())
+            if anterior is not None:
+                app.cerrar(anterior)
             self.menu_lugar(self.p, self.p.lugares[lid])
 
+        if anterior is not None:
+            return [Opcion(tr("Ocupar esta base sin combatir. {n} plazas, {e} euros cada medianoche").format(n=d["plazas"], e=d["mantenimiento"]),
+                           tomar, ayuda=tr("Te quedas con el edificio, sin conquistar el barrio ni cobrar por un asalto. Dentro puedes convertirlo en base militar."))]
         return [Opcion(tr("Convertir esta base en sede de tu banda. {n} plazas, {e} euros cada medianoche").format(n=d["plazas"], e=d["mantenimiento"]),
                        tomar, ayuda=tr("Ocupa este edificio como piso franco sin pagar la compra. Puedes convertirlo en base militar desde dentro."))]
 
@@ -632,7 +684,7 @@ class Sedes(Subsistema):
                     self._firma = None
                 self.colocar()
             if (getattr(getattr(self.p, "mundo", None), "id", None) in puesto_fijo.PUBLICOS
-                    or (self.activo() and getattr(self.j, "territorios", None))):
+                    or (self.activo() and (getattr(self.j, "territorios", None) or self.lista()))):
                 puesto_fijo.actualizar(self.p)
         st = self.j.sedes
         if st.asalto and self.activo():
@@ -822,8 +874,17 @@ class Sedes(Subsistema):
                 ops.append(puesto_fijo.opcion(p, l.d, lambda: mm, lambda: p.j is jugador and self._aqui(l)))
             if hasattr(p, "golpe_motivo"):
                 motivo = p.golpe_motivo(banda)
+
+                def golpear():
+                    impedimento = p.golpe_motivo(banda)
+                    if not impedimento:
+                        app.cerrar(mm)
+                        p.empezar_golpe(banda)
+                    elif not self.ofrecer_base(banda, mm, impedimento, puerta=l):
+                        app.decir(impedimento, True)
+
                 ops.append(Opcion(tr("Dar un golpe a la base de {b}").format(b=banda) + (". " + motivo if motivo else ""),
-                                  (lambda: (app.cerrar(mm), p.empezar_golpe(banda))) if not motivo else (lambda: app.decir(motivo, True)),
+                                  golpear,
                                   ayuda=tr("El golpe preventivo de la reconquista: debilita a la banda. Va a por ellos aquí, a su base.")))
             ops.append(Opcion(tr("Volver"), lambda: app.cerrar(mm), ayuda=tr("Vuelve atrás. También sirve Escape.")))
             mm = Menu(app, l.nombre, ops)

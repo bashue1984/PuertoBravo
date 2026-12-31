@@ -66,13 +66,14 @@ class Noche:
         self.ritmo = ritmo_de(nombre, p.dia)
         self.habitual = habitual if habitual in RITMOS else None
         self.paso = 0
+        self.paso_beso = -1
         self.puntos = 0.0
         self.maximo = 0.0
         self.espera = False            # te ha pedido que pares: lo siguiente decide mucho
         self.menu = None
 
-    def empezar(self):
-        self._mostrar(f"{self.donde.capitalize()}. ")
+    def empezar(self, apertura=""):
+        self._mostrar(apertura + f"{self.donde.capitalize()}. ")
 
     def _mostrar(self, antes=""):
         from .menus import Menu, Opcion
@@ -91,10 +92,19 @@ class Noche:
             texto, opciones = self.momentos[self.paso]
             titulo = antes + texto.replace("{n}", n)
             ops = [Opcion(t, (lambda r=r, d=d: self._elegir(r, d)), ayuda=tr("No hay una respuesta correcta para todo el mundo: fíjate en cómo responde.")) for t, r, d in opciones]
+            # Se puede corresponder más tarde sin saltarse la pregunta del momento.
+            if (self.paso or self.privada) and self.paso_beso != self.paso and not any(o.texto == tr("Darle un beso") for o in ops):
+                ops.append(Opcion(tr("Darle un beso"), self._beso))
             if self.privada:
                 ops.append(Opcion(tr("Pedir una pausa"), self._pausa, ayuda=tr("Os apartáis un momento. Podéis volver cuando estéis listos o dejarlo aquí, sin que pase nada.")))
         self.menu = Menu(self.app, titulo, ops, escapable=False)
         self.app.abrir(self.menu)
+
+    def _beso(self):
+        if self.espera or self.paso_beso == self.paso or not self.app.pila or self.app.pila[-1] is not self.menu:
+            return
+        self.paso_beso = self.paso
+        self._mostrar(tr("Le das un beso. {n} sonríe y te lo devuelve.").format(n=self.nombre) + " ")
 
     def _elegir(self, ritmo, dice):
         n = self.nombre

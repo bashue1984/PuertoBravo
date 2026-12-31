@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "Conservar las placas encontradas": "保留捡到的警徽",
+    "Impide que los policías y guardias de tu núcleo devuelvan automáticamente las placas encontradas. Aún puedes entregarlas en persona. Solo sin conexión.": "核心帮派中的警察和狱警不会自动交还你捡到的警徽，也不会捡起监狱地上的警徽。你仍可亲自上交。仅限离线模式。",
+    "Consumibles infinitos": "无限消耗品",
+    "Usar ganzúas, botiquines, preservativos y otros consumibles no reduce las existencias. Necesitas tenerlos. Vender, regalar y transferir sí los descuenta. Se activa por defecto al combinar la mochila sin límite y conservar el inventario al ser detenido.": "使用开锁器、急救包、安全套等消耗品时，数量不会减少。你必须先拥有这些物品。出售、赠送和转交物品仍会扣除相应数量。同时开启无限背包容量和被捕时保留物品这两项设置后，此功能默认开启。",
+    "Comprar seguridad completa automáticamente": "自动购买全套安保服务",
+    "Por defecto con las mejoras automáticas. Instala alarma, cámaras y guardia en tus casas y negocios y los muebles de seguridad en casa. Descuenta lo instalado y cobra en efectivo. La cuota se paga cada medianoche. Desactivarlo no cancela los contratos.": "开启自动升级时默认启用。为住宅和商铺购买警报器、摄像头和夜间安保服务，并为住宅添置安保设施。已安装的设备可抵扣费用，差额用现金支付。每天午夜收取服务费。关闭此选项不会取消现有合同。",
+    "Mantener el ánimo de la plantilla en 100 con pagas extra": "发放奖金使员工士气保持在100",
+    "Por defecto con las mejoras automáticas. Paga en efectivo solo a quienes estén por debajo de 100 hasta que lleguen a 100. Si baja el ánimo, vuelve a pagar. Sin dinero suficiente, espera.": "开启自动升级时默认启用。只向士气低于100的员工发放现金奖金，直到士气达到100。士气下降后会再次发放。现金不足时暂停发放。",
+    "Alquilar automáticamente todas las casas disponibles": "自动出租所有可出租的住宅",
+    "Incluye la última vivienda libre. Conservas la tienda de campaña y las viviendas de la historia, incluida la de la abuela. Espera si vives con tu pareja, usas el garaje o tienes una casa rural abierta. Desactívalo antes de recuperar una casa.": "包括最后一套空置住宅。保留帐篷和剧情住宅，包括奶奶家。跳过与伴侣同住的住宅、正在使用的车库和营业中的乡村旅馆。收回住宅前请先关闭此选项。",
+    "Banda de una sola persona": "单人乐队",
+    "Toca todos los instrumentos de tu grupo a la vez. Solo sin conexión.": "同时演奏乐队的所有乐器。仅限离线模式。",
+    "Sin vertedero": "零填埋",
+    "Separa los residuos para reciclaje y compostaje. Cada carga desviada del vertedero mejora tu prestigio. El centro puede recuperar lo ya enterrado. Requiere la recogida selectiva. Solo sin conexión.": "将垃圾分类回收或制成堆肥。每减少一车送往填埋场的垃圾，你的声望就会提高。回收中心也可以回收已填埋的垃圾。需要开启垃圾分类收集。仅限离线模式。"
+  }
+}

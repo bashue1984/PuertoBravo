@@ -1,0 +1,24 @@
+{
+  "textos": {
+    "Discapacidades físicas y mentales": "Körperliche und psychische Behinderungen",
+    "Con vida realista, tú y los demás podéis tener una discapacidad desde el nacimiento o adquirirla más adelante. Desactivar esta opción suspende los efectos sin borrar el progreso.": "Im realistischen Leben können du und andere Menschen von Geburt an eine Behinderung haben oder später eine bekommen. Beim Ausschalten pausieren die Auswirkungen und dein Fortschritt bleibt erhalten.",
+    "Partidas nuevas sin discapacidad física": "Neue Spiele ohne körperliche Behinderung",
+    "Con Permitir trucos, activa la protección física antes de nacer o de empezar como adulto. Marca la partida nueva con trucos y desactiva sus logros. No cambia la partida en curso ni las guardadas.": "Ist „Cheats erlauben“ aktiv, greift der Schutz gegen körperliche Behinderungen schon vor der Geburt oder beim Start als erwachsene Person. Das neue Spiel wird als Spiel mit Cheats markiert und Erfolge sind darin deaktiviert. Laufende und gespeicherte Spiele bleiben unverändert.",
+    "Partidas nuevas sin discapacidad mental": "Neue Spiele ohne psychische Behinderung",
+    "Con Permitir trucos, activa la protección mental antes de nacer o de empezar como adulto. Marca la partida nueva con trucos y desactiva sus logros. No cambia la partida en curso ni las guardadas.": "Ist „Cheats erlauben“ aktiv, greift der Schutz gegen psychische Behinderungen schon vor der Geburt oder beim Start als erwachsene Person. Das neue Spiel wird als Spiel mit Cheats markiert und Erfolge sind darin deaktiviert. Laufende und gespeicherte Spiele bleiben unverändert.",
+    "Protección contra discapacidades físicas": "Schutz gegen körperliche Behinderungen",
+    "Solo para tu personaje. Evita nuevas discapacidades físicas y suspende los efectos de las que ya tengas sin borrar el progreso. Para activarlo antes de nacer, ve a Opciones, Trucos.": "Nur für deine Figur. Verhindert neue körperliche Behinderungen und pausiert die Auswirkungen bestehender, ohne den Fortschritt zu löschen. Zum Aktivieren vor der Geburt gehe zu Optionen, Cheats.",
+    "Protección contra discapacidades mentales": "Schutz gegen psychische Behinderungen",
+    "Solo para tu personaje. Evita nuevas discapacidades mentales y suspende los efectos de las que ya tengas sin borrar el progreso. Para activarlo antes de nacer, ve a Opciones, Trucos.": "Nur für deine Figur. Verhindert neue psychische Behinderungen und pausiert die Auswirkungen bestehender, ohne den Fortschritt zu löschen. Zum Aktivieren vor der Geburt gehe zu Optionen, Cheats.",
+    "Peticiones de apoyo emocional": "Bitten um seelischen Beistand",
+    "En la calle y dentro de edificios, alguien puede gritar o hablar a fragmentos. Abre Peticiones de ayuda en el inventario para buscar atención profesional o rezar las oraciones de la Estrella.": "Auf der Straße und in Gebäuden kann jemand schreien oder nur Satzfragmente hervorbringen. Öffne im Inventar „Hilfegesuche“, um professionelle Hilfe zu holen oder die Gebete des Sterns zu sprechen.",
+    "Espíritus hostiles": "Feindselige Geister",
+    "Un espíritu puede intentar controlar a alguien y obligarle a atacar. Es independiente de la salud mental. Puedes interrumpirlo desde Peticiones de ayuda. No ocurre en modo pacifista.": "Ein Geist kann versuchen, die Kontrolle über eine Person zu übernehmen und sie zum Angriff zu zwingen. Das ist unabhängig von ihrer psychischen Gesundheit. Unter „Hilfegesuche“ kannst du eingreifen. Im pazifistischen Modus kommt das nicht vor.",
+    "Intervención de las rondas en las peticiones de ayuda": "Eingreifen von Patrouillen bei Hilfegesuchen",
+    "Durante una guerra religiosa activa, una ronda inquisitorial o una brigada del sanatorio puede interferir en una consulta. Puedes pedir una revisión independiente.": "Während eines Religionskriegs kann eine Inquisitionspatrouille oder eine Einheit des Sanatoriums eine Beratung stören. Du kannst eine unabhängige Überprüfung beantragen.",
+    "Caídas y torceduras al caminar": "Stürze und Verstauchungen beim Gehen",
+    "Los peatones pueden sufrir caídas y torceduras. Desactivar esta opción evita nuevos accidentes al caminar. Puedes seguir ayudando a quienes ya se lesionaron.": "Fußgänger können stürzen oder sich etwas verstauchen. Schaltest du diese Option aus, passieren beim Gehen keine neuen Unfälle. Bereits Verletzten kannst du weiterhin helfen.",
+    "Avisos de peticiones de ayuda": "Hinweise auf Hilfegesuche",
+    "Anuncia las peticiones cercanas y los encuentros de apoyo. Aunque desactives los avisos, puedes consultar Peticiones de ayuda en el inventario.": "Kündigt Hilfegesuche in der Nähe und Begegnungen an, bei denen du helfen kannst. Auch ohne diese Hinweise kannst du im Inventar „Hilfegesuche“ aufrufen."
+  }
+}

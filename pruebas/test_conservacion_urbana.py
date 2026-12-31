@@ -2,9 +2,30 @@
 from ayudas import elegir, al_juego
 from juego import conservacion_urbana as CU, menus_partidas as MP, menus_trucos as MT, trucos as T
 from juego import menus_alcaldia as MA, menus_conservacion as MC
+from juego.combate_interiores import Recinto
 from juego import estado_redes as ER, redes_urbanas as R, servicios_urbanos as SU
 from pruebas.test_182_trucos import _partida
 from pruebas.test_184_alcalde import _alcalde, _partida as candidato, PB
+from pruebas.test_navegacion_interiores import colocar
+
+
+def test_viales_e_inmuebles_desde_plantas_permanentes(robot):
+    p = _partida(robot)
+    entrada = colocar(p, "lyons_entrada")
+    ciudad = p.mundo
+    viales, inmuebles = list(CU.viales(p)), CU.inmuebles(p)
+    assert viales and inmuebles
+    punto = ER.punto(p, "linea")
+    p.mundo = Recinto(ciudad, entrada)
+    assert CU._exterior(p) is ciudad and ER.punto(p, "linea", exterior=True) == punto
+    p.mundo = ciudad
+    for ident in ("lyons_wimpy", "lyons_comedor"):
+        lugar = colocar(p, ident)
+        planta = p.mundo
+        assert planta.tipo == "interior" and planta.localidad == ciudad.id
+        assert list(CU.viales(p)) == viales and CU.inmuebles(p) == inmuebles
+        assert ER.punto(p, "linea", exterior=True) == punto
+        assert p.mundo is planta and p.pos() == (lugar.x, lugar.y)
 
 
 def test_un_billon_efectivo_y_guardado(robot):

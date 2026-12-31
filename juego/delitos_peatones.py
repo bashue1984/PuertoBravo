@@ -40,8 +40,12 @@ def _calle(p):
 
 
 def protegido(p, q):
+    return nucleo_estado.estate(p, q) or por_edad_o_familia(p, q)
+
+
+def por_edad_o_familia(p, q):
     ficha = getattr(q, "ficha", None) or {}
-    return (familia_cuidados.protegido(p, q) or nucleo_estado.estate(p, q)
+    return (familia_cuidados.protegido(p, q)
             or trucos_robo._entero(getattr(q, "edad", 18)) < 18
             or trucos_robo._entero(ficha.get("edad", 18)) < 18 or not ciclo_vida.adulto(p, q))
 

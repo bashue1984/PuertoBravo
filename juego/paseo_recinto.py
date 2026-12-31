@@ -3,7 +3,7 @@ import math
 
 import pygame
 
-from . import movimiento_modos as MM, vehicle_conversion
+from . import movimiento_modos as MM, radar_recinto as RR, vehicle_conversion
 from .i18n import tr
 
 
@@ -19,6 +19,42 @@ def vigente(s):
     return (s.mundo.plano is not None and not getattr(s, "a_bordo", False)
             and MM.controlador(s.p) is s and s.control_valido() and s.control.host is None
             and s.p.j.salud > 0 and not s.p.transicion and vehicle_conversion.local(s.p))
+
+
+def _saltar_placa(s, o):
+    p = s.p
+    if not s.mundo.transitable(o.x, o.y) or not s.paso_permitido(o.y):
+        return False
+    s.poner_pose_control(o.x, o.y, s.rumbo)
+    if p.j.veh is not None:
+        p.j.veh.x, p.j.veh.y = o.x, o.y
+    s.cancelar_destino()
+    p.app.mez.situar_oyente(o.x, o.y, s.rumbo)
+    p.trucos_usar()
+    p.son("teletransporte", cat="interfaz")
+    return True
+
+
+def recoger_placa(s, puerta=False):
+    """Intro da preferencia a la placa elegida. En una cancela permite recogerla antes de salir."""
+    o = RR.placa(s._eleccion)
+    if o is None and puerta and not s._eleccion:
+        o = min((a for a in s.objetos if a.tipo == "placa_policia" and not getattr(a, "recogido", False)
+                 and a.dist(*s.xy) < 3), key=lambda a: a.dist(*s.xy), default=None)
+    if o is None or not vigente(s):
+        return False
+    p = s.p
+    with s.contexto():
+        if s._eleccion and not RR.comprobar_placa(s, o):
+            p.decir(tr("No hay objetos a tu alcance."), True)
+        elif o.dist(*p.pos()) < 3:
+            if s.paso_permitido(o.y):
+                p.recoger(o)
+        elif not p.truco("teletransporte_u"):
+            p.decir(tr("No hay objetos a tu alcance.") + " " + p.situar(o.x, o.y, o.nombre), True)
+        elif _saltar_placa(s, o):
+            p.recoger(o)
+    return True
 
 
 class Paseo:
@@ -75,6 +111,10 @@ class Paseo:
         s = self.s
         if not self.activo or not vigente(s):
             return None
+        o = (s.destino or {}).get("placa")
+        if o is not None and (RR.placa(s._eleccion) is not o or o not in s.objetos or getattr(o, "recogido", False)):
+            s.cancelar_destino()
+            return None
         if not s.destino or MM.entrada(s.p, s.app.teclas) & MM.FLECHAS:
             self.detener(bool(s.destino))
             return None
@@ -117,7 +157,20 @@ def tecla(s, ev):
         return False
     if not vigente(s) or mod & (pygame.KMOD_CTRL | pygame.KMOD_ALT) or not getattr(ev, "nueva_pulsacion", not getattr(ev, "repeat", False)):
         return True
-    if k == pygame.K_u and not mod & pygame.KMOD_SHIFT:
+    caminar = k == pygame.K_u and not mod & pygame.KMOD_SHIFT
+    o = RR.placa(s._eleccion)
+    if o is not None:
+        with s.contexto():
+            if not RR.comprobar_placa(s, o):
+                s.p.decir(tr("No hay objetos a tu alcance."), True)
+                return True
+            if not caminar:
+                if s.p.truco("teletransporte_u") and _saltar_placa(s, o):
+                    s.p.decir(tr("Apareces en {nombre}.").format(nombre=o.nombre), True)
+                return True
+            if not s.paseo.activo:
+                s.destino = dict(id=None, nombre=o.nombre, x=o.x, y=o.y, placa=o)
+    if caminar:
         s.paseo.alternar()
     elif s.p.truco("teletransporte_u"):
         if s.destino:

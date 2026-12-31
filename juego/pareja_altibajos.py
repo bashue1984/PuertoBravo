@@ -28,7 +28,7 @@ lo suyo, en j.pareja_viva. Los números, los climas, los temperamentos y los suc
 import random
 import zlib
 
-from . import relaciones_comun as RC
+from . import relaciones_comun as RC, amistades, nucleo_estado as NE
 from .ajustes import Ajustes
 from .formato import euros
 from .gente import nombres
@@ -293,6 +293,9 @@ class ParejaAltibajos(Subsistema):
         t = temperamento_de(p, pers)
         cl = self.clima(pid)
         if a is not None and a.get("decidir"):
+            if amistades.miembro_nucleo(p, pid):
+                avisos.append(self.descubrir(pid, pers, "cuenta"))
+                return
             self.empujar(pid, -AJ("decidir_chispa"))             # mientras no decides, pesa
             return
         if a is None:
@@ -324,11 +327,30 @@ class ParejaAltibajos(Subsistema):
             avisos.append(self.descubrir(pid, pers, "cuenta"))
         elif self.azar.random() * 100 < AJ("pista_pct") * convive / discreto:
             a["pistas"] = int(_n(a.get("pistas"), 0)) + 1
+            if amistades.miembro_nucleo(p, pid):
+                return
             p.son("animo_baja", cat="interfaz", vol=0.5)
             avisos.append(RC.frase(AJ.lista("frases_pista"), pers, rng=self.azar))
-        elif a.get("sigue") and cl["id"] in _MALOS and self.azar.random() * 100 < AJ("se_va_pct"):
+        elif a.get("sigue") and cl["id"] in _MALOS and not amistades.miembro_nucleo(p, pid) and self.azar.random() * 100 < AJ("se_va_pct"):
             del self.st.aventuras[pid]
             RC.te_deja(p, pid, RC.frase(AJ.lista("frases_se_va"), pers, rng=self.azar, otro=a.get("otro", "")))
+
+    def _recordar(self, miembro, pers, a):
+        """Solo la aventura descubierta y los matrimonios existentes. El nombre no crea un contacto."""
+        nombre = pers["nombre"]
+        quien = a.get("otro") or tr("otra persona")
+        miembros = NE.miembros(self.p)
+        for boda in self.p.sis.nucleo.estado().get("matrimonios", ()):
+            if not isinstance(boda, dict) or miembro["id"] not in (boda.get("a"), boda.get("b")):
+                continue
+            clave = boda.get("b") if boda.get("a") == miembro["id"] else boda.get("a")
+            testigo = miembros.get(clave) if isinstance(clave, str) else None
+            if (isinstance(testigo, dict) and testigo.get("id") == clave and testigo is not miembro
+                    and testigo.get("nombre") and not testigo.get("vida", {}).get("muerto")):
+                return tr("{testigo} le recuerda a {nombre} que puede invitar a {quien} al núcleo. La decisión de unirse es de {quien}.").format(
+                    testigo=testigo["nombre"], nombre=nombre, quien=quien)
+        return tr("Le recuerdas a {nombre} que puede invitar a {quien} al núcleo. La decisión de unirse es de {quien}.").format(
+            nombre=nombre, quien=quien)
 
     def descubrir(self, pid, pers, como):
         """Te enteras. Devuelve lo que se dice: cómo, y que lo decides en su ficha."""
@@ -336,6 +358,12 @@ class ParejaAltibajos(Subsistema):
         a = self.aventura(pid)
         if a is None:
             return ""
+        miembro = amistades.miembro_nucleo(p, pid)
+        if miembro:
+            self.st.aventuras.pop(pid, None)
+            if isinstance(self.st.detective, dict) and self.st.detective.get("pid") == pid:
+                self.st.detective = {}
+            return self._recordar(miembro, pers, a)
         a.update(sabida=True, decidir=True, como=como)
         e = self.estado(pid)
         e["chispa"] = min(_n(e.get("chispa"), 50), AJ("descubrir_chispa"))
@@ -386,6 +414,11 @@ class ParejaAltibajos(Subsistema):
     def decidir(self, pid, pers, que):
         """Perdonarle, pedirle tiempo o dejarlo."""
         p, j = self.p, self.j
+        if amistades.miembro_nucleo(p, pid):
+            aviso = self.descubrir(pid, pers, "cuenta")
+            if aviso:
+                p.decir(aviso)
+            return
         self.st.aventuras.pop(pid, None)
         r = p.relacion(pid)
         e = self.estado(pid, r)
@@ -430,7 +463,7 @@ class ParejaAltibajos(Subsistema):
         """Para la línea de cómo va vuestra relación: «. Ahora, hay tensión entre vosotros»."""
         t = self.clima_txt(pid)
         a = self.aventura(pid) if self.j.pareja == pid else None
-        if a is not None and a.get("decidir"):
+        if a is not None and a.get("decidir") and not amistades.miembro_nucleo(self.p, pid):
             t = (t + ". " if t else "") + RC.frase([tr("Sabes que ha estado con {otro}, y aún no has decidido qué hacer")], self.p.persona_social(pid), otro=a.get("otro", ""))
             return ". " + t
         return (". " + tr("Ahora, {clima}").format(clima=t)) if t else ""
@@ -447,7 +480,7 @@ class ParejaAltibajos(Subsistema):
                 app.decir(texto, True)
             refrescar()
         a = self.aventura(pid)
-        if a is not None and a.get("decidir"):
+        if a is not None and a.get("decidir") and not amistades.miembro_nucleo(p, pid):
             def menu():
                 def elige(que):
                     def g():

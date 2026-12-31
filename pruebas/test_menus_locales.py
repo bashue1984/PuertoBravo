@@ -55,6 +55,8 @@ def test_persona_social_conserva_posicion_y_accion_con_varias_ampliaciones(robot
     p = robot.nueva_partida()
     p.cfg["adultos"], p.cfg["pareja_familiar"] = adultos, True
     l = p.lugares["chiringuito"]
+    nombre = p.persona_social("lucia")["nombre"]
+    fila = f"{nombre} está aquí: acercarte a hablar"
     p.teletransportar(l.x, l.y)
     menus_juego.lugar(p, l)
     m = p.app.pila[-1]
@@ -62,15 +64,15 @@ def test_persona_social_conserva_posicion_y_accion_con_varias_ampliaciones(robot
     for _ in range(3):
         m.refrescar(False)
         textos = [o.texto for o in m.opciones]
-        assert sum(t.startswith("Lucía está aquí") for t in textos) == 1
+        assert textos.count(fila) == 1
         if adultos:
-            assert textos[0].startswith("Lucía está aquí")
+            assert textos[0] == fila
         else:
-            assert not textos[0].startswith("Lucía")
-            assert any(t.startswith("Lucía está aquí") for t in textos[-4:])
-    m.i = next(i for i, o in enumerate(m.opciones) if o.texto.startswith("Lucía está aquí"))
+            assert textos[0] != fila
+            assert fila in textos[-4:]
+    m.i = textos.index(fila)
     robot.tecla(pygame.K_RETURN)
-    assert p.app.pila[-1].titulo == "Lucía"
+    assert p.app.pila[-1].titulo == nombre
 
 
 @pytest.mark.parametrize("idioma", ["es", "en"])

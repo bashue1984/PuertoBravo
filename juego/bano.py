@@ -179,7 +179,7 @@ class Bano(Subsistema):
         from . import servicios_calle
         if not self.tiene(l):
             return []
-        menu = servicios_calle.opciones(self.p) if getattr(self.p, "_local", None) is l else []
+        menu = servicios_calle.opciones(self.p) if servicios_calle.local_de_visita(self.p) is l else []
         if not activo(self.p) or self.j.bano.ganas < 1:
             return menu
         euros = self.precio(l)

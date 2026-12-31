@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "Conservar las placas encontradas": "Giữ lại phù hiệu nhặt được",
+    "Impide que los policías y guardias de tu núcleo devuelvan automáticamente las placas encontradas. Aún puedes entregarlas en persona. Solo sin conexión.": "Ngăn cảnh sát và quản giáo trong nhóm nòng cốt tự động nộp lại phù hiệu bạn tìm thấy hoặc nhặt phù hiệu trên sàn nhà tù. Bạn vẫn có thể tự nộp. Chỉ dùng khi chơi ngoại tuyến.",
+    "Consumibles infinitos": "Vật phẩm tiêu hao vô hạn",
+    "Usar ganzúas, botiquines, preservativos y otros consumibles no reduce las existencias. Necesitas tenerlos. Vender, regalar y transferir sí los descuenta. Se activa por defecto al combinar la mochila sin límite y conservar el inventario al ser detenido.": "Sử dụng dụng cụ mở khóa, bộ sơ cứu, bao cao su và các vật phẩm tiêu hao khác mà không giảm số lượng. Bạn phải có sẵn các vật phẩm này. Bán, tặng và chuyển cho người khác vẫn làm giảm số lượng. Mặc định bật khi ba lô có sức chứa vô hạn và bạn được giữ đồ khi bị bắt.",
+    "Comprar seguridad completa automáticamente": "Tự động mua trọn gói an ninh",
+    "Por defecto con las mejoras automáticas. Instala alarma, cámaras y guardia en tus casas y negocios y los muebles de seguridad en casa. Descuenta lo instalado y cobra en efectivo. La cuota se paga cada medianoche. Desactivarlo no cancela los contratos.": "Mặc định bật cùng với nâng cấp tự động. Mua thiết bị báo động, camera và dịch vụ bảo vệ ban đêm cho nhà và cơ sở kinh doanh, cùng các thiết bị an ninh bổ sung cho nhà ở. Giá trị thiết bị đã lắp được trừ vào tổng tiền. Phần còn lại thanh toán bằng tiền mặt. Phí được thu vào nửa đêm. Tắt tùy chọn này không hủy hợp đồng hiện có.",
+    "Mantener el ánimo de la plantilla en 100 con pagas extra": "Giữ tinh thần nhân viên ở mức 100 bằng tiền thưởng",
+    "Por defecto con las mejoras automáticas. Paga en efectivo solo a quienes estén por debajo de 100 hasta que lleguen a 100. Si baja el ánimo, vuelve a pagar. Sin dinero suficiente, espera.": "Mặc định bật cùng với nâng cấp tự động. Chỉ thưởng tiền mặt cho nhân viên có mức tinh thần dưới 100 cho đến khi đạt 100. Nếu tinh thần giảm, tiền thưởng sẽ được trả tiếp. Tạm dừng khi không đủ tiền mặt.",
+    "Alquilar automáticamente todas las casas disponibles": "Tự động cho thuê tất cả nhà còn trống",
+    "Incluye la última vivienda libre. Conservas la tienda de campaña y las viviendas de la historia, incluida la de la abuela. Espera si vives con tu pareja, usas el garaje o tienes una casa rural abierta. Desactívalo antes de recuperar una casa.": "Bao gồm cả căn nhà trống cuối cùng. Bạn vẫn giữ lều và các nhà liên quan đến cốt truyện, kể cả nhà bà. Bỏ qua nhà ở chung với người yêu, ga ra đang dùng và nhà nghỉ đang hoạt động. Tắt tùy chọn này trước khi lấy lại nhà.",
+    "Banda de una sola persona": "Ban nhạc một người",
+    "Toca todos los instrumentos de tu grupo a la vez. Solo sin conexión.": "Chơi cùng lúc mọi nhạc cụ trong ban nhạc của bạn. Chỉ dùng khi chơi ngoại tuyến.",
+    "Sin vertedero": "Không chôn lấp rác",
+    "Separa los residuos para reciclaje y compostaje. Cada carga desviada del vertedero mejora tu prestigio. El centro puede recuperar lo ya enterrado. Requiere la recogida selectiva. Solo sin conexión.": "Phân loại rác để tái chế và ủ phân. Mỗi chuyến rác không phải đưa đi chôn lấp đều làm tăng uy tín của bạn. Trung tâm còn có thể thu hồi rác đã chôn. Cần bật thu gom rác riêng theo loại. Chỉ dùng khi chơi ngoại tuyến."
+  }
+}

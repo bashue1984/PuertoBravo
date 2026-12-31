@@ -19,23 +19,28 @@ def test_bano_invitar_al_terminar_sin_gastar_ni_forzar(robot, quien):
         buscado(p, q)
     if quien != "otra":
         p.j.estrellas = 3
-    antes = p.j.dinero, p.j.estrellas, p.j.bano.ganas, p.dia, p.reloj, q.ficha["confianza"]
+    antes = p.j.dinero, p.j.estrellas, p.dia, p.reloj, q.ficha["confianza"]
     seleccion_robo.anotar(p, q, "q")
     inventario.abrir(p)
     elegir(robot, "Baños")
+    assert p.j.bano.ganas == 70 and not p.j.stats.get("banos")
     elegir(robot, "Proponer una cita en privado")
     assert T.pendiente_de_retomar(p, q) and "despistamos" in robot.dicho() and "abrazo" in robot.dicho()
-    assert antes == (p.j.dinero, p.j.estrellas, p.j.bano.ganas, p.dia, p.reloj, q.ficha["confianza"])
+    assert antes == (p.j.dinero, p.j.estrellas, p.dia, p.reloj, q.ficha["confianza"])
+    assert p.j.bano.ganas == 0 and p.j.stats["banos"] == 1
     assert q in p.personas and not p.j.conocidos
     p.j.estrellas = 0
     justicia._estado(q, True)["puntos"] = 0
-    p.j.bano.ganas = 0
+    if quien == "ambos":
+        p.j.bano.ganas = 35
     elegir(robot, "Baños")
     elegir(robot, "Retomar la invitación")
     assert not T.pendiente_de_retomar(p, q)
+    usos = 2 if quien == "ambos" else 1
+    assert p.j.bano.ganas == 0 and p.j.stats["banos"] == usos
     robot.saltar_dialogos()
     elegir(robot, "Solo una noche")
-    assert not p.j.conocidos
+    assert not p.j.conocidos and p.j.bano.ganas == 0 and p.j.stats["banos"] == usos
 
 
 def test_propuesta_por_charla_no_cobra_hotel(robot):
@@ -45,6 +50,7 @@ def test_propuesta_por_charla_no_cobra_hotel(robot):
     menus_charla.conversar(p, q)
     elegir(robot, "Proponerle ir a un hotel")
     assert p.j.dinero == dinero and q in p.personas and T.pendiente_de_retomar(p, q)
+    assert p.j.bano.ganas == 70 and not p.j.stats.get("banos")
 
 
 @pytest.mark.parametrize("acepta", [True, False])
@@ -52,9 +58,14 @@ def test_la_otra_persona_invita_y_se_puede_rechazar(robot, acepta):
     p, q = _interes(robot, False)
     p.j.estrellas = 2
     assert T.iniciativa_npc(p, q, p.j)
+    p.j.bano.ganas = 50
+    antes = p.dia, p.reloj, p.j.dinero
     inventario.abrir(p)
     elegir(robot, "Baños")
+    assert p.j.bano.ganas == 50 and not p.j.stats.get("banos")
     elegir(robot, "Aceptar la invitación" if acepta else "Rechazar la invitación")
+    assert p.j.bano.ganas == 0 and p.j.stats["banos"] == 1
+    assert (p.dia, p.reloj, p.j.dinero) == antes
     assert T.pendiente_de_retomar(p, q) == acepta
     assert not p.j.conocidos and not T._vigente(p, q) and q in p.personas
 

@@ -1,7 +1,7 @@
 """Talleres, existencias y distribución por localidad. La tienda y la fábrica comparten cada entrega."""
 from collections import Counter
 
-from . import constructor, reservas_locales
+from . import constructor, consumibles, reservas_locales
 from . import almacen_industrial as A, estado_redes as ER, familia_cuidados, joyeria, redes_urbanas as R, vestuario
 from .formato import euros
 from .i18n import tr
@@ -235,7 +235,8 @@ def usar(p, d):
     if d["grupo"] == "intimos":
         if not adultos(p):
             return ""
-        bolsa[k] -= 1
+        if not consumibles.conservar(p):
+            bolsa[k] -= 1
         p.ha_comido(10)
         p.cambiar_animo(4)
         return tr("Disfrutas de la golosina de cacao.")

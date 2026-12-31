@@ -9,6 +9,16 @@ def _salir(app, **kw):
     app.inyectar(pygame.K_ESCAPE, pygame.KMOD_SHIFT, **kw)
 
 
+def test_un_aviso_o_nombre_no_reemplaza_volver(robot):
+    app = robot.app
+    for opcion in (Opcion("No hay nadie disponible para un encuentro aquí."), Opcion("Noticias", lambda: None),
+                   Opcion("Norma", lambda: None), Opcion("No fumar", ajuste=lambda d: None)):
+        menu = Menu(app, "Servicios", [opcion])
+        assert [o.texto for o in menu.opciones] == [opcion.texto, "Volver"]
+    atras = Opcion("No, volver", lambda: None)
+    assert Menu(app, "Pregunta", [atras]).opciones == [atras]
+
+
 def test_atras_una_capa_y_salida_hasta_la_partida(robot):
     p = _partida(robot)
     app = p.app

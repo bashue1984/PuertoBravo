@@ -26,7 +26,7 @@ p.sis.criptas; lo tuyo, en j.criptas.
 """
 import random
 
-from . import campo_lances, contenido, criptas_museo, museos
+from . import campo_lances, consumibles, contenido, criptas_museo, museos
 from .ajustes import Ajustes
 from .criptas_escena import Bajada, con_y, mayuscula
 from .formato import euros
@@ -201,10 +201,7 @@ class Criptas(Subsistema):
         return int(self.p.j.objetos.get(ident, 0) or 0)
 
     def gastar(self, ident):
-        if self.tiene(ident) <= 0:
-            return False
-        self.p.j.objetos[ident] = self.tiene(ident) - 1
-        return True
+        return consumibles.usar(self.p, ident)
 
     def permiso(self):
         """¿Bajas legalmente? (criptas_museo.py)."""

@@ -72,11 +72,20 @@ def test_en_la_protectora_al_adoptar_y_por_internet(robot):
     prot = next(l for l in p.lugares.values() if l.tipo == "protectora")
     menus_extra.protectora(p, prot)
     assert not any("comida para gato" in t for t in _textos(robot))  # sin gato no se ofrece
-    next(o for o in robot.app.pila[-1].opciones if "un gato para tu casa" in o.texto).accion()
+    menu = robot.app.pila[-1]
+    ofertas = _textos(robot)
+    menu.refrescar(False)
+    assert _textos(robot) == ofertas
+    nombre = next(t for t in ofertas if "un gato para tu casa" in t)
+    dinero = p.j.dinero
+    oferta = elegir(robot, nombre)
     assert p.j.mascotas_mas.gato and p.j.objetos[G.COMIDA] == G.AJ.entero("gato_raciones_regalo") and "raciones de su comida" in robot.dicho()
-    robot.app.pila[-1].refrescar(False)
-    menus_extra.protectora(p, prot)
+    gato = p.j.mascotas_mas.gato
+    assert robot.app.pila[-1] is menu and not any("un gato para tu casa" in t for t in _textos(robot))
     assert any(t.startswith("Ración de comida para gato") for t in _textos(robot))
+    oferta.accion()    # una oferta ya usada no vuelve a cobrar ni sustituye al gato
+    assert p.j.mascotas_mas.gato is gato and p.j.dinero == dinero - G.AJ.entero("gato_precio")
+    assert p.j.objetos[G.COMIDA] == G.AJ.entero("gato_raciones_regalo")
     assert any(o["id"] == G.COMIDA for o in p.sis.ciudad_mas.catalogo())
     assert any("comida para gato" in o.texto for o in G.opciones_inventario(p))
 

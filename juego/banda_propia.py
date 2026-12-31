@@ -664,6 +664,7 @@ class BandaPropia:
             self._bp_policia(avisos)
         if j.territorios:
             self._bp_candidatos(avisos)
+        if j.territorios or any(x.get("base_rival") for x in self.sis.sedes.lista()):
             m = self.bp_mantenimiento()
             if m:
                 bp = self.bp()

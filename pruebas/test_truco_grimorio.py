@@ -36,6 +36,7 @@ def test_interruptor_del_movil_y_recarga_sin_aprender(robot):
     assert p.trucos_marcada() and magia.aprendidos(p) == list(magia.IDS)
     robot.tecla(pygame.K_i)
     elegir(robot, "Armas")
+    elegir(robot, "Hechizos")
     elegir(robot, "Sutura de luz")
     p.j.salud = 50
     robot.tecla(pygame.K_SPACE)
@@ -115,6 +116,7 @@ def test_desactivar_trucos_invalida_ordenes_y_la_seleccion_temporal(robot):
     _poner(p, TRUCO)
     robot.tecla(pygame.K_i)
     elegir(robot, "Armas")
+    elegir(robot, "Hechizos")
     elegir_sutura = fila(p, "Sutura de luz").accion
     p.truco_alternar(TRUCO)
     elegir_sutura()

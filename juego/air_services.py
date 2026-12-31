@@ -3,6 +3,7 @@ import math
 import random
 from . import traje_sigilo_estado as TS
 from . import mundo as M, flota_local
+from . import necesidades_npc as N, recoleccion_cuerpos as R
 from .i18n import tr
 from .entidades import Vehiculo
 NEWS = 'heli_noticias'
@@ -187,6 +188,98 @@ def _hospital_parking(p, hospital):
             return (px, py)
     return None
 
+def _retirado(p, q):
+    return q is getattr(p, '_cosechando', None) or R.tomado(p, q)
+
+
+def _paciente_vigente(p, aviso, retirado=None):
+    """Las llamadas ambientales pueden no tener actor. Una baja física sí se puede retirar."""
+    if 'casualty' in aviso:
+        x, y = aviso['casualty']
+    else:
+        x, y = aviso['x'], aviso['y']
+    if aviso.setdefault('escena_medica', id(p.mundo)) != id(p.mundo):
+        return True  # La visita a un interior no cancela la atención de la calle.
+    if 'paciente' not in aviso:
+        q = getattr(p, '_cosechando', None)
+        if q is None or q.dist(x, y) > .01:
+            q = next((a for a in R.actores(p) if a.dist(x, y) <= .01 and
+                      (a.muerto or _retirado(p, a) or getattr(a, 'caos_suelo', False) or R._incapacitado(p, a))), None)
+        aviso['paciente'] = q
+    q = aviso['paciente']
+    if q is None:
+        if retirado is None or retirado.dist(x, y) > .01:
+            return True
+    elif q is not retirado and not _retirado(p, q):
+        return True
+    # El radio coincide con el de recogida. No se abandona a otra víctima del mismo suceso.
+    for otro in R.actores(p):
+        if (otro is retirado or otro.tag or otro.dist(x, y) >= 30 or getattr(otro, 'desaparecido', False)
+                or _retirado(p, otro) or N.oculto(p, otro)):
+            continue
+        if (otro.muerto or getattr(otro, 'caos_suelo', False) or R._incapacitado(p, otro)
+                or 0 < otro.salud < N.salud_referencia(p, otro)):
+            aviso['paciente'] = otro
+            return True
+    return False
+
+
+def revisar_ambulancia(p, retirado=None):
+    aviso = getattr(p, 'ambulancia', None)
+    if not aviso or aviso['estado'] == 'se_va' or _paciente_vigente(p, aviso, retirado):
+        return
+    v = aviso.get('veh')
+    if not v or v.muerto or _protected(p, v) or v.ia != 'ambulancia':
+        p.ambulancia = None
+        return
+    if v.sirena:
+        v.sirena.parar()
+        v.sirena = None
+    v.lat_obj, v.destino = 0., None
+    aviso.update(estado='se_va', limite=45.)
+
+
+def _salir(flight):
+    v = flight['veh']
+    flight.update(phase='leave', remaining=12.0, destination=(v.x + 400, v.y + 400))
+    v.ocupado = v.volando = True
+    v.alt, v.fase = (35.0, 'vuelo')
+
+
+def _revisar_vuelo(p, state, retirado=None):
+    aviso = state['medical_request']
+    if aviso and not _paciente_vigente(p, aviso, retirado):
+        state['medical_request'] = None
+    vuelo = state['flights'].get(MEDICAL)
+    if (vuelo and vuelo['phase'] in ('arrive', 'land', 'attend')
+            and not _paciente_vigente(p, vuelo, retirado)):
+        v = vuelo['veh']
+        if _protected(p, v):
+            detach(p, v)
+        elif not v.muerto and v.ardiendo < 0:
+            _salir(vuelo)
+
+
+def retirar_paciente(p, q):
+    """Interrumpe el aviso, la aproximación o la atención sin simular una cura."""
+    revisar_ambulancia(p, q)
+    state = getattr(p, '_air_services', None)
+    if state:
+        _revisar_vuelo(p, state, q)
+        p.tr_medico = state['medical_request'] or state['flights'].get(MEDICAL)
+
+
+def recoger_paciente(p, aviso):
+    """La dotación se lleva solo a la persona atendida, no a las de incidentes cercanos."""
+    q = aviso.get('paciente')
+    if (q is None or not q.muerto or q.tag or _retirado(p, q) or N.oculto(p, q)
+            or getattr(q, 'desaparecido', False) or aviso['escena_medica'] != id(p.mundo)):
+        return
+    if q in p.personas:
+        p.personas.remove(q)
+    p.sis.caidos.retirar(q)
+
+
 def alert_medical(p, x, y):
     """Claim a casualty once; caller then skips the ground ambulance dispatch."""
     if not _enabled(p, MEDICAL) or _hospital(p) is None:
@@ -209,13 +302,17 @@ def alert_medical(p, x, y):
     if p.modelos[MODELS[MEDICAL]].get('servicio_aereo') != MEDICAL:
         return False
     from .trucos import AJ
-    state['medical_request'] = {'x': float(x), 'y': float(y), 'wait': max(0., AJ('medico_espera')), 'remaining': 150.0}
+    aviso = {'x': float(x), 'y': float(y), 'wait': max(0., AJ('medico_espera')), 'remaining': 150.0}
+    if not _paciente_vigente(p, aviso):
+        return False
+    state['medical_request'] = aviso
     return True
 
 def _medical(p, dt):
     from . import necesidades_npc as NN
     from .trucos import AJ
     state = _state(p)
+    _revisar_vuelo(p, state)
     flight = state['flights'].get(MEDICAL)
     request = state['medical_request']
     if request:
@@ -243,7 +340,8 @@ def _medical(p, dt):
             return
         v = flight['veh']
         destination = p.mundo.punto_libre(request['x'], request['y'])
-        flight.update(phase='arrive', destination=destination, casualty=(request['x'], request['y']), attend=max(.1, AJ('medico_dura')))
+        flight.update(phase='arrive', destination=destination, casualty=(request['x'], request['y']),
+                      paciente=request['paciente'], escena_medica=request['escena_medica'], attend=max(.1, AJ('medico_dura')))
         v.ocupado = v.volando = True
         v.ia = MEDICAL
         v.alt, v.fase = (35.0, 'vuelo')
@@ -287,14 +385,9 @@ def _medical(p, dt):
         flight['attend'] -= dt
         if flight['attend'] <= 0:
             x, y = flight['casualty']
-            for npc in list(p.personas):
-                if npc.muerto and (not npc.tag) and not NN.oculto(p, npc) and (npc.dist(x, y) < 30):
-                    p.personas.remove(npc)
-            p.sis.caidos.atendidos(x, y)
+            recoger_paciente(p, flight)
             p.son('curar', xy=(v.x, v.y), ref=8, maxd=60)
-            flight.update(phase='leave', remaining=12.0, destination=(v.x + 400, v.y + 400))
-            v.ocupado = v.volando = True
-            v.alt, v.fase = (35.0, 'vuelo')
+            _salir(flight)
             p.decir(tr('Los sanitarios terminan y el helicóptero médico se retira.'))
             from . import trucos_mundo as TM
             TM.noticia(p, 'noticias_medico', barrio=p.mundo.barrio(x, y)['nombre'])

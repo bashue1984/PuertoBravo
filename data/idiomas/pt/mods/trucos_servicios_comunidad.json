@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "Conservar las placas encontradas": "Manter os distintivos encontrados",
+    "Impide que los policías y guardias de tu núcleo devuelvan automáticamente las placas encontradas. Aún puedes entregarlas en persona. Solo sin conexión.": "Impede que policiais e guardas do seu grupo principal devolvam automaticamente os distintivos encontrados ou os recolham do chão da prisão. Você ainda pode entregá-los pessoalmente. Só offline.",
+    "Consumibles infinitos": "Consumíveis infinitos",
+    "Usar ganzúas, botiquines, preservativos y otros consumibles no reduce las existencias. Necesitas tenerlos. Vender, regalar y transferir sí los descuenta. Se activa por defecto al combinar la mochila sin límite y conservar el inventario al ser detenido.": "Usar gazuas, kits de primeiros socorros, preservativos e outros consumíveis não reduz seu estoque. Você precisa ter esses itens. Vendas, presentes e transferências ainda reduzem o estoque. Ativado por padrão se a mochila tiver capacidade ilimitada e você mantiver o inventário em caso de prisão.",
+    "Comprar seguridad completa automáticamente": "Comprar automaticamente a segurança completa",
+    "Por defecto con las mejoras automáticas. Instala alarma, cámaras y guardia en tus casas y negocios y los muebles de seguridad en casa. Descuenta lo instalado y cobra en efectivo. La cuota se paga cada medianoche. Desactivarlo no cancela los contratos.": "Ativado por padrão com as melhorias automáticas. Compra alarmes, câmeras e vigias noturnos para suas casas e empresas e itens de segurança para a casa. Desconta o equipamento já instalado e cobra a diferença em dinheiro. As taxas vencem à meia-noite. Desativar a opção mantém os contratos existentes.",
+    "Mantener el ánimo de la plantilla en 100 con pagas extra": "Manter o moral da equipe em 100 com bônus",
+    "Por defecto con las mejoras automáticas. Paga en efectivo solo a quienes estén por debajo de 100 hasta que lleguen a 100. Si baja el ánimo, vuelve a pagar. Sin dinero suficiente, espera.": "Ativado por padrão com as melhorias automáticas. Paga bônus em dinheiro só a funcionários com moral abaixo de 100 até atingirem 100. Se o moral cair, paga de novo. Aguarda se faltar dinheiro.",
+    "Alquilar automáticamente todas las casas disponibles": "Alugar automaticamente todas as casas disponíveis",
+    "Incluye la última vivienda libre. Conservas la tienda de campaña y las viviendas de la historia, incluida la de la abuela. Espera si vives con tu pareja, usas el garaje o tienes una casa rural abierta. Desactívalo antes de recuperar una casa.": "Inclui sua última casa disponível. Você mantém a barraca e as casas da história, inclusive a da sua avó. Ignora casas compartilhadas com o parceiro, garagens em uso e pousadas em funcionamento. Desative antes de retomar uma casa.",
+    "Banda de una sola persona": "Banda de uma pessoa só",
+    "Toca todos los instrumentos de tu grupo a la vez. Solo sin conexión.": "Toque todos os instrumentos da sua banda ao mesmo tempo. Só offline.",
+    "Sin vertedero": "Sem aterro sanitário",
+    "Separa los residuos para reciclaje y compostaje. Cada carga desviada del vertedero mejora tu prestigio. El centro puede recuperar lo ya enterrado. Requiere la recogida selectiva. Solo sin conexión.": "Separe os resíduos para reciclagem e compostagem. Cada carga que deixa de ir para o aterro aumenta seu prestígio. O centro também pode recuperar resíduos já enterrados. Exige coleta seletiva. Só offline."
+  }
+}

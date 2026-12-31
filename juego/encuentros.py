@@ -28,7 +28,7 @@ from .i18n import tr
 from . import alivio_actividades as AA
 from . import familia_origen, contactos_vivos as CV
 from . import amistades, presente_pausa
-from . import justicia_npc, noches
+from . import justicia_npc, noches, servicios_calle
 import math
 import random
 
@@ -421,11 +421,16 @@ def juntos(p, pers):
     if junto_a_su_coche(p, pers):
         return True                                              # te lleva o te recoge en su coche, y vas en él o a su lado
     escena = getattr(p, "_combate_interior", None)
-    aqui = escena.l if escena and escena in p.app.pila and not escena.terminada else p.lugar_cercano(16)
+    aqui = escena.l if escena and escena in p.app.pila and not escena.terminada else servicios_calle.local_de_visita(p)
+    return en_el_lugar(p, pers, aqui or p.lugar_cercano(16))
+
+
+def en_el_lugar(p, pers, aqui):
+    """Presencia en este local por horario, convivencia o cita, sin contar a quien pasa por la calle."""
     if aqui is None:
         return False
-    b = base(p, pers)
-    if b is not None and aqui.id == b.id and presente(p, pers):
+    pid = pers["id"]
+    if es_su_sitio(p, pers, aqui) and presente(p, pers):
         return True
     j = p.j
     if j.convive == pid and aqui.id == j.convive_casa and p.pareja_en_casa():
@@ -846,7 +851,7 @@ def sale_en_vida_social(p, pid):
     """¿Sale esta persona en tu Vida social? Con la opción En Vida social, solo quien me atrae, solo quien te atrae según
     Me atraen: a quien no, ni se le ve ni te llama ni te invita, aunque ya os conocierais (lo pidieron en el foro). Con no,
     que es lo de serie, sale todo el mundo y quien no te atrae es una amistad. Tu pareja y quien vive contigo, siempre."""
-    if not p.cfg["social_solo_atrae"] or pid in (p.j.pareja, getattr(p.j, "convive", "")):
+    if not p.cfg["social_solo_atrae"] or pid == getattr(p.j, "convive", "") or amistades.es_pareja(p, pid):
         return True
     pers = p.persona_social(pid)
     g = (pers or {}).get("genero")
@@ -865,7 +870,10 @@ def llamada_social(p):
     """(persona, invitación) de la invitación que se puede contestar ahora, o None."""
     if not contenido.permite(p, "encuentros") or not p.vida_sentimental():
         return None
-    for pid, r in p.j.relaciones.items():
+    pendientes = p.j.relaciones.items()
+    if p.j.estrellas:
+        pendientes = sorted(pendientes, key=lambda par: not amistades.miembro_nucleo(p, par[0]))
+    for pid, r in pendientes:
         if pid in p.j.ocultos_social or not sale_en_vida_social(p, pid):
             continue
         plan = invitacion_valida(p, r)
@@ -877,15 +885,17 @@ def llamada_social(p):
     return None
 
 
-def puede_sonar(p):
+def puede_sonar(p, pid=None):
     """¿Puede sonar ahora el móvil sin estorbar? Como los demás avisos que no deben interrumpir."""
-    if p.en_servidor or p.mision or getattr(p, "trabajo", None) or p.j.estrellas or presente_pausa.pausado(p):
+    if p.en_servidor or p.mision or getattr(p, "trabajo", None) or presente_pausa.pausado(p):
         return False                                             # en otra época no te llama la gente de hoy (foro 965)
+    if p.j.estrellas and not amistades.miembro_nucleo(p, pid):
+        return False
     if getattr(p.mundo, "tipo", "") == "recinto":               # el pabellón de los combates
         return False
     if not AJ.entero("llamada_desde") * 60 <= p.reloj < AJ.entero("llamada_hasta") * 60:
         return False                                             # de noche, ni mientras duermes
-    if p.estado_musica() == "tension":                          # un combate cerca
+    if p.estado_musica(sin_busqueda=True) == "tension":         # un combate cerca
         return False
     pila = getattr(p.app, "pila", None)
     return not pila or pila[-1] is p                             # nada de interrumpir un menú ni una escena
@@ -893,12 +903,14 @@ def puede_sonar(p):
 
 def avisar_llamada(p):
     """Cada minuto del juego: si hay una invitación sin contestar, el móvil suena una vez; si no lo coges, llamada perdida."""
-    if not p.j.relaciones or not puede_sonar(p):
+    if not p.j.relaciones or p.en_servidor:
         return
     llamada = llamada_social(p)
     if not llamada:
         return
     pers, plan = llamada
+    if not puede_sonar(p, pers["id"]):
+        return
     if (p.acompanante and p.acompanante.get("pid") == pers["id"]) or quedada_en_curso(p, pers["id"]) is not None:
         return
     t = ahora(p)
@@ -1151,7 +1163,7 @@ def aplazar_pareja(p, pers, *, noche=False, llegada=None):
 
     pid = pers["id"]
     r = p.j.relaciones.get(pid) or {}
-    if p.j.pareja != pid or r.get("estado") != "pareja" or r.get("sep"):
+    if amistades.miembro_nucleo(p, pid) or not amistades.es_pareja(p, pid) or r.get("estado") != "pareja" or r.get("sep"):
         return False
     actor = next((q for q in p.personas if getattr(q, "_vida_social_id", None) == pid), None)
     if actor is None and p.sis.gente_conocida.al_lado(pid):
@@ -1205,7 +1217,7 @@ def _encuentro(p, q, l):
             return                                               # ya ibais juntos: seguís el paseo
         sistemas.empezar_paseo(p, pers)
         return
-    if p.j.estrellas:
+    if p.j.estrellas and not amistades.miembro_nucleo(p, pers["id"]):
         p.decir(tr('Con la policía detrás, {nombre} prefiere dejarlo para otro día.').format(nombre=(pers['nombre'])))
         return
     iniciar_cita(p, pers, dict(act, precio=0) if q.get("invita") else act, l)      # invita tu pareja
@@ -1282,7 +1294,7 @@ def menu_quedar(p, pers, al_terminar=None):
     app = p.app
     pid = pers["id"]
     r = p.relacion(pid)
-    if r["afinidad"] < 10 and p.j.pareja != pid:
+    if r["afinidad"] < 10 and p.j.pareja != pid and not amistades.miembro_nucleo(p, pid):
         app.son("error")
         app.decir(tr('{nombre} apenas te conoce. Charlad primero algún día.').format(nombre=(pers['nombre'])), True)
         return

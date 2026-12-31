@@ -5,9 +5,9 @@ from types import SimpleNamespace
 import pygame
 import pytest
 
-from juego import frente_sonoro as frente, i18n, sedes_banda
+from juego import frente_sonoro as frente, i18n, menus_lugar, reconquista, sedes_banda
 from pruebas.ayudas.menus import elegir
-from pruebas.test_182_trucos import _partida
+from pruebas.test_182_trucos import _partida, _poner
 from pruebas.test_185_sedes import _banda, _comprar
 
 
@@ -36,6 +36,50 @@ def _recargar(robot, p):
     p = robot.p
     p.sis.sedes.colocar(forzar=True)
     return p
+
+
+@pytest.mark.parametrize("desde_movil,variante", [(False, "arsenal"), (True, "vigias")])
+def test_omitir_despiste_en_base_conserva_busqueda_y_objetivos(robot, monkeypatch, desde_movil, variante):
+    p, base = _ciudad(robot)
+    banda = base.d["banda"]
+    p.cfg["sin_policia"] = False
+    p.poner_busqueda(3)
+    p.actualizar_policia(0)
+    puntos = p.j.puntos_busqueda
+    assert p.j.estrellas == 3 and "policía" in p.golpe_motivo(banda) and not p.empezar_golpe(banda)
+    _poner(p, "omitir_despiste")
+    assert not p.golpe_motivo(banda)
+    azar = reconquista.random
+    monkeypatch.setattr(reconquista, "random", SimpleNamespace(sample=azar.sample,
+                        choice=lambda opciones: variante if variante in opciones else azar.choice(opciones)))
+    if desde_movil:
+        reconquista.menu_reconquista(p)
+        elegir(robot, banda + ":")
+        elegir(robot, "Dar un golpe a su escondite")
+    else:
+        p.j.x, p.j.y = base.x, base.y
+        menus_lugar.lugar(p, base)
+        elegir(robot, "Dar un golpe a la base")
+    ms = p.mision
+    assert ms["def"]["lugar"] == base.id and ms["def"]["variante"] == variante
+    assert "Termina antes" in p.golpe_motivo(banda)
+    assert p.j.estrellas == 3 and p.j.puntos_busqueda == puntos
+    for i, paso in enumerate(ms["def"]["pasos"]):
+        l = p.lugares[paso["lugar"]]
+        p.j.x, p.j.y = l.x, l.y
+        p.actualizar_mision(.01)
+        assert p.mision is ms and ms["paso"] == i and not p.bp().get("bases_por_tomar")
+        if paso["tipo"] == "eliminar":
+            assert ms["enemigos"]
+            for e in ms["enemigos"]:
+                e.rendido = True
+        else:
+            assert paso["tipo"] == "recoger"
+            p.recoger(ms["objeto"])
+        p.actualizar_mision(.01)
+    assert not p.mision and len(p.bp()["bases_por_tomar"]) == 1
+    assert p.j.estrellas == 3 and p.j.puntos_busqueda == puntos
+    assert "se ha escondido bien" in p.golpe_motivo(banda) and not p.empezar_golpe(banda)
 
 
 def test_golpe_a_base_real_reserva_sin_ocupar_y_conserva_sitio(robot):

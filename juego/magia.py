@@ -1,5 +1,7 @@
 """El grimorio es conocimiento de una persona, fuera del comercio y de los lotes de armas."""
 import math
+import random
+from typing import NamedTuple
 
 from . import amistad_maestra, ciclo_vida as C, espiritu_estado as E, pacifismo, reloj_epocas, senderos
 from .i18n import tr
@@ -9,6 +11,7 @@ SUTURA, PASO, RAYO = ("magia_sutura", "magia_paso", "magia_rayo")
 CATACLISMO, COSECHA, CIRCULO, GUARDIA = MAYORES = ("magia_cataclismo", "magia_cosecha", "magia_circulo", "magia_guardia")
 IDS = (SUTURA, PASO, RAYO, *MAYORES)
 VIOLENTOS = (RAYO, CATACLISMO, GUARDIA)
+_AZAR = random.Random()
 
 
 def _practica(cuerpo):
@@ -25,8 +28,63 @@ def heredar(origen, destino):
     cuerpo = destino.get("ciclo_vida", {}).get("jugador", {})
     if a and cuerpo.get("id"):
         b = _practica(cuerpo)
-        cuerpo["magia"] = dict(v=1, oficio=b.get("oficio", a["oficio"]),
-                               hechizos=[i for i in IDS if i in a["hechizos"] or i in b.get("hechizos", ())])
+        conocidos = [i for i in IDS if i in a["hechizos"] or i in b.get("hechizos", ())]
+        cuerpo["magia"] = dict(v=1, oficio=b.get("oficio", a["oficio"]), hechizos=conocidos,
+                               dominio={i: max(_nivel(a, i), _nivel(b, i)) for i in conocidos})
+
+
+def _nivel(d, k):
+    grados = d.get("dominio")
+    n = grados.get(k) if isinstance(grados, dict) and k in d.get("hechizos", ()) else None
+    return min(100, max(0, n)) if type(n) is int else 0
+
+
+def dominio(p, k):
+    if p.truco("todos_hechizos"):
+        return 100
+    return _nivel(_practica(p.j.comunidad.ciclo_vida.get("jugador", {})), k)
+
+
+class Lance(NamedTuple):
+    grado: int
+    percance: bool
+
+    @property
+    def pleno(self):
+        return self.grado == 100 and not self.percance
+
+    def fuerza(self, base):
+        # Incluso el primer intento deja una señal y cuenta como práctica.
+        valor = 1 + (base - 1) * self.grado // 100
+        return max(1, valor // 2) if self.percance else valor
+
+
+def intento(p, k, deliberado=False):
+    grado = dominio(p, k)
+    if grado == 100:
+        return Lance(grado, deliberado)
+    return Lance(grado, grado > 0 and _AZAR.random() < grado / 400)
+
+
+def anotar(p, k, lance):
+    """Solo tras un efecto real. El préstamo no deja fórmulas ni experiencia."""
+    grado = lance.grado
+    d = _practica(p.j.comunidad.ciclo_vida.get("jugador", {}))
+    if grado < 100 and k in d.get("hechizos", ()) and not p.truco("todos_hechizos"):
+        if not isinstance(d.get("dominio"), dict):
+            d["dominio"] = {}
+        grado = min(100, _nivel(d, k) + 5)
+        d["dominio"][k] = grado
+    aviso = tr("Dominio, {n} por ciento.").format(n=grado)
+    if lance.percance:
+        p.son("rechazo", cat="interfaz")
+        return tr("¡Percance! El hechizo pierde potencia.") + " " + aviso
+    return aviso
+
+
+def firma(p, ident):
+    """La opción de equivocarse se limita al mismo cuerpo y al mapa de la preparación."""
+    return id(p.j), id(p.j.comunidad.ciclo_vida.get("jugador")), id(p.mundo), ident
 
 
 def ficha(p, ident):
@@ -46,32 +104,62 @@ def ficha(p, ident):
     if (not isinstance(f.get("nombre"), str) or not f["nombre"].strip()
             or not all(type(f.get(k)) is int and 1 <= f[k] <= 100 for k in claves)):
         return None
-    n = f["fuerza"]
+    if ident == GUARDIA and f["duracion"] <= f["intervalo"]:
+        return None
+    return dict(f, tipo="hechizo", nombre=tr(f["nombre"]), desc=_efecto(f), dano=f["fuerza"] if ident in VIOLENTOS else 0,
+                alcance=f["alcance"] if ident in (RAYO, CATACLISMO) else 0, precision=1., ruido=0)
+
+
+def _efecto(f, grado=100):
+    ident = f["id"]
+    lance = Lance(grado, False)
+    n = lance.fuerza(f["fuerza"])
     if ident == PASO:
+        if grado < 100:
+            return tr("Avanzas hasta {n} metros a pie o {n} pasos hacia la parada del capítulo.").format(n=n)
         texto = tr("Avanza hasta {n} metros a pie. En el mapa de un capítulo salta a la parada elegida.").format(n=n)
     elif ident == RAYO:
         texto = tr("Fija a un enemigo con Q. Causa {n} de daño a {m} metros.").format(n=n, m=f["alcance"])
     elif ident == CATACLISMO:
         texto = tr("Fija con Q un enemigo a {m} metros. Inflige {n} de daño a un máximo de {b} enemigos visibles en un radio de {r} metros.").format(
-            n=n, m=f["alcance"], b=f["maximo"], r=f["radio"])
+            n=n, m=f["alcance"], b=lance.fuerza(f["maximo"]), r=f["radio"])
     elif ident == COSECHA:
         texto = tr("Crea {n} unidades de agua, materiales y piezas de vehículo para tus reservas.").format(n=n)
     elif ident == CIRCULO:
         texto = tr("Recuperáis hasta {n} de salud tú y tus aliados en un radio de {r} metros.").format(n=n, r=f["radio"])
     elif ident == GUARDIA:
-        if f["duracion"] <= f["intervalo"]:
-            return None
         texto = tr("Invoca hasta {b} sombras de enemigos caídos a {r} metros. Durante {s} segundos defienden tu posición. Cada una inflige {n} de daño cada {t} segundos.").format(
-            b=f["maximo"], r=f["radio"], s=f["duracion"], n=n, t=f["intervalo"])
+            b=lance.fuerza(f["maximo"]), r=f["radio"], s=f["duracion"], n=n, t=f["intervalo"])
     else:
         texto = tr("Recupera hasta {n} de salud.").format(n=n)
-    return dict(f, tipo="hechizo", nombre=tr(f["nombre"]), desc=texto, dano=n if ident in VIOLENTOS else 0,
-                alcance=f["alcance"] if ident in (RAYO, CATACLISMO) else 0, precision=1., ruido=0)
+    return texto
 
 
-def ayuda(a):
-    return a["desc"] + " " + tr("En la calle cuesta {n} de concentración. Espera {s} segundos entre usos.").format(
+def ayuda(a, p=None):
+    texto = a["desc"]
+    extra = ""
+    if p is not None:
+        k = a["id"]
+        n = dominio(p, k)
+        if n == 100:
+            if k == SUTURA:
+                texto = tr("Recuperas toda tu salud.")
+            elif k == CIRCULO:
+                texto = tr("Tú y los aliados del círculo recuperáis toda la salud.")
+            elif k == RAYO:
+                texto = tr("Derriba al enemigo que fijes con Q si está a tu alcance.")
+            elif k == CATACLISMO:
+                texto = tr("Alcanza a todos los combatientes enemigos del mapa actual. No hace falta fijar un blanco.")
+            elif k == GUARDIA:
+                texto = tr("Las sombras de enemigos caídos protegen la zona y derriban a un enemigo por golpe.")
+            extra = tr("Sin percances al usarlo normalmente. En la lista de hechizos, derecha e Intro preparan un fallo deliberado para un solo lanzamiento. Izquierda lo cancela antes de elegir.")
+        else:
+            extra = tr("Cada uso válido suma cinco puntos. La potencia y el riesgo de percances crecen hasta el dominio total. Un fallo reduce la potencia y duplica la espera en la calle.")
+            texto = _efecto(a, n)
+        texto = tr("Dominio, {n} por ciento.").format(n=n) + " " + texto
+    coste_uso = tr("En la calle cuesta {n} de concentración. Espera {s} segundos entre usos.").format(
         n=a["coste"], s=a["cadencia"])
+    return " ".join(filter(None, (texto, coste_uso, extra)))
 
 
 def coste(p, a):
@@ -127,7 +215,7 @@ def controles():
 
 
 def guia_paso():
-    return tr("Coma prepara o guarda Paso de niebla. Espacio salta a la parada, Intro la visita.")
+    return tr("Coma prepara o guarda Paso de niebla. Espacio te acerca a la parada según tu dominio. Intro la visita.")
 
 
 def _instrucciones():
@@ -157,7 +245,7 @@ class Demostracion(Menu):
     def filas(self):
         if self.fase == 0:
             orden = tr("Pulsa Espacio para lanzar {nombre} en la sala de práctica.").format(nombre=self.a["nombre"])
-            yield Opcion(orden, self.lanzar, ayuda=self.frase + " " + ayuda(self.a), callado=True)
+            yield Opcion(orden, self.lanzar, ayuda=self.frase + " " + ayuda(self.a, self.p), callado=True)
         elif self.fase == 1:
             yield Opcion(tr("Sí, he hecho trampa."), lambda: self.responder(True), ayuda=self.frase)
             yield Opcion(tr("No, no he hecho trampa."), lambda: self.responder(False), ayuda=self.frase)
@@ -262,7 +350,7 @@ def opciones(p, anio=None, vigente=None, completado=None):
         d["hechizos"].append(k)
         menu.refrescar(False)
         app.son("menu_ok")
-        app.decir(tr("Aprendes {nombre}.").format(nombre=a["nombre"]) + " " + ayuda(a) + " " + controles(), True)
+        app.decir(tr("Aprendes {nombre}.").format(nombre=a["nombre"]) + " " + ayuda(a, p) + " " + controles(), True)
 
     def practicar(a):
         if _demostrable(p, a):
@@ -278,7 +366,7 @@ def opciones(p, anio=None, vigente=None, completado=None):
                 a = ficha(p, k)
                 if a and _demostrable(p, a):
                     texto = tr("Aprender {nombre} con la maestra").format(nombre=a["nombre"])
-                    yield opcion(texto, ayuda(a) + " " + controles(), lambda a=a: practicar(a))
+                    yield opcion(texto, ayuda(a, p) + " " + controles(), lambda a=a: practicar(a))
             return
         d = _practica(cuerpo)
         if not d:
@@ -291,7 +379,7 @@ def opciones(p, anio=None, vigente=None, completado=None):
                 continue
             if k in d["hechizos"]:
                 extra = " " + guia_paso() if k == PASO else ""
-                yield Opcion(tr("Conoces {nombre}.").format(nombre=a["nombre"]), ayuda=ayuda(a) + " " + controles() + extra)
+                yield Opcion(tr("Conoces {nombre}.").format(nombre=a["nombre"]), ayuda=ayuda(a, p) + " " + controles() + extra)
                 continue
             l = None
             if k == SUTURA:

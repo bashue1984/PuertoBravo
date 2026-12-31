@@ -39,6 +39,7 @@ from .ajustes import Ajustes
 from .combate import UMBRAL
 from .formato import euros
 from .i18n import tr
+from . import karma_vidas
 from .subsistemas import Subsistema, registrar
 
 CAMINOS = ("banda", "honrada", "policia")
@@ -600,6 +601,7 @@ class Estilos(Subsistema):
     def al_ayudar(self):
         """Echar una mano (el puesto del mercado, el banco de alimentos, un rescate, una petición) acerca a la comunidad."""
         st, p = self.st, self.p
+        karma_vidas.registrar(p)
         if not self.es("honrada", "comunitario"):
             return
         st.ayuda = p.dia

@@ -7,6 +7,10 @@ def aplicar(esquemas, secciones):
     salud = campos() + [
         dict(k=k, e=tr(e), t="decimal", minimo=0, maximo=100)
         for k, e in (("genetica_pct", "Predisposición genética, porcentaje"),
+                     ("discapacidad_nacer_pct", "Discapacidad de nacimiento por tipo, porcentaje"),
+                     ("discapacidad_anual_pct", "Discapacidad adquirida por tipo y año, porcentaje"),
+                     ("movilidad_nivel_pct", "Reducción de movilidad por nivel, porcentaje"),
+                     ("estres_nivel_pct", "Aumento de estrés por nivel, porcentaje"),
                      ("fumadores_pct", "Fumadores adultos, porcentaje"),
                      ("colilla_encendida_pct", "Vecinos que abandonan restos encendidos en el campo, porcentaje"),
                      ("compra_inflamable_pct", "Compra de alcohol o sustancias en comercios por vecinos adultos, porcentaje"),

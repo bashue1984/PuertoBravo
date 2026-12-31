@@ -128,7 +128,8 @@ class Realismo:
                 self.app.son("error")
                 self.decir(tr("No llevas rueda de repuesto. Se compran en los talleres y en las gasolineras."), True)
                 return False
-            j.objetos["rueda"] -= 1
+            if not self.truco("consumibles_infinitos"):
+                j.objetos["rueda"] -= 1
         v.pinchada = False
         v.pinchos = False
         v.reventada = False

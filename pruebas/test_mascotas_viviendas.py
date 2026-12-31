@@ -8,8 +8,8 @@
 """
 import random
 
-from ayudas.menus import cambiar_opcion
-from juego import alquiler, menus_lugar, perros, perros_guardia as PG, venta_casa
+from ayudas.menus import cambiar_opcion, elegir
+from juego import alquiler, menus_extra, menus_lugar, perros, perros_guardia as PG, venta_casa
 from juego.entidades import Persona
 
 
@@ -285,3 +285,27 @@ def test_en_la_protectora_otro_perro_y_el_sexo(robot):
     elegido.accion()
     assert len(PG.lista(p)) == 1 and PG.lista(p)[0]["sexo"] in ("h", "m")
     _cerrar(robot)
+
+
+def test_la_protectora_actualiza_las_plazas_y_el_veterinario(robot):
+    p = robot.nueva_partida()
+    _casas(p, 1)
+    _con_perro(p)
+    p.cfg["mascotas_mas"], p.cfg["perros_max"] = True, 2
+    p.j.dinero = 5000
+    p.j.mascotas_mas.enfermo = True
+    menus_extra.protectora(p, next(l for l in p.lugares.values() if l.tipo == "protectora"))
+    menu = robot.app.pila[-1]
+    elegir(robot, "Veterinario para Rufo")
+    assert any("Veterinario para Rufo" in t and "Vacunado hasta" in t for t in _textos(robot))
+    elegir(robot, "Adoptar otro perro")
+    elegir(robot, "Adoptar a ")
+    assert robot.app.pila[-1] is menu and not any(t.startswith("Adoptar otro perro") for t in _textos(robot))
+    guardian, = PG.lista(p)
+    guardian["salud"] = 65
+    menu.refrescar(False)
+    vet = elegir(robot, "Veterinario para tus perros guardianes")
+    assert guardian["salud"] == 100 and not any(t.startswith("Veterinario para tus perros guardianes") for t in _textos(robot))
+    dinero = p.j.dinero
+    vet.accion()
+    assert p.j.dinero == dinero

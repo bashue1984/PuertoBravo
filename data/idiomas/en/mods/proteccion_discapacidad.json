@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "Discapacidades físicas y mentales": "Physical and mental disabilities",
+    "Con vida realista, tú y los demás podéis tener una discapacidad desde el nacimiento o adquirirla más adelante. Desactivar esta opción suspende los efectos sin borrar el progreso.": "With realistic life enabled, you and other people can be born with a disability or develop one later. Turning this off pauses its effects and preserves your progress.",
+    "Partidas nuevas sin discapacidad física": "Prevent physical disabilities in new games",
+    "Con Permitir trucos, activa la protección física antes de nacer o de empezar como adulto. Marca la partida nueva con trucos y desactiva sus logros. No cambia la partida en curso ni las guardadas.": "If Allow cheats is on, physical disability protection starts before birth or when you start as an adult. This marks the new game as using cheats and disables achievements for it. Current and saved games stay unchanged.",
+    "Partidas nuevas sin discapacidad mental": "Prevent mental disabilities in new games",
+    "Con Permitir trucos, activa la protección mental antes de nacer o de empezar como adulto. Marca la partida nueva con trucos y desactiva sus logros. No cambia la partida en curso ni las guardadas.": "If Allow cheats is on, mental disability protection starts before birth or when you start as an adult. This marks the new game as using cheats and disables achievements for it. Current and saved games stay unchanged.",
+    "Protección contra discapacidades físicas": "Prevent physical disabilities",
+    "Solo para tu personaje. Evita nuevas discapacidades físicas y suspende los efectos de las que ya tengas sin borrar el progreso. Para activarlo antes de nacer, ve a Opciones, Trucos.": "For your character only. Prevents new physical disabilities and pauses the effects of existing ones while keeping your progress. To enable this before birth, go to Options, Cheats.",
+    "Protección contra discapacidades mentales": "Prevent mental disabilities",
+    "Solo para tu personaje. Evita nuevas discapacidades mentales y suspende los efectos de las que ya tengas sin borrar el progreso. Para activarlo antes de nacer, ve a Opciones, Trucos.": "For your character only. Prevents new mental disabilities and pauses the effects of existing ones while keeping your progress. To enable this before birth, go to Options, Cheats."
+  }
+}

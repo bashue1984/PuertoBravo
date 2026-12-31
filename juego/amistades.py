@@ -21,7 +21,8 @@ los celos y las amistades valen también en un servidor.
 """
 import random
 
-from . import relaciones_comun as RC
+from . import contactos_vivos
+from . import relaciones_comun as RC, nucleo_estado as NE, identidad_prision as IP
 from .ajustes import Ajustes
 from .formato import euros
 from .i18n import tr
@@ -51,10 +52,41 @@ def celos_grado(p):
     return v if v in CELOS else "normales"
 
 
+def miembro_nucleo(p, pid):
+    """Las fichas de banda y de prisión pueden existir antes que el contacto social."""
+    if not pid or not isinstance(pid, str) or not NE.miembros(p) or not NE.local(p):
+        return None
+    miembro = NE.contacto(p, pid)
+    if miembro:
+        return miembro
+    if pid.startswith("prision:"):
+        return NE.ficha(p, IP.expediente(p, pid.removeprefix("prision:")))
+    if pid.startswith("banda_"):
+        return next((NE.banda(p, f) for f in p.j.banda_gente if "banda_" + str(f.get("id")) == pid), None)
+    return None
+
+
+def es_pareja(p, pid):
+    """La pareja de convivencia o una relación aceptada con otra persona del núcleo."""
+    if not pid or not isinstance(pid, str):
+        return False
+    if p.j.pareja == pid:
+        return True
+    r = p.j.relaciones.get(pid) or {}
+    return bool(r.get("estado") == "pareja" and not r.get("sep")
+                and (r.get("pareja_nucleo") or r.get("boda_nucleo") and r.get("compromiso") == "casados")
+                and miembro_nucleo(p, pid))
+
+
+def aviso_nucleo(nombre, quien):
+    return tr("{nombre} te recuerda que puedes invitar a {quien} al núcleo. La decisión de unirse es suya.").format(
+        nombre=nombre, quien=quien)
+
+
 def sin_celos(p):
     """La afinidad que cuenta es la de la pareja actual, no la de la otra persona."""
     r = p.j.relaciones.get(p.j.pareja)
-    return celos_grado(p) == "nunca" or (isinstance(r, dict) and _n(r.get("afinidad")) >= 100)
+    return celos_grado(p) == "nunca" or (isinstance(r, dict) and _n(r.get("afinidad")) >= 100) or bool(miembro_nucleo(p, p.j.pareja))
 
 
 def descartar_celos(p):
@@ -63,7 +95,8 @@ def descartar_celos(p):
         return False
     r = p.j.relaciones.get(p.j.pareja)
     if isinstance(r, dict):
-        if r.get("secretos"):
+        # En el núcleo pueden enterarse más tarde, sin sospechas ni castigos.
+        if r.get("secretos") and (celos_grado(p) == "nunca" or not miembro_nucleo(p, p.j.pareja)):
             r["secretos"] = []
         for clave in ("sospecha", "detective_hasta", "detective_hora", "desconfia_hasta"):
             r.pop(clave, None)
@@ -98,16 +131,19 @@ class Amistades(Subsistema):
         """¿Esta persona de tu vida social es una amistad? Quien no te atrae, o con quien has dejado claro que solo sois amigos."""
         p = self.p
         pers = p.persona_social(pid) if pid else None
-        if pers is None or pid == self.j.pareja:
+        if pers is None or es_pareja(p, pid):
             return False
         g = pers.get("genero")
         return self.solo_amigos(pid) or (g in ("h", "m") and not p.me_atrae(g))
 
+    def es_conyuge(self, pid):
+        from . import bodas_nucleo
+        return bodas_nucleo.conyuge(self.p, pid)
+
     def tipo_celos(self, con_quien, tipo):
         """Lo que ve tu pareja en lo que has hecho con otra persona, con la opción Celos de tu pareja: el mismo `tipo`, «cita»
         si una salida de amigos le llega a preocupar, o None si no le da celos."""
-        from . import bodas_nucleo
-        if descartar_celos(self.p) or bodas_nucleo.conyuge(self.p, con_quien):
+        if descartar_celos(self.p) or es_pareja(self.p, con_quien) or self.es_conyuge(con_quien):
             return None
         if tipo == "cita" and self.es_amistad(con_quien):
             grado = celos_grado(self.p)
@@ -119,10 +155,12 @@ class Amistades(Subsistema):
         """En la ficha de alguien que te atrae y no es tu pareja: dejar claro que solo sois amigos, o deshacerlo."""
         p, j = self.p, self.j
         g = pers.get("genero")
-        if pid == j.pareja or (j.relaciones.get(pid) or {}).get("sep") or (g in ("h", "m") and not p.me_atrae(g)):
+        if es_pareja(p, pid) or (j.relaciones.get(pid) or {}).get("sep") or (g in ("h", "m") and not p.me_atrae(g)):
             return []
 
         def cambiar():
+            if es_pareja(p, pid):
+                return
             r = p.relacion(pid)
             if r.get("solo_amigos"):
                 r.pop("solo_amigos", None)
@@ -180,7 +218,9 @@ class Amistades(Subsistema):
         if p.mision or getattr(p, "trabajo", None):
             return no(tr("Termina antes lo que tienes entre manos."))
         if j.estrellas:
-            return no(tr("Con la policía detrás, {n} prefiere dejarlo para otro día.").format(n=k.get("nombre", "")))
+            pid = k.get("social_id")
+            if not contactos_vivos.vigente(p, k) or not (miembro_nucleo(p, pid) if pid else NE.ficha(p, k.get("vida_id"))):
+                return no(tr("Con la policía detrás, {n} prefiere dejarlo para otro día.").format(n=k.get("nombre", "")))
         if k.get("mapa") and k["mapa"] != getattr(p.mundo, "id", None):
             nombre = p.mapas[k["mapa"]].nombre if k["mapa"] in getattr(p, "mapas", {}) else tr("su localidad")
             return no(RC.frase(AJ.lista("frases_plan_lejos"), k, v=nombre))

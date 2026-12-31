@@ -121,6 +121,7 @@ ACCIONES = {
     "gritar": ("gritar", K.K_p, 0, False),
     "reir": (tr("reír"), K.K_h, 0, False),
     "cosquillas": (tr("Proponer o aceptar cosquillas"), K.K_SEMICOLON, 0, False),
+    "palmada": (tr("Proponer una palmada de broma"), K.K_QUOTE, 0, False),
     "acelerar": ("acelerar", K.K_UP, 0, True),
     "frenar": (tr("frenar y marcha atrás"), K.K_DOWN, 0, True),
     "freno_mano": (tr("freno de mano"), K.K_SPACE, 0, True),
@@ -165,7 +166,7 @@ CATEGORIAS = (
     (tr("Destinos y GPS"), tr("El GPS, el objetivo, la lista de lugares, el explorador de mapa y dónde está tu vehículo."),
      ("gps", "quitar_gps", "baliza_radar", "objetivo", "lugares", "mapa", "mi_vehiculo")),
     (tr("Gente, móvil y menús"), tr("Interactuar, hablar, el móvil, el portátil, la pausa, la ayuda y el menú de acciones."),
-     ("interactuar", "hablar", "cosquillas", "mirar_jugador", "movil", "portatil", "pausa", "ayuda", "menu_acciones", "nada")),
+     ("interactuar", "hablar", "cosquillas", "palmada", "mirar_jugador", "movil", "portatil", "pausa", "ayuda", "menu_acciones", "nada")),
 )
 
 
@@ -351,6 +352,8 @@ MENU_ACCIONES = [
     (tr("Poner una marca en el registro de la sesión"), K.K_F12, 0, "ambos", None, tr("Para cuando notes algo raro: quien revise el registro sabrá en qué momento fue."), False),
     (tr("Proponer o aceptar cosquillas"), K.K_SEMICOLON, 0, "pie", None,
      tr("Proponer cosquillas a un adulto cercano o aceptar su invitación en doce segundos."), False),
+    (tr("Proponer una palmada de broma"), K.K_QUOTE, 0, "pie", None,
+     tr("Una sola palmada en el trasero, con permiso."), False),
     (tr("Reír con la voz del personaje"), K.K_h, 0, "pie", None, tr("Una risa breve; espera a que termine antes de repetir."), False),
     # al final, para que la R, el punto y la coma sin Alt sigan encontrando antes lo suyo (aquí solo se mira Mayúsculas y Control)
     (tr("Volver a la emisora anterior"), K.K_r, pygame.KMOD_ALT, "ambos", "radio", tr("En la radio del vehículo o en el reproductor con auriculares puesto."), True),

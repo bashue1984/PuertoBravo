@@ -11,7 +11,7 @@ por buena la victoria y paga el premio (contenido_arbitro.py).
 
 Los números y las frases salen de los datos (data/datos/vida.json, sección guerra_barrios).
 """
-from . import pacifismo
+from . import pacifismo, karma_vidas
 from .i18n import tr
 import random
 import zlib
@@ -375,6 +375,7 @@ class Guerra:
             if g["barrio"] not in j.territorios:
                 foro_183c.al_conquistar(self, g["barrio"], g["nombre"])      # era de tu otra vida (1.8.3)
                 j.territorios.append(g["barrio"])
+                karma_vidas.registrar(self, acto="conquista")
             j.barrios_banda.pop(g["barrio"], None)
             j.stats["conquistas"] = j.stats.get("conquistas", 0) + 1
             premio = int(aj("premio_conquista") * paga)

@@ -1,7 +1,7 @@
 """Familia inicial persistente y pertenencias del prólogo infantil."""
 import math
 
-from . import afecto_cotidiano, ciclo_vida as C, infancia_salud
+from . import afecto_cotidiano, ciclo_vida as C, infancia_salud, discapacidad
 from . import familia_cuidados as F
 from . import mochila, recogida_automatica, familia_origen, contactos_vivos, nevera_familiar
 from .entidades import Objeto
@@ -315,6 +315,8 @@ def resumen(s):
     lineas = [tr("{nombre}: {edad} años; ánimo {animo}.").format(
         nombre=" ".join(x for x in (s.j.nombre, s.j.apellido) if x),
         edad=int(C.edad(s.p)), animo=s.p.animo_txt())]
+    if apoyo := discapacidad.descripcion(s.p):
+        lineas[0] += " " + apoyo
     for r in _registros(s):
         anos = int(C.edad(s.p, r["cuerpo"]))
         estado = tr("con vida") if _vivo(r) else tr("ha fallecido")

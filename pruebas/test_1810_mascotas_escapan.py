@@ -82,10 +82,12 @@ def test_haciendo_las_paces_en_varias_visitas_vuelve_entero(robot):
         assert not any("un gato para tu casa" in t for t in textos)       # no se adopta otro mientras espera
         elegir(robot, f"Hacer las paces con Mishi, que se escapó: visita {k} de 3")
         if k < 3:
+            assert any("Hoy ya habéis estado juntos" in o.texto for o in robot.app.pila[-1].opciones)
             elegir(robot, "Hacer las paces con Mishi")                    # dos veces el mismo día no cuenta
             assert E.fugados(p)[0]["visitas"] == k and "vuelve mañana" in robot.dicho()
             _noches(p)
     g = p.j.mascotas_mas.gato
+    assert not any("Hacer las paces con Mishi" in o.texto for o in robot.app.pila[-1].opciones)
     assert not E.fugados(p) and g["nombre"] == "Mishi" and g["trucos"] == {"sentarse": 100} and g["vinculo"] == AJ.entero("escapa_vuelve") and g["hambre"] == 0
     assert "Habéis hecho las paces" in robot.dicho() and "Vuelve a vivir en" in robot.dicho()
 
@@ -102,7 +104,15 @@ def test_el_perro_que_va_contigo_se_escapa_y_vuelve_a_tu_lado(robot):
     assert not p.sis.mascotas.cabe_otro_perro()                           # el fugado guarda su sitio
     p.cfg["mascotas_escapan"] = "no"                                      # con la opción ya apagada, a la primera visita
     _protectora(robot, p)
+    m = robot.app.pila[-1]
+    oferta = next(o for o in m.opciones if "euros de donativo" in o.texto)
     elegir(robot, "Hacer las paces con Rufo, que se escapó: visita 1 de 1")
+    assert robot.app.pila[-1] is m and any("Dejar a Rufo en la protectora" in o.texto for o in m.opciones)
+    assert not any("Hacer las paces" in o.texto or "euros de donativo" in o.texto for o in m.opciones)
+    p.cfg["perros_max"] = 3
+    dinero = p.j.dinero
+    oferta.accion()
+    assert p.j.dinero == dinero
     assert p.j.perro == "Rufo" and p.perro() is not None and p.j.perro_adiestra["nivel"] == 42.0 and p.j.perro_confianza == AJ("escapa_vuelve") and not E.fugados(p)
 
 

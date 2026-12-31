@@ -165,7 +165,7 @@ def boda_fuera(p, q, vigente):
     return _opcion_boda(p, q, ident, lambda: vigente() and presente())
 
 
-def opciones(p, ident, vigente, *, solo_privado=False):
+def opciones(p, ident, vigente, *, solo_privado=False, cita_bano=None):
     escena = getattr(p, "_combate_interior", None)
     q = _disponible(p, escena, ident)
     if q is None:
@@ -241,6 +241,8 @@ def opciones(p, ident, vigente, *, solo_privado=False):
             p.celos(pid, "noche" if privado else "cita", nombre=q.nombre)
             texto = (tr("Ambos aceptáis pasar un rato en privado. Guardáis el recuerdo para vosotros.") if privado
                      else tr("Das un paseo con {nombre}. Habláis de lo que os gustaría hacer al salir.").format(nombre=q.nombre))
+            if privado and cita_bano:
+                texto = cita_bano.inicio(q.nombre, q.ficha, q, pid) + texto
             actualizar(texto + tr(" Afinidad {n} de 100.").format(n=relacion["afinidad"]))
             return True
 

@@ -3,13 +3,13 @@ import pygame
 
 from . import ciclo_vida, espiritu_estado, estado_infancia, movilidad_personal, necesidades_npc, nucleo_estado
 from . import pacifismo, posesion_estado, reacciones_derrota, risa_personaje, seleccion_robo
-from . import estres_personas, identidad_prision, reaccion_cosquillas, traje_sigilo_estado
+from . import bromas_contactos, estres_personas, identidad_prision, reaccion_cosquillas, traje_sigilo_estado
 from .i18n import tr
 from .subsistemas import Subsistema, registrar
 
 
-def _disponible(p):
-    return (nucleo_estado.local(p) and risa_personaje._actor(p) and not p.j.veh
+def _disponible(p, en_menu=False):
+    return (nucleo_estado.local(p) and (en_menu or risa_personaje._actor(p)) and not p.j.veh
             and not p.caida and not movilidad_personal.altura(p) and not estado_infancia.activa(p) and not posesion_estado.activa(p)
             and not espiritu_estado.en_espiritu(p) and not traje_sigilo_estado.activo(p)
             and ciclo_vida.adulto(p))
@@ -31,14 +31,14 @@ def _persona(p, q):
     return ciclo_vida.adulto(p, q)
 
 
-def _confianza(p, q):
+def _confianza(p, q, rechazo=0):
     if q.hostil or q.estado in ("ataca", "huye") or reacciones_derrota.enemigo(p, q):
-        return 0
+        return rechazo
     ficha = getattr(q, "ficha", None) or {}
     conocido = getattr(q, "conocido", None) or {}
     if (ficha.get("ofendido") or getattr(q, "atracado", False) or conocido.get("agredido") is not None
             or getattr(q, "agredido", False)):
-        return 0
+        return rechazo
     datos = conocido.get("datos", {})
     contacto = reaccion_cosquillas._contacto(p, q, None) or {}
     interno = getattr(q, "prision_id", None)
@@ -50,7 +50,7 @@ def _confianza(p, q):
     fuentes = (ficha, datos, contacto, q.ciclo_vida, familia, p.j.relaciones.get(pid, {}))
     if ((pid and (p.sis.agresion_social.le_teme(pid) or pid in p.j.agresion_social.muertos))
             or any(f.get("agredido") or f.get("ofendido") or f.get("miedo") for f in fuentes)):
-        return 0
+        return rechazo
     if nucleo_estado.miembro(p, q):
         return 100
     valores = [v for f in fuentes for k in ("confianza", "amistad", "afecto", "afinidad")
@@ -86,11 +86,14 @@ class Cosquillas(Subsistema):
     def conectar(self, eventos):
         eventos.escuchar("tiempo", self.tiempo)
 
-    def _permitir(self):
+    def _permitir(self, en_menu=False):
         p = self.p
         return (p.cfg["cosquillas"] and getattr(p.app, "con_foco", True)
-                and not p.mision and not p.j.estrellas and _disponible(p)
+                and not p.mision and _disponible(p, en_menu)
                 and not any(q.hostil and not q.muerto and q.dist(*p.pos()) < 10 for q in p.personas))
+
+    def _sin_persecucion(self, q):
+        return not self.p.j.estrellas or nucleo_estado.interlocutor(self.p, q)
 
     def tiempo(self, minutos=0, dt=0.):
         if dt <= 0:
@@ -106,8 +109,8 @@ class Cosquillas(Subsistema):
             return
         elegido, q = _eleccion(p)
         if not elegido:
-            q = next((a for a in _cerca(p) if _confianza(p, a) >= 60), None)
-        elif q not in p.personas or not _persona(p, q) or _confianza(p, q) < 60:
+            q = next((a for a in _cerca(p) if self._sin_persecucion(a) and _confianza(p, a) >= 60), None)
+        elif q not in p.personas or not self._sin_persecucion(q) or not _persona(p, q) or _confianza(p, q) < 60:
             return
         if q is not None:
             self.espera = 90
@@ -117,12 +120,38 @@ class Cosquillas(Subsistema):
             p.decir(tr("{n} te pregunta si te puede hacer cosquillas. Pulsa punto y coma en doce segundos para aceptar.").format(n=q.nombre),
                     prioridad="secundario")
 
+    def para_broma(self, q, palmada=False, solo_propuesta=False):
+        p = self.p
+        if (q not in p.personas or not self._permitir(en_menu=True) or not self._sin_persecucion(q) or not _persona(p, q)
+                or bromas_contactos._familia(p, q)
+                or p.transicion or p.j.salud <= 0 or reacciones_derrota.incapacitado(p.j)
+                or p.nivel_deterioro() >= 3 or _confianza(p, q, rechazo=-1) < (0 if solo_propuesta else 30)
+                or (getattr(q, "ficha", None) or {}).get("calabazas")
+                or (palmada and not p.modo_adulto())):
+            return False
+        return not any(getattr(q, k, False) for k in ("provocado", "desaparecido", "t_gas"))
+
     def tecla(self, ev):
-        if (ev.key not in (pygame.K_SEMICOLON, ord("ñ"))
+        if (ev.key not in (pygame.K_SEMICOLON, ord("ñ"), pygame.K_QUOTE)
                 or ev.mod & (pygame.KMOD_SHIFT | pygame.KMOD_CTRL | pygame.KMOD_ALT)):
             return False
         if getattr(ev, "nueva_pulsacion", not getattr(ev, "repeat", False)):
-            self.usar()
+            if ev.key == pygame.K_QUOTE:
+                p = self.p
+                elegido, q = _eleccion(p)
+                if not elegido:
+                    q = next(iter(_cerca(p)), None)
+                if q in p.personas and _disponible(p) and _persona(p, q) and not bromas_contactos._familia(p, q):
+                    if q.hostil or q.estado == "ataca" or reacciones_derrota.enemigo(p, q):
+                        if nucleo_estado.interlocutor(p, q) or nucleo_estado.miembro(p, q):
+                            p.decir(tr("{n} prefiere no jugar. Respetas su decisión.").format(n=q.nombre), True)
+                        elif p._t_audio >= self.hasta:
+                            self._pausa()
+                            p.decir(tr("Le gritas a {n}: «¡A que no me pillas!»").format(n=q.nombre), True)
+                        return True
+                bromas_contactos.palmada(p, q)
+            else:
+                self.usar()
         return True
 
     def usar(self):
@@ -135,7 +164,7 @@ class Cosquillas(Subsistema):
         elegido, q = _eleccion(p)
         if propuesta:
             mapa, j, cuerpo, invitante, identidad = propuesta
-            if (p._t_audio > self.hasta_oferta or not self._permitir()
+            if (p._t_audio > self.hasta_oferta or not self._permitir() or not self._sin_persecucion(invitante)
                     or p.mundo is not mapa or p.j is not j or ciclo_vida.cuerpo(p) is not cuerpo
                     or (elegido and q is not invitante) or invitante not in p.personas
                     or not _persona(p, invitante) or invitante.ciclo_vida is not identidad
