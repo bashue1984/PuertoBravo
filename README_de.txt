@@ -1,6 +1,18 @@
 PUERTO BRAVO: GESETZ DES ASPHALTS
-Ein Audiospiel mit offener Welt, auf Deutsch, Spanisch, Englisch, Vietnamesisch, brasilianischem Portugiesisch, Russisch, Polnisch und vereinfachtem Chinesisch, und vollständig barrierefrei. Community-Version 1.8.10.15 auf Grundlage der offiziellen Version 1.8.10.
+Ein Audiospiel mit offener Welt, auf Deutsch, Spanisch, Englisch, Vietnamesisch, brasilianischem Portugiesisch, Russisch, Polnisch und vereinfachtem Chinesisch, und vollständig barrierefrei. Community-Version 1.8.10.16 auf Grundlage der offiziellen Version 1.8.10.
 Gespielt wird nach Gehör, mit der Tastatur oder mit einem Xbox- oder PlayStation-Controller.
+
+1.8.10.16
+
+Öffne unter Cheats die Rubrik für Immobilien, Geschäfte und Banden. Wähle Alle Gebäude und Versorgungsnetze reparieren. Repariert einmalig Gebäude, Straßen und Versorgungsnetze auf allen Karten und in allen Epochen, unabhängig vom Eigentümer. Die Reparatur ist kostenlos. Neue Schäden bleiben möglich.
+
+Drücke im Bus nach La Gaviota F, um dich umzusehen. Öffne mit L die Liste der Personen an Bord. Der Fahrer steht ganz oben. Sprich ihn mit J an. Wenn du bei Ankunft das Steuer übernimmst, kannst du das Fahrzeug kaufen. Ein Fahrer aus deiner Kerngruppe kann es dir schenken oder leihen. Beim Aussteigen gibst du es zurück, wenn es geliehen ist.
+
+Die Rücktaste regelt bei Reaktionsspielen das Spieltempo. Bei 0% halten der Bus und dein Trainingsgegner an. Im freien Flug bringt dich W auf 300 Meter.
+
+Wähle unter Cheats, wer die Viertel führt. Kernmitglieder können Einnahmen teilen oder oben einen eigenen Laden eröffnen. Sie bekommen eigene Fahndungssterne und erinnern sich an wiederholte Tage. Nach einem erwiderten Flirt können Erwachsene einen Heiratsantrag machen. Erwachsene in der Nähe können sich im Toilettenmenü zu einem freundschaftlichen Wettkampf einladen.
+
+Die automatische Entnahme unter Geld und Gegenstände kann wehrlose Überlebende töten. Sie ist zunächst ausgeschaltet. Fleisch und Organe lassen sich getrennt verkaufen.
 
 1.8.10.15
 

@@ -1,6 +1,18 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-Gra audio z otwartym światem, po polsku, po hiszpańsku, po angielsku, po wietnamsku, po portugalsku (Brazylia), po rosyjsku i po chińsku (uproszczonym), w pełni dostępna. Wersja społecznościowa 1.8.10.15, oparta na oficjalnej wersji 1.8.10.
+Gra audio z otwartym światem, po polsku, po hiszpańsku, po angielsku, po wietnamsku, po portugalsku (Brazylia), po rosyjsku i po chińsku (uproszczonym), w pełni dostępna. Wersja społecznościowa 1.8.10.16, oparta na oficjalnej wersji 1.8.10.
 Gra się słuchem, na klawiaturze albo padzie Xbox lub PlayStation.
+
+1.8.10.16
+
+W menu kodów otwórz nieruchomości, firmy i gangi. Wybierz Napraw wszystkie budynki i sieci komunalne. Jednorazowo naprawia budynki, drogi i sieci na wszystkich mapach i we wszystkich epokach, niezależnie od właściciela. Naprawa jest darmowa i nie chroni przed kolejnymi uszkodzeniami.
+
+W autobusie do La Gavioty naciśnij F, żeby się przejść. Naciśnij L i otwórz listę osób na pokładzie. Kierowca jest pierwszy. Porozmawiaj z nim klawiszem J. Jeśli chcesz prowadzić po przyjeździe, możesz kupić pojazd. Kierowca z głównego gangu może ci go podarować lub pożyczyć. Pożyczony pojazd wraca do właściciela po wyjściu.
+
+Backspace zmienia tempo świata w grach na refleks. Przy 0% autobus i sparingpartner się zatrzymują. Podczas swobodnego lotu W wznosi cię na 300 metrów.
+
+W menu kodów wybierz, kto zarządza dzielnicami. Członkowie głównego gangu mogą dzielić dochody lub otworzyć własny sklep na piętrze. Mają własne gwiazdki pościgu i pamiętają powtarzające się dni. Po odwzajemnionym flircie dorośli mogą się oświadczyć. Dorośli w pobliżu mogą zaprosić się do zabawnej rywalizacji w menu toalet.
+
+Automatyczne pozyskiwanie w sekcji pieniędzy i przedmiotów może zabić obezwładnionych. Domyślnie jest wyłączone. Mięso i narządy można sprzedawać osobno.
 
 1.8.10.15
 

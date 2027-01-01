@@ -1,6 +1,18 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-Audiojuego de mundo abierto, en español, en inglés, en vietnamita, en portugués de Brasil, en ruso, en polaco y en chino simplificado, y totalmente accesible. Edición comunitaria 1.8.10.15, basada en la versión oficial 1.8.10.
+Audiojuego de mundo abierto, en español, en inglés, en vietnamita, en portugués de Brasil, en ruso, en polaco y en chino simplificado, y totalmente accesible. Edición comunitaria 1.8.10.16, basada en la versión oficial 1.8.10.
 Se juega con el oído, con teclado o con mando de Xbox o de PlayStation.
+
+1.8.10.16
+
+En Trucos, abre Propiedades, negocios y bandas. Elige Reparar todos los edificios y servicios. Repara una vez todos los edificios, calles y redes de todos los mapas y épocas, incluso sin ser el dueño. No cuesta dinero ni protege frente a nuevos daños.
+
+En el autobús a La Gaviota, pulsa F para explorar. Abre L y elige Personas a bordo. El conductor aparece primero. Pulsa J para hablar. Conducir al llegar permite comprar el vehículo o aceptar un regalo o préstamo del núcleo. Al bajar termina el préstamo.
+
+Retroceso ajusta la velocidad del mundo en las pruebas de reflejos. Al 0% se detienen el autobús y el rival de entrenamiento. Con vuelo libre, W te lleva a 300 metros.
+
+Elige en Trucos quién dirige los barrios. Los miembros del núcleo pueden compartir ingresos o abrir un negocio arriba. Reciben sus propias estrellas y recuerdan los días repetidos. Tras un coqueteo correspondido, los adultos pueden proponer matrimonio. Dos adultos cercanos pueden proponerse un concurso amistoso en Baños.
+
+La recolección automática de Dinero y objetos puede matar a supervivientes incapacitados. Empieza desactivada. La carne y los órganos se venden por separado.
 
 1.8.10.15
 

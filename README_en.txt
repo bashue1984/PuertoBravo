@@ -1,6 +1,18 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-An open-world audio game, in English, Spanish, Vietnamese, Brazilian Portuguese, German, Russian, Polish and Simplified Chinese. Community edition 1.8.10.15, based on official version 1.8.10.
+An open-world audio game, in English, Spanish, Vietnamese, Brazilian Portuguese, German, Russian, Polish and Simplified Chinese. Community edition 1.8.10.16, based on official version 1.8.10.
 You play it by ear, with the keyboard or with an Xbox or PlayStation controller.
+
+1.8.10.16
+
+From Cheats, choose Properties, businesses and gangs. Select Repair all buildings and utilities. Repair buildings, roads and utilities on every map and in every era, whoever owns them. This one-time repair is free. Future damage can still occur.
+
+On the La Gaviota bus, press F to explore. Open L, then People on board. The driver is first. Press J to talk. Drive on arrival lets you buy the vehicle or accept a gift or loan from a core gang driver. A loan ends when you get out.
+
+Backspace controls world speed during reflex games. At 0% the bus and sparring opponents wait. With unaided flight enabled, W takes you to 300 metres.
+
+Choose who runs the neighbourhoods in Cheats. Core members can share business income or run a shop upstairs. They can earn their own wanted stars and remember repeated days. After a successful flirt, eligible adults can propose marriage. Nearby adults can invite one another to a friendly contest under Toilets.
+
+Automatic harvesting in Money and items can kill incapacitated survivors. It starts off. Sell harvested meat and organs separately.
 
 1.8.10.15
 

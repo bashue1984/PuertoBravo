@@ -1,6 +1,6 @@
 # Core gang, travel and repairs
 
-These controls are in the development build. The Windows keys below work with the English menus.
+These instructions cover Windows 1.8.10.16 with the English menus.
 
 ## Repair a building from another city
 

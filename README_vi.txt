@@ -1,6 +1,18 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-Trò chơi âm thanh thế giới mở, bằng tiếng Việt, tiếng Anh, tiếng Tây Ban Nha, tiếng Bồ Đào Nha Brasil, tiếng Nga, tiếng Ba Lan và tiếng Trung giản thể, hoàn toàn tiếp cận. Bản cộng đồng 1.8.10.15, dựa trên phiên bản chính thức 1.8.10.
+Trò chơi âm thanh thế giới mở, bằng tiếng Việt, tiếng Anh, tiếng Tây Ban Nha, tiếng Bồ Đào Nha Brasil, tiếng Nga, tiếng Ba Lan và tiếng Trung giản thể, hoàn toàn tiếp cận. Bản cộng đồng 1.8.10.16, dựa trên phiên bản chính thức 1.8.10.
 Trải nghiệm hoàn toàn bằng thính giác, sử dụng bàn phím hoặc tay cầm Xbox / PlayStation.
+
+1.8.10.16
+
+Trong mục gian lận, mở bất động sản, kinh doanh và băng nhóm. Chọn Sửa tất cả công trình và hạ tầng. Sửa miễn phí một lần các tòa nhà, đường sá và mạng lưới dịch vụ trên mọi bản đồ và ở mọi thời đại, bất kể chủ sở hữu. Sau này vẫn có thể xảy ra hư hỏng.
+
+Trên xe buýt đi La Gaviota, nhấn F để đi lại. Nhấn L rồi chọn danh sách người trên xe. Tài xế đứng đầu danh sách. Nhấn J để trò chuyện. Chọn lái khi đến nơi để mua xe, hoặc nhận xe do tài xế trong nhóm nòng cốt tặng hay cho mượn. Xe mượn sẽ được trả khi bạn xuống.
+
+Nhấn Backspace trong trò thử phản xạ để đổi tốc độ thế giới. Ở 0%, xe buýt và bạn đấu tập đều dừng lại. Khi bật bay tự do, nhấn W để lên độ cao 300 mét.
+
+Chọn người quản lý khu phố trong mục gian lận. Thành viên nòng cốt có thể chia doanh thu hoặc mở cửa hàng riêng trên lầu. Họ có mức truy nã riêng và nhớ những ngày lặp lại. Sau khi tán tỉnh thành công, người lớn đủ điều kiện có thể cầu hôn. Người lớn ở gần nhau có thể mời nhau thi vui trong mục nhà vệ sinh.
+
+Tự động thu hoạch trong mục tiền và đồ vật có thể làm chết người bị thương không thể di chuyển. Mặc định tính năng này tắt. Bạn có thể bán riêng thịt và nội tạng.
 
 1.8.10.15
 
