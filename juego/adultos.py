@@ -520,6 +520,12 @@ class Adultos:
     def _hecho_hoy(self, r, que):
         hoy = r.setdefault("hoy", {})
         if hoy.get(que) == self.dia:
+            # Solo se repiten conversaciones elegidas, no gastos, rechazos ni sucesos automáticos.
+            if (que in ("charla", "calle", "deseo", "pa_preguntar", "pa_hablar", "adic_hablar",
+                        "adic_apoyo", "adic_terapia") and self.truco("dia_marmota")):
+                pid = next((k for k, relacion in self.j.relaciones.items() if relacion is r), None)
+                if amistades.miembro_nucleo(self, pid):
+                    return False
             return True
         hoy[que] = self.dia
         return False

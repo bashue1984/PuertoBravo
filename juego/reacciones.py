@@ -169,7 +169,7 @@ class Reacciones:
         if f["confianza"] < AJ("favor_confianza"):
             self._trato(f, -2)
             return AJ.frase("frases_favor_no", nombre=n)
-        if f.get("favor_dia") == self.dia:
+        if f.get("favor_dia") == self.dia and not nucleo_estado.recuerda_bucle(self, q):
             return AJ.frase("frases_favor_hoy", nombre=n)
         f["favor_dia"] = self.dia
         j.stats["favores"] = j.stats.get("favores", 0) + 1

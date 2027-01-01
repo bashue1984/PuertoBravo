@@ -133,6 +133,7 @@ class ExploradorMapa:
 class TiroAlBlanco:
     """Galería de tiro: suena una diana a la izquierda, al centro o a la derecha y hay que pulsar esa flecha."""
     pausa_mundo = True
+    reloj_actividad = True
     RONDAS = 10
 
     def __init__(self, app, p):
@@ -226,6 +227,7 @@ class TiroAlBlanco:
 class SimonSonoro:
     """Memoria de sonidos: la máquina toca una secuencia de cuatro notas y hay que repetirla con las flechas."""
     pausa_mundo = True
+    reloj_actividad = True
     TECLAS = {pygame.K_UP: 0, pygame.K_RIGHT: 1, pygame.K_DOWN: 2, pygame.K_LEFT: 3}
     PAN = {0: 0.0, 1: 0.9, 2: 0.0, 3: -0.9}
 
@@ -345,6 +347,7 @@ SimonSonoro.actualizar = _act
 class BuscaTesoro:
     """Frío o caliente con el oído: un pitido se acelera y se agudiza al acercarte al tesoro."""
     pausa_mundo = True
+    reloj_actividad = True
     N = 9
 
     def __init__(self, app, p, buceo):
@@ -450,6 +453,7 @@ class Viaje:
     Intro o Escape llegan ya. Cualquier otra tecla dice cuánto falta.
     """
     pausa_mundo = True
+    reloj_actividad = True
 
     def __init__(self, app, segundos, al_llegar, autobus=False, destino="", vuelo=False, medio=None):
         self.app, self.total, self.al_llegar, self.autobus, self.destino = app, max(4.0, float(segundos)), al_llegar, autobus, destino
@@ -599,6 +603,7 @@ class LineaTranvia:
     Intro o Escape: te bajas en la próxima parada. Cualquier otra tecla dice por dónde vas.
     """
     pausa_mundo = True
+    reloj_actividad = True
 
     def __init__(self, app, paradas, al_bajar, nombre=lambda l: l.nombre):
         self.app, self.paradas, self.al_bajar, self.nombre = app, list(paradas), al_bajar, nombre
@@ -609,6 +614,10 @@ class LineaTranvia:
         self.motor = None
         self.pasadas = 0
         self.tramo = self._duracion(0)
+
+    @property
+    def permite_paseo(self):
+        return not self.hecho and pasaje.habilitado(self.app.partida)
 
     def _duracion(self, k):
         if k == 0:
@@ -626,6 +635,8 @@ class LineaTranvia:
         app.decir(tr('Subes al tranvía. Vas hasta {nombre}, {len} {v}. La primera: {nombre2}. Pulsa Intro cuando quieras bajarte en la próxima.').format(nombre=(self.nombre(final)), len=(len(self.paradas)), v=(tr('parada') if len(self.paradas) == 1 else tr('paradas')), nombre2=(self.nombre(self.paradas[0]))), True)
 
     def tecla(self, ev):
+        if ev.key == pygame.K_f and self.permite_paseo:
+            return pasaje.viaje(self.app.partida, self, "tranvia")
         if vehicle_conversion.tecla(self.app.partida, ev, self):
             return
         if self.hecho:

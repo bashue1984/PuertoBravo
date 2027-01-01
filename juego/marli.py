@@ -28,7 +28,7 @@ data/datos/marli.json y en el editor de mods.
 """
 import random
 
-from . import contenido, honrado, voces
+from . import contenido, honrado, nucleo_estado, voces
 from . import marli_historia, marli_menus      # se importan entre sí: lo suyo solo se usa dentro de las funciones
 from .ajustes import Ajustes, quien_es
 from .i18n import tr
@@ -36,6 +36,7 @@ from .menus import Dialogo, Opcion
 from .subsistemas import Subsistema, registrar
 
 LUGAR = "ff_marli"
+CONTACTO = "contacto_marli"
 PROTECCIONES = ("velo", "instinto", "premonicion", "ultima_hora", "caminos", "vision", "guardian")
 FUERZAS = ("normal", "suaves", "no")
 CLASES_INGREDIENTE = ("hierba", "metal", "piedra", "antiguo")
@@ -162,9 +163,15 @@ def dias_desde_la_ultima(p):
     return p.dia - int(num(hechas.get(ultima), p.dia))
 
 
+def recuerda_bucle(p):
+    """Su amistad no se confunde con pertenecer al núcleo, ni cambia su voluntad."""
+    return (p.truco("dia_marmota") and nucleo_estado.local(p)
+            and "visita:marli" in nucleo_estado.miembros(p))
+
+
 def _espera_cumplida(p, v):
     """«Durante días...», «unos días después»: la misión espera esos días desde la anterior, si la opción marli_reloj deja."""
-    if p.cfg["marli_reloj"] == "no":
+    if p.cfg["marli_reloj"] == "no" or recuerda_bucle(p):
         return True
     n = dias_desde_la_ultima(p)
     return n is None or n >= int(v)

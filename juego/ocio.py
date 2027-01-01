@@ -419,11 +419,14 @@ def menu_lugar(p, l, mas=False):
         return False
     juegos = juegos_en(p, l)
     if len(ops) == 1 and len(juegos) == 1 and juegos[0]["id"] in ("caza", "caballos", "pruebas"):     # un sitio para una sola cosa
-        if not mas:
+        # La caseta ya es un menú de servicios. Las monturas se añaden allí
+        # mismo con en_menu, sin tapar la jornada ni la venta tras otra entrada.
+        # Si hay un encargo en curso, deja accesibles las monturas sin abrir la caza.
+        if not mas or (juegos[0]["id"] == "caza" and not (p.mision or p.trabajo)):
             _entrar(p, l, juegos[0], intro=l.desc)()             # su menú, directamente
             return True
         p.app.abrir(Menu(p.app, lambda: tr("{nombre}. Tienes {v}").format(nombre=l.nombre, v=euros(p.j.dinero)), ops, intro=l.desc or None))
-        return True                                              # y si hay más, lo suyo lo primero: Intro lleva a las apuestas o a la caza
+        return True
     if l.desc:
         ops.insert(0, Opcion(l.desc, ayuda=tr("Cómo es este sitio. Intro lo vuelve a leer.")))
     p.app.abrir(Menu(p.app, lambda: tr("{nombre}. Tienes {v}").format(nombre=l.nombre, v=euros(p.j.dinero)), ops))

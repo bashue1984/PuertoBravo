@@ -157,7 +157,7 @@ def servicios(p):
             app.son("error")
             app.decir(tr("No tienes ningún vehículo aquí. Tiene que ser el que llevas o el que acabas de dejar aparcado cerca."), True)
             return
-        if getattr(v, "vehiculo_inventario", None):
+        if getattr(v, "vehiculo_inventario", None) or getattr(v, "_prestamo_nucleo", None):
             app.son("error")
             app.decir(p.motivo_ajeno(v), True)
             return

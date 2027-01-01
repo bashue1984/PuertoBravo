@@ -309,6 +309,7 @@ TECLAS_OCIO = {
     # golpes, oficios y encargos (1.8.3): el duelo a navaja (duelos.py), la grabación por capas (grabaciones.py) y los juegos
     # de oído de los rituales del oficio y las asignaturas sueltas (rituales.py)
     "duelo": [
+        (tr("Retroceso"), tr("ajustar el reloj de la prueba si tienes el truco de velocidad del mundo")),
         (tr("Flecha izquierda, flecha derecha y flecha arriba"), tr("parar el acero que suena por ese lado; flecha abajo también para lo de arriba")),
         (tr("Flechas"), tr("después de parar, atacar por el hueco que suena")),
         (tr("Tabulador"), tr("el aguante que os queda a los dos")),

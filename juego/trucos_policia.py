@@ -8,7 +8,7 @@ from .entidades import Persona
 from .i18n import tr
 from .trucos_ajustes import AJ
 from . import justicia_npc
-from . import necesidades_npc
+from . import necesidades_npc, nucleo_estado as NE
 from . import trucos_robo
 from . import equipo_especial
 
@@ -255,16 +255,16 @@ def persona(p, q, dt):
     radio = max(1.0, AJ("policia_rebelde_radio"))
     if r is not None:
         candidatos = [e for e in p.personas if e is not q and not e.muerto and e.tipo not in ("aliado", "perro", "perro_policia", "jugador")
-                      and not rebelde(p, e) and not necesidades_npc.oculto(p, e) and not getattr(e, "inofensivo", False) and not getattr(e, "deportivo", False)
+                      and not NE.unidos(p, q, e) and not rebelde(p, e) and not necesidades_npc.oculto(p, e) and not getattr(e, "inofensivo", False) and not getattr(e, "deportivo", False)
                       and e.tag in (None, "evento") and e.dist(q.x, q.y) <= radio and not TS.activo(p, e) and _vista(p, q.x, q.y, e.x, e.y)]
         px, py = p.pos()
         distancia_j = math.hypot(math.hypot(px - q.x, py - q.y), p.vuelo_alt())
-        if (not p.transicion and not p.interior and not TS.activo(p) and distancia_j <= radio and _vista(p, q.x, q.y, px, py)):
+        if (not p.transicion and not p.interior and not NE.unidos(p, q, p.j) and not TS.activo(p) and distancia_j <= radio and _vista(p, q.x, q.y, px, py)):
             candidatos.append(p.j)
         victima = min(candidatos, key=lambda e: distancia_j if e is p.j else e.dist(q.x, q.y), default=None)
     else:
         a_bordo = {id(e) for v in p.vehiculos if not v.muerto for e in getattr(v, "pasajeros", ())}
-        candidatos = [e for e in activos(p) if not necesidades_npc.oculto(p, e) and justicia_npc.denunciado(p, e)
+        candidatos = [e for e in activos(p) if not NE.unidos(p, q, e) and not necesidades_npc.oculto(p, e) and justicia_npc.denunciado(p, e)
                       and id(e) not in a_bordo
                       and e.dist(q.x, q.y) <= radio and not TS.activo(p, e) and _vista(p, q.x, q.y, e.x, e.y)]
         victima = min(candidatos, key=lambda e: e.dist(q.x, q.y), default=None)

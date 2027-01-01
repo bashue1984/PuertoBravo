@@ -124,6 +124,7 @@ TIPOS = {
     "dar_chaleco": (A, "amigos"), "mochila_grande": (A, "amigos"), "dar_objeto_valor": (M, "amigos"), "dar_sustancias": (M, "amigos"),
     "limpiar_robados": (A, "amigos"), "municion_infinita": (I, "personaje"), "explosivos_infinitos": (I, "amigos"),
     "municion_a_dinero": (I, "amigos"), "mochila_ilimitada": (I, "personaje"), "recoger_todo": (I, "amigos"), "conservar_inventario": (I, "amigos"),
+    "recoleccion_automatica": (I, "solo"),
     "excluir_placas": (I, "solo"),
     "conservar_placas": (I, "solo"),
     "consumibles_infinitos": (I, "solo"),
@@ -163,6 +164,7 @@ TIPOS = {
     "pasar_horas": (M, "solo"), "cambiar_lluvia": (A, "solo"), "tipo_de_dia": (M, "solo"), "velocidad_mundo": (I, "solo"),
     "ajustar_velocidad": (M, "solo"), "provocar_suceso": (M, "solo"),
     # propiedades, negocios y bandas
+    "reparar_todos_los_mapas": (A, "solo"),
     "todas_las_propiedades": (A, "solo"), "conquistar_barrio": (A, "solo"), "conquistar_todos": (A, "solo"), "llamar_banda": (A, "amigos"),
     "reputacion_bandas": (M, "solo"), "guerras_persistentes": (I, "solo"), "territorios_protegidos": (I, "solo"),
     "negocios_sin_prestigio": (I, "amigos"), "negocios_a_plazos": (I, "solo"), "personal_automatico": (I, "amigos"),
@@ -188,6 +190,7 @@ TRUCOS_MUNDO = frozenset((
 # Suspende los efectos, incluso si ya estaban elegidos o se comparten con el
 # núcleo. No se modifica la lista guardada ni se bloquean las herramientas.
 TRUCOS_OFENSIVOS = frozenset((
+    "recoleccion_automatica",
     "eliminar_al_contacto", "devolver_disparos", "robar_agresores", "robar_objetivo",
     "espiritu_letal", "espiritu_vampiro", "armas_gimnasio", "armas_arrojadizas",
     "atropellos_letales", "vehiculos_aliados", "detonar_vehiculo_al_tocar", "choque_explosivo",
@@ -488,7 +491,8 @@ class Trucos:
             _retirar_hechizos_prestados(self)
         if ident == alimentos_infinitos.TRUCO:
             self.tru().pop("alimentos_dia", None)
-        if ident == "recoger_todo":
+        if ident in ("recoger_todo", "recoleccion_automatica") and not (
+                self.truco("recoger_todo") or self.truco("recoleccion_automatica")):
             self.sis.caidos.limpiar()
         if ident == "negocios_preferidos":
             DN.sincronizar(self)
@@ -1628,6 +1632,13 @@ def _a_cambiar_lluvia(p, t):
     return tr("Empieza a llover.") if p.lluvia else tr("Deja de llover.")
 
 
+def _a_reparar_todos_los_mapas(p, t):
+    total = TSU.reparar_todo(p)
+    if not total:
+        raise _NoSePuede(tr("Todos los edificios y servicios están en buen estado."))
+    return tr("Reparaciones realizadas en todos los mapas y épocas. Total: {n}.").format(n=total)
+
+
 def _a_todas_las_propiedades(p, t):
     nuevas = titulos_comerciales.completar(p, todas=True)
     if not nuevas:
@@ -1702,6 +1713,7 @@ ACCIONES = {
     "mejoras_al_maximo": _a_mejoras_al_maximo, "mejoras_al_maximo_todos": _a_mejoras_al_maximo_todos,
     "hacer_mio": _a_hacer_mio, "explotar_fijado": _a_explotar_fijado, "limpiar_trafico": _a_limpiar_trafico,
     "vender_vehiculo": _a_vender_vehiculo, "ir_al_gps": _a_ir_al_gps, "cambiar_lluvia": _a_cambiar_lluvia,
+    "reparar_todos_los_mapas": _a_reparar_todos_los_mapas,
     "todas_las_propiedades": _a_todas_las_propiedades, "conquistar_barrio": _a_conquistar_barrio, "conquistar_todos": _a_conquistar_todos,
     "llamar_banda": _a_llamar_banda,
 }

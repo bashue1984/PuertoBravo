@@ -52,7 +52,7 @@ def _acepta(p, q):
 
 def _descansa(p, q, ident=None):
     libre = sum(i * ord(c) for i, c in enumerate(ident or q.prision_id, 1)) % 7
-    return p.dia % 7 == libre
+    return p.dia % 7 == libre and not nucleo_estado.recuerda_bucle(p, q)
 
 
 def _pueden_casarse(p, q, pid, r):
@@ -220,7 +220,7 @@ def opciones(p, ident, vigente, *, solo_privado=False, cita_bano=None):
             vinculo["vinculo_penal"] = "amor"
             return actualizar(tr("{nombre} y tú decidís empezar una relación.").format(nombre=q.nombre))
         clave = "penal_" + accion
-        if vinculo.get("hoy", {}).get(clave) == p.dia:
+        if vinculo.get("hoy", {}).get(clave) == p.dia and not nucleo_estado.recuerda_bucle(p, q):
             return decir(tr("Ya habéis quedado hoy. Podéis repetir mañana."))
         privado = accion == "privado"
         aviso = Aviso(p, q.nombre, pid, q)
@@ -229,7 +229,7 @@ def opciones(p, ident, vigente, *, solo_privado=False, cita_bano=None):
         def valido():
             return (actual() and p.dia == dia and _acepta(p, q) and not _descansa(p, q)
                     and not (q.prision_guardia and en_servicio(p, ident))
-                    and vinculo.get("hoy", {}).get(clave) != p.dia
+                    and (vinculo.get("hoy", {}).get(clave) != p.dia or nucleo_estado.recuerda_bucle(p, q))
                     and (not privado or (noches.activo(p) and p.nivel_deterioro() < 3
                                          and p.j.relaciones.get(pid) is vinculo
                                          and vinculo.get("afinidad", 0) >= 25

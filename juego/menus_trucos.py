@@ -3,7 +3,7 @@ pequeños menús para elegir (un arma, una hora, un vehículo, un lugar, la gent
 trucos.py y trucos_mundo.py; los textos de cada truco, en trucos.json."""
 from .entidades import Objeto, Persona
 from .combate import UMBRAL, ayuda_arma
-from . import maquinas_limpieza, menus_equipo_fs, seleccion_robo, trucos_armas
+from . import maquinas_limpieza, menus_equipo_fs, seleccion_robo, trucos_armas, modo_banda
 from . import afecto_cotidiano as AC
 from .i18n import tr
 import math
@@ -89,6 +89,7 @@ def menu_principal(p):
 
     def ops():
         lista = [Opcion(lambda: _estado_txt(p), ayuda=tr("Si la partida está marcada con trucos, cuántos tienes puestos, tu Espíritu y lo ganado con los trucos de crecer."))]
+        lista.extend(modo_banda.selector(p, lambda: menu))
         categorias = T.categorias_con_trucos()
         lista.extend(categoria(c) for c in categorias if c["id"] != "servicios_ciudad")
         lista += menus_equipo_fs.opcion(p, truco=True)
@@ -97,7 +98,8 @@ def menu_principal(p):
         lista.extend(categoria(c) for c in categorias if c["id"] == "servicios_ciudad")
         lista.append(Opcion(tr("Volver"), lambda: app.cerrar(), ayuda=tr("Vuelve al móvil. También sirve Escape.")))
         return lista
-    app.abrir(Menu(app, tr("Trucos"), ops, intro=tr("Elige una categoría. Dentro, F1 explica cada truco; los interruptores se ponen y se quitan con Intro o con las flechas izquierda y derecha")))
+    menu = Menu(app, tr("Trucos"), ops, intro=tr("Elige una categoría. Dentro, F1 explica cada truco; los interruptores se ponen y se quitan con Intro o con las flechas izquierda y derecha"))
+    app.abrir(menu)
 
 
 def _estado_txt(p):
@@ -605,7 +607,7 @@ def _vehiculo(p, v, padre):
     def explotar():
         if pacifismo.avisar(p):
             return
-        if getattr(v, "vehiculo_inventario", None):
+        if getattr(v, "vehiculo_inventario", None) or getattr(v, "_prestamo_nucleo", None):
             return app.decir(p.motivo_ajeno(v), True)
         if v is p.j.veh:
             app.son("error")
@@ -618,7 +620,7 @@ def _vehiculo(p, v, padre):
     def quitar():
         if pacifismo.avisar(p):
             return
-        if getattr(v, "vehiculo_inventario", None):
+        if getattr(v, "vehiculo_inventario", None) or getattr(v, "_prestamo_nucleo", None):
             return app.decir(p.motivo_ajeno(v), True)
         if v is p.j.veh:
             p.salir_vehiculo(forzado=True)

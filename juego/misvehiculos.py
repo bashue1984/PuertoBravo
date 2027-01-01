@@ -153,7 +153,8 @@ class MisVehiculos:
         """¿Se puede quedar el jugador con este vehículo? No los de una misión o de la banda, ni uno prestado o alquilado, ni los
         barcos (van por su lado)."""
         return (v is not None and not v.muerto and not v.tag and not getattr(v, "alquilado", False)
-                and not getattr(v, "vehiculo_inventario", None) and not v.modelo.get("barco") and self.mundo.tipo != "mar")
+                and not getattr(v, "vehiculo_inventario", None) and not getattr(v, "_prestamo_nucleo", None)
+                and (getattr(v, "_regalo_nucleo", False) or not v.modelo.get("barco") and self.mundo.tipo != "mar"))
 
     def hacer_mio(self, v, callar=False):
         """Desde ahora este vehículo es tuyo: no desaparece, se guarda con la partida y sale en Mis vehículos."""
@@ -795,7 +796,7 @@ class MisVehiculos:
 
     def mandar_al_garaje(self, cosa, casa, cobrar=True):
         """Tu mecánico se lleva a un garaje tuyo un vehículo de la calle. True si se lo ha llevado."""
-        if getattr(cosa, "vehiculo_inventario", None):
+        if getattr(cosa, "vehiculo_inventario", None) or getattr(cosa, "_prestamo_nucleo", None):
             self.app.son("error")
             self.decir(self.motivo_ajeno(cosa), True)
             return False
@@ -838,6 +839,8 @@ class MisVehiculos:
 
     def motivo_ajeno(self, v):
         """Por qué no se puede guardar, vender ni mejorar un vehículo que no puede ser tuyo."""
+        if getattr(v, "_prestamo_nucleo", None):
+            return tr("Ese vehículo pertenece a alguien de tu núcleo. No puedes tomar sus pertenencias.")
         if getattr(v, "vehiculo_inventario", None):
             return tr("Este vehículo está protegido. Solo se puede guardar en el inventario.")
         if v.tag == "banda":

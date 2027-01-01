@@ -18,7 +18,9 @@ def registros(p):
 def activo(p, modelo):
     cabina = getattr(p, "_tr_ferro_cabina", None)
     return (getattr(p.j.veh, "vehiculo_inventario", None) == modelo
-            or (getattr(cabina, "sv", None) or {}).get("vehiculo_inventario") == modelo)
+            or (getattr(cabina, "sv", None) or {}).get("vehiculo_inventario") == modelo
+            or any(isinstance(getattr(s, "sv", None), dict) and s.sv.get("vehiculo_inventario") == modelo
+                   for s in p.app.pila))
 
 
 def ficha(p, v):

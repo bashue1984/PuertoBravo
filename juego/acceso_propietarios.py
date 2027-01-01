@@ -32,12 +32,15 @@ def es_dueno_npc(p, l, persona):
             or not (posesion_estado.controlado(p, persona) or any(q is persona for q in necesidades_npc.actores(p)))):
         return False
     sede = negocio_legalidad.origen(p, l)
-    if sede is None or permite(p, l):
+    if sede is None:
         return False
     ids = {sede.id, l.id}
     vida = getattr(persona, "ciclo_vida", None) or {}
     if vida.get("muerto") or vida.get("desaparecido"):
         return False
+    if permite(p, l):
+        from . import plantas_comerciales as PL
+        return PL.titular(p, sede.id, persona)
     cuerpo = vida.get("id")
     ficha = getattr(persona, "ficha", None) or {}
     conocido = getattr(persona, "conocido", None) or {}

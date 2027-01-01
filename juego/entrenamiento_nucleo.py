@@ -5,7 +5,7 @@ import math
 import random
 
 from . import ciclo_vida as C, conservacion_urbana as CU, estres_personas as EP, justicia_npc as J
-from . import necesidades_npc as N, nucleo_estado as NE, pacifismo, risa_personaje, telepatia_nucleo
+from . import bromas_contactos, necesidades_npc as N, nucleo_estado as NE, pacifismo, risa_personaje, telepatia_nucleo
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -16,7 +16,7 @@ class Asalto:
     pareja: tuple
     mundo: object
     cuerpos: tuple
-    hasta: float
+    transcurrido: float = 0.
     puntos: list = field(default_factory=lambda: [100, 100])
     avisos: dict = field(default_factory=dict)
 
@@ -38,7 +38,7 @@ def _permitido(p):
 
 
 def _mismo(p, r, a, b):
-    return (r and r.mundo is p.mundo and p._t_audio <= r.hasta
+    return (r and r.mundo is p.mundo
             and ((a is r.pareja[0] and b is r.pareja[1]) or (b is r.pareja[0] and a is r.pareja[1]))
             and tuple(NE.identidad(p, q) for q in r.pareja) == r.cuerpos)
 
@@ -138,7 +138,7 @@ def _broma(arma):
 
 
 def golpe(p, autor, victima, dano=1, arma=None):
-    """Un ataque dirigido inicia o continúa la ronda. El rival responde con un toque de práctica."""
+    """El atacante puntúa al actuar. La respuesta depende del reloj del mundo."""
     if (autor is victima or not _permitido(p) or not _participa(p, autor) or not _participa(p, victima)
             or NE.identidad(p, autor) == NE.identidad(p, victima) or not math.isfinite(dano) or dano <= 0):
         return False
@@ -146,16 +146,38 @@ def golpe(p, autor, victima, dano=1, arma=None):
     r = getattr(nucleo, "asalto", None)
     if not _mismo(p, r, autor, victima):
         dupla = (autor, victima)
-        r = nucleo.asalto = Asalto(dupla, p.mundo, tuple(NE.identidad(p, q) for q in dupla), p._t_audio)
-    r.hasta = p._t_audio + 60.
+        r = nucleo.asalto = Asalto(dupla, p.mundo, tuple(NE.identidad(p, q) for q in dupla))
     arma = arma or "punos"
     aviso = _entorno(p, r, autor, victima, p.armas_d.get(arma, {}))
+    _puntuar(p, r, victima, dano, arma, aviso)
+    return True
+
+
+def paso(p, dt):
+    """Reserva al rival para el asalto. El tiempo ya viene escalado, también en interiores."""
+    nucleo = getattr(getattr(p, "sis", None), "nucleo", None)
+    r = getattr(nucleo, "asalto", None)
+    if not r:
+        return None
+    if (p.j not in r.pareja or not _mismo(p, r, *r.pareja) or not _permitido(p)
+            or not all(_participa(p, q) for q in r.pareja)):
+        nucleo.asalto = None
+        return None
+    rival = r.pareja[1 - r.pareja.index(p.j)]
+    r.transcurrido += max(0., dt)
+    # Tres toques en 240 ms. No crear balas, alarmas, víctimas ni gastar munición.
+    while r.transcurrido + 1e-9 >= .08 and nucleo.asalto is r:
+        r.transcurrido -= .08
+        _entorno(p, r, rival, p.j, p.armas_d["punos"])
+        _puntuar(p, r, p.j, 35, "punos", "", respuesta=True)
+    return rival
+
+
+def _puntuar(p, r, victima, dano, arma, aviso, *, respuesta=False):
     i = r.pareja.index(victima)
     r.puntos[i] = max(0, r.puntos[i] - min(45, max(15, round(dano))))
-    if r.puntos[i]:
-        r.puntos[1 - i] = max(0, r.puntos[1 - i] - random.randint(12, 26))
     if 0 in r.puntos:
-        nucleo.asalto = None
+        p.sis.nucleo.asalto = None
         perdedor = r.pareja[r.puntos.index(0)]
         _merienda(p, r)
         final = (tr("Te quedan cero puntos. Finges caer. «¿Estás bien? ¡Dime que respiras!» Saltas y gritas: «¡Bu! ¿Te asusté?»")
@@ -163,13 +185,14 @@ def golpe(p, autor, victima, dano=1, arma=None):
                  tr("{nombre} se queda sin puntos y finge caer. «¿Estás bien? ¡Dime que respiras!» Se levanta de un salto. «¡Bu! ¿Te asusté?»")
                  .format(nombre=perdedor.nombre))
         texto = final + (tr(" Entre risas, compartís comida y bebida.") if p.j in r.pareja else tr(" Se ríen y comparten comida y bebida."))
+    elif respuesta:
+        return  # Los toques ya suenan. No cortar la voz con un recuento cada 80 ms.
     else:
         texto = tr("Puntos de entrenamiento. {a}, {pa}. {b}, {pb}.").format(
             a=_nombre(p, r.pareja[0]), pa=r.puntos[0], b=_nombre(p, r.pareja[1]), pb=r.puntos[1])
     frase = _broma(arma) + texto + aviso
     telepatia_nucleo.recordar(p, frase)
     p.decir(frase, True)
-    return True
 
 
 def invitacion(q, opcion):
@@ -183,7 +206,7 @@ def opciones(p, obtener_menu, q, disponible):
         return []
     escena = getattr(p, "_combate_interior", None)
     cuerpo = NE.identidad(p, q)
-    ayuda = tr("Cada uno empieza con 100 puntos. Puedes parar cuando quieras. Las armas hacen ruido y pueden dañar el entorno.")
+    ayuda = tr("Cada uno empieza con 100 puntos. El rival golpea sin parar hasta que alguien llegue a cero. Al detener el tiempo solo tú puedes golpear. Las armas hacen ruido y pueden dañar el entorno.")
     reto = tr("Entrenar o gastar una broma con {nombre}").format(nombre=q.nombre)
 
     def contexto():
@@ -208,10 +231,10 @@ def opciones(p, obtener_menu, q, disponible):
                 return p.decir(tr("Acércate para entrenar."), True)
             if accion == "pelear":
                 golpe(p, p.j, q, 25, "punos")
-            elif accion == "parar":
-                if _mismo(p, getattr(p.sis.nucleo, "asalto", None), p.j, q):
-                    p.sis.nucleo.asalto = None
-                    p.decir(tr("Fin del entrenamiento."), True)
+            elif accion == "cosquillas":
+                return p.sis.cosquillas.proponer_en_menu(q)
+            elif accion == "palmada":
+                return bromas_contactos.palmada(p, q)
             elif accion == "observar":
                 # Una exhibición breve, sin crear un enemigo ni reemplazar una ronda del protagonista.
                 anterior = getattr(p.sis.nucleo, "asalto", None)
@@ -219,6 +242,8 @@ def opciones(p, obtener_menu, q, disponible):
                 try:
                     for _ in range(4):
                         if not golpe(p, q, otro, 25, "punos") or p.sis.nucleo.asalto is None:
+                            break
+                        if not golpe(p, otro, q, 25, "punos") or p.sis.nucleo.asalto is None:
                             break
                 finally:
                     p.sis.nucleo.asalto = anterior
@@ -253,13 +278,25 @@ def opciones(p, obtener_menu, q, disponible):
         elif broma:
             titulo = (tr("«¡Dame tu dinero o te vuelo la cabeza!» «¡Si no te gano antes! Lo mío es mío y lo tuyo también.»")
                       if broma == "amenaza" else tr("«¡Ríndete!» «¡Solo me rindo si invitas a comer!»"))
-            if any(getattr(o, "invitacion_nucleo", None) is q for o in obtener_menu().opciones):
+            cita = any(getattr(o, "invitacion_nucleo", None) is q for o in obtener_menu().opciones)
+            if broma == "lios":
+                titulo = tr("¿Líos? ¡Te voy a dar más de los que puedes manejar!")
+                titulo += " " + (tr("«Me gustas. ¿Quieres que estemos a solas?»") if cita
+                                 else tr("«¡Pues a jugar entre amigos!»"))
+                with contexto():
+                    if p.sis.cosquillas.para_broma(q, solo_propuesta=True):
+                        filas.append(Opcion(tr("Proponer cosquillas"), lambda: terminar(pantalla, "cosquillas"),
+                                            ayuda=tr("Una sola vez si acepta. Puede decir que no.")))
+                    if p.sis.cosquillas.para_broma(q, palmada=True, solo_propuesta=True):
+                        filas.append(Opcion(tr("Proponer una palmada de broma"), lambda: terminar(pantalla, "palmada"),
+                                            ayuda=tr("Una sola palmada en el trasero, con permiso.")))
+            if cita:
                 filas.append(Opcion(tr("Proponer un encuentro privado"), lambda: terminar(pantalla, "cita"),
                                     ayuda=tr("Solo si los dos queréis. La broma no supone un sí.")))
         else:
-            if sigue:
-                filas.append(Opcion(tr("Terminar el entrenamiento"), lambda: terminar(pantalla, "parar"), ayuda=ayuda))
-            filas.extend([Opcion(tr("Amenaza de broma"), lambda: cambiar("amenaza"),
+            filas.extend([Opcion(tr("¿Líos? ¡Te voy a dar más de los que puedes manejar!"), lambda: cambiar("lios"),
+                                 ayuda=tr("Proponer un juego, entrenar o, si hay interés mutuo, invitar a una cita.")),
+                          Opcion(tr("Amenaza de broma"), lambda: cambiar("amenaza"),
                                  ayuda=tr("Fingís un atraco. Nadie pierde dinero ni lealtad.")),
                           Opcion(tr("Reto de rendición"), lambda: cambiar("rendicion"),
                                  ayuda=tr("Pídele que se rinda de broma. Puede retarte a un combate.")),

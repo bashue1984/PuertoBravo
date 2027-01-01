@@ -1,5 +1,7 @@
 # Puerto Bravo: Ley del Asfalto
 
+[Development controls for repairs, the prison bus, core gang members and timed challenges](docs/core-gang-and-travel.md)
+
 **Community edition — source version 1.8.10.2, based on official 1.8.10.**
 
 [Share a religious or other recording](https://github.com/bashue1984/PuertoBravo/issues/new?template=sonidos.md) · [Suggest an improvement or report a bug](https://github.com/bashue1984/PuertoBravo/issues/new/choose) · [Contribute code or translations](CONTRIBUTING.md)

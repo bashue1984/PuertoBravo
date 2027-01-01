@@ -256,8 +256,8 @@ def test_las_opciones_del_teclado_abren_por_bloques(robot):
 
 # ---------------------------------------------------------------------- los golpes a mano contra quien va en un vehículo (issue 325)
 def _pandillero_encima(p, v):
-    q = Persona(v.x + 1.5, v.y, "banda", 60)
-    q.arma, q.nombre, q.banda = "navaja", "pandillero", "Los Calaveras"
+    q = Persona("banda", v.x + 1.5, v.y, "pandillero")
+    q.arma, q.salud, q.banda = "navaja", 60, "Los Calaveras"
     q.activo = q.avisado = q.hostil = q.agresor = q.provocado = True
     p.personas = [q]
     return q
@@ -265,12 +265,18 @@ def _pandillero_encima(p, v):
 
 def _golpes(robot, p, v, n=60, vel=0.0):
     """Le lanzan n golpes seguidos: lo que baja tu salud y la del vehículo."""
+    # Enganchado a la grúa no pueden quitarte el asiento antes de dar el golpe.
+    # La ventanilla y el atacante conservan su comportamiento real.
+    if not getattr(v, "remolcado_por", None):
+        v.remolcado_por = p.crear_vehiculo("grua", v.x - 6, v.y, 0, None)
+        v.remolcado_por.remolque = v
     q = _pandillero_encima(p, v)
     tuyo = suyo = 0.0
     for _ in range(n):
         p.j.salud, v.salud, v.ardiendo = 1000.0, v.salud_max, -1.0
         q.x, q.y, q.t_disparo, v.vel = v.x + 1.5, v.y, 0.0, vel
         p.actualizar_personas(0.01)
+        assert p.j.veh is v
         tuyo += 1000.0 - p.j.salud
         suyo += v.salud_max - v.salud
     return tuyo, suyo
@@ -304,3 +310,11 @@ def test_en_moto_te_alcanzan_parado_pero_no_en_marcha(robot):
     tuyo, suyo = _golpes(robot, p, v)
     assert tuyo > 0 and suyo == 0
     assert _golpes(robot, p, v, vel=ventanillas.AJ("golpe_kmh") / 3.6 + 1.0)[0] == 0
+
+def test_sin_remolque_el_mismo_agresor_puede_sacarte_del_vehiculo(robot):
+    p = _partida(robot)
+    v = _coche(robot, p)
+    _pandillero_encima(p, v)
+    assert p.j.veh is v
+    p.actualizar_personas(0.01)
+    assert p.j.veh is None

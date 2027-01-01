@@ -21,6 +21,13 @@ def porcentaje(p):
     return max(0.0, min(500.0, valor)) if math.isfinite(valor) else 25.0
 
 
+def paso_actividad(p, dt):
+    """Relojes de pruebas y billetes que no pasan por el reloj de la calle."""
+    if p is None or not p.truco("velocidad_mundo"):
+        return dt
+    return dt * (porcentaje(p) / 100.0)
+
+
 def permitido(p):
     from .trucos import POR_ID
     return (p.app.partida is p and p.j.salud > 0 and

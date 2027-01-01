@@ -780,7 +780,7 @@ class Combate:
     def susto_por_tiros(self, x, y, radio=40):
         """Unos disparos asustan a la gente de alrededor, la que pasea y la que estaba parada: echa a correr."""
         for p in self.personas:
-            if p.tipo == "civil" and not p.muerto and p.estado in ("pasea", "quieto") and p.dist(x, y) < radio:
+            if p.tipo == "civil" and not p.muerto and p.estado in ("pasea", "quieto") and p.dist(x, y) < radio and not getattr(p, "_tr_conflictos_objetivo", None):
                 self.asustar(p, 10)
 
     # ------------------------------------------------------------------ daños
@@ -1415,7 +1415,8 @@ class Combate:
         a_cubierto = retransmisiones.fuera_de_vista(self)
         expulsor = EV.paso(self, dt, not a_cubierto and not espiritu.en_espiritu(self)) if entorno else None
         px, py = self.pos()
-        for p in [q for q in self.personas if q is not expulsor]:
+        rival = entrenamiento_nucleo.paso(self, dt)
+        for p in [q for q in self.personas if q is not expulsor and q is not rival]:
             NN.enlazar(self, p)
             if PE.controlado(self, p) and PE.sistema(self).controlar_persona(p, dt):
                 continue
@@ -1982,7 +1983,7 @@ from . import air_services
 from . import misiones_captura
 from . import denuncias_npc
 from . import tactica
-from . import trucos_mandos
+from . import trucos_mandos, entrenamiento_nucleo
 from . import combate_interiores
 
 # ---------------------------------------------------------------- łatka polskiej wersji (latki/walka_liczebniki.py)

@@ -47,6 +47,20 @@ def _textos(robot):
     return [texto(o) for o in robot.app.pila[-1].opciones]
 
 
+def test_la_caseta_y_las_monturas_comparten_menu(robot):
+    p = _coto(robot)
+    caseta = _caseta(robot, p)
+    monturas = "Caballos, camellos y carruajes"
+    assert _textos(robot).count(monturas) == 1
+    assert sum(t.startswith("Salir a cazar") for t in _textos(robot)) == 1
+    elegir(robot, monturas)
+    assert robot.app.pila[-1] is not caseta and monturas in robot.app.pila[-1].titulo
+    robot.tecla(pygame.K_ESCAPE)
+    assert robot.app.pila[-1] is caseta
+    assert _textos(robot).count(monturas) == 1
+    assert any(t.startswith("Salir a cazar") for t in _textos(robot))
+
+
 def _abatir(robot, p, presa_id, ctx=None, dist=20.0, rng=0.0):
     """Abre la jornada de caza, pone la presa delante y dispara con un azar que siempre acierta."""
     c = {"juego": "caza", "lugar": "vs_coto", "arma": "escopeta", "cartuchos": 5, "alquilada": True, "rival": {"tipo": "solo"}, "apuesta": 0}

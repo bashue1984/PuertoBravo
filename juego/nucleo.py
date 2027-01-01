@@ -8,9 +8,9 @@ from .estado_infancia import activa as infancia_activa
 from . import ciclo_vida as C, necesidades_npc as N, nucleo_estado as NE, espiritu_estado as E
 from . import posesion_estado as PE, seleccion_robo, nucleo_regalos, nucleo_espiritu
 from .i18n import tr
-from . import modo_banda
+from . import marli, modo_banda
 from . import identidad_hablada as IH, listin_nucleo, contactos_vivos as CV, estado_redes
-from . import nucleo_lealtad as NL, nucleo_banda as NB
+from . import nucleo_lealtad as NL, nucleo_banda as NB, justicia_npc as J
 from . import identidad_prision as IP, policia_personal, visita_guardia, telepatia_nucleo
 from . import alianza_alienigena as AA, escolta_alienigena, ayuda_alienigena
 from .menus import Menu, Opcion
@@ -214,6 +214,7 @@ class Nucleo(Subsistema):
         if q.estado == "ataca":
             q.estado = "pasea" if q.bloque is not None else "quieto"
         r = NE.ficha(p, q)
+        NE.reconocer(p, q, r)
         if q.tipo == "policia":
             r["recoge_placas"] = True
         if isinstance(f, dict) and f.get("le_atraen"):
@@ -290,6 +291,11 @@ class Nucleo(Subsistema):
                 return False
             edad = p.fam_anios(hijo)
         elif ident == "visita:marli" and p.j.marli.conocida and p.j.marli.amistad >= 100:
+            if marli.CONTACTO in p.j.relaciones:
+                registro = C.social(p, marli.CONTACTO)
+                if not registro or registro["cuerpo"].get("id") != ident:
+                    return False
+                return self._registrar(registro["cuerpo"], nombre, marli.CONTACTO, "m")
             edad = 30
         else:
             return False
@@ -468,8 +474,10 @@ class Nucleo(Subsistema):
                         llamada = lambda a=actor: llamar(a)
                     else:
                         llamada = listin_nucleo.accion(p, r, lambda: menu)
+                nivel = J.nivel(p, actor) if actor else 0
                 out.append(Opcion(IH.describir(nombre, IH.del_nucleo(p, r)) + ": " + tr("lealtad permanente")
                     + (", " + tr("capacidades ilimitadas") if r.get("ilimitado") else "")
+                    + (". " + tr("Nivel de búsqueda: {nivel} de {maximo}.").format(nivel=nivel, maximo=J.nivel_por_puntos(J.limite_puntos())).rstrip(".") if nivel else "")
                     + (". " + tr("Llamarle por teléfono") if llamada else ""), llamada,
                     ayuda=tr("Comparte las protecciones compatibles que tengas activadas. Sus pertenencias siguen siendo suyas.")))
             for pid, relacion in p.j.relaciones.items():

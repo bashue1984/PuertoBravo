@@ -45,6 +45,7 @@ def modo(p):
 class CocinaPasos:
     """La receta, paso a paso. Se maneja con Intro, el espacio y las flechas; F1 repite qué hay que hacer."""
     pausa_mundo = True
+    reloj_actividad = True
     cerrado_al_final = True
 
     def __init__(self, p, casa, receta, rng=None):

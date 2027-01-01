@@ -48,7 +48,11 @@
     "zh": "5a7e89fe20b475d9b01cdb220cfc9db5874b3ed3247bca8d388e0054b75e7792"
   },
   "vuelo-viajes-nucleo": {
-    "en": "3149ee7c26f72b6dfa0db26e01d49187073a70caf9416e862fbb57d99dd810d4",
-    "zh": "9553ee1ad59630f0a18dfdbc432353a852f5137503c91e7cc017b39c71a5cd74"
+    "en": "19db84ab9d424224ce534367f310ee93e79ecd0798671aaf9488a1ce1dc89664",
+    "zh": "21bf7394a9249bb3fc9a1760250717b1dc522f1934bee2edf50e28dfbbded445"
+  },
+  "viajes-y-reparaciones": {
+    "en": "4da2ee2d5e930a135372969f4dafec5a8e612478042084144f716445c34d37dc",
+    "zh": "07f2bdfc36f937fb6acec8c3f7a874c6f2fbd8434ad13df64c979272a996db7a"
   }
 }

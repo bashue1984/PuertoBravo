@@ -3,7 +3,7 @@ import copy
 
 from . import contactos_vivos as CV, espiritu_estado, estado_redes, identidad_prision
 from . import listin_papel as LP, mensajes_pareja, necesidades_npc as N, nucleo_espiritu as NS
-from . import posesion_estado, reloj_epocas
+from . import nucleo_estado as NE, posesion_estado, reloj_epocas
 from .entidades import Persona
 from . import peculio, visita_guardia
 from .i18n import tr
@@ -20,6 +20,26 @@ def social(p, m):
 
 
 def etiqueta(p, m):
+    # Partidas anteriores podían guardar «Peatón» aunque ya conocieras su nombre.
+    if NE.anonimo(m.get("nombre")) and CV.disponible_nucleo(p, m):
+        pid = social(p, m)
+        if pid:
+            nombre = (p.persona_social(pid) or {}).get("nombre")
+            if not NE.anonimo(nombre):
+                m["nombre"] = nombre
+        actores = NS._actores(p, m["cuerpo"])
+        if len(actores) == 1:
+            NE.reconocer(p, actores[0], m)
+        if NE.anonimo(m.get("nombre")):
+            filas = NS._filas(p, m)
+            if len(filas) == 1:
+                datos = filas[0][1]["cuerpo"]
+                ficha = datos.get("ficha")
+                nombre = ficha.get("nombre") if isinstance(ficha, dict) else None
+                if not NE.anonimo(nombre):
+                    m["nombre"] = nombre
+                    if NE.anonimo(datos.get("nombre")):
+                        datos["nombre"] = nombre
     return mensajes_pareja.nombre(p, social(p, m), m["nombre"])
 
 
@@ -119,7 +139,7 @@ def accion(p, m, padre):
                 if k and CV.vigente(p, k):
                     app.decir(p.llamar_conocido(k), True)
                 else:
-                    app.decir(tr("{n} te cuenta las novedades. {rumor}").format(n=m["nombre"], rumor=p.rumor()), True)
+                    app.decir(tr("{n} te cuenta las novedades. {rumor}").format(n=m["nombre"], rumor=p.rumor(nucleo=True)), True)
 
         menu = None
 

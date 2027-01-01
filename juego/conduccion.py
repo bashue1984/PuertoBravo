@@ -2,7 +2,7 @@
 from . import impactos_urbanos as IU
 from .i18n import tr
 from . import karma_vidas
-from . import consumibles, equitacion, pasaje, barcos_calle
+from . import consumibles, equitacion, pasaje, barcos_calle, vehiculo_nucleo
 from . import puesto_fijo, retransmisiones, pacifismo, implementos_montados
 from . import espiritu_estado as espiritu
 import math
@@ -574,20 +574,22 @@ class Conduccion:
             if not self._vehiculo_autorizado(v):
                 return pacifismo.avisar(self)
             robado = False
-        if self.sis.rutinas_vehiculos.rechazar(v, tomar_mandos=robado):
+        cedido = not robado and bool(getattr(v, "_prestamo_nucleo", None))
+        if not cedido and self.sis.rutinas_vehiculos.rechazar(v, tomar_mandos=robado):
             return
         if espiritu.observador(self):
             return
         if (getattr(self, "heli", None) or {}).get("veh") is v:
             v.conversion_reference = "helicoptero_policia"
-        self.sis.rutinas_vehiculos.desembarcar(v)
+        if not cedido:
+            self.sis.rutinas_vehiculos.desembarcar(v)
         if getattr(v, "_conductor_robo", None):
             delitos_peatones.desembarcar(self, v, otros=True)
         air_services.detach(self, v)
         j = self.j
         if getattr(v, "tag", None) == "camuflado":              # por cualquier otra vía: deja de ser un coche camuflado
             self._vg_soltar(v)
-        prestado = RV.consentimiento(self, v)
+        prestado = not cedido and RV.consentimiento(self, v)
         propietario = bool(getattr(v, "propio", False))
         robado_antes = bool(getattr(v, "robado", False))
         if prestado:
@@ -622,7 +624,7 @@ class Conduccion:
             j.stats["vehiculos_robados"] += 1
             v.robado = True                                      # para el desguace: no es tuyo, con papeles, hasta que lo mejores
             self.ventanilla_al_robar(v)                          # lo que se veía dentro, a la mochila (tactica.py)
-        v.propio = propietario if prestado else True
+        v.propio = propietario if prestado else not cedido
         if prestado:
             v.robado = robado_antes
         puesto_fijo.limpiar(self)
@@ -836,7 +838,7 @@ class Conduccion:
         self.mt_al_bajar(v)                                      # te quitas el casco (motos.py)
         if getattr(v, "vehiculo_inventario", None) or getattr(v, "_recogiendo", False):
             acompanantes_comunidad.al_cambiar_asiento(self)
-        if vehiculos_inventario.al_salir(self, v):
+        if vehiculo_nucleo.devolver(self, v) or vehiculos_inventario.al_salir(self, v):
             return
         if not forzado:
             self.son_puerta(v)

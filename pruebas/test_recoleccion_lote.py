@@ -7,6 +7,34 @@ from pruebas.test_equipo_especial import preparar, enemigo
 from pruebas.test_182_trucos import _elegir, _poner
 
 
+def test_automatica_independiente_y_venta_por_tipo(robot):
+    from juego import trucos_mundo as TM
+    p = preparar(robot)
+    p.cfg["mercado_negro"] = True
+    x, y = p.pos()
+    a, b, c = (enemigo(p, x + d, y) for d in (90, 180, 240))
+    b.ko = 20.
+    TM._recoger(p)
+    assert not b.muerto
+    _poner(p, "recoleccion_automatica")
+    p.herir_por_otro(a, a.salud, c)
+    p.cfg["pacifismo"] = True
+    TM._recoger(p)
+    assert not b.muerto and not R.tomado(p, a)
+    p.cfg["pacifismo"] = False
+    TM._recoger(p)
+    TM._recoger(p)
+    assert b.muerto and not c.muerto and R.tomado(p, a)
+    assert p.j.objetos[R.CARNE] == p.j.objetos[R.ORGANOS] == 2
+    antes = p.j.dinero
+    for clave, precio, texto in [(R.CARNE, R.PRECIO_CARNE, "Vender toda la carne"),
+                                 (R.ORGANOS, R.PRECIO_ORGANO, "Vender todos los órganos")]:
+        next(o for o in R.opciones_mercado(p) if o.texto.startswith(texto)).accion()
+        antes += 2 * precio
+        assert p.j.objetos[clave] == 0 and p.j.dinero == antes
+    assert not R.opciones_mercado(p)
+
+
 def _abrir(robot):
     p = preparar(robot)
     _poner(p, "recoger_todo")

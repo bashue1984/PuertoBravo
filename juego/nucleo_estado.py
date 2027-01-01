@@ -1,6 +1,8 @@
 """Consultas del núcleo leal, sin importar controladores ni crear identidades."""
 import math
 
+from .i18n import tr
+
 COMPARTIDOS = frozenset((
     "invencible", "inmortal", "inmunidad_enfermedades", "inmunidad_equipo_especial", "traje_sigilo_inagotable",
     "sin_necesidades", "sin_suciedad", "reservas_fisicas", "municion_infinita",
@@ -67,6 +69,34 @@ def interlocutor(p, q):
     f = getattr(q, "ficha", None)
     pid = getattr(q, "_vida_social_id", None) or (f.get("contacto_id") if isinstance(f, dict) else None)
     return bool(pid and contacto(p, pid))
+
+
+def recuerda_bucle(p, q):
+    """Solo el núcleo local recuerda lo ocurrido al repetir el día."""
+    return p.truco("dia_marmota") and interlocutor(p, q)
+
+
+def anonimo(nombre):
+    return not nombre or nombre in ("Peatón", "Pedestrian", tr("Peatón"))
+
+
+def reconocer(p, q, m=None):
+    """Actualiza los rótulos genéricos sin sortear otra identidad ni reemplazar un alias."""
+    f = getattr(q, "ficha", None)
+    if not isinstance(f, dict):
+        return
+    if m is None:
+        m = ficha(p, q) or contacto(p, getattr(q, "_vida_social_id", None) or f.get("contacto_id"))
+    if m is not None:
+        nombre = next((n for n in (f.get("nombre"), q.nombre, m.get("nombre")) if not anonimo(n)), None)
+        if not nombre:
+            return
+        if anonimo(m.get("nombre")):
+            m["nombre"] = nombre
+        if anonimo(q.nombre):
+            q.nombre = nombre
+        if anonimo(f.get("nombre")):
+            f["nombre"] = nombre
 
 
 def contacto(p, pid):

@@ -200,7 +200,7 @@ class Amistades(Subsistema):
             app.son("error")
             app.decir(texto, True)
             return False
-        if hoy.get("plan") == p.dia:
+        if hoy.get("plan") == p.dia and not (p.truco("dia_marmota") and contactos_vivos.del_nucleo(p, k)):
             return no(RC.frase(AJ.lista("frases_plan_hecho"), k))
         if p.mision or getattr(p, "trabajo", None):
             return no(tr("Termina antes lo que tienes entre manos."))

@@ -33,6 +33,19 @@ def test_vuelo_a_pie_pulsaciones_y_teclas_mantenidas(robot):
     assert not MP.activo(p)
 
 
+def test_w_sin_mochila_desde_tierra_y_en_vuelo(robot):
+    p = _partida(robot)
+    robot.tecla(pygame.K_w)
+    assert not MP.activo(p)
+    _poner(p, MP.CHEAT)
+    robot.tecla(pygame.K_w)
+    assert MP.altura(p) == 300
+    robot.tecla(pygame.K_a)
+    assert MP.altura(p) < 300
+    robot.tecla(pygame.K_w)
+    assert MP.altura(p) == 300
+
+
 def test_altura_maxima_y_caida_sin_modificar_la_preferencia(robot):
     p = _partida(robot)
     _poner(p, MP.CHEAT)

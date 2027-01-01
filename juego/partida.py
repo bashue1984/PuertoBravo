@@ -749,7 +749,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         elif self.veh_fuera and self.veh_fuera.get("mapa") != self.mundo.id:
             d["veh_fuera"] = dict(self.veh_fuera)             # lo dejaste en otra localidad y allí sigue
         from . import necesidades_npc, realismo_vehiculos, combate_interiores
-        necesidades = necesidades_npc.guardar(self)
+        necesidades = necesidades_npc.guardar(self, incluir_prestamista=True)
         if necesidades is not None:
             d["necesidades_npc"] = necesidades
         realismo_vehiculos.guardar(self, d)

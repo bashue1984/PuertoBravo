@@ -18,7 +18,7 @@ tomar_locales, concesionario_propio y compradores_coches).
 """
 from . import conservacion_urbana as CU, hacienda_local as HL
 from . import premisas_identidad as PI, menus_operacion_negocio as MON
-from . import negocio_legalidad as NL
+from . import negocio_legalidad as NL, sucesion_laboral
 from . import direccion_negocios as DN
 from .i18n import tr
 from . import pacifismo
@@ -147,7 +147,6 @@ def clase_de(p, l):
     for c in clases(p):
         if l.id not in (c.get("excepto") or []) and l.tipo in (c.get("tipos_lugar") or []):
             return c
-    from . import sucesion_laboral
     return sucesion_laboral.clase_generica(p, l)
 
 
@@ -559,6 +558,8 @@ def dia(p, rng=random):
         if e["modo"] == "tributo":
             tributo += n
         else:
+            from . import plantas_comerciales as PL
+            n = PL.repartir(p, l.id, n)
             propio += p.sis.almacenes.reservar(l.id, n)
             NL.ingreso(p, l, n)
         if int(e.get("dano", 0)) > 0:
@@ -1524,7 +1525,6 @@ def menu_local(p, l):
                                 ayuda=tr("Con la policía detrás, tu gente te esconde. Cuantas más estrellas, más difícil. Si sale mal, sales a la calle.")))
         from . import ceder
         if e.get("sucesion"):
-            from . import sucesion_laboral
             lista.append(Opcion(tr("Renunciar a la gestión de este centro"), h(sucesion_laboral.renunciar), callado=True,
                                 ayuda=tr("Dejas de dirigirlo y de cobrar sus ingresos. No revive el jefe ni se puede reclamar otra vez la misma herencia.")))
         elif ceder.activo(p):                                      # devolverlo como está, con su gente, y con su recompensa (issue 74, ceder.py)
@@ -1574,7 +1574,6 @@ def opciones_lugar(p, l, menu):
     if gestionado(p, l) or not isinstance(menu, Menu) or menu is p:
         return
     j = p.j
-    from . import sucesion_laboral
     extra = sucesion_laboral.opciones_lugar(p, l)
     mo = dependiente.mostrador_de(p, l, empleo=True)
     if mo and not es_tomado(p, l) and l.id not in j.propiedades:

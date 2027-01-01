@@ -38,6 +38,7 @@ def _metros(d):
 class JuegoSonoro:
     """Lo común: la cola de lo que va pasando, la mira, el barrido de la fuerza, las teclas comunes y el final."""
     pausa_mundo = True
+    reloj_actividad = True
     juego = ""
 
     def __init__(self, app, p, ctx, rng=None):

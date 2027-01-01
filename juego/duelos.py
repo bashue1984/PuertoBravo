@@ -95,6 +95,7 @@ def _desenlace(p, rival, gana):
 class PantallaDuelo:
     """El duelo: el rival ataca por un lado, tú paras con esa flecha, y luego atacas por el hueco que deja."""
     pausa_mundo = True
+    reloj_actividad = True
 
     def __init__(self, p, rival, al_acabar, rng=None):
         from . import accesibilidad

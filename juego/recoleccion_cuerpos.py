@@ -16,7 +16,7 @@ PRECIO_CARNE = 100
 
 
 def todo_el_mapa(p):
-    return E.local(p) and p.truco("recoger_todo")
+    return E.local(p) and (p.truco("recoger_todo") or p.truco("recoleccion_automatica"))
 
 
 def titulo(p):
@@ -215,6 +215,20 @@ def recoger(p, q, *, anunciar=True):
     return True
 
 
+def automatica(p):
+    """La baja puede cambiar de escena, abrir un diálogo o causar otra baja."""
+    if (not p.truco("recoleccion_automatica") or not E.local(p) or p.transicion
+            or not p.app.pila or getattr(p, "_cosechando", None) is not None):
+        return
+    jugador, mapa, cima = p.j, p.mundo, p.app.pila[-1]
+    caidos = [q for q in actores(p) if _caido(p, q, True) and not tomado(p, q)]
+    for q in caidos:
+        if (p.j is not jugador or p.mundo is not mapa or p.transicion or p.j.salud <= 0
+                or not p.app.pila or p.app.pila[-1] is not cima or not p.truco("recoleccion_automatica")):
+            break
+        recoger(p, q, anunciar=False)
+
+
 def _sitio(p):
     escena = getattr(p, "_combate_interior", None)
     return p.j, PE.firma(p), escena, escena.mundo if escena is not None else p.mundo
@@ -404,4 +418,8 @@ def opciones_mercado(p, obtener_menu=None):
         if cantidad > 0:
             venta = _accion(p, obtener_menu, lambda n, clave=clase: vender(p, clave, n))
             filas.append(Opcion(texto.format(cantidad=cantidad, precio=precio), venta, ayuda=ayuda, varios=venta))
+            todo = tr("Vender todos los órganos") if clase == ORGANOS else tr("Vender toda la carne recolectada")
+            filas.append(Opcion(todo, _accion(p, obtener_menu, lambda n, clave=clase:
+                                 vender(p, clave, p.j.objetos.get(clave, 0))),
+                                 ayuda=tr("Vende las existencias de este tipo por {total} euros.").format(total=cantidad * precio)))
     return filas

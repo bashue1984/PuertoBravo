@@ -214,6 +214,8 @@ def _viaje(p, pantalla):
             if t in p.tranvias:
                 p.tranvias.remove(t)
     elif isinstance(pantalla, Cabina):
+        if pantalla.sv.get("prestamo_nucleo"):
+            return False, tr("El conductor te ha prestado el vehículo. No puedes venderlo.")
         if pantalla.sv.get("vehiculo_inventario"):
             return False, tr("Este vehículo está protegido. Solo se puede guardar en el inventario.")
         ident = "tranvia" if pantalla.tranvia else "tren"

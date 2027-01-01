@@ -3,7 +3,7 @@ import math
 
 from . import entrenamiento_nucleo as EN, telepatia_nucleo
 from .i18n import tr
-from . import modo_banda
+from . import bodas_nucleo, modo_banda
 from . import identidad_hablada as IH
 from . import bromas_contactos, cartelera_artes, listin_papel as LP, listin_nucleo
 from .charla import SITIOS, ficha, HOSTILES, sin_agresion
@@ -57,7 +57,7 @@ def llamar_nucleo(p, q):
                Opcion(tr("Hacer un cumplido"), decir("cumplido"))]
         return ops + [Opcion(tr("Colgar"), lambda: app.cerrar(menu))]
 
-    menu = Menu(app, tr("Llamada del núcleo leal con {nombre}").format(nombre=q.nombre), opciones,
+    menu = Menu(app, lambda: tr("Llamada del núcleo leal con {nombre}").format(nombre=q.nombre), opciones,
                 intro=IH.presentacion(q, tr("Acércate para compartir una comida o pasar tiempo juntos.")))
     app.abrir(menu)
 
@@ -95,6 +95,8 @@ def conversar(p, q):
         app.decir(p.pedir_favor(q), True)
 
     def reclutar():
+        if modo_banda.nucleo(p):
+            return app.decir(modo_banda.motivo(p), True)
         ok, frase = p.reclutar_persona(q)
         if not ok:
             app.son("error")
@@ -192,7 +194,8 @@ def conversar(p, q):
         contacto = bromas_contactos.numero(p, q)
         papel = CV.de_persona(p, q) if LP.historica(p) else None
         lista = [Opcion(lambda: tr('{nombre}, {edad} años, {oficio}. {capitalize}').format(nombre=(f['nombre']), edad=(f['edad']), oficio=(f['oficio']), capitalize=(p.confianza_txt(f).capitalize())),
-                        ayuda=tr("Quién es y cuánta confianza te tiene. Con más confianza acepta más cosas: ser amigos, hacerte un favor o unirse a tu banda.")),
+                        ayuda=tr("Con 100 de confianza puedes invitar a esta persona al núcleo.") if modo_banda.nucleo(p)
+                        else tr("Quién es y cuánta confianza te tiene. Con más confianza acepta más cosas: ser amigos, hacerte un favor o unirse a tu banda.")),
                  *([Opcion(tr("Fijarte en cómo es"), lambda: app.decir(aspecto_gente.texto(p, f), True), ayuda=aspecto_gente.AYUDA)]     # issue 213
                    if aspecto_gente.activo(p) else []),
                  Opcion(tr("Saludar"), decir("saludar"), ayuda=tr("Al principio de la charla sube la confianza, más o menos según su carácter. Repetirlo ya da poco.")),
@@ -239,6 +242,8 @@ def conversar(p, q):
         elif disponibles and p.vida_sentimental() and p.me_atrae(f["genero"]):     # la vida sentimental apta para todos
             lista.append(Opcion(tr("Mostrar interés en una cita"), lambda: interes(False),
                                 ayuda=tr("Le dices que te gustaría quedar algún día. Puede salir bien o mal, según la confianza, tu ánimo y lo que busque la otra persona. Un no es un no.")))
+        if disponibles:
+            lista.extend(bodas_nucleo.tras_coqueteo(p, q, lambda: menu, vigente))
         if disponibles and p.vida_sentimental() and p._interes_mutuo(f) and f.get("contacto_id") not in p.j.relaciones:
             lista.append(Opcion(tr("Organizar citas en Vida social") if nucleo_estado.interlocutor(p, q)
                                 else tr("Intercambiar números para una cita"), numero,
@@ -253,7 +258,8 @@ def conversar(p, q):
                 lista.extend(a_bordo)
             elif p.puede_proponer(q):
                 entorno = citas_entorno.actual(p)
-                if citas_entorno.juntos(p, q, entorno) and f.get("privado_dia") != p.dia and p.vida_sentimental():
+                if (citas_entorno.juntos(p, q, entorno) and p.vida_sentimental()
+                        and (f.get("privado_dia") != p.dia or nucleo_estado.recuerda_bucle(p, q))):
                     def presente():
                         return (vigente() and citas_entorno.actual(p) == entorno and noches.presencia_actual(p, q=q)
                                 and citas_entorno.juntos(p, q, entorno))

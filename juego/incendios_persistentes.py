@@ -376,16 +376,10 @@ def extinguish_vehicle(p, v, power=100.0):
     return count
 
 
-def extinguish(p, x, y, radius=12.0, power=100.0):
-    """Suppress flames and burning vehicles without applying damage or crimes."""
-    if not enabled(p):
-        return 0
-    x, y, radius, power = _number(x, -1), _number(y, -1), _number(radius), _number(power)
-    if x < 0 or y < 0 or radius <= 0 or power <= 0:
-        return 0
-    state, count = _state(p), 0
-    had_fire = bool(state and (state["cells"] or state["flames"]))
-    if state:
+def apagar_zona(state, x, y, radius, power):
+    """Apaga solo las llamas de un punto, incluso si el mapa no está en pantalla."""
+    count = 0
+    if state and (state["cells"] or state["flames"]):
         for index in _circle(state, x, y, radius):
             row = state["cells"].get(str(index))
             if row is not None:
@@ -401,6 +395,19 @@ def extinguish(p, x, y, radius=12.0, power=100.0):
                     del state["flames"][key]
                     count += 1
         _finite_index(state)
+    return count
+
+
+def extinguish(p, x, y, radius=12.0, power=100.0):
+    """Suppress flames and burning vehicles without applying damage or crimes."""
+    if not enabled(p):
+        return 0
+    x, y, radius, power = _number(x, -1), _number(y, -1), _number(radius), _number(power)
+    if x < 0 or y < 0 or radius <= 0 or power <= 0:
+        return 0
+    state = _state(p)
+    had_fire = bool(state and (state["cells"] or state["flames"]))
+    count = apagar_zona(state, x, y, radius, power)
     for v in list(p.vehiculos):
         if v.muerto or _airborne(p, v) or v.dist(x, y) > radius:
             continue

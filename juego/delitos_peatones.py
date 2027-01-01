@@ -58,22 +58,27 @@ def por_edad_o_familia(p, q):
             or trucos_robo._entero(ficha.get("edad", 18)) < 18 or not ciclo_vida.adulto(p, q))
 
 
-def _libre(p, q):
+def _libre(p, q, *, autor=False):
+    # La lealtad protege a la víctima. Un miembro libre y adulto aún decide por sí mismo.
+    propio = autor and nucleo_estado.miembro(p, q)
     if (not N.humano(q) or q not in p.personas or q.tipo not in ("civil", "banda", "enemigo")
             or q.tag or not q.activo or getattr(q, "mapa", p.mundo.id) != p.mundo.id
             or any(getattr(q, k, None) for k in ("veh", "de_banda", "puesto", "rehen", "deportivo", "inofensivo",
                                                 "reducido", "ko", "_cuidados_compartidos", "_visita_local", "prision_id",
-                                                "_vida_social_id", "inocente"))
+                                                "inocente"))
+            or getattr(q, "_vida_social_id", None) and not propio
             or getattr(q, "banda", None) and q.banda == getattr(p.j, "banda_nombre", None)
             or posesion_estado.dirigido(p, q) or N._ocupado(p, q) or N.oculto(p, q)
             or not J._despierto(p, q) or J.sometido(p, q) or J.reformado(p, q)
-            or protegido(p, q) or p._va_contigo(q)):
+            or (por_edad_o_familia(p, q) if propio else protegido(p, q)) or p._va_contigo(q)):
+        return False
+    if propio and (nucleo_estado.espiritual(p, q) or q in getattr(getattr(p.sis.nucleo, "asalto", None), "pareja", ())):
         return False
     return not trucos_robo.tomado(q)
 
 
 def _autor(p, q):
-    return (_libre(p, q) and q.estado in ("quieto", "pasea") and not q.hostil
+    return (_libre(p, q, autor=True) and q.estado in ("quieto", "pasea") and not q.hostil
             and not (q.necesidades_npc or {}).get("fase") and not p.sis.rutinas_vehiculos.reserva_trayecto(q)
             and N._libre(p, q) and p.sis.salud_social.puede_combatir(q)
             and p.t >= getattr(q, "_proximo_hurto", 0) and estres_personas.actitud(p, q) == "disfruta")

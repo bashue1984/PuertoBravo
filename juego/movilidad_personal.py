@@ -429,8 +429,8 @@ def descripcion(p):
 
 def ayuda_libre():
     return tr("Mayúsculas D despega sin equipo. En vuelo, pulsa o mantén D para subir y A para bajar, con o sin Mayúsculas. "
-              "En la altura mínima, otra pulsación de A aterriza. Mayúsculas W sube al máximo y Mayúsculas S inicia la caída libre. "
-              "W dice la altura, F usa el descenso elegido y S abre un paracaídas durante la caída.")
+              "En la altura mínima, otra pulsación de A aterriza. W sin mochila o Mayúsculas W sube a 300 metros y Mayúsculas S inicia la caída libre. "
+              "F usa el descenso elegido y S abre un paracaídas durante la caída.")
 
 
 def _tecla_libre(p, ev):
@@ -438,14 +438,15 @@ def _tecla_libre(p, ev):
     k = ev.key
     mod = getattr(ev, "mod", 0)
     mayus = bool(mod & pygame.KMOD_SHIFT)
-    if (k not in (pygame.K_a, pygame.K_d) and not (mayus and k in (pygame.K_w, pygame.K_s))
+    if (k not in (pygame.K_a, pygame.K_d, pygame.K_w) and not (mayus and k == pygame.K_s)
             or mod & (pygame.KMOD_CTRL | pygame.KMOD_ALT)):
         return False
     en_vuelo = activo(p)
     if en_vuelo:
         if _estado(p)["modo"] != "libre":
             return False
-    elif (not mayus or k not in (pygame.K_d, pygame.K_w) or p.j.veh or p.nadando
+    elif ((not mayus and (k != pygame.K_w or p.j.objetos.get(JETPACK)))
+            or k not in (pygame.K_d, pygame.K_w) or p.j.veh or p.nadando
             or p.caida or p.transicion or _interior(p)):
         return False
     if not _local(p) or MM.controlador(p) is not p or not p.truco(CHEAT):

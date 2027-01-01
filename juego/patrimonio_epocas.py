@@ -13,6 +13,7 @@ from .ajustes import Ajustes
 from .i18n import tr
 from .rentas_contables import abonar_rentas
 from . import direccion_negocios as DN
+from . import plantas_comerciales as PL
 from .subsistemas import Subsistema, registrar
 
 AJ = Ajustes("patrimonio_epocas", {
@@ -168,6 +169,8 @@ def _cajas(p, ingresos):
     if p.j.cobro_negocios != "recoger":
         NL.repartir(p, ingresos)
         return
+    ingresos = {lid: PL.repartir(p, lid, n) for lid, n in ingresos.items()}
+    total = sum(ingresos.values())
     p.hon()["caja"] = p.hon().get("caja", 0) + HL.gravable(p, total, ingresos)
     embargo = p._hon_embargar(total)
     for lid, n in ingresos.items():
@@ -177,7 +180,7 @@ def _cajas(p, ingresos):
         NL.reservar(p, lid, n - quita)
 
 
-def comprar(p, l, oferta=None, *, presencial=False):
+def comprar(p, l, oferta=None, *, presencial=False, separar=False):
     if not permitido(p) or not edificio(p, l) or propio(p, l.id):
         return False
     coste = precio(p, l)
@@ -190,25 +193,34 @@ def comprar(p, l, oferta=None, *, presencial=False):
     if p.sis.herencias_hogares.ajena(l.id):
         return False
     vendedor = OP.titular(p, l) if OP.comercial(p, l) else None
+    if separar and not vendedor:
+        oferta_local = OP.cotizar(p, l)
+        if not oferta_local:
+            return False
+        vendedor = oferta_local[0]
+    separar = separar or bool(vendedor and PL.rechaza(p, vendedor))
     if vendedor and vendedor[0] == "regalo":
         coste = OP.recuperar_regalo.precio(p, l)
         ok, frase = OP.recuperar_regalo.comprar(p, l, coste)
         if not ok:
             return False
-        PC.contratar(p, l, coste, vendedor)
+        if separar:
+            PL.trasladar(p, l, coste, vendedor)
+        else:
+            PC.contratar(p, l, coste, vendedor)
         recordar(p, l.id)
         p.decir(frase, True)
         return True
     if not p.pagar_sin_fiar(coste):
         return False
-    inscribir(p, l, coste, vendedor)
+    inscribir(p, l, coste, vendedor, separar=separar)
     noticia = (tr("¡{nombre} es tuyo!") if presencial else
                tr("Compras el título de {nombre}. La gestión permanece abierta; no has viajado físicamente al edificio."))
     p.decir(noticia.format(nombre=l.nombre), True)
     return True
 
 
-def inscribir(p, l, coste, vendedor):
+def inscribir(p, l, coste, vendedor, *, separar=False):
     """Una sola inscripción por compraventa o por cesión aceptada de un titular."""
     if l.tipo == "negocio":
         NL.registrar(p, l)
@@ -220,7 +232,10 @@ def inscribir(p, l, coste, vendedor):
         local = LO._estado_nuevo(p, l, "sin_dueno")
         local.update(modo="propio", como="compraventa", rencor=0., barrio_tuyo=False)
         p.j.locales[l.id] = local
-    PC.contratar(p, l, coste, vendedor)
+    if separar:
+        PL.trasladar(p, l, coste, vendedor)
+    else:
+        PC.contratar(p, l, coste, vendedor)
     if RH.ficha(l):
         RH.estados(p).setdefault(l.id, {"restaurado": False, "comprado": p.dia})
     recordar(p, l.id)
@@ -335,6 +350,7 @@ class PatrimonioEpocas(Subsistema):
         if rentas:
             abonar_rentas(p, sum(rentas.values()), rentas)
         _cajas(p, negocios)
+        locales = {lid: PL.repartir(p, lid, n) for lid, n in locales.items()}
         ingreso_local = sum(locales.values())
         for lid, importe in locales.items():
             NL.ingreso(p, p.lugares.get(lid), importe)
@@ -450,6 +466,7 @@ def menu_inmueble(p, l):
         else:
             ops.append(Opcion(tr("Este inmueble es tuyo"), ayuda=tr("El título persiste entre épocas. Una vivienda vacía o un monumento no generan un alquiler ficticio.")))
             ops.extend(MON.opciones(p, l, lambda: m, actual))
+            ops.extend(PL.opciones(p, l, lambda: m, remoto=True))
             if RH.ficha(l) and not RH.restaurado(p, l):
                 ops.append(Opcion(tr("Restaurar el edificio: {euros} euros y {horas} horas").format(
                     euros=RH.ficha(l)["obras"], horas=RH.ficha(l)["horas"]), hacer(restaurar_remoto, p, l),

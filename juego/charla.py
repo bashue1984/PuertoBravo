@@ -267,6 +267,7 @@ class Charla:
             f["presentado"] = True
             q.nombre = f["nombre"]
             self.j.stats["charlas"] = self.j.stats.get("charlas", 0) + 1
+        nucleo_estado.reconocer(self, q)
         return tr('{nombre}{v}, {edad} años, {oficio}. Te habla {desc}').format(nombre=(f['nombre']), v=(' ' + f['apellido'] if f.get('apellido') else ''), edad=(f['edad']), oficio=(f['oficio']), desc=(G.caracter(f['caracter'])['desc']))
 
     def responder(self, q, intencion, dato=None):
@@ -287,6 +288,7 @@ class Charla:
             return tr("No tengo por qué aguantar esto.")
         j = self.j
         f = ficha(q)
+        nucleo_estado.reconocer(self, q)
         c = G.caracter(f["caracter"])
         nombre = f["nombre"]
         f["frases"] += 1
@@ -310,7 +312,7 @@ class Charla:
             return tr('{nombre}: Esto es {nombre2}. {barrio_desc}').format(nombre=(nombre), nombre2=(b['nombre']), barrio_desc=(self.barrio_desc(b))).strip()
         if intencion == "rumor":
             self._trato(f, 2)
-            return f"{nombre}: " + self.rumor()
+            return f"{nombre}: " + self.rumor(nucleo=nucleo_estado.interlocutor(self, q))
         if intencion == "sitio":
             tipos = SITIOS.get(dato) if dato else None
             if not tipos:
@@ -410,7 +412,7 @@ class Charla:
             return f"{nombre}: " + random.choice([tr("Hasta luego."), tr("Venga, que te vaya bien."), tr("Nos vemos."), tr("Cuídate.")])
         return f"{nombre}: " + random.choice([tr("No sé qué decirte."), tr("Ya. Bueno."), tr("Puede ser, puede ser."), tr("Mira, de eso no entiendo."), tr("¿Tú crees?")])
 
-    def rumor(self):
+    def rumor(self, *, nucleo=False):
         """Algo que se cuenta por la calle: sale de lo que de verdad pasa en la partida."""
         j = self.j
         ops = [tr("Dicen que va a cambiar el tiempo.") if not self.lluvia else tr("Con esta lluvia no hay quien salga."),
@@ -424,7 +426,8 @@ class Charla:
         if j.ciudadania >= 45:
             ops.append(tr("Hablan bien de ti en el barrio. Dicen que eres de fiar."))
         if j.reputacion >= 40:
-            ops.append(tr("Contigo no quiero líos, que ya sé quién eres."))
+            ops.append(tr("«¿Líos? ¡Te voy a dar más de los que puedes manejar!» Los dos os reís de la broma.")
+                       if nucleo else tr("Contigo no quiero líos, que ya sé quién eres."))
         if j.territorios:
             ops.append(tr("Desde que cambió de manos el barrio, la cosa está más tranquila."))
         ops += self.ru_charla()                                  # lo que se cuenta de ti, los chismes y los receptadores (rumores.py)
@@ -447,7 +450,8 @@ class Charla:
             return motivo
         if respuesta := mensajes_pareja.responder(self, k.get("social_id")):
             return respuesta
-        if k.get("ultimo") == self.dia:
+        leal = bool(CV.del_nucleo(self, k))
+        if k.get("ultimo") == self.dia and not (leal and self.truco("dia_marmota")):
             return tr('{nombre} ya te ha contado hoy todo lo que sabía.').format(nombre=(k['nombre']))
         alivio = AA.preparar(self)
         k["ultimo"] = self.dia
@@ -455,7 +459,7 @@ class Charla:
         AA.terminar(self, alivio)
         clave = "doble:" + k["doble_id"] if k.get("doble_id") else "c:" + k["nombre"] + "|" + str(k.get("oficio", ""))
         gusto = self.vs_descubrir(clave, k["nombre"], genero=k.get("genero", "h"))      # sus gustos (vida_sigue.py)
-        return f"{k['nombre']}: {self.rumor()}" + (" " + gusto if gusto else "")
+        return f"{k['nombre']}: {self.rumor(nucleo=leal)}" + (" " + gusto if gusto else "")
 
     # ------------------------------------------------------------------ modo IA
     def ia_disponible(self):

@@ -106,6 +106,8 @@ class RutinasVehiculos(Subsistema):
         return r if r is not None and archivo.titulo(r) and archivo.propia(r, r.get("coche")) else None
 
     def protegido(self, v):
+        if getattr(v, "_prestamo_nucleo", None):
+            return True
         r = self.propietario(v)
         return bool(r and NE.estate(self.p, {"id": r["cuerpo"]}))
 
@@ -392,7 +394,7 @@ class RutinasVehiculos(Subsistema):
                 continue
             q, v = self.actores.get(r["id"]), self.coches.get(r["id"])
             d = self.definicion(r)
-            if q is None:
+            if q is None or getattr(v, "_prestamo_nucleo", None):
                 continue
             if not any(a is q for a in archivo.actores(p)):
                 continue

@@ -683,6 +683,7 @@ def menu_consola(p, l, pers=None):
 class _JuegoConsola:
     """Lo común de los juegos de la consola: rondas, puntos, récord y el final."""
     pausa_mundo = True
+    reloj_actividad = True
 
     def __init__(self, p, jg, pers=None):
         self.p, self.app, self.jg, self.pers = p, p.app, jg, pers

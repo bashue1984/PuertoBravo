@@ -24,7 +24,7 @@ from . import trucos_robo, retransmisiones, pacifismo
 from . import agua_libre, vuelo_libre
 from . import trucos_trabajos
 from . import guerras_persistentes
-from . import epocas, recogida_automatica, recogida_nucleo
+from . import epocas, recogida_automatica, recogida_nucleo, recoleccion_cuerpos
 from . import espiritu_estado as espiritu
 from . import piloto_vehiculos, vehiculo_ajustado, venta_lugares
 
@@ -77,8 +77,7 @@ def paso(p, dt):
     if espiritu.observador(p):
         return
     trucos_obstaculos.sincronizar(p)
-    from .trucos_supervivencia import paso as supervivencia
-    supervivencia(p, dt)
+    S.paso(p, dt)
     if p.transicion:
         return
     p.tr_t_recoger -= dt
@@ -133,6 +132,8 @@ def _recoger(p):
     recogida_automatica.recoger(p)
     if p.j is jugador and p.mundo is mapa and p.objetos:
         recogida_nucleo.recoger(p)
+    if p.j is jugador and p.mundo is mapa and p.truco("recoleccion_automatica"):
+        recoleccion_cuerpos.automatica(p)
 
 
 def _contacto(p):

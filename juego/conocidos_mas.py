@@ -149,7 +149,7 @@ def menu(p, k):
 
     def ayudar():
         hoy = k.setdefault("hoy_mas", {})
-        if hoy.get("ayuda") == p.dia:
+        if hoy.get("ayuda") == p.dia and not (del_nucleo() and p.truco("dia_marmota")):
             return decir(tr("Hoy ya le has echado una mano."))
         a = apuro(p, k)
         if a is None:
@@ -173,17 +173,18 @@ def menu(p, k):
         def f():
             if amistad(k) < _n(fv.get("amistad_minima")):
                 return decir(RC.frase(AJ.lista("frases_favor_poca"), k))
-            if _n(k.get("favor_dia"), -999) + AJ.entero("favor_espera_dias") > p.dia and _n(fv.get("coste")):
+            if (_n(k.get("favor_dia"), -999) + AJ.entero("favor_espera_dias") > p.dia and _n(fv.get("coste"))
+                    and not (del_nucleo() and p.truco("dia_marmota"))):
                 return decir(RC.frase(AJ.lista("frases_favor_pronto"), k))
             efecto = fv.get("efecto")
             valor = _n(fv.get("valor"))
             j = p.j
             if efecto == "rumor":
                 hoy = k.setdefault("hoy_mas", {})
-                if hoy.get("rumor") == p.dia:
+                if hoy.get("rumor") == p.dia and not (del_nucleo() and p.truco("dia_marmota")):
                     return decir(tr("{n} ya te ha contado hoy lo que sabía.").format(n=k.get("nombre", "")))
                 hoy["rumor"] = p.dia
-                texto = f"{k.get('nombre', '')}: {p.rumor()}"
+                texto = f"{k.get('nombre', '')}: {p.rumor(nucleo=bool(del_nucleo()))}"
             elif efecto == "dinero":
                 if _n(k.get("debe")) > 0:
                     return decir(tr("Aún le debes lo de la otra vez. Primero devuélveselo."))

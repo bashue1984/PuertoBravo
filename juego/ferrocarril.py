@@ -22,7 +22,9 @@ En un servidor en línea y jugando con amigos no se conduce: el mundo se para mi
 from . import acceso_vehiculo, hacienda_local as HL
 from .i18n import tr
 from . import acceso_propietarios
-from . import pasaje
+from . import pasaje, nucleo_estado, ferrocarril_relevo as relevo
+from .ferrocarril_relevo import guia as _guia
+from .entidades import Vehiculo
 from . import pacifismo
 import math
 import random
@@ -698,6 +700,10 @@ class Cabina:
                     n=self.a_bordo, p=k(pygame.K_p, tr("la P")))
             else:
                 texto += tr("La señal de salida se abrirá en cuanto estés list[o|a]. ")
+        elif self.sv.get("prestamo_nucleo"):
+            texto = tr("El conductor te presta los mandos. Al bajar le devuelves el vehículo.")
+        elif self.sv.get("regalo_nucleo"):
+            texto = tr("El conductor te entrega el vehículo. Ya está en tu inventario.")
         elif self.modo == "deposito":
             texto = AJ.frase("frases_deposito", modelo=self.mod["nombre"]) + " " + (
                 tr("Das vueltas a la línea, sin paradas obligatorias. Para bajarte, para y pulsa {esc}. ").format(esc=k(pygame.K_ESCAPE, tr("Escape"))) if self.R["circular"] else
@@ -1529,6 +1535,9 @@ class Cabina:
                 textos.append(tr("Dejas el servicio a medias: no cobras."))
         elif self.modo == "robo":
             p.j.stats["trenes_robados"] = int(p.j.stats.get("trenes_robados", 0)) + 1
+        if self.sv.get("prestamo_nucleo"):
+            relevo.devolver(p, self)
+            textos.append(tr("Devuelves los mandos al conductor."))
         p.decir(" ".join(t for t in textos if t))
         trucos_servicio_ferro.cabina_terminada(self, motivo)
 
@@ -1872,11 +1881,9 @@ def como_funciona(p, tranvia=False):
 
 
 # ====================================================================== robar con la F
-def robar_cercano(p, cerca_veh=None, *, eleccion=False):
-    """La F junto a un tranvía parado en su parada o a un tren parado en la estación: te lo llevas. Devuelve True si había uno."""
-    j = p.j
-    if j.veh:
-        return False
+def _cercano(p, cerca_veh):
+    if p.j.veh:
+        return None
     x, y = p.pos()
     m = p.mundo
     radio = AJ("robo_radio")
@@ -1900,18 +1907,45 @@ def robar_cercano(p, cerca_veh=None, *, eleccion=False):
         d = math.hypot(dx, py - m.tren_n * M.B)
         if d <= radio + 2 and (candidato is None or d < candidato[0]):
             candidato = (d, "tren", t)
-    if candidato is None or (cerca_veh is not None and cerca_veh < candidato[0]):
+    if candidato is not None and (cerca_veh is None or cerca_veh >= candidato[0]):
+        return candidato
+    return None
+
+
+def robar_cercano(p, cerca_veh=None, *, eleccion=False):
+    """F conserva el mismo vehículo y la misma persona durante toda la elección."""
+    candidato = _cercano(p, cerca_veh)
+    if not candidato:
         return False
-    d, que, t = candidato
-    if eleccion and pasaje.ferrocarril(p, que, t, lambda: robar_cercano(p, cerca_veh)):
+    _, que, t = candidato
+    conductor = _guia(p, que, t)
+    miembro = nucleo_estado.ficha(p, conductor) if conductor else None
+
+    def conducir():
+        if miembro:
+            if not relevo.solicitar(p, que, t, conductor, miembro, lambda: _cercano(p, cerca_veh),
+                    lambda regalo: _tomar_mandos(p, que, t, regalo, miembro["id"])):
+                _no(p, tr("Esa plaza ya no está disponible."))
+            return True
+        if pacifismo.activo(p):
+            return False if cerca_veh is not None else pacifismo.avisar(p)
+        return _tomar_mandos(p, que, t)
+
+    if eleccion and pasaje.ferrocarril(p, que, t, conducir):
         return True
-    if pacifismo.activo(p):
-        return False if cerca_veh is not None else pacifismo.avisar(p)
+    return conducir()
+
+
+def _tomar_mandos(p, que, t, regalo=None, miembro=None):
+    m = p.mundo
     mot = motivo(p, trabajo=False)
     if mot:
         _no(p, mot)
         return True
-    if que == "tranvia":
+    modo = "deposito" if miembro else "robo"
+    rng = random.Random()
+    tranvia = que == "tranvia"
+    if tranvia:
         if t["espera"] <= 0:
             _no(p, tr("El tranvía va en marcha: espera a que pare en una parada."))
             return True
@@ -1919,36 +1953,44 @@ def robar_cercano(p, cerca_veh=None, *, eleccion=False):
         if not ls:
             return False
         linea = dict(ls[0])
-        rng = random.Random()
-        R = recorrido_tranvia(p, linea, t["s"], None, "robo", rng)
-        t["a_bordo"] = True
-        if t.get("canal") is not None:
-            t["canal"].parar()
-            t["canal"] = None
-        p.delito(AJ("robo_puntos"), tr("robo de un tranvía"), siempre=True)
+        R = recorrido_tranvia(p, linea, t["s"], None, modo, rng)
+    else:
+        if not t["parado"]:
+            _no(p, tr("El tren va en marcha: solo se puede subir a la cabina cuando está parado en la estación."))
+            return True
+        rutas = [(x, r) for x in lineas(p, "pasajeros", m.id) for r in sentidos(p, x, m.id)]
+        if not rutas:
+            _no(p, tr("Este tren no tiene adónde ir: la vía no lleva a ninguna otra estación."))
+            return True
+        linea, ruta = rng.choice(rutas)
+        R = recorrido_tren(p, linea, ruta[:2], modo, rng)
+
+    tipo = "tranvia" if tranvia else linea.get("tipo", "pasajeros")
+    sv = {"modo": modo, "linea": linea, "R": R, "rng": rng, "sucesos": plan_sucesos(R, tipo, modo, rng, p.app.cfg)}
+    if regalo:
+        # La ficha de inventario protege también la salida al modo de vuelo.
+        # Nunca vender automáticamente otro vehículo que pertenece al mismo conductor.
+        from . import vehiculos_inventario as flota
+        modelo = "ferro_tranvia" if tranvia else "ferro_regional"
+        if modelo not in p.modelos:
+            _no(p, tr("Falta el modelo de este vehículo ferroviario en los datos del juego."))
+            return True
+        if modelo in flota.registros(p):
+            regalo = False
+            p.decir(tr("Ya tienes ese modelo. Conservas el tuyo y conduces este de préstamo."))
+        else:
+            sv.update(regalo_nucleo=miembro, vehiculo_inventario=modelo)
+    if miembro and not regalo:
+        sv["prestamo_nucleo"] = miembro
+    cabina = Cabina(p, sv)
+    if regalo:
+        v = Vehiculo(p.modelos[modelo], *p.pos(), 0, None)
+        RV.cabina_a_vehiculo(cabina, v)
+        flota.registros(p)[modelo] = flota.ficha(p, v)
+    relevo.ocupar(p, cabina, t, tranvia)
+    if not miembro:
+        p.delito(AJ("robo_puntos"), tr("robo de un tranvía") if tranvia else tr("robo de un tren"), siempre=True)
         if m.policia:
             p.poner_busqueda(max(p.j.estrellas, AJ.entero("robo_busqueda")))
-        sv = {"modo": "robo", "linea": linea, "R": R, "rng": rng, "sucesos": plan_sucesos(R, "tranvia", "robo", rng, p.app.cfg), "tranvia_mundo": t}
-        p.app.abrir(Cabina(p, sv))
-        return True
-    if not t["parado"]:
-        _no(p, tr("El tren va en marcha: solo se puede subir a la cabina cuando está parado en la estación."))
-        return True
-    rutas = [r for x in lineas(p, "pasajeros", m.id) for r in sentidos(p, x, m.id)]
-    if not rutas:
-        _no(p, tr("Este tren no tiene adónde ir: la vía no lleva a ninguna otra estación."))
-        return True
-    rng = random.Random()
-    linea_ruta = [(x, r) for x in lineas(p, "pasajeros", m.id) for r in sentidos(p, x, m.id)]
-    linea, ruta = rng.choice(linea_ruta)
-    ruta = ruta[:2]
-    R = recorrido_tren(p, linea, ruta, "robo", rng)
-    if t.get("canal") is not None:
-        t["canal"].parar()
-    p.tren = None
-    p.delito(AJ("robo_puntos"), tr("robo de un tren"), siempre=True)
-    if m.policia:
-        p.poner_busqueda(max(p.j.estrellas, AJ.entero("robo_busqueda")))
-    sv = {"modo": "robo", "linea": linea, "R": R, "rng": rng, "sucesos": plan_sucesos(R, linea.get("tipo", "pasajeros"), "robo", rng, p.app.cfg)}
-    p.app.abrir(Cabina(p, sv))
+    p.app.abrir(cabina)
     return True

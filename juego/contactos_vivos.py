@@ -104,6 +104,8 @@ def agenda(p):
     for k in contactos:
         m = del_nucleo(p, k)
         if m:
+            if NE.anonimo(m.get("nombre")) and not NE.anonimo(k.get("nombre")):
+                m["nombre"] = k["nombre"]
             if miembros[m["id"]][1] is None:
                 miembros[m["id"]] = (m, k)
         else:

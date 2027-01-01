@@ -15,6 +15,7 @@ from .partida_local import local
 from . import estres_personas as EP, nucleo_estado as NE, nucleo_espiritu as NS
 from .entidades import Persona
 from . import apoyo_economico as AE
+from . import plantas_comerciales as PL
 from .i18n import tr
 from .ajustes_necesidades import HAMBRE_POR_MINUTO, SUENO_POR_MINUTO, AJ
 from . import realismo
@@ -446,7 +447,7 @@ def _planear(p, q, destino=None, *, sin_ofertas=None):
 
 def _entrar(p, q):
     a = q.necesidades_npc
-    if a.get("fase") != "camino" and (a.get("recibo_comercio") or a.get("oferta", {}).get("especialidad")):
+    if a.get("fase") != "camino" and (a.get("recibo_comercio") or a.get("planta") or a.get("oferta", {}).get("especialidad")):
         return False
     l = p.mundo.lugares.get(a.get("lugar"))
     if not l or not _abierto_para(p, l, a.get("necesidad")) or q.dist(l.x, l.y) > 2.5:
@@ -462,11 +463,12 @@ def _entrar(p, q):
         interrumpir(p, q)
         return False
     oferta = a["oferta"] = fresca
-    if oferta["accion"] != "bano" and p.sis.interiores_fisicos.caja.admitir(q, l):
+    planta = PL.elegir_npc(p, l, q) if oferta["precio"] > 0 and oferta["accion"] == "comer" else 0
+    if not planta and oferta["accion"] != "bano" and p.sis.interiores_fisicos.caja.admitir(q, l):
         return True
     bolsillo = trucos_robo._bolsillo(p, q)
     precio = oferta["precio"]
-    if oferta.get("comercio"):
+    if oferta.get("comercio") and not planta:
         recibo = p.sis.comercio_local.comprar_npc(q, l, oferta)
         if not recibo["ok"]:
             interrumpir(p, q)
@@ -475,7 +477,12 @@ def _entrar(p, q):
     elif not AE.cobrar_npc(p, q, bolsillo, precio):
         interrumpir(p, q)
         return False
-    comercio_fauna.guarnicion(p, l, oferta)
+    lugar = l.nombre
+    if planta:
+        a["planta"] = planta
+        lugar = PL.venta(p, l, planta, precio)
+    else:
+        comercio_fauna.guarnicion(p, l, oferta)
     a.update(fase="cuidado", restante=oferta["minutos"], pagado=precio)
     if oferta.get("socorro"):
         q.necesidades_ayuda_dia = p.dia
@@ -483,7 +490,7 @@ def _entrar(p, q):
     q.necesidades_lugar, q.necesidades_mapa = l.id, p.mundo.id
     q.necesidades_compras = int(getattr(q, "necesidades_compras", 0)) + (1 if precio else 0)
     if precio and q.dist(*p.pos()) <= 35:
-        p.decir(tr("{nombre} paga {precio} euros en {lugar}.").format(nombre=q.nombre, precio=precio, lugar=l.nombre))
+        p.decir(tr("{nombre} paga {precio} euros en {lugar}.").format(nombre=q.nombre, precio=precio, lugar=lugar))
     return True
 
 
@@ -796,7 +803,7 @@ def fila_peaton(p, q):
     return fila
 
 
-def guardar(p, actores=None, mapa=None, actor_vista=False):
+def guardar(p, actores=None, mapa=None, actor_vista=False, *, incluir_prestamista=False):
     actor_vista = actor_vista or p.mundo.id in getattr(p.j.posesion, "mundos", {})
     gente = list(actores) if actores is not None else list(globals()["actores"](p))
     if not local(p) or not (activo(p) or getattr(p, "_necesidades_npc", None) or any(
@@ -828,7 +835,12 @@ def guardar(p, actores=None, mapa=None, actor_vista=False):
         # juntos. Aquí se reponen solo peatones autónomos, nunca sus dobles.
         cuerpo = getattr(q, "ciclo_vida", None)
         con_vehiculos = isinstance(cuerpo, dict) and cuerpo.get("vehiculos_inventario")
-        if q.tag is not None or _ocupado(p, q) or q.tipo not in ("civil", "banda", "policia", "aliado") and not (
+        # El coche del jugador lo guarda Partida sin pasajeros. Un conductor que
+        # cedió el volante viaja con él, nunca se queda también en el mapa anterior.
+        prestamista = (incluir_prestamista and getattr(p.j.veh, "_prestamo_nucleo", None)
+                       and q in getattr(p.j.veh, "pasajeros", ())
+                       and (NE.ficha(p, q) or {}).get("id") == p.j.veh._prestamo_nucleo)
+        if q.tag is not None or (_ocupado(p, q) and not prestamista) or q.tipo not in ("civil", "banda", "policia", "aliado") and not (
                 q.tipo == "enemigo" and (actor_vista or inventario_npc.finito(q) or NE.miembro(p, q) or con_vehiculos)):
             continue
         filas.append(fila_peaton(p, q))
@@ -938,3 +950,14 @@ def restaurar(p, aislados=False):
     rutinas = getattr(getattr(p, "sis", None), "rutinas_vehiculos", None)
     if rutinas is not None:
         rutinas.restaurar()
+    v = p.j.veh
+    dueno = getattr(v, "_prestamo_nucleo", None)
+    if dueno and not getattr(v, "_prestamo_linea", False):
+        # Al cargar la partida aún no es p.app.partida. Resolver por cuerpo
+        # canónico, sin materializar a otro conductor ni buscarlo por nombre.
+        q = next((a for a in p.personas if not a.muerto and
+                  (NE.por_cuerpo(p, NE.identidad(p, a)) or {}).get("id") == dueno), None)
+        if q is not None:
+            p.personas.remove(q)
+            q.veh = v
+            v.pasajeros = [*getattr(v, "pasajeros", ()), q]

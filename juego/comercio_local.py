@@ -10,6 +10,7 @@ from . import negocio_legalidad as NL
 from . import comercio_catalogo as catalogo, navegacion_interiores
 from .compra import AJ as COCINA
 from . import apoyo_economico as AE
+from . import plantas_comerciales as PL
 from .i18n import tr
 from .subsistemas import Subsistema, registrar
 from .suenos import regalado_a
@@ -458,17 +459,18 @@ class ComercioLocal(Subsistema):
         caja["cobrado"] += total
         marcado = min(total, d.get("ventas_delictivas", {}).pop(n.id, 0))
         d.setdefault("cajas", {})[n.id] = caja
+        if (not self._contexto(l, s) or not self.es_dueno(l) or self.datos is not anterior
+                or self.caja(l) != caja_previa or self.j.dinero != dinero):
+            return _resultado("contexto")
+        total = PL.repartir(self.p, n.id, total)
         r = _resultado()
         r.update(precio=total, cantidad=1, recibo=s.ident,
                  texto=tr("Recoges {precio} euros de ventas reales.").format(precio=total))
         d.setdefault("recibos", {})[s.ident] = dict(firma=firma, resultado=r)
-        if (not self._contexto(l, s) or not self.es_dueno(l) or self.datos is not anterior
-                or self.caja(l) != caja_previa or self.j.dinero != dinero):
-            return _resultado("contexto")
         self.j.dinero += total
         self.j.comercio_local.datos = d
         if marcado:
-            self.p.hon_negro(marcado)
+            self.p.hon_negro(min(total, marcado))
         s.datos = d
         self.p.son("caja")
         return copy.deepcopy(r)

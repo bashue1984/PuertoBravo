@@ -376,6 +376,7 @@ class Torneos:
 class ConcursoPesca:
     """Una manga de pesca de oído: esperas a que piquen y tiras a tiempo con Intro. Gana quien más kilos saca."""
     pausa_mundo = True
+    reloj_actividad = True
 
     def __init__(self, p, l, t, rng=None):
         self.p, self.app, self.l, self.t = p, p.app, l, t

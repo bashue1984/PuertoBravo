@@ -352,7 +352,7 @@ class Mente:
         if _num(v.get("estres")):
             self.mv_estres(_num(v.get("estres")), callar=True, fuente="pensamientos")
         if v.get("rumor"):
-            partes.append(f"{f['nombre']}: " + self.rumor())
+            partes.append(f"{f['nombre']}: " + self.rumor(nucleo=nucleo_estado.interlocutor(self, q)))
         if v.get("huye"):
             q.estado, q.t_estado = "huye", 8
         return " ".join(x for x in partes if x)
