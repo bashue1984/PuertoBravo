@@ -116,6 +116,8 @@ def instalacion(p):
     for pantalla in reversed(p.app.pila):
         if pantalla is p:
             break
+        if getattr(pantalla, "_sanitario_tienda", None) is p:
+            return "tienda", pantalla, None
         veh = getattr(pantalla, "sanitario_a_bordo", None)
         if veh is not None and pantalla.p is p:
             return "vehiculo", veh, None

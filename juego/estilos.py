@@ -39,7 +39,7 @@ from .ajustes import Ajustes
 from .combate import UMBRAL
 from .formato import euros
 from .i18n import tr
-from . import karma_vidas
+from . import karma_vidas, nucleo_lealtad as NL
 from .subsistemas import Subsistema, registrar
 
 CAMINOS = ("banda", "honrada", "policia")
@@ -387,7 +387,7 @@ class Estilos(Subsistema):
                 p.app.son("error")
                 return tr("Reorganizar la banda cuesta {euros}, entre la caja, el bolsillo y el banco.").format(euros=euros(n))
             for f in p.banda_fichas() if j.banda else []:
-                f["lealtad"] = max(0, int(f.get("lealtad", 50)) - AJ.entero("banda_cambio_lealtad"))
+                NL.poner(p, f, max(0, int(f.get("lealtad", 50)) - AJ.entero("banda_cambio_lealtad")))
             partes.append(AJ.frase("frases_cambiar_banda", nombre=self.nombre_de(e) if e else tr("ninguno"), euros=euros(n)))
         if antes:
             st.cambios = int(st.cambios) + 1
@@ -454,7 +454,7 @@ class Estilos(Subsistema):
 
     def _lealtad_todos(self, n):
         for f in self._fichas():
-            f["lealtad"] = max(0, min(100, int(f.get("lealtad", 50)) + int(n)))
+            NL.poner(self.p, f, max(0, min(100, int(f.get("lealtad", 50)) + int(n))))
 
     def romper_codigo(self, motivo):
         """Con código: atacar a civiles o cobrar a los puestos pequeños lo rompe. La banda y el barrio lo notan."""
@@ -584,9 +584,9 @@ class Estilos(Subsistema):
             if texto.strip():
                 p.decir(texto.strip())
             return texto
-        vivas = [f for f in fichas if p.banda_ficha(f["id"]) is not None]
+        vivas = [f for f in fichas if p.banda_ficha(f["id"]) is f and not NL.sin_presion(p, f)]
         for f in vivas:
-            f["lealtad"] = max(0, int(f.get("lealtad", 50)) - AJ.entero("fallo_lealtad"))
+            NL.poner(p, f, max(0, int(f.get("lealtad", 50)) - AJ.entero("fallo_lealtad")))
         if not vivas or self.azar.random() * 100 >= AJ("desarma_pct"):
             return ""
         se_van = sorted(vivas, key=lambda f: int(f.get("lealtad", 50)))[:max(1, AJ.entero("desarma_max"))]
@@ -886,7 +886,7 @@ class Estilos(Subsistema):
         if e["id"] == "codigo":
             if int(st.roto) == dia - 1:
                 out.append(AJ.frase("frases_codigo_vuelve"))
-            if dia - int(st.rival) > AJ("codigo_paciencia") and self._fichas():
+            if dia - int(st.rival) > AJ("codigo_paciencia") and any(not NL.sin_presion(p, f) for f in self._fichas()):
                 self._lealtad_todos(-AJ("codigo_impaciencia"))
                 p.son("prot_queja", cat="interfaz", vol=0.5)
                 out.append(AJ.frase("frases_impaciencia"))

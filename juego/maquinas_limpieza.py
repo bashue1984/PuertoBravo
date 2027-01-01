@@ -313,7 +313,8 @@ def opciones_productos(p, cerrar=None):
                     or ident not in productos(p) or producto(p, ident) != a):
                 return
             if cerrar:
-                cerrar()
+                if cerrar() is False:
+                    return
             else:
                 p.app.cerrar(cima)
             if j is p.j and _activo(p):
@@ -325,6 +326,7 @@ def opciones_productos(p, cerrar=None):
         if ident == "envase_aerosol":
             ayuda = tr("A pie, pulsa Espacio junto a una fachada o señal, o elige a alguien o un vehículo con Q, Tab o B. Si insistes, la persona toserá y puede defenderse.")
         fila = Opcion(texto + (tr(", en la mano") if ident == j.arma else ""), elegir, ayuda=ayuda)
+        fila.arma_id, fila.dano_base = ident, a["dano"]
         return fila
 
     return [crear(i) for i in productos(p)]

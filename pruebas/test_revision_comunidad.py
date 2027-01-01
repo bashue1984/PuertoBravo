@@ -6,8 +6,10 @@ from pruebas.test_fuentes_oficiales import instalacion, servidor
 
 def test_revision_local_y_siguiente_version_oficial_se_ordenan():
     assert VERSION_BASE == '1.8.10'
-    assert VERSION == '1.8.10.13'
+    assert VERSION == '1.8.10.14'
+    assert A.es_mas_nueva(VERSION, '1.8.10.13')
     assert A.es_mas_nueva(VERSION, '1.8.10.12')
+    assert not A.es_mas_nueva(VERSION, VERSION)
     partes = VERSION.split('.')
     assert len(partes) == 4 and partes[:3] == VERSION_BASE.split('.')
     assert partes[3].isdigit() and int(partes[3]) > 0

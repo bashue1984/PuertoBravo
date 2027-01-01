@@ -1,0 +1,19 @@
+{
+  "textos": {
+    "Telepatía. {nombre}. {mensaje}": "心灵感应。{nombre}。{mensaje}",
+    "{lugar}, coordenadas {x}, {y}": "{lugar}，坐标 {x}，{y}",
+    "Ha saltado una alarma en {sitio}.": "{sitio}响起了警报。",
+    "¡{quien} me ataca! Necesito ayuda. {sitio}.": "{quien}在攻击我！快来帮我。{sitio}。",
+    "¡{quien} va a por ti! {sitio}. Puedes pedirme ayuda.": "{quien}在追你！{sitio}。你可以向我求助。",
+    "La policía te busca. Estrellas, {n}.": "警方正在通缉你。通缉星数，{n}。",
+    "Necesito ayuda en {sitio}.": "我在{sitio}，需要帮助。",
+    "En contacto mental, sin posición física registrada.": "心灵感应已接通，尚无位置记录。",
+    "Telepatía del núcleo": "核心帮派心灵感应",
+    "Localiza a tus compañeros, pide ayuda o acude en su ayuda. Funciona sin batería ni cobertura.": "查看朋友的位置，向他们求助或赶去帮忙。手机没电或没有信号时也能使用。",
+    "Aún no hay recuerdos compartidos.": "暂无共同记忆。",
+    "Recuerdos compartidos": "共同记忆",
+    "Esa persona ya no está disponible para hablar.": "现在无法再和这个人交谈。",
+    "Pedir ayuda a {n}": "向{n}求助",
+    "El núcleo te localiza en {sitio}.": "核心帮派感应到你在{sitio}。"
+  }
+}

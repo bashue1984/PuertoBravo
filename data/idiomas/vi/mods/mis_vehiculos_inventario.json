@@ -1,0 +1,11 @@
+{
+  "textos": {
+    "Vehículo del inventario. Lo estás conduciendo": "Xe trong hành trang. Bạn đang lái",
+    "Vehículo del inventario en servicio": "Phương tiện trong hành trang đang phục vụ",
+    "Vehículo del inventario prestado a {persona}": "Phương tiện trong hành trang đang cho {persona} mượn",
+    "Guardado en el inventario": "Đã cất trong hành trang",
+    "Cierra el móvil. Pulsa I, abre Vehículos y pulsa Intro para conducir uno disponible o recuperar uno prestado.": "Đóng điện thoại. Nhấn I, mở Phương tiện và nhấn Enter để lái phương tiện có sẵn hoặc lấy lại phương tiện đã cho mượn.",
+    "Al bajar, este vehículo vuelve al inventario.": "Khi bạn xuống, phương tiện sẽ trở lại hành trang.",
+    ". Vehículos del inventario, {n}": ". Số phương tiện trong hành trang, {n}"
+  }
+}

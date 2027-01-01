@@ -22,6 +22,7 @@ JETPACK = "jetpack"
 PRICE = 150000
 REFUEL_PRICE = 1200
 MAX_ALT = 300.0
+MAX_SALTO = 100000.0  # No limitar a la altura de la mochila una caída desde una aeronave.
 CLEARANCE = 12.0
 SPEED = 12.0
 ASCENT = 6.0
@@ -74,7 +75,10 @@ def activo(p):
 
 
 def altura(p):
-    return _numero(p._movilidad_personal.get("alt")) if activo(p) else 0.0
+    if not activo(p):
+        return 0.0
+    s = p._movilidad_personal
+    return _numero(s.get("alt"), maximum=MAX_SALTO if s.get("fase") == FREEFALL else MAX_ALT)
 
 
 def _silencio(p):
@@ -140,7 +144,7 @@ def cargar(p, data, *, original_jugador=None):
         p.j.x, p.j.y = x, y
     fase = data.get("fase")
     from .acrobacias import AJP
-    s.update(modo=modo, alt=_numero(data.get("alt")),
+    s.update(modo=modo, alt=_numero(data.get("alt"), maximum=MAX_SALTO if fase == FREEFALL else MAX_ALT),
              vz=_numero(data.get("vz"), maximum=AJP("terminal")) if fase == FREEFALL else 0.0,
              fase=fase if fase in ("despegue", "vuelo", "aterrizando", FREEFALL) else "aterrizando")
     if s["fase"] != FREEFALL and (modo == "libre" and not p.truco(CHEAT)
@@ -468,8 +472,41 @@ def _tecla_libre(p, ev):
     return True
 
 
+def _saltar_en_caida(p, ev):
+    """La segunda F abandona el asiento sin consumir un paracaídas ni reiniciar la caída."""
+    v = p.j.veh
+    if (v is None or ev.key != pygame.K_f or ev.mod & (pygame.KMOD_SHIFT | pygame.KMOD_CTRL | pygame.KMOD_ALT)
+            or getattr(v, "fase", "") != FREEFALL or v.alt <= 0 or not _local(p)
+            or p.cfg["vuelo_descenso"] == "hiperimpulso"):
+        return False
+    if (not getattr(ev, "nueva_pulsacion", not getattr(ev, "repeat", False)) or p.transicion
+            or p.caida or _interior(p) or p.j.salud <= 0 or v.muerto or v not in p.vehiculos
+            or p.sis.posesion.vista_remota() or equipo_especial.incapacitado(p, p.j)):
+        return True
+    x, y, rumbo, alt = v.x, v.y, v.rumbo, v.alt
+    vz = max(0.0, float(getattr(v, "_vl_vel_caida", 0.0)))
+    if p.secuestro and p.secuestro.get("veh") is v:
+        p.secuestro = None
+    if p.vuelo_trabajo and p.vuelo_trabajo.get("veh") is v:
+        p.piloto_dejar(tr("Has saltado del aparato: el vuelo comercial se pierde."))
+    p.salir_vehiculo(forzado=True)
+    if p.j.veh is not None or p.transicion or p.j.salud <= 0:
+        return True
+    if p.tr_volador is v:
+        p.tr_volador = None
+    if not getattr(v, "vehiculo_inventario", None) and v in p.vehiculos:
+        p._aparato_cae = {"v": v, "t": (math.sqrt(vz * vz + 19.62 * alt) - vz) / 9.81}
+    p.parar_paseo()
+    p._fin_agua()
+    p.j.x, p.j.y, p.j.rumbo, p.j.agachado = x, y, rumbo, False
+    p._movilidad_jugador = p.j
+    _estado(p).update(modo="libre", fase=FREEFALL, alt=alt, vz=vz, mapa=p.mundo.id, x=x, y=y)
+    p.decir(tr("Saltas del vehículo en caída libre. Pulsa S para abrir un paracaídas si llevas uno."), True)
+    return True
+
+
 def tecla(p, ev):
-    if _tecla_libre(p, ev):
+    if _saltar_en_caida(p, ev) or _tecla_libre(p, ev):
         return True
     if not activo(p):
         return False

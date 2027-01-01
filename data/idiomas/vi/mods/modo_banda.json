@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Dirige el núcleo leal. Invita a esta persona al núcleo o cambia a la banda normal.": "Nhóm nòng cốt đang chỉ huy. Hãy mời người này vào nhóm hoặc chuyển sang băng nhóm thường.",
+    "Tu banda. Núcleo leal. {n} miembros, sin límite.": "Băng nhóm của bạn. Nhóm nòng cốt có {n} thành viên, không giới hạn.",
+    "El núcleo no cobra sueldo ni pierde lealtad. Las bases que ocupes serán del núcleo. Los edificios siguen necesitando mantenimiento.": "Nhóm nòng cốt không cần lương và luôn trung thành. Các căn cứ bạn chiếm thuộc về nhóm. Bạn vẫn cần bảo trì các tòa nhà.",
+    "Quién dirige los barrios. {modo}": "Ai quản lý các khu phố? {modo}",
+    "Banda normal": "Băng nhóm thường",
+    "Se aplican los sueldos, los cupos y las reglas de lealtad de la banda normal.": "Áp dụng mức lương, giới hạn thành viên và quy tắc trung thành thông thường.",
+    "Al cambiar de mando se conserva la plantilla. La banda normal queda en pausa mientras dirige el núcleo. Las bases conservan su dueño.": "Đổi quyền chỉ huy vẫn giữ nguyên cả hai danh sách. Băng nhóm thường tạm nghỉ khi nhóm nòng cốt chỉ huy. Chủ căn cứ không đổi.",
+    "¡{quien} me ataca! Estoy a salvo. {sitio}.": "{quien} đang tấn công tôi! Tôi an toàn. {sitio}."
+  }
+}

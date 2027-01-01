@@ -54,10 +54,13 @@ def aplazadas(p):
     return guardadas
 
 
+def recordar_ofertas(p, l, ms):
+    aplazadas(p).update((m["id"], l.id) for m in ms if m.get("lugar") == l.id and _oferta(m))
+
+
 def callar_hoy(p, l, ms):
-    guardadas = aplazadas(p)
+    recordar_ofertas(p, l, ms)
     _sin_preguntar(p)[l.id] = p.dia
-    guardadas.update((m["id"], l.id) for m in ms if m.get("lugar") == l.id and _oferta(m))
 
 
 def aplazada(p, m, l):
@@ -104,6 +107,8 @@ def preguntar(p, l, m):
     """El menú pequeño: hacer la misión, solo entrar o entrar sin que se vuelva a preguntar hoy aquí."""
     from . import menus_juego as mj
     app = p.app
+
+    recordar_ofertas(p, l, [m])
 
     def hacer():
         app.cerrar(menu)

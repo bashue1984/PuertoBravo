@@ -9,6 +9,7 @@ from . import ciclo_vida, equipo_especial, encuentros, familia_cuidados, trucos_
 from . import negocio_legalidad as NL
 from . import comercio_catalogo as catalogo, navegacion_interiores
 from .compra import AJ as COCINA
+from . import apoyo_economico as AE
 from .i18n import tr
 from .subsistemas import Subsistema, registrar
 from .suenos import regalado_a
@@ -312,7 +313,7 @@ class ComercioLocal(Subsistema):
             return _resultado("agotado")
         total = sum(ofertas[pid]["precio"] * n for pid, n in pedido.items())
         familiar = infancia.familiar(s)
-        if not _finito(self.j.dinero) or self.j.dinero < 0 or not familiar and self.j.dinero < total:
+        if not _finito(self.j.dinero) or self.j.dinero < 0 or not familiar and not AE.alcanza(self.p, total):
             return _resultado("dinero")
         productos = {pid: copy.deepcopy(self.p.producto(pid)) for pid in pedido}
         bolsas, necesidades = {}, {}
@@ -353,7 +354,9 @@ class ComercioLocal(Subsistema):
                    or self.p.precio_producto(l, productos[pid]) != ofertas[pid]["precio"]
                    or stock.get(pid, 0) != ofertas[pid]["disponibles"] for pid in pedido):
                 return False
-            if familiar and dinero < total:
+            if dinero < total and not AE.completar(self.p, total):
+                if not familiar:
+                    return False
                 h = self.p.hon()
                 if not h["fiado"]:
                     h["fiado_dia"] = self.p.dia
@@ -361,7 +364,7 @@ class ComercioLocal(Subsistema):
                 h["fiado"] += r["fiado"]
                 self.j.dinero = 0
             else:
-                self.j.dinero = dinero - total
+                self.j.dinero -= total
             self.j.stats = stats
             self.j.comercio_local.datos = d
             s.datos = d
@@ -410,7 +413,7 @@ class ComercioLocal(Subsistema):
             return _resultado("precio_cambiado")
         dinero, anterior = self.j.dinero, self.datos
         propiedades = list(self.j.propiedades)
-        if not _finito(dinero) or dinero < total:
+        if not _finito(dinero) or not AE.alcanza(self.p, total):
             return _resultado("dinero")
         d = copy.deepcopy(anterior)
         r = _resultado()
@@ -421,7 +424,9 @@ class ComercioLocal(Subsistema):
         if (not self._contexto(l, s) or self.negocio(l) is not n or self.oferta_negocio(l) != oferta
                 or self.datos is not anterior or self.j.dinero != dinero or self.j.propiedades != propiedades):
             return _resultado("contexto")
-        self.j.dinero = dinero - total
+        if dinero < total and not AE.completar(self.p, total):
+            return _resultado("dinero")
+        self.j.dinero -= total
         if n.tipo == "negocio":
             NL.registrar(self.p, n)
         else:
@@ -515,11 +520,8 @@ class ComercioLocal(Subsistema):
             return _resultado("precio_cambiado")
         bolsillo = trucos_robo._bolsillo(p, q)
         total = fresca["precio"]
-        if not _finito(bolsillo.get("dinero")) or bolsillo["dinero"] < total:
-            return _resultado("dinero")
         d, r = self._anotar(ident, firma, s, fresca["producto"], 1, total)
-        bolsillo["dinero"] -= total
-        if hasattr(q, "dinero"):
-            q.dinero = bolsillo["dinero"]
+        if not AE.cobrar_npc(p, q, bolsillo, total):
+            return _resultado("dinero")
         self.j.comercio_local.datos = d
         return copy.deepcopy(r)

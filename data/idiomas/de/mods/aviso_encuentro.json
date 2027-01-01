@@ -1,0 +1,9 @@
+{
+  "textos": {
+    "Oyes a {voz} en tu mente. «Recuerda invitar a {nombre} al núcleo. Compartir una comida ayuda a ganar confianza. La decisión de unirse es suya».": "Du hörst {voz} in Gedanken. „Denk daran, {nombre} in die Kerngang einzuladen. Gemeinsam essen schafft Vertrauen. Ob die Person beitritt, entscheidet sie selbst.“",
+    "¿Quieres seguir con la propuesta?": "Möchtest du fortfahren?",
+    "Continuar con {nombre}": "Mit {nombre} fortfahren",
+    "Continuar con la propuesta sin invitar a nadie al núcleo.": "Fortfahren, ohne jemanden in die Kerngang einzuladen.",
+    "Volver sin continuar. Puedes compartir una comida o invitar a esta persona en otro momento.": "Zurück. Ihr könnt ein anderes Mal zusammen essen oder du kannst die Einladung später aussprechen."
+  }
+}

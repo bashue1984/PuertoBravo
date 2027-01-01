@@ -93,6 +93,7 @@ def test_vida_de_otras_epocas_y_uso_real_en_la_calle(robot, anio):
     robot.tecla(pygame.K_ESCAPE)
     robot.tecla(pygame.K_i)
     elegir(robot, "Armas")
+    elegir(robot, "A distancia")
     _elegir(robot, a["nombre"])
     assert p.j.arma == k
     p.personas.clear()

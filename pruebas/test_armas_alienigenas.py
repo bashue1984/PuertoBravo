@@ -65,6 +65,7 @@ def test_compra_y_repuesto_sin_trucos_inventario_y_guardado(robot):
         assert p.j.armas[ident]["reserva"] == 2 * a["balas"]
     p.app.cerrar(menu)
     menus_juego.menu_armas(p)
+    next(o for o in p.app.pila[-1].opciones if o.texto == "A distancia").accion()
     next(f for f in p.app.pila[-1].opciones if p.armas_d[A.LANZA]["nombre"] in f.texto).accion()
     assert p.j.arma == A.LANZA and not p.trucos_marcada()
     antes = copy.deepcopy(p.j.armas)

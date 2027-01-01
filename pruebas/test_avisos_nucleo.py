@@ -1,6 +1,7 @@
 """El núcleo recuerda una invitación voluntaria al descubrir una aventura, sin castigarla."""
 import json
 
+import pygame
 import pytest
 
 from juego import amistades, bodas_nucleo, nucleo_estado as NE, pareja_se_entera as PE
@@ -70,7 +71,7 @@ def test_sin_aviso_por_amistad_club_celos_desactivados_o_ingreso_antes_del_rumor
     assert "invitar a Eva" not in robot.dicho()
 
 
-def test_en_casa_solo_al_completar_y_una_vez(robot, monkeypatch):
+def test_en_casa_antes_de_decidir_y_una_vez(robot, monkeypatch):
     p, q = _interes(robot)
     r = _unir(p)
     r["afinidad"] = 24
@@ -84,9 +85,12 @@ def test_en_casa_solo_al_completar_y_una_vez(robot, monkeypatch):
     terminar = []
     monkeypatch.setattr(p, "encuentro", lambda *a, **kw: terminar.append(kw["al_terminar"]) or True)
     assert p.proponer_aventura(q)
-    assert "Clara te recuerda" not in robot.dicho() and len(terminar) == 1
+    assert not terminar and "Oyes a Clara en tu mente" in robot.dicho()
+    assert "invitar a " + q.ficha["nombre"] in robot.dicho()
+    robot.tecla(pygame.K_RETURN)
+    assert len(terminar) == 1
     terminar[0]()
-    assert robot.dicho().count("Clara te recuerda que puedes invitar a " + q.ficha["nombre"]) == 1
+    assert robot.dicho().count("invitar a " + q.ficha["nombre"]) == 1
     assert p.j.convive == p.j.pareja == "Clara" and r["afinidad"] == 24
 
 

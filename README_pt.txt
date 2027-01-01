@@ -1,6 +1,10 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-Audiogame de mundo aberto, em português do Brasil, inglês, espanhol, vietnamita, russo, polonês e chinês simplificado, totalmente acessível. Edição comunitária 1.8.10.13, baseada na versão oficial 1.8.10.
+Audiogame de mundo aberto, em português do Brasil, inglês, espanhol, vietnamita, russo, polonês e chinês simplificado, totalmente acessível. Edição comunitária 1.8.10.14, baseada na versão oficial 1.8.10.
 Você joga só pelo som, com o teclado ou com um controle Xbox ou PlayStation.
+
+1.8.10.14
+
+Abra o celular com M e escolha as missões disponíveis. As opções de convite ficam acima das cidades. Depois de fugir, você pode voltar ao ônibus para La Gaviota ou aceitar um convite anterior para Aurora. Gerencie contatos do núcleo, telepatia, dinheiro compartilhado e visitas de guardas. As armas são organizadas por tipo e dano. Veículos no inventário mantêm as melhorias.
 
 1.8.10.13
 

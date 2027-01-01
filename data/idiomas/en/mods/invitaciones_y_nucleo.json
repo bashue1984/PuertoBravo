@@ -1,0 +1,24 @@
+{
+  "textos": {
+    "En espíritu, sin posición física. Puedes pedirle que vuelva.": "In spirit form, with no physical location. You can ask them to return.",
+    "Con la flota alienígena, sin escolta activa.": "With the alien fleet, currently off escort duty.",
+    "Lugar habitual de {n}: {sitio}.": "You can usually find {n} at {sitio}.",
+    "En contacto mental, fuera de las calles y recintos activos.": "In mental contact. Currently off the active map.",
+    "Para reuniros, sal a pie a una calle de la misma época.": "To meet, go outside on foot in a town or city in the same era.",
+    "{n} aparece a tu lado. Pulsa J para hablar.": "{n} appears beside you. Press J to talk.",
+    "{n} vuelve al mundo mortal con un cuerpo nuevo.": "{n} returns to the mortal world in a new body.",
+    "Invitar a {n} a tu lado como espíritu": "Invite {n} to join you as a spirit",
+    "Invitar a {n} a tu lado": "Invite {n} to join you",
+    "Enviar cariño por telepatía": "Send love by telepathy",
+    "Envías cariño a {n} por telepatía. Te responde con un abrazo mental. Seguís juntos a cualquier distancia.": "You send love to {n} and feel a hug in return. Distance cannot break your bond.",
+    "Recibir ayuda telepática": "Receive telepathic help",
+    "Desactiva tus avisos de peligro y tu petición de ayuda. Tus compañeros siempre pueden pedirte ayuda.": "Turn this off to silence warnings about your own safety and hide Ask for help. Your companions can always call for help.",
+    "Compartir dinero con el núcleo y la familia": "Share money with the core gang and family",
+    "Cubre solo lo que falta para pagar. También se aplica a la familia durante la infancia.": "Only covers a shortfall. Includes family during childhood.",
+    "Precio total en euros. Se pedirá solo lo que falte.": "Total price in euros. Ask only for the shortfall.",
+    "Pedir dinero para cubrir un gasto": "Ask for help with an expense",
+    "La invitación sigue disponible. No puedes viajar ahora.": "Your invitation is still valid. You cannot travel right now.",
+    "Aquí se guardan los viajes que te han ofrecido y las misiones aplazadas.": "Find your travel invitations and postponed missions here.",
+    "Primero las invitaciones y después las ciudades, empezando por la tuya. Pulsa Intro para abrir un grupo.": "Invitations appear above the cities. Your city comes first among cities. Press Enter to open a group."
+  }
+}

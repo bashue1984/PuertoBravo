@@ -38,7 +38,7 @@ def test_equipo_seleccion_y_salida(robot):
         robot.tecla(pygame.K_ESCAPE)
     anterior = len(p.app.pila)
     menus_juego.menu_armas(p)
-    _elegir(robot, "Equipo de Frente Sonoro")
+    _elegir(robot, "Armas de Frente Sonoro")
     _elegir(robot, "Armas de fuego")
     _elegir(robot, "Fusil de cerrojo")
     assert p.j.arma == "fs_fusil"

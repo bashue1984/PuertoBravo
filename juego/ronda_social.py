@@ -1,6 +1,6 @@
 """Conversaciones breves del módulo. Nadie abandona su ruta ni abre un menú por hablar."""
 from . import calle, espiritu_estado, estres_personas, identidad_prision, justicia_npc
-from . import bodas_nucleo, nucleo_estado, romance_penal
+from . import bodas_nucleo, nucleo_estado, romance_penal, telepatia_nucleo
 from .i18n import tr
 
 
@@ -97,6 +97,7 @@ def _relevo(s, q, ahora):
             continue
         for uno, dos in ((q, otro), (otro, q)):
             identidad_prision.expediente(p, uno.prision_id)["ronda_social"] = {"minuto": ahora, "con": dos.prision_id}
+        telepatia_nucleo.recordar(p, texto)
         if _puede_oir(s, q, radio=True):
             _decir(s, tr("Por radio. {texto}").format(texto=texto))
         return True
@@ -112,6 +113,7 @@ def fuera(p):
     for i, a in enumerate(guardias):
         for b in guardias[i + 1:]:
             texto = bodas_nucleo.trato_guardias(p, a, b)
+            telepatia_nucleo.recordar(p, texto)
             if not texto or p.j.estrellas or not calle.CHARLA.get(p.cfg["charla_peatones"]):
                 continue
             if any((q := bodas_nucleo._actor(p, m)) and q.dist(*p.pos()) <= 10
@@ -152,6 +154,8 @@ def paso(s, q, dt):
         r["ronda_social"] = {"minuto": ahora, "con": otro.prision_id}
         b["ronda_social"] = {"minuto": ahora, "con": q.prision_id}
         texto = _charlar(p, q, otro)
+        if nucleo_estado.miembro(p, q) or nucleo_estado.miembro(p, otro):
+            telepatia_nucleo.recordar(p, texto)
         if audible and otro.dist(*p.pos()) <= 10 and justicia_npc.linea_visible(p, otro, p.j):
             _decir(s, texto)
         return

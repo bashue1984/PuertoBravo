@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "{n} se despide y vuelve a Monteferro para empezar su turno.": "{n} прощается и возвращается в Монтеферро к началу смены.",
+    "Cuando acabe el turno, llama desde la calle y a pie. Volverá a su puesto a las {hora}:00.": "После смены позвоните с улицы, выйдя из транспорта. Следующая смена начинается в {hora}:00.",
+    "{n} está a tu lado hasta las {hora}:00. Pulsa J para hablar.": "{n} рядом с вами до {hora}:00. Нажмите J, чтобы поговорить.",
+    "{n} dice: «Gracias. Me gusta mi trabajo. Podemos vernos fuera de servicio».": "{n} говорит: «Спасибо. Мне нравится моя работа. Можем встречаться после службы».",
+    "{n} dice: «Ya tengo para vivir. Me jubilo y me quedo contigo».": "{n} говорит: «Мне хватит на жизнь. Уйду на пенсию и останусь с тобой».",
+    "De visita hasta las {hora}:00": "В гостях до {hora}:00",
+    "De servicio hasta las {hora}:00": "На службе до {hora}:00",
+    "Invitar a pasar el rato hasta las {hora}:00": "Предложить провести время вместе до {hora}:00",
+    "Proponer la jubilación": "Предложить выйти на пенсию",
+    "Ya tiene dinero suficiente para jubilarse. La decisión es suya.": "Денег на пенсию уже хватает. Решение остаётся за вашим собеседником."
+  }
+}

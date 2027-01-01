@@ -9,6 +9,7 @@ from . import negocio_legalidad as NL
 from .comercio_local import Solicitud
 from .infancia_actividades import _resultado
 from .formato import euros
+from . import apoyo_economico as AE
 from .i18n import tr
 from .menus import Menu
 from .cesta_compras import CestaCompras, repartir
@@ -141,7 +142,7 @@ class InfanciaCompras(Subsistema):
         return dict(actividad=ficha["id"], ficha=copy.deepcopy(ficha), lugar=l, jugador=self.j,
                     cuerpo=C.cuerpo(p)["id"], autonoma=autonoma, tutor=tutor["id"] if tutor and not autonoma else None,
                     tutor_cuerpo=tutor["cuerpo"]["id"] if tutor and not autonoma else None,
-                    mundo=p.mundo, posicion=(self.j.x, self.j.y), hogar=F._hogar(s), dia=p.dia,
+                    mundo=p.mundo, posicion=(self.j.x, self.j.y), hogar=F._hogar(s), dia=p.dia, efectivo=self.j.dinero,
                     avance=avance, familiar=avance is not None or bool(s.datos.get("inicio_prision")))
 
     def _ofertas(self, v):
@@ -228,7 +229,8 @@ class InfanciaCompras(Subsistema):
                                    or not 1 <= n <= min(ofertas[pid]["maximo"], actuales[pid]["maximo"])
                                    or not self.seguro(v["ficha"], pid) or actuales[pid]["precio"] != ofertas[pid]["precio"]
                                    or p.producto(pid) != ofertas[pid]["ficha_producto"] for pid, n in cantidades.items())
-                or not v["familiar"] and self.j.dinero < sum(ofertas[pid]["precio"] * n for pid, n in cantidades.items())
+                or not v["familiar"] and (v["efectivo"] != self.j.dinero or not AE.alcanza(
+                    p, sum(ofertas[pid]["precio"] * n for pid, n in cantidades.items())))
                 or self._caben(v, ofertas, cantidades) != cantidades):
             p.app.son("error")
             p.decir(tr("Revisa la cantidad, el precio, el dinero, las existencias y el espacio en casa o en tu bolsa. No se ha comprado nada."), True)

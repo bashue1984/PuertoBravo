@@ -614,11 +614,12 @@ def test_acciones_de_vehiculos(robot):
     p.truco_hacer("llenar_combustible")
     assert v.litros > 0
     p.truco_hacer("quitar_averias")
+    base = p.modelos["sedan"]["vel_max"]
     p.truco_hacer("mejoras_al_maximo")
     MT.SUBMENUS["ajustar_vehiculo"](p, T.POR_ID["ajustar_vehiculo"])
-    vm = v.modelo["vel_max"]
-    robot.app.pila[-1].opciones[0].ajuste(1)
-    assert v.modelo["vel_max"] == vm + 5 and p.modelos["sedan"]["vel_max"] == vm      # solo este
+    assert v.modelo["vel_max"] == 200
+    robot.app.pila[-1].opciones[0].ajuste(-1)
+    assert v.modelo["vel_max"] == 195 and p.modelos["sedan"]["vel_max"] == base      # solo este
     _cerrar(robot)
     _poner(p, "vehiculo_indestructible", "combustible_infinito")
     p.danar_vehiculo(v, 9999)

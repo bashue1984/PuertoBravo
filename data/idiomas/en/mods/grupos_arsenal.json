@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "Armas de Frente Sonoro": "FrenteSonoro weapons",
+    "A distancia": "Ranged",
+    "Fuego y explosivos": "Fire and explosives",
+    "Productos de limpieza": "Cleaning products",
+    "Vigilancia": "Surveillance",
+    "No tienes equipo de esta categoría.": "You have no equipment in this category.",
+    "Vuelve con Escape.": "Press Escape to go back.",
+    "Ordenadas de menor a mayor daño. Intro abre el grupo. F1 describe cada arma.": "Weapons are listed from lowest to highest damage. Press Enter to open the group and F1 for each weapon’s details.",
+    "Intro abre una categoría. F1 describe cada opción.": "Press Enter to open a category. Press F1 to hear about each option.",
+    "Abre las armas de Frente Sonoro por tipo y daño, el equipo de campaña y los puestos.": "Browse FrenteSonoro weapons by type and damage, along with field equipment and emplacements."
+  }
+}

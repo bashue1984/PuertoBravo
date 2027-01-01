@@ -179,7 +179,11 @@ class Bano(Subsistema):
         from . import servicios_calle
         if not self.tiene(l):
             return []
-        menu = servicios_calle.opciones(self.p) if servicios_calle.local_de_visita(self.p) is l else []
+        sitio = servicios_calle.local_de_visita(self.p)
+        menu = servicios_calle.opciones(self.p) if sitio is l else []
+        if (sitio is l and any(getattr(pantalla, "_hogar_compartido", None) is l for pantalla in self.p.app.pila)
+                and servicios_calle.menu_disponible(self.p)):
+            return self.opcion_casa(Opcion, siempre=True)
         if not activo(self.p) or self.j.bano.ganas < 1:
             return menu
         euros = self.precio(l)
@@ -187,13 +191,13 @@ class Bano(Subsistema):
         normal = Opcion(texto, lambda: self._ir_desde_menu(l), ayuda=tr("Unos minutos. En los bares y los locales el servicio cuesta algo; en casa, en el hotel y en los sitios públicos, nada."))
         return [normal] + self.opciones_recarga(l) + menu
 
-    def opcion_casa(self, Opcion):
+    def opcion_casa(self, Opcion, *, siempre=False):
         """«Usar el váter», en el baño de casa."""
         from . import servicios_calle
         menu = servicios_calle.opciones(self.p)
-        if not activo(self.p):
+        if not activo(self.p) and not siempre:
             return menu
-        normal = Opcion(tr("Usar el váter"), lambda: self._ir_desde_menu(None), ayuda=tr("Gratis, cuando tengas ganas. Con la opción Ir al baño, en Baños."))
+        normal = Opcion(tr("Usar el váter"), lambda: servicios_calle._usar(self.p), ayuda=tr("Gratis, cuando tengas ganas. Con la opción Ir al baño, en Baños."))
         return [normal] + self.opciones_recarga() + menu
 
 

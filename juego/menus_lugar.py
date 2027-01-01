@@ -611,6 +611,7 @@ def _casa(p, l):
         ops.extend(PE.opcion_familiar(p, l, envolver))
         menu = _menu_lugar(p, l, ops)
         menu._hogar_compartido = l
+        menu.refrescar(False)
         familia_origen.proteger_opciones(p, ops, lambda: menu)
         return
     ajena = l.tipo == mudanza.TIPO and l.id not in j.propiedades                           # la casa de tu pareja (mudanza.py, issue 83): no es tuya
@@ -666,6 +667,15 @@ def _casa(p, l):
         alquiler.menu_alquilada(p, l, Menu, Opcion, _menu_lugar)
         return
     garaje = [] if ajena else j.garajes.setdefault(l.id, [])     # en casa de tu pareja no tienes garaje
+
+    def hay_ducha():
+        return ((l.id in j.propiedades or mudanza.es_hogar(p, l)) and not p.alquilada(l.id)
+                and (not j.veh or p.truco_en_vehiculo_al_sitio())
+                and any(uso == "bano" for _, _, uso in constructor.habitaciones_casa(p, l, sistemas.HABITACIONES)))
+
+    def ducharse():
+        if app.partida is p and p.j is j and app.pila and app.pila[-1] is m and hay_ducha():
+            sistemas.ducha_casa(p, l)
 
     def descansar():
         if j.estrellas:
@@ -764,6 +774,10 @@ def _casa(p, l):
             if 0 < j.estrellas <= 2 and not ajena:                # en casa de tu pareja no te escondes (mudanza.py)
                 lista.append(Opcion(tr("Esconderte hasta que la policía deje de buscarte"), esconderse,
                                     ayuda=tr("Pasan tres horas con las persianas bajadas y la policía deja de buscarte. Solo sale con uno o dos niveles de búsqueda.")))
+        if hay_ducha():
+            equipo = aparatos_casa.equipo(p, l, "bano")
+            lista.append(Opcion(equipo.get("accion") if equipo else tr("Ducharte"), ducharse,
+                                ayuda=tr("Te deja limpio, como siempre. Con bañera, sube más el ánimo.")))
         lista += p.sis.furgon.opciones_garaje(l)                 # abrir dentro un furgón blindado guardado (furgon_blindado.py)
         for k, d in enumerate(garaje):
             lista.append(Opcion(tr('Sacar del garaje: {get}').format(get=(d.get('nombre', d['modelo']))), sacar(k),
@@ -825,6 +839,7 @@ def _casa(p, l):
             tr(" Para sacar un vehículo, usa el menú de la casa."), True)}))
     m = _menu_lugar(p, l, ops, " ".join(x for x in (aviso, p.saludo_de_casa(l), p.sis.casa_limpia.al_llegar(l)) if x) or None)
     m._hogar_compartido = l
+    m.refrescar(False)
 
 
 SIN_SILENCIADOR = mejoras_inventario.SIN_SILENCIADOR

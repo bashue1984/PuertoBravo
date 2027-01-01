@@ -45,6 +45,7 @@ from . import gente as G
 from . import trucos_robo
 from . import vida_sigue
 from . import golpes as GO
+from . import nucleo_banda as NB, nucleo_lealtad as NL
 from . import calle
 
 AJ = Ajustes("policia_golpes", {
@@ -639,6 +640,11 @@ class PoliciaGolpes:
         for e, f in self.banda_ligar():
             if e.muerto or e.dist(x, y) > AJ("banda_radio"):
                 continue
+            # Entregar primero el cuerpo real a custodia, con todos sus bienes.
+            # Si falla la comprobación, ni el papel del golpe ni la persona cambian.
+            del_nucleo = NL.leal(self, f)
+            if NB.pendiente(self, f) or del_nucleo and not self.det_detener(f, "golpe"):
+                continue
             if g:
                 for r in g["papeles"].values():
                     if r["ficha"]["id"] == f["id"]:
@@ -648,13 +654,13 @@ class PoliciaGolpes:
             if e in self.personas:
                 self.personas.remove(e)
             self.j.stats["banda_detenidos"] = self.j.stats.get("banda_detenidos", 0) + 1
-            if f.get("lealtad", 50) < GO.AJ("delata_lealtad"):
+            if not NL.sin_presion(self, f) and f.get("lealtad", 50) < GO.AJ("delata_lealtad"):
                 delatores.append(dict(f))
                 self.j.stats["banda_delaciones"] = self.j.stats.get("banda_delaciones", 0) + 1
                 self.banda_echar(f["id"], callar=True)
             else:
                 presos.append(dict(f))
-                if not self.det_detener(f, "golpe"):             # sin la opción de los detenidos de la banda, lo pierdes
+                if not del_nucleo and not self.det_detener(f, "golpe"):  # regla de la banda normal
                     self.banda_echar(f["id"], callar=True)
         return presos, delatores
 

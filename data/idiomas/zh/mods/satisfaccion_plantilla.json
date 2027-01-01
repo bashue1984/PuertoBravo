@@ -1,0 +1,10 @@
+{
+  "textos": {
+    "{n}, turno de {t}, felicidad {a}, satisfacción laboral {s}": "{n}，{t}班，幸福度 {a}，工作满意度 {s}",
+    "La felicidad y la satisfacción laboral se miden de 0 a 100. La felicidad baja con los días. Las horas extra sin pagar reducen ambas.": "幸福度和工作满意度的范围均为 0 到 100。幸福度会随时间下降。无偿加班会导致两项数值同时下降。",
+    "Una paga extra por persona mejora a la vez la felicidad y la satisfacción laboral.": "给每名员工发一笔奖金，可以同时提高幸福度和工作满意度。",
+    "{n}. {como}. Felicidad {a}, satisfacción laboral {s}.": "{n}。{como}。幸福度 {a}，工作满意度 {s}。",
+    "Mantener la felicidad y la satisfacción laboral en 100 con pagas extra": "自动发放奖金，将员工的幸福度和工作满意度维持在 100",
+    "Se activa con las mejoras automáticas. Solo paga al personal de tus negocios. Cada paga sube ambos valores. Se detiene al llegar los dos a 100 y se reanuda si baja cualquiera. Si falta efectivo o hay deudas pendientes, espera.": "启用自动升级时默认开启。仅向你名下企业的员工发放奖金。每笔奖金同时提高两项数值。当两项均达到 100 时停止发放，任意一项下降时恢复。现金不足或有未偿债务时暂停发放。"
+  }
+}

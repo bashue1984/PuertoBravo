@@ -1,0 +1,32 @@
+{
+  "textos": {
+    " Ha habido daños materiales.": " Повреждено имущество.",
+    "daños materiales durante un entrenamiento": "порча имущества во время спарринга",
+    "«¡Te voy a meter un cohete por el culo!» ": "«Сейчас получишь ракетой в задницу!» ",
+    "«¡Prueba mi pistola!» ": "«Отведай свинца!» ",
+    "Te quedan cero puntos. Finges caer. «¿Estás bien? ¡Dime que respiras!» Saltas y gritas: «¡Bu! ¿Te asusté?»": "У вас не осталось очков. Вы понарошку падаете. «Ты в порядке? Скажи, что ты дышишь!» Вы вскакиваете и кричите: «Бу! Страшно?»",
+    "{nombre} se queda sin puntos y finge caer. «¿Estás bien? ¡Dime que respiras!» Se levanta de un salto. «¡Bu! ¿Te asusté?»": "У {nombre} не осталось очков. Падение понарошку. «Ты в порядке? Скажи, что ты дышишь!» Внезапный прыжок на ноги. «Бу! Страшно?»",
+    " Entre risas, compartís comida y bebida.": " Вы вместе смеётесь и делитесь едой и напитками.",
+    " Se ríen y comparten comida y bebida.": " Оба смеются и делятся едой и напитками.",
+    "Puntos de entrenamiento. {a}, {pa}. {b}, {pb}.": "Очки спарринга. {a}, {pa}. {b}, {pb}.",
+    "Cada uno empieza con 100 puntos. Puedes parar cuando quieras. Las armas hacen ruido y pueden dañar el entorno.": "В начале у каждого по 100 очков. Можно остановиться в любой момент. Оружие шумит и может повредить имущество поблизости.",
+    "Entrenar o gastar una broma con {nombre}": "{nombre}. Предложить спарринг или пошутить",
+    "Acércate para entrenar.": "Подойдите ближе для спарринга.",
+    "Fin del entrenamiento.": "Спарринг окончен.",
+    "Otro asalto": "Ещё один раунд",
+    "Empezar un combate amistoso": "Начать спарринг",
+    "Elige a otro miembro del núcleo para el combate": "Выберите для спарринга ещё одного участника из ядра банды",
+    "No hay otro miembro cerca.": "Рядом больше никого из ядра банды нет.",
+    "«¡Dame tu dinero o te vuelo la cabeza!» «¡Si no te gano antes! Lo mío es mío y lo tuyo también.»": "«Гони деньги, или я тебе башку снесу!» «Если я тебя не опережу! Моё есть моё, а твоё тоже моё».",
+    "«¡Ríndete!» «¡Solo me rindo si invitas a comer!»": "«Сдавайся!» «Только если обед за твой счёт!»",
+    "Solo si los dos queréis. La broma no supone un sí.": "Только по обоюдному желанию. Шутка не означает согласия.",
+    "Terminar el entrenamiento": "Закончить спарринг",
+    "Amenaza de broma": "Шутливая угроза",
+    "Fingís un atraco. Nadie pierde dinero ni lealtad.": "Вы разыгрываете ограбление. Никто не теряет денег или верности.",
+    "Reto de rendición": "Предложить сдаться",
+    "Pídele que se rinda de broma. Puede retarte a un combate.": "В шутку потребуйте сдаться. В ответ вас могут вызвать на спарринг.",
+    "Ver un combate entre dos amigos": "Посмотреть спарринг двух друзей",
+    "Combates amistosos con el núcleo leal": "Спарринги с участниками ядра банды",
+    "Al atacar a un miembro del núcleo solo se pierden puntos de entrenamiento. Podéis bromear con J. Los testigos pueden denunciar disparos y daños. Si lo desactivas, seguís sin poder haceros daño.": "При нападении на участника ядра банды вы теряете только очки спарринга. Нажмите J, чтобы пошутить. Свидетели могут сообщить о стрельбе и порче имущества. Даже с отключённой настройкой вы не сможете ранить друг друга."
+  }
+}

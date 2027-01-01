@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "Telepatía. {nombre}. {mensaje}": "Telepathy. {nombre}. {mensaje}",
+    "{lugar}, coordenadas {x}, {y}": "{lugar}, coordinates {x}, {y}",
+    "Ha saltado una alarma en {sitio}.": "An alarm has gone off at {sitio}.",
+    "¡{quien} me ataca! Necesito ayuda. {sitio}.": "{quien} is attacking me! I need help. {sitio}.",
+    "¡{quien} va a por ti! {sitio}. Puedes pedirme ayuda.": "{quien} is coming after you! {sitio}. You can ask me for help.",
+    "La policía te busca. Estrellas, {n}.": "The police are looking for you. Wanted stars, {n}.",
+    "Necesito ayuda en {sitio}.": "I need help at {sitio}.",
+    "En contacto mental, sin posición física registrada.": "In mental contact. No location recorded.",
+    "Telepatía del núcleo": "Core gang telepathy",
+    "Localiza a tus compañeros, pide ayuda o acude en su ayuda. Funciona sin batería ni cobertura.": "Locate your friends, ask for help or go to their aid. Works without a phone signal or battery power.",
+    "Aún no hay recuerdos compartidos.": "No shared memories yet.",
+    "Recuerdos compartidos": "Shared memories",
+    "Pedir ayuda a {n}": "Ask {n} for help",
+    "El núcleo te localiza en {sitio}.": "Your core gang can sense you at {sitio}."
+  }
+}

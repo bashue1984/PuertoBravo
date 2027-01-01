@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "{n} se despide y vuelve a Monteferro para empezar su turno.": "{n} says goodbye and returns to Monteferro for the next shift.",
+    "Cuando acabe el turno, llama desde la calle y a pie. Volverá a su puesto a las {hora}:00.": "Call from the street on foot when the shift ends. Your friend returns to work at {hora}:00.",
+    "{n} está a tu lado hasta las {hora}:00. Pulsa J para hablar.": "{n} is beside you until {hora}:00. Press J to talk.",
+    "{n} dice: «Gracias. Me gusta mi trabajo. Podemos vernos fuera de servicio».": "{n} says, “Thanks. I like my job. We can still meet when I’m off duty.”",
+    "{n} dice: «Ya tengo para vivir. Me jubilo y me quedo contigo».": "{n} says, “I have enough to live on. I’ll retire and stay with you.”",
+    "De visita hasta las {hora}:00": "Visiting until {hora}:00",
+    "De servicio hasta las {hora}:00": "On duty until {hora}:00",
+    "Invitar a pasar el rato hasta las {hora}:00": "Invite to spend time together until {hora}:00",
+    "Proponer la jubilación": "Suggest retirement",
+    "Ya tiene dinero suficiente para jubilarse. La decisión es suya.": "Your friend can now afford to retire. The decision is theirs."
+  }
+}

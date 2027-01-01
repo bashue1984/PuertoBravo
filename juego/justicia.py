@@ -23,6 +23,7 @@ frases, los cargos, los abogados, los jueces, los juzgados, los presos, las band
 familias que visitan están en los datos (justicia.json); las pantallas, en menus_justicia.py.
 """
 from .i18n import tr
+from . import modo_banda
 from . import hacienda_local as HL
 from .estado_infancia import prision as _prision_prologo
 import math
@@ -1072,6 +1073,8 @@ class Justicia:
 
     def jus_contacto_banda(self, ident):
         """Un contacto de la cárcel entra en tu banda, si hay sitio."""
+        if modo_banda.nucleo(self):
+            return False, modo_banda.motivo(self)
         from . import sistemas
         d, j = self.jus(), self.j
         x = preso_actual(self, ident)

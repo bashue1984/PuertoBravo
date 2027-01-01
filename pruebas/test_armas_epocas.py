@@ -26,6 +26,7 @@ def test_los_siete_lotes_se_guardan_y_no_recargan_otra_vez(robot):
     assert q.j.armas["hist_smle"]["reserva"] == 1 and "hist_venablo" not in q.j.armas
     robot.tecla(pygame.K_i)
     elegir(robot, "Armas")
+    elegir(robot, "Cuerpo a cuerpo")
     _elegir(robot, "Gladius")
     assert q.j.arma == "hist_gladius"
 

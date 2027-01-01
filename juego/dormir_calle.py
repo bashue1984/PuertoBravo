@@ -82,6 +82,15 @@ def activo(p):
     return bool(p.cfg["dormir_calle"]) and contenido.permite(p, "dormir_calle") and not en_otra_epoca(p)
 
 
+def en_vuelo(p):
+    if (p.en_servidor or p.online_activo() or p.es_anfitrion() or p.transicion or p.caida or p.interior
+            or getattr(p, "_combate_interior", None) or p.j.salud <= 0 or not p.en_el_aire()
+            or p.sis.posesion.vista_remota()):
+        return False
+    fase = getattr(p.j.veh, "fase", "") if p.j.veh else (getattr(p, "_movilidad_personal", None) or {}).get("fase")
+    return fase == "vuelo"
+
+
 def _riesgo_opcion(p):
     return {"bajo": AJ("riesgo_bajo"), "alto": AJ("riesgo_alto")}.get(p.cfg["dormir_calle_riesgo"], 1.0)
 
@@ -96,6 +105,11 @@ class DormirCalle:
 
     def dc_sitio(self):
         """(ficha del sitio, nombre con el lugar puesto) donde dormirías ahora, o (None, por qué no)."""
+        if en_vuelo(self) and not (self.mision or self.trabajo):
+            nombre = self.j.veh.nombre if self.j.veh else tr("En vuelo")
+            return dict(riesgo=0.0, descanso=1.0, abrigo=1.0, vuelo=True, coche=bool(self.j.veh), nombre=nombre, id="vuelo"), nombre
+        if self.en_el_aire() or self.caida:
+            return None, tr("Aquí no se puede dormir.")
         if not activo(self):
             return None, tr("Dormir en la calle está desactivado en Opciones.")
         if self.mision or self.trabajo:
@@ -174,8 +188,9 @@ class DormirCalle:
         riesgo = self.dc_riesgo(s)
         lluvia = bool(getattr(self, "lluvia", False)) and random.random() >= s["abrigo"]
         frio = self.dc_frio() and random.random() >= s["abrigo"]
-        manta = random.random() * 100 < AJ("amable_pct")
-        policia = (j.estrellas > 0 and random.random() * 100 < AJ("busqueda_policia")) or random.random() * 100 < AJ("policia_pct") * riesgo
+        manta = not s.get("vuelo") and random.random() * 100 < AJ("amable_pct")
+        policia = not s.get("vuelo") and ((j.estrellas > 0 and random.random() * 100 < AJ("busqueda_policia"))
+                                          or random.random() * 100 < AJ("policia_pct") * riesgo)
         if policia and not self._agentes_cerca() and any(policia_personal.leal(self, q) and not q.muerto
                                                         and q.dist(*self.pos()) < 70 for q in self.personas):
             policia = False

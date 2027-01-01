@@ -1,0 +1,20 @@
+{
+  "textos": {
+    "Dar dinero en mano a {n}": "Đưa tiền mặt cho {n}",
+    "Sale de tu bolsillo. Con {cantidad} en regalos podrá jubilarse si quiere.": "Bạn dùng tiền mặt mang theo. Khi nhận đủ {cantidad} tiền quà tặng, người đó có thể nghỉ hưu nếu muốn.",
+    "Ingresar en el peculio de {n}": "Nộp tiền vào tài khoản trại giam của {n}",
+    "Ingresar en tu peculio": "Nộp tiền vào tài khoản trại giam của bạn",
+    "Elige efectivo o banco e indica el importe. El dinero queda en la cuenta de la prisión.": "Chọn dùng tiền mặt hoặc tài khoản ngân hàng rồi nhập số tiền. Tiền sẽ được giữ trong tài khoản trại giam.",
+    "Revisa el saldo y el destinatario. No se ha transferido dinero.": "Hãy kiểm tra số dư và người nhận. Chưa có khoản tiền nào được chuyển.",
+    "{n} recibe {importe} y te lo agradece. Confianza, {puntos} de 100.": "{n} nhận {importe} và cảm ơn bạn. Độ tin cậy, {puntos} trên 100.",
+    " Ya tiene suficiente para jubilarse cómodamente.": " Giờ người đó đã có đủ tiền để nghỉ hưu thoải mái.",
+    "Has ingresado {importe}.": "Bạn đã nộp {importe}.",
+    " Peculio disponible, {saldo}.": " Số dư khả dụng trong tài khoản trại giam, {saldo}.",
+    "{accion}. ¿Confirmas la entrega de {importe}?": "{accion}. Bạn có xác nhận chuyển {importe} không?",
+    "Confirmar la entrega": "Xác nhận chuyển tiền",
+    "Importe en euros": "Số tiền tính bằng euro",
+    "Efectivo disponible, {saldo}": "Tiền mặt mang theo, {saldo}",
+    "Banco, {saldo}": "Số dư ngân hàng, {saldo}",
+    "Regalos recibidos, {saldo}.": "Tổng số tiền đã được tặng, {saldo}."
+  }
+}

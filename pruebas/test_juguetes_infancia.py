@@ -65,6 +65,8 @@ def test_comprar_todo_y_revisar_stock(robot):
 
 def test_dinero_y_plan_familiar(robot):
     p = inicio(robot)
+    # Sin ayuda, conserva el rechazo en la compra normal y el fiado del plan familiar.
+    p.sis.nucleo.estado()["compartir_fondos"] = False
     s = p.sis.infancia
     p.j.dinero = 10
     tienda = entrar(p)

@@ -7,7 +7,7 @@ pones tú lo que se cobra: para todos tus barrios a la vez o barrio por barrio, 
 normal, alta o abusiva, o una cantidad exacta de euros por noche. Y cada precio trae lo suyo:
 
 - Sin cobrar o con contratos voluntarios: el barrio te ayuda (te avisa de la policía, te esconde, te pasa información) y
-  nadie habla con la prensa, pero a los tuyos les llega poco o nada y se desaniman (proteccion_vecinos.py).
+  nadie habla con la prensa. La banda normal se desanima. El núcleo celebra el cobro cero.
 
 - Barato: los vecinos te lo agradecen (la lealtad del barrio sube un poco cada día), pero a los tuyos les toca menos
   (cobran menos de comisión) y se van enfriando con la banda.
@@ -22,7 +22,7 @@ números, las frases y los precios están en data/datos/foro_banda.json (seccion
 niveles_proteccion), que un mod puede cambiar.
 """
 from .i18n import tr
-from . import hacienda_local as HL
+from . import hacienda_local as HL, modo_banda, nucleo_estado as NE, contactos_vivos as CV
 import random
 
 from .ajustes import Ajustes
@@ -116,6 +116,15 @@ def nivel_de_pct(pct):
 
 def activo(p):
     return bool(p.cfg["precio_proteccion"]) and not getattr(p, "en_servidor", False)
+
+
+def _descripcion(p, n):
+    if modo_banda.nucleo(p):
+        if not n["pct"]:
+            return tr("Los vecinos se quedan con su dinero y el núcleo leal celebra tu decisión.")
+        if n["id"] == "baja":
+            return tr("Cobras poco. Los vecinos te aprecian más y el núcleo leal mantiene su lealtad.")
+    return n["desc"]
 
 
 def _barrio_nombre(p, bid):
@@ -285,6 +294,14 @@ class ProteccionBarrios:
 
     def _prot_banda(self, bandas, avisos, azar):
         """Los tuyos: con la protección barata cobran menos y se enfrían; quien cobra en un barrio caro, algo más contento."""
+        if modo_banda.nucleo(self):
+            # Una reacción por liquidación, aunque haya varios barrios exentos.
+            # Un euro se parece a la tarifa «nada», pero no es una exención.
+            if (any(self.prot_pct(bid) == 0 for bid in bandas)
+                    and any(CV.disponible_nucleo(self, m) for m in NE.vivos(self))):
+                self.son("aplausos", cat="interfaz", vol=.55)
+                avisos.append(tr("El núcleo leal te aplaude por proteger a los vecinos sin cobrarles."))
+            return
         fichas = self.banda_fichas() if self.j.banda else []
         if not fichas or not bandas:
             return
@@ -378,10 +395,12 @@ def opciones_territorios(p, Opcion):
     if not activo(p):
         return [Opcion(tr("El precio de la protección: lo de siempre, desactivado en Opciones"),
                        ayuda=tr("Se activa en Opciones, La calle: gente, policía y bandas, «Poner el precio de la protección en tus barrios».") )]
-    return [Opcion(lambda: tr("El precio de la protección en tus barrios: {nivel} para todos").format(nivel=p.prot_nivel_txt()), lambda: menu_precios(p),
-                   ayuda=tr("Lo que cobras a los negocios de tus barrios: para todos a la vez o barrio por barrio, baja, normal, alta, abusiva o una cantidad. "
-                            "Barato, los vecinos te aprecian pero los tuyos se enfrían; caro, más dinero, pero quejas, cierres, denuncias, bandas que se alían con los "
-                            "vecinos y hasta revueltas."))]
+    ayuda = (tr("Elige cuánto cobrar en cada barrio o en todos. El núcleo leal aplaude si no cobras nada. Cobrar demasiado puede provocar una revuelta.")
+             if modo_banda.nucleo(p) else
+             tr("Lo que cobras a los negocios de tus barrios: para todos a la vez o barrio por barrio, baja, normal, alta, abusiva o una cantidad. "
+                "Barato, los vecinos te aprecian pero los tuyos se enfrían; caro, más dinero, pero quejas, cierres, denuncias, bandas que se alían con los "
+                "vecinos y hasta revueltas."))
+    return [Opcion(lambda: tr("El precio de la protección en tus barrios: {nivel} para todos").format(nivel=p.prot_nivel_txt()), lambda: menu_precios(p), ayuda=ayuda)]
 
 
 def menu_precios(p):
@@ -397,7 +416,7 @@ def menu_precios(p):
 
     def ops():
         lista = [Opcion(lambda: tr("Para todos tus barrios: {nivel}. Flechas para cambiarlo").format(nivel=p.prot_nivel_txt()), ajuste=cambiar_todos,
-                        ayuda=" ".join(tr("{nombre}: {pct} por ciento de lo de siempre. {desc}").format(nombre=n["nombre"].capitalize(), pct=int(n["pct"]), desc=n["desc"]) for n in NIVELES)
+                        ayuda=" ".join(tr("{nombre}: {pct} por ciento de lo de siempre. {desc}").format(nombre=n["nombre"].capitalize(), pct=int(n["pct"]), desc=_descripcion(p, n)) for n in NIVELES)
                         + " " + tr("Vale para los barrios que no tienen un precio suyo."))]
         for bid in j.territorios:
             lista.append(Opcion(lambda bid=bid: tr("{barrio}. {estado}").format(barrio=_barrio_nombre(p, bid), estado=p.prot_estado_txt(bid)), lambda bid=bid: menu_barrio(p, bid, m),
@@ -443,7 +462,7 @@ def menu_barrio(p, bid, padre=None):
     base = p.prot_base()
     ops = [Opcion(tr("Como el de todos tus barrios: {nivel}").format(nivel=(nivel(p.prot()["todos"]) or nivel_normal())["nombre"]), poner(""), callado=True,
                   ayuda=tr("Sin precio suyo: sigue el que pongas para todos."))]
-    ops += [Opcion(tr("{nombre}: {euros} euros cada noche").format(nombre=n["nombre"].capitalize(), euros=int(round(base * n["pct"] / 100.0))), poner(n["id"]), callado=True, ayuda=n["desc"])
+    ops += [Opcion(tr("{nombre}: {euros} euros cada noche").format(nombre=n["nombre"].capitalize(), euros=int(round(base * n["pct"] / 100.0))), poner(n["id"]), callado=True, ayuda=_descripcion(p, n))
             for n in NIVELES]
     ops.append(Opcion(tr("Una cantidad a tu gusto"), cantidad, ayuda=tr("Escribes los euros que cobras cada noche en este barrio.")))
     mm = Menu(app, tr("El precio de la protección en {barrio}: ahora {nivel}").format(barrio=barrio, nivel=p.prot_nivel_txt(bid)), ops)
@@ -454,7 +473,7 @@ def como_funciona(p):
     from .menus import Menu, Opcion
     app = p.app
     lineas = [tr("Cada barrio tuyo te paga cada medianoche; lo de siempre son {base} euros. Tú pones el precio: para todos a la vez o barrio por barrio.").format(base=p.prot_base())]
-    lineas += [tr("{nombre}: el {pct} por ciento. {desc}").format(nombre=n["nombre"].capitalize(), pct=int(n["pct"]), desc=n["desc"]) for n in NIVELES]
+    lineas += [tr("{nombre}: el {pct} por ciento. {desc}").format(nombre=n["nombre"].capitalize(), pct=int(n["pct"]), desc=_descripcion(p, n)) for n in NIVELES]
     lineas += [tr("Lo que cobran los tuyos por protección en un barrio también sube o baja con su precio."),
                tr("Cada comercio que cierra quita un {pct} por ciento a lo que da el barrio; con un precio normal o barato, vuelven a abrir poco a poco.").format(pct=AJ.entero("cierre_pct")),
                tr("Con el precio abusivo y la lealtad del barrio por debajo de {n}, los vecinos se organizan: si no bajas el precio antes de la medianoche siguiente, pierdes el barrio.").format(n=AJ.entero("revuelta_lealtad")),

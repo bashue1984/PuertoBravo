@@ -189,7 +189,7 @@ def despegar(p, v, *, actor=None):
 
 
 def soltar(p, v, *, actor=None):
-    """Start a real fall at the current position; F is not an exit in mid-air."""
+    """Start the fall. A new F press by the player can then leave the seat."""
     if not VE.pertenece(p, v, actor) or float(getattr(v, "alt", 0.0)) <= 0:
         return False
     if v.fase == FASE:
@@ -204,7 +204,8 @@ def soltar(p, v, *, actor=None):
     v._vl_vel_caida = 0.0
     v._vl_tocados = set()
     v.bajar_al_tocar = False
-    p.decir(tr("Caída libre. El vehículo conserva su movimiento hasta el impacto."), True)
+    p.decir(tr("Caída libre. Pulsa F otra vez para saltar del vehículo.") if actor is None else
+            tr("Caída libre. El vehículo conserva su movimiento hasta el impacto."), True)
     return True
 
 

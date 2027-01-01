@@ -1,0 +1,11 @@
+{
+  "textos": {
+    "{n} te presta apoyo por telepatía.": "{n} помогает тебе с помощью телепатии.",
+    " Tu estado se ha estabilizado.": " Твоё состояние стабилизировалось.",
+    " Tu estrés ha disminuido.": " Твой стресс уменьшился.",
+    " Te acompaña como escolta.": " Теперь у тебя есть сопровождение.",
+    "Prestas apoyo a {n} por telepatía.": "Ты помогаешь телепатически. Получатель помощи — {n}.",
+    " Su estado se ha estabilizado.": " Состояние этого человека стабилизировалось.",
+    " Su estrés ha disminuido.": " Уровень стресса у этого человека снизился."
+  }
+}

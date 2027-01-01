@@ -3,9 +3,6 @@ from . import epocas, espiritu_estado as E, infancia_pertenencias, posesion_esta
 from .i18n import tr
 from .menus import Menu, Opcion
 
-PAGINA = 12
-
-
 def disponible(p):
     return (bool(p.datos.get("coleccion_frente")) and E.local(p) and not p.transicion
             and not E.observador(p) and not PE.activa(p) and not infancia_pertenencias.menor(p))
@@ -104,7 +101,7 @@ def nombre(p, ficha):
 
 def _bases(p, tienda):
     from .menus_lugar import se_vende_en
-    for ficha in p.datos["armas"]:
+    for ficha in sorted(p.datos["armas"], key=lambda a: a.get("dano", 0)):
         if not ficha.get("precio", 0) > 0 or ficha.get("truco") or ficha["id"] not in p.orden_armas:
             continue
         if ficha.get("opcion") and p.cfg.v.get(ficha["opcion"], True) in (False, "no"):
@@ -256,21 +253,6 @@ def menu(p, catalogo, vigente, filas, factor, sede):
         m = Menu(app, nombres[tipo], opciones)
         app.abrir(m)
 
-    def grupos(tipo):
-        if not en(inicio):
-            return
-        claves = filas(tipo)
-        if len(claves) <= PAGINA:
-            return pagina(tipo, claves, inicio)
-        ops = []
-        for pos in range(0, len(claves), PAGINA):
-            lote = claves[pos:pos + PAGINA]
-            titulo = tr("{primero} a {ultimo}. {n} fichas").format(
-                primero=catalogo[lote[0]][0], ultimo=catalogo[lote[-1]][0], n=len(lote))
-            ops.append(Opcion(titulo, lambda lote=lote: pagina(tipo, lote, grupos_menu), ayuda=tr("Abre esta página para recorrer sus fichas.")))
-        grupos_menu = Menu(app, nombres[tipo], ops)
-        app.abrir(grupos_menu)
-
     def restaurar():
         if en(inicio):
             d.pop("elegidas", None)
@@ -279,7 +261,7 @@ def menu(p, catalogo, vigente, filas, factor, sede):
 
     nombres = {"personal": tr("Ediciones personales"), "fijo": tr("Instalaciones fijas")}
     ops = [Opcion(tr("{nombre}. {n} fichas").format(nombre=nombre, n=len(filas(tipo))),
-                  lambda tipo=tipo: grupos(tipo), ayuda=tr("Abre las páginas de esta categoría del catálogo.")) for tipo, nombre in nombres.items() if filas(tipo)]
+                  lambda tipo=tipo: pagina(tipo, filas(tipo), inicio), ayuda=tr("Intro abre una categoría. F1 describe cada opción.")) for tipo, nombre in nombres.items() if filas(tipo)]
     if not tienda and sede is None:
         ops.append(Opcion(tr("Restaurar los nombres originales"), restaurar, ayuda=tr("Vuelve a usar los nombres de Puerto Bravo sin perder tu colección.")))
     inicio = Menu(app, tr("Colección de Frente Sonoro"), ops)

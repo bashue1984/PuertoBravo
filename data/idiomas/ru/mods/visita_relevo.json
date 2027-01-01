@@ -1,0 +1,11 @@
+{
+  "textos": {
+    "Os encontraréis cuando termine su turno y estés en la calle a pie. Volverá al trabajo al empezar el siguiente turno.": "Вы встретитесь после смены, когда выйдете на улицу пешком. Встреча закончится с началом следующей смены.",
+    "Salida cancelada. {n} conserva su puesto.": "Встреча отменена. {n} остаётся на службе.",
+    "{n} dice: «Nos vemos en la calle cuando esté fuera de servicio. No voy a dejar mi trabajo».": "{n} говорит: «Встретимся на улице, когда я буду не на дежурстве. Работу я не брошу».",
+    "Cancelar la salida fuera de servicio": "Отменить встречу после смены",
+    "Pedirle que salga contigo fuera de servicio": "Предложить погулять вместе после смены",
+    "{n} te da un beso y un abrazo antes de volver a Monteferro para empezar su turno.": "{n} целует и обнимает вас перед возвращением в Монтеферро к началу смены.",
+    "Te nota triste y te recuerda por telepatía: «Seguimos en contacto. Podemos enviarnos cariño incluso cuando estamos lejos».": "Заметив вашу грусть, мысленно напоминает: «Мы всё ещё на связи. Даже в разлуке мы можем посылать друг другу любовь»."
+  }
+}

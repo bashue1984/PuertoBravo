@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "La invitación sigue en Misiones disponibles y en Contacto alienígena, incluso si cambias de vehículo o vas a pie.": "O convite fica em Missões disponíveis e Contato alienígena, mesmo que você troque de veículo ou vá a pé.",
+    "La primera unidad de cada modelo es gratis. Las siguientes se pagan en efectivo. Pídela a pie al aire libre.": "O primeiro veículo de cada modelo é grátis. Os demais são pagos em dinheiro. Faça o pedido a pé e ao ar livre.",
+    "En una partida individual puedes traer cualquier modelo de tierra, mar o aire, incluso los de otras épocas y las naves alienígenas. El vehículo aparece a tu lado y sin cerrar.": "No modo individual, você pode chamar qualquer veículo terrestre, aquático ou aéreo, inclusive veículos de outras épocas e naves alienígenas. Ele aparece ao seu lado, destrancado.",
+    "Nombres personales para {nombre}: {n}": "Nomes personalizados para {nombre}: {n}",
+    "Este pedido ya no está disponible.": "Este pedido não está mais disponível.",
+    "No llevas el importe en efectivo. Necesitas {precio}.": "Você não tem dinheiro suficiente em mãos. Precisa de {precio}.",
+    "Comprar {nombre} por {precio}": "Comprar {nombre} por {precio}",
+    "Aurora, mundo natal": "Aurora, planeta natal",
+    "Recuperar Aurora": "Recuperar Aurora",
+    "Viajar a Aurora": "Viajar para Aurora",
+    "Reanudar la misión en Aurora": "Retomar a missão em Aurora",
+    "Seguir a bordo": "Continuar a bordo",
+    "El viaje conserva el punto de regreso y el avance de la expedición a Meridiano.": "A viagem conserva o ponto de retorno e o progresso da expedição a Meridiano.",
+    "Aterriza en el delta. Los encargos se conservan al volver a la nave.": "Pouse no delta. As tarefas são mantidas ao voltar à nave."
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "textos": {
+    "{nombre} te ayuda con {importe}.": "{nombre}帮你补上了差额{importe}。",
+    "Ya tienes suficiente dinero entre el efectivo y el banco.": "你的现金和银行存款加起来已经足够。"
+  }
+}

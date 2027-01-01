@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Dirige el núcleo leal. Invita a esta persona al núcleo o cambia a la banda normal.": "Die Kerngang führt. Lade diese Person in die Kerngang ein oder wechsle zur normalen Bande.",
+    "Tu banda. Núcleo leal. {n} miembros, sin límite.": "Deine Bande. Kerngang. {n} Mitglieder, unbegrenzt.",
+    "El núcleo no cobra sueldo ni pierde lealtad. Las bases que ocupes serán del núcleo. Los edificios siguen necesitando mantenimiento.": "Die Kerngang braucht keinen Lohn und bleibt treu. Eroberte Stützpunkte gehören ihr. Gebäude benötigen weiter Unterhalt.",
+    "Quién dirige los barrios. {modo}": "Wer führt die Viertel? {modo}",
+    "Banda normal": "Normale Bande",
+    "Se aplican los sueldos, los cupos y las reglas de lealtad de la banda normal.": "Es gelten die üblichen Regeln für Lohn, Mitgliederzahl und Treue.",
+    "Al cambiar de mando se conserva la plantilla. La banda normal queda en pausa mientras dirige el núcleo. Las bases conservan su dueño.": "Beim Wechsel bleiben beide Gruppen bestehen. Die normale Bande pausiert, solange die Kerngang führt. Die Stützpunkte behalten ihre Eigentümer.",
+    "¡{quien} me ataca! Estoy a salvo. {sitio}.": "{quien} greift mich an! Ich bin in Sicherheit. {sitio}."
+  }
+}

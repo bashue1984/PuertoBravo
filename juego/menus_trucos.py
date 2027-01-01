@@ -2,6 +2,7 @@
 pequeños menús para elegir (un arma, una hora, un vehículo, un lugar, la gente de alrededor...). La lógica está en
 trucos.py y trucos_mundo.py; los textos de cada truco, en trucos.json."""
 from .entidades import Objeto, Persona
+from .combate import UMBRAL, ayuda_arma
 from . import maquinas_limpieza, menus_equipo_fs, seleccion_robo, trucos_armas
 from . import afecto_cotidiano as AC
 from .i18n import tr
@@ -15,7 +16,7 @@ from . import gente, justicia, espiritu_estado as E, espiritu_guardas as G, iden
 from . import trucos_mundo as TM
 from . import trucos_juegos
 from . import charla
-from . import ficha_vehiculo
+from . import ficha_vehiculo, flota_local
 from . import ajustes_vehiculo
 from . import azar
 from . import trucos_tiempo
@@ -195,7 +196,6 @@ def _lista(p, titulo, ops, intro=None):
 
 
 def _dar_arma(p, t):
-    from .combate import ayuda_arma
 
     def dar(a):
         def f():
@@ -212,7 +212,6 @@ def _dar_arma(p, t):
 
 
 def _dar_objeto_valor(p, t):
-    from .mochila import CATALOGO
 
     def dar(ident, it):
         def f():
@@ -221,7 +220,7 @@ def _dar_objeto_valor(p, t):
         return f
     _lista(p, tr("Meter un objeto de valor en la mochila"),
            lambda: [Opcion(tr("{nombre}, vale unos {valor} euros").format(nombre=it["nombre"], valor=it.get("valor", 0)), dar(k, it), ayuda=it.get("desc", ""), callado=True)
-                    for k, it in sorted(CATALOGO.items(), key=lambda kv: kv[1]["nombre"])])
+                    for k, it in sorted(mochila.CATALOGO.items(), key=lambda kv: kv[1]["nombre"])])
 
 
 def _dar_sustancias(p, t):
@@ -347,7 +346,6 @@ def _guardaespaldas(p, t):
 
 
 def _poner_estrellas(p, t):
-    from .combate import UMBRAL
 
     def poner(n):
         def f():
@@ -496,24 +494,56 @@ def _hacer_aparecer(p, t):
 
 
 def _traer_vehiculo(p, t):
-    mar = p.mundo.tipo == "mar"
+    local, j, mundo = flota_local.local(p), p.j, p.mundo
 
-    def traer(mo):
-        def f():
-            x, y = p.pos()
-            px, py = p.mundo.punto_libre(x + 4.0, y + 2.0)
-            v = p.crear_vehiculo(mo["id"], px, py, 0, None)
-            v.cerrado = False
-            v.propio = True
-            p.hacer_mio(v, callar=True)
-            p.truco_hecho(tr("{nombre} aparece a tu lado. {situar}.").format(nombre=mo["nombre"], situar=p.situar(v.x, v.y, tr("Está"))))
-            p.app.cerrar(m)
-        return f
-    modelos = [mo for mo in p.datos["vehiculos"] if (mo.get("barco") or mo.get("vuela")) or not mar]
-    if not mar:
-        modelos = [mo for mo in modelos if not mo.get("barco")]
-    m = _lista(p, tr("Traer un vehículo"), [Opcion(mo["nombre"], traer(mo), ayuda=ficha_vehiculo.ayuda_compra(p, mo), callado=True)
-                                              for mo in sorted(modelos, key=lambda mo: mo["nombre"])])
+    def vigente(menu):
+        return (p.app.partida is p and p.j is j and p.mundo is mundo and p.app.pila and p.app.pila[-1] is menu
+                and flota_local.local(p) == local and not p.trucos_motivo(t))
+
+    def traer(ident, sub=None):
+        if not vigente(sub or m) or (sub and p.app.pila[-2:] != [m, sub]):
+            return
+        mo = p.modelos.get(ident)
+        if not mo or mo["id"] != ident:
+            return p.app.decir(tr("Este pedido ya no está disponible."), True)
+        x, y = p.pos()
+        px, py = p.mundo.punto_libre(x + 4.0, y + 2.0)
+        v = p.crear_vehiculo(ident, px, py, 0, None)
+        v.cerrado = False
+        v.propio = True
+        p.hacer_mio(v, callar=True)
+        if mo.get("vuela"):
+            p.vuelo_prep(v)
+        if local and mundo.tipo == "mar" and not mo.get("barco") and p.truco("navegar_con_cualquiera"):
+            v._agua_libre = True
+        p.truco_hecho(tr("{nombre} aparece a tu lado. {situar}.").format(nombre=mo["nombre"], situar=p.situar(v.x, v.y, tr("Está"))))
+        if sub:
+            p.app.cerrar(sub)
+        p.app.cerrar(m)
+
+    def variantes(base, nombres, ayuda):
+        if not vigente(m):
+            return
+        filas = [Opcion(nombre, lambda k=k: traer(k, sub), ayuda=ayuda, callado=True) for k, nombre in nombres]
+        sub = _lista(p, base["nombre"], filas)
+
+    if local:
+        modelos = p.modelos.catalogo_completo()
+    else:
+        # En red solo se traen modelos compartidos y compatibles con el terreno.
+        mar = mundo.tipo == "mar"
+        modelos = [mo for mo in p.datos["vehiculos"] if not mo.get("solo_sin_conexion")
+                   and (mo.get("barco") or mo.get("vuela") if mar else not mo.get("barco"))]
+    ops = []
+    for mo in sorted(modelos, key=lambda mo: (mo["nombre"].casefold(), mo["id"])):
+        ayuda = ficha_vehiculo.ayuda_compra(p, mo)
+        ops.append(Opcion(mo["nombre"], lambda k=mo["id"]: traer(k), ayuda=ayuda, callado=True))
+        if local and mo.get("familia_local") in flota_local.TIPOS:
+            nombres = p.modelos.etiquetas(mo["id"])
+            if nombres:
+                texto = tr("Nombres personales para {nombre}: {n}").format(nombre=mo["nombre"], n=len(nombres))
+                ops.append(Opcion(texto, lambda mo=mo, n=nombres, a=ayuda: variantes(mo, n, a), ayuda=ayuda))
+    m = _lista(p, tr("Traer un vehículo"), ops)
 
 
 def _vehiculos_cercanos(p, t):
@@ -559,6 +589,8 @@ def _vehiculo(p, v, padre):
         hecho(tr("{n} aparece a tu lado.").format(n=v.nombre))
 
     def mio():
+        if p.es_mio(v):
+            return app.decir(tr("Ese vehículo ya es tuyo."), True)
         if pacifismo.avisar(p):
             return
         if not p.hacer_mio(v, callar=True):
@@ -940,14 +972,31 @@ def _tienda_campana(p, t):
 
     def armario():
         mochila.menu_armario(p, _Tienda(p.mundo.id))
+
+    def ducha():
+        from . import sistemas
+        if app.pila and app.pila[-1] is m:
+            sistemas.ducha_casa(p)
+
+    def recoger():
+        app.cerrar(m)
+
+    def opciones():
+        ops = []
+        if not tienda_portatil.reason(p, dormir=True):
+            ops.append(Opcion(tr("Descansar"), descansar, ayuda=tr("Duermes unas horas y te recuperas, como en casa."), callado=True))
+        if not j.estrellas:
+            ops.append(Opcion(tr("Guardar la partida"), guardar, ayuda=tr("Eliges la ranura, como desde el menú de pausa.")))
+        ops.extend(p.sis.bano.opcion_casa(Opcion, siempre=True))
+        return ops + [Opcion(tr("El armario de la tienda"), armario, ayuda=tr("Guardar y sacar objetos, mercancía y armas, como en el armario de una casa.")),
+                      Opcion(tr("Ducharte"), ducha, ayuda=tr("Una ducha caliente. Sales como nuev[o|a].")),
+                      Opcion(tr("Recoger la tienda"), recoger, ayuda=tr("La recoges y sigues."))]
+
     p.son("menu_ok", cat="interfaz")
-    m = Menu(app, tr("Tu tienda de campaña"), [
-        Opcion(tr("Descansar"), descansar, ayuda=tr("Duermes unas horas y te recuperas, como en casa."), callado=True),
-        Opcion(tr("Guardar la partida"), guardar, ayuda=tr("Eliges la ranura, como desde el menú de pausa.")),
-        Opcion(tr("El armario de la tienda"), armario, ayuda=tr("Guardar y sacar objetos, mercancía y armas, como en el armario de una casa.")),
-        Opcion(tr("Recoger la tienda"), lambda: app.cerrar(m), ayuda=tr("La recoges y sigues."))])
+    m = Menu(app, tr("Tu tienda de campaña"), opciones)
+    m._sanitario_tienda = p
     app.abrir(m)
-    tienda_portatil.guard_menu(p, m)
+    tienda_portatil.guard_menu(p, m, descansar=descansar, guardar=guardar)
 
 
 def _mis_periodicos(p, t):

@@ -316,8 +316,12 @@ def test_la_ficha_de_cada_arma_con_palabras_y_cifras(robot):
     # y en la lista de tus armas
     p.dar_arma("rifle", 10)
     menus_juego.menu_armas(p)
+    raiz = robot.app.pila[-1]
+    next(o for o in raiz.opciones if o.texto == "A distancia").accion()
     m = robot.app.pila[-1]
     assert "daño, alcance, cadencia y precisión" in robot.app.voz.registro[-1]
     o = next(o for o in m.opciones if o.texto.startswith("Rifle"))
     assert "daño 95, alcance 90 metros" in o.texto and "Precisión muy buena" in o.ayuda
-    assert "cuerpo a cuerpo" in next(o for o in m.opciones if o.texto.startswith("Puños")).texto
+    robot.tecla(pygame.K_ESCAPE)
+    next(o for o in raiz.opciones if o.texto == "Cuerpo a cuerpo").accion()
+    assert "cuerpo a cuerpo" in next(o for o in robot.app.pila[-1].opciones if o.texto.startswith("Combate sin armas: Puños")).texto

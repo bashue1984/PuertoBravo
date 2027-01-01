@@ -25,7 +25,7 @@ import random
 
 from . import contenido
 from .i18n import tr
-from . import nucleo_lealtad as NL
+from . import nucleo_lealtad as NL, modo_banda
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
@@ -597,13 +597,13 @@ class BandaViva(Subsistema):
     def al_matar(self, inocente=True):
         """Has matado a alguien con los tuyos cerca: a los blandos no les gusta matar a quien no se mete con nadie."""
         p, st = self.p, self.j.banda_viva
-        if not self.activo() or not inocente:
+        if not self.activo() or not inocente or modo_banda.nucleo(p):
             return ""
         cerca = [e for e in p.personas if getattr(e, "de_banda", False) and not getattr(e, "muerto", False)]
         if not cerca:
             return ""
         f = self.ficha(getattr(random.choice(cerca), "bid", None))
-        if f is None:
+        if f is None or modo_banda.esencial(p, f):
             return ""
         if int(f.get("nervios", 50)) >= 70:
             NL.poner(self.p, f, min(100, int(f.get("lealtad", 50)) + 1))
@@ -616,12 +616,15 @@ class BandaViva(Subsistema):
 
     def al_repartir(self, parte_banda_pct):
         """Tras un golpe: un buen reparto les gusta; quedártelo casi todo, no."""
-        if not self.activo():
+        if not self.activo() or modo_banda.nucleo(self.p):
             return ""
         d = AJ.entero("botin_lealtad") if parte_banda_pct >= 30 else -AJ.entero("botin_lealtad") if parte_banda_pct < 15 else 0
         if not d:
             return ""
-        for f in self.fichas():
+        fichas = [f for f in self.fichas() if not modo_banda.esencial(self.p, f)]
+        if not fichas:
+            return ""
+        for f in fichas:
             NL.poner(self.p, f, max(0, min(100, int(f.get("lealtad", 50)) + d)))
         t = AJ.frase("frases_botin_bien" if d > 0 else "frases_botin_mal")
         self.j.banda_viva.opiniones = (self.j.banda_viva.opiniones + [t])[-5:]
@@ -631,7 +634,7 @@ class BandaViva(Subsistema):
         """Quien está muy quemado puede irse y montar su propia banda en tu contra."""
         p = self.p
         for f in list(self.fichas()):
-            if not NL.leal(p, f) and int(f.get("lealtad", 50)) < AJ("propia_lealtad") and azar.random() * 100 < AJ("propia_pct") / 10.0:
+            if not NL.sin_presion(p, f) and int(f.get("lealtad", 50)) < AJ("propia_lealtad") and azar.random() * 100 < AJ("propia_pct") / 10.0:
                 try:
                     p.sis.negocios.echado(f)                     # puede volver como rival, como quien echas (negocios_vida.py)
                 except (AttributeError, TypeError, KeyError):

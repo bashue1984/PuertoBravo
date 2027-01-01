@@ -1,0 +1,6 @@
+{
+  "textos": {
+    "{nombre} te ayuda con {importe}.": "{nombre} помогает тебе на сумму {importe}.",
+    "Ya tienes suficiente dinero entre el efectivo y el banco.": "У тебя уже достаточно денег с учётом наличных и счёта в банке."
+  }
+}

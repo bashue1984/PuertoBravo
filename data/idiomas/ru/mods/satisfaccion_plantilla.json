@@ -1,0 +1,10 @@
+{
+  "textos": {
+    "{n}, turno de {t}, felicidad {a}, satisfacción laboral {s}": "{n}, смена {t}, счастье {a}, удовлетворённость работой {s}",
+    "La felicidad y la satisfacción laboral se miden de 0 a 100. La felicidad baja con los días. Las horas extra sin pagar reducen ambas.": "Счастье и удовлетворённость работой измеряются по шкале от 0 до 100. Счастье снижается со временем. Неоплаченные переработки снижают оба показателя.",
+    "Una paga extra por persona mejora a la vez la felicidad y la satisfacción laboral.": "Одна премия каждому сотруднику повышает и счастье, и удовлетворённость работой.",
+    "{n}. {como}. Felicidad {a}, satisfacción laboral {s}.": "{n}. {como}. Счастье {a}, удовлетворённость работой {s}.",
+    "Mantener la felicidad y la satisfacción laboral en 100 con pagas extra": "Поддерживать счастье и удовлетворённость работой на уровне 100 с помощью премий",
+    "Se activa con las mejoras automáticas. Solo paga al personal de tus negocios. Cada paga sube ambos valores. Se detiene al llegar los dos a 100 y se reanuda si baja cualquiera. Si falta efectivo o hay deudas pendientes, espera.": "По умолчанию включается с автоматическими улучшениями. Премии получают только работники твоих предприятий. Каждая премия повышает оба показателя. Выплаты прекращаются, когда оба достигают 100, и возобновляются, если любой из них падает. При нехватке наличных или непогашенных долгах выплаты приостанавливаются."
+  }
+}

@@ -1,14 +1,25 @@
 """Un único catálogo para el inventario, las armerías y los trucos locales."""
+from copy import copy
+
 from . import equipo_frente as E, infancia_pertenencias, trucos_armas
 from .datos_equipo_fs import ARMAS, CLASES, VEHICULOS
 from .i18n import tr
 from .menus import Menu, Opcion
 from .caja_articulos import CajaArticulos
+from .combate import ayuda_arma, ficha_corta
 
 
 def opcion(p, **opciones):
     if not E.defensa_propia.local(p) or "fs_fusil" not in p.armas_d or infancia_pertenencias.menor(p):
         return []
+    if opciones.get("al_elegir"):
+        app, j, mundo = p.app, p.j, p.mundo
+        def abrir_armas():
+            if app.partida is p and p.j is j and p.mundo is mundo and app.pila and fila in getattr(app.pila[-1], "opciones", ()):
+                abrir(p, **opciones)
+        fila = Opcion(tr("Armas de Frente Sonoro"), abrir_armas,
+                      ayuda=tr("Abre las armas de Frente Sonoro por tipo y daño, el equipo de campaña y los puestos."))
+        return [fila]
     if not (opciones.get("comprar") or opciones.get("truco") or
             any(i.startswith("fs_") for i in p.j.armas) or E.disponible(p, "botiquin") or
             p.j.comunidad.nucleo.get("material_frente", {}).get("equipo")):
@@ -17,7 +28,7 @@ def opcion(p, **opciones):
 
 
 def abrir(p, al_elegir=None, comprar=None, factor=1., precio=None, truco=False):
-    app, j = p.app, p.j
+    app, j, mundo = p.app, p.j, p.mundo
     raiz = len(app.pila)
     padre = app.pila[-1] if raiz else None
     armas = {k: p.armas_d["fs_" + k] for k in ARMAS if "fs_" + k in p.armas_d and
@@ -27,7 +38,7 @@ def abrir(p, al_elegir=None, comprar=None, factor=1., precio=None, truco=False):
                   alambrada=tr("Alambrada"), bunker=tr("Búnker"), nido=tr("Nido de ametralladora"))
 
     def vigente():
-        return (app.partida is p and p.j is j and E.defensa_propia.local(p) and
+        return (app.partida is p and p.j is j and p.mundo is mundo and E.defensa_propia.local(p) and
                 (not raiz or len(app.pila) >= raiz and app.pila[raiz - 1] is padre))
 
     def elegir(k):
@@ -57,6 +68,8 @@ def abrir(p, al_elegir=None, comprar=None, factor=1., precio=None, truco=False):
                 return txt + ", " + str(precio(a)[0])
             if a["tipo"] != "cuerpo":
                 return txt + ", " + tr("Munición") + ", " + str(int(a["precio_balas"] * factor))
+        if not comprar:
+            txt += ", " + ficha_corta(a)
         if a["id"] == j.arma:
             txt += tr(", en la mano")
         return txt
@@ -107,14 +120,19 @@ def abrir(p, al_elegir=None, comprar=None, factor=1., precio=None, truco=False):
     def lista(titulo, filas):
         if not vigente():
             return
-        if len(filas) > 28:
-            paginas = []
-            for i in range(0, len(filas), 24):
-                grupo = filas[i:i + 24]
-                nombre = str(i + 1) + " – " + str(i + len(grupo)) + ". " + grupo[0].texto
-                paginas.append(Opcion(nombre, lambda g=grupo: lista(titulo, g)))
-            filas = paginas
-        app.abrir(Menu(app, titulo, filas))
+
+        def proteger(accion):
+            def actuar():
+                if vigente() and app.pila[-1] is menu:
+                    accion()
+            return actuar
+
+        filas = [copy(fila) for fila in filas]
+        for fila in filas:
+            if fila.accion:
+                fila.accion = proteger(fila.accion)
+        menu = Menu(app, titulo, filas)
+        app.abrir(menu)
 
     def catalogo(titulo, claves):
         if not vigente():
@@ -124,13 +142,6 @@ def abrir(p, al_elegir=None, comprar=None, factor=1., precio=None, truco=False):
             caja = CajaArticulos(p, lambda: menu)
             ops = [caja.arma(Opcion(lambda k=k: etiqueta(k), lambda k=k: elegir(k), ayuda=armas[k]["desc"]),
                              armas[k], factor, precio, permiso=vigente) for k in claves]
-            if len(ops) > 28:
-                grupos = []
-                for i in range(0, len(ops), 24):
-                    parte = claves[i:i + 24]
-                    nombre = str(i + 1) + " – " + str(i + len(parte)) + ". " + ops[i].texto
-                    grupos.append(Opcion(nombre, lambda parte=parte: catalogo(titulo, parte)))
-                ops = grupos
             return ops + caja.cierre()
 
         menu = Menu(app, titulo, filas)
@@ -138,9 +149,27 @@ def abrir(p, al_elegir=None, comprar=None, factor=1., precio=None, truco=False):
 
     def grupo(titulo, filas):
         if filas:
-            ops.append(Opcion(titulo, lambda: lista(titulo, filas)))
+            ayuda = (tr("Ordenadas de menor a mayor daño. Intro abre el grupo. F1 describe cada arma.")
+                     if getattr(filas[0], "arma_id", None) else tr("Intro abre una categoría. F1 describe cada opción."))
+            ops.append(Opcion(titulo, lambda: lista(titulo, filas), ayuda=ayuda))
+
+    def ficha(k):
+        a = armas[k]
+        fila = Opcion(lambda: etiqueta(k), lambda: elegir(k), ayuda=ayuda_arma(a))
+        fila.arma_id = a["id"]
+        return fila
 
     ops = []
+    por_dano = sorted(armas, key=lambda k: armas[k]["dano"])
+    for tipo, titulo in (("cuerpo", tr("Cuerpo a cuerpo")), ("fuego", tr("Armas de fuego")), ("explosivo", tr("Explosivos"))):
+        claves = [k for k in por_dano if armas[k]["tipo"] == tipo]
+        if comprar and claves:
+            ops.append(Opcion(titulo, lambda titulo=titulo, claves=claves: catalogo(titulo, claves),
+                              ayuda=tr("Ordenadas de menor a mayor daño. Intro abre el grupo. F1 describe cada arma.")))
+        else:
+            grupo(titulo, [ficha(k) for k in claves])
+    if j.veh and not comprar:
+        grupo(tr("Armamento de este vehículo"), [ficha(k) for k in por_dano if k in j.veh.modelo.get("armas_fs", ())])
     if truco:
         grupo(tr("Clases de soldado"), [Opcion(E.nombre(v[0]), lambda k=k: armar(k)) for k, v in CLASES.items()])
     if not comprar:
@@ -154,14 +183,6 @@ def abrir(p, al_elegir=None, comprar=None, factor=1., precio=None, truco=False):
             if filas and medio == "fijo":
                 filas.insert(0, Opcion(tr("Puesto original"), lambda: vehiculo(None)))
             grupo(titulo, filas)
-    if j.veh and not comprar:
-        grupo(tr("Armamento de este vehículo"), [Opcion(lambda k=k: etiqueta(k), lambda k=k: elegir(k))
-              for k in j.veh.modelo.get("armas_fs", ()) if k in armas])
-    for tipo, titulo in (("fuego", tr("Armas de fuego")), ("explosivo", tr("Explosivos")), ("cuerpo", tr("Cuerpo a cuerpo"))):
-        claves = [k for k, a in armas.items() if a["tipo"] == tipo]
-        if comprar and claves:
-            ops.append(Opcion(titulo, lambda titulo=titulo, claves=claves: catalogo(titulo, claves)))
-        else:
-            grupo(titulo, [Opcion(lambda k=k: etiqueta(k), lambda k=k: elegir(k), ayuda=armas[k]["desc"])
-                           for k in claves])
-    lista(tr("Equipo de Frente Sonoro"), ops)
+    if not ops:
+        ops.append(Opcion(tr("No tienes equipo de esta categoría."), ayuda=tr("Vuelve con Escape.")))
+    lista(tr("Armas de Frente Sonoro") if al_elegir else tr("Equipo de Frente Sonoro"), ops)

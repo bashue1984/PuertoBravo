@@ -1,7 +1,7 @@
 """Menús del juego: principal, pausa, opciones, móvil, lugares, tiendas, casino y guardado."""
 from .i18n import tr
 from . import ANIO, AUTOR, CAFE, FALLOS, MASTODON, VERSION, WEB, salidas
-from . import ediciones_frente, magia, maquinas_limpieza, materiales_inventario, menus_equipo_fs, pacifismo
+from . import ciclo_vida, ediciones_frente, magia, maquinas_limpieza, materiales_inventario, menus_equipo_fs, pacifismo
 import json
 import math
 import os
@@ -12,7 +12,7 @@ import time
 import zlib
 
 from . import NOMBRE, VERSION, ayuda, categorias_lugar, cifrado, i18n, packs, rutas
-from . import inicio_personaje
+from . import inicio_personaje, telepatia_nucleo
 from . import mundo as M
 from . import informatica_comunidad
 from . import enlace_personaje, menus_infancia, combate_sin_armas, menus_pertenencias_infancia
@@ -152,6 +152,7 @@ def pausa(p):
     ops = [
         Opcion(tr("Reanudar"), lambda: app.cerrar()),
         *p.sis.infancia.opciones_prision(lambda: menu),
+        *telepatia_nucleo.opcion(p, lambda: menu),
         *p.sis.suenos_noche.opciones_pausa(lambda: app.cerrar()),      # soñando en el mundo: despertar ahora (suenos_noche.py)
         Opcion(tr("Objetivo actual"), lambda: app.decir(p.objetivo_txt(), True), ayuda=tr("Dice qué tienes que hacer ahora en la misión o el trabajo en curso, o qué misión te espera si no tienes ninguna.")),
         Opcion(tr("Guardar partida"), lambda: menu_guardar(p), ayuda=tr("Elige una ranura para guardar la partida tal como está. Si todas están ocupadas, eliges cuál sustituir o borras alguna. Durante una misión no se puede.")),
@@ -286,6 +287,8 @@ def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True, *, solo
             if l.mapa != mundo.id:
                 return p.nombre_lugar(l)
             texto = p.situar(l.x, l.y, l.nombre) if aqui and p.mundo is mundo else l.nombre
+            if venta_lugares.controlado(p, l):
+                texto += tr(", lo controlas, sin ser tuyo")
             return texto if l.id in p.j.visitados else texto + tr(", sin visitar")
 
         @property
@@ -433,7 +436,9 @@ def menu_armas(p, al_elegir=None):
         return
     app = p.app
     j = p.j
-    mundo, cuerpo = p.mundo, j.comunidad.ciclo_vida.get("jugador")
+    # El primer acceso a las reservas puede inicializar el cuerpo. Fíjalo antes de capturar las acciones.
+    mundo = p.mundo
+    cuerpo = ciclo_vida.cuerpo(p) if not p.en_servidor else j.comunidad.ciclo_vida.get("jugador")
     combate_sin_armas.garantizar(j)
 
     def vigente():
@@ -447,8 +452,6 @@ def menu_armas(p, al_elegir=None):
     def elegir(ident):
         if not vigente():
             return
-        if ident == "punos":
-            return combate_sin_armas.menu(p, al_elegir=cerrar_menus)
         cerrar_menus()
         if app.partida is p and p.j is j:
             p.elegir_arma(ident)
@@ -474,7 +477,7 @@ def menu_armas(p, al_elegir=None):
             if mismo_grimorio() and j.arma == ident:
                 p._percance_magia = magia.firma(p, ident) if fallo == ident and magia.dominio(p, ident) == 100 else None
 
-        disponibles = magia.aprendidos(p)
+        disponibles = sorted(magia.aprendidos(p), key=lambda k: magia.ficha(p, k)["dano"])
         filas = []
         for ident in disponibles:
             a = magia.ficha(p, ident)
@@ -491,11 +494,30 @@ def menu_armas(p, al_elegir=None):
             sub.i = disponibles.index(j.arma)
         app.abrir(sub)
 
-    ops = [Opcion(tr("Hechizos"), abrir_hechizos,
-                  ayuda=tr("Abre la lista de hechizos disponibles. Intro prepara uno. F1 explica su efecto y su coste."))]
-    for ident in p.orden_armas:
-        if ident in j.armas and not p.armas_d[ident].get("origen_fs"):
-            a = combate_sin_armas.arma(p, p.armas_d[ident]) if ident == "punos" else p.armas_d[ident]
+    def abrir_grupo(tipo, titulo):
+        if not vigente() or not mismo_grimorio():
+            return
+
+        def en_grupo():
+            return mismo_grimorio() and app.pila[-2:] == [m, grupo]
+
+        def terminar():
+            if not en_grupo():
+                return False
+            app.cerrar(grupo)
+            cerrar_menus()
+            return True
+
+        def empunar(ident, ficha):
+            if not en_grupo() or ident not in j.armas or p.armas_d.get(ident) is not ficha:
+                return
+            if ident == "punos":
+                return combate_sin_armas.menu(p, al_elegir=terminar)
+            app.cerrar(grupo)
+            elegir(ident)
+
+        def fila(ident, ficha):
+            a = combate_sin_armas.arma(p, ficha) if ident == "punos" else ficha
             t = tr("Combate sin armas") + ": " + a["nombre"] if ident == "punos" else a["nombre"]
             if ident != "punos" and p.datos.get("coleccion_frente"):
                 t = ediciones_frente.nombre(p, a)
@@ -508,25 +530,56 @@ def menu_armas(p, al_elegir=None):
             elif a["tipo"] == "defensa":
                 t += ", " + municion_txt(a, j.armas[ident])
             texto = t + ", " + ficha_corta(a) + (tr(", en la mano") if ident == j.arma else "")
-            ops.append(Opcion(texto, lambda ident=ident: elegir(ident), ayuda=ayuda_arma(a)))
-    ops += maquinas_limpieza.opciones_productos(p, cerrar_menus)
+            opcion = Opcion(texto, lambda: empunar(ident, ficha), ayuda=ayuda_arma(a))
+            opcion.arma_id, opcion.dano_base = ident, a.get("dano", 0)
+            return opcion
+
+        def elegir_material(k):
+            if en_grupo() and not pacifismo.activo(p):
+                materiales_inventario.abrir(p, inicial=k)
+
+        def filas():
+            lista = [fila(k, p.armas_d[k]) for k in dict.fromkeys(p.orden_armas)
+                     if k in j.armas and k in p.armas_d and _grupo_arma(p.armas_d[k]) == tipo]
+            if tipo == "limpieza":
+                lista += maquinas_limpieza.opciones_productos(p, terminar)
+            lista.sort(key=lambda o: o.dano_base)
+            if tipo == "fuego" and not pacifismo.activo(p):
+                for k, (nombre, bolsa) in materiales_inventario.inventario(p).items():
+                    texto = tr("{nombre}, reservas para el fuego, {n}").format(nombre=nombre, n=bolsa[k])
+                    lista.append(Opcion(texto, lambda k=k: elegir_material(k),
+                                        ayuda=tr("Intro marca el objeto y abre la selección. Confirma después o cancela con Escape.")))
+            return lista or [Opcion(tr("No tienes equipo de esta categoría."), ayuda=tr("Vuelve con Escape."))]
+
+        grupo = Menu(app, titulo, filas, intro=tr("Intro para empuñar. F1 describe el arma: daño, alcance, cadencia y precisión"))
+        app.abrir(grupo)
+
+    ops = [Opcion(tr("Hechizos"), abrir_hechizos,
+                  ayuda=tr("Abre la lista de hechizos disponibles. Intro prepara uno. F1 explica su efecto y su coste."))]
     ops += menus_equipo_fs.opcion(p, al_elegir=cerrar_menus)
+    grupos = [("cuerpo", tr("Cuerpo a cuerpo")), ("distancia", tr("A distancia")),
+              ("fuego", tr("Fuego y explosivos")), ("limpieza", tr("Productos de limpieza"))]
+    if any(p.armas_d.get(k, {}).get("vigilancia") for k in j.armas):
+        grupos.append(("vigilancia", tr("Vigilancia")))
+    for tipo, titulo in grupos:
+        ops.append(Opcion(titulo, lambda tipo=tipo, titulo=titulo: abrir_grupo(tipo, titulo),
+                          ayuda=tr("Ordenadas de menor a mayor daño. Intro abre el grupo. F1 describe cada arma.")))
     if p.datos.get("coleccion_frente"):
         ops += ediciones_frente.opcion(p)
     ops += ediciones_frente.opcion_portatil(p, vigente, cerrar_menus)
     ops += p.sis.heridas.opciones_inventario(Opcion, lambda: m.refrescar(False))
-    def filas():
-        yield from ops
-        if pacifismo.activo(p):
-            return
-        for k, (nombre, bolsa) in materiales_inventario.inventario(p).items():
-            def elegir_material(k=k):
-                if vigente() and p.mundo is mundo and not pacifismo.activo(p):
-                    materiales_inventario.abrir(p, inicial=k)
-
-            texto = tr("{nombre}, reservas para el fuego, {n}").format(nombre=nombre, n=bolsa[k])
-            yield Opcion(texto, elegir_material,
-                         ayuda=tr("Intro marca el objeto y abre la selección. Confirma después o cancela con Escape."))
-
-    m = Menu(app, tr("Tus armas"), filas, intro=tr("Intro para empuñar. F1 describe el arma: daño, alcance, cadencia y precisión"))
+    m = Menu(app, tr("Tus armas"), ops, intro=tr("Intro abre una categoría. F1 describe cada opción."))
     app.abrir(m)
+
+
+def _grupo_arma(a):
+    """La clase del menú depende del efecto. En los datos, «fuego» significa un arma de disparo."""
+    if a.get("origen_fs"):
+        return "frente"
+    if a.get("vigilancia"):
+        return "vigilancia"
+    if a.get("especial") == "limpieza":
+        return "limpieza"
+    if a.get("tipo") == "explosivo" or a.get("truco") in ("lanzallamas", "extintor", "mina"):
+        return "fuego"
+    return "cuerpo" if a.get("tipo") == "cuerpo" else "distancia"

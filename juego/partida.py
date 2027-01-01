@@ -2,6 +2,7 @@
 from . import acceso_vehiculo, flota_local, credito_estudios, maquinas_limpieza
 from .eventos import Eventos
 from .subsistemas import Sistemas
+from . import apoyo_economico as AE
 from .i18n import tr, polaco as _pl
 from . import magia, puesto_fijo, vehiculos_inventario, grafiti, alumbrado
 import math
@@ -12,7 +13,7 @@ import pygame
 from . import genero, gente, registro, navegacion_partida, salud_inventario, transiciones_mapa
 from . import acciones_jugador, espiritu_estado as espiritu, movimiento_modos
 from . import guardado_idiomas, reloj_juego, posesion_estado, premisas_identidad, negocio_legalidad as NL
-from . import inicio_personaje, sistemas, autobus_fuga, titulos_comerciales
+from . import inicio_personaje, sistemas, autobus_fuga, titulos_comerciales, mensajes_pareja, telepatia_nucleo, seguimiento_remoto
 from . import mundo as M
 from .combate import Combate
 from .conduccion import Conduccion
@@ -494,18 +495,18 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.voz.decir(teclado.textos(self.cfg, self.app.mando.textos(texto)), interrumpir, canal=canal or (None if interrumpir else "avisos"), prioridad=prioridad, completo=completo)      # con tus botones y tus teclas
 
     def son(self, nombre, xy=None, **kw):
-        from . import seguimiento_remoto
         remoto = seguimiento_remoto.oyente(self)
         # El micrófono cambia la escucha, no la exposición física del protagonista.
         if remoto is None or xy is None or math.dist(self.pos(), xy) <= kw.get("maxd", 70.0):
             nombre = self.mv_al_sonar(nombre, xy, kw) or nombre  # conserva también las variantes del móvil (1.8.6)
+        if nombre in ("alarma", "alarma_robo", "alarma_fuga", "alarma_museo", "alarma_cabina"):
+            telepatia_nucleo.alarma(self, nombre, xy)
         if nombre == "comer":
             self.ha_comido()             # comer en cualquier sitio quita el hambre (vida realista)
         elif nombre in ("beber", "trago"):
             self.ha_bebido()
         canal = self.mez.sonar(self.variante_pack(nombre, xy), xy=xy, **kw)      # de lejos o desde dentro, si el pack es extendido (1.8.3)
         if not canal.fin and nombre.startswith(("disparo_", "explosion", "lanzagranadas")):
-            import time
             oyente = self.pos()
             distancia = math.dist(oyente, xy or oyente)
             alcance = 22. if nombre == "explosion" else 8.
@@ -543,7 +544,6 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         ext = getattr(self.mez, "extendido", None)
         if not ext or xy is None or not self.cfg["pack_extendido"]:
             return nombre
-        from . import seguimiento_remoto
         remoto = seguimiento_remoto.oyente(self)
         oyente = remoto[:2] if remoto is not None else self.pos()
         dentro = self.mez.entorno == "interior" if remoto is not None else getattr(self, "interior", None) is not None
@@ -700,7 +700,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
     def pagar(self, n):
         if espiritu.observador(self):
             return False
-        if self.j.dinero < n:
+        if self.j.dinero < n and not AE.completar(self, n):
             if self.hon_fiar(n):                                 # en un comercio donde te aprecian, te lo apuntan
                 return True
             self.app.son("error")
@@ -737,7 +737,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 d["veh"]["litros"] = round(v.litros, 1)
             self.averias_a_dict(v, d["veh"])
             vehiculos_inventario.guardar(self, v, d["veh"])
-            if self.es_mio(v):
+            if self.registrado_en_calle(v):
                 d["veh"]["mio"] = int(getattr(v, "mio_n", 0)) or 1
             if getattr(self, "en_servidor", False) and isinstance(getattr(v, "id_red", None), int):
                 d["veh"]["red"] = v.id_red                       # su número en el servidor: al volver a entrar es el mismo (issue 94)
@@ -859,6 +859,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         sucesion_laboral.cargar(self)
         from . import familia_cuidados
         familia_cuidados.cargar(self)
+        mensajes_pareja.recuperar(self)
         equipo_especial.cargar(self, d.get("equipo_nubes"))
         movilidad_personal.cargar(self, d.get("movilidad_personal"), original_jugador=d.get("jugador"))
         from . import guerras_persistentes
@@ -1337,19 +1338,20 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         elif k == pygame.K_COMMA:
             self.elegir_arma(None, -1 if mayus else 1)
         elif k == pygame.K_f:
+            if not getattr(ev, "nueva_pulsacion", not getattr(ev, "repeat", False)):
+                return
             simple = not (mayus or ctrl or ev.mod & pygame.KMOD_ALT)
             if puesto_fijo.sentado(self):
-                if simple and getattr(ev, "nueva_pulsacion", True):
+                if simple:
                     puesto_fijo.salir(self)
                 return
             if mayus and self.en_servidor and not self.j.veh:    # en un servidor: sacar a otro jugador de su vehículo
                 if not self.sv_asaltar_cerca():
                     self.decir(tr("No hay ningún jugador al volante a tu lado."), True)
             elif simple and self.j.veh is None and puesto_fijo._ubicacion(self):
-                if getattr(ev, "nueva_pulsacion", True):
-                    self.entrar_salir(asiento=True, eleccion=True)
+                self.entrar_salir(asiento=True, eleccion=True)
             else:
-                self.entrar_salir(eleccion=simple and getattr(ev, "nueva_pulsacion", True))
+                self.entrar_salir(eleccion=simple)
         elif k in (pygame.K_RETURN, pygame.K_KP_ENTER):
             self.interactuar()
         elif k == pygame.K_h and mayus:
@@ -2195,7 +2197,6 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
 
     def _situar_oyente(self, forzar=False):
         """Contexto acústico; nunca modifica la posición física ni avanza el mundo."""
-        from . import seguimiento_remoto
         remoto = seguimiento_remoto.oyente(self)
         x, y = remoto[:2] if remoto is not None else self.pos()
         self.mez.situar_oyente(x, y, remoto[3] if remoto is not None else self.frente())
@@ -2505,7 +2506,6 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 self.recoger(o)
 
     def _ambiente(self, dt):
-        from . import seguimiento_remoto
         remoto = seguimiento_remoto.oyente(self)
         x, y = remoto[:2] if remoto is not None else self.pos()
         b = self.mundo.barrio(x, y)
@@ -2733,7 +2733,6 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.sis.cabildos.llamada.parar()
         agua_libre.silenciar(self)
         movilidad_personal.silenciar(self)
-        from . import seguimiento_remoto
         seguimiento_remoto.cerrar(self)
         air_services.reset(self)
         from . import incendios_persistentes

@@ -15,7 +15,7 @@ Las reglas están en evolucion.json (sección reglas) y en los mods, y se editan
 """
 import random
 
-from . import contenido, contenido_techos, genero
+from . import contenido, contenido_techos, genero, mensajes_pareja
 from .i18n import tr
 from .subsistemas import Subsistema, registrar
 from . import ocio
@@ -92,6 +92,9 @@ class Reglas(Subsistema):
 
     def st(self):
         return self.j.reglas_mundo
+
+    def abrir_peticion(self, ref, al_resolver=None):
+        return mensajes_pareja.abrir(self.p, ref, al_resolver)
 
     # ------------------------------------------------------------------ mirar
     def valor(self, que, dato, datos):
@@ -195,6 +198,8 @@ class Reglas(Subsistema):
                 p.decir(texto)
             elif que == "sonido" and v:
                 p.son(str(v), cat="interfaz")
+            elif que == "notificar" and v == "noticias_pareja" and texto:
+                mensajes_pareja.avisar(p, texto)
             elif que == "notificar" and texto:
                 p.son("movil", cat="interfaz", vol=0.6)
                 p.decir(texto)

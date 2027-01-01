@@ -1,5 +1,5 @@
 """Tercera ampliación: perro compañero, guerras de territorio y bolsa."""
-from . import contenido, hacienda_local as HL
+from . import contenido, hacienda_local as HL, modo_banda
 from . import negocio_legalidad as NL
 from .i18n import tr
 from . import nucleo_estado as NE, nucleo_combate as NC, trucos_robo
@@ -498,7 +498,12 @@ class Extras3:
     def ingresos_territorios(self):
         n = len(self.j.territorios)
         if n:
-            total = sum(self.prot_tributo(bid) for bid in self.j.territorios)       # con el precio de la protección que hayas puesto (proteccion_barrios.py)
+            pagos = [self.prot_tributo(bid) for bid in self.j.territorios]
+            if modo_banda.nucleo(self):
+                n = sum(euros > 0 for euros in pagos)
+                if not n:
+                    return
+            total = sum(pagos)
             self.hon_negro(total)
             self.dar_dinero(total, tr('Tus {n} territorios te pagan tributo').format(n=(n)) if n > 1 else tr("Tu territorio te paga tributo"))
 

@@ -97,7 +97,8 @@ class PlantillaOficina(Subsistema):
     def describir(self, x):
         r = rasgo(x["rasgo"])
         como = r.get("nombre", "") if x.get("conocido") else tr("aún no sabes cómo trabaja")
-        return tr("{n}: {como}. Ánimo {a}").format(n=x["n"], como=como, a=int(x.get("animo", 70)))
+        return tr("{n}. {como}. Felicidad {a}, satisfacción laboral {s}.").format(
+            n=x["n"], como=como, a=int(x.get("animo", 70)), s=negocios_vida.satisfaccion(x))
 
     def _apuntar(self, texto):
         self.st.historial = (self.st.historial + [texto])[-AJ.entero("historial_max"):]
@@ -146,7 +147,7 @@ class PlantillaOficina(Subsistema):
         p.hon_empleado(l, 1)
         lista = p.sis.negocios.plantilla(l)
         x = lista[-1]
-        x.update(n=c["n"], g=c["g"], rasgo=c["rasgo"], uid=f"{p.dia}-{random.randrange(10 ** 9)}", inc=0, op=0, conocido=False, animo=70)
+        x.update(n=c["n"], g=c["g"], rasgo=c["rasgo"], uid=f"{p.dia}-{random.randrange(10 ** 9)}", inc=0, op=0, conocido=False, animo=70, satisfaccion=70)
         self._quitar_candidato(l, c)
         p.son("mision_ok", cat="interfaz")
         texto = AJ.frase("frases_contratas", n=c["n"], lugar=l.nombre, pista=c.get("pista", ""))
@@ -247,7 +248,7 @@ class PlantillaOficina(Subsistema):
         elif que == "oportunidad":
             x["op"] = int(x.get("op", 0)) + 1
             x["inc"] = 0
-            x["animo"] = min(100, int(x.get("animo", 70)) + AJ.entero("animo_oportunidad"))
+            negocios_vida.ajustar_plantilla(x, AJ.entero("animo_oportunidad"))
             if r.get("corrige_a") and rng.random() * 100 < VH.num(r, "oportunidad_pct"):
                 x["rasgo"] = r["corrige_a"]
                 texto = AJ.frase("frases_oportunidad_bien", n=n, lugar=l.nombre)
@@ -260,7 +261,7 @@ class PlantillaOficina(Subsistema):
             if horas:
                 p.pasar_horas(horas)
             x["inc"] = 0
-            x["animo"] = min(100, int(x.get("animo", 70)) + AJ.entero("animo_formar"))
+            negocios_vida.ajustar_plantilla(x, AJ.entero("animo_formar"))
             if r.get("corrige_a") and rng.random() * 100 < VH.num(r, "formar_pct"):
                 x["rasgo"] = r["corrige_a"]
                 texto = AJ.frase("frases_formar_bien", n=n, lugar=l.nombre, horas=horas)
@@ -271,7 +272,7 @@ class PlantillaOficina(Subsistema):
             if not p.pagar(precio):
                 return None
             x["inc"] = 0
-            x["animo"] = 100
+            x["animo"] = x["satisfaccion"] = 100
             texto = AJ.frase("frases_retienes", n=n, lugar=l.nombre, euros=euros(precio))
         self.st.asuntos = [a for a in self.st.asuntos if a.get("uid") != x.get("uid")]
         self._apuntar(texto)

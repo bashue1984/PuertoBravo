@@ -1,0 +1,19 @@
+{
+  "textos": {
+    "Telepatía. {nombre}. {mensaje}": "Telepatia. {nombre}. {mensaje}",
+    "{lugar}, coordenadas {x}, {y}": "{lugar}, nas coordenadas {x}, {y}",
+    "Ha saltado una alarma en {sitio}.": "Um alarme disparou em {sitio}.",
+    "¡{quien} me ataca! Necesito ayuda. {sitio}.": "{quien} está me atacando! Preciso de ajuda. {sitio}.",
+    "¡{quien} va a por ti! {sitio}. Puedes pedirme ayuda.": "{quien} está atrás de você! {sitio}. Pode me pedir ajuda.",
+    "La policía te busca. Estrellas, {n}.": "A polícia está procurando você. Estrelas, {n}.",
+    "Necesito ayuda en {sitio}.": "Preciso de ajuda em {sitio}.",
+    "En contacto mental, sin posición física registrada.": "Contato mental estabelecido. Localização desconhecida.",
+    "Telepatía del núcleo": "Telepatia do núcleo da gangue",
+    "Localiza a tus compañeros, pide ayuda o acude en su ayuda. Funciona sin batería ni cobertura.": "Localize seus amigos, peça ajuda ou vá ajudá-los. Funciona mesmo sem bateria ou sinal de celular.",
+    "Aún no hay recuerdos compartidos.": "Ainda não há lembranças compartilhadas.",
+    "Recuerdos compartidos": "Lembranças compartilhadas",
+    "Esa persona ya no está disponible para hablar.": "Essa pessoa não está mais disponível para conversar.",
+    "Pedir ayuda a {n}": "Pedir ajuda a {n}",
+    "El núcleo te localiza en {sitio}.": "O núcleo da gangue sabe que você está em {sitio}."
+  }
+}

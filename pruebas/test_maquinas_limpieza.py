@@ -233,6 +233,7 @@ def test_producto_un_solo_inventario_hasta_el_ultimo_uso(robot):
     assert len(productos) == 10 and "aerosol" in productos
     p.j.redes.datos["productos"] = productos
     menus_juego.menu_armas(p)
+    elegir(robot, "Productos de limpieza")
     elegir(robot, "Empuñar Detergente para ropa", tecla=pygame.K_F1)
     assert "Espacio" in robot.dicho()
     elegir(robot, "Empuñar Detergente para ropa")

@@ -1,0 +1,24 @@
+{
+  "textos": {
+    "En espíritu, sin posición física. Puedes pedirle que vuelva.": "处于灵体状态，没有实体位置。你可以请对方回来。",
+    "Con la flota alienígena, sin escolta activa.": "在外星舰队中，当前没有护送任务。",
+    "Lugar habitual de {n}: {sitio}.": "{n}通常在{sitio}。",
+    "En contacto mental, fuera de las calles y recintos activos.": "保持心灵联系。当前不在活动地图上。",
+    "Para reuniros, sal a pie a una calle de la misma época.": "要见面，请步行到同一时代的城镇街道上。",
+    "{n} aparece a tu lado. Pulsa J para hablar.": "{n}出现在你身旁。按 J 交谈。",
+    "{n} vuelve al mundo mortal con un cuerpo nuevo.": "{n}以新的身体重返人间。",
+    "Invitar a {n} a tu lado como espíritu": "邀请{n}以灵体来到身边",
+    "Invitar a {n} a tu lado": "邀请{n}来到身边",
+    "Enviar cariño por telepatía": "通过心灵感应传递关爱",
+    "Envías cariño a {n} por telepatía. Te responde con un abrazo mental. Seguís juntos a cualquier distancia.": "你给{n}送去关爱，感受到对方回以拥抱。相隔再远也无法割断这份联系。",
+    "Recibir ayuda telepática": "接收心灵感应援助",
+    "Desactiva tus avisos de peligro y tu petición de ayuda. Tus compañeros siempre pueden pedirte ayuda.": "关闭后不再收到自身危险提示，并隐藏求助选项。伙伴仍可随时向你求助。",
+    "Compartir dinero con el núcleo y la familia": "与核心帮派和家人共享资金",
+    "Cubre solo lo que falta para pagar. También se aplica a la familia durante la infancia.": "只补足差额。童年时期也适用于家人。",
+    "Precio total en euros. Se pedirá solo lo que falte.": "输入欧元总价。只会索取差额。",
+    "Pedir dinero para cubrir un gasto": "请求帮助支付开销",
+    "La invitación sigue disponible. No puedes viajar ahora.": "邀请仍然有效。你现在无法出发。",
+    "Aquí se guardan los viajes que te han ofrecido y las misiones aplazadas.": "在这里查看旅行邀请和推迟的任务。",
+    "Primero las invitaciones y después las ciudades, empezando por la tuya. Pulsa Intro para abrir un grupo.": "邀请在城市列表上方，你所在的城市排在各城市之首。按回车打开分组。"
+  }
+}

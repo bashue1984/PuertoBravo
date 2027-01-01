@@ -1,9 +1,11 @@
 """Menú de conversación con una persona de la calle, conocidos y opciones del modo IA."""
 import math
 
+from . import entrenamiento_nucleo as EN, telepatia_nucleo
 from .i18n import tr
+from . import modo_banda
 from . import identidad_hablada as IH
-from . import bromas_contactos, cartelera_artes, listin_papel as LP
+from . import bromas_contactos, cartelera_artes, listin_papel as LP, listin_nucleo
 from .charla import SITIOS, ficha, HOSTILES, sin_agresion
 from . import nucleo_estado, necesidades_npc, posesion_estado, seleccion_robo, romance_penal
 from .menus import EntradaTexto, Menu, Opcion
@@ -43,8 +45,8 @@ def llamar_nucleo(p, q):
             if motivo:
                 app.cerrar(menu)
             texto = motivo or p.responder(q, intencion)
-            if not motivo and intencion == "amistad":
-                menu.refrescar(False)
+            if not motivo:
+                telepatia_nucleo.recordar(p, q.nombre + ". " + texto)
             app.decir(texto, True)
         return hacer
 
@@ -53,8 +55,6 @@ def llamar_nucleo(p, q):
                Opcion(tr("Preguntar qué se cuenta"), decir("rumor")),
                Opcion(tr("Preguntar a qué se dedica"), decir("trabajo_npc")),
                Opcion(tr("Hacer un cumplido"), decir("cumplido"))]
-        if bromas_contactos.numero(p, q) is None:
-            ops.append(Opcion(tr("Pedirle el número y ser amigos"), decir("amistad")))
         return ops + [Opcion(tr("Colgar"), lambda: app.cerrar(menu))]
 
     menu = Menu(app, tr("Llamada del núcleo leal con {nombre}").format(nombre=q.nombre), opciones,
@@ -84,7 +84,9 @@ def conversar(p, q):
             extra = p.reaccion_tras(q, intencion, antes) if not q.hostil else ""         # a veces, además de contestar, hace algo
             if intencion == "amistad":
                 menu.refrescar(False)
-            app.decir(texto + (" " + extra if extra else ""), True)
+            mensaje = texto + (" " + extra if extra else "")
+            telepatia_nucleo.recordar(p, q.nombre + ". " + mensaje)
+            app.decir(mensaje, True)
             if q.estado in ("huye", "ataca", "sigue") or q.hostil:
                 app.cerrar(menu)
         return hacer
@@ -114,6 +116,7 @@ def conversar(p, q):
             if p.ia_disponible():
                 app.decir(tr("Espera un momento."), True)
             r = p.responder_libre(q, texto)
+            telepatia_nucleo.recordar(p, p.j.nombre + ". " + texto + " " + q.nombre + ". " + r)
             app.decir(r, True)
             if q.estado in ("huye", "ataca", "sigue") or q.hostil or q not in p.personas or q.tipo != "civil":
                 app.cerrar(menu)
@@ -206,7 +209,7 @@ def conversar(p, q):
                  Opcion(tr('Darle {precio} euros').format(precio=(p.precio('limosna', 10))), decir("limosna"), ayuda=tr("Sube la confianza y, la primera vez, tu prestigio entre los vecinos.")),
                  *([LP.clase(p, papel, presente_en_charla, lambda: menu)]
                    if papel and LP.nivel(papel) < 3 and LP.misma(p, papel) else []),
-                 (Opcion(LP.ficha(p, papel)) if papel and not LP.nivel(papel) else
+                 (Opcion(LP.ficha(p, papel)) if papel and not LP.nivel(papel) and not nucleo_estado.interlocutor(p, q) else
                   Opcion(tr("Llamar a {n}").format(n=f["nombre"]),
                          lambda: bromas_contactos.llamar(p, q, contacto, presente_en_charla),
                          ayuda=tr("Suena el móvil. Al colgar, si estáis juntos, podéis elegir una broma."))
@@ -223,7 +226,7 @@ def conversar(p, q):
         lista += tiempo_juntos.con_persona(p, lambda: menu, q, nombre=f["nombre"])
         lista += cartelera_artes.musico(p, q, f["nombre"], presente_en_charla)
         lista += menus_mente_vida.opciones_charla(p, q, lambda: app.cerrar(menu))
-        if not p.en_servidor and q.tipo != "aliado":
+        if not p.en_servidor and q.tipo != "aliado" and not modo_banda.nucleo(p):
             lista.append(Opcion(lambda: tr('Proponerle que se una a tu banda: prima de {prima_recluta} euros').format(prima_recluta=(p.prima_recluta())), reclutar,
                                 ayuda=tr("Necesitas un territorio y hueco en la banda. Además, que te tenga confianza, que tu nombre suene en la calle y que tenga carácter para ello: "
                                       "la gente mayor no se une nunca, ni quien te habla así: {lista}. El carácter se nota en cómo te habla al saludar. Si acepta, cobra la prima, se queda contigo con su nombre y pelea a tu lado como los demás de tu banda.").format(
@@ -237,7 +240,8 @@ def conversar(p, q):
             lista.append(Opcion(tr("Mostrar interés en una cita"), lambda: interes(False),
                                 ayuda=tr("Le dices que te gustaría quedar algún día. Puede salir bien o mal, según la confianza, tu ánimo y lo que busque la otra persona. Un no es un no.")))
         if disponibles and p.vida_sentimental() and p._interes_mutuo(f) and f.get("contacto_id") not in p.j.relaciones:
-            lista.append(Opcion(tr("Intercambiar números para una cita"), numero,
+            lista.append(Opcion(tr("Organizar citas en Vida social") if nucleo_estado.interlocutor(p, q)
+                                else tr("Intercambiar números para una cita"), numero,
                                 ayuda=tr("Si le interesas y te tiene algo de confianza, pasa a tu Vida social: desde ahí podéis quedar, y a veces te llamará para proponerte un plan.")))
         if disponibles and p.vida_sentimental() and f.get("contacto_id") in p.j.relaciones:
             lista.append(Opcion(tr("Abrir su ficha de Vida social"),
@@ -256,8 +260,8 @@ def conversar(p, q):
                     lista.append(Opcion(citas_entorno.propuesta(entorno),
                                         lambda: trato_universal._privado(p, q, presente, menu, entorno),
                                         ayuda=citas_entorno.ayuda()))
-                lista.append(Opcion(tr("Proponer pasar un rato juntos aquí"), proponer(False, actual=True),
-                                    ayuda=tr("Usa este lugar, sin viajar ni pagar un hotel. Ambos debéis ser adultos y estar presentes. Puede rechazar la propuesta y cualquiera puede parar.")))
+                lista.append(EN.invitacion(q, Opcion(tr("Proponer pasar un rato juntos aquí"), proponer(False, actual=True),
+                                    ayuda=tr("Usa este lugar, sin viajar ni pagar un hotel. Ambos debéis ser adultos y estar presentes. Puede rechazar la propuesta y cualquiera puede parar."))))
                 lista.append(Opcion(tr("Proponerle ir a tu casa"), proponer(False), ayuda=tr('Si no tienes casa en esta localidad, vais a un hotel por {precio} euros.').format(precio=(p.precio('hotel_cita', 70)))))
                 lista.append(Opcion(tr('Proponerle ir a un hotel: {precio} euros').format(precio=(p.precio('hotel_cita', 70))), proponer(True),
                                     ayuda=tr("Pagas tú la habitación, aunque tengas casa. Puede decir que no, según la confianza y lo que busque.")))
@@ -295,12 +299,17 @@ def conocidos(p, via="movil"):
         familia_origen.preparar(p)
         lista = []
         presentes = tiempo_juntos.presentes(p)
-        for k in reversed(CV.conocidos(p)):
+        agenda = CV.agenda(p) if via == "movil" else [(None, k) for k in reversed(CV.conocidos(p))]
+        for miembro, k in agenda:
+            if miembro and not (k and k.get("familia_id")):
+                lista.append(listin_nucleo.opcion(p, miembro, lambda: m))
+                if k is None or LP.nivel(k) < 3:
+                    continue
             if k.get("familia_id"):
                 lista += familia_origen.opciones_contacto(p, k, lambda: m)
                 lista += tiempo_juntos.con_contacto(p, lambda: m, k, presentes)
                 continue
-            if "epoca_listin" in k:
+            if not miembro and "epoca_listin" in k:
                 if motivo := LP.impedimento(p, k, via):
                     lista.append(Opcion(LP.ficha(p, k), ayuda=motivo))
                     continue
@@ -311,8 +320,9 @@ def conocidos(p, via="movil"):
                     if via == "movil" and LP.nivel(k) >= 2:
                         lista += conocidos_mas.opcion(p, k)
                     continue
-            amistad = int(k.get("amistad", 0))
-            lista.append(Opcion(tr('{nombre}, {oficio}, de {v}. Os conocisteis el día {dia}').format(nombre=(k['nombre']), oficio=(k['oficio']), v=(p.mapas[k['mapa']].nombre if k['mapa'] in p.mapas else tr('por ahí')), dia=(k['dia']))
+            if not miembro:
+                amistad = int(k.get("amistad", 0))
+                lista.append(Opcion(tr('{nombre}, {oficio}, de {v}. Os conocisteis el día {dia}').format(nombre=(k['nombre']), oficio=(k['oficio']), v=(p.mapas[k['mapa']].nombre if k['mapa'] in p.mapas else tr('por ahí')), dia=(k['dia']))
                                 + (tr('. Amistad {amistad} de 100').format(amistad=(amistad)) if amistad else ""),
                                 (lambda k=k: app.decir(p.llamar_conocido(k), True)), ayuda=tr("Intro para llamar. Cada día te cuenta una cosa.")))
             lista.append(Opcion(tr('Quedar con {nombre} para tomar algo').format(nombre=(k['nombre'])), (lambda k=k: encuentros.menu_quedar_conocido(p, k)),

@@ -279,7 +279,7 @@ def menu_buscar(app, registro):
 # ====================================================================== las opciones de juego de cada partida
 # Las que cambian las reglas del juego: viajan con la partida al guardarla y, al cargarla, se avisa si las de ahora son
 # otras o se ponen las suyas (Opciones, Partidas guardadas). Las de sonido, voz, orientación y teclas son de cada jugador.
-FOTO = ("dificultad", "velocidad_juego", "tiempo_extra", "reflejos_solos", "punteria", "pacifismo", "antichauvinismo", "invulnerable", "sin_policia", "fuego_amigo", "escolta_misiones", "ayuda_persecucion", "guardias_robo",
+FOTO = ("dificultad", "velocidad_juego", "tiempo_extra", "reflejos_solos", "punteria", "pacifismo", "antichauvinismo", "invulnerable", "sin_policia", "fuego_amigo", "entrenamiento_nucleo", "escolta_misiones", "ayuda_persecucion", "guardias_robo",
         "avisos_ayuda", "caidas_cotidianas", "intervencion_patrullas",
         "velocidad_edad", "discapacidades", "crisis_cotidianas", "influencias_hostiles", "brotes_ficticios", "brotes_delictivos",
         "comida_peligrosa", "compartir_nevera", "epoca_magia", "llaves_electronicas", "tecnologia_orbital", "viajeros_epocas", "prisiones_epocas", "ejecucion_fuga", "maltrato_prision", "epoca_orbita",

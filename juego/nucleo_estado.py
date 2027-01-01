@@ -6,7 +6,8 @@ COMPARTIDOS = frozenset((
     "sin_necesidades", "sin_suciedad", "reservas_fisicas", "municion_infinita",
     "armas_limpias", "herramientas_indestructibles", "sin_bano", "bano_recarga_auto",
     "explosivos_infinitos", "espiritu_letal", "sin_estres_peligro", "sin_estres_salud",
-    "sin_estres_delitos", "devolver_disparos", "robar_agresores",
+    "sin_estres_delitos", "sin_estres_policia", "sin_estres_relaciones", "sin_estres_crianza",
+    "sin_estres_facturas", "sin_estres_misiones", "sin_estres_pensamientos", "devolver_disparos", "robar_agresores",
     "eliminar_al_contacto", "alcance_mapa", "vehiculo_indestructible", "barcos_en_tierra", "combustible_infinito", "chaff_permanente",
 ))
 _ILIMITADOS = frozenset(("invencible", "sin_necesidades", "sin_suciedad", "reservas_fisicas"))

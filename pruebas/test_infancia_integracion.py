@@ -168,6 +168,7 @@ def test_inventario_elige_pies_y_cierra_los_menus_de_armas(robot):
     p.j.arma = "punos"
     robot.tecla(pygame.K_i)
     elegir(p.app, "Armas")
+    elegir(p.app, "Cuerpo a cuerpo")
     armas = p.app.pila[-1]
     assert any(o.texto.startswith("Combate sin armas") for o in armas.opciones)
     elegir(p.app, "Combate sin armas")

@@ -1,0 +1,16 @@
+{
+  "textos": {
+    "Enseñar a usar tecnología moderna en una lección": "Обучить работе с современной техникой за один урок",
+    "Practica con tu equipo. Un miembro del núcleo aprende las tres habilidades a la vez.": "Используйте свою технику. Член ядра банды освоит все три навыка сразу.",
+    "{nombre} aprende contigo a usar el móvil, el ordenador y los demás equipos en una sola lección.": "За один урок {nombre} учится у вас пользоваться телефоном, компьютером и другими устройствами.",
+    "Llama a tus conocidos y a todo tu núcleo leal, incluso desde otra época.": "Звоните знакомым и общайтесь со всем ядром банды, даже из другой эпохи.",
+    "{n} cruza el tiempo y se reúne contigo. Pulsa J para hablar.": "{n} перемещается во времени к вам. Нажмите J, чтобы поговорить.",
+    "Tu núcleo leal puede responder desde cualquier época. Puedes invitar a quienes estén libres para viajar.": "Члены ядра банды могут ответить из любой эпохи. Если кто-то свободен, пригласите его в свою эпоху.",
+    "{n} contesta. «Hola, ¿cómo estás?»": "{n} отвечает. «Привет, как дела?»",
+    "{n} te cuenta las novedades. {rumor}": "{n} рассказывает вам новости. {rumor}",
+    "Escucha las noticias del día.": "Послушайте сегодняшние новости.",
+    "Invitar a {n} a viajar a esta época": "Пригласить в эту эпоху. {n}",
+    "Viajará a tu lado con sus propias pertenencias.": "Приглашённый человек придёт к вам со своими вещами.",
+    "Organizar citas en Vida social": "Назначать свидания в меню «Общение»"
+  }
+}

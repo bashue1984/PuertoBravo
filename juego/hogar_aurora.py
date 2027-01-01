@@ -40,7 +40,8 @@ def _permiso(p, a):
     return (p.cfg["hogar_aurora"] and p.j.comunidad.nucleo.get("alianza_alienigena") is a
             and orbita._adulto(p) and not p.caida and not p.sis.posesion.vista_remota()
             and not p.rendido and not getattr(p, "capturado", False)
-            and (a.get("aurora", {}).get("aterrizaje") or _abordo(p, a)))
+            and (a.get("aurora", {}).get("aterrizaje") or a.get("aurora", {}).get("ofrecido") is True
+                 or _abordo(p, a)))
 
 
 def embarcar(p, a):
@@ -145,8 +146,8 @@ def _abrir(p, a):
             yield Opcion(tr("Distritos recuperados, {n} de cuatro. Quedan {r} enemigos.").format(n=n, r=r))
         else:
             yield Opcion(tr("Viajar a Aurora"), ir, ayuda=tr("Aterriza en el delta. Los encargos se conservan al volver a la nave."))
-            yield Opcion(tr("Seguir a bordo"), lambda: app.cerrar(plaza),
-                         ayuda=tr("Puedes aceptar más tarde desde Contacto alienígena a bordo de la nave."))
+            yield Opcion(tr("Seguir a bordo") if p.j.veh else tr("Ahora no"), lambda: app.cerrar(plaza),
+                         ayuda=tr("La invitación sigue en Misiones disponibles y en Contacto alienígena, incluso si cambias de vehículo o vas a pie."))
 
     intro = None if d.get("aterrizaje") else tr("Nuestra gente espera en órbita. ¿Nos ayudarás a despejar los cuatro distritos? "
                                                "Quedan corsarios humanos y alienígenas de la Flota Sable.")

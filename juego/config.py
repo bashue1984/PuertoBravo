@@ -168,6 +168,7 @@ POR_DEFECTO = {
     "minijuego_laboratorio": True,  # contenido para adultos: cada tanda del laboratorio se juega con el minijuego de oído; con no, sale al momento
     "busqueda_laboratorio": "relacionan",  # nunca | relacionan | siempre: si arde un laboratorio tuyo sin ti, cuándo te busca la policía (1.8.3)
     "multas": True,                # con poca búsqueda, al cogerte puedes pagar la multa o intentar un soborno
+    "entrenamiento_nucleo": True,
     "fuego_amigo": True,           # tus balas y tus explosivos hieren también a tu perro, a tus guardaespaldas y a tu banda
     "caos_peatones": True,         # puedes atacar a la gente de la calle (1.8.4, issue 92, caos.py)
     "caos_vehiculos": True,        # puedes golpear y destrozar vehículos de la calle (caos.py)

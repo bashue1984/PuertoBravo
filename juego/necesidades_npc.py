@@ -14,6 +14,7 @@ from . import comercio_catalogo, comercio_fauna, bano, cafeina, nevera_familiar,
 from .partida_local import local
 from . import estres_personas as EP, nucleo_estado as NE, nucleo_espiritu as NS
 from .entidades import Persona
+from . import apoyo_economico as AE
 from .i18n import tr
 from .necesidades import HAMBRE_POR_MINUTO, SUENO_POR_MINUTO, AJ
 from . import realismo
@@ -385,13 +386,14 @@ def _planear(p, q, destino=None, *, sin_ofertas=None):
         return False
     bolsillo = trucos_robo._bolsillo(p, q)
     dinero = max(0, int(_num(bolsillo.get("dinero"))))
+    presupuesto = dinero + AE.respaldo(p, q)
     firma = None
     if sin_ofertas is not None and destino is None:
         # Un cambio del reloj o de las existencias invalida también los fallos.
         if isinstance(sin_ofertas, _BusquedaSalto):
             sin_ofertas.preparar(p)
         comercio = getattr(p.sis, "comercio_local", None)
-        firma = (id(p.mundo), p.mundo.id, p.dia, p.reloj, necesidad, dinero,
+        firma = (id(p.mundo), p.mundo.id, p.dia, p.reloj, necesidad, dinero, presupuesto,
                  getattr(q, "necesidades_ayuda_dia", None), id(getattr(comercio, "datos", None)))
         if sin_ofertas.get(id(q)) == firma:
             q.necesidades_npc = {"espera": 15.0}
@@ -404,7 +406,7 @@ def _planear(p, q, destino=None, *, sin_ofertas=None):
             for oferta in ofertas:
                 if oferta.get("socorro") and (dinero > 0 or getattr(q, "necesidades_ayuda_dia", None) == p.dia):
                     continue
-                if oferta["precio"] <= dinero:
+                if oferta["precio"] <= presupuesto:
                     # Duchas completas preferidas a repetir indefinidamente un lavabo.
                     parcial = 150 if necesidad == "suciedad" and oferta.get("limpia", 0) < 100 else 0
                     # En una salida programada en coche, comprar una ración suficiente
@@ -413,7 +415,8 @@ def _planear(p, q, destino=None, *, sin_ofertas=None):
                         parcial = max(0., getattr(q, necesidad) - _num(oferta.get(necesidad)) - 45.)
                     if distancia is None:
                         distancia = q.dist(l.x, l.y)
-                    clave = (distancia + parcial, oferta["precio"], l.id)
+                    # Primero lo que puede permitirse sin ayuda, incluido el socorro gratuito.
+                    clave = (oferta["precio"] > dinero, distancia + parcial, oferta["precio"], l.id)
                     if mejor is None or clave < mejor[0]:
                         mejor = clave, l, oferta
     if mejor is None:
@@ -463,19 +466,15 @@ def _entrar(p, q):
         return True
     bolsillo = trucos_robo._bolsillo(p, q)
     precio = oferta["precio"]
-    if _num(bolsillo.get("dinero")) < precio:
-        interrumpir(p, q)
-        return False
     if oferta.get("comercio"):
         recibo = p.sis.comercio_local.comprar_npc(q, l, oferta)
         if not recibo["ok"]:
             interrumpir(p, q)
             return False
         a["recibo_comercio"] = recibo["recibo"]
-    else:
-        bolsillo["dinero"] = max(0, int(_num(bolsillo.get("dinero"))) - precio)
-        if hasattr(q, "dinero"):
-            q.dinero = max(0, int(_num(q.dinero)) - precio)
+    elif not AE.cobrar_npc(p, q, bolsillo, precio):
+        interrumpir(p, q)
+        return False
     comercio_fauna.guarnicion(p, l, oferta)
     a.update(fase="cuidado", restante=oferta["minutos"], pagado=precio)
     if oferta.get("socorro"):

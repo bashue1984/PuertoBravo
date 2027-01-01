@@ -42,7 +42,7 @@ from . import realismo_vehiculos, nucleo_combate as NC
 from types import SimpleNamespace
 from . import sistemas, astillero, vehiculo_ajustado, ajustes_vehiculo
 from . import foro_183c
-from . import tuneo
+from . import tuneo, vehiculos_inventario as VI
 from . import trucos_supervivencia as TS, progreso_protegido as PP
 from . import world_news, tienda_portatil, bano_reaccion
 from . import combustible, baterias_truco, alimentos_infinitos
@@ -805,11 +805,15 @@ class Trucos:
 
     def truco_entrar(self, *, eleccion=False):
         """La F con un vehículo fijado lejos: te sube a él. Devuelve True si se ha encargado."""
-        o = self.objetivo
-        if not isinstance(o, Vehiculo) or o.muerto or o is self.j.veh or o not in self.vehiculos:
-            gps = self.gps or {}
-            o = gps.get("sigue") or gps.get("cosa")
-        if not self.truco("entrar_en_cualquiera") or not isinstance(o, Vehiculo) or o.muerto or o is self.j.veh or o not in self.vehiculos:
+        if not self.truco("entrar_en_cualquiera"):
+            return False
+        expresa, o = seleccion_robo.vehiculo_para_f(self)
+        if not expresa:
+            o = self.objetivo
+            if not isinstance(o, Vehiculo) or o.muerto or o is self.j.veh or o not in self.vehiculos:
+                gps = self.gps or {}
+                o = gps.get("sigue") or gps.get("cosa")
+        if not isinstance(o, Vehiculo) or o.muerto or o.salud <= 0 or o is self.j.veh or o not in self.vehiculos:
             return False
         if eleccion and pasaje.elegir(self, o, lambda: self._tomar_mandos_remoto(o), remoto=True):
             return True
@@ -819,7 +823,7 @@ class Trucos:
         if self.sis.rutinas_vehiculos.rechazar(o, tomar_mandos=True):
             return True
         # La F a distancia también pide la llave o propone el turno antes de tocar el vehículo.
-        if self.sis.vehiculo_puerta.al_entrar(o):
+        if self.sis.vehiculo_puerta.al_entrar(o, remoto=True):
             return True
         pacifico = pacifismo.activo(self)
         autorizado = self._vehiculo_autorizado(o)
@@ -929,12 +933,14 @@ class Trucos:
     def actualizar_trucos(self, dt):
         if espiritu.observador(self):
             return
+        from . import trucos_mundo
         d = getattr(self.j, "trucos", None)
         if not d:
+            if self.objetos:
+                trucos_mundo._recoger(self)
             return
         if "todos_hechizos" in d.get("activos", ()) and not self.truco("todos_hechizos"):
             _retirar_hechizos_prestados(self)
-        from . import trucos_mundo
         trucos_mundo.paso(self, dt)
 
     def dia_trucos(self):
@@ -1410,13 +1416,18 @@ def _a_mejoras_al_maximo(p, t):
     if v.modelo.get("barco"):
         if not astillero.activo(p):
             raise _NoSePuede(tr("Los barcos se mejoran en el astillero, y está apagado en Opciones."))
-        if not p.ast_mio(v):
+        if getattr(v, "vehiculo_inventario", None) and p.es_mio(v):
+            cambiado = _barco_portatil(p, v)
+        elif p.ast_mio(v):
+            cambiado = _barco_al_maximo(p, v)
+        else:
             raise _NoSePuede(tr("Este barco no es tuyo: el astillero solo trabaja en los barcos que compras en una náutica."))
-        if not _barco_al_maximo(p, v):
+        if not cambiado:
             raise _NoSePuede(tr("{nombre} ya lleva todas las mejoras del astillero al máximo.").format(nombre=v.nombre))
         return tr("{nombre} lleva todas las mejoras del astillero al máximo. Se guardan con tu barco.").format(nombre=v.nombre)
     cambiado = _vivo_al_maximo(p, v) or v.salud < v.salud_max
     v.salud = v.salud_max
+    VI.sincronizar(p, v)
     suyo = ajustes_vehiculo.registrar(p, v)      # como en el taller: lo que mejoras es tuyo y no se pierde en la calle
     if suyo:
         v.robado = False
@@ -1429,9 +1440,12 @@ def _a_mejoras_al_maximo(p, t):
 def _vivo_al_maximo(p, v):
     """Un vehículo de la calle con todas las mejoras del taller que le valen al máximo. True si ha cambiado algo."""
     nuevas = tuneo.al_maximo(p, getattr(v, "_truco_modelo", None) or v.modelo, getattr(v, "mejoras", None))
-    if nuevas == dict(getattr(v, "mejoras", None) or {}):
+    faltaba = max(0.0, v.salud_max - v.salud)
+    ajustado = ajustes_vehiculo.al_maximo(v)
+    if not ajustado and nuevas == dict(getattr(v, "mejoras", None) or {}):
         return False
-    sistemas.poner(v, nuevas)                                   # la resistencia que da el blindaje se suma a la que tenía
+    sistemas.poner(v, nuevas)
+    v.salud = max(0.0, v.salud_max - faltaba)                    # conservar los daños al cambiar la base y el blindaje
     if v.canal and v is p.j.veh:                                # el escape nuevo se oye ya
         v.canal.volumen(0.42 * sistemas.factor_motor_volumen(v))
     return True
@@ -1461,17 +1475,61 @@ def _ficha_al_maximo(p, f):
         return False
     antes = dict(f.get("mejoras") or {})
     nuevas = tuneo.al_maximo(p, modelo, antes)
-    if nuevas == antes:
+    previo = vehiculo_ajustado.limpio(f.get("ajuste") or f.get("ajustes_truco"))
+    ajuste = dict(previo, **ajustes_vehiculo.maximos(dict(modelo, **previo)))
+    if nuevas == antes and ajuste == previo:
         return False
-    base = float(vehiculo_ajustado.limpio(f.get("ajuste") or f.get("ajustes_truco")).get("salud", modelo["salud"]))
-    maximo = lambda m: base * sistemas.factor_blindaje(SimpleNamespace(mejoras=m))      # noqa: E731
+    original = float(previo.get("salud", modelo["salud"])) * sistemas.factor_blindaje(SimpleNamespace(mejoras=antes))
+    maximo = float(ajuste.get("salud", modelo["salud"])) * sistemas.factor_blindaje(SimpleNamespace(mejoras=nuevas))
     try:
-        salud = float(f.get("salud", maximo(antes)))
+        salud = float(f.get("salud", original))
     except (TypeError, ValueError):
-        salud = maximo(antes)
-    f["mejoras"] = nuevas
-    f["salud"] = min(maximo(nuevas), salud + max(0.0, maximo(nuevas) - maximo(antes)))
+        salud = original
+    f.update(mejoras=nuevas, ajuste=ajuste, ajustes_truco=dict(ajuste), salud=min(maximo, salud + max(0.0, maximo - original)))
     return True
+
+
+def _barco_portatil(p, v):
+    b = getattr(v, "_barco_inventario", None) or {"modelo": v.vehiculo_inventario, "nombre": v.nombre}
+    v._barco_inventario = b
+    cambiado = _barco_al_maximo(p, v, b)
+    VI.sincronizar(p, v)
+    return cambiado
+
+
+def _inventario_al_maximo(p):
+    """Una vez por unidad, incluso prestada. La ficha de la que conduces se actualiza desde el vehículo."""
+    if not vehicle_conversion.local(p):
+        return
+    v = p.j.veh
+    for modelo, f in VI.registros(p).items():
+        if not isinstance(f, dict) or modelo not in p.modelos or not isinstance(f.get("datos"), dict):
+            continue
+        mo, d = p.modelos[modelo], f["datos"]
+        barco = mo.get("barco")
+        if barco and not astillero.activo(p):
+            continue
+        if getattr(v, "vehiculo_inventario", None) == modelo:
+            if barco:
+                yield _barco_portatil(p, v)
+            else:
+                cambiado = _vivo_al_maximo(p, v)
+                VI.sincronizar(p, v)
+                yield cambiado
+            continue
+        if barco:
+            b = d.setdefault("barco", {"modelo": modelo, "nombre": f["nombre"]})
+            cambiado = _barco_al_maximo(p, b=b)
+        else:
+            cambiado = _ficha_al_maximo(p, d)
+        if cambiado:
+            base = vehiculo_ajustado.limpio(d.get("ajuste") or d.get("ajustes_truco")).get("salud", mo["salud"])
+            equipo = SimpleNamespace(mejoras=d.get("mejoras") or {}, mejoras_barco=(d.get("barco") or {}).get("astillero"))
+            maximo = float(base) * sistemas.factor_blindaje(equipo)
+            if barco:
+                d["salud"] = b["salud"] = min(maximo, f["salud"] + max(0.0, maximo - f["salud_max"]))
+            f.update(salud=d["salud"], salud_max=maximo)
+        yield cambiado
 
 
 def _a_mejoras_al_maximo_todos(p, t):
@@ -1480,6 +1538,9 @@ def _a_mejoras_al_maximo_todos(p, t):
     for v in p.mis_vivos():                                     # en la calle de esta localidad, también el que llevas
         hay += 1
         cambiados += _vivo_al_maximo(p, v)
+    for cambiado in _inventario_al_maximo(p):
+        hay += 1
+        cambiados += cambiado
     fichas = list(p.mis_lejos) + [f for g in j.garajes.values() for f in g]
     fichas += [f for h in (getattr(j, "hangares", None) or {}).values() if isinstance(h, dict) for f in h.get("naves") or []]
     for f in fichas:
@@ -1501,7 +1562,7 @@ def _a_mejoras_al_maximo_todos(p, t):
         raise _NoSePuede(tr("Todos tus vehículos llevan ya todas las mejoras al máximo."))
     if cambiados == 1:
         return tr("Un vehículo tuyo lleva ahora todas las mejoras al máximo, y se guarda así con la partida.")
-    return tr("{n} vehículos tuyos llevan ahora todas las mejoras al máximo, estén en la calle, en un garaje, en un hangar o amarrados. Se guardan así con la partida.").format(n=cambiados)
+    return tr("{n} vehículos tuyos llevan ahora todas las mejoras al máximo. Se incluyen los del inventario, aunque los hayas prestado. Los cambios se guardan con la partida.").format(n=cambiados)
 
 
 def _a_hacer_mio(p, t):
@@ -1509,7 +1570,7 @@ def _a_hacer_mio(p, t):
     if v is None:
         raise _NoSePuede(tr("Súbete a un vehículo o fíjalo con la Q."))
     if getattr(v, "vehiculo_inventario", None):
-        raise _NoSePuede(p.motivo_ajeno(v))
+        raise _NoSePuede(tr("Ese vehículo ya es tuyo.") if p.es_mio(v) else p.motivo_ajeno(v))
     if p.sis.rutinas_vehiculos.protegido(v):
         raise _NoSePuede(tr("Ese vehículo pertenece a alguien de tu núcleo. No puedes tomar sus pertenencias."))
     if v is not p.j.veh and NC.blanco_protegido(p, v):

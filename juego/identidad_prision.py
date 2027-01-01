@@ -1,7 +1,15 @@
 """El expediente de Monteferro sigue a cada persona aunque cambie de apodo o de banda."""
+import copy
 import random
 
 from . import gente as G, nucleo_estado as NE
+
+
+def perfil_guardia(ficha):
+    """Conservar los vínculos al cambiar de escenario, sin copiar el puesto ni la plantilla."""
+    campos = ("disponible", "le_atraen", "interes", "ofendido", "calabazas", "solo_amigos", "caracter",
+              "quiere_casarse", "acepta_otras_bodas", "parentesco", "quiere_jubilarse")
+    return {k: copy.deepcopy(ficha[k]) for k in campos if k in ficha}
 
 
 def ficha_ingreso(p, ident):
@@ -122,16 +130,18 @@ def escolta_voluntaria(p, q):
     return bool(r and r.get("prision_id") and expediente(p, r["prision_id"]).get("decision_guardia") == "fuera")
 
 
-def acompanar_salida(p):
+def acompanar_salida(p, *, solo=None):
     """Al salir, el guardia pasa a la escolta sin ocupar una plaza en la banda."""
     if not NE.local(p) or getattr(p, "_combate_interior", None) is not None:
         return
     # Las relaciones del módulo también consultan estas identidades.
-    from . import charla, necesidades_npc as N, romance_penal
+    from . import charla, necesidades_npc as N, romance_penal, visita_guardia
     for f in p.datos.get("prision_prologo", ()):
         if not f.get("guardia") or f.get("accion"):
             continue
         ident = f["id"]
+        if solo and solo != ident:
+            continue
         r = expediente(p, ident)
         if r.get("decision_guardia") != "sale" or not disponible(p, ident):
             continue
@@ -141,6 +151,10 @@ def acompanar_salida(p):
                 or any(NE.ficha(p, a) is miembro for a in N.actores(p))):
             continue
         q = p.crear_aliado()
+        if solo:
+            # La invitación por teléfono promete J inmediato. Al lado de una
+            # valla, punto_libre puede colocar a la visita demasiado lejos.
+            q.x, q.y = p.pos()
         N.cargar_persona(q, r.pop("fisico", {}))
         q.necesidades_lugar = q.necesidades_mapa = None
         q.necesidades_npc = {}
@@ -164,6 +178,10 @@ def acompanar_salida(p):
         elif contacto is None and relacion.get("vinculo_penal") == "amor":
             romance_penal.contacto_salida(p, q, pid, relacion)
         r["decision_guardia"] = "fuera"
+    if not solo:
+        # La salida también funciona con el reloj detenido. Una visita concreta
+        # vuelve a entrar por solo=ident y nunca despacha otra invitación.
+        visita_guardia.relevo(p, 0)
 
 
 def ficha(p, x):

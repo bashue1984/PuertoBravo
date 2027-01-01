@@ -60,7 +60,8 @@ def test_ayuntamiento_con_alcalde_real(robot):
         assert "Proponer un encuentro privado" not in opciones(robot)
         _elegir(robot, "Coquetear")
         assert f["interes"]
-        _elegir(robot, "Intercambiar números para una cita")
+        assert "Intercambiar números para una cita" not in opciones(robot)
+        _elegir(robot, "Organizar citas en Vida social")
         pid = f["contacto_id"]
         assert p.persona_social(pid)["nombre"] == a["nombre"]
         assert nucleo_estado.contacto(p, pid)

@@ -1,0 +1,9 @@
+{
+  "textos": {
+    "Oyes a {voz} en tu mente. «Recuerda invitar a {nombre} al núcleo. Compartir una comida ayuda a ganar confianza. La decisión de unirse es suya».": "你在心中听到了{voz}的声音。“记得邀请{nombre}加入核心帮派。一起吃饭能增进信任。是否加入由对方决定。”",
+    "¿Quieres seguir con la propuesta?": "要继续吗？",
+    "Continuar con {nombre}": "与{nombre}继续",
+    "Continuar con la propuesta sin invitar a nadie al núcleo.": "直接继续，不邀请任何人加入核心帮派。",
+    "Volver sin continuar. Puedes compartir una comida o invitar a esta persona en otro momento.": "返回。你们可以改天一起吃饭，也可以以后再邀请对方。"
+  }
+}

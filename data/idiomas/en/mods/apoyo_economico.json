@@ -1,0 +1,6 @@
+{
+  "textos": {
+    "{nombre} te ayuda con {importe}.": "{nombre} gives you {importe} to cover the shortfall.",
+    "Ya tienes suficiente dinero entre el efectivo y el banco.": "You already have enough cash and money in the bank to cover this."
+  }
+}

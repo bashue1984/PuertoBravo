@@ -1,0 +1,21 @@
+{
+  "textos": {
+    "Aún no hay miembros.": "Пока нет участников.",
+    "Base del núcleo leal. {nombre}": "База ядра банды. {nombre}",
+    "Consulta el núcleo leal y llama a sus miembros.": "Проверь состав ядра банды и позвони её участникам.",
+    "Convertir esta base en sede del núcleo leal. {e} euros cada medianoche": "Сделать эту базу штабом ядра банды. Каждую полночь взимается {e} евро.",
+    "El núcleo conserva esta sede al cambiar de banda. Puedes designarla como base militar. El mantenimiento del edificio se paga aparte.": "При смене банды эта база останется у ядра банды. Её можно сделать военной базой. Содержание здания оплачивается отдельно.",
+    "Fiesta del núcleo. Una por semana. La música puede atraer a la policía.": "Вечеринка ядра банды раз в неделю. Музыка может привлечь полицию.",
+    "Hacer de este sitio una sede del núcleo leal": "Сделать это место базой ядра банды",
+    "Ocupar esta base sin combatir para el núcleo leal. {e} euros cada medianoche": "Занять эту базу без боя для ядра банды. Каждую полночь взимается {e} евро.",
+    "Una sede de tu núcleo leal.": "База твоего ядра банды.",
+    "{tipo}, en {barrio}. Núcleo sin límite de miembros. Aguante de la puerta: {r} de {m}. Vigilantes: {v}.": "{tipo}, район {barrio}. В ядре банды нет ограничения на число участников. Прочность двери {r} из {m}. Охранников на посту, {v}.",
+    "Bases del núcleo leal, {n}. Sin límite de miembros.": "Баз ядра банды, {n}. Число участников не ограничено.",
+    "{sede}. Bases del núcleo de este tipo, {n}. Compra por {e} euros. Mantenimiento de {c} euros cada medianoche.": "{sede}. У ядра банды таких баз, {n}. Купить за {e} евро. Содержание стоит {c} евро каждую полночь.",
+    "Núcleo leal": "Ядро банды",
+    "Para comprar bases del núcleo, activa las sedes en el mapa.": "Включи базы на карте, чтобы покупать их для ядра банды.",
+    "Metes {n} euros en la caja. Ahora hay {k}.": "Ты кладёшь в кассу {n} евро. Теперь там {k}.",
+    "Hay {n} euros. Llevas {d}. El mantenimiento de todas las sedes cuesta {s} euros cada medianoche.": "В кассе {n} евро. У тебя с собой {d}. Каждую полночь содержание всех баз стоит {s} евро.",
+    "Pulsa Intro para usar la sede como escondite o dejar de hacerlo.": "Нажми Enter, чтобы начать или прекратить использовать базу как укрытие."
+  }
+}

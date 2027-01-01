@@ -51,6 +51,7 @@ def test_i_categorias_y_arma_real_con_trucos_apagados_preservan_el_vehiculo(robo
     robot.tecla(pygame.K_ESCAPE)
     assert robot.app.pila[-1] is m
     _elegir(robot, "Armas")
+    _elegir(robot, "A distancia")
     _elegir(robot, p.armas_d["pistola"]["nombre"])
     assert p.j.arma == "pistola" and robot.app.pila[-1] is p
     assert antes == (p.pos(), p.j.veh, getattr(v, "alt", None), getattr(v, "fase", None))
@@ -79,9 +80,11 @@ def test_i_en_travesia_vuelve_al_mismo_vuelo_sin_aterrizar_ni_perder_destino(rob
     robot.frames(8)
     if mando:
         md.elegir("Armas")
+        md.elegir("A distancia")
         md.elegir(p.armas_d["pistola"]["nombre"])
     else:
         _elegir(robot, "Armas")
+        _elegir(robot, "A distancia")
         _elegir(robot, p.armas_d["pistola"]["nombre"])
     assert robot.app.pila[-1] is c and not c.hecho and p.j.arma == "pistola"
     assert antes == (c.alt, c.km_hechos, c.t_vuelo, p.pos(), p.j.veh)
@@ -104,10 +107,12 @@ def test_inventario_en_cabina_conserva_servicio_y_tiene_acceso_por_mando(robot, 
         md.pulsar("b")
         md.elegir("Inventario")
         md.elegir("Armas")
+        md.elegir("A distancia")
         md.elegir(p.armas_d["pistola"]["nombre"])
     else:
         robot.tecla(pygame.K_i)
         _elegir(robot, "Armas")
+        _elegir(robot, "A distancia")
         _elegir(robot, p.armas_d["pistola"]["nombre"])
     while robot.app.pila[-1] is not c:
         robot.tecla(pygame.K_ESCAPE)
@@ -193,7 +198,7 @@ def test_i_tienda_directa_descansa_y_guarda_el_armario_real_aun_con_interruptore
     assert robot.app.pila[-1].titulo == "Tu tienda de campaña"
 
 
-@pytest.mark.parametrize("limite", ["sin_tienda", "vehiculo", "mar", "busqueda", "amigos", "servidor", "enlace"])
+@pytest.mark.parametrize("limite", ["sin_tienda", "vehiculo", "mar", "amigos", "servidor", "enlace"])
 def test_i_tienda_no_otorga_objeto_ni_elude_restricciones(robot, monkeypatch, limite):
     p = _partida(robot, trucos=False)
     _calle_despejada(p)
@@ -204,8 +209,6 @@ def test_i_tienda_no_otorga_objeto_ni_elude_restricciones(robot, monkeypatch, li
     elif limite == "mar":
         x, y = p.mapas["mar"].punto_libre(800, 1200)
         p.cambiar_mapa("mar", x, y, 0)
-    elif limite == "busqueda":
-        p.j.estrellas = 1
     elif limite == "amigos":
         monkeypatch.setattr(p, "online_activo", lambda: True)
     elif limite == "servidor":
@@ -218,6 +221,31 @@ def test_i_tienda_no_otorga_objeto_ni_elude_restricciones(robot, monkeypatch, li
     _elegir(robot, "Tienda de campaña")
     assert robot.app.pila[-1] is m and m.titulo == "Inventario"
     assert antes == (p.reloj, p.j.salud, p.pos(), p.j.veh, p.tru()["tienda"])
+
+
+@pytest.mark.parametrize("nivel", [1, 5])
+def test_i_tienda_con_busqueda_aseo_y_armario_sin_dormir_ni_guardar(robot, nivel):
+    p = _partida(robot, trucos=False, vida_realista=True)
+    _calle_despejada(p)
+    p.tru()["tienda"] = True
+    p.j.estrellas, p.j.suciedad, p.j.salud = nivel, 100, 40
+    assert p.sucio() and not p.truco("sin_suciedad")
+    antes = (p.reloj, p.j.salud, p.pos(), p.j.estrellas)
+    robot.tecla(pygame.K_i)
+    _elegir(robot, "Tienda de campaña")
+    m = robot.app.pila[-1]
+    assert m.titulo == "Tu tienda de campaña" and p.sucio()
+    assert not {"Descansar", "Guardar la partida"} & {o.texto for o in m.opciones}
+    _elegir(robot, "Ducharte")
+    assert p.j.suciedad == 0 and not p.truco("sin_suciedad")
+    _elegir(robot, "El armario de la tienda")
+    p.j.dinero = 89
+    _elegir(robot, "Guardar todo el dinero")
+    assert p.almacen("tienda_trucos")["dinero"] == 89
+    robot.tecla(pygame.K_ESCAPE)
+    _elegir(robot, "Recoger la tienda")
+    assert robot.app.pila[-1].titulo == "Inventario"
+    assert antes == (p.reloj, p.j.salud, p.pos(), p.j.estrellas)
 
 
 def test_i_mochila_suelta_objeto_real_y_el_movil_abre_las_mismas_categorias(robot):
@@ -259,6 +287,7 @@ def test_todas_las_armas_incluye_arsenal_local_cargado_y_seleccionable(robot):
         assert municion["reserva"] >= 200 if a["tipo"] in ("fuego", "explosivo") else municion["reserva"] == 0
         robot.tecla(pygame.K_i)
         _elegir(robot, "Armas")
+        _elegir(robot, "Fuego y explosivos")
         _elegir(robot, a["nombre"])
         assert p.j.arma == ident and robot.app.pila[-1] is p
     assert p.j.dinero == dinero and p.tru()["activos"] == opciones

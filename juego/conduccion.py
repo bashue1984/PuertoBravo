@@ -24,7 +24,7 @@ from . import agua_libre, botin_vehiculos, vehiculos_inventario, acompanantes_co
 from . import realismo_vehiculos as RV
 from . import misiones_captura
 from . import foro_183c
-from . import trucos_robo
+from . import trucos_robo, seleccion_robo
 from . import ferrocarril
 from . import air_services
 from . import trucos_mundo
@@ -410,18 +410,24 @@ class Conduccion:
             self.decir(tr("Dejas de forzar la cerradura."), True)
             return
         cerca = [v for v in self.vehiculos if not v.muerto and v.dist(j.x, j.y) <= 5.5 and not getattr(v, "volando", False)]
-        if ferrocarril.robar_cercano(self, min((v.dist(j.x, j.y) for v in cerca), default=None), eleccion=eleccion):
+        expresa, manual = seleccion_robo.vehiculo_para_f(self)
+        if ((manual is not None and (manual not in cerca or manual.salud <= 0))
+                or (expresa and manual is None and seleccion_robo.vehiculo_perdido(self))):
+            self.decir(tr("Esa plaza ya no está disponible."), True)
+            return
+        if manual is None and ferrocarril.robar_cercano(self, min((v.dist(j.x, j.y) for v in cerca), default=None), eleccion=eleccion):
             return
         if not cerca:
             if asiento and puesto_fijo.entrar(self):
                 return
             self.decir(tr("No hay ningún vehículo a tu lado. Usa el radar con Tabulador para encontrar uno."), True)
             return
-        # Si con el radar (Tabulador) has dejado elegido un vehículo que está al alcance, la F sube a ese y no a otro;
-        # pero si al lado está el vehículo de la misión, una elección del radar que no es él no le gana.
-        elegido = self.radar_lista[self.radar_idx][3] if 0 <= self.radar_idx < len(self.radar_lista) else None
+        # Sin una orden nueva, se conserva la prioridad de la misión y el radar anterior.
+        elegido = self.radar_lista[self.radar_idx][3] if not expresa and 0 <= self.radar_idx < len(self.radar_lista) else None
         de_mision = [v for v in cerca if v.tag == "mision"]
-        if isinstance(elegido, Vehiculo) and any(v is elegido for v in cerca) and (not de_mision or any(v is elegido for v in de_mision)):
+        if manual is not None:
+            v = manual
+        elif isinstance(elegido, Vehiculo) and any(v is elegido for v in cerca) and (not de_mision or any(v is elegido for v in de_mision)):
             v = elegido
         else:
             v = min(cerca, key=lambda v: (v.tag != "mision", not self._tuyo_para_subir(v), v.dist(j.x, j.y)))
@@ -472,7 +478,7 @@ class Conduccion:
                 return pacifismo.avisar(self)
             v.cerrado = False
             return self._subir(v, False)
-        if not chofer and self.sis.novatos.preguntar_robo(v, self._entrar_salir):
+        if not chofer and self.sis.novatos.preguntar_robo(v, lambda: self.sis.vehiculo_puerta.confirmar(v)):
             return
         if v.ocupado and (v.ia in ("trafico", "huida", "rutina") or getattr(v, "_conductor_robo", None)):
             if abs(v.vel) > 6:

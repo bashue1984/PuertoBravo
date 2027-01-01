@@ -35,6 +35,7 @@ def test_compra_normal_repuesto_inventario_y_guardado_sin_activar_trucos(robot, 
     p.j.arma = "punos"
     robot.tecla(pygame.K_i)
     _elegir(robot, "Armas")
+    _elegir(robot, "Vigilancia")
     m = robot.app.pila[-1]
     fila = next(o for o in m.opciones if o.texto.startswith(A.ARMA["nombre"]))
     assert "dispositivo" in fila.texto and "disparos" not in fila.texto

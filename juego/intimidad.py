@@ -5,6 +5,7 @@ Todo se cuenta de forma sensual pero sin escenas explícitas: el juego describe 
 lo que cambia después, y deja el resto a la imaginación. Todas las personas son adultas y siempre
 pueden decir que no; un no se respeta y no hay ninguna opción para forzar a nadie.
 """
+from .aviso_encuentro import Aviso
 from .i18n import tr
 from . import citas_entorno, consumibles
 import random
@@ -131,6 +132,8 @@ class Intimidad:
         self._trato(f, 6)
         self.cambiar_animo(2)
         f["interes"] = True
+        if NE.interlocutor(self, q):
+            return tr("{n}: Me encantaría quedar contigo algún día.").format(n=n)
         return AJ.frase("frases_interes_si", n=n)
 
     def _interes_mutuo(self, f):
@@ -171,7 +174,8 @@ class Intimidad:
         if f.get("apuro_id"):
             vinculos_encuentros.anotar(self, pers, f["apuro_id"])
         self.son("movil", cat="interfaz", vol=0.5)
-        self.decir(AJ.frase("frases_numero_si", n=pers["nombre"]), True)
+        self.decir(tr("Vida social con {n}").format(n=pers["nombre"]) if miembro
+                   else AJ.frase("frases_numero_si", n=pers["nombre"]), True)
         return True
 
     def puede_proponer(self, q):
@@ -203,7 +207,8 @@ class Intimidad:
             self._trato(f, -4)
             return False
         if f["confianza"] + random.uniform(-10, 20) < 45:
-            self.decir(tr('{n}: Hoy no. Pero quédate con mi número.').format(n=(n)), True)
+            self.decir(f"{n}: " + tr("Hoy no.") if NE.interlocutor(self, q)
+                       else tr('{n}: Hoy no. Pero quédate con mi número.').format(n=n), True)
             return False
         from .noches import casa_para_la_noche
         from .mudanza import es_hogar
@@ -229,6 +234,7 @@ class Intimidad:
                 return False
             return True
 
+        aviso = Aviso(self, n, getattr(q, "_vida_social_id", None) or f.get("contacto_id"), q)
         testigo = None
 
         def en_casa(pid):
@@ -253,7 +259,7 @@ class Intimidad:
                 self.cambiar_reputacion(1)
                 if amistades.miembro_nucleo(self, j.pareja):
                     pid = getattr(q, "_vida_social_id", None) or f.get("contacto_id")
-                    if not NE.interlocutor(self, q):
+                    if not NE.interlocutor(self, q) and not aviso.sustituye_aviso_posterior():
                         if j.pareja == testigo:
                             pareja_se_entera.descubrir(self, {"pid": pid, "tipo": "aventura", "quien": n}, "en_casa")
                         else:
@@ -267,9 +273,12 @@ class Intimidad:
                 return False
             return True
 
-        if higiene_citas.ofrecer(self, q, n, valido, continuar, reservar=reservar):
-            return True
-        return reservar() and continuar()
+        def preparar():
+            if higiene_citas.ofrecer(self, q, n, valido, continuar, reservar=reservar):
+                return True
+            return reservar() and continuar()
+
+        return aviso.preguntar(lambda: valido() and preparar()) or preparar()
 
     # --------------------------------------------------------- encuentros
     def _proteccion(self, desconocido):

@@ -27,7 +27,7 @@ Calder, 1929), durante una misión o en la cárcel; nunca dos a la vez y con dí
 Todo el contenido (números, frases, motivos, avisos, sitios de entrega y escondites) está en
 data/datos/familia_peligro.json (secciones familia_peligro y avisos_familia), que un mod puede cambiar con el editor.
 """
-from . import contenido
+from . import contenido, nucleo_lealtad as NL
 from .i18n import tr
 import math
 import random
@@ -590,7 +590,7 @@ class FamiliaPeligro:
         f = self.fp_guardian()
         if f is not None:
             leal = int(f.get("lealtad", 50))
-            if leal < AJ("vende_lealtad") and random.random() * 100 < AJ("vende_prob"):
+            if not NL.sin_presion(self, f) and leal < AJ("vende_lealtad") and random.random() * 100 < AJ("vende_prob"):
                 d["guardian"] = None
                 self.banda_echar(f["id"])
                 self.decir(AJ.frase("frases_vendido", guardian=f["n"], quien=quien))
@@ -1058,6 +1058,8 @@ class FamiliaPeligro:
         d = self.fp()
         d["guardian"] = f["id"]
         self.son("fp_proteger", cat="interfaz")
+        if NL.sin_presion(self, f):
+            return tr("{n} protege tu casa").format(n=f["n"])
         return AJ.frase("frases_proteger", guardian=f["n"], euros=AJ.entero("proteger_euros"))
 
     def fp_dejar_proteger(self):
@@ -1067,7 +1069,7 @@ class FamiliaPeligro:
 
     def _fp_guardian_dia(self):
         f = self.fp_guardian()
-        if f is None:
+        if f is None or NL.sin_presion(self, f):
             return
         e = AJ.entero("proteger_euros")
         if e <= 0:

@@ -17,6 +17,7 @@ def test_armas_comparten_reservas_y_no_confirman_solamente_al_elegir(robot):
     p.sis.silvicultura.st().productos["aguarras"] = 1
     p.teletransportar(*ER.punto(p, "selva"))
     menus_juego.menu_armas(p)
+    elegir(robot, "Fuego y explosivos")
     elegir(robot, "Bidón de gasolina, reservas para el fuego, 1")
     assert any("Marcado" in o.texto for o in p.app.pila[-1].opciones)
     robot.tecla(pygame.K_ESCAPE)
@@ -26,7 +27,7 @@ def test_armas_comparten_reservas_y_no_confirman_solamente_al_elegir(robot):
     elegir(robot, "Confirmar fuego combinado")
     assert p.vc_fuegos[-1]["intensidad"] == 3 and p.j.objetos["bidon"] == 1
     assert p.j.sustancias["alcohol"] == p.sis.silvicultura.st().productos["aguarras"] == 0
-    assert p.app.pila[-1].titulo == "Tus armas"
+    assert p.app.pila[-1].titulo == "Fuego y explosivos"
     assert not any(o.texto.startswith("Aguarrás") for o in p.app.pila[-1].opciones)
 
 

@@ -14,7 +14,8 @@ def _conducir(robot, modelo):
     _coche(p, modelo)
     _guardar(robot)
     v = _montar(robot)
-    assert v.vehiculo_inventario == modelo and not p.es_mio(v)
+    assert v.vehiculo_inventario == modelo and p.es_mio(v)
+    assert not v.mio and not p.mis_vivos()
     return p, v
 
 

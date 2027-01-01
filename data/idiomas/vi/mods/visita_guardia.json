@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "{n} se despide y vuelve a Monteferro para empezar su turno.": "{n} tạm biệt bạn và quay về Monteferro để bắt đầu ca trực.",
+    "Cuando acabe el turno, llama desde la calle y a pie. Volverá a su puesto a las {hora}:00.": "Khi hết ca, hãy ra đường và gọi lúc đi bộ. Ca trực tiếp theo bắt đầu lúc {hora}:00.",
+    "{n} está a tu lado hasta las {hora}:00. Pulsa J para hablar.": "{n} sẽ ở bên bạn đến {hora}:00. Nhấn J để trò chuyện.",
+    "{n} dice: «Gracias. Me gusta mi trabajo. Podemos vernos fuera de servicio».": "{n} nói: “Cảm ơn. Tôi thích công việc của mình. Mình có thể gặp nhau ngoài giờ trực.”",
+    "{n} dice: «Ya tengo para vivir. Me jubilo y me quedo contigo».": "{n} nói: “Tôi đã có đủ tiền để sống. Tôi sẽ nghỉ hưu và ở bên bạn.”",
+    "De visita hasta las {hora}:00": "Đến chơi tới {hora}:00",
+    "De servicio hasta las {hora}:00": "Đang trực đến {hora}:00",
+    "Invitar a pasar el rato hasta las {hora}:00": "Mời đến chơi tới {hora}:00",
+    "Proponer la jubilación": "Gợi ý nghỉ hưu",
+    "Ya tiene dinero suficiente para jubilarse. La decisión es suya.": "Người ấy đã có đủ tiền để nghỉ hưu và sẽ tự quyết định."
+  }
+}

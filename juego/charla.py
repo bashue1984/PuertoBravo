@@ -9,7 +9,7 @@ de internet) junto con la ficha de la persona, y la respuesta es libre. Sin eso,
 sin conexión: las intenciones de este archivo y la base de respuestas por temas de respuestas.py.
 """
 from .i18n import tr
-from . import listin_papel
+from . import listin_papel, mensajes_pareja
 from . import alivio_actividades as AA
 import json
 import math
@@ -361,7 +361,7 @@ class Charla:
             AA.terminar(self, alivio)
             return tr('Le das {precio} euros. {nombre}: ').format(precio=(self.precio('limosna', 10)), nombre=(nombre)) + random.choice([tr("Gracias, de verdad. No hay mucha gente así."), tr("No hacía falta, pero gracias."), tr("Que te lo paguen con salud.")])
         if intencion == "amistad":
-            if CV.de_persona(self, q) is not None:
+            if nucleo_estado.interlocutor(self, q) or CV.de_persona(self, q) is not None:
                 return tr('{nombre}: Si ya tienes mi número. Llámame cuando quieras.').format(nombre=(nombre))
             if f["confianza"] < 30:
                 return tr('{nombre}: Bueno, ya nos iremos viendo. Aún no te conozco tanto.').format(nombre=(nombre))
@@ -445,6 +445,8 @@ class Charla:
             return tr("Esta persona ha fallecido.")
         if motivo := listin_papel.impedimento(self, k, via):
             return motivo
+        if respuesta := mensajes_pareja.responder(self, k.get("social_id")):
+            return respuesta
         if k.get("ultimo") == self.dia:
             return tr('{nombre} ya te ha contado hoy todo lo que sabía.').format(nombre=(k['nombre']))
         alivio = AA.preparar(self)

@@ -4,6 +4,7 @@ from contextvars import ContextVar
 from . import conservacion_urbana as CU, estado_redes as ER, industrias as I, menus_infancia
 from .cesta_compras import CestaCompras, MAXIMO_UNIDADES
 from .formato import euros
+from . import apoyo_economico as AE
 from .i18n import tr
 from .menus import Menu
 
@@ -66,6 +67,8 @@ def excursion(s):
     total = _coste(p, pedido, precios)
     if total is None:
         return _agotado()
+    if p.j.dinero < total:
+        AE.completar(p, total)
     falta = max(0, total - p.j.dinero)
     if falta and not (s.avanzando or s.datos.get("inicio_prision")):
         return tr("Te falta dinero para esta cesta.")
@@ -118,7 +121,7 @@ def abrir(s, ficha, menu):
         if total is None:
             p.decir(_agotado(), True)
             return False
-        if p.j.dinero < total and not datos.get("inicio_prision"):
+        if not datos.get("inicio_prision") and not AE.alcanza(p, total):
             p.decir(tr("Te falta dinero para esta cesta."), True)
             return False
         marca = _COMPRA.set((s, pedido, precios, vigente))

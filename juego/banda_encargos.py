@@ -21,7 +21,8 @@ están en data/datos/foro_banda.json (secciones banda_encargos y encargos_banda)
 from . import pacifismo
 import random
 
-from . import contenido, gente
+from . import contenido, gente, modo_banda, nucleo_lealtad as NL
+from . import nucleo_baja as NM, nucleo_banda as NB
 from .ajustes import Ajustes
 from .formato import euros
 from .i18n import tr
@@ -186,7 +187,8 @@ class BandaEncargos(Subsistema):
         return sum(1 for h in self.j.banda_encargos.historial if isinstance(h, dict) and str(h.get("id")) == str(f["id"]))
 
     def desplazado(self, f):
-        return int(self.j.banda_encargos.desplazados.get(str(f["id"]), 0) or 0) > 0
+        return (not NL.sin_presion(self.p, f)
+                and int(self.j.banda_encargos.desplazados.get(str(f["id"]), 0) or 0) > 0)
 
     def fuera(self):
         return [x for x in self.j.banda_encargos.fuera if isinstance(x, dict)]
@@ -206,7 +208,7 @@ class BandaEncargos(Subsistema):
         falta = max(0.0, (e["dificultad"] - 1) * AJ("exp_por_dificultad") - x)
         pct = e["exito"] + (float(f.get(e["atributo"], 50)) - 50) * AJ("atributo_peso") / 100.0
         pct += min(AJ("exp_bono_max"), x * AJ("exp_bono")) - falta * AJ("falta_pct")
-        if int(f.get("lealtad", 50)) < AJ("desanimo_lealtad") or self.desplazado(f):
+        if not NL.sin_presion(self.p, f) and (int(f.get("lealtad", 50)) < AJ("desanimo_lealtad") or self.desplazado(f)):
             pct -= AJ("desanimo_pct")
         pct -= max(0, self.veces(f) - AJ.entero("cansancio_veces") + 1) * AJ("cansancio_pct")
         if e["rival"] and arg and int(self.j.proteccion_vecinos.chivatazo.get(arg, -1)) >= self.p.dia:
@@ -225,14 +227,22 @@ class BandaEncargos(Subsistema):
             return False, tr("Ya tienes a {n} de los tuyos fuera de encargo: espera a que vuelva alguien.").format(n=len(self.fuera()))
         if f not in self.libres():
             return False, tr("{n} no puede salir ahora.").format(n=f["n"])
+        actores = [x for x in p.personas if getattr(x, "de_banda", False) and getattr(x, "bid", None) == f["id"]]
+        del_nucleo = NL.leal(p, f)
+        if NB.pendiente(p, f) or del_nucleo and actores and (
+                len(actores) != 1 or any(actores[0] in getattr(v, "pasajeros", ()) for v in p.vehiculos)
+                or not NB.guardar_actor(p, actores[0])):
+            return False, tr("{n} no puede salir ahora.").format(n=f["n"])
         ahora = _minuto(p)
         st = self.j.banda_encargos
         st.fuera.append({"id": f["id"], "enc": e["id"], "arg": str(arg or ""), "sale": ahora, "vuelve": ahora + int(e["horas"]) * 60,
                          "antes": str(f.get("tarea", "") or ""), "prob": self.probabilidad(f, e, arg)})
+        if del_nucleo:
+            st.fuera[-1]["nucleo"] = f["nucleo_persona"]
         st.historial.append({"id": f["id"], "dia": p.dia})
         st.desplazados.pop(str(f["id"]), None)
         f["tarea"] = "encargo:" + e["id"]
-        for x in [x for x in p.personas if getattr(x, "de_banda", False) and getattr(x, "bid", None) == f["id"]]:
+        for x in actores:
             p.personas.remove(x)                                 # se va: deja de ir contigo
         p.j.stats["encargos_banda"] = p.j.stats.get("encargos_banda", 0) + 1
         p.son("movil", cat="interfaz", vol=0.6)
@@ -263,9 +273,15 @@ class BandaEncargos(Subsistema):
             if t:
                 self.p.decir(t)
 
+    def _enviado(self, x):
+        f = self.p.banda_ficha(x.get("id"))
+        if x.get("nucleo") and (not NL.leal(self.p, f) or f.get("nucleo_persona") != x["nucleo"]):
+            return None
+        return f
+
     def _soltar(self, x):
         """Con los encargos apagados, quien estaba fuera vuelve a lo suyo sin más."""
-        f = self.p.banda_ficha(x.get("id"))
+        f = self._enviado(x)
         if f is not None and str(f.get("tarea", "")) == "encargo:" + str(x.get("enc")):
             f["tarea"] = x.get("antes", "")
         return ""
@@ -274,7 +290,7 @@ class BandaEncargos(Subsistema):
         """Vuelve uno: se tira el dado y se dice cómo ha ido. Devuelve la frase."""
         p = self.p
         azar = azar or self.azar
-        f = p.banda_ficha(x.get("id"))
+        f = self._enviado(x)
         e = encargo(x.get("enc"))
         if f is None or e is None:
             return ""
@@ -300,7 +316,7 @@ class BandaEncargos(Subsistema):
                 rep = p.j.rep_bandas if isinstance(p.j.rep_bandas, dict) else {}
                 rep[arg] = max(-100, int(rep.get(arg, 0) or 0) - AJ.entero("rival_rep"))
                 p.j.rep_bandas = rep
-            f["lealtad"] = min(100, int(f.get("lealtad", 50)) + AJ.entero("lealtad_exito"))
+            NL.poner(p, f, min(100, int(f.get("lealtad", 50)) + AJ.entero("lealtad_exito")))
             p.bp_merito(f, AJ.entero("merito"))
             p.son("banda_caja", cat="interfaz", vol=0.6)
             clave = "frases_exito_rival" if e["rival"] and arg else "frases_exito_fachada" if e["fachada"] else "frases_exito"
@@ -313,14 +329,18 @@ class BandaEncargos(Subsistema):
         if tirada < e["detencion"] * k:
             return self._detenido(f, e, falta, kw, azar)
         tirada -= e["detencion"] * k
-        if tirada < e["muere"] * self.riesgo():
-            if hasattr(p, "fun_caido"):
-                p.fun_caido(f, avisar=False)                     # para poder despedirle en el cementerio (funeraria.py)
-            p.banda_echar(f["id"], callar=True)
+        if tirada < e["muere"] * self.riesgo() and not NL.protegido(p, f, mortal=True):
+            if NB.reclama(p, f):
+                if not NM.morir(p, f, "encargo"):
+                    return AJ.frase("frases_fallo", azar, **kw)
+            else:
+                if hasattr(p, "fun_caido"):
+                    p.fun_caido(f, avisar=False)
+                p.banda_echar(f["id"], callar=True)
             p.j.stats["bajas_banda"] = p.j.stats.get("bajas_banda", 0) + 1
             p.son("error", cat="interfaz")
             return AJ.frase("frases_muere", azar, **kw)
-        if tirada < (e["muere"] + e["herido"]) * self.riesgo():
+        if tirada < (e["muere"] + e["herido"]) * self.riesgo() and not NL.protegido(p, f):
             f["baja"] = p.dia + AJ.entero("baja_dias")
             p.son("error", cat="interfaz")
             return AJ.frase("frases_herido", azar, **kw)
@@ -332,7 +352,7 @@ class BandaEncargos(Subsistema):
         texto = AJ.frase("frases_detenido", azar, **kw)
         p.son("calabozo_puerta", cat="interfaz", vol=0.7)
         prob = AJ("delata_pct") + (AJ("delata_novato_pct") if falta > 0 else 0)
-        if int(f.get("lealtad", 50)) < AJ("delata_lealtad") and azar.random() * 100 < prob:
+        if not NL.sin_presion(p, f) and int(f.get("lealtad", 50)) < AJ("delata_lealtad") and azar.random() * 100 < prob:
             texto += " " + AJ.frase("frases_delata", azar, **kw)
             if e["busqueda"] >= 1:
                 p.poner_busqueda(min(5, int(e["busqueda"])))
@@ -361,6 +381,8 @@ class BandaEncargos(Subsistema):
         for f in fichas:                                         # un encargo de una partida anterior que ya no está: vuelve a lo suyo
             if str(f.get("tarea", "") or "").startswith("encargo:") and str(f["id"]) not in fuera:
                 f["tarea"] = ""
+        if modo_banda.nucleo(p):
+            return
         if _cfg(p, "encargos_celos", True) is False:
             st.desplazados = {}
             return
@@ -371,11 +393,12 @@ class BandaEncargos(Subsistema):
         if len(st.historial) >= AJ("desplazado_min") and max(cuenta.values() or [0]) >= 2:
             for f in fichas:
                 sid = str(f["id"])
-                if cuenta.get(sid) or int(f.get("baja", 0) or 0) >= p.dia or f.get("detenido") or sid in fuera:
+                if (modo_banda.esencial(p, f) or cuenta.get(sid) or int(f.get("baja", 0) or 0) >= p.dia
+                        or f.get("detenido") or sid in fuera):
                     st.desplazados.pop(sid, None)
                     continue
                 st.desplazados[sid] = int(st.desplazados.get(sid, 0) or 0) + 1
-                f["lealtad"] = max(0, int(f.get("lealtad", 50)) - AJ.entero("desplazado_lealtad"))
+                NL.poner(p, f, max(0, int(f.get("lealtad", 50)) - AJ.entero("desplazado_lealtad")))
                 if self.azar.random() * 100 < AJ("desplazado_aviso_pct"):
                     avisos.append(AJ.frase("frases_desplazado", self.azar, n=f["n"], o=_o(f)))
         else:

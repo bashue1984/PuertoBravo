@@ -53,7 +53,7 @@ def partida(robot, monkeypatch, tmp_path, n=2):
     return p
 
 
-def test_inventario_truco_paginacion_y_equipo_original(robot, monkeypatch, tmp_path):
+def test_inventario_truco_sin_paginas_y_equipo_original(robot, monkeypatch, tmp_path):
     p = partida(robot, monkeypatch, tmp_path, n=27)
     assert not F.opcion(p)
     p.truco_hacer("todas_las_armas")
@@ -63,10 +63,8 @@ def test_inventario_truco_paginacion_y_equipo_original(robot, monkeypatch, tmp_p
     _elegir(robot, "Armas")
     _elegir(robot, "Colección de Frente")
     _elegir(robot, "Ediciones personales")
-    assert len(p.app.pila[-1].opciones) == 4
-    assert p.app.pila[-1].opciones[-1].texto == "Volver"
-    robot.tecla(pygame.K_RETURN)
-    assert len(p.app.pila[-1].opciones) == F.PAGINA + 1
+    assert len(p.app.pila[-1].opciones) == 29
+    assert {o.texto for o in p.app.pila[-1].opciones[:-1]} == {n for n, tipo in p.datos["coleccion_frente"].values() if tipo == "personal"}
     assert p.app.pila[-1].opciones[-1].texto == "Volver"
     _elegir(robot, "Luz de día")
     ficha = next(F._bases(p, False))

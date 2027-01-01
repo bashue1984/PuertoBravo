@@ -2,7 +2,7 @@
 import pygame
 import pytest
 
-from juego import seleccion_robo, i18n
+from juego import seleccion_robo, i18n, mision_al_entrar
 from pruebas.ayudas.menus import elegir
 from pruebas.test_182_trucos import _partida, _poner
 
@@ -62,6 +62,69 @@ def test_opcion_perdida_no_cierra_ni_marca_otro_encargo(robot, monkeypatch):
     elegir(robot, "Encargo 0")
     assert p.app.pila[-1] is menu and p.gps is gps
     assert "ya no está disponible" in robot.dicho()
+
+
+@pytest.mark.parametrize("aplazada", [False, True])
+def test_ruta_rechazada_conserva_el_encargo_anterior(robot, monkeypatch, aplazada):
+    p, salida, destino, final, encargos = _preparar(robot, monkeypatch)
+    _abrir(robot)
+    elegir(robot, p.mundo.nombre)
+    elegir(robot, "Encargo 2")
+    gps = p.gps
+    assert gps and p.mision_marcada == "prueba2"
+    monkeypatch.setattr(p, "conexion_hacia", lambda mid: None)
+    if aplazada:
+        mision_al_entrar.callar_hoy(p, final, encargos[:1])
+    _abrir(robot)
+    if not aplazada:
+        elegir(robot, destino.nombre)
+    else:
+        elegir(robot, "Invitaciones")
+    elegir(robot, "Aplazada: Encargo 0" if aplazada else "Encargo 0")
+    assert p.gps is gps and p.mision_marcada == "prueba2"
+
+
+@pytest.mark.parametrize("falta", ["lugar", "mapa", "mapa_al_elegir"])
+def test_encargo_sin_destino_no_rompe_el_movil(robot, monkeypatch, falta):
+    p, salida, destino, final, encargos = _preparar(robot, monkeypatch)
+    if falta == "lugar":
+        encargos[0].pop("lugar")
+    elif falta == "mapa":
+        monkeypatch.setattr(final, "mapa", "faltante")
+    gps, marcada = p.gps, getattr(p, "mision_marcada", None)
+    _abrir(robot)
+    elegir(robot, destino.nombre if falta == "mapa_al_elegir" else "Localidad no disponible")
+    if falta == "mapa_al_elegir":
+        monkeypatch.setattr(final, "mapa", "faltante")
+    menu = p.app.pila[-1]
+    elegir(robot, "Encargo 0")
+    assert p.app.pila[-1] is menu and p.gps is gps and getattr(p, "mision_marcada", None) == marcada
+    assert "ya no está disponible" in robot.dicho()
+    robot.tecla(pygame.K_ESCAPE)
+    elegir(robot, p.mundo.nombre)
+    elegir(robot, "Encargo 2")
+    assert p.mision_marcada == "prueba2"
+
+
+def test_objetivo_respeta_las_epocas_del_movil(robot, monkeypatch):
+    p, salida, destino, final, encargos = _preparar(robot, monkeypatch)
+    otra = encargos.pop()
+    encargos.insert(0, otra)
+    p.mision_marcada = otra["id"]
+    assert "Encargo 0" in p.objetivo_txt()
+    assert "Encargo 0" in p.objetivo_txt(sugerir=True)
+    del encargos[1:]
+    assert "otra época" in p.objetivo_txt()
+    p.cfg["epoca_misiones"] = "todas"
+    assert "Encargo 4" in p.objetivo_txt()
+
+
+def test_objetivo_evita_el_destino_perdido(robot, monkeypatch):
+    p, salida, destino, final, encargos = _preparar(robot, monkeypatch)
+    monkeypatch.setattr(final, "mapa", "faltante")
+    assert "Encargo 1" in p.objetivo_txt()
+    encargos[0].pop("lugar")
+    assert "Encargo 1" in p.objetivo_txt()
 
 
 def test_misiones_otra_localidad_teletransporte_directo(robot, monkeypatch):

@@ -1,6 +1,7 @@
 """Menús del contenido para adultos: activación, vida social, sustancias, clubes y proveedores."""
 from . import citas_entorno, efectos_personales, pacifismo, vinculos_encuentros as VE, higiene_citas, hacienda_local as HL
 from . import calidad_laboratorio as CL, consumibles, materiales_inventario as MI
+from .aviso_encuentro import Aviso
 from .i18n import tr
 from . import identidad_hablada as IH
 from .caja_articulos import CajaArticulos
@@ -8,7 +9,7 @@ from . import produccion_catalogo as PC
 import random
 
 from . import acceso_propietarios, aspecto_gente
-from . import encuentros, suenos, tiempo_juntos
+from . import encuentros, suenos, tiempo_juntos, mensajes_pareja
 from .adultos import FASES
 from .menus import Dialogo, Menu, Opcion
 from . import encuentros
@@ -116,6 +117,11 @@ def vida_social(p, directo=None, *, encuentro_aqui=None, cita_bano=None):
             cara = en_persona()
             if not cara and not encuentros.en_persona_activo(p) and not en_mi_mapa():
                 return lejos()
+            respuesta = mensajes_pareja.responder(p, pid)
+            if respuesta:
+                if not cara:
+                    p.son("movil", cat="interfaz", vol=0.6)
+                return app.decir(respuesta, True)
             if p._hecho_hoy(r, "charla") and not sin_limite():
                 app.decir(tr('Ya habéis hablado hoy. {nombre} tiene cosas que hacer.').format(nombre=(pers['nombre'])), True)
                 return
@@ -294,7 +300,7 @@ def vida_social(p, directo=None, *, encuentro_aqui=None, cita_bano=None):
                 mf.refrescar(False)
                 app.decir(respuesta + (" " + cambio if cambio else ""), True)
 
-        def noche(actual=False, aseo_resuelto=False):
+        def noche(actual=False, aseo_resuelto=False, aviso=None):
             if encuentro_aqui is not None and not encuentro_aqui():
                 return
             if (p.j is not j or not p.modo_adulto() or not familia_cuidados.jugador_adulto(p)
@@ -342,7 +348,10 @@ def vida_social(p, directo=None, *, encuentro_aqui=None, cita_bano=None):
                 sitio, donde, coste = det["sitio"], det["donde"], det["coste"]
                 if encuentros.en_persona_activo(p) and not det["aqui"]:
                     return noches.ir_juntos(p, pers, det)            # sin saltos: id juntos al sitio y la noche empieza allí (foro 1075)
+            aviso = aviso or Aviso(p, pers["nombre"], pid)
             if not aseo_resuelto:
+                if coste and r.get("hoy", {}).get("habitacion") != p.dia and aviso.preguntar(lambda: noche(actual, aviso=aviso)):
+                    return
                 q = next((a for a in p.personas if getattr(a, "_vida_social_id", None) == pid and not a.muerto), None)
 
                 def pueden_quedar():
@@ -360,7 +369,7 @@ def vida_social(p, directo=None, *, encuentro_aqui=None, cita_bano=None):
                         p._hecho_hoy(r, "habitacion")
                     return True
 
-                if higiene_citas.ofrecer(p, q, pers["nombre"], pueden_quedar, lambda: noche(actual, True),
+                if higiene_citas.ofrecer(p, q, pers["nombre"], pueden_quedar, lambda: noche(actual, True, aviso),
                                          pid=pid, reservar=reservar) or not reservar():
                     return
             p._noche_hijo = None                                # lo que elijáis de buscar un hijo, para esta noche (menus_familia.antes_de_la_noche)
@@ -409,7 +418,8 @@ def vida_social(p, directo=None, *, encuentro_aqui=None, cita_bano=None):
                 encuentros.ya_juntos(p, pid)                     # la quedada que teníais para más tarde queda hecha, sin plantón
 
             def por_la_manana():
-                p.celos(pid, "noche")
+                if not aviso.sustituye_aviso_posterior():
+                    p.celos(pid, "noche")
                 noches.despues_de_la_noche(p, pid, det)
 
             def fantasia(fid, preguntado):
@@ -445,6 +455,7 @@ def vida_social(p, directo=None, *, encuentro_aqui=None, cita_bano=None):
                 return lista
             mm = Menu(app, tr('La noche con {nombre}').format(nombre=(pers['nombre'])) + tr(", en {donde}").format(donde=donde), ops_noche,
                       intro=tr("Cada persona tiene su manera preferida. Lo que hayas comprado para la ocasión se nota"))
+            aviso.anunciar(mm)
             app.abrir(mm)
 
         def romper():
@@ -982,12 +993,18 @@ def club(p, l):
             return False
         return True
 
-    def compania(aseo_resuelto=False):
+    def compania(aseo_resuelto=False, avisado=False):
         if not acceso_reservado():
             return
         if p.sin_consentimiento():                               # muy afectado, nada íntimo (issue 51)
             return
         if not aseo_resuelto:
+            persona = acompanantes[elegida]
+            if (not avisado and persona.nuevo_oficio and p.vida_sentimental() and p.me_atrae(persona.genero)
+                    and Aviso(p, persona.nombre, persona.pid).preguntar(
+                        lambda: acompanantes[elegida] is persona and compania(avisado=True))):
+                return
+
             def reservar():
                 return p.pagar(p.precio("club_compania", 150))
 

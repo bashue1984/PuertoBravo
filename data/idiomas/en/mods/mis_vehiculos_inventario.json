@@ -1,0 +1,11 @@
+{
+  "textos": {
+    "Vehículo del inventario. Lo estás conduciendo": "Inventory vehicle. You’re driving it",
+    "Vehículo del inventario en servicio": "Inventory vehicle in service",
+    "Vehículo del inventario prestado a {persona}": "Inventory vehicle on loan to {persona}",
+    "Guardado en el inventario": "Stored in your inventory",
+    "Cierra el móvil. Pulsa I, abre Vehículos y pulsa Intro para conducir uno disponible o recuperar uno prestado.": "Close the phone. Press I, open Vehicles and press Enter to drive an available vehicle or recall one you lent out.",
+    "Al bajar, este vehículo vuelve al inventario.": "This vehicle returns to your inventory when you get out.",
+    ". Vehículos del inventario, {n}": ". Inventory vehicles, {n}"
+  }
+}

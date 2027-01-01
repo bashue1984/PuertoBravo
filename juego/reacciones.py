@@ -12,6 +12,7 @@ hay dinero ni objetos, así que nada de lo que escriba el jugador puede sacarle 
 Los números y las frases están en los datos (vida.json, sección reacciones).
 """
 from .i18n import tr
+from . import modo_banda
 import random
 
 from . import gente as G
@@ -203,6 +204,8 @@ class Reacciones:
     def recluta_motivo(self, q):
         """Por qué esta persona no se une a tu banda: ("", "") si se uniría, o (clave de la frase, explicación para ti)."""
         from . import familia_cuidados
+        if modo_banda.nucleo(self):
+            return "x", modo_banda.motivo(self)
         if q.tipo == "aliado" and nucleo_estado.interlocutor(self, q):
             return "x", tr("Lealtad permanente.")
         if familia_cuidados.protegido(self, q):

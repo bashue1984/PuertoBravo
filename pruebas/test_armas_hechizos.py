@@ -25,6 +25,7 @@ def test_hechizos_primero_incluso_con_pistola_y_sin_magia(robot):
     robot.tecla(pygame.K_ESCAPE)
     assert p.app.pila[-1] is armas and armas.i == 0 and p.j.arma == "pistola"
     assert not magia.aprendidos(p) and not p.trucos_marcada()
+    elegir(robot, "Cuerpo a cuerpo")
     elegir(robot, "Combate sin armas")
     elegir(robot, "Puños")
     assert p.app.pila[-1] is p and p.j.arma == "punos"
@@ -63,7 +64,7 @@ def test_una_fila_antigua_no_prepara_un_hechizo_prestado(robot, cambio):
     menus_juego.menu_armas(p)
     elegir(robot, "Hechizos")
     menu = p.app.pila[-1]
-    assert [o.texto for o in menu.opciones[:-1]] == [magia.ficha(p, k)["nombre"] for k in magia.IDS]
+    assert [o.texto for o in menu.opciones[:-1]] == [magia.ficha(p, k)["nombre"] for k in sorted(magia.IDS, key=lambda k: magia.ficha(p, k)["dano"])]
     accion = next(o.accion for o in menu.opciones if o.texto == "Rayo de tormenta")
     if cambio == "cerrar":
         robot.tecla(pygame.K_ESCAPE)

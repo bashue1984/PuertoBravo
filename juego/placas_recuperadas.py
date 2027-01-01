@@ -84,30 +84,55 @@ def devolver_nucleo(p, pl):
     return bool(nombre and _entrega(p, pl, nombre))
 
 
+def reservado(p, o):
+    """Objetivo de Q, Tab, B, el GPS o un encargo. No retirar lo elegido a mano."""
+    gps = p.gps or {}
+    destino = getattr(getattr(p, "_combate_interior", None), "destino", None) or {}
+    return (getattr(o, "no_auto", False) or getattr(o, "tr_obstaculo", None) is not None
+            or o is p.objetivo or o is (getattr(p, "_seleccion_explicita", None) or {}).get("objetivo")
+            or o is gps.get("sigue") or o is gps.get("cosa") or o is (p.mision or {}).get("objeto")
+            or isinstance(destino, dict) and o is destino.get("placa"))
+
+
+def sueltas(p):
+    """Si el jugador recoge placas, sus callbacks tienen prioridad sobre el núcleo."""
+    if p.truco("conservar_placas") or (p.truco("recoger_todo") and not p.truco("excluir_placas")):
+        return []
+    return [o for o in p.objetos if o.tipo == "placa_policia" and not getattr(o, "recogido", False)
+            and not getattr(o, "_placa_recogida", False) and not getattr(o, "_recogido_por_vecino", False)
+            and not reservado(p, o)]
+
+
 def recoger_en_modulo(p, sala):
     """El guardia custodia lo que queda en el suelo. No pasa por el inventario del jugador."""
     if (p.objetos is not sala.objetos or getattr(p, "_combate_interior", None) is not sala
             or not NE.miembros(p) or not NE.local(p) or p.transicion or p.j.salud <= 0
-            or p.truco("conservar_placas") or espiritu.observador(p) or posesion_estado.activa(p)):
+            or espiritu.observador(p) or posesion_estado.activa(p)):
         return
-    placas = [o for o in p.objetos if o.tipo == "placa_policia" and not getattr(o, "recogido", False)
-              and not getattr(o, "_placa_recogida", False) and not getattr(o, "_recogido_por_vecino", False)]
+    placas = sueltas(p)
     if not placas or not p.sup_placa_activa():
         return
     guardia = next((q for q in sala.gente if getattr(q, "prision_guardia", False)
                     and not q.hostil and sala.disponible(q) and NE.miembro(p, q)), None)
     if guardia is None:
         return
-    # No atribuir una recogida ni alterar pruebas, cargos o confianza del protagonista.
-    for o in placas:
+    custodiar(p, placas, guardia.nombre)
+
+
+def custodiar(p, placas, nombre):
+    """Una sola retirada, sin atribuir al protagonista el hallazgo, la culpa ni la recompensa."""
+    placas = {id(o): o for o in placas}
+    for o in placas.values():
         o.recogido = o._placa_recogida = o._recogido_por_vecino = True
-        p.objetos.remove(o)
-        if o.canal:
-            o.canal.parar()
+    p.objetos[:] = [o for o in p.objetos if id(o) not in placas]
+    for o in placas.values():
+        canal, o.canal = o.canal, None
+        if canal is not None:
+            canal.parar()
     p.son("recoger", cat="interfaz")
     texto = (tr("{nombre} recoge una placa del suelo.") if len(placas) == 1
              else tr("{nombre} recoge {n} placas del suelo."))
-    p.decir(texto.format(nombre=guardia.nombre, n=len(placas)), True)
+    p.decir(texto.format(nombre=nombre, n=len(placas)), True)
 
 
 def _entrega(p, pl, nombre=None):

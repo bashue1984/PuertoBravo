@@ -1,0 +1,11 @@
+{
+  "textos": {
+    "Vehículo del inventario. Lo estás conduciendo": "物品栏载具。你正在驾驶",
+    "Vehículo del inventario en servicio": "物品栏载具正在执勤",
+    "Vehículo del inventario prestado a {persona}": "物品栏载具已借给{persona}",
+    "Guardado en el inventario": "已存入物品栏",
+    "Cierra el móvil. Pulsa I, abre Vehículos y pulsa Intro para conducir uno disponible o recuperar uno prestado.": "关闭手机，按 I 键，打开载具菜单，按回车键驾驶可用载具或收回借出的载具。",
+    "Al bajar, este vehículo vuelve al inventario.": "下车后，此载具将自动返回物品栏。",
+    ". Vehículos del inventario, {n}": "。物品栏载具共 {n} 辆"
+  }
+}

@@ -12,7 +12,7 @@ from pruebas import test_184_mando_idiomas as mando
 from pruebas.idiomas_comunidad import firma
 
 RAIZ = Path(__file__).resolve().parents[1]
-SALIDA = RAIZ / "pruebas/datos/idiomas_comunidad_181013.json"
+SALIDA = RAIZ / "pruebas/datos/idiomas_comunidad_181014.json"
 IDIOMAS = ("pt", "ru", "vi", "pl", "de")
 
 
@@ -73,14 +73,14 @@ def medir(muestra_oficial, claves):
     return {"muestra_oficial": muestra_oficial, "firma_muestra_comunidad": firma(muestra),
             "cantidad_muestra_comunidad": len(muestra), "cobertura_comunidad": cobertura,
             "clasificacion_omisiones": clasificacion,
-            "nota": "Se conserva la muestra fija oficial 1.8.5 y se mide además la muestra completa de la comunidad 1.8.10.13."}
+            "nota": "Se conserva la muestra fija oficial 1.8.5 y se mide además la muestra completa de la comunidad 1.8.10.14."}
 
 
 def main():
-    previo = leer("pruebas/datos/idiomas_comunidad_181012.json")
+    previo = leer("pruebas/datos/idiomas_comunidad_181013.json")
     base = leer("data/componentes_base_comunidad.json")
     incluidos = leer("herramientas/componentes_incluidos_comunidad.json")
-    if ((VERSION, VERSION_BASE) != ("1.8.10.13", "1.8.10") or base["version_base"] != VERSION_BASE
+    if ((VERSION, VERSION_BASE) != ("1.8.10.14", "1.8.10") or base["version_base"] != VERSION_BASE
             or base["autor_publicado"]["sha256"] != incluidos["manifiesto_sha256"]):
         raise ValueError("No coincide la edición con la base de componentes verificada")
     origen = leer("traduccion/origen.json")

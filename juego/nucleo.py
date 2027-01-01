@@ -8,9 +8,10 @@ from .estado_infancia import activa as infancia_activa
 from . import ciclo_vida as C, necesidades_npc as N, nucleo_estado as NE, espiritu_estado as E
 from . import posesion_estado as PE, seleccion_robo, nucleo_regalos, nucleo_espiritu
 from .i18n import tr
-from . import identidad_hablada as IH
+from . import modo_banda
+from . import identidad_hablada as IH, listin_nucleo, contactos_vivos as CV, estado_redes
 from . import nucleo_lealtad as NL, nucleo_banda as NB
-from . import identidad_prision as IP, policia_personal
+from . import identidad_prision as IP, policia_personal, visita_guardia, telepatia_nucleo
 from . import alianza_alienigena as AA, escolta_alienigena, ayuda_alienigena
 from .menus import Menu, Opcion
 from .subsistemas import Subsistema, registrar
@@ -22,6 +23,8 @@ class Nucleo(Subsistema):
 
     def conectar(self, eventos):
         eventos.escuchar("tiempo", self._tiempo)
+        eventos.escuchar("jugador", lambda dt: telepatia_nucleo.paso(self.p))
+        eventos.escuchar("evento", lambda cual, datos: telepatia_nucleo.evento(self.p, cual, datos))
         escolta_alienigena.conectar(self.p, eventos)
 
     def estado(self):
@@ -73,7 +76,7 @@ class Nucleo(Subsistema):
             if self.acuerdo_alienigena(c) is False:
                 return False
             r = miembros.setdefault(c["id"], {"id": c["id"], "cuerpo": c["id"], "cuerpos": [], "vinculos": [], "vida": c, "nombre": nombre,
-            "desde": self.p.dia, "lealtad": 100, "bendicion": False,
+                "desde": self.p.dia, "lealtad": 100, "bendicion": False, "epoca_alta": estado_redes.era(self.p),
                 "visitas_espiritu": 0, "ilimitado": False})
         if genero in ("h", "m", "x"):
             r["genero"] = genero
@@ -380,6 +383,8 @@ class Nucleo(Subsistema):
     def _tiempo(self, minutos, dt=0.0):
         if not NE.local(self.p):
             return
+        visita_guardia.relevo(self.p, minutos)
+        telepatia_nucleo.paso(self.p)
         if minutos > 0 and len(NE.miembros(self.p)) > 1 and self.p.t >= getattr(self, "_proxima_ronda", 0.):
             from . import ronda_social
             self._proxima_ronda = self.p.t + 10.
@@ -406,7 +411,7 @@ class Nucleo(Subsistema):
             ops.append(AA.opcion(self.p))
         return ops
 
-    def menu(self):
+    def menu(self, *, incluir_mando=True):
         from . import bodas_nucleo
         p, jugador, firma = self.p, self.j, PE.firma(self.p)
         def vigente():
@@ -441,6 +446,9 @@ class Nucleo(Subsistema):
         def opciones():
             out = [Opcion(tr("Invitar al núcleo a la persona seleccionada"), agregar,
                 ayuda=tr("La persona decide unirse si su afecto, amor o confianza ha llegado a cien. La familia conserva su relación familiar y las actividades siguen respetando la edad."))]
+            out.extend(telepatia_nucleo.opcion(p, lambda: menu))
+            if incluir_mando:
+                out.extend(modo_banda.selector(p, lambda: menu))
             if p.vida_sentimental() and C.adulto(p):
                 out.append(Opcion(tr("Matrimonios del núcleo"), lambda: vigente() and bodas_nucleo.menu(p),
                     ayuda=tr("Consulta todas las bodas, propón matrimonio o deja que los miembros elijan a sus parejas.")))
@@ -453,10 +461,16 @@ class Nucleo(Subsistema):
                 if not isinstance(r, dict):
                     continue
                 actor = presentes.get(r.get("cuerpo") or r.get("id"))
-                llamada = (lambda a=actor: llamar(a)) if actor and not r.get("familia") else None
-                out.append(Opcion(IH.describir(r.get("nombre", ""), IH.del_nucleo(p, r)) + ": " + tr("lealtad permanente")
+                nombre, llamada = r.get("nombre", ""), None
+                if CV.disponible_nucleo(p, r):
+                    nombre = listin_nucleo.etiqueta(p, r)
+                    if actor and not r.get("familia") and not r.get("prision_id") and not listin_nucleo.social(p, r):
+                        llamada = lambda a=actor: llamar(a)
+                    else:
+                        llamada = listin_nucleo.accion(p, r, lambda: menu)
+                out.append(Opcion(IH.describir(nombre, IH.del_nucleo(p, r)) + ": " + tr("lealtad permanente")
                     + (", " + tr("capacidades ilimitadas") if r.get("ilimitado") else "")
-                    + (tr(". Intro para llamar.") if llamada else ""), llamada,
+                    + (". " + tr("Llamarle por teléfono") if llamada else ""), llamada,
                     ayuda=tr("Comparte las protecciones compatibles que tengas activadas. Sus pertenencias siguen siendo suyas.")))
             for pid, relacion in p.j.relaciones.items():
                 if self.acepta(social=pid) and NE.contacto(p, pid) is None:

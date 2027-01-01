@@ -1,0 +1,24 @@
+{
+  "textos": {
+    "En espíritu, sin posición física. Puedes pedirle que vuelva.": "W postaci ducha, bez fizycznej lokalizacji. Możesz poprosić o powrót.",
+    "Con la flota alienígena, sin escolta activa.": "We flocie obcych, poza eskortą.",
+    "Lugar habitual de {n}: {sitio}.": "Zwykłe miejsce pobytu osoby {n} to {sitio}.",
+    "En contacto mental, fuera de las calles y recintos activos.": "W kontakcie myślowym. Obecnie poza aktywną mapą.",
+    "Para reuniros, sal a pie a una calle de la misma época.": "Aby się spotkać, wyjdź pieszo na ulicę w miejscowości z tej samej epoki.",
+    "{n} aparece a tu lado. Pulsa J para hablar.": "{n} pojawia się obok ciebie. Naciśnij J, aby porozmawiać.",
+    "{n} vuelve al mundo mortal con un cuerpo nuevo.": "{n} wraca do świata śmiertelników w nowym ciele.",
+    "Invitar a {n} a tu lado como espíritu": "Zaproś osobę {n} do siebie jako ducha",
+    "Invitar a {n} a tu lado": "Zaproś osobę {n} do siebie",
+    "Enviar cariño por telepatía": "Prześlij miłość telepatycznie",
+    "Envías cariño a {n} por telepatía. Te responde con un abrazo mental. Seguís juntos a cualquier distancia.": "Przesyłasz miłość do {n} i czujesz uścisk w odpowiedzi. Odległość was nie rozdzieli.",
+    "Recibir ayuda telepática": "Otrzymuj pomoc telepatyczną",
+    "Desactiva tus avisos de peligro y tu petición de ayuda. Tus compañeros siempre pueden pedirte ayuda.": "Wyłącz, by ukryć własną prośbę o pomoc i ostrzeżenia o zagrożeniu. Towarzysze nadal mogą prosić o pomoc.",
+    "Compartir dinero con el núcleo y la familia": "Dziel się pieniędzmi z głównym gangiem i rodziną",
+    "Cubre solo lo que falta para pagar. También se aplica a la familia durante la infancia.": "Pokrywa tylko brakującą kwotę. W dzieciństwie obejmuje też rodzinę.",
+    "Precio total en euros. Se pedirá solo lo que falte.": "Cena całkowita w euro. Poprosisz tylko o brakującą kwotę.",
+    "Pedir dinero para cubrir un gasto": "Poproś o pomoc w pokryciu wydatku",
+    "La invitación sigue disponible. No puedes viajar ahora.": "Zaproszenie pozostaje ważne. Teraz nie możesz podróżować.",
+    "Aquí se guardan los viajes que te han ofrecido y las misiones aplazadas.": "Tu znajdziesz zaproszenia do podróży i odłożone misje.",
+    "Primero las invitaciones y después las ciudades, empezando por la tuya. Pulsa Intro para abrir un grupo.": "Najpierw zaproszenia, następnie miasta, począwszy od twojego. Enter otwiera grupę."
+  }
+}

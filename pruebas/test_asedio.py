@@ -26,6 +26,7 @@ def test_recoger_equipar_disparar_recargar_y_guardar(robot, monkeypatch, anio, i
     assert AE.entregar(p, anio) and ident in p.j.armas
     robot.tecla(pygame.K_i)
     elegir(robot, "Armas")
+    elegir(robot, "A distancia")
     _elegir(robot, nombre)
     assert p.j.arma == ident
     a, m = p.armas_d[ident], p.j.armas[ident]

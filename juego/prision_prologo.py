@@ -17,6 +17,7 @@ from .entidades import Persona
 from .charla import AL_LADO_HABLAR
 from .estado_infancia import prision
 from . import estres_personas as EP
+from . import peculio
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -287,8 +288,6 @@ def abrir(p, menu_adulto=None):
 
 CAMPOS_ACTOR = ("salud", "muerto", "hostil", "estado", "activo", "tono", "t_paso", "t_estado", "t_disparo",
                 "ko", "reducido", "t_gas", "prision_ruta", "prision_aislamiento")
-PERFIL_GUARDIA = ("disponible", "le_atraen", "interes", "ofendido", "calabazas", "solo_amigos", "caracter",
-                  "quiere_casarse", "acepta_otras_bodas", "parentesco")
 
 
 class Parte(Menu):
@@ -325,13 +324,16 @@ class Escena(CI.Escena):
         self.actualizar_actores(d.get("presos", {}))
         self.guardar_fuera_de_turno()
 
-    def actualizar_actores(self, guardados=None):
+    def actualizar_actores(self, guardados=None, *, reincorporar=None):
         guardados = guardados if isinstance(guardados, dict) else {}
-        self.gente = []
-        presos = self.p.jus_presos_modulo(admitir=self.ingreso is not None or IP.regreso(self.p))
+        if not reincorporar:
+            self.gente = []
+        presos = self.p.jus_presos_modulo(admitir=not reincorporar and (self.ingreso is not None or IP.regreso(self.p)))
         guardias = [dict(z, genero=z["guardia"]) for z in self.p.datos.get("prision_prologo", ())
                     if z.get("guardia") in ("m", "h") and z.get("nombre") and not z.get("accion")]
         for i, f in enumerate(presos + guardias):
+            if reincorporar and (f["id"] != reincorporar or any(q.prision_id == reincorporar for q in self.gente)):
+                continue
             r = registro(self.p, f)
             if not IP.disponible(self.p, f["id"]):
                 continue
@@ -392,7 +394,7 @@ class Escena(CI.Escena):
             if r and not q.muerto and q.ciclo_vida.get("id") == r["cuerpo"].get("id"):
                 r.update(salud=q.salud, arma=q.arma, fisico=dict(fila))
                 if q.prision_guardia:
-                    r["perfil_guardia"] = {k: copy.deepcopy(q.ficha[k]) for k in PERFIL_GUARDIA if k in q.ficha}
+                    r["perfil_guardia"] = IP.perfil_guardia(q.ficha)
             fila.update({k: getattr(q, k) for k in CAMPOS_ACTOR if hasattr(q, k)})
             fila["xy"] = list(self.posiciones[q])
             presos[q.prision_id] = fila
@@ -1026,10 +1028,15 @@ class Escena(CI.Escena):
 
     def cerrado(self):
         super().cerrado()
-        if (self.p.j is self.control.j and not self.p.jus_preso()
-                and any(q.prision_guardia and IP.expediente(self.p, q.prision_id).get("decision_guardia") == "sale"
-                        for q in self.gente)):
-            self.a_dict()
+        if self.p.j is self.control.j and not self.p.jus_preso():
+            # Al regresar se crea otra Visita. Si se vuelve a serializar la
+            # antigua, sus guardias sobrescriben el dinero ganado fuera.
+            cache = CI._cache(self.p)
+            clave = CI._clave(self.l)
+            if cache.get(clave) is self:
+                cache[clave] = self.a_dict()
+            elif any(q.prision_guardia and NE.miembro(self.p, q) for q in self.gente):
+                self.a_dict()
             IP.acompanar_salida(self.p)
 
     def actualizar(self, dt):
@@ -1120,6 +1127,7 @@ class Visita(Escena):
             def presente():
                 return m in self.app.pila and self.vigente_en(self.app.pila[-1])
 
+            ops.append(peculio.propio(p, self.visita, lambda: m))
             ops.append(economato.opcion(p, self.visita, presente))
             ops.extend(casas_trabajo.opciones_modulo(p, self.visita, presente))
         ops.extend([Opcion(tr("Tus compañeros del módulo"), elegir,

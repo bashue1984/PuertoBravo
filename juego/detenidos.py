@@ -159,6 +159,8 @@ class Detenidos:
                 st["banda_rescates"] = st.get("banda_rescates", 0) + 1
                 self.cambiar_reputacion(AJ.entero("rescate_fama"))
             return AJ.frase("frases_banda_alegra") if grupo else ""
+        if NL.sin_presion(self, f):
+            return AJ.frase("frases_sale_espera", n=f["n"])
         NL.poner(self, f, max(0, int(f.get("lealtad", 50)) - AJ.entero("abandono_lealtad")))
         for o in self.banda_fichas():
             if o is not f:
@@ -295,7 +297,12 @@ class Detenidos:
         habilitado = self.det_activo()
         avisos = []
         for f in list(self.det_lista()):
-            if not habilitado and not NB.reclama(self, f):
+            # No avanzar siquiera la fecha de aviso o traslado hasta que la
+            # ficha y el recibo de custodia identifiquen al mismo miembro.
+            if NB.reclama(self, f):
+                if not NB.custodia_valida(self, f):
+                    continue
+            elif not habilitado:
                 continue
             d = f["det"]
             visto = int(d.get("visto", d.get("dia", self.dia)))

@@ -5,6 +5,7 @@ import copy
 from . import ciclo_vida as C, espiritu_estado as E, familia_cuidados as F
 from . import necesidades_npc as N, trucos_robo, movilidad_personal, encuentros
 from . import trucos_supervivencia as TS
+from . import apoyo_economico as AE
 from .i18n import tr
 from . import baterias_truco as BI
 from .menus import Menu, Opcion
@@ -211,8 +212,12 @@ class ApoyosMovilidad(Subsistema):
         bolsillo = trucos_robo._bolsillo(self.p, q)
         salud = getattr(self.p.sis, "salud_social", None)
         movilidad = salud.movilidad(q) if salud else 1.
-        ofertas = [f for f in self.catalogo() if numero(f.get("precio")) <= numero(bolsillo.get("dinero"))
-                   and movilidad <= numero(f.get("factor_npc_max"), 1.)]
+        propias = numero(bolsillo.get("dinero"))
+        aptas = [f for f in self.catalogo() if movilidad <= numero(f.get("factor_npc_max"), 1.)]
+        ofertas = [f for f in aptas if numero(f.get("precio")) <= propias]
+        if not ofertas:
+            presupuesto = propias + AE.respaldo(self.p, q)
+            ofertas = [f for f in aptas if numero(f.get("precio")) <= presupuesto]
         if not ofertas:
             return
         grave = movilidad < 1.
@@ -225,9 +230,8 @@ class ApoyosMovilidad(Subsistema):
         r = self._stock(l, f)
         if r["cantidad"] <= 0:
             return
-        bolsillo["dinero"] -= max(0, int(numero(f.get("precio"))))
-        if hasattr(q, "dinero"):
-            q.dinero = bolsillo["dinero"]
+        if not AE.cobrar_npc(self.p, q, bolsillo, max(0, int(numero(f.get("precio"))))):
+            return
         r["cantidad"] -= 1
         self.j.comunidad.movilidad.setdefault("stock", {}).setdefault(l.id, {})[f["id"]] = r
         self.j.comunidad.movilidad["ventas"] = self.j.comunidad.movilidad.get("ventas", 0) + max(0, int(numero(f.get("precio"))))

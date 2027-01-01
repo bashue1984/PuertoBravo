@@ -15,6 +15,7 @@ import random
 from . import banda_ajena_encargos as encargos, gente as G, sistemas
 from .banda_ajena_datos import AJ, PREPARATIVOS, de, num, y_lista
 from .i18n import tr
+from . import modo_banda
 
 _AZAR = random.Random()
 
@@ -214,7 +215,7 @@ def ganar(s):
     bp["caja"] = int(bp.get("caja", 0) or 0) + AJ.entero("caja_tomada")
     entran = []
     for c in sorted(leales, key=lambda c: -c["lealtad"]):
-        if j.banda >= sistemas.cupo(j):
+        if modo_banda.nucleo(p) or j.banda >= sistemas.cupo(j):
             break
         j.banda += 1
         p.banda_alta(c["n"], c["g"], lealtad=c["lealtad"])
@@ -225,7 +226,9 @@ def ganar(s):
     barrios = y_lista(b["nombre"] for _m, b in suyos) or tr("sin barrio propio")
     partes = [AJ.frase("frases_golpe_bien", rng=_AZAR, banda=banda, jefe=jefe),
               AJ.frase("frases_tomada_unida" if unida else "frases_tomada_sola", rng=_AZAR, banda=banda, mia=j.banda_nombre, barrios=barrios, gente=y_lista(entran) or tr("nadie más"))]
-    if len(entran) < len(leales):
+    if leales and modo_banda.nucleo(p):
+        partes.append(modo_banda.motivo(p))
+    elif len(entran) < len(leales):
         partes.append(AJ.frase("frases_no_caben", rng=_AZAR, n=len(leales) - len(entran)))
     if resto and otras:
         partes.append(AJ.frase("frases_resto_barrios", rng=_AZAR, banda=banda))

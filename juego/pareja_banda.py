@@ -26,6 +26,7 @@ import random
 from . import gente, relaciones_comun as RC
 from .ajustes import Ajustes
 from .i18n import tr
+from . import modo_banda, nucleo_lealtad as NL, amistades
 from .menus import Opcion
 from .pareja_complice import caracter_de
 from .subsistemas import Subsistema, registrar
@@ -80,7 +81,7 @@ def _activo(p):
 
 
 def banda_activa(p):
-    return _activo(p) and _cfg(p, "pareja_banda", "si") in ("si", "sin_enfados") and p.bp_activa()
+    return not modo_banda.nucleo(p) and _activo(p) and _cfg(p, "pareja_banda", "si") in ("si", "sin_enfados") and p.bp_activa()
 
 
 def oficio_activo(p):
@@ -129,10 +130,12 @@ class ParejaBanda(Subsistema):
         return self.ficha(pid) is not None
 
     def factor_infiel(self, pid):
-        return AJ("infiel_factor") if banda_activa(self.p) and self.en_banda(pid) else 1.0
+        return AJ("infiel_factor") if banda_activa(self.p) and self.en_banda(pid) and not NL.sin_presion(self.p, self.ficha(pid)) else 1.0
 
     def proponer(self, pid, pers):
         """Le propones entrar en tu banda. Devuelve lo que se dice."""
+        if modo_banda.nucleo(self.p):
+            return modo_banda.motivo(self.p)
         p, j = self.p, self.j
         if not j.territorios:
             return RC.frase(AJ.lista("frases_sin_banda"), pers)
@@ -180,6 +183,8 @@ class ParejaBanda(Subsistema):
     def dejar(self, pid, pers, callar=False, texto=None):
         """Sale de tu banda: se lo pides tú, o lo vuestro se ha roto."""
         f = self.ficha(pid)
+        if f is not None and NL.sin_presion(self.p, f):
+            return ""
         self.st.banda.pop(pid, None)
         if f is None:
             return ""
@@ -190,11 +195,12 @@ class ParejaBanda(Subsistema):
 
     def _revisar(self):
         """Quien ya no es tu pareja deja tu banda; quien ya no está en ella (cayó, se fue) se borra de aquí."""
-        p, j = self.p, self.j
+        p = self.p
         for pid in list(self.st.banda):
-            if self.ficha(pid) is None:
+            f = self.ficha(pid)
+            if f is None:
                 self.st.banda.pop(pid, None)
-            elif pid != j.pareja:
+            elif not NL.sin_presion(p, f) and not amistades.es_pareja(p, pid):
                 pers = p.persona_social(pid) or {"nombre": tr("tu ex")}
                 p.decir(self.dejar(pid, pers, texto=AJ.lista("frases_ruptura")))
 
@@ -203,7 +209,7 @@ class ParejaBanda(Subsistema):
             return
         self._revisar()
         pers = self._pers()
-        if pers is None or not self.en_banda(pers["id"]):
+        if pers is None or not self.en_banda(pers["id"]) or (signo < 0 and NL.sin_presion(self.p, self.ficha(pers["id"]))):
             return
         self.p.sis.pareja_altibajos.empujar(pers["id"], signo * AJ(clave))
         self.p.decir(RC.frase(AJ.lista(frases), pers, rng=self.azar))
@@ -211,7 +217,7 @@ class ParejaBanda(Subsistema):
     def _banda_dia(self, pid, pers):
         p = self.p
         f = self.ficha(pid)
-        if f is None:
+        if f is None or NL.sin_presion(p, f):
             return
         r = p.relacion(pid)
         f["lealtad"] = max(int(f.get("lealtad", 50)), min(100, int(_n(r.get("afinidad"), 50) + AJ("lealtad_extra"))))
@@ -307,10 +313,10 @@ class ParejaBanda(Subsistema):
                     refrescar()
             return g
         ops = []
-        if banda_activa(p) and self.en_banda(pid):
+        if banda_activa(p) and self.en_banda(pid) and not NL.sin_presion(p, self.ficha(pid)):
             ops.append(Opcion(tr("Pedirle que deje tu banda"), decir(lambda: self.dejar(pid, pers)),
                               ayuda=tr("Sale de tu banda. Lo vuestro sigue igual.")))
-        elif banda_activa(p) and cara and j.territorios:
+        elif banda_activa(p) and cara and j.territorios and not self.en_banda(pid):
             ops.append(Opcion(tr("Proponerle que entre en tu banda"), decir(lambda: self.proponer(pid, pers)),
                               ayuda=tr("Cara a cara. Según cómo es ante la ley y lo que os queréis, acepta o se niega; a quien es recto o prudente le sienta mal "
                                        "que se lo propongas, y alguno hasta te deja. Si entra, lo que le pase a la banda os afecta a los dos.")))

@@ -747,9 +747,6 @@ def opciones(app, abrir=True, construir=False):
             si_no("disparo_alterno", tr("Disparo automático con una pulsación"),
                   tr("Con un arma automática, una pulsación de Espacio, o de Control al volante, empieza a disparar en ráfaga sin mantenerla, y otra pulsación para. "
                      "También para al cambiar de arma, al subir o bajar del vehículo y al quedarte sin munición. Con no, se mantiene pulsada, como siempre.")),
-            si_no("fuego_amigo", tr("Fuego amigo: puedes herir a tu perro, a tus guardaespaldas y a tu banda"),
-                  tr("Con sí, que es lo realista, tus balas y tus explosivos les hacen daño: el perro te coge miedo hasta que hagáis las paces, y tu gente aguanta dos avisos antes de volverse contra ti. "
-                  "Con no, no se les puede apuntar ni herir, ni por accidente.")),
             *banda_heridos.opciones(lista_p, si_no),     # los tuyos también reciben en los tiroteos (1.8.5, foro 1047)
             lista_p("aliados_policia", tr("Tus aliados y la policía"),
                     {"defensa": tr("solo se defienden si la policía os dispara"), "nunca": tr("nunca disparan a la policía si no se lo ordenas"),
@@ -1089,10 +1086,9 @@ def opciones(app, abrir=True, construir=False):
                   "entierro: el coche fúnebre, las campanas, los tuyos, unas palabras que eliges, las flores y la tierra, por partes y con sonido. Despedirle sube tu ánimo y la "
                   "lealtad de la banda; si pasan los días y nadie le despide, la banda lo nota. Con no, quien cae se va sin más, como antes. En un servidor en línea no hay.")),
             si_no("precio_proteccion", tr("Poner el precio de la protección en tus barrios"),
-                  tr("Con sí, que es lo de serie, en el móvil, en Territorios, eliges cuánto cobras de protección en tus barrios: bajo, normal, alto, abusivo o una cantidad exacta, "
-                     "en cada barrio o en todos a la vez. Cobrar poco sube la lealtad del barrio y de tu banda; cobrar mucho da más dinero, pero llegan las quejas, cierran negocios, "
-                     "alguno te denuncia, otra banda se puede aliar con el barrio y, si aprietas demasiado, el barrio se rebela. Cada día te cuenta lo que ha pasado. "
-                     "Con no, se cobra lo de siempre, sin elegir. En un servidor en línea los barrios los lleva el servidor y no se elige.")),
+                  tr("En Territorios del móvil puedes fijar el precio de la protección por barrio o para todos. "
+                     "Si no cobras nada, la banda normal pierde lealtad y el núcleo leal te aplaude. Cobrar demasiado puede provocar cierres, denuncias y revueltas. "
+                     "Con la opción desactivada se cobra el precio habitual. En línea decide el servidor.")),
             lista_p("proteccion_consecuencias", tr("Consecuencias del precio de la protección"),
                     {"normales": tr("normales"), "suaves": tr("suaves, se nota poco"), "duras": tr("duras, el barrio lo nota mucho"), "ninguna": tr("ninguna, solo cambia lo que cobras")},
                     tr("Cuánto pesa en el barrio lo que cobras de protección: quejas, negocios que cierran, denuncias, alianzas con otra banda y lealtad. Con normales, que es lo de serie, "

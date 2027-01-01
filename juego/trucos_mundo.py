@@ -24,7 +24,7 @@ from . import trucos_robo, retransmisiones, pacifismo
 from . import agua_libre, vuelo_libre
 from . import trucos_trabajos
 from . import guerras_persistentes
-from . import epocas, recogida_automatica
+from . import epocas, recogida_automatica, recogida_nucleo
 from . import espiritu_estado as espiritu
 from . import piloto_vehiculos, vehiculo_ajustado, venta_lugares
 
@@ -122,8 +122,6 @@ def paso_jugador_parado(p):
 def dia(p):
     _plazos(p)
     mejoras_automaticas.actualizar(p, forzar=True)
-    if p.truco("personal_automatico"):
-        _personal(p)
     if p.truco("vida_personajes") or p.truco("negocios_personajes"):
         _vida_conocidos(p)
     if p.truco("mercado_vehiculos"):
@@ -131,7 +129,11 @@ def dia(p):
 
 
 def _recoger(p):
+    jugador, mapa = p.j, p.mundo
     recogida_automatica.recoger(p)
+    if p.j is jugador and p.mundo is mapa and p.objetos:
+        recogida_nucleo.recoger(p)
+
 
 def _contacto(p):
     if p.j.veh or retransmisiones.bajo_techo(p) or pacifismo.activo(p):
@@ -549,22 +551,6 @@ def _plazos(p):
             deudas[lid] = falta
     if pagado:
         p.decir(tr("Esta medianoche pagas {n} euros de tus negocios a plazos. Debes {d}.").format(n=pagado, d=deuda_total(p)))
-
-
-def _negocios(p):
-    return [p.lug(i) for i in p.j.propiedades if p.lug(i) is not None and p.lug(i).tipo == "negocio"]
-
-
-def _personal(p):
-    n = 0
-    for l in _negocios(p):
-        e = p.hon_emp(l)
-        tope = p.hon_max_empleados(e)
-        if e["emp"] < tope:
-            n += tope - e["emp"]
-            e["emp"] = tope
-    if n:
-        p.decir(tr("Contratas solo a {n} personas para tus negocios.").format(n=n))
 
 
 # ====================================================================== el mercado de segunda mano

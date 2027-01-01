@@ -80,6 +80,7 @@ def test_sin_unidad_f_desciende_normalmente_y_no_cancela_una_caida_en_curso(robo
     assert "No tienes un hiperimpulsor disponible" in robot.dicho()
     robot.frames(1)
     assert 0 < v.alt < alt
+    p.cfg["menu_bajar_vehiculo"] = False  # Probar el descenso sin detenerse a elegir si se guarda.
     _hasta(robot, lambda: p.j.veh is None)
     p._subir(v, False, callar=True)
     v.motor_apagado, v.arranque_hasta = False, None

@@ -32,6 +32,20 @@ def poner(v, clave, numero):
     v._tr_ajustes = vehiculo_ajustado.ajuste(v)
 
 
+def maximos(modelo):
+    """Nunca rebajar un modelo especial que ya supere el límite del regulador."""
+    return {k: tope for k, (_, _, tope) in CAMPOS.items() if float(modelo.get(k, 0)) <= tope}
+
+
+def al_maximo(v):
+    modelo = getattr(v, "_truco_modelo", None) or v.modelo
+    antes = vehiculo_ajustado.ajuste(v)
+    for k, tope in maximos(modelo).items():
+        if antes.get(k) != tope:
+            poner(v, k, tope)
+    return antes != vehiculo_ajustado.ajuste(v)
+
+
 def guardar(v, ficha):
     datos = vehiculo_ajustado.ajuste(v)
     if datos:

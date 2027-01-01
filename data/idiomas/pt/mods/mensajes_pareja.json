@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "{n}, tu esposa": "{n}, sua esposa",
+    "{n}, tu esposo": "{n}, seu marido",
+    "{n}, tu cónyuge": "{n}, seu cônjuge",
+    "Un mensaje de {remitente}: «Dime que no eres tú lo de las noticias. Me estás asustando».": "Mensagem de {remitente}: “Diga que não é você no noticiário. Você está me assustando.”",
+    "Hay un mensaje más reciente.": "Há uma mensagem mais recente.",
+    "Habéis hablado de las noticias.": "Vocês conversaram sobre o noticiário.",
+    "Le cuentas a {n} lo que pasó. «Me preocupé al ver las noticias. Me alegra saber que estás a salvo».": "Você conta o que aconteceu. {n} diz: “Fiquei com medo quando vi as notícias. Que bom que você está em segurança.”",
+    "Hablad de lo que salió en las noticias. El aviso quedará contestado.": "Conversem sobre o que passou no noticiário. A mensagem será marcada como respondida.",
+    "Decir que estás a salvo": "Dizer que está em segurança",
+    "Hablar de tu mensaje sobre las noticias": "Conversar sobre sua mensagem a respeito do noticiário"
+  }
+}

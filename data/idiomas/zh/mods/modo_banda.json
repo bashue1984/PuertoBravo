@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Dirige el núcleo leal. Invita a esta persona al núcleo o cambia a la banda normal.": "当前由核心帮派管理。请邀请此人加入核心帮派，或切换到普通帮派。",
+    "Tu banda. Núcleo leal. {n} miembros, sin límite.": "你的帮派。核心帮派共有{n}名成员，人数不限。",
+    "El núcleo no cobra sueldo ni pierde lealtad. Las bases que ocupes serán del núcleo. Los edificios siguen necesitando mantenimiento.": "核心成员不领工资，忠诚度不会下降。你占领的据点归核心帮派所有。建筑仍需维护。",
+    "Quién dirige los barrios. {modo}": "谁来管理街区？{modo}",
+    "Banda normal": "普通帮派",
+    "Se aplican los sueldos, los cupos y las reglas de lealtad de la banda normal.": "采用普通帮派的工资、人数上限和忠诚度规则。",
+    "Al cambiar de mando se conserva la plantilla. La banda normal queda en pausa mientras dirige el núcleo. Las bases conservan su dueño.": "切换时保留两份名单。核心帮派掌权期间，普通帮派暂停活动。据点归属不变。",
+    "¡{quien} me ataca! Estoy a salvo. {sitio}.": "{quien}正在攻击我！我很安全。{sitio}。"
+  }
+}

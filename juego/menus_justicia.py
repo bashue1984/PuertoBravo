@@ -7,6 +7,7 @@ teclas: Intro adelanta, N repite, Tabulador dice el momento, F1 las teclas y Esc
 última opción es la de no hacer nada, y es lo que hace Escape. El contenido sale de justicia.py y de los datos.
 """
 from . import estres_personas as EP, trato_prision, tribunal_penal
+from . import peculio
 from .i18n import tr
 from . import identidad_hablada as IH
 import random
@@ -375,6 +376,7 @@ def opciones_personales(p, menu):
 
     ingreso = p.jus_preso()
     return [
+        peculio.propio(p, ingreso, menu),
         economato.opcion(p, ingreso, lambda: ingreso is p.jus_preso() and menu() in p.app.pila),
         *casas_trabajo.opciones_modulo(p, ingreso, lambda: menu() in p.app.pila),
         Opcion(tr("Teléfono (M)"), lambda: pulsar(pygame.K_m), ayuda=ayuda_personal(p)),
@@ -660,7 +662,7 @@ def hablar_preso(p, x):
         p.app.abrir(f)
 
     def contacto():
-        if not vigente() or (x["oficio"] == "banda" and IP.del_nucleo(p, x["id"])):
+        if not vigente() or IP.del_nucleo(p, x["id"]):
             return p.decir(tr("Esa persona no está disponible."), True)
         if x["id"] not in d["contactos"]:
             d["contactos"].append(x["id"])
@@ -677,6 +679,7 @@ def hablar_preso(p, x):
                  Opcion(tr("Ofrecerte para un favor"), favor,
                         ayuda=tr("Puedes completar un favor al día por preso. Si fallas, vuelve a intentarlo. Ganas confianza sin reanudar la condena.") if visita
                         else tr("Puedes completar un favor al día por preso. Si fallas, vuelve a intentarlo. Los favores arriesgados pueden costarte conducta. Las buenas obras y las donaciones familiares pueden reducir la condena."))]
+        lista.extend(peculio.interno(p, x["id"], lambda: m, vigente, x))
         lista.extend(tiempo_juntos.opciones(p, lambda: m, x["nombre"], ident=x["id"]))
         lista.extend(romance_penal.opciones(p, x["id"], vigente))
         if NE.local(p) and not IP.del_nucleo(p, x["id"]):
@@ -694,7 +697,7 @@ def hablar_preso(p, x):
                                 else tr("Fuerza primero la puerta principal. Tú sigues en prisión. Si te ve un guardia, irá a por ti.")))
         if not visita and x["oficio"] == "fuga" and n >= AJ("fuga_confianza") and J.PLANES:
             lista.append(Opcion(tr("Hablar del plan para salir de aquí"), fugarse, ayuda=tr("Solo te lo cuenta porque se fía de ti.")))
-        if actual["oficio"] in ("encargos", "banda") and n >= AJ("contacto_confianza"):
+        if not IP.del_nucleo(p, x["id"]) and actual["oficio"] in ("encargos", "banda") and n >= AJ("contacto_confianza"):
             lista.append(Opcion(tr("Ya tenéis el contacto para cuando salgas") if x["id"] in d["contactos"] else tr("Quedar en buscaros cuando salgas"), contacto,
                                 ayuda=tr("Fuera, te pasará encargos.") if x["oficio"] == "encargos" else tr("Fuera, entraría en tu banda.")))
         lista.append(Opcion(tr("Volver"), lambda: p.app.cerrar(m)))

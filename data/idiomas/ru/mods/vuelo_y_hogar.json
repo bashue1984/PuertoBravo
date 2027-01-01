@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "Al subir al autobús, tu vehículo vuelve al inventario.": "Когда вы сядете в автобус, ваш транспорт вернётся в инвентарь.",
+    "Caída libre. Pulsa F otra vez para saltar del vehículo.": "Свободное падение. Ещё раз нажмите F, чтобы выпрыгнуть из транспорта.",
+    "Descansas sin aterrizar. En caída libre no se puede dormir.": "Отдохните без посадки. В свободном падении спать нельзя.",
+    "Dormir en vuelo": "Спать в полёте",
+    "En vuelo": "В полёте",
+    "Saltas del vehículo en caída libre. Pulsa S para abrir un paracaídas si llevas uno.": "Вы выпрыгнули из падающего транспорта. Если у вас есть парашют, нажмите S, чтобы раскрыть его.",
+    "El autobús no puede recogerte ahora. Llama al aire libre en el presente, a pie, en vuelo personal estable o desde un vehículo de inventario que puedas guardar.": "Сейчас автобус не может вас забрать. Вызовите его на улице в настоящем времени, когда вы идёте пешком, летите без транспорта в устойчивом режиме или находитесь в транспорте, который можно вернуть в инвентарь.",
+    "Puedes pedir este viaje gratis después de la fuga, incluso otro día. Al subir, terminas el vuelo personal o guardas tu vehículo de inventario. Si no puedes guardarlo, baja antes de llamar.": "После побега можно заказать бесплатную поездку даже в другой день. При посадке ваш самостоятельный полёт завершится или транспорт вернётся в инвентарь. Если его нельзя убрать, выйдите из него до звонка.",
+    "En la partida local, monta la tienda al aire libre en tierra firme, desde un vehículo con acceso a edificios o en vuelo personal estable. Aunque te busque la policía, puedes usar el váter, la ducha y el armario, y recoger la tienda. Si te buscan, solo puedes dormir en vuelo estable. No puedes guardar si te buscan o durante una misión. El armario viaja contigo y puedes conservarlo al empezar de nuevo.": "В локальной игре можно поставить палатку на улице на твёрдой земле, из транспорта с доступом в здания или в устойчивом полёте без транспорта. Даже в розыске можно пользоваться туалетом, душем и шкафом и свернуть палатку. В розыске спать можно только в устойчивом полёте. Во время розыска или задания сохранение недоступно. Шкаф путешествует с вами, его можно оставить при начале новой игры."
+  }
+}

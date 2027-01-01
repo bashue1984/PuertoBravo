@@ -1,0 +1,20 @@
+{
+  "textos": {
+    "Dar dinero en mano a {n}": "Передать наличные. Получатель — {n}",
+    "Sale de tu bolsillo. Con {cantidad} en regalos podrá jubilarse si quiere.": "Деньги берутся из ваших наличных. Получив в подарок в общей сложности {cantidad}, человек сможет уйти на пенсию по желанию.",
+    "Ingresar en el peculio de {n}": "Пополнить тюремный счёт. Получатель — {n}",
+    "Ingresar en tu peculio": "Пополнить свой тюремный счёт",
+    "Elige efectivo o banco e indica el importe. El dinero queda en la cuenta de la prisión.": "Выберите наличные или банковский счёт и укажите сумму. Деньги останутся на тюремном счёте.",
+    "Revisa el saldo y el destinatario. No se ha transferido dinero.": "Проверьте баланс и получателя. Деньги не переведены.",
+    "{n} recibe {importe} y te lo agradece. Confianza, {puntos} de 100.": "{n} получает {importe} и благодарит вас. Доверие, {puntos} из 100.",
+    " Ya tiene suficiente para jubilarse cómodamente.": " Теперь этих денег хватит на безбедную пенсию.",
+    "Has ingresado {importe}.": "Вы внесли {importe}.",
+    " Peculio disponible, {saldo}.": " На тюремном счёте доступно {saldo}.",
+    "{accion}. ¿Confirmas la entrega de {importe}?": "{accion}. Подтверждаете передачу суммы {importe}?",
+    "Confirmar la entrega": "Подтвердить передачу денег",
+    "Importe en euros": "Сумма в евро",
+    "Efectivo disponible, {saldo}": "Наличные, {saldo}",
+    "Banco, {saldo}": "На банковском счёте {saldo}",
+    "Regalos recibidos, {saldo}.": "Получено в подарок {saldo}."
+  }
+}

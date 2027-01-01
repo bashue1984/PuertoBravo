@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Dirige el núcleo leal. Invita a esta persona al núcleo o cambia a la banda normal.": "Руководит ядро банды. Пригласи этого человека в ядро или вернись к обычной банде.",
+    "Tu banda. Núcleo leal. {n} miembros, sin límite.": "Твоя банда. Ядро банды. Участников — {n}. Ограничений нет.",
+    "El núcleo no cobra sueldo ni pierde lealtad. Las bases que ocupes serán del núcleo. Los edificios siguen necesitando mantenimiento.": "Члены ядра не требуют зарплаты и не теряют верность. Захваченные базы принадлежат ядру. Здания по-прежнему требуют ухода.",
+    "Quién dirige los barrios. {modo}": "Кто управляет районами? {modo}",
+    "Banda normal": "Обычная банда",
+    "Se aplican los sueldos, los cupos y las reglas de lealtad de la banda normal.": "Действуют обычные правила зарплаты, численности и верности.",
+    "Al cambiar de mando se conserva la plantilla. La banda normal queda en pausa mientras dirige el núcleo. Las bases conservan su dueño.": "Оба состава сохранятся. Пока руководит ядро, обычная банда приостанавливает работу. Владельцы баз не меняются.",
+    "¡{quien} me ataca! Estoy a salvo. {sitio}.": "На меня нападает {quien}! Я в безопасности. {sitio}."
+  }
+}

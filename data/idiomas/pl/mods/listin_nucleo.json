@@ -1,0 +1,16 @@
+{
+  "textos": {
+    "Enseñar a usar tecnología moderna en una lección": "Naucz korzystania z nowoczesnej techniki na jednej lekcji",
+    "Practica con tu equipo. Un miembro del núcleo aprende las tres habilidades a la vez.": "Ćwiczcie na twoim sprzęcie. Członek trzonu gangu opanuje wszystkie trzy umiejętności naraz.",
+    "{nombre} aprende contigo a usar el móvil, el ordenador y los demás equipos en una sola lección.": "Na jednej lekcji pokazujesz osobie {nombre}, jak korzystać z telefonu, komputera i innych urządzeń.",
+    "Llama a tus conocidos y a todo tu núcleo leal, incluso desde otra época.": "Dzwoń do znajomych i kontaktuj się z całym trzonem gangu, nawet między epokami.",
+    "{n} cruza el tiempo y se reúne contigo. Pulsa J para hablar.": "{n} podróżuje w czasie, żeby do ciebie dołączyć. Naciśnij J, żeby porozmawiać.",
+    "Tu núcleo leal puede responder desde cualquier época. Puedes invitar a quienes estén libres para viajar.": "Członkowie trzonu gangu mogą odebrać telefon w każdej epoce. Możesz zaprosić tych, którzy mają czas na podróż.",
+    "{n} contesta. «Hola, ¿cómo estás?»": "{n} odbiera. „Cześć, jak się masz?”",
+    "{n} te cuenta las novedades. {rumor}": "{n} opowiada ci nowiny. {rumor}",
+    "Escucha las noticias del día.": "Posłuchaj dzisiejszych wiadomości.",
+    "Invitar a {n} a viajar a esta época": "Zaproś do podróży do tej epoki. {n}",
+    "Viajará a tu lado con sus propias pertenencias.": "Ta osoba dołączy do ciebie ze swoimi rzeczami.",
+    "Organizar citas en Vida social": "Umawiaj randki w menu Życie towarzyskie"
+  }
+}

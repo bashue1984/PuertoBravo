@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "{n}, tu esposa": "{n}, ваша жена",
+    "{n}, tu esposo": "{n}, ваш муж",
+    "{n}, tu cónyuge": "{n}, в браке с вами",
+    "Un mensaje de {remitente}: «Dime que no eres tú lo de las noticias. Me estás asustando».": "Сообщение. {remitente}: «Скажи, что в новостях не ты. Ты меня пугаешь».",
+    "Hay un mensaje más reciente.": "Есть более новое сообщение.",
+    "Habéis hablado de las noticias.": "Вы поговорили о новостях.",
+    "Le cuentas a {n} lo que pasó. «Me preocupé al ver las noticias. Me alegra saber que estás a salvo».": "Вы рассказываете, что случилось. {n} отвечает: «Мне было тревожно смотреть новости. Как хорошо, что ты в безопасности».",
+    "Hablad de lo que salió en las noticias. El aviso quedará contestado.": "Поговорите о том, что показывали в новостях. Сообщение будет отмечено как получившее ответ.",
+    "Decir que estás a salvo": "Сказать, что вы в безопасности",
+    "Hablar de tu mensaje sobre las noticias": "Поговорить о сообщении насчёт новостей"
+  }
+}

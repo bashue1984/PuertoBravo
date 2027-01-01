@@ -170,13 +170,21 @@ class Misiones:
             return self.trabajo.get("texto", tr("Estás trabajando.")) + donde
         if getattr(self.j, "caza", None):                        # vas detrás de alguien por una recompensa (1.8.3)
             return self.caza_txt()
-        disp =[m for m in self.misiones_disponibles() if not m.get("explicacion")]
+        # O recomienda una misión que el móvil puede mostrar y que conserva su lugar de inicio.
+        ofertas = [m for m in self.misiones_disponibles() if not m.get("explicacion")]
+        validas = [m for m in ofertas if (l := self.lugares.get(m.get("lugar"))) is not None
+                   and l.mapa in self.mapas and self.mapas[l.mapa].lugares.get(l.id) is l]
+        disp, otras = epocas.filtrar_misiones(self, validas)
         if disp:
             m = next((x for x in disp if x["id"] == getattr(self, "mision_marcada", None)), disp[0])
             l = self.lugares[m["lugar"]]
             if sugerir:
                 return tr('Deberías pasarte por: {titulo}, en {nombre_lugar}. Abre el móvil con M para marcarla en el GPS.').format(titulo=(m['titulo']), nombre_lugar=(self.nombre_lugar(l)))
             return tr('No tienes ninguna misión en curso. Disponible: {titulo}, en {nombre_lugar}. Abre el móvil con M para marcarla en el GPS.').format(titulo=(m['titulo']), nombre_lugar=(self.nombre_lugar(l)))
+        if otras:
+            return epocas.otras_epocas_txt(self, otras)
+        if ofertas:
+            return tr("Ese destino no está disponible.")
         return tr("Has completado todas las misiones de la historia. La ciudad es tuya.")
 
     # ----------------------------------------------------------------- inicio

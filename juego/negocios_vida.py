@@ -1,8 +1,8 @@
 """Tus negocios con gente, especialidad y barrio, y cómo te ven (1.8.5, del estudio de otros juegos accesibles). Opción
 «negocios_vida» (Opciones, Vida, reputación y consecuencias).
 
-- La plantilla con nombres: los empleados de cada negocio tuyo tienen nombre y ánimo. De vez en cuando alguno falta ese
-  día y el negocio da algo menos; con el ánimo bajo, faltan más. Una paga extra les sube el ánimo.
+- La plantilla con nombres: los empleados de cada negocio tuyo tienen ánimo y satisfacción laboral. De vez en cuando
+  alguno falta ese día y el negocio da algo menos. Las pagas extra mejoran los dos indicadores a la vez.
 - La especialidad: un negocio de nivel 3 o más elige hacia dónde va. Clientela fina (da más si tienes prestigio),
   popular (da algo más y el barrio te quiere un poco más cada día) o de noche (da más, pero a veces hay jaleo y multa).
 - El nivel del barrio: abandonado, humilde, normal o próspero, según su lealtad, si es tuyo, y tus negocios en él. Los
@@ -60,6 +60,22 @@ def activo(p):
         return True
 
 
+def satisfaccion(persona):
+    """Hasta el primer cambio independiente, también en guardados antiguos, coincide con el ánimo."""
+    return persona.get("satisfaccion", persona.get("animo", 70))
+
+
+def ajustar_plantilla(persona, puntos):
+    """Las pagas y el trato afectan a ambos valores. El desgaste diario solo afecta al ánimo."""
+    persona["satisfaccion"] = min(100, max(0, satisfaccion(persona) + puntos))
+    persona["animo"] = min(100, max(0, persona.get("animo", 70) + puntos))
+
+
+def _desgaste(e):
+    e.setdefault("satisfaccion", e["animo"])
+    e["animo"] = max(0, int(e["animo"]) - AJ.entero("animo_baja_dia"))
+
+
 @registrar
 class Negocios(Subsistema):
     nombre = "negocios"
@@ -71,7 +87,11 @@ class Negocios(Subsistema):
     def plantilla(self, l):
         """Los empleados con nombre de un negocio tuyo, tantos como tiene (honrado.hon_emp)."""
         st = self.j.negocios_vida
-        n = int(self.p.hon_emp(l).get("emp", 0)) if hasattr(self.p, "hon_emp") else 0
+        local = self.j.locales.get(l.id, {})
+        if local.get("modo") == "propio":
+            n = int(local.get("emp", 0))
+        else:
+            n = int(self.p.hon_emp(l).get("emp", 0)) if hasattr(self.p, "hon_emp") else 0
         lista = st.plantilla.setdefault(l.id, [])
         rng = random.Random(f"plantilla:{getattr(self.p.j, 'semilla', 0)}:{l.id}:{len(lista)}")
         while len(lista) < n:
@@ -84,7 +104,8 @@ class Negocios(Subsistema):
         lista = self.plantilla(l)
         if not lista:
             return tr("Sin empleados.")
-        return "; ".join(tr("{n}, turno de {t}, ánimo {a}").format(n=e["n"], t=tr("día") if e["turno"] == "dia" else tr("noche"), a=e["animo"]) for e in lista) + "."
+        return "; ".join(tr("{n}, turno de {t}, felicidad {a}, satisfacción laboral {s}").format(
+            n=e["n"], t=tr("día") if e["turno"] == "dia" else tr("noche"), a=e["animo"], s=satisfaccion(e)) for e in lista) + "."
 
     # ------------------------------------------------------------------ la especialidad y el barrio
     def especialidad(self, l):
@@ -129,10 +150,14 @@ class Negocios(Subsistema):
         st.faltan = {}
         if not activo(p):
             return
+        vistos = set()
         for l in p.negocios_tuyos():
             lid = l.id
+            if lid in vistos:
+                continue
+            vistos.add(lid)
             for e in self.plantilla(l):
-                e["animo"] = max(0, int(e["animo"]) - AJ.entero("animo_baja_dia"))
+                _desgaste(e)
                 prob = AJ("falta_pct") + (AJ("falta_animo_bajo") if e["animo"] < 30 else 0)
                 if random.random() * 100 < prob:
                     st.faltan[lid] = st.faltan.get(lid, 0) + 1
@@ -150,24 +175,42 @@ class Negocios(Subsistema):
                 multa = HL.multa(p, int(esp.get("multa", 0)), l.mapa)
                 p.j.dinero = max(0, p.j.dinero - multa)
                 p.decir(AJ.frase("frases_jaleo", lugar=l.nombre, e=multa))
+        # Los locales de gestión directa no siempre tienen título en propiedades.
+        for lid, local in self.j.locales.items():
+            if lid not in vistos and local.get("modo") == "propio" and local.get("emp") and lid in p.lugares:
+                for e in self.plantilla(p.lugares[lid]):
+                    _desgaste(e)
 
     # ------------------------------------------------------------------ en el negocio
+    def opciones_plantilla(self, l):
+        p = self.p
+        if not activo(p) or not self.plantilla(l):
+            return []
+
+        def paga():
+            local = p.j.locales.get(l.id, {})
+            if (not activo(p) or local.get("modo") == "tributo"
+                    or (local.get("modo") != "propio" and l not in p.negocios_tuyos())):
+                return
+            equipo = self.plantilla(l)
+            if not equipo or not p.pagar(AJ.entero("paga_precio") * len(equipo)):
+                return
+            for e in equipo:
+                ajustar_plantilla(e, AJ.entero("paga_animo"))
+            p.son("dinero", cat="interfaz")
+            p.app.decir(AJ.frase("frases_paga", lugar=l.nombre), True)
+
+        return [Opcion(lambda: tr("Tu plantilla: ") + self.plantilla_txt(l),
+                       ayuda=tr("La felicidad y la satisfacción laboral se miden de 0 a 100. La felicidad baja con los días. Las horas extra sin pagar reducen ambas.")),
+                Opcion(tr("Paga extra a la plantilla: {e} euros por cabeza").format(e=AJ.entero("paga_precio")), paga,
+                       ayuda=tr("Una paga extra por persona mejora a la vez la felicidad y la satisfacción laboral."))]
+
     def opciones_lugar(self, l):
         p = self.p
         if not activo(p) or l not in p.negocios_tuyos():
             return []
-        ops = []
+        ops = self.opciones_plantilla(l)
         nombre_b, _ = self.nivel_barrio(p.sis.apagones._barrio_de(l))
-        if self.plantilla(l):
-            def paga():
-                if not p.pagar(AJ.entero("paga_precio") * len(self.plantilla(l))):
-                    return
-                for e in self.plantilla(l):
-                    e["animo"] = min(100, int(e["animo"]) + AJ.entero("paga_animo"))
-                p.son("dinero", cat="interfaz")
-                p.app.decir(AJ.frase("frases_paga", lugar=l.nombre), True)
-            ops += [Opcion(lambda: tr("Tu plantilla: ") + self.plantilla_txt(l), ayuda=tr("Con el ánimo bajo faltan más al trabajo, y el día que falta alguien el negocio da algo menos.")),
-                    Opcion(tr("Paga extra a la plantilla: {e} euros por cabeza").format(e=AJ.entero("paga_precio")), paga, ayuda=tr("Pagas una paga extra a cada persona de la plantilla de este negocio: sube su ánimo y trabaja mejor."))]
         ops.append(Opcion(tr("El barrio: {n}").format(n=nombre_b), ayuda=tr("Abandonado, humilde, normal o próspero, según su lealtad y tus negocios en él. En un barrio próspero, tus negocios dan más.")))
         nivel = int(p.hon_emp(l).get("nivel", 1)) if hasattr(p, "hon_emp") else 1
         esp = self.especialidad(l)

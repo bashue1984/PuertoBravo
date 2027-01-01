@@ -151,6 +151,7 @@ def test_mina_desde_vehiculo_sumergido_gasta_municion_y_guarda_altura_negativa(r
     p.j.arma = "punos"
     robot.tecla(pygame.K_i)
     _elegir(robot, "Armas")
+    _elegir(robot, "Fuego y explosivos")
     _elegir(robot, p.armas_d[MINAS.IDENT]["nombre"])
     assert p.app.pila[-1] is p and p.j.arma == MINAS.IDENT and p.j.veh is v
     municion = p.j.armas[MINAS.IDENT]

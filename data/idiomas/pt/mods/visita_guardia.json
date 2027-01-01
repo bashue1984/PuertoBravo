@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "{n} se despide y vuelve a Monteferro para empezar su turno.": "{n} se despede e volta para Monteferro para iniciar o turno.",
+    "Cuando acabe el turno, llama desde la calle y a pie. Volverá a su puesto a las {hora}:00.": "Quando o turno terminar, ligue da rua, a pé. O próximo turno começa às {hora}:00.",
+    "{n} está a tu lado hasta las {hora}:00. Pulsa J para hablar.": "{n} está ao seu lado até as {hora}:00. Pressione J para conversar.",
+    "{n} dice: «Gracias. Me gusta mi trabajo. Podemos vernos fuera de servicio».": "{n} diz: “Agradeço, mas gosto do meu trabalho. Podemos nos ver nas horas de folga.”",
+    "{n} dice: «Ya tengo para vivir. Me jubilo y me quedo contigo».": "{n} diz: “Tenho o bastante para viver. Vou me aposentar e ficar com você.”",
+    "De visita hasta las {hora}:00": "De visita até as {hora}:00",
+    "De servicio hasta las {hora}:00": "Em serviço até as {hora}:00",
+    "Invitar a pasar el rato hasta las {hora}:00": "Convidar para passar um tempo juntos até as {hora}:00",
+    "Proponer la jubilación": "Sugerir aposentadoria",
+    "Ya tiene dinero suficiente para jubilarse. La decisión es suya.": "Já tem dinheiro suficiente para se aposentar. A decisão é da própria pessoa."
+  }
+}

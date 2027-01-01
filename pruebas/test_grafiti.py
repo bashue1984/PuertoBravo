@@ -13,6 +13,7 @@ def _pintor(robot, n=16):
     p = _partida(robot, sin_policia=False, caos_peatones=True, caos_vehiculos=True, fuego_amigo=False)
     p.j.redes.datos["productos"] = {"aerosol": n}
     menus_juego.menu_armas(p)
+    elegir(robot, "Productos de limpieza")
     elegir(robot, "Empuñar Bote de pintura")
     assert p.j.arma == "envase_aerosol" and p.arma()["usos"] == n
     p.teletransportar(90, 90)

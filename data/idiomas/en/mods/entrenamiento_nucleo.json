@@ -1,0 +1,32 @@
+{
+  "textos": {
+    " Ha habido daños materiales.": " There’s been property damage.",
+    "daños materiales durante un entrenamiento": "property damage during sparring",
+    "«¡Te voy a meter un cohete por el culo!» ": "“You’re getting a rocket up your arse!” ",
+    "«¡Prueba mi pistola!» ": "“Suck my boomstick!” ",
+    "Te quedan cero puntos. Finges caer. «¿Estás bien? ¡Dime que respiras!» Saltas y gritas: «¡Bu! ¿Te asusté?»": "You’re out of points. You pretend to collapse. “Are you okay? Please tell me you’re breathing!” You jump up and shout, “Boo! Scared you!”",
+    "{nombre} se queda sin puntos y finge caer. «¿Estás bien? ¡Dime que respiras!» Se levanta de un salto. «¡Bu! ¿Te asusté?»": "{nombre} runs out of points and pretends to collapse. “Are you okay? Please tell me you’re breathing!” They jump up. “Boo! Scared you!”",
+    " Entre risas, compartís comida y bebida.": " You share a laugh over food and drinks.",
+    " Se ríen y comparten comida y bebida.": " They share a laugh over food and drinks.",
+    "Puntos de entrenamiento. {a}, {pa}. {b}, {pb}.": "Sparring points. {a}, {pa}. {b}, {pb}.",
+    "Cada uno empieza con 100 puntos. Puedes parar cuando quieras. Las armas hacen ruido y pueden dañar el entorno.": "You each start with 100 points. You can stop at any time. Weapons make noise and can damage nearby property.",
+    "Entrenar o gastar una broma con {nombre}": "Spar or joke around with {nombre}",
+    "Acércate para entrenar.": "Move closer to spar.",
+    "Fin del entrenamiento.": "Sparring has ended.",
+    "Otro asalto": "Another round",
+    "Empezar un combate amistoso": "Start sparring",
+    "Elige a otro miembro del núcleo para el combate": "Choose another core gang member to spar",
+    "No hay otro miembro cerca.": "No other core gang member is nearby.",
+    "«¡Dame tu dinero o te vuelo la cabeza!» «¡Si no te gano antes! Lo mío es mío y lo tuyo también.»": "“Give me your money or I’ll blow your head off!” “Not if I get you first! What’s mine is mine and what’s yours is mine too.”",
+    "«¡Ríndete!» «¡Solo me rindo si invitas a comer!»": "“Surrender!” “Only if you’re buying lunch!”",
+    "Solo si los dos queréis. La broma no supone un sí.": "Only if you both want to. Joking around doesn’t mean saying yes.",
+    "Terminar el entrenamiento": "Stop sparring",
+    "Amenaza de broma": "Make a playful threat",
+    "Fingís un atraco. Nadie pierde dinero ni lealtad.": "Pretend to hold them up. Nobody loses money or loyalty.",
+    "Reto de rendición": "Challenge them to surrender",
+    "Pídele que se rinda de broma. Puede retarte a un combate.": "Ask them to surrender as a joke. They might challenge you to spar.",
+    "Ver un combate entre dos amigos": "Watch two friends spar",
+    "Combates amistosos con el núcleo leal": "Sparring with your core gang",
+    "Al atacar a un miembro del núcleo solo se pierden puntos de entrenamiento. Podéis bromear con J. Los testigos pueden denunciar disparos y daños. Si lo desactivas, seguís sin poder haceros daño.": "Attacking a core gang member only costs sparring points. Press J to joke around. Witnesses can report gunfire and property damage. If you turn this off, you still can’t hurt each other."
+  }
+}

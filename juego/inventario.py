@@ -5,7 +5,7 @@ from . import carreras_epocas, flota_viajera, menus_fauna, festival
 from . import cartelera_artes
 from . import materiales_inventario, servicios_urbanos, asamblea_aurora, equipo_especial, traje_sigilo, servicios_calle
 from . import menus_cocina, recoleccion_cuerpos
-from . import retransmisiones, vehiculos_inventario, vehicle_conversion
+from . import retransmisiones, vehiculos_inventario, vehicle_conversion, dormir_calle
 from . import menus_trucos, trucos_robo
 from . import menus_joyeria, recursos_infinitos as RI
 from . import infancia_pertenencias as P
@@ -153,7 +153,7 @@ def abrir(p):
         lista = [Opcion(tr("Armas"), lambda: menus_juego.menu_armas(p, al_elegir=lambda: p.app.cerrar(m)),
                         ayuda=tr("Abre tus armas y su munición. Intro empuña una; F1 describe sus efectos. Escape vuelve al inventario.")),
                  Opcion(tr("Tienda de campaña"), lambda: tienda(p),
-                        ayuda=tr("Abre directamente tu tienda si ya la tienes: descansar, guardar y usar su armario. Se monta a pie, en tierra firme, al aire libre y sin búsqueda policial; no se obtiene al abrir este menú.")),
+                        ayuda=tr("Abre tu tienda. Aunque te busque la policía, puedes ducharte, usar el armario y recogerla sin perder estrellas.")),
                  Opcion(tr("Comida y bebida"), lambda: comida(p),
                         ayuda=tr("Comida y compra que llevas, y resúmenes de las cocinas de tus casas. Lo comestible se consume desde su menú; los ingredientes siguen necesitando cocina.")),
                  Opcion(tr("Salud y protección"), lambda: salud(p),
@@ -162,6 +162,15 @@ def abrir(p):
                         ayuda=tr("Usar los repuestos y el pienso disponibles, y consultar las ganzúas y el equipo que actúa en su situación habitual.")),
                  Opcion(tr("Objetos de valor y mercancía"), lambda: mochila.menu_mochila(p),
                         ayuda=tr("Abre la mochila real. Puedes consultar su espacio y dejar un objeto en el suelo; el armario se usa desde una casa o tu tienda."))]
+        if dormir_calle.en_vuelo(p):
+            veh, j = p.j.veh, p.j
+            def dormir():
+                if (p.app.pila and p.app.pila[-1] is m and p.j is j and p.j.veh is veh and dormir_calle.en_vuelo(p)):
+                    p.app.cerrar(m)
+                    texto = p.dc_dormir()
+                    if texto:
+                        p.decir(texto, True)
+            lista.append(Opcion(tr("Dormir en vuelo"), dormir, ayuda=tr("Descansas sin aterrizar. En caída libre no se puede dormir.")))
         lista.extend(servicios_calle.opciones(p, lambda: p.app.cerrar(m)))
         if servicios_calle.menu_disponible(p):
             lista.append(ayuda_bano.opcion(p, lambda: p.app.pila and p.app.pila[-1] is m))

@@ -1,23 +1,23 @@
 """Pagas por persona para las plantillas de los negocios del protagonista."""
 from collections import deque
 
-from . import espiritu_estado as E, negocios_vida as NV, posesion_estado, premisas_identidad
+from . import espiritu_estado as E, mejoras_automaticas, negocios_vida as NV, posesion_estado
 
 
 def _pendientes(p):
-    vistos = set()
-    for l in p.negocios_tuyos():
-        if l.id in vistos or premisas_identidad.es_alias(l) or p.sis.herencias_hogares.ajena(l.id):
+    for l, _ in mejoras_automaticas._propios(p):
+        local = p.j.locales.get(l.id, {})
+        if local.get("modo") == "tributo" or p.sis.herencias_hogares.ajena(l.id):
             continue
-        vistos.add(l.id)
-        n = int(p.j.empresa.get(l.id, {}).get("emp", 0))
+        empresa = local if local.get("modo") == "propio" else p.j.empresa.get(l.id, {})
+        n = int(empresa.get("emp", 0))
         equipo = p.j.negocios_vida.plantilla.get(l.id, ())
         if len(equipo) != n:
             equipo = p.sis.negocios.plantilla(l)
         for persona in equipo:
-            animo = persona.get("animo")
-            if E.finito(animo) and 0 <= animo < 100:
-                yield persona, int(animo)
+            animo, satisfaccion = persona.get("animo"), NV.satisfaccion(persona)
+            if E.finito(animo) and E.finito(satisfaccion) and 0 <= min(animo, satisfaccion) < 100:
+                yield persona, min(animo, satisfaccion)
 
 
 def bonos(p):
@@ -33,13 +33,13 @@ def bonos(p):
     pendientes = deque(_pendientes(p))
     pagas = []
     while pendientes and len(pagas) < limite:
-        persona, animo = pendientes.popleft()
-        animo = min(100, animo + subida)
-        pagas.append((persona, animo))
-        if animo < 100:
-            pendientes.append((persona, animo))
+        persona, menor = pendientes.popleft()
+        # Una sola paga sube los dos indicadores. El menor marca lo que falta.
+        pagas.append(persona)
+        if menor + subida < 100:
+            pendientes.append((persona, menor + subida))
     if not pagas or not p.pagar(len(pagas) * precio):
         return 0
-    for persona, animo in pagas:
-        persona["animo"] = animo
+    for persona in pagas:
+        NV.ajustar_plantilla(persona, subida)
     return len(pagas)

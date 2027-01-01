@@ -26,6 +26,8 @@ import random
 from . import gente as G
 from .ajustes import Ajustes
 from . import banda_propia
+from . import nucleo_baja as NM, nucleo_banda as NB, nucleo_estado as NE, modo_banda
+from . import ciclo_vida as CV, contactos_vivos, identidad_prision as IP
 from . import conspiraciones
 from . import pactos
 
@@ -235,12 +237,50 @@ class Reconquista:
         """La banda que tenía ese barrio antes que tú, o la que siempre le ha tenido ganas."""
         return self.rec_barrio(b["id"]).get("de") or b.get("banda") or self.banda_interesada(b, mapa)
 
+    def _rec_nucleo(self):
+        """Los familiares menores y los detenidos no viajan a defender un barrio."""
+        puestos = {str(f["id"]): f for f in self.j.banda_gente or () if isinstance(f, dict) and "id" in f}
+        for r in NE.vivos(self):
+            if not contactos_vivos.disponible_nucleo(self, r) or not CV.adulto(self, r["vida"]):
+                continue
+            if r.get("prision_id") and IP.disponible(self, r["prision_id"]):
+                continue
+            f = puestos.get(r.get("banda")) if not r.get("retiro_banda") else None
+            if r.get("banda") and not r.get("retiro_banda") and (
+                    f is None or NE.banda(self, f) is not r or f.get("baja", 0) >= self.dia or f.get("det")
+                    or f.get("detenido") or str(f.get("tarea", "")).startswith(("prestamo:", "encargo:"))):
+                continue
+            yield r, f
+
+    def _rec_efectivos(self):
+        return sum(1 for _ in self._rec_nucleo()) if modo_banda.nucleo(self) else self.j.banda
+
+    def _rec_baja(self):
+        """No descontar nunca una baja del grupo que no participó ni de una persona protegida."""
+        if modo_banda.nucleo(self):
+            elegibles = list(self._rec_nucleo())
+            if not elegibles:
+                return False
+            r, f = elegibles[-1]
+            if f is not None:
+                return NM.morir(self, f, "defensa_barrio")
+            actores = NB._actores_preparar(self, r["cuerpo"])
+            return len(actores) == 1 and NM.morir(self, None, "defensa_barrio", actor=actores[0])
+        fichas = self.banda_fichas() if hasattr(self, "banda_fichas") else []
+        if fichas:
+            f = fichas[-1]
+            if NB.reclama(self, f):
+                return NM.morir(self, f, "defensa_barrio")
+            self.fun_caido(f, avisar=False)
+        self.j.banda -= 1
+        return True
+
     def rec_defensa(self, bid):
         """La defensa de un barrio tuyo, de 0 a 100: guardias, refuerzos, lealtad, la gente de tu banda (los primeros cuentan
         enteros y los demás menos) y los que tienes defendiéndolo (banda_propia.py)."""
         st = self.rec_barrio(bid)
         return max(0.0, min(100.0, st["guardia"] * AJ("defensa_guardia") + st["refuerzo"] * AJ("defensa_refuerzo")
-                            + st["lealtad"] / 100.0 * AJ("defensa_lealtad") + banda_propia.peso(self.j.banda) * AJ("defensa_banda")
+                            + st["lealtad"] / 100.0 * AJ("defensa_lealtad") + banda_propia.peso(self._rec_efectivos()) * AJ("defensa_banda")
                             + (self.bp_defensores(bid) * banda_propia.AJ("defensa_por_defensor") if self.j.banda else 0)
                             + self.sis.mascotas.defensa("barrio", bid, "barrio_por_proteccion")))      # los perros que lo guardan (perros_guardia.py)
 
@@ -629,14 +669,14 @@ class Reconquista:
     def _rec_poder(self, modo):
         a = self.rec()["asalto"]
         base = self.rec_defensa(a["barrio"])
-        return base + banda_propia.peso(self.j.banda) * AJ("envio_banda") if modo == "gente" else base * AJ("guardia_sola") / 100.0
+        return base + banda_propia.peso(self._rec_efectivos()) * AJ("envio_banda") if modo == "gente" else base * AJ("guardia_sola") / 100.0
 
     def rec_enviar_gente(self, azar=random):
         """Mandas a tu banda a defender el barrio asaltado. Devuelve (hecho, frase)."""
         a = self.j.reconquista.get("asalto")
         if not a or a["estado"] != "en_curso":
             return False, tr("Ahora mismo nadie está asaltando un barrio tuyo.")
-        if self.j.banda < 1:
+        if self._rec_efectivos() < 1:
             return False, tr("No tienes a nadie en tu banda a quien enviar. Recluta gente en Territorios, Tu banda, o ve tú en persona.")
         if self.guerra and self.guerra.get("rec"):
             return False, tr("Ya estás tú allí, peleando.")
@@ -644,7 +684,7 @@ class Reconquista:
 
     def _rec_calculo(self, modo, azar=random):
         """La defensa sin ti: fuerza contra defensa, más la suerte de cada bando. Lo cuenta con sus números."""
-        j = self.j
+        enviados = self._rec_efectivos() if modo == "gente" else 0
         a = self.rec()["asalto"]
         base = self.rec_defensa(a["barrio"])
         poder = self._rec_poder(modo)
@@ -654,17 +694,14 @@ class Reconquista:
         texto = tr('{_y} ataca {nombre} con una fuerza de {int}. ').format(_y=(_y(a['bandas'])), nombre=(a['nombre']), int=(int(round(a['fuerza']))))
         if modo == "gente":
             texto += (tr('Tu defensa suma {int}: {int2} del barrio y {int3} de ').format(int=(int(round(poder))), int2=(int(round(base))), int3=(int(round(poder - base))))
-                      + (tr("el único que envías") if j.banda == 1 else tr('los {banda} que envías').format(banda=(j.banda))) + ". ")
+                      + (tr("el único que envías") if enviados == 1 else tr('los {banda} que envías').format(banda=enviados)) + ". ")
         else:
             texto += tr('No has ido ni has enviado a nadie: defiende sola la guardia del barrio, con {int}. ').format(int=(int(round(poder))))
         texto += tr('La suerte: {_suerte} para los tuyos, y {_suerte2} para ellos. Resultado: {int} contra {int2}. ').format(_suerte=(_suerte(sd)), _suerte2=(_suerte(sa)), int=(int(round(td))), int2=(int(round(ta))))
         gana = td >= ta
-        if modo == "gente" and j.banda > 0 and (not gana or td - ta < 10) and azar.random() * 100 < AJ("baja_prob") and not self.sis.prision_fuera.congelada():
-            fichas = self.banda_fichas() if hasattr(self, "banda_fichas") else []
-            if fichas:
-                self.fun_caido(fichas[-1], avisar=False)              # para despedirle en el cementerio (funeraria.py, 1.8.3)
-            j.banda -= 1
-            texto += tr('En la pelea cae uno de los tuyos: te quedan {banda}. ').format(banda=(j.banda))
+        if (modo == "gente" and enviados and (not gana or td - ta < 10) and azar.random() * 100 < AJ("baja_prob")
+                and not self.sis.prision_fuera.congelada() and self._rec_baja()):
+            texto += tr('En la pelea cae uno de los tuyos: te quedan {banda}. ').format(banda=self._rec_efectivos())
         if gana:
             self.rec_defendido(modo, texto)
         else:
@@ -1127,7 +1164,7 @@ def menu_reconquista(p):
             lista.append(Opcion(lambda: tr('Asalto a {nombre}: ir en persona. Quedan {_rato}').format(nombre=(a['nombre']), _rato=(_rato(a['quedan']))), ir(a),
                                 ayuda=tr("Marca el barrio en el GPS. La defensa empieza al entrar en él: vienen por oleadas, cada una más dura, y tu banda acude a tu lado. "
                                       "Mientras peleas, el plazo no corre. Si sales del barrio o caes, el asalto sigue y puedes volver a intentarlo o enviar a tu gente.")))
-            lista.append(Opcion(lambda: (tr('Enviar a tu gente a defender {nombre}: unas {int} de cada 10 posibilidades').format(nombre=(a['nombre']), int=(int(round(p.rec_posibilidades() * 10)))) if j.banda
+            lista.append(Opcion(lambda: (tr('Enviar a tu gente a defender {nombre}: unas {int} de cada 10 posibilidades').format(nombre=(a['nombre']), int=(int(round(p.rec_posibilidades() * 10)))) if p._rec_efectivos()
                                          else tr('Enviar a tu gente a defender {nombre}: no tienes a nadie en la banda').format(nombre=(a['nombre']))), enviar,
                                 ayuda=tr("Tu banda va sin ti y el resultado se calcula al momento: la fuerza de ellos contra la defensa del barrio más lo que suma cada uno de los tuyos, y la suerte de cada bando. "
                                       "Se te dice con sus números. Puede caer alguno de los tuyos. Si sale mal, pierdes el barrio.")))

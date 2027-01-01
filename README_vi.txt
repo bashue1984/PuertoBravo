@@ -1,6 +1,10 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-Trò chơi âm thanh thế giới mở, bằng tiếng Việt, tiếng Anh, tiếng Tây Ban Nha, tiếng Bồ Đào Nha Brasil, tiếng Nga, tiếng Ba Lan và tiếng Trung giản thể, hoàn toàn tiếp cận. Bản cộng đồng 1.8.10.13, dựa trên phiên bản chính thức 1.8.10.
+Trò chơi âm thanh thế giới mở, bằng tiếng Việt, tiếng Anh, tiếng Tây Ban Nha, tiếng Bồ Đào Nha Brasil, tiếng Nga, tiếng Ba Lan và tiếng Trung giản thể, hoàn toàn tiếp cận. Bản cộng đồng 1.8.10.14, dựa trên phiên bản chính thức 1.8.10.
 Trải nghiệm hoàn toàn bằng thính giác, sử dụng bàn phím hoặc tay cầm Xbox / PlayStation.
+
+1.8.10.14
+
+Nhấn M để mở điện thoại, chọn nhiệm vụ có sẵn rồi chọn lời mời phía trên danh sách địa phương. Sau khi vượt ngục, bạn có thể quay lại xe buýt đến La Gaviota hoặc nhận lời mời đến Aurora trước đó. Bạn có thể quản lý danh bạ nhóm nòng cốt, thần giao cách cảm, tiền chung và các chuyến thăm của quản giáo. Vũ khí được sắp theo loại và sát thương. Xe trong hành trang giữ nguyên các nâng cấp.
 
 1.8.10.13
 

@@ -1,0 +1,21 @@
+{
+  "textos": {
+    "Aún no hay miembros.": "Chưa có thành viên.",
+    "Base del núcleo leal. {nombre}": "Căn cứ nhóm nòng cốt. {nombre}",
+    "Consulta el núcleo leal y llama a sus miembros.": "Xem nhóm nòng cốt và gọi cho các thành viên.",
+    "Convertir esta base en sede del núcleo leal. {e} euros cada medianoche": "Biến nơi này thành căn cứ của nhóm nòng cốt. Trả {e} euro tiền bảo trì mỗi nửa đêm.",
+    "El núcleo conserva esta sede al cambiar de banda. Puedes designarla como base militar. El mantenimiento del edificio se paga aparte.": "Khi bạn đổi băng nhóm, nhóm nòng cốt vẫn giữ căn cứ này. Bạn có thể biến nơi này thành căn cứ quân sự. Phí bảo trì tòa nhà được tính riêng.",
+    "Fiesta del núcleo. Una por semana. La música puede atraer a la policía.": "Tiệc của nhóm nòng cốt mỗi tuần một lần. Âm nhạc có thể khiến cảnh sát chú ý.",
+    "Hacer de este sitio una sede del núcleo leal": "Biến nơi này thành căn cứ của nhóm nòng cốt",
+    "Ocupar esta base sin combatir para el núcleo leal. {e} euros cada medianoche": "Chiếm căn cứ này cho nhóm nòng cốt mà không cần giao chiến. Trả {e} euro tiền bảo trì mỗi nửa đêm.",
+    "Una sede de tu núcleo leal.": "Một căn cứ của nhóm nòng cốt của bạn.",
+    "{tipo}, en {barrio}. Núcleo sin límite de miembros. Aguante de la puerta: {r} de {m}. Vigilantes: {v}.": "{tipo} tại {barrio}. Nhóm nòng cốt không giới hạn thành viên. Độ bền cửa {r} trên {m}. Số người canh gác, {v}.",
+    "Bases del núcleo leal, {n}. Sin límite de miembros.": "Số căn cứ của nhóm nòng cốt, {n}. Không giới hạn thành viên.",
+    "{sede}. Bases del núcleo de este tipo, {n}. Compra por {e} euros. Mantenimiento de {c} euros cada medianoche.": "{sede}. Số căn cứ loại này của nhóm nòng cốt, {n}. Giá mua {e} euro. Phí bảo trì {c} euro mỗi nửa đêm.",
+    "Núcleo leal": "Nhóm nòng cốt",
+    "Para comprar bases del núcleo, activa las sedes en el mapa.": "Bật căn cứ trên bản đồ để mua căn cứ cho nhóm nòng cốt.",
+    "Metes {n} euros en la caja. Ahora hay {k}.": "Bạn bỏ {n} euro vào quỹ. Quỹ hiện có {k}.",
+    "Hay {n} euros. Llevas {d}. El mantenimiento de todas las sedes cuesta {s} euros cada medianoche.": "Quỹ có {n} euro. Bạn mang theo {d}. Phí bảo trì tất cả căn cứ là {s} euro mỗi nửa đêm.",
+    "Pulsa Intro para usar la sede como escondite o dejar de hacerlo.": "Nhấn Enter để bắt đầu hoặc ngừng dùng căn cứ làm nơi ẩn náu."
+  }
+}

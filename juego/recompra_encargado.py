@@ -46,7 +46,8 @@ def _equipo(p, l):
 
 def _animo(p, l, veces):
     for persona in p.sis.negocios.plantilla(l):
-        persona["animo"] = min(100, max(0, persona["animo"] + veces * negocios_vida.AJ.entero("paga_animo")))
+        negocios_vida.ajustar_plantilla(persona, veces * negocios_vida.AJ.entero("paga_animo"))
+    p._estado_titular = None
 
 
 class Comprador(NamedTuple):

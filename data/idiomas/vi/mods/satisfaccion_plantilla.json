@@ -1,0 +1,10 @@
+{
+  "textos": {
+    "{n}, turno de {t}, felicidad {a}, satisfacción laboral {s}": "{n}, ca {t}, hạnh phúc {a}, hài lòng với công việc {s}",
+    "La felicidad y la satisfacción laboral se miden de 0 a 100. La felicidad baja con los días. Las horas extra sin pagar reducen ambas.": "Mức độ hạnh phúc và hài lòng với công việc được tính từ 0 đến 100. Hạnh phúc giảm dần theo thời gian. Làm thêm giờ không công khiến cả hai chỉ số giảm.",
+    "Una paga extra por persona mejora a la vez la felicidad y la satisfacción laboral.": "Mỗi nhân viên nhận một khoản thưởng để tăng cả mức độ hạnh phúc lẫn sự hài lòng với công việc.",
+    "{n}. {como}. Felicidad {a}, satisfacción laboral {s}.": "{n}. {como}. Hạnh phúc {a}, hài lòng với công việc {s}.",
+    "Mantener la felicidad y la satisfacción laboral en 100 con pagas extra": "Thưởng để giữ mức độ hạnh phúc và hài lòng với công việc của nhân viên ở 100",
+    "Se activa con las mejoras automáticas. Solo paga al personal de tus negocios. Cada paga sube ambos valores. Se detiene al llegar los dos a 100 y se reanuda si baja cualquiera. Si falta efectivo o hay deudas pendientes, espera.": "Mặc định bật cùng tính năng tự động nâng cấp. Chỉ thưởng cho nhân viên tại cơ sở kinh doanh của bạn. Mỗi khoản thưởng tăng cả hai chỉ số. Dừng thưởng khi cả hai đạt 100 và tiếp tục nếu một trong hai giảm. Tạm dừng nếu thiếu tiền mặt hoặc còn nợ."
+  }
+}
