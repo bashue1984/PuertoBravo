@@ -1,8 +1,8 @@
 PUERTO BRAVO: GESETZ DES ASPHALTS
-Ein Audiospiel mit offener Welt, auf Deutsch, Spanisch, Englisch, Vietnamesisch, brasilianischem Portugiesisch, Russisch, Polnisch und vereinfachtem Chinesisch, und vollständig barrierefrei. Community-Version 1.8.10.16 auf Grundlage der offiziellen Version 1.8.10.
+Ein Audiospiel mit offener Welt, auf Deutsch, Spanisch, Englisch, Vietnamesisch, brasilianischem Portugiesisch, Russisch, Polnisch und vereinfachtem Chinesisch, und vollständig barrierefrei. Community-Version 1.8.10.17 auf Grundlage der offiziellen Version 1.8.10.
 Gespielt wird nach Gehör, mit der Tastatur oder mit einem Xbox- oder PlayStation-Controller.
 
-1.8.10.16
+1.8.10.17
 
 Öffne unter Cheats die Rubrik für Immobilien, Geschäfte und Banden. Wähle Alle Gebäude und Versorgungsnetze reparieren. Repariert einmalig Gebäude, Straßen und Versorgungsnetze auf allen Karten und in allen Epochen, unabhängig vom Eigentümer. Die Reparatur ist kostenlos. Neue Schäden bleiben möglich.
 

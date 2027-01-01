@@ -1,0 +1,32 @@
+{
+  "textos": {
+    "Guerra religiosa. Predicación en la calle, activada": "Chiến tranh tôn giáo. Thuyết giảng trên đường phố, bật",
+    "Guerra religiosa. Predicación en la calle, desactivada": "Chiến tranh tôn giáo. Thuyết giảng trên đường phố, tắt",
+    "Las dos patrullas intentan ganar adeptos incluso sin asamblea. Desactivarlo conserva las investigaciones en curso.": "Cả hai đội tuần tra đều mời mọi người tham gia ngay cả khi không có cuộc họp. Tắt tùy chọn này vẫn giữ nguyên các cuộc điều tra đang diễn ra.",
+    "Nuestra orden busca en la fe una guía para la ciudad. ¿Quieres predicar con nosotros?": "Hội chúng tôi muốn lấy đức tin làm kim chỉ nam cho thành phố. Bạn có muốn cùng chúng tôi thuyết giảng không?",
+    "Defendemos que la razón y la atención clínica guíen la ciudad. ¿Te unes a nuestra brigada?": "Chúng tôi cho rằng thành phố nên dựa vào lý trí và dịch vụ chăm sóc y tế. Bạn có muốn gia nhập đội của chúng tôi không?",
+    "{grupo}. {mensaje} Pulsa J para responder.": "{grupo}. {mensaje} Nhấn J để trả lời.",
+    "Te unes a {grupo}.": "Bạn gia nhập {grupo}.",
+    "Dejas el grupo. Respetan tu decisión.": "Bạn rời nhóm. Họ tôn trọng quyết định của bạn.",
+    "Rechazas la invitación. Respetan tu decisión.": "Bạn từ chối lời mời. Họ tôn trọng quyết định của bạn.",
+    "Escuchar su propuesta": "Nghe đề nghị của họ",
+    "Dejar el grupo. {grupo}": "Rời nhóm. {grupo}",
+    "Unirme a {grupo}": "Gia nhập {grupo}",
+    "Rechazar la invitación": "Từ chối lời mời",
+    "{persona} escucha a {agente} y se une a su grupo.": "{persona} lắng nghe {agente} và gia nhập nhóm.",
+    "{persona} escucha a {agente} y declina la invitación.": "{persona} lắng nghe {agente} và từ chối lời mời.",
+    "Comunidades, creencias y política": "Cộng đồng, tín ngưỡng và chính trị",
+    "Asamblea y crónica local": "Hội nghị và biên niên sử địa phương",
+    "Localizar a la patrulla. {grupo}": "Định vị đội tuần tra. {grupo}",
+    "Marca en el GPS a un integrante de la patrulla. A pie, pulsa J a menos de cinco metros.": "Đánh dấu một thành viên đội tuần tra trên GPS. Đi bộ đến cách họ dưới năm mét rồi nhấn J.",
+    "Guerra religiosa, activada": "Chiến tranh tôn giáo, bật",
+    "Guerra religiosa, desactivada": "Chiến tranh tôn giáo, tắt",
+    "Ronda inquisitorial del Sello": "Đội tuần tra thẩm giáo của Hội Ấn tín",
+    "Ronda inquisitorial del Registro": "Đội tuần tra thẩm giáo của Cục Đăng ký",
+    "Brigada psiquiátrica del Patronato": "Đội tâm thần của Hội đồng Bảo trợ",
+    "Brigada psiquiátrica del Umbral": "Đội tâm thần của Hội Ngưỡng cửa",
+    "{grupo} pide hablar. Pulsa J para responder.": "{grupo} muốn trò chuyện. Nhấn J để trả lời.",
+    "La patrulla no está disponible.": "Hiện không có đội tuần tra.",
+    "Patrulla localizada. {persona}. Acércate a pie y pulsa J.": "Đã tìm thấy đội tuần tra. {persona}. Đi bộ đến gần rồi nhấn J."
+  }
+}

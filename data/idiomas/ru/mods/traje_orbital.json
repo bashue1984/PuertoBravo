@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Biónica y traje de potencia": "Бионика и силовой костюм",
+    "Ponerte el traje de potencia": "Надеть силовой костюм",
+    "Quitarte el traje de potencia": "Снять силовой костюм",
+    "Traje de potencia equipado.": "Силовой костюм надет.",
+    "Traje de potencia retirado.": "Силовой костюм снят.",
+    "El traje absorbe {n} de daño por golpe. Los implantes solo funcionan con el traje puesto.": "Костюм поглощает {n} ед. урона за удар. Импланты работают, только пока костюм надет.",
+    "Andas y corres un {n}% más rápido.": "Вы ходите и бегаете на {n}% быстрее.",
+    "Daño adicional con los puños, {n}.": "Дополнительный урон при ударе кулаком, {n}.",
+    "Activar implante, {nombre}": "Включить имплант, {nombre}",
+    "Desactivar implante, {nombre}": "Отключить имплант, {nombre}",
+    "Implante desactivado, {nombre}.": "Имплант отключён, {nombre}."
+  }
+}

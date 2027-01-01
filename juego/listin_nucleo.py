@@ -5,7 +5,7 @@ from . import contactos_vivos as CV, espiritu_estado, estado_redes, identidad_pr
 from . import listin_papel as LP, mensajes_pareja, necesidades_npc as N, nucleo_espiritu as NS
 from . import nucleo_estado as NE, posesion_estado, reloj_epocas
 from .entidades import Persona
-from . import peculio, visita_guardia
+from . import bodas_nucleo, cita_nucleo, peculio, visita_guardia
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -17,6 +17,35 @@ def social(p, m):
     if m.get("banda"):
         claves.append("banda_" + str(m["banda"]))
     return next((pid for pid in claves if pid and pid in p.j.relaciones and CV.miembro_nucleo(p, pid) is m), None)
+
+
+def recordar_pasaje(p, q):
+    """El billete conserva el equipo hasta llegar. La ficha del núcleo recuerda sus decisiones después."""
+    m = NE.ficha(p, q)
+    s = getattr(p, "_combate_interior", None)
+    pasaje = (getattr(s, "a_bordo", False) and getattr(s, "viaje", None)
+              and q in s.estado["equipo"].values())
+    if not m or not getattr(q, "ficha", None) or not (pasaje or m.get("cuerpo_llamada") == m["cuerpo"]):
+        return
+    campos = ("nombre", "apellido", "genero", "edad", "oficio", "caracter", "confianza", "presentado",
+              "disponible", "le_atraen", "interes", "calabazas", "ofendido", "quiere_casarse", "quiere_pareja",
+              "acepta_otras_parejas", "acepta_otras_bodas", "parentesco", "solo_amigos", "contacto_id", "coqueteos", "frases")
+    m["perfil_llamada"] = {k: q.ficha[k] for k in campos if k in q.ficha}
+    m["cuerpo_llamada"] = m["cuerpo"]
+
+
+def opciones_llamada(p, m, padre, vigente):
+    """El contacto y la llamada se vuelven a comprobar al aceptar los votos."""
+    if not CV.disponible_nucleo(p, m):
+        return []
+    opciones = [Opcion(tr("Pedir una cita en persona"),
+                       lambda: vigente() and cita_nucleo.solicitar(p, m, padre()),
+                       ayuda=tr("Pide a esta persona que venga a verte para hablar cara a cara."))]
+    if not m.get("prision_id") and bodas_nucleo._activo(p) and bodas_nucleo._pretendiente(p, m):
+        opciones.append(Opcion(tr("Proponer matrimonio a {nombre}").format(nombre=m["nombre"]),
+                               lambda: bodas_nucleo.menu(p, propuesta=m, desde=padre(), llamada=vigente),
+                               ayuda=tr("Ambos debéis aceptar. Hace falta una relación con al menos 85 de afinidad.")))
+    return opciones
 
 
 def etiqueta(p, m):
@@ -141,10 +170,32 @@ def accion(p, m, padre):
                 else:
                     app.decir(tr("{n} te cuenta las novedades. {rumor}").format(n=m["nombre"], rumor=p.rumor(nucleo=True)), True)
 
+        def hablar(intencion):
+            if not disponible(menu):
+                return
+            q = bodas_nucleo.interlocutor(p, m)
+            if q is None or m.get("prision_id") or m.get("familia"):
+                return app.decir(tr("{n} contesta. «Hola, ¿cómo estás?»").format(n=m["nombre"]), True)
+            texto = p.responder(q, intencion)
+            recordar_pasaje(p, q)
+            menu.refrescar(False)
+            app.decir(texto, True)
+
         menu = None
 
         def opciones():
             ops = [Opcion(tr("Preguntar qué se cuenta"), charla, ayuda=tr("Escucha las noticias del día."))]
+            ops.append(Opcion(tr("Saludar"), lambda: hablar("saludar")))
+            if (not m.get("prision_id") and not m.get("familia")
+                    and (bodas_nucleo._actor(p, m) or bodas_nucleo._voz(p, m))):
+                ops.extend([Opcion(tr("Preguntar a qué se dedica"), lambda: hablar("trabajo_npc")),
+                            Opcion(tr("Hacer un cumplido"), lambda: hablar("cumplido")),
+                            Opcion(tr("Contar un chiste"), lambda: hablar("chiste"))])
+            if (pid and not m.get("prision_id") and bodas_nucleo._activo(p)
+                    and bodas_nucleo._perfil(p, m, boda=False)):
+                ops.append(Opcion(tr("Abrir su ficha de Vida social"),
+                                  lambda: disponible(menu) and social(p, m) == pid and p.sis.gente_conocida.abrir_ficha(pid)))
+            ops.extend(opciones_llamada(p, m, lambda: menu, lambda: disponible(menu)))
             if _viaje(p, m):
                 ops.append(Opcion(tr("Invitar a {n} a viajar a esta época").format(n=m["nombre"]), invitar,
                                   ayuda=tr("Viajará a tu lado con sus propias pertenencias.")))

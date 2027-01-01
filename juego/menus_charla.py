@@ -46,6 +46,7 @@ def llamar_nucleo(p, q):
                 app.cerrar(menu)
             texto = motivo or p.responder(q, intencion)
             if not motivo:
+                listin_nucleo.recordar_pasaje(p, q)
                 telepatia_nucleo.recordar(p, q.nombre + ". " + texto)
             app.decir(texto, True)
         return hacer
@@ -55,6 +56,8 @@ def llamar_nucleo(p, q):
                Opcion(tr("Preguntar qué se cuenta"), decir("rumor")),
                Opcion(tr("Preguntar a qué se dedica"), decir("trabajo_npc")),
                Opcion(tr("Hacer un cumplido"), decir("cumplido"))]
+        ops.extend(listin_nucleo.opciones_llamada(p, nucleo_estado.ficha(p, q), lambda: menu,
+                   lambda: app.pila and app.pila[-1] is menu and not disponible()))
         return ops + [Opcion(tr("Colgar"), lambda: app.cerrar(menu))]
 
     menu = Menu(app, lambda: tr("Llamada del núcleo leal con {nombre}").format(nombre=q.nombre), opciones,
@@ -81,6 +84,7 @@ def conversar(p, q):
                 return app.decir(tr("Esa persona ya no está disponible para hablar."), True)
             antes = f["confianza"]
             texto = p.responder(q, intencion, dato)
+            listin_nucleo.recordar_pasaje(p, q)
             extra = p.reaccion_tras(q, intencion, antes) if not q.hostil else ""         # a veces, además de contestar, hace algo
             if intencion == "amistad":
                 menu.refrescar(False)
@@ -165,12 +169,14 @@ def conversar(p, q):
     def interes(adulto):
         if vigente() and p.modo_adulto() == adulto and (adulto or p.vida_sentimental()):
             respuesta = p.ligar(q) if adulto else p.mostrar_interes(q)
+            listin_nucleo.recordar_pasaje(p, q)
             if vigente():
                 menu.refrescar(False)
             app.decir(respuesta, True)
 
     def numero():
         if vigente() and p.intercambiar_numero(q):
+            listin_nucleo.recordar_pasaje(p, q)
             menu.refrescar(False)
 
     def proponer(hotel, actual=False):

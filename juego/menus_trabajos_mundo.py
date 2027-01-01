@@ -8,7 +8,7 @@ se juegan están en faenas.py.
 from . import estres_personas as EP
 from .i18n import tr
 from . import acceso_propietarios
-from . import pasaje
+from . import pasaje, embarque_pasaje
 import pygame
 import random
 
@@ -454,6 +454,9 @@ class Travesia(menus_iglesia.Ceremonia):
     @property
     def permite_paseo(self):
         return pasaje.habilitado(self.p)
+
+    def cerrado(self):
+        embarque_pasaje.llegada(self)
 
     def tecla(self, ev):
         if ev.key == pygame.K_f and self.permite_paseo:

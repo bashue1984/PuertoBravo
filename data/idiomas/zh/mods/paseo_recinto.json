@@ -1,5 +1,6 @@
 {
   "textos": {
-    "U inicia o detiene el paseo hasta el punto elegido. Con el truco de teletransporte, pulsa acento grave o Mayúsculas U. Intro usa el punto al llegar.": "按 U 开始或停止自动步行前往所选地点。开启传送作弊后，按反引号键或 Shift 加 U 即可传送。到达后按回车键互动。"
+    "U inicia o detiene el paseo hasta el punto elegido. Con el truco de teletransporte, pulsa acento grave o Mayúsculas U. Intro usa el punto al llegar.": "按 U 开始或停止自动步行前往所选地点。开启传送作弊后，按反引号键或 Shift 加 U 即可传送。到达后按回车键互动。",
+    "B marca el destino elegido en el radar de este recinto.": "按 B 键标记在室内雷达上选中的目标。"
   }
 }

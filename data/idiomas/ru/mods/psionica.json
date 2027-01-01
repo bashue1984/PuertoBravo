@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Pulso contra la persona o el vehículo seleccionado con Q, Tab o B. Daño: {n}.": "Импульс наносит {n} урона человеку или транспорту, выбранному с помощью Q, Tab или B.",
+    "Absorbe hasta {n} de daño por impacto.": "Поглощает до {n} единиц урона за удар.",
+    "Esquiva el impacto sin contraatacar.": "Позволяет уклониться от удара без контратаки.",
+    "Impactos: {n}. Protege tu selección o, sin ella, tu vehículo o a ti.": "Число ударов — {n}. Защищает выбранную цель. Если цели нет, защищает твой транспорт или тебя.",
+    "Elige un objetivo válido o espera a que termine su protección.": "Выбери подходящую цель или подожди, пока закончится её защита.",
+    "Ya la conoces. Actívala en un mapa con objetivos físicos.": "Ты уже знаешь этот приём. Активируй его на карте с физическими целями.",
+    "Aprender {nombre}. Concentración, {n}.": "Изучить «{nombre}». Расход концентрации — {n}.",
+    "Activar {nombre}. Concentración, {n}.": "Активировать «{nombre}». Расход концентрации — {n}.",
+    "Aprende técnicas con concentración. Lo aprendido se conserva entre épocas.": "Трать концентрацию на изучение приёмов. Они сохраняются при переходе в другую эпоху.",
+    "Probar {nombre}. Dominio, {grado}%. Concentración, {n}.": "Попробовать «{nombre}». Уровень владения — {grado} %. Расход концентрации — {n}.",
+    "Probar {nombre}. Dominio, {grado}%. Energía, {n}.": "Попробовать «{nombre}». Уровень владения — {grado} %. Расход энергии — {n}."
+  }
+}

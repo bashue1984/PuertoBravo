@@ -8,7 +8,7 @@ mientras su menú está abierto y se calla al salir (PaisajeCabana, en app.tarea
 import random
 
 from . import bodas_nucleo as BN, ciclo_vida as C, contenido, joyeria, noches, nucleo_estado as NE, tiempo_juntos
-from . import marli as MR
+from . import grimorio_marli, marli as MR
 from .ajustes import quien_es
 from .formato import euros
 from .i18n import tr
@@ -234,6 +234,11 @@ def opciones_cabana(p, caja):
            Opcion(tr("Preparar algo de lo que te ha enseñado"), lambda: menu_preparar(p),
                   ayuda=tr("Con lo que sabes y los ingredientes, preparas pociones y amuletos que se usan desde el móvil.")),
            ]
+    def precio():
+        return 0 if (st.historia or {}).get("fin") is not None else int(MR.AJ("consulta_precio"))
+
+    ops.extend(grimorio_marli.opcion(p, tienda=(lambda: MR.activo(p) and p.j.marli is st, precio, cobrar)))
+
     def amistad():
         if st.amistad < 100:
             _sumar_amistad(p, 10)

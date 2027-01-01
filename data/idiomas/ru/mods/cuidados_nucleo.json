@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Cuidar de todo el núcleo": "Позаботиться обо всех",
+    "No hay miembros disponibles para recibir cuidados.": "Нет участников, которым сейчас можно помочь.",
+    "Bienestar al 100% para {n} miembros. Personas que han recibido ayuda adicional: {a}.": "Самочувствие на уровне 100% у {n} участников. Дополнительную помощь получили {a}.",
+    "Sube el bienestar al 100%, alivia el estrés y atiende las peticiones de ayuda física, mental y espiritual a cualquier distancia.": "Улучшает самочувствие до 100%, снимает стресс и позволяет ответить на просьбы о физической, психологической и духовной поддержке на любом расстоянии.",
+    "{n} parece angustiarse en silencio. Puedes ofrecerle compañía en Peticiones de ayuda.": "{n} выглядит встревоженно, но молчит. В разделе просьб о помощи можно предложить побыть рядом.",
+    "No ha pedido ayuda. Puedes ofrecérsela.": "Этот человек не просил о помощи. Вы можете её предложить.",
+    "{n} te dice «Ahora no, gracias». Le das espacio.": "{n} говорит «Не сейчас, спасибо». Вы отходите в сторону.",
+    "{n} te pide que te quedes un rato. Le haces compañía.": "{n} просит вас немного побыть рядом. Вы остаётесь."
+  }
+}

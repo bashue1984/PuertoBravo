@@ -2,7 +2,7 @@
 import copy
 
 from . import alimentos_infinitos, anillo_tiempo, ciclo_vida as C, espiritu_estado as E, vidas_epocas as V
-from . import familia_historica as F, menus_historica as UI, viajes_temporales as VT, menus_ugarte
+from . import familia_historica as F, grimorio_marli, menus_historica as UI, viajes_temporales as VT, menus_ugarte
 from .historia_ajustes import AJ
 from . import reloj_epocas as RE, inventario_epocas as IE, travesia_1912, epocas
 from .i18n import tr
@@ -112,8 +112,10 @@ class Historica(Subsistema):
             compartir = p.truco("inventario_epocas")
             if legado:
                 IE.legado(p, perfiles[cambio["origen"]], perfiles[clave], dia_salida, nuevo)
-            elif compartir:
-                IE.compartir(p, perfiles[cambio["origen"]], perfiles[clave], dia_salida)
+            else:
+                grimorio_marli.pasar_libro(perfiles[cambio["origen"]], perfiles[clave])
+                if compartir:
+                    IE.compartir(p, perfiles[cambio["origen"]], perfiles[clave], dia_salida)
             cuerpo = V.activar(p, linea["id"], clave, perfiles[clave], mundo_alma, cambio["doble"])
             if not isinstance(cuerpo, dict) or cuerpo.get("id") == identidad:
                 return False

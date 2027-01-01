@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Invitar a subir": "邀请乘客上车",
+    "Pedir que baje": "请乘客下车",
+    "Elige a alguien cercano. Los pasajeros bajan contigo al llegar.": "选择附近的人。抵达目的地时，乘客会和你一起下车。",
+    "Con el vehículo parado, elige quién baja aquí.": "停车后，选择要在这里下车的人。",
+    "No hay pasajeros disponibles.": "目前没有可选的乘客。",
+    "{nombre} sube contigo.": "{nombre}和你一起上车。",
+    "{nombre} baja aquí.": "{nombre}在这里下车。",
+    "Bajan aquí {nombres}.": "{nombres}在这里下车。"
+  }
+}

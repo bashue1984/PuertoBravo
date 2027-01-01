@@ -1,0 +1,8 @@
+{
+  "textos": {
+    "{mago} invoca a {alma} del Infierno. Han pactado atacar juntos.": "{mago} invoca {alma} do Inferno. Os dois combinaram atacar juntos.",
+    "{alma} te ataca por orden de {mago}.": "{alma} ataca você por ordem de {mago}.",
+    "{alma} ataca a {victima} por orden de {mago}.": "{alma} ataca {victima} por ordem de {mago}.",
+    "{alma} se retira al romperse la invocación.": "A invocação termina e {alma} se retira."
+  }
+}

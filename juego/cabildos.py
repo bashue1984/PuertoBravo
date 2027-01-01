@@ -1,5 +1,5 @@
 """Conflictos locales persistentes. La coalición se elige por asunto, nunca por credo."""
-from . import choques_cabildo, rondas_cabildo, testamento, conflictos_barrios as CB, espiritu_estado as E, posesion_estado, reloj_epocas as RE
+from . import choques_cabildo, predicacion, rondas_cabildo, testamento, conflictos_barrios as CB, espiritu_estado as E, posesion_estado, reloj_epocas as RE
 from . import comunidades, llamadas_comunidad, refugios_epocas
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -257,8 +257,8 @@ class Cabildos(Subsistema):
     def _calle(self, minutos, dt):
         if self.llamada.canal is not None and not self.llamada.vigente():
             self.llamada.parar()
-        if dt > 0 and (self.rondas.caso or _estado(self.p)):
-            self.rondas.paso(consultar(self.p), RE.epoca(self.p), dt)
+        if dt > 0 and (self.rondas.caso or _estado(self.p) or predicacion.activa(self.p)):
+            self.rondas.paso(self.rondas.exterior(consultar(self.p)), RE.epoca(self.p), dt)
 
     def _hora(self, hora):
         p = self.p
@@ -385,6 +385,18 @@ def menu(p):
             filas.append(Opcion(tr("Solo lectura. Para intervenir necesitas poder actuar y tener la política municipal con efectos."), ayuda=tr("Puedes consultar las decisiones aunque no puedas intervenir.")))
         if E.local(p):
             filas.append(choques_cabildo.opcion(p))
+            filas.append(predicacion.ajuste(p, vigente))
+            if not d.get("activa") and predicacion.permitida(p):
+                rondas = p.sis.cabildos.rondas
+                def localizar(texto, accion, ayuda):
+                    def elegir():
+                        if not vigente() or sello != ficha(p) or consultar(p).get("activa") or not predicacion.permitida(p):
+                            return
+                        mensaje = rondas.marcar(rondas.exterior(consultar(p)), era, accion[1])
+                        if mensaje:
+                            p.decir(mensaje, True)
+                    return Opcion(texto, elegir, ayuda=ayuda)
+                filas.extend(rondas.rutas(rondas.exterior(d), era, localizar))
         filas.extend(CB.rutas(p, d, fila, _valido(p)))
         if d.get("pactos"):
             filas.append(Opcion(tr("Pactos entre barrios, {n}.").format(n=d["pactos"]),

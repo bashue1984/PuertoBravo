@@ -4,7 +4,7 @@ from .i18n import tr
 
 
 def avisar(p):
-    d = cabildos.consultar(p)
+    d = p.sis.cabildos.rondas.caso or cabildos.consultar(p)
     if not p.cfg["epoca_magia"] or not RC._disponible(p, d) or d.get("tregua"):
         return []
     rondas = p.sis.cabildos.rondas
@@ -24,6 +24,7 @@ def avisar(p):
     if avisos:
         texto = tr("{grupo} se opone al uso de magia. Acércate y pulsa J para hablar.").format(
             grupo=", ".join(RC.titulo(tipo, era) for tipo in avisos))
-        cabildos._noticia(p, d, texto)
+        if not d.get("predicacion"):
+            cabildos._noticia(p, d, texto)
         p.decir(texto, True)
     return avisos

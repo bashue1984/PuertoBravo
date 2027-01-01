@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Cuidar de todo el núcleo": "Cuidar de todos",
+    "No hay miembros disponibles para recibir cuidados.": "Não há membros disponíveis para receber cuidados.",
+    "Bienestar al 100% para {n} miembros. Personas que han recibido ayuda adicional: {a}.": "{n} membros estão com 100% de bem-estar. {a} receberam ajuda adicional.",
+    "Sube el bienestar al 100%, alivia el estrés y atiende las peticiones de ayuda física, mental y espiritual a cualquier distancia.": "Aumenta o bem-estar para 100%, alivia o estresse e atende aos pedidos de ajuda física, mental e espiritual a qualquer distância.",
+    "{n} parece angustiarse en silencio. Puedes ofrecerle compañía en Peticiones de ayuda.": "{n} parece sofrer em silêncio. Você pode oferecer companhia em Pedidos de ajuda.",
+    "No ha pedido ayuda. Puedes ofrecérsela.": "Não pediu ajuda. Você pode oferecê-la.",
+    "{n} te dice «Ahora no, gracias». Le das espacio.": "{n} diz “Agora não, agradeço”. Você respeita o pedido e se afasta.",
+    "{n} te pide que te quedes un rato. Le haces compañía.": "{n} pede que você fique um pouco. Você fica e faz companhia."
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "Lanzador de fuegos artificiales": "Feuerwerkswerfer",
+    "cohete|cohetes": "Rakete|Raketen",
+    "El lanzador es un arma. Para celebrar sin hacer daño elige la exhibición de fuegos artificiales.": "Der Werfer ist eine Waffe. Wähle für ein harmloses Fest „Feuerwerk“.",
+    "Un silbido sube al cielo. Estallan flores de colores y una lluvia de chispas se apaga con un crepitar.": "Ein Pfeifen steigt in den Himmel. Bunte Blüten leuchten auf, dann verglüht ein Funkenregen mit leisem Knistern.",
+    "Sin fuegos artificiales. Puedes comprar más en la armería.": "Keine Feuerwerksraketen mehr. Im Waffenladen kannst du neue kaufen.",
+    "Exhibición de fuegos artificiales": "Feuerwerk",
+    "Gasta un cohete para animarte. No ataca al objetivo ni causa daños o incendios. También funciona en modo pacifista.": "Eine Rakete sorgt für gute Laune. Das Feuerwerk ignoriert dein Ziel, verursacht keine Schäden und löst keine Brände aus. Es funktioniert auch im pazifistischen Modus.",
+    "Fiesta con fuegos artificiales por {precio}": "Party mit Feuerwerk für {precio}",
+    "La fiesta incluye una exhibición sin daños. No necesitas lanzador ni munición. De noche los vecinos aún pueden quejarse.": "Ein harmloses Feuerwerk ist im Preis enthalten. Du brauchst weder Werfer noch Munition. Nachts können sich die Nachbarn trotzdem beschweren."
+  }
+}

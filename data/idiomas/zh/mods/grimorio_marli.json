@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "Grimorio y clases de Marli": "玛尔莉的魔法书和课程",
+    "Grimorio de Marli": "玛尔莉的魔法书",
+    "Puedes probar los hechizos al 0% sin el libro. Leerlo asegura un mínimo del 5% y una clase, del {n}%. Conservas el progreso más alto.": "没有魔法书也能从 0% 开始尝试施法。读书后熟练度至少为 5%，上课后至少为 {n}%。如果原有熟练度更高，则保留原值。",
+    "Ya tienes el grimorio de Marli. Léelo aquí o en Inventario, Armas, Hechizos.": "你已获得玛尔莉的魔法书。可以在这里阅读，也可以依次选择“物品栏”“武器”“法术”来阅读。",
+    "Lees el grimorio. Hechizos nuevos: {n}. El dominio de cada hechizo permitido sube al menos al 5%.": "你读了魔法书，学到 {n} 种新法术。现在每种允许使用的法术的熟练度都至少为 5%。",
+    "Marli te enseña {nombre}. Dominio: {n}%.": "玛尔莉教会了你“{nombre}”。当前熟练度为 {n}%。",
+    "Practicas {nombre} con una figura de luz.": "你对着由光组成的人形练习“{nombre}”。",
+    "Leer el grimorio de Marli": "阅读玛尔莉的魔法书",
+    "Comprar el grimorio de Marli, {precio}": "购买玛尔莉的魔法书，{precio}",
+    "Aprender {nombre} con Marli, {precio}": "向玛尔莉学习“{nombre}”，{precio}",
+    "Practicar {nombre}, {n}%": "练习“{nombre}”，{n}%",
+    "Gastas concentración y practicas sin herir a nadie.": "练习会消耗专注值，不会伤害任何人。",
+    "{nombre}, dominio aprendido: {n}%": "“{nombre}”，已达到的熟练度为 {n}%",
+    "Elige con I, Armas, o con la coma. Lanza con Espacio a pie. La concentración se recupera sola.": "按 I 选择“武器”，或按逗号键选择法术。步行时按空格键施法。专注值会自动恢复。"
+  }
+}

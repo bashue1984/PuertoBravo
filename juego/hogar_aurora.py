@@ -2,7 +2,7 @@
 import pygame
 
 from . import festival, menus_fauna, trabajo_campo, arena_aurora, carreras_epocas, nave_alienigena as nave, orbita, senderos
-from . import cartelera_artes
+from . import cartelera_artes, cenit
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -111,6 +111,9 @@ def _abrir(p, a):
         if visita:
             sector = DISTRITOS.index(distrito)
             partida = {"sector": sector, "repatriacion": True}
+            for campo in ("poderes", "energia"):
+                if campo in d:
+                    partida[campo] = d[campo]
             plano = {k: dict(f, enemigos=0) for k, f in mapas.items()}
         else:
             d["aterrizaje"] = True
@@ -126,6 +129,7 @@ def _abrir(p, a):
             yield from menus_fauna.opciones(p, 2186, vigente)
         if liberada(a):
             yield Opcion(tr("El pueblo ha vuelto a Aurora. Los rescates han terminado."))
+            yield from cenit.opcion(p, contexto=juegos)
             if p.cfg["arena_aurora"]:
                 yield from arena_aurora.opciones(p, lambda: juegos() and p.cfg["arena_aurora"])
             yield from festival.opciones(p, 2186, juegos, aurora=True)
@@ -162,7 +166,8 @@ def _abrir(p, a):
                 return
             return super().tecla(ev)
 
-    plaza = Invitacion(app, tr("Aurora, mundo natal"), filas, intro=intro)
+    plaza = Invitacion(app, tr("Aurora, mundo natal"), [], intro=intro)
+    plaza._fuente = filas
     app.abrir(plaza)
 
 
@@ -174,6 +179,12 @@ class Superficie(orbita.Expedicion):
         self.alianza = alianza
         self.visita = liberada(alianza)
         super().__init__(p, d, mapas, reglas, vigente, lambda *args: "")
+
+    def cerrado(self):
+        super().cerrado()
+        if self.visita and self.vigente() and "poderes" in self.d:
+            # Las visitas cambian de barrio sin volver a iniciar la campaña.
+            self.alianza["aurora"].update(poderes=self.d["poderes"], energia=self.d["energia"])
 
     def guia_orbital(self):
         if self.visita:

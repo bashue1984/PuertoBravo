@@ -1,8 +1,8 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-Trò chơi âm thanh thế giới mở, bằng tiếng Việt, tiếng Anh, tiếng Tây Ban Nha, tiếng Bồ Đào Nha Brasil, tiếng Nga, tiếng Ba Lan và tiếng Trung giản thể, hoàn toàn tiếp cận. Bản cộng đồng 1.8.10.16, dựa trên phiên bản chính thức 1.8.10.
+Trò chơi âm thanh thế giới mở, bằng tiếng Việt, tiếng Anh, tiếng Tây Ban Nha, tiếng Bồ Đào Nha Brasil, tiếng Nga, tiếng Ba Lan và tiếng Trung giản thể, hoàn toàn tiếp cận. Bản cộng đồng 1.8.10.17, dựa trên phiên bản chính thức 1.8.10.
 Trải nghiệm hoàn toàn bằng thính giác, sử dụng bàn phím hoặc tay cầm Xbox / PlayStation.
 
-1.8.10.16
+1.8.10.17
 
 Trong mục gian lận, mở bất động sản, kinh doanh và băng nhóm. Chọn Sửa tất cả công trình và hạ tầng. Sửa miễn phí một lần các tòa nhà, đường sá và mạng lưới dịch vụ trên mọi bản đồ và ở mọi thời đại, bất kể chủ sở hữu. Sau này vẫn có thể xảy ra hư hỏng.
 

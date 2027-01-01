@@ -10,7 +10,7 @@ incidencias_trabajo y buenas_acciones). La opción «Nivel de consecuencias» de
 estaba; lo que se elige (un contrato, un título, un crédito) sigue disponible con cualquier nivel. En un servidor en línea
 no cuenta nada de lo que mueve dinero.
 """
-from . import amistades
+from . import amistades, boda_familiar, invitados_nucleo
 from . import conservacion_urbana as CU, hacienda_local as HL
 from . import acceso_propietarios, consumibles, espiritu_estado
 from .i18n import tr, tr_servidor
@@ -1885,17 +1885,19 @@ class Honrado:
         """Os casáis: el estado de casados, la afinidad, el ánimo y el prestigio. La boda sencilla y la de la iglesia acaban aquí."""
         j = self.j
         r = self.relacion(pers["id"])
+        nueva = r.get("compromiso") != "casados"
         r["compromiso"], r["boda_dia"], r["ultimo"] = "casados", self.dia, self.dia
         r["afinidad"] = 100
         self.sep_al_casarse(r)                                   # para un divorcio: lo ganado hasta hoy y el régimen (divorcio.py)
         j.stats["bodas"] = j.stats.get("bodas", 0) + 1
+        brindis = boda_familiar.celebrar(self, r) + invitados_nucleo.celebrar(self, pers, r) if nueva else ""
         self.pasar_horas(horas)
         self.son("pareja", cat="interfaz")
         self.cambiar_animo(25)
         self.cambiar_ciudadania(AJ("boda_prestigio") + prestigio)
         if not frase and espiritu_estado.retorno(self):
             frase = tr("Encarna se emociona en primera fila. {n} y tú ya estáis casados.").format(n=pers["nombre"])
-        self.decir((frase or AJ.frase("frases_boda", n=pers["nombre"])) + tr(' Son las {hora_txt}.').format(hora_txt=(self.hora_txt())), True)
+        self.decir((frase or AJ.frase("frases_boda", n=pers["nombre"])) + brindis + tr(' Son las {hora_txt}.').format(hora_txt=(self.hora_txt())), True)
         joyeria.al_casarse(self, pers)      # las alianzas, si las llevas (1.8.4)
 
     def hon_casarse(self, pers):

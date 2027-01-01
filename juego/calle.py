@@ -17,7 +17,7 @@ from . import noqueo, retransmisiones
 from . import servicios_calle
 from . import policia_mapa as PM, policia_personal
 from .entidades import Objeto, Persona, Vehiculo
-from . import air_services, botin_caidos, nucleo_estado as NE, nucleo_combate as NC
+from . import air_services, botin_caidos, nucleo_estado as NE, nucleo_combate as NC, defensas_psionicas as DP
 
 _AJUSTES = {
     "reaccion_cada": 8, "grito_prob": 50, "panico_personas": 3, "panico_segundos": 3, "panico_cada": 20,
@@ -289,6 +289,8 @@ class Calle:
         """Daño ajeno sin crédito del jugador; el robo de sus agresores sigue siendo independiente."""
         dano = NE.limitar_dano(self, e, NC.golpe(self, autor, e, dano), autor)
         if e.muerto or dano <= 0 or (necesidades_npc.oculto(self, e) and getattr(self, "_rn_lesion_en_curso", None) is not e):
+            return
+        if (dano := DP.absorber(self, e, dano)) <= 0:
             return
         necesidades_npc.salud_referencia(self, e)
         legal = justicia_npc.legal(self, autor, e)
@@ -1005,6 +1007,8 @@ class Calle:
             if self.t - self.t_heli_aviso > 8:
                 self.t_heli_aviso = self.t
                 self.decir(tr("Las balas rebotan en el helicóptero: hace falta un arma pesada, un rifle o un explosivo."))
+            return
+        if (dano := DP.absorber(self, v, dano)) <= 0:
             return
         antes = v.salud / v.salud_max
         v.salud -= dano

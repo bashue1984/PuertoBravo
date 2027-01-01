@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Invitar a subir": "Mời hành khách lên xe",
+    "Pedir que baje": "Mời hành khách xuống xe",
+    "Elige a alguien cercano. Los pasajeros bajan contigo al llegar.": "Chọn một người ở gần. Hành khách sẽ xuống cùng bạn khi đến nơi.",
+    "Con el vehículo parado, elige quién baja aquí.": "Dừng xe rồi chọn người xuống tại đây.",
+    "No hay pasajeros disponibles.": "Không có hành khách nào có thể đi cùng.",
+    "{nombre} sube contigo.": "{nombre} lên xe cùng bạn.",
+    "{nombre} baja aquí.": "{nombre} xuống tại đây.",
+    "Bajan aquí {nombres}.": "{nombres} xuống tại đây."
+  }
+}

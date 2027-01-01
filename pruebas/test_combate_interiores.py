@@ -135,6 +135,9 @@ def test_inventario_armas_y_robo_nativos_sin_duplicar_cliente(robot):
     menu = p.app.pila[-1]
     menu.i = next(i for i, o in enumerate(menu.opciones) if o.texto == "Armas")
     robot.tecla(pygame.K_RETURN)
+    categorias = p.app.pila[-1]
+    categorias.i = next(i for i, o in enumerate(categorias.opciones) if o.texto == "A distancia")
+    robot.tecla(pygame.K_RETURN)
     armas = p.app.pila[-1]
     armas.i = next(i for i, o in enumerate(armas.opciones) if o.texto.startswith(p.armas_d["pistola"]["nombre"]))
     robot.tecla(pygame.K_RETURN)

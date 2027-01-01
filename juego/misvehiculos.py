@@ -1543,7 +1543,7 @@ def menu_mis_vehiculos(p):
             else:
                 ayuda = tr("Intro abre lo que puedes hacer con él: marcarlo en el GPS, que te lo traigan, mandarlo a un garaje o cambiarle el nombre.")
             lista.append(Opcion(f["texto"], acciones(f), ayuda=ayuda))
-        lista += pasaje.opciones_mando(p)
+        lista += pasaje.opciones_mando(p, lambda: m)
         lista += __import__("juego.robo_vehiculos", fromlist=["x"]).opciones_lista(p, lambda: m)      # los que te han robado: denunciarlos o buscarlos (1.8.4)
         if not lista:
             lista.append(Opcion(tr("No tienes ningún vehículo. Son tuyos los que compras, los que mejoras en un taller, los que sacas de un garaje y los que bautizas con un nombre"),

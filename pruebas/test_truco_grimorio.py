@@ -107,7 +107,7 @@ def test_el_paso_prestado_en_una_cronica_no_da_la_inscripcion(robot):
     robot.tecla(pygame.K_SPACE)
     assert recorrido.pos == recorrido.puntos[1]
     p.truco_alternar(TRUCO)
-    assert not magia.paso_en_relato(p) and "magia" not in C.cuerpo(p)
+    assert magia.paso_en_relato(p) and magia.dominio(p, magia.PASO) == 0 and "magia" not in C.cuerpo(p)
 
 
 def test_desactivar_trucos_invalida_ordenes_y_la_seleccion_temporal(robot):

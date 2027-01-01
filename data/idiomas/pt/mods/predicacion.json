@@ -1,0 +1,32 @@
+{
+  "textos": {
+    "Guerra religiosa. Predicación en la calle, activada": "Guerra religiosa. Pregação de rua, ativada",
+    "Guerra religiosa. Predicación en la calle, desactivada": "Guerra religiosa. Pregação de rua, desativada",
+    "Las dos patrullas intentan ganar adeptos incluso sin asamblea. Desactivarlo conserva las investigaciones en curso.": "As duas patrulhas buscam novos integrantes mesmo sem assembleia. Desativar esta opção mantém as investigações em andamento.",
+    "Nuestra orden busca en la fe una guía para la ciudad. ¿Quieres predicar con nosotros?": "Nossa ordem busca na fé um rumo para a cidade. Quer pregar conosco?",
+    "Defendemos que la razón y la atención clínica guíen la ciudad. ¿Te unes a nuestra brigada?": "Acreditamos que a razão e o atendimento clínico devem orientar a cidade. Quer entrar na nossa brigada?",
+    "{grupo}. {mensaje} Pulsa J para responder.": "{grupo}. {mensaje} Pressione J para responder.",
+    "Te unes a {grupo}.": "Você entra no grupo {grupo}.",
+    "Dejas el grupo. Respetan tu decisión.": "Você deixa o grupo. Eles respeitam sua decisão.",
+    "Rechazas la invitación. Respetan tu decisión.": "Você recusa o convite. Eles respeitam sua decisão.",
+    "Escuchar su propuesta": "Ouvir a proposta",
+    "Dejar el grupo. {grupo}": "Sair do grupo. {grupo}",
+    "Unirme a {grupo}": "Entrar no grupo {grupo}",
+    "Rechazar la invitación": "Recusar o convite",
+    "{persona} escucha a {agente} y se une a su grupo.": "{persona} ouve o que {agente} diz e entra no grupo.",
+    "{persona} escucha a {agente} y declina la invitación.": "{persona} ouve o que {agente} diz e recusa o convite.",
+    "Comunidades, creencias y política": "Comunidades, crenças e política",
+    "Asamblea y crónica local": "Assembleia e crônica local",
+    "Localizar a la patrulla. {grupo}": "Localizar patrulha. {grupo}",
+    "Marca en el GPS a un integrante de la patrulla. A pie, pulsa J a menos de cinco metros.": "Marca um integrante da patrulha no GPS. A pé, pressione J a menos de cinco metros.",
+    "Guerra religiosa, activada": "Guerra religiosa, ativada",
+    "Guerra religiosa, desactivada": "Guerra religiosa, desativada",
+    "Ronda inquisitorial del Sello": "Patrulha inquisitorial do Selo",
+    "Ronda inquisitorial del Registro": "Patrulha inquisitorial do Registro",
+    "Brigada psiquiátrica del Patronato": "Brigada psiquiátrica do Conselho",
+    "Brigada psiquiátrica del Umbral": "Brigada psiquiátrica do Limiar",
+    "{grupo} pide hablar. Pulsa J para responder.": "{grupo} quer conversar. Pressione J para responder.",
+    "La patrulla no está disponible.": "A patrulha não está disponível.",
+    "Patrulla localizada. {persona}. Acércate a pie y pulsa J.": "Patrulha localizada. {persona}. Aproxime-se a pé e pressione J."
+  }
+}

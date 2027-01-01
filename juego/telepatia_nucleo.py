@@ -81,7 +81,7 @@ def _avisar(p, clave, texto, voz=None):
             if len(cola) < 5:
                 sis._avisos_mentales = cola + [(frase, True)]
         else:
-            cola.append((frase, False))
+            cola.append((frase, False, clave))
             cola.sort(key=lambda aviso: aviso[1])
             sis._avisos_mentales = cola
 
@@ -124,6 +124,16 @@ def ataque(p, autor, victima):
         aviso = (tr("¡{quien} me ataca! Necesito ayuda. {sitio}.") if destino else
                  tr("¡{quien} va a por ti! {sitio}. Puedes pedirme ayuda."))
     _avisar(p, clave, aviso.format(quien=autor.nombre, sitio=donde), destino)
+
+
+def atendido(p, cuerpo):
+    """Retira solo los avisos de lesión ya resueltos. Los de ataques siguen siendo válidos."""
+    sis = p.sis.nucleo
+    clave = ("herida", cuerpo)
+    getattr(sis, "_graves", set()).discard(cuerpo)
+    getattr(sis, "_eco_mental", {}).pop(clave, None)
+    if getattr(sis, "_avisos_mentales", None):
+        sis._avisos_mentales = [a for a in sis._avisos_mentales if len(a) < 3 or a[2] != clave]
 
 
 def paso(p):

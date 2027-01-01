@@ -37,7 +37,7 @@ def abrir(p):
         filas.append(Opcion(tr("Mapas de peregrinación"), abrir_si(peregrinaciones.abrir),
                             ayuda=tr("Elige un paseo sin combate. Tu posición y tu GPS se conservan al volver.")))
     filas.extend(sanatorios.rutas(p, abrir_si))
-    if p.cfg["politica_municipal"] != "no":
+    if p.cfg["politica_municipal"] != "no" or E.local(p) and not E.observador(p):
         filas.append(Opcion(tr("Asamblea y crónica local"), abrir_si(cabildos.menu),
                             ayuda=tr("Consulta las peticiones de esta época, toma partido o media sin represalias.")))
     filas.append(Opcion(tr("Crónicas sobrenaturales"), abrir_si(sobrenatural.menu_sobrenatural),

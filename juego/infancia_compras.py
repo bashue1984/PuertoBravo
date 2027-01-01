@@ -134,6 +134,7 @@ class InfanciaCompras(Subsistema):
                 n=oferta["disponibles"])
         ayuda = (tr("La compra familiar llega a casa. Si te falta dinero, la tienda te apunta la diferencia.") if familiar else
                  tr("Una unidad de un artículo va a tu bolsa. Dos o más van a la cocina familiar. Cada unidad adicional aumenta la confianza en casa."))
+        ayuda += " " + tr("Cada unidad de comida o bebida que llega a casa aumenta un punto el bienestar de cada familiar, hasta el 100%.")
         return cesta.opcion(oferta["id"], oferta["nombre"], oferta["precio"], oferta["maximo"],
                             ayuda + " " + self.p.producto_ayuda(oferta["ficha_producto"]), etiqueta=texto)
 
@@ -259,6 +260,8 @@ class InfanciaCompras(Subsistema):
             self._pedidos[pedido] = dict(v, precios=dict(precios), cantidades=dict(cantidades),
                                          productos={pid: ofertas[pid]["ficha_producto"] for pid in cantidades})
             try:
+                casa = v["hogar"]
+                antes = p._total(p._sanear(list(self.j.despensa.get(casa.id, ())))) if casa else 0
                 if len(cantidades) == 1:
                     pid, n = next(iter(cantidades.items()))
                     resultado.update(c.comprar(v["lugar"], pedido.servicio, pid, cantidad=n, solicitud=pedido))
@@ -267,6 +270,10 @@ class InfanciaCompras(Subsistema):
                 aportacion = sum(cantidades.values()) - (0 if v["familiar"] else len(cantidades))
                 if resultado["ok"] and aportacion:
                     resultado["texto"] += " " + tr("Guardas la compra en la cocina para toda la familia.")
+                    # Contar lotes recibidos antes de retirar los caducados, nunca la bolsa personal.
+                    entregadas = p._total(self.j.despensa.get(casa.id, ())) - antes if casa else 0
+                    if F.abastecer(s, entregadas):
+                        resultado["texto"] += " " + tr("Mejora el bienestar de tu familia.")
                     if v["familiar"]:
                         p.tirar_caducado(p.despensa(v["hogar"]))
                     if resultado.get("fiado"):

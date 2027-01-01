@@ -4,7 +4,7 @@ import math
 import pygame
 
 from .i18n import tr
-from . import seleccion_robo, pacifismo, acompanantes_comunidad
+from . import seleccion_robo, pacifismo, acompanantes_comunidad, embarque_pasaje
 from .vehicle_values import FALLBACK_EUROS, REFERENCE_EUROS
 
 
@@ -98,6 +98,7 @@ def _limpiar(p, v):
         trucos_trabajos.cancelar(p)
         p.parar_paseo()
         p.pesca = None
+    embarque_pasaje.desembarcar(p, v)
     if getattr(v, "pasajeros", None):
         p.bajar_enemigos(v)
     # No explosión ni siniestro; el objetivo de persecución se confirma solo

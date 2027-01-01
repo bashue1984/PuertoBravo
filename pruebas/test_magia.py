@@ -47,7 +47,7 @@ def test_practica_y_leccion_son_distintas_y_no_son_mercancia(robot):
     assert not any(k.startswith("magia_") for k in p.j.armas)
     assert not any(k.startswith("magia_") for k in p.armas_d)
     p.elegir_arma("magia_rayo")
-    assert p.j.arma != "magia_rayo"
+    assert p.j.arma == "magia_rayo" and magia.dominio(p, magia.RAYO) == 0
     assert d["hechizos"] == ["magia_sutura"]
 
 
@@ -76,7 +76,7 @@ def test_teclas_curacion_espera_guardado_y_pacifismo(robot, monkeypatch):
     q.app.pila[:] = [q]
     assert q.arma()["id"] == "magia_sutura"
     robot.tecla(pygame.K_COMMA)
-    assert q.j.arma == "punos"
+    assert q.j.arma == magia.PASO and magia.PASO not in magia.aprendidos(q)
     q.elegir_arma(None, -1)
     assert q.j.arma == "magia_sutura"
     q.j.t_ataque = 0
@@ -106,12 +106,31 @@ def test_hallazgo_depende_del_recorrido_y_solo_mueve_el_cursor(robot):
     for _ in range(len(recorrido.camino(1))):
         robot.tecla(pygame.K_SPACE)
     assert recorrido.pos == recorrido.puntos[1] and p.pos() == antes
+    progreso = magia.dominio(p, magia.PASO)
     p.app.pila[:] = [p]
     p.elegir_arma("magia_paso")
-    assert p.j.arma != "magia_paso"
+    assert p.j.arma == "magia_paso" and magia.dominio(p, magia.PASO) == progreso
 
 
-def test_el_paso_necesita_una_inscripcion_y_terreno_libre(robot, monkeypatch):
+def test_paso_sin_inscripcion_solo_desplaza_el_cursor_si_se_prepara(robot):
+    p = tomo(robot)
+    elegir(robot, "Edad de Piedra")
+    elegir(robot, "Explorar el mapa")
+    recorrido = p.app.pila[-1]
+    origen, ficha = recorrido.pos, recorrido.pagina.d
+    assert ficha["paso"] == 0 and "magia" not in C.cuerpo(p)
+    robot.tecla(pygame.K_SPACE)
+    assert recorrido.pos == origen and "magia" not in C.cuerpo(p)
+    robot.tecla(pygame.K_COMMA)
+    assert recorrido.niebla and recorrido.pos == origen
+    robot.tecla(pygame.K_SPACE)
+    assert recorrido.pos != origen and magia.dominio(p, magia.PASO) == 5
+    assert ficha["paso"] == 0 and C.cuerpo(p)["magia"]["hechizos"] == [magia.PASO]
+    robot.tecla(pygame.K_COMMA)
+    assert not recorrido.niebla and ficha["paso"] == 0
+
+
+def test_inscripcion_de_paso_a_distancia_y_terreno_libre(robot, monkeypatch):
     p = escuela(robot)
     elegir(robot, "Practicar como mago")
     antigua = fila(p, "Descifrar la inscripción de Paso").accion
@@ -192,7 +211,7 @@ def test_la_leccion_del_diario_no_completa_un_servicio(robot):
     assert fila(p, "Vida civil")
 
 
-def test_solo_el_legado_permite_lanzar_en_el_presente(robot):
+def test_el_legado_reconoce_la_leccion_en_el_presente_y_no_actua_en_red(robot):
     p = tomo(robot)
     elegir(robot, "Roma, año")
     elegir(robot, "Grimorio")

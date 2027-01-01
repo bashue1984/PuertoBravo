@@ -1,0 +1,22 @@
+{
+  "textos": {
+    "Causa {n} de daño al objetivo a un máximo de {m} metros.": "对 {m} 米内的目标造成 {n} 点伤害。",
+    "Elige un centro a {m} metros o menos. Inflige {n} de daño al objetivo y a enemigos visibles en un radio de {r} metros, hasta {b} en total.": "选择 {m} 米内的目标。对目标以及其周围 {r} 米内可见的敌人各造成 {n} 点伤害，共可击中最多 {b} 个目标。",
+    "Restaura hasta {n} de salud al objetivo y a los aliados en un radio de {r} metros.": "为目标和周围 {r} 米内的盟友恢复最多 {n} 点生命值。",
+    "Restaura hasta {n} de salud al objetivo.": "为目标恢复最多 {n} 点生命值。",
+    "Restaura toda la salud del objetivo.": "完全恢复目标的生命值。",
+    "El objetivo y los aliados del círculo recuperan toda la salud.": "目标和圈内的盟友恢复全部生命值。",
+    "Derriba al objetivo que elijas a tu alcance.": "击倒射程内选定的目标。",
+    "Alcanza al objetivo elegido y a todos los combatientes enemigos del mapa actual. Sin selección solo afecta a enemigos.": "击中选定的目标和当前地图上所有敌方战斗人员。未选定目标时只会击中敌人。",
+    "Con Q, Tab o B puedes curar a una persona o reparar un vehículo. Sin selección te curas tú.": "按 Q、Tab 或 B 选择要治疗的人或要修理的载具。未选定目标时会治疗自己。",
+    "Elige una persona o un vehículo con Q, Tab o B. Con el núcleo solo entrenas.": "按 Q、Tab 或 B 选择人物或载具。和核心帮派成员只会切磋。",
+    "Elige con Q, Tab o B una persona o un vehículo visible a tu alcance.": "按 Q、Tab 或 B 选择射程内可见的人物或载具。",
+    "El objetivo ya está al máximo.": "目标的生命值已满。",
+    "{hechizo}. Objetivos alcanzados, {n}.": "{hechizo}。击中 {n} 个目标。",
+    "{hechizo}. Objetivos atendidos, {n}. Tu salud, {s}.": "{hechizo}。帮助了 {n} 个目标。你的生命值为 {s}。",
+    "No hay heridas ni angustia. Los dos dibujáis figuras de luz para el público.": "没有伤痛，也没有烦恼。你们俩用光为观众画出各种图案。",
+    "{nombre} protesta: Mi fe no es un espectáculo.": "{nombre}抗议道：“我的信仰不是用来表演的。”",
+    "{nombre} protesta: No creo en dioses. ¡No intentes venderme milagros!": "{nombre}抗议道：“我不信神。别想向我兜售奇迹！”",
+    "{nombre} aplaude las luces.": "{nombre}为灯光表演鼓掌。"
+  }
+}

@@ -46,6 +46,23 @@ def presentes(s, casa):
         yield r
 
 
+def abastecer(s, unidades):
+    """Una mejora por unidad entregada y cuerpo vivo, también si está temporalmente fuera."""
+    if unidades <= 0:
+        return False
+    vistos = {C.cuerpo(s.p)["id"]}
+    mejoran = False
+    for r in _registros(s):
+        c = r.get("cuerpo") or {}
+        if (r.get("jugador") or not _vivo(r) or not contactos_vivos.disponible(s.p, r)
+                or c["id"] in vistos or _numero(r.get("salud", 100)) <= 0):
+            continue
+        vistos.add(c["id"])
+        if F.mejorar_bienestar(r, unidades):
+            mejoran = True
+    return mejoran
+
+
 def aportar(s, unidades):
     """Un punto por actividad confirmada o ración adicional para la familia."""
     casa = _hogar(s)
@@ -324,6 +341,7 @@ def resumen(s):
         if _vivo(r):
             lineas[-1] += " " + tr("Afecto: {n} de 100.").format(n=int(_numero(r.get("afecto"))))
             lineas[-1] += " " + tr("Confianza: {n} de 100.").format(n=int(_numero(r.get("confianza"))))
+            lineas[-1] += " " + tr("Bienestar: {n}%.").format(n=int(F.bienestar(r)))
     edad_tia = edad_encarna(s)
     if edad_tia is not None:
         texto = (tr("Encarna: {edad} años (personaje de la historia).") if familia_origen.sin_titulo_encarna(s.p)

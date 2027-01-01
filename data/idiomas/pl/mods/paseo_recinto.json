@@ -1,5 +1,6 @@
 {
   "textos": {
-    "U inicia o detiene el paseo hasta el punto elegido. Con el truco de teletransporte, pulsa acento grave o Mayúsculas U. Intro usa el punto al llegar.": "Klawisz U włącza lub zatrzymuje automatyczny marsz do wybranego miejsca. Jeśli masz włączony kod na teleportację, naciśnij klawisz grawisu lub Shift U. Po dotarciu na miejsce naciśnij Enter, aby wejść w interakcję."
+    "U inicia o detiene el paseo hasta el punto elegido. Con el truco de teletransporte, pulsa acento grave o Mayúsculas U. Intro usa el punto al llegar.": "Klawisz U włącza lub zatrzymuje automatyczny marsz do wybranego miejsca. Jeśli masz włączony kod na teleportację, naciśnij klawisz grawisu lub Shift U. Po dotarciu na miejsce naciśnij Enter, aby wejść w interakcję.",
+    "B marca el destino elegido en el radar de este recinto.": "B oznacza cel wybrany na radarze wewnątrz pomieszczenia."
   }
 }

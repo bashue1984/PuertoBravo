@@ -10,7 +10,7 @@ from .i18n import tr
 from . import acceso_propietarios, oferta_propietario, recompra_encargado, citas_propietario
 from . import plantas_comerciales as PL
 from . import produccion_alimentos, productos_limpieza, menus_industrias
-from . import armas_epocas, ediciones_frente, menus_equipo_fs
+from . import armas_epocas, ediciones_frente, menus_equipo_fs, pirotecnia
 import random
 from . import mundo as M
 from .combate import ayuda_arma, ficha_corta
@@ -962,7 +962,7 @@ def _armeria(p, l):
     def ops():
         caja = CajaArticulos(p, lambda: m)
         lista = []
-        for a in p.datos["armas"]:
+        for a in (*p.datos["armas"], *pirotecnia.en_venta(p)):
             if a["precio"] <= 0:
                 continue
             if a["id"] not in j.armas:

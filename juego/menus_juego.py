@@ -1,7 +1,7 @@
 """Menús del juego: principal, pausa, opciones, móvil, lugares, tiendas, casino y guardado."""
 from .i18n import tr
 from . import ANIO, AUTOR, CAFE, FALLOS, MASTODON, VERSION, WEB, salidas
-from . import ciclo_vida, ediciones_frente, magia, maquinas_limpieza, materiales_inventario, menus_equipo_fs, pacifismo
+from . import ciclo_vida, ediciones_frente, grimorio_marli, magia, maquinas_limpieza, materiales_inventario, menus_equipo_fs, pacifismo, pirotecnia
 import json
 import math
 import os
@@ -12,7 +12,7 @@ import time
 import zlib
 
 from . import NOMBRE, VERSION, ayuda, categorias_lugar, cifrado, i18n, packs, rutas
-from . import inicio_personaje, telepatia_nucleo
+from . import inicio_personaje, psionica, telepatia_nucleo, traje_orbital
 from . import mundo as M
 from . import informatica_comunidad
 from . import enlace_personaje, menus_infancia, combate_sin_armas, menus_pertenencias_infancia
@@ -469,27 +469,41 @@ def menu_armas(p, al_elegir=None):
             nonlocal fallo
             fallo = ident if delta > 0 else None
 
-        def preparar(ident):
-            if app.pila[-2:] != [m, sub] or not mismo_grimorio() or ident not in magia.aprendidos(p):
+        def preparar(ident, grado):
+            if (app.pila[-2:] != [m, sub] or not mismo_grimorio() or ident not in magia.disponibles(p)
+                    or magia.dominio(p, ident) != grado):
                 return
             app.cerrar(sub)
             elegir(ident)
             if mismo_grimorio() and j.arma == ident:
                 p._percance_magia = magia.firma(p, ident) if fallo == ident and magia.dominio(p, ident) == 100 else None
 
-        disponibles = sorted(magia.aprendidos(p), key=lambda k: magia.ficha(p, k)["dano"])
-        filas = []
-        for ident in disponibles:
-            a = magia.ficha(p, ident)
-            texto = a["nombre"] + (tr(", en la mano") if ident == j.arma else "")
-            ajuste = None
-            if magia.dominio(p, ident) == 100:
-                ajuste = lambda delta, ident=ident: cambiar(ident, delta)
-            filas.append(Opcion(lambda ident=ident, t=texto: t + (tr(", fallo deliberado") if fallo == ident else ""),
-                                lambda ident=ident: preparar(ident), ajuste=ajuste, ayuda=magia.ayuda(a, p) + " " + magia.controles()))
-        if not filas:
-            filas.append(Opcion(tr("En este momento no tienes hechizos disponibles."), ayuda=magia.controles()))
-        sub = Menu(app, tr("Hechizos"), filas)
+        def ordenar():
+            return sorted(magia.disponibles(p), key=lambda k: magia.ficha(p, k)["dano"])
+
+        def opciones_hechizos():
+            if not mismo_grimorio():
+                return []
+            disponibles = ordenar()
+            filas = []
+            for ident in disponibles:
+                a = magia.ficha(p, ident)
+                texto = a["nombre"] + (tr(", en la mano") if ident == j.arma else "")
+                ajuste = None
+                if magia.dominio(p, ident) == 100:
+                    ajuste = lambda delta, ident=ident: cambiar(ident, delta)
+                filas.append(Opcion(lambda ident=ident, t=texto: t + (tr(", fallo deliberado") if fallo == ident else ""),
+                                    lambda ident=ident, grado=magia.dominio(p, ident): preparar(ident, grado),
+                                    ajuste=ajuste, ayuda=magia.ayuda(a, p) + " " + magia.controles()))
+            filas.extend(grimorio_marli.opcion(p))
+            if not filas:
+                filas.append(Opcion(tr("En este momento no tienes hechizos disponibles."), ayuda=magia.controles()))
+            filas.extend(psionica.opcion(p, contexto=mismo_grimorio))
+            filas.extend(traje_orbital.opcion(p, contexto=mismo_grimorio))
+            return filas
+
+        disponibles = ordenar()
+        sub = Menu(app, tr("Hechizos"), opciones_hechizos)
         if j.arma in disponibles:
             sub.i = disponibles.index(j.arma)
         app.abrir(sub)
@@ -510,6 +524,8 @@ def menu_armas(p, al_elegir=None):
 
         def empunar(ident, ficha):
             if not en_grupo() or ident not in j.armas or p.armas_d.get(ident) is not ficha:
+                return
+            if ficha.get("especial") == "pirotecnia" and pacifismo.avisar(p):
                 return
             if ident == "punos":
                 return combate_sin_armas.menu(p, al_elegir=terminar)
@@ -544,6 +560,8 @@ def menu_armas(p, al_elegir=None):
             if tipo == "limpieza":
                 lista += maquinas_limpieza.opciones_productos(p, terminar)
             lista.sort(key=lambda o: o.dano_base)
+            if tipo == "fuego":
+                lista += pirotecnia.exhibicion(p, en_grupo)
             if tipo == "fuego" and not pacifismo.activo(p):
                 for k, (nombre, bolsa) in materiales_inventario.inventario(p).items():
                     texto = tr("{nombre}, reservas para el fuego, {n}").format(nombre=nombre, n=bolsa[k])
@@ -580,6 +598,6 @@ def _grupo_arma(a):
         return "vigilancia"
     if a.get("especial") == "limpieza":
         return "limpieza"
-    if a.get("tipo") == "explosivo" or a.get("truco") in ("lanzallamas", "extintor", "mina"):
+    if a.get("tipo") == "explosivo" or a.get("especial") == "pirotecnia" or a.get("truco") in ("lanzallamas", "extintor", "mina"):
         return "fuego"
     return "cuerpo" if a.get("tipo") == "cuerpo" else "distancia"

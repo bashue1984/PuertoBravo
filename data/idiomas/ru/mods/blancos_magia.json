@@ -1,0 +1,22 @@
+{
+  "textos": {
+    "Causa {n} de daño al objetivo a un máximo de {m} metros.": "Наносит цели на расстоянии до {m} метров {n} единиц урона.",
+    "Elige un centro a {m} metros o menos. Inflige {n} de daño al objetivo y a enemigos visibles en un radio de {r} metros, hasta {b} en total.": "Выберите цель на расстоянии до {m} метров. Цель и видимые враги в радиусе {r} метров от неё получают по {n} единиц урона. Всего можно поразить до {b} целей.",
+    "Restaura hasta {n} de salud al objetivo y a los aliados en un radio de {r} metros.": "Восстанавливает до {n} единиц здоровья цели и союзникам в радиусе {r} метров.",
+    "Restaura hasta {n} de salud al objetivo.": "Восстанавливает цели до {n} единиц здоровья.",
+    "Restaura toda la salud del objetivo.": "Полностью восстанавливает здоровье цели.",
+    "El objetivo y los aliados del círculo recuperan toda la salud.": "Цель и союзники в круге полностью восстанавливают здоровье.",
+    "Derriba al objetivo que elijas a tu alcance.": "Сражает выбранную цель в пределах досягаемости.",
+    "Alcanza al objetivo elegido y a todos los combatientes enemigos del mapa actual. Sin selección solo afecta a enemigos.": "Поражает выбранную цель и всех вражеских бойцов на текущей карте. Если цель не выбрана, поражает только врагов.",
+    "Con Q, Tab o B puedes curar a una persona o reparar un vehículo. Sin selección te curas tú.": "Выберите человека или транспорт клавишей Q, Tab или B, чтобы вылечить человека или починить транспорт. Без цели вы лечите себя.",
+    "Elige una persona o un vehículo con Q, Tab o B. Con el núcleo solo entrenas.": "Выберите человека или транспорт клавишей Q, Tab или B. С членами основной банды возможен только тренировочный бой.",
+    "Elige con Q, Tab o B una persona o un vehículo visible a tu alcance.": "Клавишей Q, Tab или B выберите видимого человека или транспорт в пределах досягаемости.",
+    "El objetivo ya está al máximo.": "У цели уже полное здоровье.",
+    "{hechizo}. Objetivos alcanzados, {n}.": "{hechizo}. Поражено целей, {n}.",
+    "{hechizo}. Objetivos atendidos, {n}. Tu salud, {s}.": "{hechizo}. Получили помощь, {n}. Ваше здоровье, {s}.",
+    "No hay heridas ni angustia. Los dos dibujáis figuras de luz para el público.": "Нет ни ран, ни тревоги. Вместе вы рисуете для зрителей световые фигуры.",
+    "{nombre} protesta: Mi fe no es un espectáculo.": "{nombre} возражает. «Моя вера — не спектакль».",
+    "{nombre} protesta: No creo en dioses. ¡No intentes venderme milagros!": "{nombre} возражает. «Я не верю в богов. Не пытайся продавать мне чудеса!»",
+    "{nombre} aplaude las luces.": "{nombre} аплодирует световому представлению."
+  }
+}

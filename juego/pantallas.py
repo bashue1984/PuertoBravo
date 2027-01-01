@@ -1,6 +1,6 @@
 """Pantallas especiales: explorador de mapa con cursor virtual y galería de tiro."""
 from .i18n import tr
-from . import pasaje
+from . import pasaje, embarque_pasaje
 import math
 import random
 
@@ -505,7 +505,7 @@ class Viaje:
         radio = tr(' En la radio, {emisora}.').format(emisora=(emisora)) if emisora else ""
         app.decir(tr('{quien}, camino de {destino}.{radio} Pulsa Intro si quieres llegar ya.').format(quien=(quien), destino=(self.destino), radio=(radio)) + aviso, True)
 
-    def salir_teletransporte(self):
+    def salir_teletransporte(self, *, al_llegar=False):
         """Abandona el trayecto; no ejecuta su llegada ni cambia el destino elegido."""
         if self.hecho:
             return
@@ -517,13 +517,18 @@ class Viaje:
         except Exception:
             pass
         self.app.cerrar(self)
+        if not al_llegar:
+            embarque_pasaje.llegada(self)
 
     def _fin(self):
         if self.hecho:
             return
-        self.salir_teletransporte()
+        self.salir_teletransporte(al_llegar=True)
         self._puerta(False)
-        self.al_llegar()
+        try:
+            self.al_llegar()
+        finally:
+            embarque_pasaje.llegada(self)
 
     def _puerta(self, subir):
         """La puerta al subir y al bajar; en el autobús, con su opción, la neumática que se abre (y al subir, se cierra)."""
@@ -680,6 +685,7 @@ class LineaTranvia:
             if t["a_bordo"]:
                 t["a_bordo"], t["espera"] = False, 4.0
         self.app.cerrar(self)
+        embarque_pasaje.llegada(self)
 
     def _fin(self, parada):
         if self.hecho:
@@ -689,7 +695,10 @@ class LineaTranvia:
             self.motor.parar()
         self.app.cerrar(self)
         self.app.son("tranvia_campana", vol=0.6)
-        self.al_bajar(parada, self.pasadas)
+        try:
+            self.al_bajar(parada, self.pasadas)
+        finally:
+            embarque_pasaje.llegada(self)
 
     def cerrado(self):
         if not self.hecho:                               # si algo cierra la pantalla por fuera, te bajas en la próxima

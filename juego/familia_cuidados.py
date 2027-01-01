@@ -248,6 +248,22 @@ def _incapacitado(p, f):
     return isinstance(e, dict) and max(E._num(e.get("dormido")), E._num(e.get("aturdido"))) > 0
 
 
+def bienestar(f):
+    """Los cuidados y la ficha familiar comparten el valor mayor de las partidas anteriores."""
+    cuidados = f.get("cuerpo", {}).get("cuidados_personales")
+    previo = C._num(cuidados.get("bienestar")) if isinstance(cuidados, dict) else 0.
+    return min(100., max(0., C._num(f.get("bienestar"), 50.), previo))
+
+
+def mejorar_bienestar(f, puntos):
+    antes = bienestar(f)
+    cuerpo = f["cuerpo"]
+    if not isinstance(cuerpo.get("cuidados_personales"), dict):
+        cuerpo["cuidados_personales"] = {}
+    f["bienestar"] = cuerpo["cuidados_personales"]["bienestar"] = min(100., antes + max(0., puntos))
+    return f["bienestar"] > antes
+
+
 def _cuidar(p, f, personal, minutos):
     cuidado = f["cuidado"]
     if (cuidado.get("pendiente_pago") or cuidado["restante"] <= 0 or not _vivo(personal)
@@ -269,7 +285,7 @@ def _cuidar(p, f, personal, minutos):
     for k in ("hambre", "sed", "sueno", "suciedad"):
         actual = getattr(familiar, k, fisico.get(k, 0))
         fisico[k] = max(0., float(actual) - calidad)
-    f["bienestar"] = min(100., f.get("bienestar", 50.) + calidad / 10.)
+    mejorar_bienestar(f, calidad / 10.)
     if cuidado["programa"] == "colegio":
         f["educacion"] = min(100., f.get("educacion", 0.) + calidad / 100.)
     for q, r in getattr(p, "_familia_actores", {}).items():
@@ -450,7 +466,7 @@ def resumen(p, f):
         if ficha.get("nombre_rol") and ficha.get("nombre"):
             nombre = f"{nombre} ({ficha['nombre']})"
     texto = tr("{nombre}, {edad} años. Bienestar {bienestar}; educación {educacion}.").format(
-        nombre=nombre, edad=int(_edad(p, f)), bienestar=int(f.get("bienestar", 50)), educacion=int(f.get("educacion", 0)))
+        nombre=nombre, edad=int(_edad(p, f)), bienestar=int(bienestar(f)), educacion=int(f.get("educacion", 0)))
     if "confianza" in f:
         linea = tr("Confianza: {n} de 100.") if familia_origen.sin_parentesco(p, f) else tr("Confianza familiar: {n} de 100.")
         texto += " " + linea.format(n=int(f["confianza"]))
@@ -491,6 +507,9 @@ def _progreso(p, q):
     r = c["cuidados_personales"]
     if not isinstance(r.get("dias"), dict):
         r["dias"] = {}
+    f = getattr(p, "_familia_actores", {}).get(q)
+    if f is not None:
+        r["bienestar"] = bienestar(f)
     for k, defecto in (("bienestar", 50.), ("educacion", 0.)):
         r[k] = min(100., max(0., C._num(r.get(k), defecto)))
     return r

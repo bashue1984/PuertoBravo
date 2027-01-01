@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Biónica y traje de potencia": "Bionics and power suit",
+    "Ponerte el traje de potencia": "Equip power suit",
+    "Quitarte el traje de potencia": "Remove power suit",
+    "Traje de potencia equipado.": "Power suit equipped.",
+    "Traje de potencia retirado.": "Power suit removed.",
+    "El traje absorbe {n} de daño por golpe. Los implantes solo funcionan con el traje puesto.": "The suit absorbs {n} damage per hit. Implants only work while you wear the suit.",
+    "Andas y corres un {n}% más rápido.": "You walk and run {n}% faster.",
+    "Daño adicional con los puños, {n}.": "Extra punch damage, {n}.",
+    "Activar implante, {nombre}": "Enable implant, {nombre}",
+    "Desactivar implante, {nombre}": "Disable implant, {nombre}",
+    "Implante desactivado, {nombre}.": "Implant disabled, {nombre}."
+  }
+}

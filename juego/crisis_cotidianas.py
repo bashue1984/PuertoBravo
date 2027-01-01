@@ -2,7 +2,7 @@
 import random
 
 from . import cabildos, choques_cabildo, estres_personas as EP, justicia_npc
-from . import mente, necesidades_npc as N, nucleo_estado as NE, pacifismo, posesion_estado
+from . import hechiceros_npc, mente, necesidades_npc as N, nucleo_estado as NE, pacifismo, posesion_estado
 from . import karma_vidas as K, ultratumba as U
 from .i18n import tr
 
@@ -22,7 +22,7 @@ def _habilitado(p, caso):
 def tipo(p, q):
     d = getattr(q, "crisis_cotidiana", None) or {}
     caso = d.get("tipo")
-    return caso if caso and _habilitado(p, caso) and N.humano(q) else ""
+    return caso if caso and _habilitado(p, caso) and N.humano(q) and not hechiceros_npc.maldad_voluntaria(p, q) else ""
 
 
 def _disponible(p, q):
@@ -32,7 +32,8 @@ def _disponible(p, q):
             and not any(getattr(q, k, None) for k in
                         ("veh", "rehen", "reducido", "inconsciente", "ko", "dormido", "t_gas", "paseo_agua"))
             and (q.necesidades_npc or {}).get("fase") != "cuidado"
-            and not posesion_estado.controlado(p, q) and not NE.espiritual(p, q))
+            and not posesion_estado.controlado(p, q) and not NE.espiritual(p, q)
+            and not hechiceros_npc.maldad_voluntaria(p, q))
 
 
 def _aqui(p, q):
@@ -52,11 +53,39 @@ def _avisar(p, q, texto, **campos):
         p.decir(texto.format(n=q.nombre, **campos), prioridad="secundario")
 
 
-def iniciar(p, q, caso):
+def en_silencio(p, q):
+    """La reserva es propia del episodio, independiente de diagnósticos y conducta."""
+    return bool((getattr(q, "crisis_cotidiana", None) or {}).get("en_silencio")
+                and tipo(p, q) in ("grito", "fragmentos") and not NE.miembro(p, q))
+
+
+def ofrecer(p, q):
+    """La decisión se conserva hasta que concluya este episodio, incluso al recargar."""
+    if not en_silencio(p, q):
+        return ""
+    d = q.crisis_cotidiana
+    if d.get("ofrecido"):
+        return ""
+    d["ofrecido"] = True
+    if d.get("preferencia") == "espacio":
+        return tr("{n} te dice «Ahora no, gracias». Le das espacio.").format(n=q.nombre)
+    if d.get("preferencia") == "compania":
+        d["acompanada"] = True
+        EP.sumar_npc(p, q, -mente.AJE("terapia_alivio"))
+        K.registrar(p, acto="ayuda")
+        return tr("{n} te pide que te quedes un rato. Le haces compañía.").format(n=q.nombre)
+    return ""
+
+
+def iniciar(p, q, caso, *, espontaneo=False):
     if (caso == "revision" or not _habilitado(p, caso) or not _disponible(p, q) or not _aqui(p, q)
             or tipo(p, q) or caso == "espiritu" and _protegido(p, q)):
         return False
     q.crisis_cotidiana = {"tipo": caso, "minutos": 0.}
+    if espontaneo and caso in ("grito", "fragmentos") and not NE.miembro(p, q) and _AZAR.randrange(4) == 0:
+        q.crisis_cotidiana.update(en_silencio=True, preferencia=_AZAR.choice(("apoyo", "compania", "espacio")))
+        _avisar(p, q, tr("{n} parece angustiarse en silencio. Puedes ofrecerle compañía en Peticiones de ayuda."))
+        return True
     if caso == "espiritu":
         q.crisis_cotidiana["origen"] = U.origen(p)
     if caso == "grito":
@@ -115,17 +144,33 @@ def _intervenir(p, q, grupo):
     _avisar(p, q, texto + " " + tr("Puedes solicitar una revisión independiente en Peticiones de ayuda."))
 
 
+def _descanso(via):
+    return {"via": via, "descanso": 360.}
+
+
+def apoyar_a_distancia(q, ficha):
+    """Atiende también la petición conservada en una escena en pausa. No anula denuncias."""
+    d = getattr(q, "crisis_cotidiana", None) if q is not None else ficha.get("crisis_cotidiana")
+    if not isinstance(d, dict) or d.get("tipo") not in ("grito", "fragmentos", "espiritu"):
+        return False
+    d.clear()
+    d.update(_descanso("telepatia"))
+    return True
+
+
 def resolver(p, q, via="profesional", aliviar=True):
     caso = tipo(p, q)
     if not caso:
         return False
     d = q.crisis_cotidiana
+    if en_silencio(p, q) and (not d.get("ofrecido") or d.get("preferencia") != "apoyo"):
+        return False
     if caso == "revision" and via == "estrella":
         if d.get("acompanada"):
             return False
         d["acompanada"] = True
     else:
-        q.crisis_cotidiana = {"via": via, "descanso": 360.}
+        q.crisis_cotidiana = _descanso(via)
     if aliviar and via in ("profesional", "estrella"):
         EP.sumar_npc(p, q, -mente.AJE("terapia_alivio"))
     return True
@@ -167,6 +212,10 @@ def _avanzar(p, q, gente, tiempo):
         return
     if caso == "espiritu" and antes < 5 <= d["minutos"] and presente and tiempo < 30:
         _golpe(p, q, gente)
+    if en_silencio(p, q):
+        if d["minutos"] >= 30:
+            q.crisis_cotidiana = _descanso("compania" if d.get("acompanada") else "pausa")
+        return
     if 10 <= d["minutos"] < 30 and presente and _disponible(p, q) and (grupo := _patrulla(p, q)):
         _intervenir(p, q, grupo)
     elif d["minutos"] >= 30:
@@ -200,4 +249,4 @@ def pasar(p, gente, tiempo):
         opciones = [q for q in gente if q.dist(*p.pos()) <= 15 and not getattr(q, "crisis_cotidiana", None)
                     and _aqui(p, q) and _disponible(p, q)]
         if opciones:
-            iniciar(p, _AZAR.choice(opciones), caso)
+            iniciar(p, _AZAR.choice(opciones), caso, espontaneo=True)

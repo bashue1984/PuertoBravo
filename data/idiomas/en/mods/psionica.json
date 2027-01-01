@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Pulso contra la persona o el vehículo seleccionado con Q, Tab o B. Daño: {n}.": "The pulse deals {n} damage to the person or vehicle selected with Q, Tab or B.",
+    "Absorbe hasta {n} de daño por impacto.": "Absorbs up to {n} damage per hit.",
+    "Esquiva el impacto sin contraatacar.": "Dodges the hit without counterattacking.",
+    "Impactos: {n}. Protege tu selección o, sin ella, tu vehículo o a ti.": "Lasts for {n} hits. Protects the selected target. With no target, it protects your vehicle or you.",
+    "Elige un objetivo válido o espera a que termine su protección.": "Choose a valid target or wait for its protection to end.",
+    "Ya la conoces. Actívala en un mapa con objetivos físicos.": "You already know this technique. Activate it on a map with physical targets.",
+    "Aprender {nombre}. Concentración, {n}.": "Learn {nombre}. Costs {n} focus.",
+    "Activar {nombre}. Concentración, {n}.": "Activate {nombre}. Costs {n} focus.",
+    "Aprende técnicas con concentración. Lo aprendido se conserva entre épocas.": "Spend focus to learn techniques. You keep them when you travel between eras.",
+    "Probar {nombre}. Dominio, {grado}%. Concentración, {n}.": "Try {nombre}. Mastery, {grado}%. Focus cost, {n}.",
+    "Probar {nombre}. Dominio, {grado}%. Energía, {n}.": "Try {nombre}. Mastery, {grado}%. Energy cost, {n}."
+  }
+}

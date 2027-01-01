@@ -26,6 +26,7 @@ from . import justicia_npc, policia_personal
 from . import trucos_robo
 from . import reacciones_derrota
 from . import sistemas, posesion_estado as PE, inventario_npc, nucleo_banda as NB
+from . import plazas_pasaje
 
 CAMPOS = ("hambre", "sed", "sueno", "suciedad")
 CAMPOS_NPC = CAMPOS + ("ganas_bano",)
@@ -806,7 +807,11 @@ def fila_peaton(p, q):
 def guardar(p, actores=None, mapa=None, actor_vista=False, *, incluir_prestamista=False):
     actor_vista = actor_vista or p.mundo.id in getattr(p.j.posesion, "mundos", {})
     gente = list(actores) if actores is not None else list(globals()["actores"](p))
-    if not local(p) or not (activo(p) or getattr(p, "_necesidades_npc", None) or any(
+    # La carga reanuda en la calle de origen, nunca en mitad de un billete.
+    trayecto = list(plazas_pasaje.en_trayecto(p)) if incluir_prestamista else []
+    if trayecto:
+        gente = list(dict.fromkeys(gente + trayecto))
+    if not local(p) or not (trayecto or activo(p) or getattr(p, "_necesidades_npc", None) or any(
             getattr(q, "crisis_cotidiana", None) or getattr(q, "caida_cotidiana", None)
             or getattr(q, "lesion_npc", None) or getattr(q, "ciclo_vida", None) or getattr(q,"equipo_especial",None)
             or getattr(q, "_risa_derrota_consumida", False) is True or _num(getattr(q, "t_gas", 0)) > 0 for q in gente)):
@@ -840,10 +845,20 @@ def guardar(p, actores=None, mapa=None, actor_vista=False, *, incluir_prestamist
         prestamista = (incluir_prestamista and getattr(p.j.veh, "_prestamo_nucleo", None)
                        and q in getattr(p.j.veh, "pasajeros", ())
                        and (NE.ficha(p, q) or {}).get("id") == p.j.veh._prestamo_nucleo)
-        if q.tag is not None or (_ocupado(p, q) and not prestamista) or q.tipo not in ("civil", "banda", "policia", "aliado") and not (
-                q.tipo == "enemigo" and (actor_vista or inventario_npc.finito(q) or NE.miembro(p, q) or con_vehiculos)):
+        invitado = (incluir_prestamista and q in getattr(p.j.veh, "_pasaje_invitados", ())
+                    and q in getattr(p.j.veh, "pasajeros", ()))
+        if q.tag is not None or (_ocupado(p, q) and not (prestamista or invitado)) or q.tipo not in ("civil", "banda", "policia", "aliado") and not (
+                q.tipo == "enemigo" and (actor_vista or inventario_npc.finito(q) or NE.miembro(p, q) or con_vehiculos
+                                         or isinstance(cuerpo, dict) and cuerpo.get("maldad_voluntaria"))):
             continue
-        filas.append(fila_peaton(p, q))
+        fila = fila_peaton(p, q)
+        if invitado:
+            # Solo el guardado de partida. Al cambiar de mapa la plaza ya viaja con el vehículo.
+            fila.update(pasaje_jugador=True, x=p.j.veh.x, y=p.j.veh.y)
+        elif q in trayecto:
+            fila["x"], fila["y"] = p.pos()
+            fila["bloque"] = None
+        filas.append(fila)
     mapa = mapa or getattr(p, "_necesidades_mapa_exterior", None) or p.mundo.id
     filas.extend(NB.pendientes(p, mapa, filas))
     e["mapas"][mapa] = filas
@@ -945,6 +960,9 @@ def restaurar(p, aislados=False):
             q.ciclo_vida = cuerpo["ciclo_vida"]
         if guardia:
             q.nombre, q.genero = leal["nombre"], leal["genero"]
+        if r.get("pasaje_jugador") is True and p.j.veh and not p.j.veh.muerto:
+            p.personas.remove(q)
+            plazas_pasaje.ocupar(p.j.veh, q)
         presentes.add(ident)
         e["siguiente"] = max(e["siguiente"], int(_num(ident)))
     rutinas = getattr(getattr(p, "sis", None), "rutinas_vehiculos", None)

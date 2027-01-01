@@ -1,0 +1,22 @@
+{
+  "textos": {
+    "Causa {n} de daño al objetivo a un máximo de {m} metros.": "Zadaje {n} obrażeń celowi w odległości do {m} metrów.",
+    "Elige un centro a {m} metros o menos. Inflige {n} de daño al objetivo y a enemigos visibles en un radio de {r} metros, hasta {b} en total.": "Wybierz cel w odległości do {m} metrów. Zaklęcie zadaje {n} obrażeń celowi oraz widocznym wrogom w promieniu {r} metrów od niego. Trafia łącznie do {b} celów.",
+    "Restaura hasta {n} de salud al objetivo y a los aliados en un radio de {r} metros.": "Przywraca do {n} punktów zdrowia celowi i sojusznikom w promieniu {r} metrów.",
+    "Restaura hasta {n} de salud al objetivo.": "Przywraca celowi do {n} punktów zdrowia.",
+    "Restaura toda la salud del objetivo.": "Przywraca celowi pełne zdrowie.",
+    "El objetivo y los aliados del círculo recuperan toda la salud.": "Cel i sojusznicy w kręgu odzyskują pełne zdrowie.",
+    "Derriba al objetivo que elijas a tu alcance.": "Powala wybrany cel w zasięgu zaklęcia.",
+    "Alcanza al objetivo elegido y a todos los combatientes enemigos del mapa actual. Sin selección solo afecta a enemigos.": "Trafia wybrany cel oraz wszystkich walczących wrogów na tej mapie. Bez wybranego celu trafia tylko wrogów.",
+    "Con Q, Tab o B puedes curar a una persona o reparar un vehículo. Sin selección te curas tú.": "Klawiszami Q, Tab lub B wybierz osobę do uleczenia albo pojazd do naprawy. Bez wybranego celu leczysz siebie.",
+    "Elige una persona o un vehículo con Q, Tab o B. Con el núcleo solo entrenas.": "Wybierz osobę lub pojazd klawiszem Q, Tab lub B. Z członkami głównego gangu walczysz tylko treningowo.",
+    "Elige con Q, Tab o B una persona o un vehículo visible a tu alcance.": "Klawiszem Q, Tab lub B wybierz widoczną osobę lub pojazd w zasięgu zaklęcia.",
+    "El objetivo ya está al máximo.": "Cel ma już pełne zdrowie.",
+    "{hechizo}. Objetivos alcanzados, {n}.": "{hechizo}. Trafione cele, {n}.",
+    "{hechizo}. Objetivos atendidos, {n}. Tu salud, {s}.": "{hechizo}. Liczba celów objętych pomocą, {n}. Twoje zdrowie, {s}.",
+    "No hay heridas ni angustia. Los dos dibujáis figuras de luz para el público.": "Nie ma ran ani niepokoju. Wspólnie rysujecie świetlne kształty dla publiczności.",
+    "{nombre} protesta: Mi fe no es un espectáculo.": "{nombre} protestuje. „Moja wiara to nie widowisko”.",
+    "{nombre} protesta: No creo en dioses. ¡No intentes venderme milagros!": "{nombre} protestuje. „Nie wierzę w bogów. Nie próbuj sprzedawać mi cudów!”",
+    "{nombre} aplaude las luces.": "{nombre} bije brawo na widok świetlnych figur."
+  }
+}

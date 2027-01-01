@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Biónica y traje de potencia": "Bionik und Kraftanzug",
+    "Ponerte el traje de potencia": "Kraftanzug anlegen",
+    "Quitarte el traje de potencia": "Kraftanzug ablegen",
+    "Traje de potencia equipado.": "Kraftanzug angelegt.",
+    "Traje de potencia retirado.": "Kraftanzug abgelegt.",
+    "El traje absorbe {n} de daño por golpe. Los implantes solo funcionan con el traje puesto.": "Der Anzug fängt pro Treffer {n} Schadenspunkte ab. Die Implantate wirken nur, wenn du den Anzug trägst.",
+    "Andas y corres un {n}% más rápido.": "Du gehst und läufst {n}% schneller.",
+    "Daño adicional con los puños, {n}.": "Zusätzlicher Schaden mit den Fäusten, {n}.",
+    "Activar implante, {nombre}": "Implantat aktivieren, {nombre}",
+    "Desactivar implante, {nombre}": "Implantat deaktivieren, {nombre}",
+    "Implante desactivado, {nombre}.": "Implantat deaktiviert, {nombre}."
+  }
+}

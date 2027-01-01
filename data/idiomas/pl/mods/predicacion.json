@@ -1,0 +1,32 @@
+{
+  "textos": {
+    "Guerra religiosa. Predicación en la calle, activada": "Wojna religijna. Kazania uliczne, włączone",
+    "Guerra religiosa. Predicación en la calle, desactivada": "Wojna religijna. Kazania uliczne, wyłączone",
+    "Las dos patrullas intentan ganar adeptos incluso sin asamblea. Desactivarlo conserva las investigaciones en curso.": "Oba patrole szukają nowych członków nawet bez zgromadzenia. Wyłączenie tej opcji nie przerywa trwających dochodzeń.",
+    "Nuestra orden busca en la fe una guía para la ciudad. ¿Quieres predicar con nosotros?": "Nasz zakon chce, by wiara wyznaczała kierunek miastu. Chcesz głosić kazania razem z nami?",
+    "Defendemos que la razón y la atención clínica guíen la ciudad. ¿Te unes a nuestra brigada?": "Uważamy, że miasto powinno kierować się rozsądkiem i dbać o opiekę medyczną. Dołączysz do naszej brygady?",
+    "{grupo}. {mensaje} Pulsa J para responder.": "{grupo}. {mensaje} Naciśnij J, aby odpowiedzieć.",
+    "Te unes a {grupo}.": "Dołączasz do grupy. {grupo}.",
+    "Dejas el grupo. Respetan tu decisión.": "Odchodzisz z grupy. Szanują twoją decyzję.",
+    "Rechazas la invitación. Respetan tu decisión.": "Odrzucasz zaproszenie. Szanują twoją decyzję.",
+    "Escuchar su propuesta": "Wysłuchaj propozycji",
+    "Dejar el grupo. {grupo}": "Opuść grupę. {grupo}",
+    "Unirme a {grupo}": "Dołącz do grupy. {grupo}",
+    "Rechazar la invitación": "Odrzuć zaproszenie",
+    "{persona} escucha a {agente} y se une a su grupo.": "{persona} słucha, co mówi {agente}, i dołącza do grupy.",
+    "{persona} escucha a {agente} y declina la invitación.": "{persona} słucha, co mówi {agente}, i odrzuca zaproszenie.",
+    "Comunidades, creencias y política": "Społeczności, wierzenia i polityka",
+    "Asamblea y crónica local": "Zgromadzenie i kronika lokalna",
+    "Localizar a la patrulla. {grupo}": "Zlokalizuj patrol. {grupo}",
+    "Marca en el GPS a un integrante de la patrulla. A pie, pulsa J a menos de cinco metros.": "Zaznacza w GPS osobę z patrolu. Podejdź pieszo na mniej niż pięć metrów i naciśnij J.",
+    "Guerra religiosa, activada": "Wojna religijna, włączona",
+    "Guerra religiosa, desactivada": "Wojna religijna, wyłączona",
+    "Ronda inquisitorial del Sello": "Patrol inkwizycji Pieczęci",
+    "Ronda inquisitorial del Registro": "Patrol inkwizycji Rejestru",
+    "Brigada psiquiátrica del Patronato": "Brygada psychiatryczna Rady",
+    "Brigada psiquiátrica del Umbral": "Brygada psychiatryczna Progu",
+    "{grupo} pide hablar. Pulsa J para responder.": "{grupo} prosi o rozmowę. Naciśnij J, aby odpowiedzieć.",
+    "La patrulla no está disponible.": "Patrol jest niedostępny.",
+    "Patrulla localizada. {persona}. Acércate a pie y pulsa J.": "Patrol znaleziony. {persona}. Podejdź pieszo i naciśnij J."
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Cuidar de todo el núcleo": "Zadbaj o wszystkich",
+    "No hay miembros disponibles para recibir cuidados.": "Nie ma dostępnych osób, którymi można się zająć.",
+    "Bienestar al 100% para {n} miembros. Personas que han recibido ayuda adicional: {a}.": "Liczba osób z samopoczuciem na poziomie 100%: {n}. Dodatkową pomoc otrzymało {a} osób.",
+    "Sube el bienestar al 100%, alivia el estrés y atiende las peticiones de ayuda física, mental y espiritual a cualquier distancia.": "Poprawia samopoczucie do 100%, łagodzi stres i odpowiada na prośby o pomoc fizyczną, psychiczną i duchową niezależnie od odległości.",
+    "{n} parece angustiarse en silencio. Puedes ofrecerle compañía en Peticiones de ayuda.": "{n} wygląda na osobę w trudnej sytuacji, ale milczy. W prośbach o pomoc możesz zaproponować towarzystwo.",
+    "No ha pedido ayuda. Puedes ofrecérsela.": "Ta osoba nie prosiła o pomoc. Możesz ją zaoferować.",
+    "{n} te dice «Ahora no, gracias». Le das espacio.": "{n} mówi „Nie teraz, dziękuję”. Dajesz tej osobie trochę przestrzeni.",
+    "{n} te pide que te quedes un rato. Le haces compañía.": "{n} prosi, żeby jeszcze chwilę zostać. Dotrzymujesz tej osobie towarzystwa."
+  }
+}

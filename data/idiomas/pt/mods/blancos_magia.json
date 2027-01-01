@@ -1,0 +1,22 @@
+{
+  "textos": {
+    "Causa {n} de daño al objetivo a un máximo de {m} metros.": "Causa {n} de dano ao alvo a até {m} metros de distância.",
+    "Elige un centro a {m} metros o menos. Inflige {n} de daño al objetivo y a enemigos visibles en un radio de {r} metros, hasta {b} en total.": "Escolha um alvo a até {m} metros. Causa {n} de dano ao alvo e aos inimigos visíveis num raio de {r} metros ao redor dele, até {b} alvos no total.",
+    "Restaura hasta {n} de salud al objetivo y a los aliados en un radio de {r} metros.": "Restaura até {n} de saúde do alvo e dos aliados num raio de {r} metros.",
+    "Restaura hasta {n} de salud al objetivo.": "Restaura até {n} de saúde do alvo.",
+    "Restaura toda la salud del objetivo.": "Restaura toda a saúde do alvo.",
+    "El objetivo y los aliados del círculo recuperan toda la salud.": "O alvo e os aliados no círculo recuperam toda a saúde.",
+    "Derriba al objetivo que elijas a tu alcance.": "Derruba o alvo escolhido dentro do alcance.",
+    "Alcanza al objetivo elegido y a todos los combatientes enemigos del mapa actual. Sin selección solo afecta a enemigos.": "Atinge o alvo escolhido e todos os combatentes inimigos do mapa atual. Sem um alvo selecionado, só atinge inimigos.",
+    "Con Q, Tab o B puedes curar a una persona o reparar un vehículo. Sin selección te curas tú.": "Use Q, Tab ou B para curar uma pessoa ou consertar um veículo. Sem um alvo selecionado, você se cura.",
+    "Elige una persona o un vehículo con Q, Tab o B. Con el núcleo solo entrenas.": "Escolha uma pessoa ou um veículo com Q, Tab ou B. Com os membros do núcleo, o combate é só um treino.",
+    "Elige con Q, Tab o B una persona o un vehículo visible a tu alcance.": "Use Q, Tab ou B para escolher uma pessoa ou um veículo visível ao seu alcance.",
+    "El objetivo ya está al máximo.": "O alvo já está com a saúde no máximo.",
+    "{hechizo}. Objetivos alcanzados, {n}.": "{hechizo}. Alvos atingidos, {n}.",
+    "{hechizo}. Objetivos atendidos, {n}. Tu salud, {s}.": "{hechizo}. Alvos atendidos, {n}. Sua saúde, {s}.",
+    "No hay heridas ni angustia. Los dos dibujáis figuras de luz para el público.": "Não há ferimentos nem angústia. Vocês dois desenham figuras de luz para o público.",
+    "{nombre} protesta: Mi fe no es un espectáculo.": "{nombre} protesta. “Minha fé não é um espetáculo.”",
+    "{nombre} protesta: No creo en dioses. ¡No intentes venderme milagros!": "{nombre} protesta. “Não acredito em deuses. Não tente me vender milagres!”",
+    "{nombre} aplaude las luces.": "{nombre} aplaude o espetáculo de luzes."
+  }
+}

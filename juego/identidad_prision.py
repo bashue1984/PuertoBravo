@@ -5,6 +5,18 @@ import random
 from . import gente as G, nucleo_estado as NE
 
 
+def turno_guardia(p, ident):
+    guardias = (f["id"] for f in p.datos.get("prision_prologo", ())
+                if f.get("guardia") in ("h", "m") and f.get("nombre") and not f.get("accion"))
+    return next((i % 2 for i, clave in enumerate(guardias) if clave == ident), None)
+
+
+def guardia_de_turno(p, ident):
+    """Los dos turnos se relevan a las seis de la mañana y de la tarde."""
+    turno = turno_guardia(p, ident)
+    return turno is not None and (6 * 60 <= p.reloj % 1440 < 18 * 60) == (turno == 0)
+
+
 def perfil_guardia(ficha):
     """Conservar los vínculos al cambiar de escenario, sin copiar el puesto ni la plantilla."""
     campos = ("disponible", "le_atraen", "interes", "ofendido", "calabazas", "solo_amigos", "caracter",
@@ -130,9 +142,12 @@ def escolta_voluntaria(p, q):
     return bool(r and r.get("prision_id") and expediente(p, r["prision_id"]).get("decision_guardia") == "fuera")
 
 
-def acompanar_salida(p, *, solo=None):
+def acompanar_salida(p, *, solo=None, sala=None):
     """Al salir, el guardia pasa a la escolta sin ocupar una plaza en la banda."""
-    if not NE.local(p) or getattr(p, "_combate_interior", None) is not None:
+    if not NE.local(p) or getattr(p, "_combate_interior", None) is not sala:
+        return
+    if sala is not None and (not solo or getattr(sala, "a_bordo", False) or sala.l.id == "mf_prision"
+                             or sala._contexto is not None or not p.sis.interiores_fisicos.vigente(sala)):
         return
     # Las relaciones del módulo también consultan estas identidades.
     from . import charla, necesidades_npc as N, romance_penal, visita_guardia

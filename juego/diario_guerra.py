@@ -1,6 +1,6 @@
 """Turnos del diario histórico. La fecha pertenece al relato, la paga a la vida de New Calder."""
 from . import ciclo_vida as C, cronicas_mundo, espiritu_estado as E, frentes_plano, magia, moda_historica, refugios_epocas, menus_partidas, pacifismo, vidas_epocas as V
-from . import redes_epocas
+from . import grimorio_marli, psionica, redes_epocas
 from .i18n import tr
 from . import prisiones_epocas, reliquias
 from .menus import Menu, Opcion
@@ -171,6 +171,8 @@ class Pagina(Menu):
         yield from cronicas_mundo.equipo(self.p, int(self.anio), self, self.vigente)
         yield from reliquias.opcion(self.p, int(self.anio), self.vigente)
         yield from prisiones_epocas.opciones(self.p, int(self.anio), self, self.vigente)
+        yield from grimorio_marli.opcion(self.p, contexto=self.vigente)
+        yield from psionica.opcion(self.p, contexto=self.vigente, estudio=True)
         yield from magia.opciones(self.p, int(self.anio), self.vigente,
                                   lambda: self.d and self.d.get("cumplido") and self.linea["guerras"].get(self.anio) is self.d)
 

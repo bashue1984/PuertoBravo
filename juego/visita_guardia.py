@@ -14,33 +14,54 @@ def _visitas(p):
     return estado.get("visitas_guardia", {}) if isinstance(estado, dict) else {}
 
 
-def _salida(p, m, r):
+def _salida(p, m, r, sala=None):
     ident = m["prision_id"]
     if (not CV.disponible_nucleo(p, m) or not IP.disponible(p, ident)
             or r.get("decision_guardia") not in (None, "se_queda") or r.get("salud", 100) <= 0
             or p.transicion or p.jus_preso() or p.j.veh or p.mundo.tipo not in ("ciudad", "pueblo")
-            or getattr(p, "_combate_interior", None) or posesion_estado.activa(p)
+            or getattr(p, "_combate_interior", None) is not sala or posesion_estado.activa(p)
             or not p.mundo.transitable(*p.pos()) or NS._filas(p, m) or NS._actores(p, m["cuerpo"])):
         return False
     decision = r.get("decision_guardia")
     r["decision_guardia"] = "sale"
     r.setdefault("salud", 100)
-    IP.acompanar_salida(p, solo=ident)
+    IP.acompanar_salida(p, solo=ident, sala=sala)
     if r.get("decision_guardia") == "fuera":
         return True
     r["decision_guardia"] = decision
     return False
 
 
-def _iniciar(p, m, r, hora):
+def _iniciar(p, m, r, hora, sala=None):
     ident = m["prision_id"]
     decision = r.get("decision_guardia")
-    if romance_penal.en_servicio(p, ident) or not _salida(p, m, r):
+    if romance_penal.en_servicio(p, ident) or not _salida(p, m, r, sala):
         return False
     visitas = p.sis.nucleo.estado().setdefault("visitas_guardia", {})
     visitas[ident] = dict(miembro=m["id"], decision=decision, restante=(hora * 60 - p.reloj) % 1440)
     p.son("paso_npc", xy=p.pos(), vol=.6)
     return True
+
+
+def tras_boda(p, m, sala, pasear):
+    """La guardia libre de servicio conserva la hora de su próximo relevo."""
+    ident = m["prision_id"]
+    turno = IP.turno_guardia(p, ident)
+    if turno is None or ident in _visitas(p):
+        return None
+    r = IP.expediente(p, ident)
+    if (r.get("jubilado") or r.get("decision_guardia") != "se_queda"
+            or r.get("cuerpo", {}).get("id") != m["cuerpo"]
+            or not _iniciar(p, m, r, 6 if turno == 0 else 18, sala)):
+        return None
+    q = next((q for q in p.personas if NE.ficha(p, q) is m), None)
+    if q is not None:
+        if pasear:
+            # El paseo de paisano usa las rutas de peatón, sin seguir al jugador como escolta.
+            q.tipo, q.estado = "civil", "pasea"
+        if sala is not None:
+            p.sis.interiores_fisicos.visitas.recibir_cita(sala, q)
+    return q
 
 
 def _aviso(m, hora):
@@ -122,7 +143,10 @@ def _regresar(p, m, r, visita):
             p.objetivo = None
         if exterior.get("objetivo") is q:
             exterior["objetivo"] = None
+        p.sis.interiores_fisicos.visitas._soltar(q)
         if escena and q in escena.visitantes:
+            if escena.paseo.seguir is q or escena.paseo.baliza is q:
+                escena.cancelar_destino()
             escena.visitantes.remove(q)
             escena.posiciones.pop(q, None)
     else:
@@ -221,7 +245,7 @@ def opciones(p, m, vigente, obtener_menu):
         if not r.get("perfil_guardia", {}).get("quiere_jubilarse", acepta):
             r["consulta_retiro"] = p.dia
             return decir(tr("{n} dice: «Gracias. Me gusta mi trabajo. Podemos vernos fuera de servicio»."))
-        if r.get("decision_guardia") != "fuera" and not _salida(p, m, r):
+        if r.get("decision_guardia") != "fuera" and not _salida(p, m, r, sala):
             return decir(ayuda)
         _visitas(p).pop(ident, None)
         r["jubilado"] = True

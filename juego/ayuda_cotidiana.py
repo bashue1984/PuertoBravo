@@ -2,7 +2,7 @@
 from . import bano, caidas_cotidianas as caidas, contactos_vivos, crisis_cotidianas as CC, discapacidad
 from . import estres_personas as EP, mente, necesidades_npc as N, nucleo_estado as NE, realismo
 from .i18n import tr
-from . import karma_vidas
+from . import hechiceros_npc, karma_vidas
 
 
 def _ritmos(p):
@@ -65,6 +65,8 @@ def texto(necesidades):
 def motivos(p, q, c, umbral):
     """Consultar una lista no crea cuerpos, diagnósticos ni perfiles de estrés."""
     condiciones = []
+    if hechiceros_npc.maldad_voluntaria(p, q, c):
+        return ()
     if c.get("muerto") or c.get("desaparecido") or c.get("pendiente") or (c.get("agonia") or {}).get("causa") == "vejez":
         return ()
     persona = q if q is not None else c
@@ -92,6 +94,8 @@ def motivos(p, q, c, umbral):
             condiciones.append(("movilidad", None))
         if discapacidad.nivel(p, persona, "mental"):
             condiciones.append(("apoyo", None))
+    if CC.en_silencio(p, q) and q.crisis_cotidiana.get("ofrecido"):
+        return tuple(m for m in condiciones if m[0] not in ("grito", "fragmentos", "estres", "apoyo"))
     return tuple(condiciones)
 
 

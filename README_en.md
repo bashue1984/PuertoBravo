@@ -2,7 +2,7 @@
 
 [Windows controls for repairs, the prison bus, core gang members and timed challenges](docs/core-gang-and-travel.md)
 
-**Community edition — source version 1.8.10.16, based on official 1.8.10.**
+**Community edition — source version 1.8.10.17, based on official 1.8.10.**
 
 [Share a religious or other recording](https://github.com/bashue1984/PuertoBravo/issues/new?template=sonidos.md) · [Suggest an improvement or report a bug](https://github.com/bashue1984/PuertoBravo/issues/new/choose) · [Contribute code or translations](CONTRIBUTING.md)
 
@@ -10,7 +10,7 @@ This is the full English manual for the [bashue1984 community fork](https://gith
 
 **Community features include:** [vehicle flight, landing anywhere, water travel, jetpacks and hyperdrives](docs/travel-community-1.8.3.3.md), and [romance in your current location](docs/romance-current-location.md). Download the version shown on the published release; source changes may be ahead of that release.
 
-See the [1.8.10.16 release notes](docs/manual-release-1.8.10.16.md), the [1.8.10.2 development notes](docs/manual-release-1.8.10.2.md), the [1.8.10.1 release notes](docs/manual-release-1.8.10.1.md), the [1.8.7.3 release notes](docs/manual-release-1.8.7.3.md), the [in-game change log](data/docs/novedades_en.html), the [1.8.6.1 community guide](docs/community-1.8.6.1.md), the [earlier 1.8.4.1 integration](docs/community-1.8.4.1.md), [laughing and shouting controls](docs/VOICE_ACTIONS.md), and [music updates and local tracks](docs/music-updates.md).
+See the [1.8.10.17 release notes](docs/manual-release-1.8.10.17.md), the [1.8.10.16 release notes](docs/manual-release-1.8.10.16.md), the [1.8.10.2 development notes](docs/manual-release-1.8.10.2.md), the [1.8.10.1 release notes](docs/manual-release-1.8.10.1.md), the [1.8.7.3 release notes](docs/manual-release-1.8.7.3.md), the [in-game change log](data/docs/novedades_en.html), the [1.8.6.1 community guide](docs/community-1.8.6.1.md), the [earlier 1.8.4.1 integration](docs/community-1.8.4.1.md), [laughing and shouting controls](docs/VOICE_ACTIONS.md), and [music updates and local tracks](docs/music-updates.md).
 
 Open Neighbourhood assistance on your phone to read traffic reports and corrections, settle a minor collision or finish a stranded driver's three deliveries. Drivers make room for ambulances. Near a farm, call the farmer to clear a crossing. You can silence alerts or pause assistance.
 

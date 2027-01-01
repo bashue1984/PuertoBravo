@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "Grimorio y clases de Marli": "Sách phép và các bài học của Marli",
+    "Grimorio de Marli": "Sách phép của Marli",
+    "Puedes probar los hechizos al 0% sin el libro. Leerlo asegura un mínimo del 5% y una clase, del {n}%. Conservas el progreso más alto.": "Bạn có thể thử phép từ mức 0% mà không cần sách. Đọc sách giúp bạn đạt ít nhất 5% độ thành thạo, còn đi học giúp bạn đạt ít nhất {n}%. Nếu đã đạt mức cao hơn, bạn vẫn giữ mức đó.",
+    "Ya tienes el grimorio de Marli. Léelo aquí o en Inventario, Armas, Hechizos.": "Bạn đã có sách phép của Marli. Hãy đọc ngay tại đây hoặc lần lượt chọn Hành trang, Vũ khí, Phép thuật.",
+    "Lees el grimorio. Hechizos nuevos: {n}. El dominio de cada hechizo permitido sube al menos al 5%.": "Bạn đọc sách phép. Số phép mới: {n}. Giờ bạn đạt ít nhất 5% độ thành thạo cho mỗi phép được dùng.",
+    "Marli te enseña {nombre}. Dominio: {n}%.": "Marli dạy bạn phép {nombre}. Độ thành thạo của bạn hiện là {n}%.",
+    "Practicas {nombre} con una figura de luz.": "Bạn luyện phép {nombre} trên một hình nhân bằng ánh sáng.",
+    "Leer el grimorio de Marli": "Đọc sách phép của Marli",
+    "Comprar el grimorio de Marli, {precio}": "Mua sách phép của Marli, {precio}",
+    "Aprender {nombre} con Marli, {precio}": "Học phép {nombre} với Marli, {precio}",
+    "Practicar {nombre}, {n}%": "Luyện phép {nombre}, {n}%",
+    "Gastas concentración y practicas sin herir a nadie.": "Luyện tập tiêu hao điểm tập trung nhưng không làm ai bị thương.",
+    "{nombre}, dominio aprendido: {n}%": "{nombre}, độ thành thạo đã đạt {n}%",
+    "Elige con I, Armas, o con la coma. Lanza con Espacio a pie. La concentración se recupera sola.": "Nhấn I rồi chọn Vũ khí hoặc dùng phím dấu phẩy. Khi đi bộ, nhấn phím cách để thi triển phép. Điểm tập trung tự hồi phục."
+  }
+}

@@ -8,7 +8,7 @@ from .estado_infancia import activa as infancia_activa
 from . import ciclo_vida as C, necesidades_npc as N, nucleo_estado as NE, espiritu_estado as E
 from . import posesion_estado as PE, seleccion_robo, nucleo_regalos, nucleo_espiritu
 from .i18n import tr
-from . import marli, modo_banda
+from . import cuidados_nucleo, invitados_nucleo, marli, modo_banda
 from . import identidad_hablada as IH, listin_nucleo, contactos_vivos as CV, estado_redes
 from . import nucleo_lealtad as NL, nucleo_banda as NB, justicia_npc as J
 from . import identidad_prision as IP, policia_personal, visita_guardia, telepatia_nucleo
@@ -34,6 +34,9 @@ class Nucleo(Subsistema):
         if not isinstance(d.get("miembros"), dict):
             d["miembros"] = {}
         return d
+
+    def visita_tras_boda(self, miembro, sala, pasear):
+        return visita_guardia.tras_boda(self.p, miembro, sala, pasear)
 
     def al_subir_nave(self):
         AA.hogar_aurora.embarcar(self.p, AA.estado(self.p))
@@ -224,6 +227,7 @@ class Nucleo(Subsistema):
         if getattr(q, "_familia_id", None):
             r["familia"] = q._familia_id
         r["necesidades_id"] = q.necesidades_id
+        listin_nucleo.recordar_pasaje(p, q)
         if policia_personal.leal(p, q):
             policia_personal.desligar(p, q)
         if NL.vincular(p, q):
@@ -453,11 +457,15 @@ class Nucleo(Subsistema):
             out = [Opcion(tr("Invitar al núcleo a la persona seleccionada"), agregar,
                 ayuda=tr("La persona decide unirse si su afecto, amor o confianza ha llegado a cien. La familia conserva su relación familiar y las actividades siguen respetando la edad."))]
             out.extend(telepatia_nucleo.opcion(p, lambda: menu))
+            if NE.miembros(p):
+                out.append(cuidados_nucleo.opcion(p, vigente))
             if incluir_mando:
                 out.extend(modo_banda.selector(p, lambda: menu))
             if p.vida_sentimental() and C.adulto(p):
                 out.append(Opcion(tr("Matrimonios del núcleo"), lambda: vigente() and bodas_nucleo.menu(p),
                     ayuda=tr("Consulta todas las bodas, propón matrimonio o deja que los miembros elijan a sus parejas.")))
+                out.append(invitados_nucleo.opcion(p, lambda: menu))
+                out.extend(invitados_nucleo.lista(p, lambda: menu))
             if cuerpo and NE.miembro(p, q):
                 out.append(Opcion(tr("Regalos voluntarios con la persona seleccionada"), regalos,
                     ayuda=tr("Ofrecer o aceptar un regalo requiere consentimiento y pertenencias reales. No es un robo.")))

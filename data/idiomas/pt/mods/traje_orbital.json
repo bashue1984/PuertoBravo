@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Biónica y traje de potencia": "Biônica e traje de força",
+    "Ponerte el traje de potencia": "Vestir o traje de força",
+    "Quitarte el traje de potencia": "Tirar o traje de força",
+    "Traje de potencia equipado.": "Traje de força equipado.",
+    "Traje de potencia retirado.": "Traje de força removido.",
+    "El traje absorbe {n} de daño por golpe. Los implantes solo funcionan con el traje puesto.": "O traje absorve {n} pontos de dano por golpe. Os implantes só funcionam enquanto você estiver usando o traje.",
+    "Andas y corres un {n}% más rápido.": "Você anda e corre {n}% mais rápido.",
+    "Daño adicional con los puños, {n}.": "Dano extra dos socos, {n}.",
+    "Activar implante, {nombre}": "Ativar implante, {nombre}",
+    "Desactivar implante, {nombre}": "Desativar implante, {nombre}",
+    "Implante desactivado, {nombre}.": "Implante desativado, {nombre}."
+  }
+}

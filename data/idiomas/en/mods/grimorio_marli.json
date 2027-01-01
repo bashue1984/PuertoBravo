@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "Grimorio y clases de Marli": "Marli's spellbook and lessons",
+    "Grimorio de Marli": "Marli's spellbook",
+    "Puedes probar los hechizos al 0% sin el libro. Leerlo asegura un mínimo del 5% y una clase, del {n}%. Conservas el progreso más alto.": "You can try spells at 0% without the book. Reading it gives you at least 5% mastery. A lesson gives you at least {n}%. You keep any higher mastery you have earned.",
+    "Ya tienes el grimorio de Marli. Léelo aquí o en Inventario, Armas, Hechizos.": "You now have Marli's spellbook. Read it here or go to Inventory, Weapons, Spells.",
+    "Lees el grimorio. Hechizos nuevos: {n}. El dominio de cada hechizo permitido sube al menos al 5%.": "You read the spellbook and learn {n} new spells. You now have at least 5% mastery of every permitted spell.",
+    "Marli te enseña {nombre}. Dominio: {n}%.": "Marli teaches you {nombre}. Your mastery is now {n}%.",
+    "Practicas {nombre} con una figura de luz.": "You practise {nombre} on a figure made of light.",
+    "Leer el grimorio de Marli": "Read Marli's spellbook",
+    "Comprar el grimorio de Marli, {precio}": "Buy Marli's spellbook, {precio}",
+    "Aprender {nombre} con Marli, {precio}": "Learn {nombre} from Marli, {precio}",
+    "Practicar {nombre}, {n}%": "Practise {nombre}, {n}%",
+    "Gastas concentración y practicas sin herir a nadie.": "Practising uses focus and harms no one.",
+    "{nombre}, dominio aprendido: {n}%": "{nombre}, mastery earned {n}%",
+    "Elige con I, Armas, o con la coma. Lanza con Espacio a pie. La concentración se recupera sola.": "Press I and choose Weapons, or use the comma key. On foot, press Space to cast. Focus recovers automatically."
+  }
+}

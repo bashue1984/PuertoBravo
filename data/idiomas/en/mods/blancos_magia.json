@@ -1,0 +1,22 @@
+{
+  "textos": {
+    "Causa {n} de daño al objetivo a un máximo de {m} metros.": "Deals {n} damage to a target up to {m} metres away.",
+    "Elige un centro a {m} metros o menos. Inflige {n} de daño al objetivo y a enemigos visibles en un radio de {r} metros, hasta {b} en total.": "Choose a target up to {m} metres away. Deals {n} damage to the target and visible enemies within {r} metres of it, up to {b} targets in all.",
+    "Restaura hasta {n} de salud al objetivo y a los aliados en un radio de {r} metros.": "Restores up to {n} health to the target and allies within {r} metres.",
+    "Restaura hasta {n} de salud al objetivo.": "Restores up to {n} health to the target.",
+    "Restaura toda la salud del objetivo.": "Fully restores the target’s health.",
+    "El objetivo y los aliados del círculo recuperan toda la salud.": "The target and allies in the circle regain full health.",
+    "Derriba al objetivo que elijas a tu alcance.": "Takes down your chosen target within range.",
+    "Alcanza al objetivo elegido y a todos los combatientes enemigos del mapa actual. Sin selección solo afecta a enemigos.": "Hits your chosen target and all enemy combatants on this map. Without a selection it only hits enemies.",
+    "Con Q, Tab o B puedes curar a una persona o reparar un vehículo. Sin selección te curas tú.": "Use Q, Tab or B to heal a person or repair a vehicle. With no target selected, you heal yourself.",
+    "Elige una persona o un vehículo con Q, Tab o B. Con el núcleo solo entrenas.": "Select a person or vehicle with Q, Tab or B. With core gang members you only spar.",
+    "Elige con Q, Tab o B una persona o un vehículo visible a tu alcance.": "Use Q, Tab or B to select a visible person or vehicle within range.",
+    "El objetivo ya está al máximo.": "The target is already at full health.",
+    "{hechizo}. Objetivos alcanzados, {n}.": "{hechizo}. Targets hit, {n}.",
+    "{hechizo}. Objetivos atendidos, {n}. Tu salud, {s}.": "{hechizo}. Targets helped, {n}. Your health, {s}.",
+    "No hay heridas ni angustia. Los dos dibujáis figuras de luz para el público.": "There are no injuries or distress. The two of you draw shapes in light for the audience.",
+    "{nombre} protesta: Mi fe no es un espectáculo.": "{nombre} protests. “My faith isn’t a show.”",
+    "{nombre} protesta: No creo en dioses. ¡No intentes venderme milagros!": "{nombre} protests. “I don’t believe in gods. Don’t try selling me miracles!”",
+    "{nombre} aplaude las luces.": "{nombre} applauds the light show."
+  }
+}

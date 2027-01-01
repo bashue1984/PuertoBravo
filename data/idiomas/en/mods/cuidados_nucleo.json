@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Cuidar de todo el núcleo": "Care for all",
+    "No hay miembros disponibles para recibir cuidados.": "No members are available for care.",
+    "Bienestar al 100% para {n} miembros. Personas que han recibido ayuda adicional: {a}.": "{n} members are at 100% well-being. {a} received extra help.",
+    "Sube el bienestar al 100%, alivia el estrés y atiende las peticiones de ayuda física, mental y espiritual a cualquier distancia.": "Raises well-being to 100%, relieves stress and answers requests for physical, mental and spiritual support at any distance.",
+    "{n} parece angustiarse en silencio. Puedes ofrecerle compañía en Peticiones de ayuda.": "{n} seems distressed but stays quiet. You can offer company under Requests for help.",
+    "No ha pedido ayuda. Puedes ofrecérsela.": "They haven't asked for help. You can offer it.",
+    "{n} te dice «Ahora no, gracias». Le das espacio.": "{n} says, “Not now, thanks.” You give them some space.",
+    "{n} te pide que te quedes un rato. Le haces compañía.": "{n} asks you to stay a while. You keep them company."
+  }
+}

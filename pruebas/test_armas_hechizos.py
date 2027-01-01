@@ -9,6 +9,10 @@ from pruebas.test_182_trucos import _poner
 from pruebas.test_historica import partida, pasado
 
 
+def _hechizos(p):
+    return [magia.ficha(p, k)["nombre"] for k in sorted(magia.IDS, key=lambda k: magia.ficha(p, k)["dano"])]
+
+
 def test_hechizos_primero_incluso_con_pistola_y_sin_magia(robot):
     p = partida(robot, trucos=False)
     p.dar_arma("pistola", 12)
@@ -20,8 +24,10 @@ def test_hechizos_primero_incluso_con_pistola_y_sin_magia(robot):
     robot.tecla(pygame.K_F1)
     assert "Intro prepara uno" in robot.dicho()
     robot.tecla(pygame.K_RETURN)
-    assert [o.texto for o in p.app.pila[-1].opciones] == ["En este momento no tienes hechizos disponibles.", "Volver"]
-    assert "no tienes hechizos" in robot.dicho()
+    assert [o.texto for o in p.app.pila[-1].opciones] == _hechizos(p) + ["Psiónica", "Volver"]
+    assert "Sutura de luz" in robot.dicho()
+    assert all("Dominio, 0 por ciento." in o.ayuda for o in p.app.pila[-1].opciones[:-2])
+    assert "magia" not in C.cuerpo(p)
     robot.tecla(pygame.K_ESCAPE)
     assert p.app.pila[-1] is armas and armas.i == 0 and p.j.arma == "pistola"
     assert not magia.aprendidos(p) and not p.trucos_marcada()
@@ -31,7 +37,7 @@ def test_hechizos_primero_incluso_con_pistola_y_sin_magia(robot):
     assert p.app.pila[-1] is p and p.j.arma == "punos"
 
 
-def test_mando_prepara_solo_los_hechizos_aprendidos_y_recuerda_la_seleccion(robot):
+def test_mando_muestra_tambien_los_no_aprendidos_y_recuerda_la_seleccion(robot):
     p = partida(robot)
     pasado(p)
     C.cuerpo(p)["magia"] = dict(v=1, oficio="mago", hechizos=[magia.SUTURA, magia.PASO])
@@ -45,7 +51,8 @@ def test_mando_prepara_solo_los_hechizos_aprendidos_y_recuerda_la_seleccion(robo
     assert not any(t.startswith(("Sutura de luz", "Paso de niebla")) for t in textos)
     md.pulsar("a")
     menu = p.app.pila[-1]
-    assert [o.texto for o in menu.opciones] == ["Sutura de luz", "Paso de niebla", "Volver"]
+    assert [o.texto for o in menu.opciones] == _hechizos(p) + ["Psiónica", "Volver"]
+    assert magia.aprendidos(p) == [magia.SUTURA, magia.PASO]
     assert all(o.ayuda for o in menu.opciones)
     md.elegir("Paso de niebla")
     assert p.app.pila[-1] is p and p.j.arma == magia.PASO and p.j.foco == foco
@@ -64,7 +71,7 @@ def test_una_fila_antigua_no_prepara_un_hechizo_prestado(robot, cambio):
     menus_juego.menu_armas(p)
     elegir(robot, "Hechizos")
     menu = p.app.pila[-1]
-    assert [o.texto for o in menu.opciones[:-1]] == [magia.ficha(p, k)["nombre"] for k in sorted(magia.IDS, key=lambda k: magia.ficha(p, k)["dano"])]
+    assert [o.texto for o in menu.opciones[:-1]] == _hechizos(p) + ["Psiónica"]
     accion = next(o.accion for o in menu.opciones if o.texto == "Rayo de tormenta")
     if cambio == "cerrar":
         robot.tecla(pygame.K_ESCAPE)
@@ -91,6 +98,7 @@ def test_menu_de_hechizos_en_ingles(robot, monkeypatch):
         fila = p.app.pila[-1].opciones[0]
         assert fila.texto == "Spells" and "Press Enter" in fila.ayuda
         robot.tecla(pygame.K_RETURN)
-        assert p.app.pila[-1].opciones[0].texto == "You have no spells available right now."
+        assert p.app.pila[-1].opciones[0].texto == "Suture of Light"
+        assert "0" in p.app.pila[-1].opciones[0].ayuda
     finally:
         i18n.cargar(anterior)

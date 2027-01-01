@@ -9,7 +9,8 @@ from pruebas.test_182_trucos import _enemigo, _poner
 from pruebas.test_comunidades import elegir, fila
 from pruebas.test_laboratorio_orbital import accion
 from pruebas.test_magia_mayor import _calle, _lanzar
-from pruebas.test_historica import partida
+from pruebas.test_historica import partida, pasado
+from pruebas.test_combate_interiores import abrir, preparar
 from pruebas.test_orbita import embarcar
 
 
@@ -132,3 +133,60 @@ def test_hechizos_orbitales_y_tecnologia_son_independientes(robot):
     _poner(p, "todos_hechizos")
     accion(robot, "Círculo de vida")
     assert s.d["salud"] == 100
+
+@pytest.mark.parametrize("era", ("presente", "1929"))
+def test_veinte_usos_reales_sin_libro_ni_clases_y_recarga(robot, era):
+    p = partida(robot, trucos=False)
+    if era == "1929":
+        pasado(p)
+    k = M.SUTURA
+    assert k in M.disponibles(p) and not M.aprendidos(p)
+    assert M.dominio(p, k) == 0 and "magia" not in C.cuerpo(p)
+    p.j.salud = p.j.salud_max
+    _lanzar(robot, k)
+    assert "magia" not in C.cuerpo(p) and not p.j.t_ataque
+    p.j.salud, p.j.foco = 30, 0
+    _lanzar(robot, k)
+    assert p.j.salud == 30 and "magia" not in C.cuerpo(p)
+    for n in range(1, 21):
+        p.j.salud, p.j.foco = 30, 100
+        _lanzar(robot, k)
+        assert p.j.salud > 30 and M.dominio(p, k) == 5 * n
+        assert not p.trucos_marcada() and M.aprendidos(p) == [k]
+        assert not C.cuerpo(p)["magia"].get("libro_marli") and M.dominio(p, M.RAYO) == 0
+        if n in (1, 20):
+            p.app.empezar_partida(json.loads(json.dumps(p.a_dict(), allow_nan=False)))
+            p = robot.p
+            p.app.pila[:] = [p]
+            assert p.j.arma == k and M.dominio(p, k) == 5 * n
+    p.j.salud, p.j.foco = 1, 100
+    _lanzar(robot, k)
+    assert p.j.salud == p.j.salud_max and M.dominio(p, k) == 100
+
+
+def test_primer_ensayo_en_un_edificio_sin_libro(robot):
+    p, l = preparar(robot)
+    p.cfg["permitir_trucos"] = False
+    sala = abrir(p, l)
+    assert "magia" not in C.cuerpo(p)
+    robot.tecla(pygame.K_i)
+    elegir(robot, "Armas")
+    elegir(robot, "Hechizos")
+    elegir(robot, "Sutura de luz")
+    assert p.j.arma == M.SUTURA and p.app.pila[-1] is sala
+    p.j.salud = 32
+    robot.tecla(pygame.K_SPACE)
+    assert p.j.salud == 33 and M.dominio(p, M.SUTURA) == 5
+
+
+def test_ensayo_en_el_presente_no_convierte_el_truco_en_maestria(robot):
+    p = partida(robot)
+    _poner(p, "todos_hechizos")
+    assert not M.aprendidos(p) and all(M.dominio(p, k) == 0 for k in M.IDS)
+    p.j.salud = 20
+    _lanzar(robot, M.SUTURA)
+    assert p.j.salud == 21 and M.dominio(p, M.SUTURA) == 5
+    _poner(p, "legado_epocas")
+    assert M.dominio(p, M.SUTURA) == M.dominio(p, M.RAYO) == 100
+    p.truco_alternar("legado_epocas")
+    assert M.dominio(p, M.SUTURA) == 5 and M.dominio(p, M.RAYO) == 0

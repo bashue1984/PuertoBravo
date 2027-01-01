@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Invitar a subir": "Convidar a entrar",
+    "Pedir que baje": "Pedir para sair",
+    "Elige a alguien cercano. Los pasajeros bajan contigo al llegar.": "Escolhe alguém por perto. Os passageiros saem contigo quando chegares ao destino.",
+    "Con el vehículo parado, elige quién baja aquí.": "Para o veículo e escolhe quem sai aqui.",
+    "No hay pasajeros disponibles.": "Não há passageiros disponíveis.",
+    "{nombre} sube contigo.": "{nombre} entra contigo.",
+    "{nombre} baja aquí.": "{nombre} sai aqui.",
+    "Bajan aquí {nombres}.": "{nombres} saem aqui."
+  }
+}

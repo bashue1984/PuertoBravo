@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Biónica y traje de potencia": "Bionika i pancerz wspomagany",
+    "Ponerte el traje de potencia": "Załóż pancerz wspomagany",
+    "Quitarte el traje de potencia": "Zdejmij pancerz wspomagany",
+    "Traje de potencia equipado.": "Pancerz wspomagany założony.",
+    "Traje de potencia retirado.": "Pancerz wspomagany zdjęty.",
+    "El traje absorbe {n} de daño por golpe. Los implantes solo funcionan con el traje puesto.": "Pancerz pochłania {n} pkt. obrażeń przy każdym trafieniu. Implanty działają tylko wtedy, gdy masz na sobie pancerz.",
+    "Andas y corres un {n}% más rápido.": "Chodzisz i biegasz o {n}% szybciej.",
+    "Daño adicional con los puños, {n}.": "Dodatkowe obrażenia od ciosów pięścią, {n}.",
+    "Activar implante, {nombre}": "Włącz implant, {nombre}",
+    "Desactivar implante, {nombre}": "Wyłącz implant, {nombre}",
+    "Implante desactivado, {nombre}.": "Wyłączono implant, {nombre}."
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Cuidar de todo el núcleo": "照顾所有人",
+    "No hay miembros disponibles para recibir cuidados.": "目前没有可接受照顾的成员。",
+    "Bienestar al 100% para {n} miembros. Personas que han recibido ayuda adicional: {a}.": "{n} 名成员的幸福度达到 100%。{a} 人获得了额外帮助。",
+    "Sube el bienestar al 100%, alivia el estrés y atiende las peticiones de ayuda física, mental y espiritual a cualquier distancia.": "无论距离多远，都能将幸福度提升至 100%，缓解压力，并回应身体、心理和心灵方面的求助。",
+    "{n} parece angustiarse en silencio. Puedes ofrecerle compañía en Peticiones de ayuda.": "{n} 看起来很苦恼，却没有开口。你可以在求助菜单里提出陪伴对方。",
+    "No ha pedido ayuda. Puedes ofrecérsela.": "对方没有求助，你可以主动提供帮助。",
+    "{n} te dice «Ahora no, gracias». Le das espacio.": "{n} 说：“现在不用了，谢谢。”你给对方留出一些空间。",
+    "{n} te pide que te quedes un rato. Le haces compañía.": "{n} 请你再待一会儿。你留下来陪伴对方。"
+  }
+}

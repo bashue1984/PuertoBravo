@@ -3,7 +3,7 @@ import json
 
 import pygame
 
-from juego import alianza_alienigena as AA, programa_llaves as programa, recursos_infinitos as RI
+from juego import alianza_alienigena as AA, magia, programa_llaves as programa, recursos_infinitos as RI
 from pruebas.test_182_trucos import _poner
 from pruebas.test_comunidades import elegir, fila
 from pruebas.test_historica import ir, partida
@@ -138,3 +138,14 @@ def test_sin_tecnologia_o_sin_cerradura(robot):
     s = p.app.pila[-1]
     visitar(robot, s, 5)
     assert fila(p, "Entrar en animación suspendida")
+
+
+def test_ensayar_en_la_consola_sin_grimorio_ni_clase(robot):
+    p = partida(robot)
+    s = embarcar(robot)
+    assert not magia.aprendidos(p)
+    antes = RI.disponible(p, "piezas")
+    accion(robot, "Cosecha de estrellas")
+    assert RI.disponible(p, "piezas") == antes + 1
+    assert magia.dominio(p, magia.COSECHA) == 5 and magia.aprendidos(p) == [magia.COSECHA]
+    assert s.d["energia"] == 100 - magia.ficha(p, magia.COSECHA)["coste"]

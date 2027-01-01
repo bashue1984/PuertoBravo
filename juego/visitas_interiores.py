@@ -177,6 +177,28 @@ class Visitas:
                              turno=self.indice, espera=6. + self.indice % 7, tiempo=0.)
         q._visita_local = "camino"
 
+    def en_cita(self, s, q):
+        r = self.rutas.get(q)
+        return bool(r and r["lugar"] is s.l and r.get("cita"))
+
+    def recibir_cita(self, s, q):
+        """Mantener al invitado en la sala hasta salir, con su cuerpo original en la puerta."""
+        if not self.en_cita(s, q):
+            self._programar(s.l, q)
+            self.rutas[q].update(cita=True, ruta=[], regreso=False)
+            q._visita_local = "dentro"
+        if q not in s.visitantes:
+            s.visitantes.append(q)
+        s.posiciones[q] = s.xy
+
+    def pasear_tras_cita(self, s, q):
+        """El invitado vuelve al paseo normal, incluida la salida por la puerta."""
+        if self.en_cita(s, q):
+            r = self.rutas[q]
+            r.pop("cita")
+            fin = self._destino(s, r["turno"])
+            r["ruta"] = s.mundo.ruta(*s.posiciones[q], *fin)
+
     def _andar(self, q, r, dt):
         puntos = r["ruta"]
         while puntos and q.dist(*puntos[0]) <= .55:
@@ -356,6 +378,8 @@ class Visitas:
             r = self.rutas.get(q)
             if r is None or q not in p.personas:
                 continue
+            if r.get("cita"):
+                continue
             if r.pop("entrada", False):
                 p.son("puerta_entrar", xy=self._puerta(s), vol=.4, maxd=32)
             if (not self._autonomo(q) or q.hostil or q.estado == "sigue"
@@ -400,7 +424,7 @@ class Visitas:
     def cerrar(self, s):
         for q in list(s.visitantes):
             self._retirar(s, q)
-            if self.rutas.get(q, {}).get("persigue") or not self._libre(q):
+            if self.en_cita(s, q) or self.rutas.get(q, {}).get("persigue") or not self._libre(q):
                 self._soltar(q)
         for q, r in list(self.rutas.items()):
             if r["lugar"] is s.l and r["persigue"]:
