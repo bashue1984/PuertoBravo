@@ -390,10 +390,22 @@ class Historia(unittest.TestCase):
                     # El hilo de interfaz se retrasa unos milisegundos. El de juego
                     # debe mantener los mismos pasos por segundo que en escritorio.
                     reloj.return_value = 100 + i / 24 + (0, .008, .002, .012)[i % 4]
+                    # Un peatón puede pasar tanto entre dos pisadas del jugador
+                    # como en el mismo instante que el jugador apoya el pie.
+                    cruce = i in (1, 48 // pasos - 1)
+                    if cruce:
+                        p.son("paso_npc", xy=p.pos())
                     datos = self.ir("impulso")
-                    capas = [s for s in datos.get("sonidos", ()) if s[0].startswith(("paso_", "suela_"))]
+                    sonidos = datos.get("sonidos", ())
+                    peatones = [s for s in sonidos if s[0] == "paso_npc"]
+                    if cruce:
+                        self.assertTrue(peatones)
+                    for s in peatones:
+                        self.assertEqual(len(s), 4)
+                    capas = [s for s in sonidos if s[0] != "paso_npc" and s[0].startswith(("paso_", "suela_"))]
                     if capas:
                         self.assertEqual(len(capas), 2)
+                        self.assertTrue(all(len(s) == 5 for s in capas))
                         self.assertEqual([s[4] for s in capas], [round((100 + i / 24) * 1000)] * 2)
                         golpes.append(i + 1)
                 self.ir("calle:soltar:up")
