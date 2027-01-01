@@ -295,7 +295,7 @@ def test_solo_compras_acompanadas_y_el_club_cerrado_no_abre_un_reto(robot, monke
     assert (p.reloj, p.j.dinero, p.j.hambre, p.j.sed) == antes
     compras = {o.texto for o in menu.opciones if o.texto.startswith(("Pedir ", "Comprar "))}
     assert compras == {"Comprar comida con tu familiar en Lyons", "Comprar dulces con tu familiar",
-                       "Comprar pescado y patatas con tu familiar"}
+                       "Comprar pescado y patatas con tu familiar", "Comprar juguetes en la juguetería"}
     assert p.lugares["centro_civico"].get("carta") == "cafeteria"
 
 

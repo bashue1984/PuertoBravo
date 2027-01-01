@@ -165,6 +165,7 @@ def adulto(app, pygame, recibo):
     dinero, armas = p.j.dinero, set(p.j.armas)
     app.inyectar(pygame.K_i)
     elegir(app, pygame, "Armas")
+    elegir(app, pygame, "Cuerpo a cuerpo")
     elegir(app, pygame, "Combate sin armas")
     elegir(app, pygame, "Pies: dar patadas")
     comprobar(recibo, "inventory_kick_selection",
