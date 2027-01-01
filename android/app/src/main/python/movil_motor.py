@@ -91,7 +91,7 @@ def crear(carpeta, sonidos, ocultas, contar=True, describir=False):
     with sin_dispositivos():
         from juego import app, audio, audio_al, menus_actualizar, acustica, testamento_archivo
     from juego.config import Config
-    from juego.menus import Menu, Opcion
+    from juego.menus import Dialogo, Menu, Opcion
     from juego.i18n import tr
     escritorio = {tr(t) for t in ocultas}
     prefijo_idioma = tr("Idioma: {nombre}").partition("{nombre}")[0]
@@ -100,6 +100,8 @@ def crear(carpeta, sonidos, ocultas, contar=True, describir=False):
         return o.texto not in escritorio and not (prefijo_idioma and o.texto.startswith(prefijo_idioma))
 
     class MezcladorMovil(audio.Mezclador):
+        instante_paso = None
+
         def __init__(self):
             super().__init__(dispositivo=False)
             self.sincrono = True
@@ -125,7 +127,15 @@ def crear(carpeta, sonidos, ocultas, contar=True, describir=False):
             if entrada > 0:
                 c.fundido = 0.
                 c.fundir(entrada)
-            return biblioteca.enviar(self, c, sonidos, toma, archivo)
+            antes = len(sonidos)
+            canal = biblioteca.enviar(self, c, sonidos, toma, archivo)
+            # Las dos capas del mismo pie se reproducen juntas. No agrupar
+            # transeúntes, avisos, el catálogo de sonidos ni ecos lejanos.
+            if (self.instante_paso is not None and xy is None and cat == "efectos" and not reflejo
+                    and len(sonidos) > antes and (nombre.startswith("suela_") or
+                    (nombre.startswith("paso_") and nombre.endswith(("0", "1"))))):
+                sonidos[-1].append(self.instante_paso)
+            return canal
 
     class Juego(app.App):
         abrir_voz = False
@@ -153,6 +163,24 @@ def crear(carpeta, sonidos, ocultas, contar=True, describir=False):
         ritmo_tactil = True
 
         def abrir(self, pantalla):
+            if isinstance(pantalla, Dialogo) and pantalla.escena:
+                # Usar la pausa, la navegación y el margen entre frases del propio Dialogo.
+                # Se aplica sólo a escenas, nunca a elecciones, avisos o pantallas de paseo.
+                pantalla.seguida = lambda: biblioteca.seguidas
+
+                def terminada():
+                    if pantalla.canal is not None and pantalla.canal.activo:
+                        return False
+                    if pantalla._como == "grabada" and not biblioteca.subtitulos:
+                        return True
+                    if biblioteca.locucion >= 0:
+                        return not biblioteca.locucion
+                    # Con TalkBack no hay evento de fin. Dar tiempo a leer también
+                    # las frases para las que no hay una grabación en este idioma.
+                    texto = self.subtitulo[1] if self.subtitulo and self.subtitulo[0] is pantalla else ""
+                    return pantalla._t >= pantalla.LECTOR_BASE + len(texto) / pantalla.LECTOR_LETRAS
+
+                pantalla._acabada = terminada
             # Filtrar la fuente antes del primer anuncio y de cada actualización.
             # Así coinciden siempre la voz, el índice y el botón de Android.
             if isinstance(pantalla, Menu) and not getattr(pantalla, "_android", False):

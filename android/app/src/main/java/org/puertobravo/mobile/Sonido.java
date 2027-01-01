@@ -55,21 +55,28 @@ public final class Sonido {
     private final SoundPool sonidos;
     private final Canales largos;
     private final Motores motores;
+    private final Pasos pasos = new Pasos(new Pasos.Salida() {
+        public long ahora() { return SystemClock.uptimeMillis(); }
+        public void programar(Runnable r, long cuando) { principal.postAtTime(r, cuando); }
+        public void cancelar(Runnable r) { principal.removeCallbacks(r); }
+        public Integer pedir(String nombre) {
+            if (!originales.containsKey(nombre) && pedidos.size() >= MAX_CARGAS) return null;
+            return pedirOriginal(nombre);
+        }
+        public void tocar(int id, float volumen, float balance, float tono) {
+            reproducir(id, volumen, balance, tono);
+        }
+    });
     private JSONArray paisaje;
     private int portadaActual;
-    private String subtitulo = "";
+    private long finVoz, vozActual;
+    long finVoz() { return finVoz; }
     private boolean escuchaCorta;
 
     public void entorno(JSONObject vista) {
         if (cerrado || pausa) return;
-        if (vista.optBoolean("grabada")) {
-            // El pulso vuelve a enviar el mismo diálogo mientras se reproduce.
-            String nuevo = vista.optString("texto");
-            if (!nuevo.isEmpty() && !nuevo.equals(subtitulo)) callar();
-            if (!nuevo.isEmpty()) subtitulo = nuevo;
-        } else if (vista.has("opciones")) {
-            subtitulo = "";
-        }
+        if (vista.optBoolean("grabada") && !vista.optBoolean("leerSubtitulo")
+                && !vista.optString("texto").isEmpty()) callar();
         if (vista.has("entorno")) {
             paisaje = vista.optJSONArray("entorno");
             aplicarPaisaje();
@@ -89,7 +96,7 @@ public final class Sonido {
         generador.execute(() -> {
             JSONArray lista = MusicaPortada.leer(recursos, raiz);
             if (lista != null) principal.post(() -> {
-                if (!cerrado && !pausa && n == portadaActual) largos.actualizar(lista);
+                if (!cerrado && !pausa && n == portadaActual) largos.actualizar(lista, null);
             });
         });
     }
@@ -99,26 +106,35 @@ public final class Sonido {
         if (paisaje == null) return;
         motores.preparar();
         JSONArray otros = new JSONArray();
+        vozActual = 0;
         for (int i = 0; i < paisaje.length() && i < CANALES; ++i) {
             JSONArray fila = paisaje.optJSONArray(i);
             if (fila == null) continue;
             String ruta = fila.optString(1);
             long id = fila.optLong(0, -1);
+            if (id > 0 && ruta.startsWith("media/voces/")) {
+                vozActual = id;
+                if (!Canales.valida(ruta)) finVoz = -id;
+            }
             if (id > 0 && fila.optBoolean(5) && fila.optBoolean(6) && Canales.valida(ruta)
                     && motores.poner(id, "pb/" + ruta, (float)fila.optDouble(2, 0.),
                         (float)fila.optDouble(3, 0.), (float)fila.optDouble(4, 1.))) continue;
             otros.put(fila);
         }
         motores.terminar();
-        largos.actualizar(otros);
+        final int sesion = portadaActual;
+        largos.actualizar(otros, id -> principal.post(() -> {
+            if (!cerrado && !pausa && sesion == portadaActual && vozActual == Math.abs(id)) finVoz = id;
+        }));
     }
 
     public void detenerJuego() {
-        subtitulo = "";
+        vozActual = finVoz = 0;
         ++portadaActual;
         paisaje = null;
         if (!cerrado) {
             motores.detener();
+            pasos.detener();
             largos.detener();
         }
     }
@@ -132,13 +148,11 @@ public final class Sonido {
     private final Set<String> pedidos = new HashSet<>();
     private final Map<String, IntConsumer> pendientes = new HashMap<>();
 
-    public Sonido(Activity activity, Runnable sinVoz, Runnable recuperada, java.util.function.Consumer<String> narrar) {
+    public Sonido(Activity activity, Runnable sinVoz, Runnable recuperada) {
         Context contexto = activity.getApplicationContext();
         voz = new VozAndroid(contexto, principal, sinVoz, recuperada);
         recursos = contexto.getAssets();
-        largos = new Canales(recursos, () -> principal.post(() -> {
-            if (!subtitulo.isEmpty()) narrar.accept(subtitulo);
-        }));
+        largos = new Canales(recursos);
         sonidos = new SoundPool.Builder().setMaxStreams(2 * CANALES)
             .setAudioAttributes(new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_GAME)
@@ -261,6 +275,10 @@ public final class Sonido {
     }
 
     public void efecto(String nombre, float volumen, float balance, float velocidad) {
+        efecto(nombre, volumen, balance, velocidad, -1);
+    }
+
+    void efecto(String nombre, float volumen, float balance, float velocidad, long instantePaso) {
         if (cerrado || pausa || nombre == null || volumen <= 0 || !Float.isFinite(volumen)
                 || !Float.isFinite(balance) || !Float.isFinite(velocidad)) return;
         Integer id;
@@ -274,6 +292,10 @@ public final class Sonido {
                 if (!coincidencia.matches()) return;
                 clave = "pb/" + coincidencia.group(1);
             }
+            if (instantePaso >= 0) {
+                pasos.agregar(instantePaso, clave, volumen, balance, velocidad);
+                return;
+            }
             id = pedirOriginal(clave);
             nombre = clave;
         } else {
@@ -281,7 +303,7 @@ public final class Sonido {
             if (id == null && !java.util.Arrays.asList(NOMBRES).contains(nombre)) return;
         }
         if (id == null) {
-            // Nunca reproducir una cola de pasos atrasados al terminar la carga.
+            // Los efectos ordinarios sólo conservan la última petición de cada sonido.
             long cuando = SystemClock.elapsedRealtime();
             pendientes.put(nombre, muestra -> {
                 if (SystemClock.elapsedRealtime() - cuando < 300)

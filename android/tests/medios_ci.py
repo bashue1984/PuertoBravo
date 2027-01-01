@@ -112,7 +112,8 @@ with tempfile.TemporaryDirectory() as carpeta:
     assert datos["grabada"] and any(a[1] == "media/" + frase for a in datos["entorno"])
     assert datos["texto"] and app.pila[-1].canal.activo
     elegir("Skip scene")
-    print("Story dialogue channel and suppression of duplicate TTS OK")
+    assert datos["leerSubtitulo"]
+    print("Story dialogue channel and simultaneous subtitle speech OK")
     p = app.partida
     from juego import pantallas
     viaje = pantallas.Viaje(app, 70., lambda: None, autobus=True, destino="Centro")

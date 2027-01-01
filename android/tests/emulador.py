@@ -162,7 +162,7 @@ def probar_gestos():
     buscar(foco="Play Puerto Bravo", compacto=True)
     paso("Slow drag explores a visible control without activating it")
 
-    # Desde el primer control se pasa al último. Un toque aislado sólo repite.
+    # Desde el primer control se pasa al último. Un toque aislado silencia la voz sin cambiar la selección.
     deslizar_dedo(-1, 0)
     buscar(foco="Help and credits")
     adb("shell", "input", "tap", x, y)
@@ -197,8 +197,9 @@ def probar_gestos():
     buscar("Choose your character", gestos=True)
     deslizar_dedo(0, -1)
     buscar("Quick actions", foco="Repeat message", compacto=True)
-    deslizar_dedo(1, 0)
-    buscar("Quick actions", foco="Keys")
+    for rotulo in ("Previous announcement", "Next announcement", "Speech settings", "Keys"):
+        deslizar_dedo(1, 0)
+        buscar("Quick actions", foco=rotulo)
     doble()
     buscar("Keys and messages", gestos=True)
     deslizar_dedo(0, 1)
@@ -239,6 +240,8 @@ def probar_gestos():
         deslizar_dedo(0, -1)
         buscar("Quick actions", foco="Repeat message", compacto=True)
         deslizar_dedo(1, 0)
+        buscar(foco="Speech settings")
+        deslizar_dedo(1, 0)
         buscar(foco="Gesture help")
         deslizar_dedo(1, 0)
         buscar(foco="Direct touch")
@@ -277,6 +280,8 @@ def probar_gestos():
     buscar(foco="Play Puerto Bravo")
     deslizar_dedo(0, -1)
     buscar("Quick actions", foco="Repeat message")
+    deslizar_dedo(1, 0)
+    buscar(foco="Speech settings")
     deslizar_dedo(1, 0)
     buscar(foco="Gesture help")
     deslizar_dedo(1, 0)

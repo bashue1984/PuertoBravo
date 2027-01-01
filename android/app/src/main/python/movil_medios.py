@@ -31,6 +31,9 @@ class Biblioteca:
         self.ultimas = {}
         self.azar = random.Random()
         self.contador = 0
+        self.subtitulos = True
+        self.seguidas = False
+        self.locucion = -1
         self.precargado = None
         self.anterior = None
         self.ajustes = dict(pack="por_defecto", idioma=actual(), idioma_auto=True, fondo=False, emisoras=False,
@@ -81,7 +84,8 @@ class Biblioteca:
             return
         x = self.ajustes
         idioma = x["idioma"]
-        app.cfg.v.update(voces_grabadas=bool(idioma), voces_idioma=idioma or "auto", voces_subtitulos="no",
+        app.cfg.v.update(voces_grabadas=bool(idioma), voces_idioma=idioma or "auto",
+                         voces_subtitulos="siempre" if self.subtitulos else "no", voces_seguidas=self.seguidas,
                          musica_ambiente=x["fondo"], pack_sonidos=x["pack"] if x["pack"] != "por_defecto" else "",
                          vol_efectos=x["efectos"] / 100, vol_musica=x["musica"] / 100,
                          vol_ambiente=x["nivel"] / 100 if x["ambiente"] else 0., vol_dialogo=x["dialogo"] / 100)
@@ -208,7 +212,10 @@ class Biblioteca:
                            ("motor", "rodar", "freno_c", "paso_c", "aire", "ambiente", "ruido"))
             propios.update(id(c) for c in (getattr(pantalla, "canales", None) or ()))
         for c in mez.canales:
-            if not c.activo or (not c.bucle and time.monotonic() >= c.hasta):
+            # El reloj del índice arranca antes de que prepareAsync abra la pista.
+            # En las escenas sólo MediaPlayer sabe cuándo ha sonado la última muestra.
+            dialogo = c.nombre == "_voz_escena" and getattr(pantalla, "canal", None) is c
+            if not c.activo or (not c.bucle and not dialogo and time.monotonic() >= c.hasta):
                 c.fin = True
                 continue
             if pausa and c.bucle and c.cat in ("efectos", "ambiente") and id(c) not in propios:
@@ -218,6 +225,8 @@ class Biblioteca:
                 continue
             izq, der = [round(max(0, min(1, n * nivel)), 3) for n in (c.gl_obj, c.gr_obj)]
             if max(izq, der) <= .002:
+                if dialogo:
+                    c.parar()  # No esperar una notificación que nunca podrá llegar.
                 continue
             if mez.mono:
                 izq = der = max(izq, der)

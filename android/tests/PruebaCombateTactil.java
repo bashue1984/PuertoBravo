@@ -89,7 +89,7 @@ public final class PruebaCombateTactil extends CombateTactil {
         toqueCalle(199, true);
         toqueCalle(200, true);
         esperar(500);
-        comprobar("REPETIR");
+        comprobar("SILENCIAR");
         toqueCalle(150, true);
         toqueCalle(150, true);
         comprobar("+lctrl", "-lctrl");
@@ -120,10 +120,13 @@ public final class PruebaCombateTactil extends CombateTactil {
         cancelar();
         esperar(500);
         comprobar();
-        barridoCalle(220, 0, -70, false);
+        barridoCalle(200, 0, -70, false);
         barridoCalle(222, 0, 70, false);
+        barridoCalle(275, 85, 0, false);
+        barridoCalle(201, -80, 5, false);
+        barridoCalle(220, 0, 0, false);
         barridoCalle(220, 0, 0, true);
-        comprobar("RAPIDAS", "ATRAS", "INTERACTUAR");
+        comprobar("PERRO", "MENU_PERRO", "INVENTARIO", "UBICACION", "INTERACTUAR", "INTERACTUAR");
         toqueCalle(202, true);
         iniciar(40, 205, ahora, 100, true, true);
         mover(40, 130, ahora, true);
@@ -139,6 +142,13 @@ public final class PruebaCombateTactil extends CombateTactil {
         tocar(255);
         comprobar("+lctrl", "-lctrl");
         arma = "space";
+        // En interiores, F no está disponible pero sí los cuatro barridos inferiores.
+        for (int[] d : new int[][] {{-80, 0}, {75, 4}, {5, -80}, {0, 70}}) {
+            iniciar(40, 190, ahora, 100, false, false);
+            dosDedos(50, 230);
+            mover(50 + d[0], 230 + d[1], ahora, true);
+        }
+        comprobar("UBICACION", "INVENTARIO", "PERRO", "MENU_PERRO");
     }
     private void probar() {
         // Un barrido tan corto que llega directamente el evento de levantar.
@@ -162,7 +172,7 @@ public final class PruebaCombateTactil extends CombateTactil {
         // Toque, doble toque y modo automático con el disparador correcto al levantar.
         toque();
         esperar(450);
-        comprobar("REPETIR");
+        comprobar("SILENCIAR");
         toque();
         esperar(90);
         toque();
@@ -258,7 +268,7 @@ public final class PruebaCombateTactil extends CombateTactil {
         tocar(99);
         tocar(100);
         esperar(500);
-        comprobar("REPETIR");
+        comprobar("SILENCIAR");
         tocar(100);
         iniciar(40, 120, ahora, 100);
         esperar(80);
@@ -275,10 +285,19 @@ public final class PruebaCombateTactil extends CombateTactil {
             mover(40 + d[0], 50 + d[1], ahora, true);
         }
         comprobar("MIRAR_FRENTE", "MIRAR_DETRAS", "MIRAR_IZQUIERDA");
-        iniciar(40, 150, ahora, 100, true, false);
-        esperar(700);
-        mover(40, 150, ahora, true);
-        comprobar("TELEFONO");
+        // Ni el teléfono antiguo ni un disparo al mantener un solo dedo.
+        for (int y : new int[]{50, 150, 250}) {
+            for (boolean conduce : new boolean[]{true, false}) {
+                iniciar(40, y, ahora, 100, true, conduce);
+                esperar(700);
+                mover(40, y, ahora, true);
+                esperar(500);
+                comprobar();
+                toqueCalle(y, conduce);
+                esperar(500);
+                comprobar("SILENCIAR");
+            }
+        }
         for (int py : new int[]{50, 150, 250}) {
             iniciar(40, py, ahora, 100, true, false);
             dosDedos(50, py);
@@ -297,20 +316,30 @@ public final class PruebaCombateTactil extends CombateTactil {
         barridoCalle(100, 5, -75, false);
         barridoCalle(199, 0, 60, false);
         comprobar("OBJETIVO", "ARMA", "AGACHARSE", "TIEMPO");
-        TresDedos tres = new TresDedos();
+        VariosDedos varios = new VariosDedos();
         for (int alto : new int[]{20, 140, 260}) {
             int[][] gestos = {{70, 2}, {-80, 1}, {2, -60}, {3, 40}, {2, 2}};
             Accion[] esperado = {Accion.TELEFONO, Accion.LUGARES, Accion.RAPIDAS, Accion.ATRAS, null};
             for (int i = 0; i < gestos.length; i++) {
-                tres.iniciar(80, alto);
-                if (tres.terminar(80 + gestos[i][0], alto + gestos[i][1], 32) != esperado[i])
+                varios.iniciar(3, 80, alto);
+                if (varios.terminar(3, 80 + gestos[i][0], alto + gestos[i][1], 32) != esperado[i])
                     throw new AssertionError("Tres dedos, gesto " + i);
-                if (tres.terminar(190, alto, 32) != null) throw new AssertionError("Repetición");
+                if (varios.terminar(3, 190, alto, 32) != null) throw new AssertionError("Repetición");
+                varios.iniciar(3, 180, alto);
+                varios.iniciar(4, 80, alto);
+                Accion aviso = i == 0 ? Accion.AVISO_SIGUIENTE : i == 1 ? Accion.AVISO_ANTERIOR : null;
+                if (varios.terminar(4, 80 + gestos[i][0], alto + gestos[i][1], 32) != aviso)
+                    throw new AssertionError("Cuatro dedos, gesto " + i);
+                if (varios.terminar(3, 10, alto, 32) != null) throw new AssertionError("Gesto residual");
             }
         }
-        tres.iniciar(30, 100);
-        tres.cancelar();
-        if (tres.terminar(210, 100, 32) != null) throw new AssertionError("Gesto cancelado");
+        varios.iniciar(3, 30, 100);
+        varios.cancelar();
+        if (varios.terminar(3, 210, 100, 32) != null) throw new AssertionError("Gesto cancelado");
+        varios.iniciar(3, 30, 100);
+        varios.iniciar(4, 80, 100);
+        varios.iniciar(5, 100, 100);
+        if (varios.terminar(4, 210, 100, 32) != null) throw new AssertionError("Demasiados dedos");
         probarVehiculo();
         // El paseo se mueve por pasos y no tiene disparador.
         arma = null;

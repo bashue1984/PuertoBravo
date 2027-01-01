@@ -3,27 +3,37 @@ package org.puertobravo.mobile;
 /** Gestos de la partida, independientes del cursor de menús y del reloj del mundo.
  * Todos los eventos y temporizadores se ejecutan en el mismo hilo. */
 abstract class CombateTactil {
-    enum Accion { REPETIR, RAPIDAS, INTERACTUAR, OBJETIVO, ATRAS, CONTROLES,
+    enum Accion { SILENCIAR, RAPIDAS, INTERACTUAR, OBJETIVO, ATRAS, CONTROLES,
+        AVISO_ANTERIOR, AVISO_SIGUIENTE, INVENTARIO, UBICACION, PERRO, MENU_PERRO,
         ARMA, AGACHARSE, TIEMPO, LUGARES,
         RADAR_ANTERIOR, RADAR_SIGUIENTE, BALIZA, AUTOMATICO, VEHICULO, VELOCIDAD, PERFIL_PILOTO,
         CATEGORIA_ANTERIOR, CATEGORIA_SIGUIENTE, TELEFONO, GPS, MISION, ESTADO, RADIO, VENTANILLAS, TURNO,
         MIRAR_FRENTE, MIRAR_DETRAS, MIRAR_IZQUIERDA, MIRAR_DERECHA }
 
-    /** La orden se confirma al levantar el primero. Los otros dos dedos no generan un segundo gesto. */
-    static final class TresDedos {
+    /** El cuarto dedo sustituye al tercero. Solo el primer levantamiento da una orden. */
+    static final class VariosDedos {
         private float x, y;
-        private boolean armado;
-        void iniciar(float px, float py) {
+        private int dedos;
+        void iniciar(int cantidad, float px, float py) {
+            if (cantidad != 3 && !(cantidad == 4 && dedos == 3)) {
+                cancelar();
+                return;
+            }
             x = px;
             y = py;
-            armado = true;
+            dedos = cantidad;
         }
-        void cancelar() { armado = false; }
-        Accion terminar(float px, float py, int distancia) {
-            if (!armado) return null;
+        void cancelar() { dedos = 0; }
+        Accion terminar(int cantidad, float px, float py, int distancia) {
+            boolean valido = dedos != 0 && cantidad == dedos;
             cancelar();
+            if (!valido) return null;
             float dx = px - x, dy = py - y;
             if (Math.max(Math.abs(dx), Math.abs(dy)) < distancia) return null;
+            if (cantidad == 4) {
+                if (Math.abs(dx) <= Math.abs(dy)) return null;
+                return dx > 0 ? Accion.AVISO_SIGUIENTE : Accion.AVISO_ANTERIOR;
+            }
             if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? Accion.TELEFONO : Accion.LUGARES;
             return dy < 0 ? Accion.RAPIDAS : Accion.ATRAS;
         }
@@ -80,8 +90,8 @@ abstract class CombateTactil {
         inicio = t;
         // Dar margen a que caiga el otro dedo o empiece un barrido. Si el segundo
         // toque ya se levantó antes de ese plazo, el disparo se hace al levantar.
-        if (!segundo) programar(largo, 620);
-        else if (!arriba && !abajo && ataque() != null) programar(disparar, 80);
+        if (!segundo && limite <= 0) programar(largo, 620);
+        if (segundo && !arriba && !abajo && ataque() != null) programar(disparar, 80);
     }
 
     void dosDedos(float centroX, float centroY) {
@@ -94,7 +104,8 @@ abstract class CombateTactil {
         segundo = false;
         dos = true;
         arriba = centroY < limiteRadar;
-        abajo = accesoVehiculo && limiteRadar > 0 && centroY >= 2 * limiteRadar;
+        // El inventario y la ubicación también sirven dentro, aunque F no esté disponible.
+        abajo = limiteRadar > 0 && centroY >= 2 * limiteRadar;
         x = centroX;
         y = centroY;
         if (limiteRadar > 0) programar(largo, 620);
@@ -105,12 +116,12 @@ abstract class CombateTactil {
         anterior = -1;
         boolean doble = doblePendiente;
         doblePendiente = false;
-        ejecutar(!doble ? Accion.REPETIR : arriba ? Accion.BALIZA : Accion.VEHICULO);
+        ejecutar(!doble ? Accion.SILENCIAR : arriba ? Accion.BALIZA : Accion.VEHICULO);
     }
 
     private void abrir() {
         if (!activo || arrastre || segundo) return;
-        Accion accion = limiteRadar <= 0 ? Accion.RAPIDAS : !dos ? Accion.TELEFONO :
+        Accion accion = limiteRadar <= 0 ? Accion.RAPIDAS :
             arriba ? Accion.GPS : y >= 2 * limiteRadar ? Accion.ESTADO : Accion.MISION;
         cancelar();
         ejecutar(accion);
@@ -173,12 +184,14 @@ abstract class CombateTactil {
                     if (Math.abs(dx) <= Math.abs(dy)) {
                         if (arriba) ejecutar(dy < 0 ? Accion.CATEGORIA_ANTERIOR : Accion.CATEGORIA_SIGUIENTE);
                         else if (abajo && conduciendo) ejecutar(dy < 0 ? Accion.VELOCIDAD : Accion.PERFIL_PILOTO);
+                        else if (abajo) ejecutar(dy < 0 ? Accion.PERRO : Accion.MENU_PERRO);
                         else if (limiteRadar > 0 && y < 2 * limiteRadar)
                             ejecutar(dy < 0 ? Accion.AGACHARSE : Accion.TIEMPO);
                         else ejecutar(dy < 0 ? Accion.RAPIDAS : Accion.ATRAS);
                     }
                     else if (arriba) ejecutar(dx < 0 ? Accion.RADAR_ANTERIOR : Accion.RADAR_SIGUIENTE);
                     else if (abajo && conduciendo) ejecutar(dx < 0 ? Accion.VENTANILLAS : Accion.RADIO);
+                    else if (abajo) ejecutar(dx < 0 ? Accion.UBICACION : Accion.INVENTARIO);
                     else if (limiteRadar > 0 && y < 2 * limiteRadar && dx < 0) ejecutar(Accion.ARMA);
                     else ejecutar(Accion.OBJETIVO);
                 }

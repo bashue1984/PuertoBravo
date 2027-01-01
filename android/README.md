@@ -1,4 +1,4 @@
-# Puerto Bravo on Android, Preview 16
+# Puerto Bravo on Android, Preview 17
 
 This is an eight-language development preview based on the community codebase of **Puerto Bravo, Law of the Asphalt**. It runs offline, uses the community game's Python code and stores its own progress on the phone. The Windows release and its updates are independent.
 
@@ -6,7 +6,23 @@ This is an eight-language development preview based on the community codebase of
 
 Use a 64-bit ARM phone running Android 8.0 or newer. The test package also includes x86-64 for the Android emulator. It does not need a Windows installation. Use headphones at a comfortable volume for the direction cues. For self-voicing, install an offline voice for your chosen language in Android’s text-to-speech settings before playing. No screen reader or keyboard is required in this mode. TalkBack is still supported.
 
-Download [PuertoBravo-Android-preview-16.apk](https://github.com/bashue1984/PuertoBravo/releases/download/android-preview-16/PuertoBravo-Android-preview-16.apk). Look for **Puerto Bravo Preview 16** on your phone. If you have the signed GitHub Preview 2 through 15, save your story and install Preview 16 over it to keep your progress. Preview 1 remains separate. Uninstalling or clearing the app's storage removes its saves. There is no supported way to transfer saves between this preview and Windows.
+Download [PuertoBravo-Android-preview-17.apk](https://github.com/bashue1984/PuertoBravo/releases/download/android-preview-17/PuertoBravo-Android-preview-17.apk). Look for **Puerto Bravo Preview 17** on your phone. If you have the signed GitHub Preview 2 through 16, save your story and install Preview 17 over it to keep your progress. Preview 1 remains separate. Uninstalling or clearing the app's storage removes its saves. There is no supported way to transfer saves between this preview and Windows.
+
+## What changed in Preview 17
+
+Thanks to Sky gamer for testing Preview 16 and reporting the difference between recorded dialogue and synthesised speech.
+
+Open **Quick actions → Speech settings** or **Options → Speech settings**.
+
+- **Read story subtitles aloud** is on by default. Double-tap to advance the story and hear the actor and the spoken text together. To hear just the actor where a recording exists, turn this off. For speech alone, open **Game audio → Recorded story voices → Off, use text to speech**.
+- **Auto-advance story lines** is off by default. Turn it on to continue when the recording and built-in speech finish. The game waits for the playback signal from Android. Timing for an external screen reader is estimated. Choose **Pause or resume story** to take a break. The game still waits for your choices.
+- The **Main**, **GPS** and **Event** voices each have their own **Speech rate**, from 50% to 300%. The default is 100%. The game remembers the rates per language. These settings apply to the game's own Android speech. TalkBack uses its own settings.
+
+With spoken gestures, tap once to stop synthetic speech. Swipe four fingers left to hear the previous announcement or right to hear the next. You can also use **Quick actions → Previous announcement** or **Next announcement** during play. The history holds up to 300 messages.
+
+On foot, swipe two fingers in the bottom third of the screen. Right opens inventory and left reads your location. Outdoors, up opens the adoption menu or asks your dog to search by scent. Down opens the dog menu. The standard donation and dog limit apply. Use three fingers right for the phone. Vehicle controls are unchanged.
+
+Footsteps now play the shoe and ground sounds together in time with movement. If sound loading falls behind, the game drops late steps instead of playing them in a burst.
 
 ## What changed in Preview 16
 
@@ -42,7 +58,7 @@ Walking and changing direction now let speech finish. Different notifications wa
 Preview 14 shares the game code of Windows community edition **1.8.10.12**.
 
 - During story movement, swipe in the middle or bottom third to move. A one-finger swipe in the top third now scans without moving. Triple-tap the top third to start or stop automatic travel.
-- Hold one finger still to open the phone.
+- In Preview 14 you could hold one finger still to open the phone. From Preview 17, swipe right with three fingers during story movement.
 - On the phone, open **Spirit and reincarnation** to see your karma. Visit Heaven or Hell as a spirit, or as an adult with cheats enabled. Choose a destination, follow the step guidance and choose **Explore this place**. Both realms have ten stops. At the Frozen Wastes you can turn back or pass through the Fire of Creation to Heaven’s back door. These are fictional encounters.
 - Each spell has its own mastery. When a spell reaches 100%, ordinary casts have no accidental mishaps.
 - People around town can ask for help with daily needs. This preview also includes changes to relationships, business ownership, gang bases, equipment and found items.
@@ -143,11 +159,13 @@ For an adult character, open **Life in other eras → Journeys through history**
 - **Start or stop automatic travel** by triple-tapping with one finger in the top third. This uses auto-walk on foot (U) or autopilot in a vehicle (Y).
 - **Run by default** in **Options → Movement and driving** lets you swipe and hold a direction on foot to run. Lift to stop. Stamina, injury and posture still matter.
 - **Vehicle access** on the street uses a one-finger double-tap in the bottom third. It acts like F. Choose **Drive** or board as a passenger when offered. Locked vehicles use the usual break-in prompt.
+- **On foot**, swipe with two fingers in the bottom third. Right opens your backpack (Inventory) and left reads your location. These also work in interiors with radar. Outside, swipe up to open the shelter's adoption menu or have your dog search by scent (Y). Swipe down for the dog menu (Shift+Y).
 - **At the wheel**, triple-tap the bottom third with one finger for vehicle work shifts. A double-tap waits briefly for a possible third tap before exiting. Swipe with two fingers in the bottom third, left for windows, right for radio, up for speed or down to change driving style.
 - **Attack** by double-tapping in the middle third. In interiors without a vehicle shortcut you can also use the bottom third. Hold the second tap to keep firing. This uses Space on foot and left Control in a vehicle. Your weapon still determines the firing rate.
 - **Combat** uses two-finger swipes in the middle third. Swipe right to cycle targets, left for the next weapon, up to crouch or down for slow motion. Tap with two fingers to interact.
-- **Phone** opens when you hold one finger still. Hold two fingers still at the top for directions or the indoor guide, in the middle for the current objective or at the bottom for character status.
-- **Quick actions** opens with a three-finger swipe up anywhere. Swipe three fingers down for Pause or Back, right for the phone or left for Places and GPS. A single tap repeats the latest message.
+- **Directions and status** use a two-finger hold. Hold at the top for directions or the indoor guide, in the middle for the current objective or at the bottom for character status.
+- **Phone and menus** use three-finger swipes anywhere during story movement. Swipe right for the phone, left for Places and GPS, up for Quick actions or down for Pause or Back.
+- **Speech** stops when you tap once with one finger in spoken gesture mode. Recorded voices continue playing. Swipe left with four fingers for the previous announcement or right for the next one.
 - **Controls** in Quick actions restores the action buttons. Open Quick actions again with a one-finger swipe up and choose **Movement** to switch back. The guided walk has no combat, so double-tapping while walking there brings back the buttons.
 - **Menus** keep their own gestures. Swipe right for the next option or left for the previous one. Double-tap to choose. Swipe up with one finger for Quick actions and down to go back. In a story menu, swiping uses the same game commands as the down and up arrows. It follows the game's sound and speech settings. Game audio and Surrender to guards also appear in Quick actions when available on those menus.
 
@@ -182,13 +200,15 @@ Gang bases are easier to find through the underworld menu. The list of downed pe
 
 A fresh install starts with spoken gestures when touch exploration is off. Updates from Previews 8 and 9 keep your Direct touch choice. Updates from an earlier preview start with spoken gestures. Saves and language choices stay in place. You can play by ear without finding a button. In spoken menus, up to three choices appear at once, with the arrow pad and command bars hidden. Wait for “Spoken gestures. Play Puerto Bravo selected.” Start gestures away from the very edges, where Android may handle them.
 
-- Swipe right or left to hear the next or previous control. Lists wrap. Keep swiping to hear all the choices. A single tap repeats the selection. Double-tap anywhere to choose it.
+- Swipe right or left to hear the next or previous control. Lists wrap. Keep swiping to hear all the choices. Double-tap anywhere to choose the selected item.
+- Tap once with one finger anywhere in spoken gesture mode to stop the game's speech. This leaves the recorded actors, music and sound effects playing. In Direct touch, tap an empty area to stop speech. Buttons still respond to a single tap.
+- Swipe with four fingers to review announcements. Left goes back (Page Up) and right moves forward (Page Down). You can also use **Previous announcement**, **Next announcement** or **Repeat message** in Quick actions.
 - You can also drag a finger slowly across the visible choices to hear them. Lift your finger to leave a choice selected. Double-tap anywhere to activate it. A quick swipe moves through the list as usual.
 - Swipe down to go back or close a dialog. On the home screen this repeats the instructions. Android Back exits from there.
 - Swipe up for **Quick actions**, including **Repeat message**, **Keys** in a game, and **Gesture help**. The **Keys** panel includes recent messages and, in story mode, extra commands and keyboard shortcuts. Select a modifier such as Shift, then select a key. A swipe down closes the panel. For adjustable items, select the row by swiping to it, then swipe up and choose **Adjust left** or **Adjust right**.
 - During story movement, swipe in the middle or bottom third to move. Swipe up with three fingers anywhere for **Quick actions**. During story movement, double-tap in the top third to mark a target or in the middle third to attack. In the guided walk, double-tap to return to the controls.
 - In a text field, choose **Next character**, **Previous character** or **Next group** and double-tap as often as needed. Return to **Add** to enter the selected character. You can add a space, delete, clear, review or **Submit**. For example, the first Add button inserts a lowercase A. Secret fields give a count when reviewed.
-- Hold one finger still on the home screen for about a second to restore spoken gestures. Holding again leaves gestures on, resets the selection to **Play Puerto Bravo** and repeats the welcome. To use ordinary buttons, swipe up for **Quick actions** on the home screen, swipe right twice from **Repeat message** to **Direct touch**, then double-tap. You can return with the hold or the **Use spoken gestures** button. Your choice carries over when you restart.
+- Hold one finger still on the home screen for about a second to restore spoken gestures. Holding again leaves gestures on, resets the selection to **Play Puerto Bravo** and repeats the welcome. To use ordinary buttons, swipe up for **Quick actions** on the home screen, swipe right until you hear **Direct touch**, then double-tap. You can return with the hold or the **Use spoken gestures** button. Your choice carries over when you restart.
 
 In the steps below, **tap** means find the named control and double-tap in spoken mode, or touch it directly in direct mode.
 
@@ -250,11 +270,11 @@ Choose **Select target**, then **Talk to target or nearest person**. The first c
 
 ## Game audio
 
-In **Play Puerto Bravo**, choose **Options**, then **Game audio**. The existing **Game audio** shortcuts on the story menu and street use the same settings. Changes save automatically. Use **Back** to return to the previous screen. Choose **Sound pack** to select one of eight packs, then **Test sound pack**. **Recorded story voices** offers English, German, Spanish, Polish and **Off, use text to speech**. Try **Test recorded voice** to check speech. When a line is unavailable in your chosen language, the game uses Android speech. When a recorded line plays, the game skips automatic speech for that line. The story also uses sound effects, ambient loops and the mosque call. The APK includes 21,814 audio files. **Background music** and **Music on the radio** are off by default. Enable each separately if you want to hear it. You can adjust volume for effects, street ambience, recorded speech and music separately. On the street, the actions now include **Attack** or **Fire from vehicle** and **Holster or draw weapon**.
+In **Play Puerto Bravo**, choose **Options**, then **Game audio**. The existing **Game audio** shortcuts on the story menu and street use the same settings. Changes save automatically. Use **Back** to return to the previous screen. Choose **Sound pack** to select one of eight packs, then **Test sound pack**. **Recorded story voices** offers English, German, Spanish, Polish and **Off, use text to speech**. Try **Test recorded voice** to check speech. When a line is unavailable in your chosen language, the game uses Android speech. In Preview 17, you can turn off **Read story subtitles aloud** in **Speech settings** if you prefer the recording alone. The story also uses sound effects, ambient loops and the mosque call. The APK includes 21,814 audio files. **Background music** and **Music on the radio** are off by default. Enable each separately if you want to hear it. You can adjust volume for effects, street ambience, recorded speech and music separately. On the street, the actions now include **Attack** or **Fire from vehicle** and **Holster or draw weapon**.
 
 **Guided city walk** keeps its own directional cues and progress. This preview runs offline. The Android mixer uses stereo placement and up to eight long recordings or loops at once. Windows save transfers, the desktop updater, multiplayer and desktop voice generation are unavailable. Some inherited menus and instructions still mention desktop features.
 
-Preview 16 uses the Windows story, maps and language catalogues, including community translations. This preview is for testing on phones. Please report menus that still require a desktop key, lose focus or fail to speak.
+The Android preview uses the Windows story, maps and language catalogues, including community translations. This preview is for testing on phones. Please report menus that still require a desktop key, lose focus or fail to speak.
 
 ## Feedback for testing
 

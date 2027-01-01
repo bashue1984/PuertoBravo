@@ -55,6 +55,13 @@ abstract class Locucion {
     }
 
     boolean disponible() { return lista; }
+    boolean ocupada() { return mensaje != null && !agotado; }
+
+    // El plazo de una voz lenta debe cubrir todo el fragmento.
+    int velocidad(Canal canal) { return 100; }
+    static int velocidadValida(int porcentaje) {
+        return porcentaje >= 50 && porcentaje <= 300 ? porcentaje : 100;
+    }
 
     /** Deslizar, soltar y cambiar de rumbo no deben cortar un aviso a mitad de frase. */
     static boolean interrumpe(String clave, boolean caminando) {
@@ -208,7 +215,8 @@ abstract class Locucion {
     void inicio(String id) {
         if (turno == null || !turno.equals(id) || hablando) return;
         hablando = true;
-        esperar(this::fallo, 10000 + 300L * (hasta - desde));
+        int ritmo = Math.min(100, velocidadValida(velocidad(canal)));
+        esperar(this::fallo, 10000 + 30000L * (hasta - desde) / ritmo);
         if (otroIdioma != avisado) {
             avisado = otroIdioma;
             if (avisado) sinVoz.run();

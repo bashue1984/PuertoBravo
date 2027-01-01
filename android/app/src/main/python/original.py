@@ -176,10 +176,31 @@ class Original:
         self.campo = 0
         self.filas = ()
 
-    def configurar_voz(self, posiciones, detalles):
+    def configurar_voz(self, posiciones, detalles, subtitulos=True, seguidas=False, fin_voz=0, locucion=-1):
         self.app.posiciones = bool(posiciones)
         self.app.detalles = bool(detalles)
-        self.app.cfg.v.update(menu_posicion=bool(posiciones), detalle_voz="normal")
+        self.app.cfg.v.update(menu_posicion=bool(posiciones), detalle_voz="normal",
+                              voces_seguidas=bool(seguidas), voces_subtitulos="siempre" if subtitulos else "no")
+        pantalla = self.app.pila[-1] if self.app.pila else None
+        self.medios.subtitulos = bool(subtitulos)
+        self.medios.locucion = int(locucion)
+        cambio = self.medios.seguidas != bool(seguidas)
+        self.medios.seguidas = bool(seguidas)
+        if not isinstance(pantalla, self.menus.Dialogo):
+            return
+        if cambio:
+            self.vista = None  # Añadir o retirar el botón de pausa al volver de los ajustes.
+            pantalla._hueco = 0.
+            if not seguidas:
+                pantalla.pausado = False
+        canal = pantalla.canal
+        # Un evento de la frase que se saltó nunca debe terminar la siguiente.
+        if fin_voz and canal is not None and canal.activo and canal.identificador == abs(fin_voz):
+            canal.parar()
+            if fin_voz < 0 and not subtitulos:
+                pantalla._como = "lector"
+                pantalla._t = 0.
+                self.app.voz.registro.append(self.ultimo)
 
     def _menu(self, m):
         filas = tuple(o.texto for o in m.opciones)
@@ -258,13 +279,30 @@ class Original:
             self._flechas_nuevas.clear()
             anterior += _FOTOGRAMA
             self._ultimo_pulso = anterior
-            self.app.paso(_FOTOGRAMA)
+            # Guardar el instante de la pisada aunque un pulso recupere varios
+            # fotogramas. El reproductor usa diferencias, no el reloj de Python.
+            self.app.mez.instante_paso = round(anterior * 1000)
+            try:
+                self.app.paso(_FOTOGRAMA)
+            finally:
+                self.app.mez.instante_paso = None
             if not self.app.activo or not self.app.pila or self.app.pila[-1] is not m:
                 self._ultimo_pulso = None
                 break
 
     def _entrada(self, m, clave):
         a = self.app
+        if clave == "tecla:pie:y" and m is a.partida and not m.j.veh and not m.j.perro:
+            # Usar las mismas ofertas, donativo y límites que en la protectora.
+            from juego.menus_extra import protectora
+            x, y = m.pos()
+            refugio = min((l for l in m.lugares.values() if l.tipo == "protectora"),
+                          key=lambda l: (l.mapa != m.mundo.id, (l.x-x)**2 + (l.y-y)**2), default=None)
+            if refugio:
+                protectora(m, refugio)
+                return
+            # En un mundo sin protectora, conservar la indicación de Y.
+            clave = "tecla:y"
         if clave.startswith("tecla:mirar:"):
             # Los atajos de vuelo, las marchas y los cambios de carril comparten
             # W/A/S/D. El gesto siempre consulta, incluso con un vehículo en marcha.
@@ -424,7 +462,10 @@ class Original:
             return "On board", [["tecla:f", "Walk around on board"], ["aceptar", "Continue journey"],
                                 ["atras", "Back"], ["tecla:i", "Inventory"], ["repetir", "Repeat"]]
         if isinstance(m, self.menus.Dialogo):
-            return "Story", [["aceptar", "Next line"], ["repetir", "Repeat line"], ["atras", "Skip scene"]]
+            botones = [["aceptar", "Next line"], ["repetir", "Repeat line"]]
+            if m.seguida():
+                botones.append(["pausaHistoria", "Pause or resume story"])
+            return "Story", botones + [["atras", "Skip scene"]]
         if isinstance(m, self.menus.EntradaTexto):
             return m.titulo, [["tecla:tab", "Suggestion"]] if m.propuestas() else []
         if m is self.app.partida:
@@ -459,6 +500,10 @@ class Original:
     def accion(self, clave):
         a = self.app
         antes = a.pila[-1]
+        if clave == "pausaHistoria":
+            if not isinstance(antes, self.menus.Dialogo) or not antes.seguida():
+                return {}
+            clave = "tecla:space"
         if clave in ("inicio", "pausa", "reanudar", "tick") or id(antes) != self._escena_pulso:
             self._ultimo_pulso = None
             self._escena_pulso = id(antes)
@@ -475,6 +520,16 @@ class Original:
             if clave in ("tecla:y", "tecla:shift+y", "tecla:turno", "tecla:radio",
                          "tecla:velocidad", "tecla:ventanillas") and not self._conduciendo(antes):
                 return {}
+            if clave.startswith("tecla:pie:"):
+                # Un gesto encolado a pie nunca cambia el piloto al subir a un vehículo.
+                tecla = clave.removeprefix("tecla:pie:")
+                if tecla not in ("i", "c", "y", "shift+y") or not self._radar(antes) or self._en_vehiculo(antes):
+                    return {}
+                if tecla in ("y", "shift+y") and antes is not a.partida:
+                    a.decir(t("Use dog controls outside on foot."), True)
+                    clave = "inicio"
+                elif tecla != "y" or antes.j.perro:
+                    clave = "tecla:" + tecla
             if clave in ("tecla:tab", "tecla:shift+tab", "tecla:b", "tecla:u", "tecla:shift+f6", "tecla:f6",
                          "tecla:g", "tecla:o", "tecla:v", "tecla:m") or clave.startswith("tecla:mirar:"):
                 if not self._radar(antes):
@@ -534,6 +589,9 @@ class Original:
             a._musica(0)
         entorno = self.medios.entorno(a, m)
         mensajes = a.voz.registro
+        # En calles concurridas, reservar sitio al suelo y la suela del jugador.
+        if len(self.sonidos) > 12:
+            self.sonidos.sort(key=lambda fila: len(fila) < 5)
         sonidos = self.sonidos[:12]
         self.sonidos.clear()
         en_vehiculo = self._en_vehiculo(m)
@@ -599,6 +657,7 @@ class Original:
         if (isinstance(m, self.menus.Dialogo) and getattr(m, "canal", None) and m.canal.activo
                 and self.medios.ajustes["dialogo"] and self.medios.fichas and clave != "repetir"):
             datos["grabada"] = True
+            datos["leerSubtitulo"] = self.medios.subtitulos
         if menu and m.opciones:
             datos["seleccion"] = f"fila:{self.serie}:{m.i}"
             datos["totalFilas"] = len(m.opciones)

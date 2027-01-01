@@ -383,12 +383,37 @@ class Historia(unittest.TestCase):
                     # debe mantener los mismos pasos por segundo que en escritorio.
                     reloj.return_value = 100 + i / 24 + (0, .008, .002, .012)[i % 4]
                     datos = self.ir("impulso")
-                    if any(s[0].startswith("paso_") for s in datos.get("sonidos", ())):
+                    capas = [s for s in datos.get("sonidos", ()) if s[0].startswith(("paso_", "suela_"))]
+                    if capas:
+                        self.assertEqual(len(capas), 2)
+                        self.assertEqual([s[4] for s in capas], [round((100 + i / 24) * 1000)] * 2)
                         golpes.append(i + 1)
                 self.ir("calle:soltar:up")
                 self.assertAlmostEqual(p.t - antes, 2.)
                 self.assertAlmostEqual(dist(inicio, p.pos()), metros)
                 self.assertEqual(golpes, list(range(48 // pasos, 49, 48 // pasos)))
+
+    def test_pisada_completa_con_efectos_y_recuperacion_de_pulsos(self):
+        p = self._calle()
+        p.cfg["correr_por_defecto"] = True
+        with patch("original.monotonic", return_value=100.) as reloj:
+            self.ir("calle:pulsar:up")
+            p.dist_paso = 0.
+            self.ir("impulso")
+            reloj.return_value += 3 / 24
+            self.ir("impulso")
+            for _ in range(14):
+                p.son("paso_npc", xy=p.pos())
+            reloj.return_value += 3 / 24
+            datos = self.ir("impulso")
+            self.ir("calle:soltar:up")
+        self.assertEqual(len(datos["sonidos"]), 12)
+        suela, suelo, *otros = datos["sonidos"]
+        self.assertTrue(suela[0].startswith("suela_"))
+        self.assertTrue(suelo[0].startswith("paso_"))
+        self.assertEqual((suela[4], suelo[4]), (100208, 100208))
+        self.assertTrue(all(len(fila) == 4 for fila in otros))
+        self.assertIsNone(p.mez.instante_paso)
 
     def test_toque_breve_y_cambios_de_direccion_comparten_el_reloj(self):
         p = self._calle()
@@ -488,6 +513,27 @@ class Historia(unittest.TestCase):
         for orden in ("m", "v", "g", "o", "mirar:s", "f6", "ventanillas", "radio", "turno", "velocidad"):
             self.assertFalse(self.ir("calle:tecla:" + orden))
 
+    def test_gestos_a_pie(self):
+        p = self._calle()
+        self.assertTrue(self.ir("calle:tecla:pie:c")["texto"])
+        self.ir("calle:tecla:pie:i")
+        self.assertFalse(self.vista["calle"])
+        self.assertFalse(self.ir("calle:tecla:pie:y"))
+        self.ir("atras")
+        self.assertIs(self.original.app.pila[-1], p)
+        p.j.dinero = 5000
+        self.assertFalse(p.j.perro)
+        self.ir("calle:tecla:pie:y")
+        self.assertFalse(self.vista["calle"])
+        self.elegir("Adopt ")
+        self.assertTrue(p.j.perro)
+        self.assertLess(p.j.dinero, 5000)
+        self.ir("calle:tecla:pie:y")
+        self.assertIs(self.original.app.pila[-1], p)
+        self.ir("calle:tecla:pie:shift+y")
+        self.assertFalse(self.vista["calle"])
+        self.assertIn(p.j.perro, self.vista["titulo"])
+
     def test_gestos_vehiculo(self):
         p = self._calle()
         self.assertTrue(self.vista["accesoVehiculo"])
@@ -501,6 +547,9 @@ class Historia(unittest.TestCase):
         self.assertIs(p.j.veh, v)
         self.assertTrue(self.vista["conduciendo"])
         p.cfg["piloto_gps"] = False
+        for tecla in ("i", "c", "y", "shift+y"):
+            self.assertFalse(self.ir("calle:tecla:pie:" + tecla))
+        self.assertFalse(p.cfg["piloto_gps"])
         self.ir("calle:tecla:y")
         self.assertTrue(p.cfg["piloto_gps"])
         p.cfg["piloto_estilo"] = "normal"

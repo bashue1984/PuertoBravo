@@ -27,6 +27,8 @@ public final class PruebaLocucion {
         Servicio actual;
         Runnable plazo;
         int intentos;
+        long alarmaMs;
+        @Override int velocidad(Canal canal) { return canal == Canal.GPS ? 50 : 100; }
         Voz(int[] avisos) { super(10, () -> avisos[0]++, () -> avisos[1]++); }
         Servicio abrir(String paquete, boolean reintento) {
             intentos++;
@@ -37,6 +39,7 @@ public final class PruebaLocucion {
         }
         void programar(Runnable tarea, long ms) {
             comprobar(plazo == null && ms > 0 && ms < 20000);
+            alarmaMs = ms;
             plazo = tarea;
         }
         void cancelar(Runnable tarea) {
@@ -258,6 +261,24 @@ public final class PruebaLocucion {
             comprobar(!Locucion.interrumpe(paso, true));
         comprobar(Locucion.interrumpe("tecla:up", false));
         comprobar(Locucion.interrumpe("calle:tecla:q", true));
+        comprobar(Locucion.velocidadValida(49) == 100 && Locucion.velocidadValida(301) == 100);
+        comprobar(Locucion.velocidadValida(50) == 50 && Locucion.velocidadValida(300) == 300);
+        Voz lenta = new Voz(new int[2]);
+        comprobar(!lenta.ocupada());
+        lenta.decir("salida", true, Locucion.Canal.GPS);
+        comprobar(lenta.ocupada());
+        lenta.conectado(lenta.actual, true, false);
+        lenta.inicio(lenta.actual.turno);
+        comprobar(lenta.alarmaMs == 13600);
+        lenta.decir("salida", false, Locucion.Canal.AVISOS);
+        lenta.fin(lenta.actual.turno);
+        lenta.inicio(lenta.actual.turno);
+        comprobar(lenta.ocupada() && lenta.alarmaMs == 11800);
+        lenta.fin(lenta.actual.turno);
+        comprobar(!lenta.ocupada());
+        lenta.decir("salida", true);
+        lenta.callar();
+        comprobar(!lenta.ocupada());
         inicioLento();
         agotamientoYReintento();
         idioma();

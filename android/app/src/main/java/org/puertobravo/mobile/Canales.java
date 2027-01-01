@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.LongConsumer;
 import java.util.regex.Pattern;
 import org.json.JSONArray;
 
@@ -25,12 +26,10 @@ final class Canales {
     private final HandlerThread hilo = new HandlerThread("PuertoBravo-grabaciones");
     private final Handler cola;
     private final Map<Long, Canal> canales = new HashMap<>();
-    private final Runnable falloVoz;
     private boolean anuncio;
 
-    Canales(AssetManager recursos, Runnable falloVoz) {
+    Canales(AssetManager recursos) {
         this.recursos = recursos;
-        this.falloVoz = falloVoz;
         hilo.start();
         cola = new Handler(hilo.getLooper());
     }
@@ -43,14 +42,16 @@ final class Canales {
     private final class Canal {
         final long id;
         final String archivo;
+        final LongConsumer finVoz;
         MediaPlayer lector;
         boolean listo;
         float velocidad = 1f;
         float izq, der;
 
-        Canal(long id, String archivo) {
+        Canal(long id, String archivo, LongConsumer finVoz) {
             this.id = id;
             this.archivo = archivo;
+            this.finVoz = finVoz;
         }
 
         void abrir(boolean bucle) {
@@ -65,14 +66,16 @@ final class Canales {
                 lector.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
                 lector.setLooping(bucle);
                 lector.setOnErrorListener((mp, que, extra) -> { fallo(); return true; });
-                lector.setOnCompletionListener(mp -> cerrar());
+                lector.setOnCompletionListener(mp -> {
+                    if (lector == mp) terminar(true);
+                });
                 lector.setOnPreparedListener(mp -> {
                     if (lector != mp || canales.get(id) != this) return;
                     listo = true;
                     try {
                         mp.setVolume(izq, der);
                         mp.start();
-                        tono();
+                        if (velocidad != 1f) tono();
                         if (!anuncio) {
                             Log.i(TAG, "MediaPlayer playback started");
                             anuncio = true;
@@ -85,7 +88,13 @@ final class Canales {
 
         void fallo() {
             Log.w(TAG, "Game recording unavailable");
-            if (archivo.startsWith("media/voces/") && canales.get(id) == this) falloVoz.run();
+            terminar(false);
+        }
+
+        void terminar(boolean bien) {
+            // Cerrar al saltar una frase, cambiar de pantalla o pausar no es una finalización.
+            if (finVoz != null && archivo.startsWith("media/voces/") && canales.get(id) == this)
+                finVoz.accept(bien ? id : -id);
             cerrar();
         }
 
@@ -119,7 +128,7 @@ final class Canales {
         }
     }
 
-    void actualizar(JSONArray filas) {
+    void actualizar(JSONArray filas, LongConsumer finVoz) {
         if (filas == null) return;
         cola.post(() -> {
             Set<Long> actuales = new HashSet<>();
@@ -140,7 +149,7 @@ final class Canales {
                 Canal c = canales.get(id);
                 if (c == null || !c.archivo.equals(archivo)) {
                     if (c != null) c.cerrar();
-                    c = new Canal(id, archivo);
+                    c = new Canal(id, archivo, finVoz);
                     canales.put(id, c);
                     c.ajustar(a);
                     c.abrir(a.optBoolean(5));

@@ -23,7 +23,8 @@ def _iniciar_idioma(codigo):
     os.environ["PUERTOBRAVO_IDIOMA"] = codigo
 
 
-def accion(modo, clave, raiz, codigo="en", posiciones=True, detalles=False):
+def accion(modo, clave, raiz, codigo="en", posiciones=True, detalles=False,
+           subtitulos=True, seguidas=False, fin_voz=0, locucion=-1):
     if modo not in ("original", "paseo"):
         raise ValueError("Unknown game mode")
     if clave == "inicio":
@@ -43,7 +44,7 @@ def accion(modo, clave, raiz, codigo="en", posiciones=True, detalles=False):
             from paseo import Paseo
             _sesiones[modo] = Paseo(carpeta)
     if modo == "original":
-        _sesiones[modo].configurar_voz(posiciones, detalles)
+        _sesiones[modo].configurar_voz(posiciones, detalles, subtitulos, seguidas, fin_voz, locucion)
     evento = _sesiones[modo].accion(clave)
     if not evento:
         return ""

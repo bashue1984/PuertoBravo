@@ -31,7 +31,8 @@ final class ToqueDirecto {
     private void simple() {
         Button b = pendiente;
         cancelarToque();
-        if (b != null && b.isAttachedToWindow() && b.isShown() && b.isEnabled()) b.performClick();
+        if (b == null) gestos.silenciar();
+        else if (b.isAttachedToWindow() && b.isShown() && b.isEnabled()) b.performClick();
     }
 
     private void cancelarToque() {

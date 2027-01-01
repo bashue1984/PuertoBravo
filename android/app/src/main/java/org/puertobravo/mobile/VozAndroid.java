@@ -33,6 +33,12 @@ final class VozAndroid extends Locucion {
 
     private String clave(Canal canal) { return "tts." + Idioma.codigo() + "." + canal.name(); }
     String elegida(Canal canal) { return ajustes.getString(clave(canal), ""); }
+    @Override int velocidad(Canal canal) {
+        return velocidadValida(ajustes.getInt(clave(canal) + ".velocidad", 100));
+    }
+    void ajustarVelocidad(Canal canal, int porcentaje) {
+        ajustes.edit().putInt(clave(canal) + ".velocidad", velocidadValida(porcentaje)).apply();
+    }
     Map<String, String> voces() { return catalogo; }
     void elegir(Canal canal, String nombre) {
         if (nombre.isEmpty() || catalogo.containsKey(nombre))
@@ -201,11 +207,19 @@ final class VozAndroid extends Locucion {
 
         @Override public void decir(String texto, String id, boolean interrumpir, Canal canal) {
             String preferida = elegida(canal), principalElegida = elegida(Canal.PRINCIPAL);
+            float ritmo = velocidad(canal) / 100f;
             pendiente = id;
             hilo.execute(() -> {
                 if (!id.equals(pendiente)) return;
                 try {
                     seleccionar(preferida, principalElegida);
+                    // Incluso si dos canales comparten voz, cada uno tiene su ritmo.
+                    try {
+                        if (voz.setSpeechRate(ritmo) != TextToSpeech.SUCCESS)
+                            voz.setSpeechRate(1f);
+                    } catch (RuntimeException error) {
+                        Log.w(TAG, "El motor no admite cambios de velocidad");
+                    }
                     if (!id.equals(pendiente)) return;
                     int modo = interrumpir ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD;
                     if (voz.speak(texto, modo, null, id) == TextToSpeech.SUCCESS) return;
