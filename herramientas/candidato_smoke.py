@@ -329,6 +329,10 @@ def main():
         espiritu = runpy.run_path(str(Path(__file__).with_name("candidato_smoke_espiritu.py")))["ejecutar"]
         componentes = runpy.run_path(str(Path(__file__).with_name("candidato_smoke_componentes.py")))["ejecutar"]
         manejadores = preparar(raiz, recibo)
+        # main.ya_abierto carga enlinea en Windows antes de preparar el procesador e importar App.
+        from juego import componentes_reinicio, enlinea
+        comprobar(recibo, "windows_startup_imports",
+                  callable(componentes_reinicio.inicio_seguro) and isinstance(enlinea.varias_instancias(), bool))
         from juego import NOMBRE, VERSION, VERSION_BASE, edicion_comunidad, procesador
         recibo.update(name=NOMBRE, version=VERSION, version_base=VERSION_BASE)
         comprobar(recibo, "community_identity", edicion_comunidad.validar(str(raiz))["version"] == VERSION)

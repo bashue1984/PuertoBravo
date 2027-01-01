@@ -59,7 +59,7 @@ def _edicion_comunitaria():
 
 def _contrato_comunidad():
     import juego
-    contrato = _leer("pruebas", "datos", "chino_comunidad_181014.json")
+    contrato = _leer("pruebas", "datos", "chino_comunidad_181015.json")
     assert contrato["version"] == juego.VERSION
     assert contrato["version_base"] == juego.VERSION_BASE
     return contrato
@@ -326,7 +326,7 @@ def test_la_entrada_comunitaria_actual_conserva_paridad_y_el_historial():
     import hashlib
     import juego
     contract = _contrato_comunidad()
-    expected = [juego.VERSION, "1.8.10.13", "1.8.10.12", "1.8.10.11", "1.8.10.10", "1.8.10.9", "1.8.10.8", "1.8.10.7", "1.8.10.6", "1.8.10.5", "1.8.10.4", "1.8.10.3", "1.8.10.2", "1.8.10.1", "1.8.7.3", "1.8.7.2", "1.8.7.1", "1.8.6.1", "1.8.5.8", "1.8.5.7", "1.8.5.6", "1.8.5.5",
+    expected = [juego.VERSION, "1.8.10.14", "1.8.10.13", "1.8.10.12", "1.8.10.11", "1.8.10.10", "1.8.10.9", "1.8.10.8", "1.8.10.7", "1.8.10.6", "1.8.10.5", "1.8.10.4", "1.8.10.3", "1.8.10.2", "1.8.10.1", "1.8.7.3", "1.8.7.2", "1.8.7.1", "1.8.6.1", "1.8.5.8", "1.8.5.7", "1.8.5.6", "1.8.5.5",
                 "1.8.5.4", "1.8.5.3", "1.8.5.2", "1.8.5.1", juego.VERSION_BASE, "1.8.9", "1.8.8", "1.8.7", "1.8.6", "1.8.5"]
     counts = {"1.8.6.1": 18, "1.8.5.8": 2, "1.8.5.7": 6, "1.8.5.6": 25, "1.8.5.5": 4,
               "1.8.5.4": 5, "1.8.5.3": 5, "1.8.5.2": 11}
@@ -338,6 +338,8 @@ def test_la_entrada_comunitaria_actual_conserva_paridad_y_el_historial():
     assert publicada_1872["version"] == "1.8.7.2" and publicada_1872["id"] == "community-next-unreleased"
     publicada_1873 = _leer("pruebas", "datos", "chino_comunidad_1873.json")["novedades_comunidad_actual"]
     assert publicada_1873["version"] == "1.8.7.3" and publicada_1873["id"] == "community-next-unreleased"
+    publicada_181014 = _leer("pruebas", "datos", "chino_comunidad_181014.json")["novedades_comunidad_actual"]
+    assert publicada_181014["version"] == "1.8.10.14" and publicada_181014["id"] == "community-next-unreleased"
     publicada_181013 = _leer("pruebas", "datos", "chino_comunidad_181013.json")["novedades_comunidad_actual"]
     assert publicada_181013["version"] == "1.8.10.13" and publicada_181013["id"] == "community-next-unreleased"
     publicada_181012 = _leer("pruebas", "datos", "chino_comunidad_181012.json")["novedades_comunidad_actual"]
@@ -376,10 +378,15 @@ def test_la_entrada_comunitaria_actual_conserva_paridad_y_el_historial():
         assert versions == expected
         # Las anclas internas publicadas siguen perteneciendo al bloque de 1.8.7.1.
         assert re.findall(r'\bid="(community-[^"]+)"', text) == [
-            "community-next-unreleased", "community-181013", "community-181012", "community-181011", "community-181010", "community-18109", "community-18108", "community-18107", "community-18106", "community-18105", "community-18104", "community-18103", "community-18102", "community-18101", "community-1873", "community-1872", "community-1871", "community-next-core", "community-next-interiors",
+            "community-next-unreleased", "community-181014", "community-181013", "community-181012", "community-181011", "community-181010", "community-18109", "community-18108", "community-18107", "community-18106", "community-18105", "community-18104", "community-18103", "community-18102", "community-18101", "community-1873", "community-1872", "community-1871", "community-next-core", "community-next-interiors",
             "community-1-8-6-1", "community-1-8-5-8", "community-1-8-5-7", "community-1-8-5-6",
             "community-1-8-5-5", "community-1-8-5-4", "community-1-8-5-3",
         ]
+        entrada_181014 = re.findall(r'<section id="community-181014">.*?</section>', text, re.S)
+        assert len(entrada_181014) == 1 and entrada_181014[0].count("<p>") == publicada_181014["parrafos"] == 2
+        original_181014 = entrada_181014[0].replace(
+            '<section id="community-181014">', '<section id="community-next-unreleased">', 1)
+        assert hashlib.sha256(original_181014.encode("utf-8")).hexdigest() == publicada_181014["bloques_revisados"][idioma]
         entrada_181013 = re.findall(r'<section id="community-181013">.*?</section>', text, re.S)
         assert len(entrada_181013) == 1 and entrada_181013[0].count("<p>") == publicada_181013["parrafos"] == 2
         original_181013 = entrada_181013[0].replace(

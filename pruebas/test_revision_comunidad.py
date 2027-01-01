@@ -6,7 +6,8 @@ from pruebas.test_fuentes_oficiales import instalacion, servidor
 
 def test_revision_local_y_siguiente_version_oficial_se_ordenan():
     assert VERSION_BASE == '1.8.10'
-    assert VERSION == '1.8.10.14'
+    assert VERSION == '1.8.10.15'
+    assert A.es_mas_nueva(VERSION, '1.8.10.14')
     assert A.es_mas_nueva(VERSION, '1.8.10.13')
     assert A.es_mas_nueva(VERSION, '1.8.10.12')
     assert not A.es_mas_nueva(VERSION, VERSION)

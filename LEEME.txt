@@ -1,6 +1,12 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-Audiojuego de mundo abierto, en español, en inglés, en vietnamita, en portugués de Brasil, en ruso, en polaco y en chino simplificado, y totalmente accesible. Edición comunitaria 1.8.10.14, basada en la versión oficial 1.8.10.
+Audiojuego de mundo abierto, en español, en inglés, en vietnamita, en portugués de Brasil, en ruso, en polaco y en chino simplificado, y totalmente accesible. Edición comunitaria 1.8.10.15, basada en la versión oficial 1.8.10.
 Se juega con el oído, con teclado o con mando de Xbox o de PlayStation.
+
+1.8.10.15
+
+En Windows, el juego ahora carga en el orden correcto los sistemas de necesidades del jugador y de los demás personajes. Así se evita que la versión 1.8.10.14 se cierre antes del menú principal. No cambian la jugabilidad, el equilibrio, las partidas guardadas ni la versión de Android.
+
+Si no puedes abrir la versión 1.8.10.14, haz una copia de seguridad de tus partidas y extrae el ZIP portátil de la 1.8.10.15 en otra carpeta. Conserva la anterior hasta comprobar tus partidas. Solo el actualizador del juego puede instalar el paquete Cambios.
 
 1.8.10.14
 

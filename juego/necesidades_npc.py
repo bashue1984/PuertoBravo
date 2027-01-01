@@ -16,7 +16,8 @@ from . import estres_personas as EP, nucleo_estado as NE, nucleo_espiritu as NS
 from .entidades import Persona
 from . import apoyo_economico as AE
 from .i18n import tr
-from .necesidades import HAMBRE_POR_MINUTO, SUENO_POR_MINUTO, AJ
+# El arranque de Windows puede llegar aquí mientras necesidades aún se inicializa.
+from . import necesidades
 from . import realismo
 from . import sucesion_laboral
 from . import realismo_npc
@@ -181,9 +182,9 @@ def descripcion(p, q):
     texto = tr("Hambre {hambre} de 100; sed {sed} de 100; sueño {sueno} de 100; suciedad {suciedad} de 100.").format(**numeros)
     if bano.modo(p) != "no":
         texto += " " + tr("Ganas de ir al baño, {n} de 100.").format(n=numeros["ganas_bano"])
-    if numeros["suciedad"] >= AJ("apesta_umbral"):
+    if numeros["suciedad"] >= necesidades.AJ("apesta_umbral"):
         texto += " " + tr("Se nota la mugre y el mal olor: necesita una ducha.")
-    elif numeros["suciedad"] >= AJ("sucio_umbral"):
+    elif numeros["suciedad"] >= necesidades.AJ("sucio_umbral"):
         texto += " " + tr("Necesita lavarse.")
     return " " + texto + (" " + estres if estres else "")
 
@@ -285,7 +286,7 @@ def _ofertas(p, l, necesidad):
     from .menus_juego import carta_de
     if necesidad in ("hambre", "sed"):
         if necesidad == "sed" and l.get("fuente"):
-            yield {"accion": "fuente", "precio": 0, "sed": AJ("fuente_sed"), "minutos": 1}
+            yield {"accion": "fuente", "precio": 0, "sed": necesidades.AJ("fuente_sed"), "minutos": 1}
         if necesidad == "hambre" and l.tipo == "ong":
             yield {"accion": "comer", "precio": 0, "hambre": 45, "sed": 18,
                    "socorro": True, "minutos": 20}
@@ -310,10 +311,10 @@ def _ofertas(p, l, necesidad):
             yield {"accion": "bano", "precio": coste, "minutos": bano.AJ("minutos")}
     elif necesidad == "suciedad":
         if l.tipo == "gimnasio":
-            yield {"accion": "ducha", "precio": max(0, AJ.entero("ducha_gimnasio_precio")), "limpia": 100, "minutos": 10}
+            yield {"accion": "ducha", "precio": max(0, necesidades.AJ.entero("ducha_gimnasio_precio")), "limpia": 100, "minutos": 10}
         # Los lavabos públicos permiten refrescarse, no equivalen a una ducha.
         elif any(s[2] == "aseo" for s in sistemas.SALAS.get(l.tipo, ())):
-            yield {"accion": "lavarse", "precio": 0, "limpia": 30, "suelo_aseo": AJ("aseo_minimo"), "minutos": 3}
+            yield {"accion": "lavarse", "precio": 0, "limpia": 30, "suelo_aseo": necesidades.AJ("aseo_minimo"), "minutos": 3}
     elif necesidad == "sueno" and l.tipo in ("hospital", "estacion", "tren", "tranvia"):
         if any(s[2] == "sentarse" for s in sistemas.SALAS.get(l.tipo, ())):
             yield {"accion": "descansar", "precio": 0, "minutos": 120}
@@ -569,7 +570,7 @@ def _cuerpo(p, q, minutos):
     NE.necesidades(p, q)
     libre_necesidades = NE.compartido(p, q, "sin_necesidades")
     ritmo = minutos * p.ritmo_cuerpo()
-    q.hambre = 0.0 if libre_necesidades else min(100.0, q.hambre + ritmo * HAMBRE_POR_MINUTO * (.5 if dormido else 1))
+    q.hambre = 0.0 if libre_necesidades else min(100.0, q.hambre + ritmo * necesidades.HAMBRE_POR_MINUTO * (.5 if dormido else 1))
     q.sed = 0.0 if libre_necesidades else min(100.0, q.sed + ritmo * 100 / (realismo.aj("sed_horas") * 60) * (.4 if dormido else 1) * p.cl_sed())
     q.suciedad = 0.0 if NE.compartido(p, q, "sin_suciedad") else min(100.0, q.suciedad + ritmo * 100 / (realismo.aj("higiene_horas") * 60))
     con_cafe = getattr(q, "cafeina", None)
@@ -578,7 +579,7 @@ def _cuerpo(p, q, minutos):
         q.sueno = max(0., q.sueno - minutos * 100 * descanso / ((14 if accion == "descansar" else 7) * 60))
     else:
         sueno = cafeina.factor_sueno(p, q) if con_cafe else 1.
-        q.sueno = min(100., q.sueno + ritmo * SUENO_POR_MINUTO * sueno)
+        q.sueno = min(100., q.sueno + ritmo * necesidades.SUENO_POR_MINUTO * sueno)
     if con_cafe:
         cafeina.pasar(p, minutos, q)
     if ritmo > 0 and not accion and (q.hambre >= 45 or q.sed >= 45) and q.necesidades_lugar:

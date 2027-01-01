@@ -1,6 +1,12 @@
 PUERTO BRAVO: GESETZ DES ASPHALTS
-Ein Audiospiel mit offener Welt, auf Deutsch, Spanisch, Englisch, Vietnamesisch, brasilianischem Portugiesisch, Russisch, Polnisch und vereinfachtem Chinesisch, und vollständig barrierefrei. Community-Version 1.8.10.14 auf Grundlage der offiziellen Version 1.8.10.
+Ein Audiospiel mit offener Welt, auf Deutsch, Spanisch, Englisch, Vietnamesisch, brasilianischem Portugiesisch, Russisch, Polnisch und vereinfachtem Chinesisch, und vollständig barrierefrei. Community-Version 1.8.10.15 auf Grundlage der offiziellen Version 1.8.10.
 Gespielt wird nach Gehör, mit der Tastatur oder mit einem Xbox- oder PlayStation-Controller.
+
+1.8.10.15
+
+Unter Windows lädt das Spiel die Systeme für die Bedürfnisse der Spielfigur und der anderen Figuren jetzt in der richtigen Reihenfolge. Damit ist der Absturz vor dem Hauptmenü in Version 1.8.10.14 behoben. Spielablauf, Spielbalance, Spielstände und die Android-Version bleiben unverändert.
+
+Wenn Version 1.8.10.14 nicht startet, sichere deine Spielstände und entpacke die portable ZIP-Datei der Version 1.8.10.15 in einen neuen Ordner. Bewahre den alten Ordner auf, bis du deine Spielstände überprüft hast. Nur die Updatefunktion im Spiel kann das Paket Cambios installieren.
 
 1.8.10.14
 

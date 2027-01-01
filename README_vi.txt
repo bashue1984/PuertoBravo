@@ -1,6 +1,12 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-Trò chơi âm thanh thế giới mở, bằng tiếng Việt, tiếng Anh, tiếng Tây Ban Nha, tiếng Bồ Đào Nha Brasil, tiếng Nga, tiếng Ba Lan và tiếng Trung giản thể, hoàn toàn tiếp cận. Bản cộng đồng 1.8.10.14, dựa trên phiên bản chính thức 1.8.10.
+Trò chơi âm thanh thế giới mở, bằng tiếng Việt, tiếng Anh, tiếng Tây Ban Nha, tiếng Bồ Đào Nha Brasil, tiếng Nga, tiếng Ba Lan và tiếng Trung giản thể, hoàn toàn tiếp cận. Bản cộng đồng 1.8.10.15, dựa trên phiên bản chính thức 1.8.10.
 Trải nghiệm hoàn toàn bằng thính giác, sử dụng bàn phím hoặc tay cầm Xbox / PlayStation.
+
+1.8.10.15
+
+Trên Windows, trò chơi hiện tải các mô-đun xử lý nhu cầu của người chơi và các nhân vật khác theo đúng thứ tự. Bản sửa lỗi này khắc phục tình trạng trò chơi tự thoát trước khi vào trình đơn chính ở phiên bản 1.8.10.14. Lối chơi, độ cân bằng, các bản lưu và phiên bản Android vẫn giữ nguyên.
+
+Nếu không mở được phiên bản 1.8.10.14, hãy sao lưu các bản lưu rồi giải nén tệp ZIP của bản 1.8.10.15 chạy trực tiếp vào một thư mục mới. Hãy giữ thư mục cũ cho đến khi kiểm tra xong các bản lưu. Chỉ trình cập nhật trong trò chơi mới có thể cài đặt gói Cambios.
 
 1.8.10.14
 
