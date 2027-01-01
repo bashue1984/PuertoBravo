@@ -2,7 +2,7 @@
 import random
 from typing import NamedTuple
 
-from . import amistades, ciclo_vida, contactos_vivos, encuentros, familia_cuidados, familia_origen, locales, noches
+from . import amistades, ciclo_vida, contactos_vivos, encuentros, familia_cuidados, familia_origen, locales, noches, nucleo_estado
 from .i18n import tr
 from .laboratorio import RITMOS
 from .menus import Menu, Opcion
@@ -67,6 +67,7 @@ def despedida(p, q, f):
 
     def vigente():
         return (p.j is j and p.mundo is mapa and getattr(q, "ficha", None) is f and not f.get("contacto_id")
+                and not nucleo_estado.interlocutor(p, q)
                 and _disponible(p) and not getattr(q, "desaparecido", False) and not q.hostil
                 and familia_cuidados.romance_permitido(p, q) and p._interes_mutuo(f))
 

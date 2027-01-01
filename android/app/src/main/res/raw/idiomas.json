@@ -310,7 +310,13 @@
     "Start swipes below the top third to move. Swipe three fingers right for the phone.": "Desliza por debajo del tercio superior para moverte. Desliza tres dedos a la derecha para abrir el móvil.",
     "Swipe four fingers left for the previous announcement or right for the next.": "Desliza cuatro dedos a la izquierda para el aviso anterior o a la derecha para el siguiente.",
     "On foot, swipe two fingers in the bottom third. Right for inventory, left for location, up to adopt a dog or search by scent, down for the dog menu.": "A pie, desliza dos dedos en el tercio inferior. Derecha para el inventario, izquierda para tu ubicación, arriba para adoptar un perro o buscar por el olfato, abajo para el menú del perro.",
-    "Swipe right or left through controls. Double tap anywhere to choose. Tap once to silence game speech. Drag slowly over a choice to hear it. Lift, then double tap to choose.": "Desliza a derecha o izquierda para recorrer los controles. Toca dos veces para elegir. Un toque detiene la lectura del juego. Arrastra despacio sobre una opción para oírla. Levanta el dedo y toca dos veces para elegir."
+    "Swipe right or left through controls. Double tap anywhere to choose. Tap once to silence game speech. Drag slowly over a choice to hear it. Lift, then double tap to choose.": "Desliza a derecha o izquierda para recorrer los controles. Toca dos veces para elegir. Un toque detiene la lectura del juego. Arrastra despacio sobre una opción para oírla. Levanta el dedo y toca dos veces para elegir.",
+    "Middle third. Double tap with three fingers to reload.": "Tercio central. Da dos toques con tres dedos para recargar.",
+    "Announce version at startup": "Anunciar la versión al iniciar",
+    "Speech engine": "Motor de voz",
+    "Use main engine": "Usar el motor principal",
+    "System default": "Predeterminado del sistema",
+    "Unavailable": "No disponible"
   },
   "pt": {
     "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Jogar Puerto Bravo selecionado. Deslize para a direita ou para a esquerda. Toque duas vezes para escolher. Deslize para cima para abrir ações rápidas.",
@@ -623,7 +629,13 @@
     "Start swipes below the top third to move. Swipe three fingers right for the phone.": "Deslize abaixo do terço superior para se mover. Deslize três dedos para a direita para abrir o celular.",
     "Swipe four fingers left for the previous announcement or right for the next.": "Deslize quatro dedos para a esquerda para ouvir o aviso anterior ou para a direita para o próximo.",
     "On foot, swipe two fingers in the bottom third. Right for inventory, left for location, up to adopt a dog or search by scent, down for the dog menu.": "A pé, deslize dois dedos no terço inferior. Direita para o inventário, esquerda para a localização, cima para adotar um cão ou farejar, baixo para o menu do cão.",
-    "Swipe right or left through controls. Double tap anywhere to choose. Tap once to silence game speech. Drag slowly over a choice to hear it. Lift, then double tap to choose.": "Deslize para a direita ou esquerda pelos controles. Toque duas vezes para escolher. Um toque interrompe a fala do jogo. Arraste devagar sobre uma opção para ouvi-la. Levante o dedo e toque duas vezes para escolher."
+    "Swipe right or left through controls. Double tap anywhere to choose. Tap once to silence game speech. Drag slowly over a choice to hear it. Lift, then double tap to choose.": "Deslize para a direita ou esquerda pelos controles. Toque duas vezes para escolher. Um toque interrompe a fala do jogo. Arraste devagar sobre uma opção para ouvi-la. Levante o dedo e toque duas vezes para escolher.",
+    "Middle third. Double tap with three fingers to reload.": "Terço central. Toque duas vezes com três dedos para recarregar.",
+    "Announce version at startup": "Anunciar a versão ao iniciar",
+    "Speech engine": "Mecanismo de voz",
+    "Use main engine": "Usar o mecanismo principal",
+    "System default": "Padrão do sistema",
+    "Unavailable": "Indisponível"
   },
   "de": {
     "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Puerto Bravo spielen ausgewählt. Wische nach rechts oder links. Tippe zweimal zum Auswählen. Wische nach oben für Schnellaktionen.",
@@ -936,7 +948,13 @@
     "Start swipes below the top third to move. Swipe three fingers right for the phone.": "Zum Bewegen unterhalb des oberen Drittels wischen. Für das Telefon mit drei Fingern nach rechts wischen.",
     "Swipe four fingers left for the previous announcement or right for the next.": "Mit vier Fingern nach links für die vorherige Ansage oder nach rechts für die nächste wischen.",
     "On foot, swipe two fingers in the bottom third. Right for inventory, left for location, up to adopt a dog or search by scent, down for the dog menu.": "Zu Fuß im unteren Drittel mit zwei Fingern wischen. Rechts für Inventar, links für Standort, oben zum Adoptieren eines Hundes oder zur Spurensuche, unten für das Hundemenü.",
-    "Swipe right or left through controls. Double tap anywhere to choose. Tap once to silence game speech. Drag slowly over a choice to hear it. Lift, then double tap to choose.": "Für die Bedienelemente nach rechts oder links wischen. Zum Auswählen zweimal tippen. Einmal tippen stoppt die Sprachausgabe. Langsam über eine Option ziehen, um sie zu hören. Finger abheben und zweimal tippen."
+    "Swipe right or left through controls. Double tap anywhere to choose. Tap once to silence game speech. Drag slowly over a choice to hear it. Lift, then double tap to choose.": "Für die Bedienelemente nach rechts oder links wischen. Zum Auswählen zweimal tippen. Einmal tippen stoppt die Sprachausgabe. Langsam über eine Option ziehen, um sie zu hören. Finger abheben und zweimal tippen.",
+    "Middle third. Double tap with three fingers to reload.": "Mittleres Drittel. Zum Nachladen zweimal mit drei Fingern tippen.",
+    "Announce version at startup": "Version beim Start ansagen",
+    "Speech engine": "Sprachausgabe",
+    "Use main engine": "Hauptsprachausgabe verwenden",
+    "System default": "Systemstandard",
+    "Unavailable": "Nicht verfügbar"
   },
   "pl": {
     "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Wybrano Zagraj w Puerto Bravo. Przesuń w prawo lub w lewo. Stuknij dwa razy, aby wybrać. Przesuń w górę, aby otworzyć szybkie akcje.",
@@ -1249,7 +1267,13 @@
     "Start swipes below the top third to move. Swipe three fingers right for the phone.": "Aby się poruszać, przesuwaj palcem poniżej górnej jednej trzeciej ekranu. Przesuń trzema palcami w prawo, by otworzyć telefon.",
     "Swipe four fingers left for the previous announcement or right for the next.": "Przesuń czterema palcami w lewo, aby usłyszeć poprzedni komunikat, lub w prawo, aby usłyszeć następny.",
     "On foot, swipe two fingers in the bottom third. Right for inventory, left for location, up to adopt a dog or search by scent, down for the dog menu.": "Idąc pieszo, przesuń dwoma palcami w dolnej jednej trzeciej ekranu. W prawo otworzysz ekwipunek, w lewo sprawdzisz położenie, w górę zaadoptujesz psa lub zaczniesz tropić, w dół otworzysz menu psa.",
-    "Swipe right or left through controls. Double tap anywhere to choose. Tap once to silence game speech. Drag slowly over a choice to hear it. Lift, then double tap to choose.": "Przesuwaj palcem w prawo lub w lewo po elementach. Stuknij dwa razy, by wybrać. Jedno stuknięcie zatrzymuje mowę gry. Przeciągnij powoli po opcji, aby ją usłyszeć. Unieś palec i stuknij dwa razy."
+    "Swipe right or left through controls. Double tap anywhere to choose. Tap once to silence game speech. Drag slowly over a choice to hear it. Lift, then double tap to choose.": "Przesuwaj palcem w prawo lub w lewo po elementach. Stuknij dwa razy, by wybrać. Jedno stuknięcie zatrzymuje mowę gry. Przeciągnij powoli po opcji, aby ją usłyszeć. Unieś palec i stuknij dwa razy.",
+    "Middle third. Double tap with three fingers to reload.": "Środkowa część ekranu. Stuknij dwa razy trzema palcami, aby przeładować.",
+    "Announce version at startup": "Odczytuj wersję przy uruchamianiu",
+    "Speech engine": "Syntezator mowy",
+    "Use main engine": "Użyj głównego syntezatora",
+    "System default": "Domyślny systemowy",
+    "Unavailable": "Niedostępny"
   },
   "ru": {
     "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Выбрано «Играть в Puerto Bravo». Проведите вправо или влево. Дважды коснитесь экрана для выбора. Проведите вверх для быстрых действий.",
@@ -1562,7 +1586,13 @@
     "Start swipes below the top third to move. Swipe three fingers right for the phone.": "Для движения проводите пальцем ниже верхней трети экрана. Проведите тремя пальцами вправо, чтобы открыть телефон.",
     "Swipe four fingers left for the previous announcement or right for the next.": "Проведите четырьмя пальцами влево для предыдущего объявления или вправо для следующего.",
     "On foot, swipe two fingers in the bottom third. Right for inventory, left for location, up to adopt a dog or search by scent, down for the dog menu.": "Пешком проведите двумя пальцами в нижней трети экрана. Вправо — инвентарь, влево — местоположение, вверх — взять собаку или искать по запаху, вниз — меню собаки.",
-    "Swipe right or left through controls. Double tap anywhere to choose. Tap once to silence game speech. Drag slowly over a choice to hear it. Lift, then double tap to choose.": "Листайте вправо или влево. Коснитесь дважды для выбора. Одно касание останавливает синтез речи в игре. Медленно проведите пальцем по пункту, чтобы услышать его. Поднимите палец и коснитесь дважды."
+    "Swipe right or left through controls. Double tap anywhere to choose. Tap once to silence game speech. Drag slowly over a choice to hear it. Lift, then double tap to choose.": "Листайте вправо или влево. Коснитесь дважды для выбора. Одно касание останавливает синтез речи в игре. Медленно проведите пальцем по пункту, чтобы услышать его. Поднимите палец и коснитесь дважды.",
+    "Middle third. Double tap with three fingers to reload.": "В средней трети экрана дважды коснитесь тремя пальцами, чтобы перезарядить оружие.",
+    "Announce version at startup": "Озвучивать версию при запуске",
+    "Speech engine": "Синтезатор речи",
+    "Use main engine": "Использовать основной синтезатор",
+    "System default": "Системный по умолчанию",
+    "Unavailable": "Недоступно"
   },
   "vi": {
     "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Đã chọn Chơi Puerto Bravo. Vuốt sang phải hoặc trái. Chạm hai lần để chọn. Vuốt lên để mở tác vụ nhanh.",
@@ -1875,7 +1905,13 @@
     "Start swipes below the top third to move. Swipe three fingers right for the phone.": "Vuốt bên dưới một phần ba phía trên màn hình để di chuyển. Vuốt ba ngón sang phải để mở điện thoại.",
     "Swipe four fingers left for the previous announcement or right for the next.": "Vuốt bốn ngón sang trái để nghe thông báo trước hoặc sang phải để nghe thông báo tiếp theo.",
     "On foot, swipe two fingers in the bottom third. Right for inventory, left for location, up to adopt a dog or search by scent, down for the dog menu.": "Khi đi bộ, vuốt hai ngón ở một phần ba phía dưới màn hình. Sang phải mở túi đồ, sang trái nghe vị trí, lên để nhận nuôi chó hoặc đánh hơi tìm đồ, xuống để mở trình đơn của chó.",
-    "Swipe right or left through controls. Double tap anywhere to choose. Tap once to silence game speech. Drag slowly over a choice to hear it. Lift, then double tap to choose.": "Vuốt sang phải hoặc trái để duyệt các nút. Chạm hai lần để chọn. Chạm một lần để ngừng giọng đọc của trò chơi. Kéo chậm qua một mục để nghe. Nhấc tay rồi chạm hai lần để chọn."
+    "Swipe right or left through controls. Double tap anywhere to choose. Tap once to silence game speech. Drag slowly over a choice to hear it. Lift, then double tap to choose.": "Vuốt sang phải hoặc trái để duyệt các nút. Chạm hai lần để chọn. Chạm một lần để ngừng giọng đọc của trò chơi. Kéo chậm qua một mục để nghe. Nhấc tay rồi chạm hai lần để chọn.",
+    "Middle third. Double tap with three fingers to reload.": "Chạm hai lần bằng ba ngón tay ở phần ba giữa màn hình để nạp đạn.",
+    "Announce version at startup": "Đọc phiên bản khi khởi động",
+    "Speech engine": "Công cụ đọc văn bản",
+    "Use main engine": "Dùng công cụ đọc chính",
+    "System default": "Mặc định của hệ thống",
+    "Unavailable": "Không có sẵn"
   },
   "zh": {
     "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "已选中开始游戏。向右或向左轻扫来浏览。轻点两次来选择。向上轻扫可打开快捷操作。",
@@ -2188,6 +2224,12 @@
     "Start swipes below the top third to move. Swipe three fingers right for the phone.": "从屏幕上方三分之一区域以下开始滑动来移动。三指右滑打开手机。",
     "Swipe four fingers left for the previous announcement or right for the next.": "四指左滑收听上一条播报，右滑收听下一条。",
     "On foot, swipe two fingers in the bottom third. Right for inventory, left for location, up to adopt a dog or search by scent, down for the dog menu.": "步行时在屏幕下方三分之一区域双指滑动。向右打开背包，向左听取位置，向上领养狗狗或嗅探物品，向下打开狗狗菜单。",
-    "Swipe right or left through controls. Double tap anywhere to choose. Tap once to silence game speech. Drag slowly over a choice to hear it. Lift, then double tap to choose.": "左右滑动浏览控件，双击选择。单击停止游戏朗读。缓慢拖过选项即可听取内容，抬手后双击选择。"
+    "Swipe right or left through controls. Double tap anywhere to choose. Tap once to silence game speech. Drag slowly over a choice to hear it. Lift, then double tap to choose.": "左右滑动浏览控件，双击选择。单击停止游戏朗读。缓慢拖过选项即可听取内容，抬手后双击选择。",
+    "Middle third. Double tap with three fingers to reload.": "在屏幕中间三分之一区域用三指轻点两下即可装弹。",
+    "Announce version at startup": "启动时朗读版本号",
+    "Speech engine": "语音合成引擎",
+    "Use main engine": "使用主语音引擎",
+    "System default": "系统默认",
+    "Unavailable": "不可用"
   }
 }

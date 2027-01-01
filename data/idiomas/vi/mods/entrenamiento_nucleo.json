@@ -1,0 +1,32 @@
+{
+  "textos": {
+    " Ha habido daños materiales.": " Có thiệt hại về tài sản.",
+    "daños materiales durante un entrenamiento": "làm hư hại tài sản khi đấu tập",
+    "«¡Te voy a meter un cohete por el culo!» ": "“Ăn một quả tên lửa vào mông nhé!” ",
+    "«¡Prueba mi pistola!» ": "“Nếm mùi súng của tôi đi!” ",
+    "Te quedan cero puntos. Finges caer. «¿Estás bien? ¡Dime que respiras!» Saltas y gritas: «¡Bu! ¿Te asusté?»": "Bạn hết điểm và giả vờ ngã xuống. “Có sao không? Nói gì đi, vẫn còn thở chứ?” Bạn bật dậy và hét lên “Hù! Sợ chưa?”",
+    "{nombre} se queda sin puntos y finge caer. «¿Estás bien? ¡Dime que respiras!» Se levanta de un salto. «¡Bu! ¿Te asusté?»": "{nombre} hết điểm và giả vờ ngã xuống. “Có sao không? Nói gì đi, vẫn còn thở chứ?” Người đó bật dậy. “Hù! Sợ chưa?”",
+    " Entre risas, compartís comida y bebida.": " Hai bạn cùng cười đùa và chia nhau đồ ăn thức uống.",
+    " Se ríen y comparten comida y bebida.": " Cả hai cùng cười đùa và chia nhau đồ ăn thức uống.",
+    "Puntos de entrenamiento. {a}, {pa}. {b}, {pb}.": "Điểm đấu tập. {a}, {pa} điểm. {b}, {pb} điểm.",
+    "Cada uno empieza con 100 puntos. Puedes parar cuando quieras. Las armas hacen ruido y pueden dañar el entorno.": "Mỗi người bắt đầu với 100 điểm. Bạn có thể dừng bất cứ lúc nào. Vũ khí gây tiếng ồn và có thể làm hư hại tài sản xung quanh.",
+    "Entrenar o gastar una broma con {nombre}": "Đấu tập hoặc đùa với {nombre}",
+    "Acércate para entrenar.": "Lại gần hơn để đấu tập.",
+    "Fin del entrenamiento.": "Đã kết thúc buổi đấu tập.",
+    "Otro asalto": "Thêm một hiệp",
+    "Empezar un combate amistoso": "Bắt đầu đấu tập",
+    "Elige a otro miembro del núcleo para el combate": "Chọn thêm một thành viên nòng cốt để đấu tập",
+    "No hay otro miembro cerca.": "Không có thành viên nòng cốt nào khác ở gần.",
+    "«¡Dame tu dinero o te vuelo la cabeza!» «¡Si no te gano antes! Lo mío es mío y lo tuyo también.»": "“Đưa tiền đây, không tao bắn vỡ đầu!” “Để xem ai nhanh tay hơn! Của tao là của tao, mà của mày cũng là của tao.”",
+    "«¡Ríndete!» «¡Solo me rindo si invitas a comer!»": "“Đầu hàng đi!” “Bao ăn thì mới chịu thua!”",
+    "Solo si los dos queréis. La broma no supone un sí.": "Chỉ khi cả hai cùng muốn. Đùa vui không có nghĩa là đồng ý.",
+    "Terminar el entrenamiento": "Kết thúc đấu tập",
+    "Amenaza de broma": "Dọa đùa",
+    "Fingís un atraco. Nadie pierde dinero ni lealtad.": "Hai bạn giả vờ cướp tiền. Không ai mất tiền hay giảm lòng trung thành.",
+    "Reto de rendición": "Thách đối phương đầu hàng",
+    "Pídele que se rinda de broma. Puede retarte a un combate.": "Đùa bảo đối phương đầu hàng. Họ có thể thách bạn đấu tập.",
+    "Ver un combate entre dos amigos": "Xem hai người bạn đấu tập",
+    "Combates amistosos con el núcleo leal": "Đấu tập với nhóm nòng cốt",
+    "Al atacar a un miembro del núcleo solo se pierden puntos de entrenamiento. Podéis bromear con J. Los testigos pueden denunciar disparos y daños. Si lo desactivas, seguís sin poder haceros daño.": "Khi bạn tấn công một thành viên nòng cốt, cả hai chỉ mất điểm đấu tập. Nhấn J để đùa. Nhân chứng có thể báo cảnh sát về vụ nổ súng và thiệt hại tài sản. Dù tắt tùy chọn này, hai bên vẫn không thể làm nhau bị thương."
+  }
+}

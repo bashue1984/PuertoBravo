@@ -101,6 +101,7 @@ def crear(carpeta, sonidos, ocultas, contar=True, describir=False):
 
     class MezcladorMovil(audio.Mezclador):
         instante_paso = None
+        llegada = False
 
         def __init__(self):
             super().__init__(dispositivo=False)
@@ -109,6 +110,9 @@ def crear(carpeta, sonidos, ocultas, contar=True, describir=False):
 
         def sonar(self, nombre, vol=1., tono=1., bucle=False, xy=None, pan=0., ref=5., maxd=70.,
                   cat="efectos", toma=None, reflejo=False, entrada=0., archivo=None):
+            # Observar la señal original antes de resolver su archivo o volumen.
+            if nombre == "llegada" and xy is None and not reflejo:
+                self.llegada = True
             if nombre.removesuffix("_interior").removesuffix("_lejos") in audio.SONIDOS_MUSICALES:
                 cat = "musica"
             c = audio.Canal()
@@ -132,7 +136,7 @@ def crear(carpeta, sonidos, ocultas, contar=True, describir=False):
             # Las dos capas del mismo pie se reproducen juntas. No agrupar
             # transeúntes, avisos, el catálogo de sonidos ni ecos lejanos.
             if (self.instante_paso is not None and xy is None and cat == "efectos" and not reflejo
-                    and len(sonidos) > antes and (nombre.startswith("suela_") or
+                    and len(sonidos) > antes and (nombre == "pie_arrastra" or nombre.startswith("suela_") or
                     (nombre.startswith("paso_") and nombre.endswith(("0", "1"))))):
                 sonidos[-1].append(self.instante_paso)
             return canal

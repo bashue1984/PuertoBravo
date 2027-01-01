@@ -1,0 +1,10 @@
+{
+  "textos": {
+    "{n}, turno de {t}, felicidad {a}, satisfacción laboral {s}": "{n}, {t} shift, happiness {a}, job satisfaction {s}",
+    "La felicidad y la satisfacción laboral se miden de 0 a 100. La felicidad baja con los días. Las horas extra sin pagar reducen ambas.": "Happiness and job satisfaction range from 0 to 100. Happiness falls over time. Unpaid overtime lowers both scores.",
+    "Una paga extra por persona mejora a la vez la felicidad y la satisfacción laboral.": "One bonus per employee raises both happiness and job satisfaction.",
+    "{n}. {como}. Felicidad {a}, satisfacción laboral {s}.": "{n}. {como}. Happiness {a}, job satisfaction {s}.",
+    "Mantener la felicidad y la satisfacción laboral en 100 con pagas extra": "Keep employee happiness and job satisfaction at 100 with bonuses",
+    "Se activa con las mejoras automáticas. Solo paga al personal de tus negocios. Cada paga sube ambos valores. Se detiene al llegar los dos a 100 y se reanuda si baja cualquiera. Si falta efectivo o hay deudas pendientes, espera.": "On by default with automatic upgrades. Pays only employees of your businesses. Each bonus raises both scores. Payments stop when both reach 100 and resume if either drops. Waits if you’re short on cash or have outstanding debts."
+  }
+}

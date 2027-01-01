@@ -267,17 +267,25 @@ class Historia(unittest.TestCase):
         self.assertTrue(self.elegir("Exit")["salir"])
 
     def test_menu_personal_de_prision(self):
-        from juego import menus_justicia
-        from types import SimpleNamespace
-        self.empezar()
+        p, escena = self.monteferro()
+        escena.menu_estado(p)
+        menu = p.app.pila[-1]
+        self.ir("inicio")
+        self.assertIn("Deposit into your prison account", dict(self.vista["opciones"]).values())
         eventos = []
-        menu = SimpleNamespace(tecla=eventos.append)
-        acciones = menus_justicia.opciones_personales(self.original.app.partida, lambda: menu)
-        from juego.i18n import tr
-        por_nombre = {opcion.texto: opcion for opcion in acciones}
-        for nombre in ("Teléfono (M)", "Abrir el ordenador portátil"):
-            por_nombre[tr(nombre)].accion()
+        tecla = menu.tecla
+
+        def registrar(e):
+            if e.key == ord("m"):
+                eventos.append(e)
+            else:
+                return tecla(e)
+
+        with patch.object(menu, "tecla", registrar):
+            self.elegir("Phone (M)")
+            self.elegir("Open the laptop")
         self.assertEqual([e.key for e in eventos], [ord("m"), ord("m")])
+        self.assertFalse(eventos[0].mod)
         self.assertTrue(eventos[1].mod)
         self.assertTrue(all(e.nueva_pulsacion for e in eventos))
 
@@ -392,6 +400,39 @@ class Historia(unittest.TestCase):
                 self.assertAlmostEqual(p.t - antes, 2.)
                 self.assertAlmostEqual(dist(inicio, p.pos()), metros)
                 self.assertEqual(golpes, list(range(48 // pasos, 49, 48 // pasos)))
+
+    def test_llegada_corta_solo_las_pisadas_del_paseo(self):
+        p = self._calle()
+        self.ir("impulso")  # Actualizar la posición del oyente para los sonidos de peatones.
+        self.ir("pausa")
+        self.ir("reanudar")
+        x, y = p.pos()
+        p.cfg["correr_por_defecto"] = False
+        p.fijar_gps(x, y + 1., "Door", callar=True)
+        self.ir("calle:tecla:u")
+        self.assertTrue(p.paseo_auto)
+        p.dist_paso = .84
+        p.t_gps = 0.
+        p.son("paso_npc", xy=p.pos())
+        with patch("original.monotonic", return_value=100.) as reloj:
+            llegada = self.ir("impulso")
+            self.assertTrue(llegada.get("detenerPasos"))
+            self.assertFalse(p.paseo_auto)
+            sonidos = llegada["sonidos"]
+            self.assertIn("llegada", [s[0] for s in sonidos])
+            self.assertIn("paso_npc", [s[0] for s in sonidos])
+            self.assertFalse(any(len(s) >= 5 for s in sonidos))
+            parada = p.pos()
+            for _ in range(12):
+                reloj.return_value += 1 / 24
+                self.assertFalse(self.ir("impulso").get("detenerPasos"))
+            self.assertEqual(p.pos(), parada)
+            p.dist_paso = .84
+            self.ir("calle:pulsar:up")
+            reloj.return_value += 1 / 24
+            paso = self.ir("impulso")
+            self.assertEqual(len([s for s in paso["sonidos"] if len(s) >= 5]), 2)
+            self.ir("calle:soltar:up")
 
     def test_pisada_completa_con_efectos_y_recuperacion_de_pulsos(self):
         p = self._calle()
@@ -513,12 +554,34 @@ class Historia(unittest.TestCase):
         for orden in ("m", "v", "g", "o", "mirar:s", "f6", "ventanillas", "radio", "turno", "velocidad"):
             self.assertFalse(self.ir("calle:tecla:" + orden))
 
+    def test_reloj_de_reflejos(self):
+        p = self._calle()
+        from juego import duelos, trucos_tiempo
+        p.truco_alternar("velocidad_mundo")
+        d = duelos.PantallaDuelo(p, {"nombre": "Test"}, lambda *args: None)
+        p.app.abrir(d)
+        d.fase, d.lado, d.t = "defensa", "I", .17
+        self.assertIn("tecla:backspace", dict(self.ir("inicio")["opciones"]))
+        self.ir("tecla:backspace")
+        self.assertIsInstance(p.app.pila[-1], trucos_tiempo.VelocidadMundo)
+        self.ir("tecla:home")
+        self.ir("atras")
+        for _ in range(6):
+            self.ir("tick")
+        self.assertEqual(d.t, .17)
+        self.ir("tecla:left")
+        self.assertEqual(d.fase, "ataque")
+
     def test_gestos_a_pie(self):
         p = self._calle()
+        with patch.object(p, "recargar") as recargar:
+            self.ir("calle:tecla:pie:r")
+            recargar.assert_called_once_with()
         self.assertTrue(self.ir("calle:tecla:pie:c")["texto"])
         self.ir("calle:tecla:pie:i")
         self.assertFalse(self.vista["calle"])
         self.assertFalse(self.ir("calle:tecla:pie:y"))
+        self.assertFalse(self.ir("calle:tecla:pie:r"))
         self.ir("atras")
         self.assertIs(self.original.app.pila[-1], p)
         p.j.dinero = 5000
@@ -547,7 +610,7 @@ class Historia(unittest.TestCase):
         self.assertIs(p.j.veh, v)
         self.assertTrue(self.vista["conduciendo"])
         p.cfg["piloto_gps"] = False
-        for tecla in ("i", "c", "y", "shift+y"):
+        for tecla in ("i", "c", "y", "shift+y", "r"):
             self.assertFalse(self.ir("calle:tecla:pie:" + tecla))
         self.assertFalse(p.cfg["piloto_gps"])
         self.ir("calle:tecla:y")
@@ -575,7 +638,7 @@ class Historia(unittest.TestCase):
         self.assertIs(p.gps["cosa"], p.personas[1])
         self.ir("calle:tecla:u")
         self.assertTrue(p.paseo_auto)
-        self.ir("calle:tecla:u")
+        self.assertTrue(self.ir("calle:tecla:u").get("detenerPasos"))
         self.assertFalse(p.paseo_auto)
         v = p.crear_vehiculo("sedan", x, y, 0, None)
         v.cerrado = False
@@ -926,7 +989,10 @@ class Historia(unittest.TestCase):
         self.assertTrue(pagado < p.j.dinero < 500)
         self.ir("atras")
         self.elegir("Weapons")
+        self.elegir("Cleaning products")
         self.assertTrue(any(v.startswith("Equip Spray paint can") for _, v in self.vista["opciones"]))
+        self.ir("atras")
+        self.elegir("Fire and explosives")
         self.elegir("Petrol can, available for a fire")
         self.elegir("Alcohol")
         self.elegir("Confirm combined fire")
@@ -1068,6 +1134,22 @@ class Historia(unittest.TestCase):
         self.elegir("Blackbird")
         self.elegir("Spend time with your pet")
         self.assertEqual(fauna_viva.bolsa(p, "vinculos")["mirlo"], 3)
+
+    def test_reparacion_remota_desde_propiedades_sin_teclado(self):
+        p = self._calle()
+        from juego import conservacion_urbana as CU, menus_trucos as MT
+        p.cfg["servicios_urbanos"] = p.cfg["conservacion_urbana"] = True
+        p.cambiar_mapa("monteferro", 100, 100)
+        self.assertEqual(CU.desgaste(p, "mf_armeria", 100, "persona"), 100)
+        p.cambiar_mapa("villaseca", 100, 100)
+        self.assertFalse(CU.abierto(p, "mf_armeria"))
+        dinero = p.j.dinero
+        MT.menu_principal(p)
+        self.ir("inicio")
+        self._buscar_en_paginas("Properties, businesses and gangs")
+        self._buscar_en_paginas("Repair all buildings and utilities")
+        self.assertTrue(CU.abierto(p, "mf_armeria"))
+        self.assertEqual((p.mundo.id, p.j.dinero), ("villaseca", dinero))
 
     def test_reciclaje_y_prestigio_sin_teclado(self):
         p = self._calle()
@@ -1500,7 +1582,9 @@ class Historia(unittest.TestCase):
             self.assertIsNone(p.mision)
             self.elegir("Phone")
             self.elegir("Available missions")
-            self.elegir("Postponed: City courier")
+            self.assertEqual(self.vista["opciones"][0][1], "Invitations")
+            self.elegir("Invitations")
+            self.assertTrue(self.elegir("Postponed: City courier").get("detenerPasos"))
             self.assertIs(p.mision["def"], m)
             self.assertIs(p.app.pila[-1], p)
 

@@ -1,0 +1,23 @@
+{
+  "textos": {
+    "Armas de Frente Sonoro": "Broń z Frente Sonoro",
+    "A distancia": "Broń dystansowa",
+    "Fuego y explosivos": "Ogień i materiały wybuchowe",
+    "Productos de limpieza": "Środki czystości",
+    "Vigilancia": "Obserwacja",
+    "No tienes equipo de esta categoría.": "Nie masz sprzętu z tej kategorii.",
+    "Vuelve con Escape.": "Naciśnij Escape, aby wrócić.",
+    "Ordenadas de menor a mayor daño. Intro abre el grupo. F1 describe cada arma.": "Broń jest uporządkowana od najmniejszych do największych obrażeń. Enter otwiera grupę. F1 opisuje wybraną broń.",
+    "Intro abre una categoría. F1 describe cada opción.": "Enter otwiera kategorię. F1 opisuje każdą opcję.",
+    "Abre las armas de Frente Sonoro por tipo y daño, el equipo de campaña y los puestos.": "Przeglądaj broń z Frente Sonoro według typu i obrażeń, a także sprzęt polowy i stanowiska.",
+    "Hechizos": "Zaklęcia",
+    "Combate sin armas": "Walka bez broni",
+    "Armas de fuego": "Broń palna",
+    "Explosivos": "Materiały wybuchowe",
+    "Equipo de campaña": "Sprzęt polowy",
+    "Puestos fijos": "Stałe stanowiska",
+    "Armamento de este vehículo": "Uzbrojenie tego pojazdu",
+    "En este momento no tienes hechizos disponibles.": "Nie masz teraz dostępnych zaklęć.",
+    "Abre la lista de hechizos disponibles. Intro prepara uno. F1 explica su efecto y su coste.": "Otwiera listę dostępnych zaklęć. Enter przygotowuje zaklęcie. F1 wyjaśnia jego działanie i koszt."
+  }
+}

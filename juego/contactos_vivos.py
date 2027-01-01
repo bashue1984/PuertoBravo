@@ -1,5 +1,5 @@
 """Consultas sin crear otra persona ni borrar el historial de un número."""
-from . import nucleo_estado as NE
+from . import nucleo_estado as NE, identidad_prision as IP
 
 
 def _ausente(r):
@@ -55,6 +55,62 @@ def conocido(p, k):
 
 def conocidos(p):
     return [k for k in (getattr(p.j, "conocidos", None) or ()) if conocido(p, k)]
+
+
+def miembro_nucleo(p, pid):
+    """Las fichas de banda y de prisión pueden existir antes que el contacto social."""
+    if not pid or not isinstance(pid, str) or not NE.miembros(p) or not NE.local(p):
+        return None
+    miembro = NE.contacto(p, pid)
+    if miembro:
+        return miembro
+    if pid.startswith("prision:"):
+        return NE.ficha(p, IP.expediente(p, pid.removeprefix("prision:")))
+    if pid.startswith("banda_"):
+        return next((NE.banda(p, f) for f in p.j.banda_gente if "banda_" + str(f.get("id")) == pid), None)
+    return None
+
+
+def disponible_nucleo(p, m):
+    """Un registro de banda no basta. Exige el mismo cuerpo actual y una vida vigente."""
+    if not isinstance(m, dict) or not isinstance(m.get("vida"), dict):
+        return False
+    c = m["vida"]
+    return bool(m.get("id") and m.get("nombre") and m.get("cuerpo") and m["cuerpo"] == c.get("id")
+                and NE.miembros(p).get(m["id"]) is m and NE.local(p)
+                and not c.get("muerto") and not _ausente(c) and not _ausente(m))
+
+
+def del_nucleo(p, k):
+    """Conserva un solo número aunque se haya unido sin pasar por Vida social."""
+    if not NE.miembros(p) or not isinstance(k, dict) or not NE.local(p):
+        return None
+    c = k.get("cuerpo")
+    ident = k.get("vida_id") or (c.get("id") if isinstance(c, dict) else None)
+    if ident:
+        m = NE.por_cuerpo(p, ident)
+    elif k.get("familia_id"):
+        m = next((r for r in NE.vivos(p) if r.get("familia") == k["familia_id"]), None)
+    else:
+        m = miembro_nucleo(p, k.get("social_id"))
+    return m if disponible_nucleo(p, m) else None
+
+
+def agenda(p):
+    """No inserta fichas sintéticas en la lista limitada de conocidos de la calle."""
+    contactos = list(reversed(conocidos(p)))
+    miembros = {m["id"]: (m, None) for m in NE.vivos(p) if disponible_nucleo(p, m)}
+    normales = []
+    for k in contactos:
+        m = del_nucleo(p, k)
+        if m:
+            if NE.anonimo(m.get("nombre")) and not NE.anonimo(k.get("nombre")):
+                m["nombre"] = k["nombre"]
+            if miembros[m["id"]][1] is None:
+                miembros[m["id"]] = (m, k)
+        else:
+            normales.append((None, k))
+    return list(miembros.values()) + normales
 
 
 def de_persona(p, q):

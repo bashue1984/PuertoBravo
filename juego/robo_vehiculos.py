@@ -338,7 +338,7 @@ class RoboVehiculos:
         antes = getattr(self, "_rb_veh_antes", None)
         ahora = self.j.veh
         self._rb_veh_antes = ahora
-        if antes is None or ahora is not None or not self.es_mio(antes) or antes.muerto or antes.modelo.get("vuela") or antes.modelo.get("barco"):
+        if antes is None or ahora is not None or not self.registrado_en_calle(antes) or antes.muerto or antes.modelo.get("vuela") or antes.modelo.get("barco"):
             return
         l = self.rb_vigilado(self.mundo, antes.x, antes.y)
         if l is not None:

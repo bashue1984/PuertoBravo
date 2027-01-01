@@ -265,7 +265,7 @@ class PrestamoVehiculos:
         k = self.pres_factor()
         from .capo import AJ as CAPO
         # se queda con todo y desaparece
-        if (not NL.leal(self, f) and self.cfg["prestamo_fugas"] and int(f.get("lealtad", 50)) < AJ("fuga_lealtad")
+        if (not NL.sin_presion(self, f) and self.cfg["prestamo_fugas"] and int(f.get("lealtad", 50)) < AJ("fuga_lealtad")
                 and azar.random() * 100 < AJ("fuga_pct") * k):
             self.banda_echar(f["id"])
             self.j.stats["traiciones"] = self.j.stats.get("traiciones", 0) + 1
@@ -293,7 +293,7 @@ class PrestamoVehiculos:
         u = sum(carga.values())
         bruto = sum(self.precio_calle(s) * n for s, n in carga.items()) * max(AJ("ganancia_minima_pct"), loc["ganancia_pct"]) / 100.0 * cl["ganancia_pct"] / 100.0
         para_ti = int(bruto * (1 - AJ("comision_pct") / 100.0))
-        if not NL.leal(self, f) and int(f.get("lealtad", 50)) < CAPO("sisa_lealtad") and CAPO("sisa_pct"):
+        if not NL.sin_presion(self, f) and int(f.get("lealtad", 50)) < CAPO("sisa_lealtad") and CAPO("sisa_pct"):
             para_ti = int(para_ti * (1 - CAPO("sisa_pct") / 100.0))
             partes.append(AJ.frase("frases_sisa", azar, **kw))
         else:

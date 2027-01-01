@@ -23,7 +23,7 @@ propios datos).
 """
 from .i18n import tr
 from . import pacifismo, tareas_grupo as TG
-from . import nucleo_lealtad as NL
+from . import nucleo_lealtad as NL, modo_banda
 from . import empresa_temporal as ET, produccion_catalogo as PC
 import math
 import random
@@ -142,6 +142,8 @@ class Capo:
 
     def banda_impago(self):
         """No llega para pagar: uno se va, el menos leal, y los demás se enfadan. Devuelve la frase."""
+        if modo_banda.nucleo(self):
+            return ""
         fichas = [f for f in self.banda_fichas() if not NL.leal(self, f)]
         peor = min(fichas, key=lambda f: f["lealtad"]) if fichas else None
         if peor is None:
@@ -152,6 +154,8 @@ class Capo:
         return tr('No te llega para pagar a tu gente. Uno se marcha: {n}, el que menos te quería. Los demás se quedan, pero enfadados.').format(n=(peor['n']))
 
     def _lealtad_del_dia(self):
+        if modo_banda.nucleo(self):
+            return
         j = self.j
         paga = getattr(j, "banda_paga", "normal")
         for f in self.banda_fichas():
@@ -218,7 +222,7 @@ class Capo:
             return 0, texto
         para_ti = int(bruto * (1 - AJ("camello_comision") / 100.0))
         frase = AJ.frase("frases_ventas", n=f["n"], u=vendido, euros="{euros}")
-        if not NL.leal(self, f) and f["lealtad"] < AJ("sisa_lealtad") and AJ("sisa_pct"):     # uno poco leal se queda con algo más
+        if not NL.sin_presion(self, f) and f["lealtad"] < AJ("sisa_lealtad") and AJ("sisa_pct"):     # uno poco leal se queda con algo más
             para_ti = int(para_ti * (1 - AJ("sisa_pct") / 100.0))
             frase += " " + AJ.frase("frases_sisa", n=f["n"])
         else:
@@ -264,7 +268,7 @@ class Capo:
 
     # ------------------------------------------------------------------ las traiciones
     def _traicion(self, f):
-        if NL.leal(self, f):
+        if NL.sin_presion(self, f):
             return ""
         j = self.j
         tipo = random.choice(["robo", "rival", "chivato"])
@@ -395,7 +399,7 @@ class Capo:
                 self.hon_negro(traido)
                 self.son("dinero", cat="interfaz", vol=0.6)
             for f in list(self.banda_fichas()):
-                if not NL.leal(self, f) and f["lealtad"] <= AJ("traicion_lealtad") and random.random() * 100 < AJ("traicion_prob"):
+                if not NL.sin_presion(self, f) and f["lealtad"] <= AJ("traicion_lealtad") and random.random() * 100 < AJ("traicion_prob"):
                     avisos.append(self._traicion(f))
         casas_robo = [c for c in (getattr(j, "almacen", None) or {}) if c in j.propiedades]
         con_baul = __import__("juego.epocas", fromlist=["x"]).casa_baul(self)             # la casa donde guardas el baúl de la herencia (1.8.4)

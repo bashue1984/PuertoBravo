@@ -1,6 +1,7 @@
 """Tercera ampliación: perro compañero, guerras de territorio y bolsa."""
-from . import contenido, hacienda_local as HL
+from . import contenido, hacienda_local as HL, modo_banda
 from . import negocio_legalidad as NL
+from . import plantas_comerciales as PL
 from .i18n import tr
 from . import nucleo_estado as NE, nucleo_combate as NC, trucos_robo
 import math
@@ -454,7 +455,8 @@ class Extras3:
                 quita = min(embargado, self.ingreso_negocio(l))  # lo embargado no llega a la caja
                 embargado -= quita
                 saldo = int(j.cajas.get(l.id, 0))
-                j.cajas[l.id] = max(saldo, min(tope, saldo + self.ingreso_negocio(l) + fletes.get(l.id, 0) - quita))
+                incremento = max(0, min(tope - saldo, self.ingreso_negocio(l) + fletes.get(l.id, 0) - quita))
+                j.cajas[l.id] = saldo + PL.repartir(self, l.id, incremento)
                 llenas += j.cajas[l.id] >= tope
             en_caja = sum(int(v) for v in j.cajas.values())
             self.decir(tr('Tus negocios han hecho {total} euros de caja. Te esperan {en_caja} euros por recoger.').format(total=(total), en_caja=(en_caja))
@@ -498,7 +500,12 @@ class Extras3:
     def ingresos_territorios(self):
         n = len(self.j.territorios)
         if n:
-            total = sum(self.prot_tributo(bid) for bid in self.j.territorios)       # con el precio de la protección que hayas puesto (proteccion_barrios.py)
+            pagos = [self.prot_tributo(bid) for bid in self.j.territorios]
+            if modo_banda.nucleo(self):
+                n = sum(euros > 0 for euros in pagos)
+                if not n:
+                    return
+            total = sum(pagos)
             self.hon_negro(total)
             self.dar_dinero(total, tr('Tus {n} territorios te pagan tributo').format(n=(n)) if n > 1 else tr("Tu territorio te paga tributo"))
 

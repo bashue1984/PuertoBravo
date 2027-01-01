@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "Al subir al autobús, tu vehículo vuelve al inventario.": "上公交车时，你的载具会自动收回物品栏。",
+    "Caída libre. Pulsa F otra vez para saltar del vehículo.": "正在自由落体。再按一次 F 跳出载具。",
+    "Descansas sin aterrizar. En caída libre no se puede dormir.": "无需降落就能休息。自由落体时无法睡觉。",
+    "Dormir en vuelo": "在飞行中睡觉",
+    "En vuelo": "飞行中",
+    "Saltas del vehículo en caída libre. Pulsa S para abrir un paracaídas si llevas uno.": "你跳出了正在下坠的载具。如果带了降落伞，按 S 开伞。",
+    "El autobús no puede recogerte ahora. Llama al aire libre en el presente, a pie, en vuelo personal estable o desde un vehículo de inventario que puedas guardar.": "公交车现在无法来接你。请在现代的户外呼叫。你可以步行、独自平稳飞行，或乘坐能收回物品栏的载具。",
+    "Puedes pedir este viaje gratis después de la fuga, incluso otro día. Al subir, terminas el vuelo personal o guardas tu vehículo de inventario. Si no puedes guardarlo, baja antes de llamar.": "越狱后可以随时申请免费乘车，改天也行。上车时会结束个人飞行，或将载具收回物品栏。若无法收起载具，请先下车再呼叫。",
+    "En la partida local, monta la tienda al aire libre en tierra firme, desde un vehículo con acceso a edificios o en vuelo personal estable. Aunque te busque la policía, puedes usar el váter, la ducha y el armario, y recoger la tienda. Si te buscan, solo puedes dormir en vuelo estable. No puedes guardar si te buscan o durante una misión. El armario viaja contigo y puedes conservarlo al empezar de nuevo.": "在本地游戏中，你可以在户外的坚实地面上、可进入建筑的载具中或独自平稳飞行时搭帐篷。被通缉时仍能使用厕所、淋浴和衣柜，也可以收起帐篷，但只能在平稳飞行时睡觉。被通缉或执行任务时无法保存。衣柜会跟着你走，重新开始游戏时可以保留。"
+  }
+}

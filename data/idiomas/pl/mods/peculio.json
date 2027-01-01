@@ -1,0 +1,20 @@
+{
+  "textos": {
+    "Dar dinero en mano a {n}": "Przekaż gotówkę. Odbiorca, {n}",
+    "Sale de tu bolsillo. Con {cantidad} en regalos podrá jubilarse si quiere.": "Pieniądze dajesz z własnej kieszeni. Po otrzymaniu w sumie {cantidad} w prezencie ta osoba może przejść na emeryturę, jeśli zechce.",
+    "Ingresar en el peculio de {n}": "Wpłać na konto więzienne. Odbiorca, {n}",
+    "Ingresar en tu peculio": "Wpłać na swoje konto więzienne",
+    "Elige efectivo o banco e indica el importe. El dinero queda en la cuenta de la prisión.": "Wybierz gotówkę lub konto bankowe i podaj kwotę. Pieniądze zostaną na koncie więziennym.",
+    "Revisa el saldo y el destinatario. No se ha transferido dinero.": "Sprawdź saldo i odbiorcę. Nie przekazano pieniędzy.",
+    "{n} recibe {importe} y te lo agradece. Confianza, {puntos} de 100.": "{n} otrzymuje {importe} i dziękuje ci. Zaufanie, {puntos} na 100.",
+    " Ya tiene suficiente para jubilarse cómodamente.": " Teraz wystarczy na dostatnią emeryturę.",
+    "Has ingresado {importe}.": "Wpłacono {importe}.",
+    " Peculio disponible, {saldo}.": " Dostępne środki na koncie więziennym, {saldo}.",
+    "{accion}. ¿Confirmas la entrega de {importe}?": "{accion}. Czy potwierdzasz przekazanie kwoty {importe}?",
+    "Confirmar la entrega": "Potwierdź przekazanie pieniędzy",
+    "Importe en euros": "Kwota w euro",
+    "Efectivo disponible, {saldo}": "Dostępna gotówka, {saldo}",
+    "Banco, {saldo}": "Saldo w banku, {saldo}",
+    "Regalos recibidos, {saldo}.": "Otrzymane prezenty, {saldo}."
+  }
+}

@@ -2,6 +2,7 @@ package org.puertobravo.mobile;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
@@ -31,6 +32,8 @@ abstract class Locucion {
     private static final int MAX_PENDIENTES = 12;
     private int desde, hasta;
     private final List<String> paquetes = new ArrayList<>();
+    private String preferido;
+    private Locucion respaldo;
     private int indice, reserva;
     private boolean ultimo, agotado, lista, otroIdioma, avisado;
     private Motor motor;
@@ -48,7 +51,8 @@ abstract class Locucion {
 
     private void reiniciar() {
         paquetes.clear();
-        paquetes.add(null); // Preferido del sistema.
+        if (preferido != null) paquetes.add(preferido);
+        if (respaldo == null) paquetes.add(null); // Motor del sistema tras fallar la elección principal.
         indice = 0;
         reserva = -1;
         ultimo = agotado = false;
@@ -56,11 +60,32 @@ abstract class Locucion {
 
     boolean disponible() { return lista; }
     boolean ocupada() { return mensaje != null && !agotado; }
+    boolean agotada() { return agotado; }
+    String motorActivo() { return lista ? paquetes.get(indice) : null; }
+
+    void configurarMotor(String paquete, Locucion principal) {
+        cerrar();
+        preferido = paquete;
+        respaldo = principal;
+        reiniciar();
+    }
+
+    // Permite explorar las voces de GPS o sucesos antes del primer aviso.
+    void preparar() {
+        if (motor == null && alarma == null && !agotado) conectar();
+    }
+
+    static String ruta(String principal, String canal, String sistema, Collection<String> disponibles) {
+        if (canal.isEmpty()) return null;
+        String base = principal.isEmpty() || !disponibles.contains(principal) ? sistema : principal;
+        String destino = canal.equals("*") ? sistema : canal;
+        return destino == null || destino.equals(base) || !disponibles.contains(destino) ? null : destino;
+    }
 
     // El plazo de una voz lenta debe cubrir todo el fragmento.
     int velocidad(Canal canal) { return 100; }
     static int velocidadValida(int porcentaje) {
-        return porcentaje >= 50 && porcentaje <= 300 ? porcentaje : 100;
+        return porcentaje >= 50 && porcentaje <= 1000 ? porcentaje : 100;
     }
 
     /** Deslizar, soltar y cambiar de rumbo no deben cortar un aviso a mitad de frase. */
@@ -89,8 +114,8 @@ abstract class Locucion {
     }
 
     void motores(Motor origen, String predeterminado, List<String> instalados) {
-        if (origen != motor || paquetes.get(0) != null) return;
-        paquetes.set(0, predeterminado);
+        if (origen != motor || paquetes.get(indice) != null || respaldo != null) return;
+        paquetes.set(indice, predeterminado);
         for (String paquete : instalados) {
             if (paquetes.size() >= 4) break;
             if (!paquetes.contains(paquete)) paquetes.add(paquete);
@@ -108,7 +133,8 @@ abstract class Locucion {
         } else {
             lista = true;
             this.otroIdioma = otroIdioma;
-            enviar();
+            if (mensaje == null) esperar(null, 0);
+            else enviar();
         }
     }
 
@@ -122,6 +148,14 @@ abstract class Locucion {
 
     private void fallo() {
         soltar();
+        if (respaldo != null) {
+            // No volver a pasar por el enrutador ni interrumpir una orden principal.
+            agotado = true;
+            if (mensaje != null) respaldo.encolar(mensaje.substring(desde), false, canal);
+            for (Frase f : pendientes) respaldo.encolar(f.texto, false, f.canal);
+            cambiarMensaje(null);
+            return;
+        }
         if (ultimo) {
             agotado = avisado = true;
             sinVoz.run();
@@ -174,6 +208,11 @@ abstract class Locucion {
     void decir(String texto, boolean interrumpir) { decir(texto, interrumpir, Canal.PRINCIPAL); }
 
     void decir(String texto, boolean interrumpir, Canal destino) {
+        if (agotado && respaldo != null) respaldo.encolar(texto, false, destino);
+        else encolar(texto, interrumpir, destino);
+    }
+
+    private void encolar(String texto, boolean interrumpir, Canal destino) {
         if (texto == null || texto.trim().isEmpty()) return;
         if (!interrumpir && mensaje != null) {
             // Al moverse caduca el rumbo anterior. Los demás avisos distintos conservan el orden.

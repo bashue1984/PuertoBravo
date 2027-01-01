@@ -1,0 +1,32 @@
+{
+  "textos": {
+    " Ha habido daños materiales.": " Houve danos materiais.",
+    "daños materiales durante un entrenamiento": "danos materiais durante um treino",
+    "«¡Te voy a meter un cohete por el culo!» ": "“Vou enfiar um foguete no teu rabo!” ",
+    "«¡Prueba mi pistola!» ": "“Prova o poder da minha pistola!” ",
+    "Te quedan cero puntos. Finges caer. «¿Estás bien? ¡Dime que respiras!» Saltas y gritas: «¡Bu! ¿Te asusté?»": "Seus pontos acabaram. Você finge cair. “Tudo bem? Me diz que você está respirando!” Você dá um salto e grita “Bu! Te assustei?”",
+    "{nombre} se queda sin puntos y finge caer. «¿Estás bien? ¡Dime que respiras!» Se levanta de un salto. «¡Bu! ¿Te asusté?»": "{nombre} fica sem pontos e finge cair. “Tudo bem? Me diz que você está respirando!” Num salto, já está de pé. “Bu! Te assustei?”",
+    " Entre risas, compartís comida y bebida.": " Entre risadas, vocês compartilham comida e bebida.",
+    " Se ríen y comparten comida y bebida.": " Os dois riem e compartilham comida e bebida.",
+    "Puntos de entrenamiento. {a}, {pa}. {b}, {pb}.": "Pontos de treino. {a}, {pa}. {b}, {pb}.",
+    "Cada uno empieza con 100 puntos. Puedes parar cuando quieras. Las armas hacen ruido y pueden dañar el entorno.": "Cada um começa com 100 pontos. Você pode parar quando quiser. As armas fazem barulho e podem danificar o que estiver por perto.",
+    "Entrenar o gastar una broma con {nombre}": "Treinar ou brincar com {nombre}",
+    "Acércate para entrenar.": "Chegue mais perto para treinar.",
+    "Fin del entrenamiento.": "Fim do treino.",
+    "Otro asalto": "Mais uma rodada",
+    "Empezar un combate amistoso": "Iniciar um combate amistoso",
+    "Elige a otro miembro del núcleo para el combate": "Escolha outro integrante do núcleo leal para o combate",
+    "No hay otro miembro cerca.": "Não há outro integrante por perto.",
+    "«¡Dame tu dinero o te vuelo la cabeza!» «¡Si no te gano antes! Lo mío es mío y lo tuyo también.»": "“Passa a grana ou eu estouro sua cabeça!” “Só se eu não te pegar primeiro! O que é meu é meu e o que é seu também.”",
+    "«¡Ríndete!» «¡Solo me rindo si invitas a comer!»": "“Renda-se!” “Só se você pagar o almoço!”",
+    "Solo si los dos queréis. La broma no supone un sí.": "Só se os dois quiserem. Entrar na brincadeira não significa aceitar o convite.",
+    "Terminar el entrenamiento": "Encerrar o treino",
+    "Amenaza de broma": "Ameaça de brincadeira",
+    "Fingís un atraco. Nadie pierde dinero ni lealtad.": "Vocês fingem um assalto. Ninguém perde dinheiro nem lealdade.",
+    "Reto de rendición": "Desafio de rendição",
+    "Pídele que se rinda de broma. Puede retarte a un combate.": "Peça que a pessoa se renda de brincadeira. Ela pode desafiar você para um combate.",
+    "Ver un combate entre dos amigos": "Assistir a um combate entre dois amigos",
+    "Combates amistosos con el núcleo leal": "Combates amistosos com o núcleo leal",
+    "Al atacar a un miembro del núcleo solo se pierden puntos de entrenamiento. Podéis bromear con J. Los testigos pueden denunciar disparos y daños. Si lo desactivas, seguís sin poder haceros daño.": "Ao atacar alguém do núcleo leal, vocês só perdem pontos de treino. Pressione J para brincar. Testemunhas podem denunciar tiros e danos materiais. Mesmo com a opção desativada, vocês não podem se machucar."
+  }
+}

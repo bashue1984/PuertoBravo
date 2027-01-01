@@ -1,11 +1,83 @@
 """Los interruptores locales consultan la misma titularidad y estado que la guía municipal."""
 from . import conservacion_urbana as CU, estado_redes as ER, espiritu_estado
 from . import menus_conservacion as MC, proveedores as P
+from . import incendios_persistentes as F, reparacion_inmuebles
 from .i18n import tr
 
 
 MAPA = {"blindaje_mapa": "blindaje", "renovables_mapa": "renovable"}
 LOCALES = (*MAPA, "blindaje_equipos", "internet_municipal")
+
+
+def _apagar_en_obras(p, mapa, claves):
+    """Solo el inmueble reparado y su acometida. Las llamas del campo siguen su curso."""
+    fuegos = getattr(p, "_world_fires", {})
+    exterior = fuegos.get(mapa)
+    mundo = p.mapas.get(mapa)
+    puntos = []
+    for k in claves:
+        if k in ER.SITIOS:
+            if mundo and (exterior or mapa == p.mundo.id and p.vc_fuegos):
+                puntos.append(ER.punto_mapa(mundo, k))
+            continue
+        l = p.lugares.get(k.removeprefix("edificio:"))
+        if not l or l.mapa != mapa:
+            continue
+        puntos.append((l.x, l.y))
+        interior = f"{mapa}::interior::{l.id}"
+        fuegos.pop(interior, None)
+        sala = getattr(p, "_combates_interiores", {}).get(interior)
+        if sala:
+            guardados = sala.get("fuegos", []) if isinstance(sala, dict) else sala.fuegos
+            for f in guardados:
+                if f.get("canal") is not None:
+                    f["canal"].parar()
+            guardados.clear()
+    for x, y in puntos:
+        F.apagar_zona(exterior, x, y, 3, float("inf"))
+    if mapa == p.mundo.id:
+        for f in list(p.vc_fuegos):
+            averia = f.get("averia_urbana")
+            if averia in claves or (not averia and not f.get("persistente") and
+                    any((x-f["x"])**2 + (y-f["y"])**2 <= 9 for x, y in puntos)):
+                p.vc_apagar(f)
+
+
+def _restaurar(p, zona, mapa=None):
+    d = zona.get("conservacion", {})
+    campos = ("estado", "causas", "emergencias", "caidas", "focos")
+    claves = {k for campo in campos for k in d.get(campo, {}) if not k.startswith("monte:")}
+    red = zona.get("red", {})
+    claves.update(red.get("averias", ()))
+    if claves:
+        if mapa:
+            _apagar_en_obras(p, mapa, claves)
+        for campo in campos:
+            if campo in d:
+                for k in claves:
+                    d[campo].pop(k, None)
+        if red.get("averias"):
+            red["averias"].clear()
+    riesgo = zona.get("ecologia", {}).get("riesgos", {})
+    corte = riesgo.get("corte") in ("agua", "luz", "ambos")
+    if not riesgo.get("reparado") and (corte or riesgo.get("danos")):
+        riesgo["reparado"] = True
+        return len(claves) + int(corte)
+    return len(claves)
+
+
+def reparar_todo(p):
+    """Reparación puntual, sin cambiar de mapa, comprarlo ni pagar turnos de trabajo."""
+    sala = getattr(p, "_combate_interior", None)
+    if sala and sala._contexto:
+        return sala.guardado(lambda: reparar_todo(p)) or 0
+    datos = ER.cuenta(p)
+    total = reparacion_inmuebles.reparar(p)
+    for clave, zona in datos.get("zonas", {}).items():
+        total += _restaurar(p, zona, clave.partition(":")[2])
+    for zona in datos.get("historicas", {}).values():
+        total += _restaurar(p, zona)
+    return total
 
 
 def guardado(p, ident):

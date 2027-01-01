@@ -1,0 +1,7 @@
+{
+  "textos": {
+    "Instala todas las mejoras compatibles del taller al nivel más alto en el vehículo que conduces. Sube al máximo la velocidad, la aceleración, la frenada y la resistencia de base. Recarga el nitro y conserva tu claxon. Los barcos reciben las mejoras del astillero.": "Устанавливает на транспорт, которым ты управляешь, все совместимые улучшения мастерской высшего уровня. Повышает до предела максимальную скорость, ускорение, эффективность торможения и базовую прочность. Пополняет запас нитро и сохраняет выбранный звуковой сигнал. Лодки получают улучшения верфи.",
+    "Mejora al máximo todos tus vehículos, incluidos los del inventario, aunque los hayas prestado. Además de las mejoras del taller, sube al máximo la velocidad, la aceleración, la frenada y la resistencia de base. Conservas el claxon de cada vehículo. Los barcos reciben las mejoras del astillero.": "Полностью улучшает весь твой транспорт, включая технику из инвентаря, даже если ты дал кому-то ею попользоваться. Помимо улучшений мастерской, повышает до предела максимальную скорость, ускорение, эффективность торможения и базовую прочность. Звуковые сигналы остаются прежними. Лодки получают улучшения верфи.",
+    "{n} vehículos tuyos llevan ahora todas las mejoras al máximo. Se incluyen los del inventario, aunque los hayas prestado. Los cambios se guardan con la partida.": "Число полностью улучшенных транспортных средств — {n}. Сюда входит техника из инвентаря, даже если ты дал кому-то ею попользоваться. Изменения сохраняются вместе с игрой."
+  }
+}

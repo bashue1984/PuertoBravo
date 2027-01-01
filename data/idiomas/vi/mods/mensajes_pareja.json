@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "{n}, tu esposa": "{n}, vợ bạn",
+    "{n}, tu esposo": "{n}, chồng bạn",
+    "{n}, tu cónyuge": "{n}, người bạn đời của bạn",
+    "Un mensaje de {remitente}: «Dime que no eres tú lo de las noticias. Me estás asustando».": "Tin nhắn từ {remitente}: “Nói đi, người trên bản tin không phải là bạn. Bạn làm mình sợ đấy.”",
+    "Hay un mensaje más reciente.": "Đã có tin nhắn mới hơn.",
+    "Habéis hablado de las noticias.": "Hai người đã nói chuyện về bản tin.",
+    "Le cuentas a {n} lo que pasó. «Me preocupé al ver las noticias. Me alegra saber que estás a salvo».": "Bạn kể lại chuyện đã xảy ra. {n} đáp: “Mình lo lắm khi xem bản tin. Mừng là bạn vẫn an toàn.”",
+    "Hablad de lo que salió en las noticias. El aviso quedará contestado.": "Nói chuyện về những gì đã lên bản tin. Tin nhắn sẽ được đánh dấu là đã trả lời.",
+    "Decir que estás a salvo": "Nói rằng bạn vẫn an toàn",
+    "Hablar de tu mensaje sobre las noticias": "Nói chuyện về tin nhắn liên quan đến bản tin"
+  }
+}

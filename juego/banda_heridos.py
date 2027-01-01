@@ -136,6 +136,10 @@ class Heridos(Subsistema):
         if not self.noqueado(a):
             return False
         p = self.p
+        if not a.muerto and NE.compartido(p, a, "invencible"):
+            a.salud = max(a.salud, p.salud_max_aliado(a))
+            a.noqueado = 0.
+            return False
         levanta = float(getattr(a, "salud_max", 0) or 95.0) * AJ("levanta_pct") / 100.0
         if a.salud >= levanta:                                   # le han curado con un botiquín
             a.noqueado = 0.0
@@ -154,6 +158,11 @@ class Heridos(Subsistema):
 
 def opciones(lista_p, si_no):
     return [
+        si_no("fuego_amigo", tr("Fuego amigo: puedes herir a tu perro, a tus guardaespaldas y a tu banda"),
+              tr("Con sí, que es lo realista, tus balas y tus explosivos les hacen daño: el perro te coge miedo hasta que hagáis las paces, y tu gente aguanta dos avisos antes de volverse contra ti. "
+              "Con no, no se les puede apuntar ni herir, ni por accidente.")),
+        si_no("entrenamiento_nucleo", tr("Combates amistosos con el núcleo leal"),
+              tr("Al atacar a un miembro del núcleo solo se pierden puntos de entrenamiento. Podéis bromear con J. Los testigos pueden denunciar disparos y daños. Si lo desactivas, seguís sin poder haceros daño.")),
         lista_p("banda_heridos", tr("Los tuyos reciben en los tiroteos"),
                 {"noqueados": tr("noqueados"), "realista": tr("realista"), "no": tr("no")},
                 tr("Tus guardaespaldas y los de tu banda también pueden recibir disparos de los enemigos: a veces van a por ellos en lugar de a por ti, "

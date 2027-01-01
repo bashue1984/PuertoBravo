@@ -1,0 +1,23 @@
+{
+  "textos": {
+    "Armas de Frente Sonoro": "Оружие из Frente Sonoro",
+    "A distancia": "Дальний бой",
+    "Fuego y explosivos": "Огонь и взрывчатка",
+    "Productos de limpieza": "Чистящие средства",
+    "Vigilancia": "Слежка",
+    "No tienes equipo de esta categoría.": "У вас нет снаряжения этой категории.",
+    "Vuelve con Escape.": "Нажмите Escape, чтобы вернуться.",
+    "Ordenadas de menor a mayor daño. Intro abre el grupo. F1 describe cada arma.": "Оружие упорядочено по возрастанию урона. Enter открывает группу. F1 даёт описание каждого оружия.",
+    "Intro abre una categoría. F1 describe cada opción.": "Enter открывает категорию. F1 даёт описание каждого пункта.",
+    "Abre las armas de Frente Sonoro por tipo y daño, el equipo de campaña y los puestos.": "Оружие из Frente Sonoro по типу и урону, полевое снаряжение и огневые позиции.",
+    "Hechizos": "Заклинания",
+    "Combate sin armas": "Бой без оружия",
+    "Armas de fuego": "Огнестрельное оружие",
+    "Explosivos": "Взрывчатка",
+    "Equipo de campaña": "Полевое снаряжение",
+    "Puestos fijos": "Стационарные огневые точки",
+    "Armamento de este vehículo": "Вооружение этого транспорта",
+    "En este momento no tienes hechizos disponibles.": "Сейчас у вас нет доступных заклинаний.",
+    "Abre la lista de hechizos disponibles. Intro prepara uno. F1 explica su efecto y su coste.": "Открывает список доступных заклинаний. Enter подготавливает заклинание. F1 объясняет действие и стоимость."
+  }
+}

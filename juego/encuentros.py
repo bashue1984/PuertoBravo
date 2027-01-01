@@ -1243,7 +1243,7 @@ def _con_conocido(p, q, l):
         c["amistad"] = min(100, int(c.get("amistad", 0)) + AJ.entero("conocido_amistad"))
         c["ultimo"] = p.dia
     p.son("cita", cat="interfaz", vol=0.6)
-    p.decir(AJ.frase("frases_conocido", n=nombre) + " " + p.rumor())
+    p.decir(AJ.frase("frases_conocido", n=nombre) + " " + p.rumor(nucleo=bool(CV.del_nucleo(p, c))))
 
 
 # ====================================================================== confianza

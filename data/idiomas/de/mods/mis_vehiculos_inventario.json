@@ -1,0 +1,11 @@
+{
+  "textos": {
+    "Vehículo del inventario. Lo estás conduciendo": "Fahrzeug aus dem Inventar. Du fährst es gerade",
+    "Vehículo del inventario en servicio": "Inventarfahrzeug im Einsatz",
+    "Vehículo del inventario prestado a {persona}": "Inventarfahrzeug an {persona} verliehen",
+    "Guardado en el inventario": "Im Inventar verstaut",
+    "Cierra el móvil. Pulsa I, abre Vehículos y pulsa Intro para conducir uno disponible o recuperar uno prestado.": "Schließe das Handy. Drücke I, öffne Fahrzeuge und drücke die Eingabetaste, um ein verfügbares Fahrzeug zu fahren oder ein verliehenes zurückzuholen.",
+    "Al bajar, este vehículo vuelve al inventario.": "Beim Aussteigen kehrt dieses Fahrzeug ins Inventar zurück.",
+    ". Vehículos del inventario, {n}": ". Fahrzeuge im Inventar, {n}"
+  }
+}

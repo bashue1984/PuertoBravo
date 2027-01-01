@@ -119,8 +119,17 @@ class MisVehiculos:
         self.chofer = None
 
     # ------------------------------------------------------------------ cuáles son tuyos
+    def registrado_en_calle(self, v):
+        """Solo las unidades que ocupan plaza fuera del inventario llevan número de calle."""
+        return bool(getattr(v, "mio", False)) and not getattr(v, "vehiculo_inventario", None)
+
     def es_mio(self, v):
-        return v is not None and bool(getattr(v, "mio", False))
+        """Tanto la calle como el inventario dan la propiedad, pero nunca por coincidencia de modelo."""
+        modelo = getattr(v, "vehiculo_inventario", None)
+        if not modelo:
+            return self.registrado_en_calle(v)
+        flota = getattr(getattr(self.j, "flota_portatil", None), "unidades", None)
+        return not self.en_servidor and isinstance(flota, dict) and modelo in flota
 
     def vehiculo_tuyo_cerca(self, radio=None, lejos=400):
         """El vehículo tuyo, o del que te has bajado, o el que te ha traído tu chófer, más cercano y aparcado en esta
@@ -144,7 +153,8 @@ class MisVehiculos:
         """¿Se puede quedar el jugador con este vehículo? No los de una misión o de la banda, ni uno prestado o alquilado, ni los
         barcos (van por su lado)."""
         return (v is not None and not v.muerto and not v.tag and not getattr(v, "alquilado", False)
-                and not getattr(v, "vehiculo_inventario", None) and not v.modelo.get("barco") and self.mundo.tipo != "mar")
+                and not getattr(v, "vehiculo_inventario", None) and not getattr(v, "_prestamo_nucleo", None)
+                and (getattr(v, "_regalo_nucleo", False) or not v.modelo.get("barco") and self.mundo.tipo != "mar"))
 
     def hacer_mio(self, v, callar=False):
         """Desde ahora este vehículo es tuyo: no desaparece, se guarda con la partida y sale en Mis vehículos."""
@@ -164,7 +174,7 @@ class MisVehiculos:
 
     def mis_vivos(self):
         """Tus vehículos que están en la calle de esta localidad (también el que llevas)."""
-        return sorted((v for v in self.vehiculos if self.es_mio(v) and not v.muerto and not getattr(v, "siniestro", False)), key=lambda v: getattr(v, "mio_n", 0))
+        return sorted((v for v in self.vehiculos if self.registrado_en_calle(v) and not v.muerto and not getattr(v, "siniestro", False)), key=lambda v: getattr(v, "mio_n", 0))
 
     def mis_en_calle(self):
         """Cuántos vehículos tuyos hay fuera de los garajes, en todas las localidades."""
@@ -633,7 +643,7 @@ class MisVehiculos:
         """Tras reintentar: dónde están tus vehículos, en una frase, para que no parezca que falta ninguno."""
         if getattr(self, "en_servidor", False):
             return ""
-        calle = self.mis_en_calle() - (1 if self.es_mio(self.tu_vehiculo(60)) else 0)
+        calle = self.mis_en_calle() - (1 if self.registrado_en_calle(self.tu_vehiculo(60)) else 0)
         garaje = self.mis_en_garajes()
         if calle <= 0 and garaje <= 0:
             return ""
@@ -649,7 +659,7 @@ class MisVehiculos:
         if getattr(self, "en_servidor", False):
             n = len(self.sv_mis_vehiculos()) - (1 if menos is not None else 0)
         else:
-            n = self.mis_en_calle() - (1 if menos is not None and self.es_mio(menos) else 0) - (1 if self.es_mio(self.j.veh) else 0)
+            n = self.mis_en_calle() - (1 if menos is not None and self.registrado_en_calle(menos) else 0) - (1 if self.registrado_en_calle(self.j.veh) else 0)
         n += self.mis_en_garajes()
         if n <= 0:
             return ""
@@ -786,7 +796,7 @@ class MisVehiculos:
 
     def mandar_al_garaje(self, cosa, casa, cobrar=True):
         """Tu mecánico se lleva a un garaje tuyo un vehículo de la calle. True si se lo ha llevado."""
-        if getattr(cosa, "vehiculo_inventario", None):
+        if getattr(cosa, "vehiculo_inventario", None) or getattr(cosa, "_prestamo_nucleo", None):
             self.app.son("error")
             self.decir(self.motivo_ajeno(cosa), True)
             return False
@@ -829,6 +839,8 @@ class MisVehiculos:
 
     def motivo_ajeno(self, v):
         """Por qué no se puede guardar, vender ni mejorar un vehículo que no puede ser tuyo."""
+        if getattr(v, "_prestamo_nucleo", None):
+            return tr("Ese vehículo pertenece a alguien de tu núcleo. No puedes tomar sus pertenencias.")
         if getattr(v, "vehiculo_inventario", None):
             return tr("Este vehículo está protegido. Solo se puede guardar en el inventario.")
         if v.tag == "banda":
@@ -1211,11 +1223,21 @@ def vehiculos_de_trabajo(p):
     return vistos
 
 
-def lista_mis_vehiculos(p):
+def _inventario_movil(p):
+    """Lectura sin recuperar préstamos ni crear fichas. Los garajes y la calle llevan otras cuentas."""
+    from . import vehicle_conversion
+    flota = getattr(getattr(p.j, "flota_portatil", None), "unidades", None)
+    if not isinstance(flota, dict) or not flota or not vehicle_conversion.local(p):
+        return {}
+    return {k: f for k, f in flota.items() if k in p.modelos and isinstance(f, dict) and f.get("modelo") == k}
+
+
+def lista_mis_vehiculos(p, *, incluir_inventario=False):
     """Todos tus vehículos, como fichas para el menú: [{"texto", "tipo", ...}]. Tipos: llevas, calle, lejos, garaje, ultimo, servidor,
     y trabajo: el del turno, como el coche patrulla, que no es tuyo pero conviene saber dónde está (foro, 1.8.5)."""
     j = p.j
     fichas = []
+    inventario = _inventario_movil(p) if incluir_inventario else {}
 
     def ficha_v(v, tipo, donde, **kw):
         fichas.append(dict(kw, tipo=tipo, veh=v, nombre=v.nombre,
@@ -1252,7 +1274,10 @@ def lista_mis_vehiculos(p):
                 ficha_d(d, "servidor", tr('En la calle, en {v}').format(v=(mapa.nombre if mapa else tr('otra localidad'))))
     else:
         v = j.veh
-        if v is not None and not v.tag and not v.modelo.get("barco") and not getattr(v, "de_trabajo", False):
+        actual = getattr(v, "vehiculo_inventario", None)
+        if actual in inventario:
+            ficha_v(v, "llevas", tr("Vehículo del inventario. Lo estás conduciendo"), inventario=True)
+        elif v is not None and not v.tag and not v.modelo.get("barco") and not getattr(v, "de_trabajo", False):
             ficha_v(v, "llevas", tr("Vas en él") + ("" if p.es_mio(v) else tr(", pero todavía no está a tu nombre")))
         for o in p.mis_vivos():
             if o is not v:
@@ -1262,9 +1287,26 @@ def lista_mis_vehiculos(p):
                 mapa = p.mapas.get(d.get("mapa"))
                 ficha_d(d, "lejos", tr('En la calle, en {v}: {v2}').format(v=(mapa.nombre if mapa else tr('otra localidad')), v2=(d.get('donde') or tr('donde lo dejaste'))))
         u = p.tu_vehiculo()
-        if u is not None and not p.es_mio(u) and not getattr(u, "de_trabajo", False):
+        if u is not None and not p.es_mio(u) and not getattr(u, "de_trabajo", False) and getattr(u, "vehiculo_inventario", None) not in inventario:
             ficha_v(u, "ultimo", en_calle(u) + tr(". Es el último que has usado y no está a tu nombre: si coges otro, se pierde"))
+        if inventario:
+            from . import vehiculos_inventario
+            for modelo, f in sorted(inventario.items(), key=lambda par: str(par[1].get("nombre") or par[0]).casefold()):
+                if modelo == actual:
+                    continue
+                nombre = nombre_completo(p, f.get("nombre"), modelo)
+                prestamo = f.get("prestamo")
+                if vehiculos_inventario.activo(p, modelo):
+                    estado = tr("Vehículo del inventario en servicio")
+                elif prestamo:
+                    persona = prestamo.get("nombre") if isinstance(prestamo, dict) else None
+                    estado = tr("Vehículo del inventario prestado a {persona}").format(persona=persona or tr("tu pareja"))
+                else:
+                    estado = tr("Guardado en el inventario")
+                fichas.append(dict(nombre=nombre, tipo="inventario", texto=f"{nombre}. {estado}."))
     for w in vehiculos_de_trabajo(p):
+        if getattr(w, "vehiculo_inventario", None) in inventario:
+            continue
         if w is j.veh:
             ficha_v(w, "trabajo", tr("Vehículo del trabajo, no es tuyo. Vas en él"))
         else:
@@ -1431,7 +1473,7 @@ def menu_mis_vehiculos(p):
                     m.refrescar(False)
             if tipo == "hangar":
                 ops.append(Opcion(tr("Marcar en el GPS el campo donde está"), gps_hangar, ayuda=tr("El GPS te lleva hasta el helipuerto, el aeropuerto o el aeródromo. Allí, en el hangar, la sacas a la pista.")))
-            if aerea and tipo in ("calle", "lejos", "ultimo", "llevas") and not servidor:
+            if aerea and tipo in ("calle", "lejos", "ultimo", "llevas") and not servidor and not f.get("inventario"):
                 ops.append(Opcion(tr('Mandarla a un hangar: {precio} euros').format(precio=(p.precio('mandar_hangar', 250))), al_hangar,
                                   ayuda=tr("Un piloto de la casa se la lleva a una plaza de hangar tuya, esté donde esté la aeronave. Una aeronave no se trae a la puerta: se va a buscar al campo.")))
             if aerea and v is not None and tipo in ("calle", "ultimo", "llevas") and not servidor and p.vuelo_con_combustible() and float(getattr(v, "queroseno", 100.0)) < 50:
@@ -1451,10 +1493,10 @@ def menu_mis_vehiculos(p):
             if tipo == "garaje" and j.banda and not servidor:
                 ops.append(Opcion(tr('Que venga un chófer de tu banda con él: {precio} euros').format(precio=(p.precio('chofer', 80))), chofer,
                                   ayuda=tr("Alguien de tu banda lo saca del garaje, viene a recogerte y conduce él hasta donde marques en el GPS.")))
-            if tipo in ("calle", "lejos", "ultimo", "llevas") and not servidor and not aerea:
+            if tipo in ("calle", "lejos", "ultimo", "llevas") and not servidor and not aerea and not f.get("inventario"):
                 ops.append(Opcion(tr('Mandarlo a un garaje: {precio} euros').format(precio=(p.precio('mandar_vehiculo', 100))), al_garaje,
                                   ayuda=tr("Tu mecánico se lo lleva al garaje de la casa que elijas, esté donde esté el vehículo.")))
-            if tipo == "ultimo" or (tipo == "llevas" and not servidor and not p.es_mio(v)):
+            if tipo == "ultimo" or (tipo == "llevas" and not servidor and not f.get("inventario") and not p.es_mio(v)):
                 ops.append(Opcion(tr("Ponerlo a tu nombre"), quedar, ayuda=tr("Desde ese momento es tuyo: no desaparece al alejarte ni al coger otro, y se guarda con la partida.")))
             if tipo != "trabajo" and (not servidor or tipo in ("llevas", "garaje", "hangar")):
                 ops.append(Opcion(tr("Cambiarle el nombre"), renombrar, ayuda=tr("El juego dirá ese nombre al subir, al localizarlo y en las listas.")))
@@ -1487,9 +1529,20 @@ def menu_mis_vehiculos(p):
                     "Intro abre la opción de marcarlo en el GPS, para volver a él, por ejemplo, después de una persecución a pie.")
 
     def ops():
-        fichas = lista_mis_vehiculos(p)
-        lista = [Opcion(f["texto"], acciones(f), ayuda=(AY_TRABAJO if f["tipo"] == "trabajo" else
-                                                        tr("Intro abre lo que puedes hacer con él: marcarlo en el GPS, que te lo traigan, mandarlo a un garaje o cambiarle el nombre."))) for f in fichas]
+        fichas = lista_mis_vehiculos(p, incluir_inventario=True)
+        lista = []
+        guia = tr("Cierra el móvil. Pulsa I, abre Vehículos y pulsa Intro para conducir uno disponible o recuperar uno prestado.")
+        for f in fichas:
+            if f["tipo"] == "inventario":
+                lista.append(Opcion(f["texto"], lambda: app.decir(guia, True), ayuda=guia))
+                continue
+            if f.get("inventario"):
+                ayuda = tr("Al bajar, este vehículo vuelve al inventario.")
+            elif f["tipo"] == "trabajo":
+                ayuda = AY_TRABAJO
+            else:
+                ayuda = tr("Intro abre lo que puedes hacer con él: marcarlo en el GPS, que te lo traigan, mandarlo a un garaje o cambiarle el nombre.")
+            lista.append(Opcion(f["texto"], acciones(f), ayuda=ayuda))
         lista += pasaje.opciones_mando(p)
         lista += __import__("juego.robo_vehiculos", fromlist=["x"]).opciones_lista(p, lambda: m)      # los que te han robado: denunciarlos o buscarlos (1.8.4)
         if not lista:
@@ -1509,7 +1562,9 @@ def menu_mis_vehiculos(p):
         if servidor:
             return tr('Mis vehículos: {len} en la calle del servidor y {mis_en_garajes} en garajes').format(len=(len(p.sv_mis_vehiculos())), mis_en_garajes=(p.mis_en_garajes()))
         naves = len(p.hangares_naves())
-        return tr('Mis vehículos: {mis_en_calle} en la calle, de {tope}, y {mis_en_garajes} en garajes').format(mis_en_calle=(p.mis_en_calle()), tope=(tope()), mis_en_garajes=(p.mis_en_garajes())) + (tr(', y {naves} en hangares').format(naves=(naves)) if naves else "")
+        titulo = tr('Mis vehículos: {mis_en_calle} en la calle, de {tope}, y {mis_en_garajes} en garajes').format(mis_en_calle=(p.mis_en_calle()), tope=(tope()), mis_en_garajes=(p.mis_en_garajes())) + (tr(', y {naves} en hangares').format(naves=(naves)) if naves else "")
+        n = len(_inventario_movil(p))
+        return titulo + (tr(". Vehículos del inventario, {n}").format(n=n) if n else "")
     m = Menu(app, titulo, ops, intro=tr("Intro sobre un vehículo abre lo que puedes hacer con él"))
     app.abrir(m)
 

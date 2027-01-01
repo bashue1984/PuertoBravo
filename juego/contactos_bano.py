@@ -1,5 +1,5 @@
 """Desde el baño puedes preguntar por una visita o concertar una cita, sin mover a nadie."""
-from . import servicios_calle
+from . import servicios_calle, listin_nucleo, amistades
 from . import contactos_vivos as CV, encuentros, familia_cuidados, familia_origen, identidad_prision
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -136,10 +136,14 @@ def opciones(p, vigente):
                             encuentros.menu_quedar(p, pers)
                         else:
                             encuentros.menu_quedar_conocido(p, k)
-                elif k is None:
-                    _llamar(p, pers)
                 else:
-                    app.decir(p.llamar_conocido(k), True)
+                    miembro = amistades.miembro_nucleo(p, pid) if k is None else CV.del_nucleo(p, k)
+                    if CV.disponible_nucleo(p, miembro) and not (k and k.get("familia_id")):
+                        listin_nucleo.accion(p, miembro, lambda: detalle)()
+                    elif k is None:
+                        _llamar(p, pers)
+                    else:
+                        app.decir(p.llamar_conocido(k), True)
 
             if app.pila[-2:] != [padre, agenda] or not actual():
                 return
@@ -157,9 +161,22 @@ def opciones(p, vigente):
             app.abrir(detalle)
 
         def filas():
-            ops = [Opcion(n, lambda n=n, pid=pid, k=k: ficha(n, pid, k),
-                          ayuda=tr("Abre las opciones de este contacto."))
-                   for n, pid, k in _agenda(p)]
+            ops, vistos = [], set()
+            for n, pid, k in _agenda(p):
+                miembro = amistades.miembro_nucleo(p, pid) if k is None else CV.del_nucleo(p, k)
+                if CV.disponible_nucleo(p, miembro):
+                    if miembro["id"] in vistos:
+                        continue
+                    vistos.add(miembro["id"])
+                    if pid and p.sis.amistades.es_conyuge(pid):
+                        n = listin_nucleo.etiqueta(p, miembro)
+                ops.append(Opcion(n, lambda n=n, pid=pid, k=k: ficha(n, pid, k),
+                                  ayuda=tr("Abre las opciones de este contacto.")))
+            for miembro, _ in CV.agenda(p):
+                if miembro and miembro["id"] not in vistos:
+                    llamar = listin_nucleo.accion(p, miembro, lambda: agenda)
+                    ops.append(Opcion(listin_nucleo.etiqueta(p, miembro), lambda f=llamar: actual() and f(),
+                                      ayuda=tr("Llamarle por teléfono")))
             return ops or [Opcion(tr("No hay contactos disponibles."), ayuda=tr("Volver"), accion=lambda: app.cerrar(agenda))]
 
         agenda = Menu(app, titulo, filas)

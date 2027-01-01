@@ -1,0 +1,11 @@
+{
+  "textos": {
+    "Vehículo del inventario. Lo estás conduciendo": "Транспорт из инвентаря. Ты за рулём",
+    "Vehículo del inventario en servicio": "Транспорт из инвентаря на службе",
+    "Vehículo del inventario prestado a {persona}": "Транспорт из инвентаря. Им временно пользуется {persona}",
+    "Guardado en el inventario": "В инвентаре",
+    "Cierra el móvil. Pulsa I, abre Vehículos y pulsa Intro para conducir uno disponible o recuperar uno prestado.": "Закрой телефон. Нажми I, открой раздел «Транспорт» и нажми Enter, чтобы сесть за руль или вернуть одолженный транспорт.",
+    "Al bajar, este vehículo vuelve al inventario.": "Когда ты выйдешь, транспорт вернётся в инвентарь.",
+    ". Vehículos del inventario, {n}": ". Транспорт в инвентаре, {n}"
+  }
+}

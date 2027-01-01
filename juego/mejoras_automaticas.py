@@ -2,6 +2,7 @@
 import time
 
 from . import almacenes_locales as AL, espiritu_estado as E, locales
+from . import conservacion_urbana as CU, posesion_estado
 from . import negocio_legalidad as NL, pacifismo, premisas_identidad as PI
 from .formato import euros
 from .i18n import tr
@@ -84,6 +85,44 @@ def _propios(p):
             yield l, e
 
 
+def _personal(p):
+    """Completa la plantilla real una sola vez por negocio, antes de pagar los bonos."""
+    if posesion_estado.activa(p):
+        return
+    contrataciones = 0
+    for l, _ in _propios(p):
+        local = p.j.locales.get(l.id, {})
+        propio = local.get("modo") == "propio"
+        if local.get("modo") == "tributo":
+            continue
+        # Un mostrador comprado comparte nómina con la empresa. Un local tomado
+        # y llevado en persona tiene su propio límite, independiente del nivel.
+        e = local if propio else p.j.empresa.get(l.id)
+        tope = locales.AJ.entero("empleados_max") if propio else p.hon_max_empleados(e or {"nivel": 1})
+        nombres = len(p.j.negocios_vida.plantilla.get(l.id, ()))
+        if e and e.get("encargado") and nombres >= e.get("emp", 0) >= tope:
+            continue  # No consultar permisos ni recalcular precios para plantillas ya completas.
+        if (p.sis.herencias_hogares.ajena(l.id) or p.sis.licitaciones.precintado(l)
+                or not CU.abierto(p, CU.edif(l.id)) or pacifismo.activo(p) and NL.criminal(p, l)):
+            continue
+        if e is None:
+            e = p.hon_emp(l)
+        faltan = max(0, tope - int(e.get("emp", 0)))
+        if faltan:
+            e["emp"] = tope
+            contrataciones += faltan
+        if not e.get("encargado"):
+            if e.get("antiguo_propietario") or e.get("dueno_encargado"):
+                e["encargado"] = True
+            elif propio or not p.sis.banda_negocios.lleva(l):
+                e["encargado"] = True
+                contrataciones += 1
+        if nombres < e.get("emp", 0):
+            p.sis.negocios.plantilla(l)
+    if contrataciones:
+        p.decir(tr("Contratas solo a {n} personas para tus negocios.").format(n=contrataciones))
+
+
 def _subir(p, l, local):
     if local is None:
         e = p.hon_emp(l)
@@ -112,7 +151,9 @@ def actualizar(p, *, forzar=False):
         return
     niveles = p.truco("mejoras_automaticas")
     opciones = (p.truco("seguridad_automatica"), p.truco("bonos_automaticos"), p.truco("alquiler_automatico"))
-    if not niveles and not any(opciones):
+    personal = p.truco("personal_automatico")
+    if not niveles and not personal and not any(opciones):
+        p._estado_titular = None
         return
     if p.transicion or p.en_servidor or not E.puede_actuar(p) or p.j.salud <= 0:
         p._firma_mejoras = None
@@ -123,11 +164,13 @@ def actualizar(p, *, forzar=False):
         p._firma_mejoras = None
     elif niveles:
         _niveles(p, forzar)
-    if any(opciones) and E.local(p):
-        _gestionar(p, opciones, deuda, forzar)
+    if any(opciones) and not E.local(p):
+        opciones = (False, False, False)
+    if personal or any(opciones):
+        _gestionar(p, opciones, deuda, forzar, personal)
 
 
-def _gestionar(p, opciones, deuda, forzar):
+def _gestionar(p, opciones, deuda, forzar, personal):
     """Agrupa los cambios de una acción. No repasa el catálogo en cada fotograma."""
     # Los registros de propiedad se inicializan después del catálogo de trucos.
     from . import alquiler_titular, bonos_titular, seguridad_titular
@@ -136,13 +179,15 @@ def _gestionar(p, opciones, deuda, forzar):
     j = p.j
 
     def estado():
-        return (id(j), p.dia, opciones, deuda, j.dinero, len(j.propiedades), len(j.locales),
+        return (id(j), p.dia, opciones, personal, deuda, j.dinero, len(j.propiedades), len(j.locales),
                 len(j.seguridad.contratos), len(j.alquiladas))
 
     ahora = time.monotonic()
     if (not forzar and getattr(p, "_estado_titular", None) == estado()
             and ahora < getattr(p, "_revision_titular", 0)):
         return
+    if personal:
+        _personal(p)
     antes = j.dinero
     s = seguridad_titular.asegurar(p) if seguridad and not deuda else 0
     b = bonos_titular.bonos(p) if bonos and not deuda else 0
@@ -172,6 +217,7 @@ def _niveles(p, forzar):
         pendientes = siguientes
     p._firma_mejoras = _firma(p)
     if cambios:
+        p._estado_titular = None  # El nivel nuevo puede abrir puestos aunque solo se haya usado la caja.
         p.son("mision_ok", cat="interfaz")
         for nombre, nivel in cambios.values():
             p.decir(tr("Con lo ganado, {nombre} sube al nivel {nivel}.").format(nombre=nombre, nivel=nivel))

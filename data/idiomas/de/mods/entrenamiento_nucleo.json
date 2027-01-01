@@ -1,0 +1,32 @@
+{
+  "textos": {
+    " Ha habido daños materiales.": " Es gab Sachschaden.",
+    "daños materiales durante un entrenamiento": "Sachbeschädigung beim Sparring",
+    "«¡Te voy a meter un cohete por el culo!» ": "„Gleich kriegst du eine Rakete in den Arsch!“ ",
+    "«¡Prueba mi pistola!» ": "„Schluck Blei!“ ",
+    "Te quedan cero puntos. Finges caer. «¿Estás bien? ¡Dime que respiras!» Saltas y gritas: «¡Bu! ¿Te asusté?»": "Du hast keine Punkte mehr und lässt dich zum Schein fallen. „Alles in Ordnung? Bitte sag mir, dass du noch atmest!“ Du springst auf und rufst „Buh! Na, erschrocken?“",
+    "{nombre} se queda sin puntos y finge caer. «¿Estás bien? ¡Dime que respiras!» Se levanta de un salto. «¡Bu! ¿Te asusté?»": "{nombre} hat keine Punkte mehr und lässt sich zum Schein fallen. „Alles in Ordnung? Bitte sag mir, dass du noch atmest!“ Mit einem Satz geht’s wieder hoch. „Buh! Na, erschrocken?“",
+    " Entre risas, compartís comida y bebida.": " Ihr lacht zusammen und teilt euch etwas zu essen und zu trinken.",
+    " Se ríen y comparten comida y bebida.": " Die beiden lachen und teilen sich etwas zu essen und zu trinken.",
+    "Puntos de entrenamiento. {a}, {pa}. {b}, {pb}.": "Sparringspunkte. {a}, {pa}. {b}, {pb}.",
+    "Cada uno empieza con 100 puntos. Puedes parar cuando quieras. Las armas hacen ruido y pueden dañar el entorno.": "Ihr startet mit je 100 Punkten. Du kannst jederzeit aufhören. Waffen machen Lärm und können in der Nähe Sachschäden verursachen.",
+    "Entrenar o gastar una broma con {nombre}": "Mit {nombre} trainieren oder herumalbern",
+    "Acércate para entrenar.": "Komm zum Training näher.",
+    "Fin del entrenamiento.": "Das Training ist beendet.",
+    "Otro asalto": "Noch eine Runde",
+    "Empezar un combate amistoso": "Sparring beginnen",
+    "Elige a otro miembro del núcleo para el combate": "Wähle ein weiteres Mitglied deines engsten Kreises für das Sparring",
+    "No hay otro miembro cerca.": "Kein weiteres Mitglied in der Nähe.",
+    "«¡Dame tu dinero o te vuelo la cabeza!» «¡Si no te gano antes! Lo mío es mío y lo tuyo también.»": "„Gib mir dein Geld oder ich puste dir den Kopf weg!“ „Nicht, wenn ich schneller bin! Was mir gehört, gehört mir und was dir gehört, auch.“",
+    "«¡Ríndete!» «¡Solo me rindo si invitas a comer!»": "„Ergib dich!“ „Nur wenn du mich zum Essen einlädst!“",
+    "Solo si los dos queréis. La broma no supone un sí.": "Nur wenn ihr beide das wollt. Ein Scherz ist keine Einwilligung.",
+    "Terminar el entrenamiento": "Sparring beenden",
+    "Amenaza de broma": "Zum Spaß drohen",
+    "Fingís un atraco. Nadie pierde dinero ni lealtad.": "Ihr spielt einen Überfall nach. Niemand verliert Geld oder Loyalität.",
+    "Reto de rendición": "Zur Aufgabe auffordern",
+    "Pídele que se rinda de broma. Puede retarte a un combate.": "Fordere dein Gegenüber zum Spaß auf, sich zu ergeben. Vielleicht folgt eine Herausforderung zum Sparring.",
+    "Ver un combate entre dos amigos": "Zwei Freunden beim Sparring zusehen",
+    "Combates amistosos con el núcleo leal": "Sparring mit deinem engsten Kreis",
+    "Al atacar a un miembro del núcleo solo se pierden puntos de entrenamiento. Podéis bromear con J. Los testigos pueden denunciar disparos y daños. Si lo desactivas, seguís sin poder haceros daño.": "Bei Angriffen auf Mitglieder deines engsten Kreises gehen nur Sparringspunkte verloren. Drücke J, um herumzualbern. Zeugen können Schüsse und Sachschäden melden. Auch bei ausgeschalteter Option könnt ihr einander nicht verletzen."
+  }
+}

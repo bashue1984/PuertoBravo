@@ -1,5 +1,5 @@
 """Elección explícita de plaza. Sólo F ofrece el menú, nunca una subida de misión."""
-from . import sanitarios_vehiculos as SV
+from . import sanitarios_vehiculos as SV, vehiculo_nucleo
 from .i18n import tr
 from .entidades import Persona, Vehiculo
 from .menus import Menu, Opcion, ampliar_menu
@@ -53,11 +53,13 @@ def _menu(p, nombre, vigente, conducir, subir):
             return accion()
         app.decir(tr("Esa plaza ya no está disponible."), True)
 
-    m = Menu(app, nombre, [
+    filas = [
         Opcion(tr("Conducir"), lambda: hacer(conducir),
-               ayuda=tr("Toma los mandos. Se mantienen las reglas de acceso al vehículo.")),
-        Opcion(tr("Subir como pasajero"), lambda: hacer(subir),
-               ayuda=tr("Ocupa una plaza sin quitarle el puesto al conductor. F para salir."))])
+               ayuda=tr("Toma los mandos. Se mantienen las reglas de acceso al vehículo."))]
+    if subir:
+        filas.append(Opcion(tr("Subir como pasajero"), lambda: hacer(subir),
+                     ayuda=tr("Ocupa una plaza sin quitarle el puesto al conductor. F para salir.")))
+    m = Menu(app, nombre, filas)
     app.abrir(m)
     return True
 
@@ -66,7 +68,8 @@ def elegir(p, v, conducir, *, remoto=False):
     if p.j.veh is not None or not habilitado(p):
         return False
     tipo = perfil(p, v)
-    if not tipo:
+    conductor = vehiculo_nucleo.conductor(p, v)
+    if not tipo and not conductor:
         return False
 
     def vigente():
@@ -83,7 +86,13 @@ def elegir(p, v, conducir, *, remoto=False):
         p.pas_puertas(v, asientos=["delante_der"])
         abrir(p, tipo, v.nombre, vehiculo=v)
 
-    return _menu(p, v.nombre, vigente, conducir, subir)
+    def mandos():
+        if vehiculo_nucleo.conductor(p, v) is not conductor:
+            return p.decir(tr("Esa plaza ya no está disponible."), True)
+        if not vehiculo_nucleo.solicitar(p, v, vigente, remoto):
+            conducir()
+
+    return _menu(p, v.nombre, vigente, mandos, subir if tipo else None)
 
 
 def ferrocarril(p, tipo, t, conducir):
@@ -93,7 +102,7 @@ def ferrocarril(p, tipo, t, conducir):
 
     def vigente():
         return (t is p.tren and t["parado"] if tren else
-                t in p.tranvias and not t.get("a_bordo") and t["espera"] > 0)
+                any(t is otro for otro in p.tranvias) and not t.get("a_bordo") and t["espera"] > 0)
 
     nombre = tr("Tren") if tren else tr("Tranvía")
     return vigente() and _menu(p, nombre, vigente, conducir, lambda: abrir(p, tipo, nombre, tren=t))

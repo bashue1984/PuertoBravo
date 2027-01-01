@@ -10,7 +10,7 @@ from .i18n import tr
 from .infancia_actividades import Reglas, anio_calendario
 from .menus import Menu, Opcion
 from .formato import euros
-from . import infancia_actualidad, visitas_amistad, plan_prision
+from . import infancia_actualidad, visitas_amistad, plan_prision, telepatia_nucleo
 
 
 def elegir(app, *, prision=False):
@@ -309,6 +309,7 @@ class MenuInfancia(Menu):
                                ayuda=tr("Lee los nombres, edades, estado de vida y pertenencias pendientes de tu familia, además de quién te cuida. Consultarlo no adelanta el reloj."))]
             opciones += infancia_familia.opciones_afecto(self.s)
             opciones.append(familia_origen.opcion_arbol(self.s.p, lambda: vigente(self.s, menu)))
+            opciones.append(telepatia_nucleo.compartir_fondos(self.s.p, lambda: vigente(self.s, menu)))
             menu = Menu(self.app, tr("Tu familia y sus edades"), opciones)
             self.app.abrir(menu)
 

@@ -2,7 +2,9 @@
 from copy import deepcopy
 from types import SimpleNamespace
 
-from . import astillero, coche_pareja, espiritu_estado, vehicle_conversion as conversion
+import pygame
+
+from . import astillero, coche_pareja, espiritu_estado, seleccion_robo, vehicle_conversion as conversion
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -16,7 +18,9 @@ def registros(p):
 def activo(p, modelo):
     cabina = getattr(p, "_tr_ferro_cabina", None)
     return (getattr(p.j.veh, "vehiculo_inventario", None) == modelo
-            or (getattr(cabina, "sv", None) or {}).get("vehiculo_inventario") == modelo)
+            or (getattr(cabina, "sv", None) or {}).get("vehiculo_inventario") == modelo
+            or any(isinstance(getattr(s, "sv", None), dict) and s.sv.get("vehiculo_inventario") == modelo
+                   for s in p.app.pila))
 
 
 def ficha(p, v):
@@ -76,6 +80,8 @@ def _recoger(p, v):
     try:
         if not conversion._limpiar(p, v):
             return False
+        # Retirada voluntaria, sin aviso de plaza perdida en la siguiente F.
+        seleccion_robo.retirada_voluntaria(p, v)
         if propio:
             registros(p)[propio] = f
             p.decir(tr("{nombre} se guarda en el inventario.").format(nombre=f["nombre"]), True)
@@ -156,6 +162,15 @@ def restaurar(p, v, modelo):
     return True
 
 
+def sincronizar(p, v):
+    """La unidad activa también tiene una ficha. Nunca tocar otra del mismo modelo."""
+    modelo = getattr(v, "vehiculo_inventario", None)
+    if modelo and v is p.j.veh:
+        f = registros(p).get(modelo)
+        if f and not f.get("prestamo"):
+            f.update(ficha(p, v))
+
+
 def guardar(p, v, d):
     modelo = getattr(v, "vehiculo_inventario", None)
     if modelo:
@@ -180,8 +195,20 @@ def _sacar(p, f):
         if mar:
             v._agua_libre = True
         p._subir(v, False)
+        if p.j.veh is v:
+            seleccion_robo.entrada_inventario(p)
     if p.j.veh is not v:
         p.quitar_vehiculo(v)
+
+
+class _MenuFlota(Menu):
+    def tecla(self, ev):
+        if ev.key == pygame.K_f and not ev.mod & (pygame.KMOD_SHIFT | pygame.KMOD_ALT | pygame.KMOD_CTRL):
+            if (getattr(ev, "nueva_pulsacion", not getattr(ev, "repeat", False)) and self.opciones
+                    and getattr(self.opciones[self.i], "_conducir", False)):
+                super().tecla(SimpleNamespace(key=pygame.K_RETURN, mod=0))
+            return
+        super().tecla(ev)
 
 
 def abrir(p, inventario):
@@ -202,12 +229,13 @@ def abrir(p, inventario):
                 continue
             if not f.get("prestamo"):
                 lista.append(Opcion(f["nombre"], lambda f=f: sacar(f),
-                                    ayuda=tr("Intro te pone al volante. Al bajar vuelve al inventario. No se puede vender.")))
+                                    ayuda=tr("Intro o F te pone al volante. Al bajar vuelve al inventario. No se puede vender.")))
+                lista[-1]._conducir = True
             prestamos.extend(coche_pareja.opciones_inventario(p, modelo, lambda: menu.refrescar()))
         return lista + prestamos or [Opcion(tr("No hay vehículos disponibles."),
                                             ayuda=tr("Pulsa F para bajar y elige Sí para guardar el vehículo."))]
 
-    menu = Menu(p.app, tr("Vehículos"), opciones)
+    menu = _MenuFlota(p.app, tr("Vehículos"), opciones)
     p.app.abrir(menu)
 
 

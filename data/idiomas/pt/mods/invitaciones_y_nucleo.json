@@ -1,0 +1,24 @@
+{
+  "textos": {
+    "En espíritu, sin posición física. Puedes pedirle que vuelva.": "Em espírito, sem localização física. Podes pedir que regresse.",
+    "Con la flota alienígena, sin escolta activa.": "Na frota alienígena, sem escolta ativa.",
+    "Lugar habitual de {n}: {sitio}.": "Costumas encontrar {n} em {sitio}.",
+    "En contacto mental, fuera de las calles y recintos activos.": "Em contacto mental. Fora do mapa ativo neste momento.",
+    "Para reuniros, sal a pie a una calle de la misma época.": "Para se encontrarem, sai a pé para uma rua na mesma época.",
+    "{n} aparece a tu lado. Pulsa J para hablar.": "{n} aparece ao teu lado. Prime J para falar.",
+    "{n} vuelve al mundo mortal con un cuerpo nuevo.": "{n} regressa ao mundo mortal num novo corpo.",
+    "Invitar a {n} a tu lado como espíritu": "Convidar {n} para vir como espírito",
+    "Invitar a {n} a tu lado": "Convidar {n} para vir ter contigo",
+    "Enviar cariño por telepatía": "Enviar carinho por telepatia",
+    "Envías cariño a {n} por telepatía. Te responde con un abrazo mental. Seguís juntos a cualquier distancia.": "Envias carinho a {n} e sentes um abraço em resposta. A distância não vos separa.",
+    "Recibir ayuda telepática": "Receber ajuda telepática",
+    "Desactiva tus avisos de peligro y tu petición de ayuda. Tus compañeros siempre pueden pedirte ayuda.": "Desliga para ocultar os teus pedidos de ajuda e alertas de perigo. Os teus companheiros podem sempre pedir ajuda.",
+    "Compartir dinero con el núcleo y la familia": "Partilhar dinheiro com o núcleo e a família",
+    "Cubre solo lo que falta para pagar. También se aplica a la familia durante la infancia.": "Cobre apenas o valor em falta. Inclui a família durante a infância.",
+    "Precio total en euros. Se pedirá solo lo que falte.": "Preço total em euros. Só se pede o que falta.",
+    "Pedir dinero para cubrir un gasto": "Pedir ajuda para uma despesa",
+    "La invitación sigue disponible. No puedes viajar ahora.": "O convite continua válido. Não podes viajar agora.",
+    "Aquí se guardan los viajes que te han ofrecido y las misiones aplazadas.": "Aqui encontras convites de viagem e missões adiadas.",
+    "Primero las invitaciones y después las ciudades, empezando por la tuya. Pulsa Intro para abrir un grupo.": "Primeiro os convites e depois as cidades, a começar pela tua. Prime Enter para abrir um grupo."
+  }
+}

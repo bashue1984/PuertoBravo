@@ -1,0 +1,19 @@
+{
+  "textos": {
+    "Telepatía. {nombre}. {mensaje}": "Телепатия. {nombre}. {mensaje}",
+    "{lugar}, coordenadas {x}, {y}": "{lugar}, координаты {x}, {y}",
+    "Ha saltado una alarma en {sitio}.": "Включилась сигнализация. Место, {sitio}.",
+    "¡{quien} me ataca! Necesito ayuda. {sitio}.": "{quien} на меня нападает! Мне нужна помощь. {sitio}.",
+    "¡{quien} va a por ti! {sitio}. Puedes pedirme ayuda.": "{quien} охотится за тобой! {sitio}. Можешь попросить меня о помощи.",
+    "La policía te busca. Estrellas, {n}.": "Полиция тебя разыскивает. Звёзд розыска, {n}.",
+    "Necesito ayuda en {sitio}.": "Мне нужна помощь. Я здесь, {sitio}.",
+    "En contacto mental, sin posición física registrada.": "Мысленная связь установлена. Местоположение неизвестно.",
+    "Telepatía del núcleo": "Телепатия ядра банды",
+    "Localiza a tus compañeros, pide ayuda o acude en su ayuda. Funciona sin batería ni cobertura.": "Узнай, где твои друзья, попроси о помощи или приди им на выручку. Работает без сотовой связи и даже при разряженном телефоне.",
+    "Aún no hay recuerdos compartidos.": "Общих воспоминаний пока нет.",
+    "Recuerdos compartidos": "Общие воспоминания",
+    "Esa persona ya no está disponible para hablar.": "С этим человеком больше нельзя поговорить.",
+    "Pedir ayuda a {n}": "{n}. Попросить о помощи",
+    "El núcleo te localiza en {sitio}.": "Ядро банды знает, где ты находишься. {sitio}."
+  }
+}

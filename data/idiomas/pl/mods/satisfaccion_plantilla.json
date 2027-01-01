@@ -1,0 +1,10 @@
+{
+  "textos": {
+    "{n}, turno de {t}, felicidad {a}, satisfacción laboral {s}": "{n}, zmiana {t}, szczęście {a}, zadowolenie z pracy {s}",
+    "La felicidad y la satisfacción laboral se miden de 0 a 100. La felicidad baja con los días. Las horas extra sin pagar reducen ambas.": "Szczęście i zadowolenie z pracy są mierzone w skali od 0 do 100. Szczęście spada z czasem. Bezpłatne nadgodziny obniżają oba wskaźniki.",
+    "Una paga extra por persona mejora a la vez la felicidad y la satisfacción laboral.": "Jedna premia na pracownika zwiększa zarówno szczęście, jak i zadowolenie z pracy.",
+    "{n}. {como}. Felicidad {a}, satisfacción laboral {s}.": "{n}. {como}. Szczęście {a}, zadowolenie z pracy {s}.",
+    "Mantener la felicidad y la satisfacción laboral en 100 con pagas extra": "Utrzymuj szczęście i zadowolenie pracowników na poziomie 100 dzięki premiom",
+    "Se activa con las mejoras automáticas. Solo paga al personal de tus negocios. Cada paga sube ambos valores. Se detiene al llegar los dos a 100 y se reanuda si baja cualquiera. Si falta efectivo o hay deudas pendientes, espera.": "Domyślnie włączone przy automatycznych ulepszeniach. Premie otrzymują tylko pracownicy twoich firm. Każda premia podnosi oba wskaźniki. Wypłaty ustają, gdy oba osiągną 100, i wznawiają się, gdy którykolwiek spadnie. Brak gotówki lub niespłacone długi wstrzymują wypłaty."
+  }
+}

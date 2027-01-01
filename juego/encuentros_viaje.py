@@ -5,6 +5,7 @@ import random
 from . import amistades, citas_entorno, encuentros, espiritu_estado, higiene_citas, justicia_npc, necesidades_npc, noches
 from . import nucleo_estado as NE
 from . import hablar_vehiculos as HV, piloto_vehiculos, posesion_estado, trato_privado
+from .aviso_encuentro import Aviso
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -91,6 +92,7 @@ def _invitar(p, v, q, f, pid, mando, valido, cita_bano):
         trato_privado.aplazar(p, q)
         return
     nombre = f["nombre"]
+    aviso = Aviso(p, nombre, pid, q)
     confianza = f["confianza"] if q is not None else p.j.relaciones[pid]["afinidad"]
     if confianza + random.uniform(-10, 20) < 45:
         p.decir(tr("{nombre} prefiere seguir charlando.").format(nombre=nombre), True)
@@ -128,7 +130,7 @@ def _invitar(p, v, q, f, pid, mando, valido, cita_bano):
                 p.sumar_afinidad(pid, 4)
             else:
                 p.j.stats["aventuras"] = p.j.stats.get("aventuras", 0) + 1
-            if p.j.pareja and p.j.pareja != pid:
+            if p.j.pareja and p.j.pareja != pid and not aviso.sustituye_aviso_posterior():
                 p.celos(con_quien=pid, tipo="aventura", nombre=nombre)
             p.cambiar_animo(5)
             p.son("noche_juntos", cat="interfaz")
@@ -149,6 +151,7 @@ def _invitar(p, v, q, f, pid, mando, valido, cita_bano):
                             ayuda=tr("Una distracción puede obligaros a frenar y cancelar el encuentro.")))
     filas.append(Opcion(tr("Dejarlo para otro día"), cancelar, ayuda=tr("Cancelar sin perder afinidad.")))
     menu = Menu(p.app, tr("{nombre} acepta. ¿Quieres seguir?").format(nombre=nombre), filas)
+    aviso.anunciar(menu)
     p.app.abrir(menu)
 
 

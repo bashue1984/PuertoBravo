@@ -91,6 +91,49 @@ def estado(p):
     return True, objetivo if registrada(p, objetivo) else None
 
 
+def entrada_inventario(p):
+    """No suprimir el blanco de E y de combate al sacar un vehículo de la mochila."""
+    e = getattr(p, "_seleccion_explicita", None)
+    if e:
+        e["a_bordo"] = True
+        if e.get("ruta"):
+            e["ruta"]["a_bordo"] = True
+
+
+def retirada_voluntaria(p, v):
+    e = getattr(p, "_seleccion_explicita", None)
+    if e and e.get("objetivo") is v:
+        e["aviso_f"] = True
+
+
+def vehiculo_perdido(p):
+    """Si el blanco acaba de desaparecer, no abrir el coche de al lado por sorpresa."""
+    e = getattr(p, "_seleccion_explicita", None)
+    if not e or e.get("aviso_f") or e.get("mapa") is not p.mundo or ruta_elegida(p):
+        return False
+    o = e.get("objetivo")
+    if not isinstance(o, Vehiculo) or registrada(p, o):
+        return False
+    e["aviso_f"] = True
+    return True
+
+
+def vehiculo_para_f(p):
+    """La última orden del jugador tiene prioridad sobre las sugerencias automáticas."""
+    hay, elegido = estado(p)
+    ruta = ruta_elegida(p) if hay else None
+    if getattr(p.j.veh, "vehiculo_inventario", None):
+        anterior = ruta or getattr(p, "_seleccion_explicita", None)
+        if not anterior or anterior.get("a_bordo"):
+            return True, None
+    if ruta:
+        gps = ruta["gps"]
+        elegido = gps.get("sigue") or gps.get("cosa")
+        if not isinstance(elegido, Vehiculo) or not registrada(p, elegido):
+            elegido = None
+    return hay, elegido if isinstance(elegido, Vehiculo) else None
+
+
 def obtener_seleccion(p):
     """Consulta pura para acciones explícitas: nunca deduce un destino automático."""
     return estado(p)[1]

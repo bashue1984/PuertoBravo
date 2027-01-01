@@ -1,6 +1,7 @@
 """Una respuesta por intento de fuga, antes de gastar herramientas o mover a los internos."""
 from . import identidad_prision as IP, nucleo_estado as NE, romance_penal, estres_personas as EP
-from . import justicia as J, tiempo_juntos
+from . import justicia as J, tiempo_juntos, mensajes_pareja
+from . import peculio, visita_guardia
 from .i18n import tr
 from . import identidad_hablada as IH
 from .menus import Menu, Opcion
@@ -137,7 +138,10 @@ def conversar(s, q):
                 p.jus_sumar_confianza(ident, J.AJ.entero("charla_confianza"))
                 EP.aliviar_actividad(p, EP.preparar_alivio(p))
                 EP.aliviar_actividad(p, EP.preparar_alivio(p, q))
+        respuesta = mensajes_pareja.responder(p, IP.clave(ident))
         m.refrescar(False)
+        if respuesta:
+            return p.decir(respuesta, True)
         if IP.del_nucleo(p, ident):
             linea = tr("Estoy de tu lado. Aunque suene la alarma, no iré a por ti.")
         elif _relacion(p, ident).get("vinculo_penal") == "despecho":
@@ -170,12 +174,15 @@ def conversar(s, q):
                         ayuda=tr("La primera charla del día aumenta la confianza y puede aliviar el estrés. Con 100 de confianza o afinidad puedes invitar a esta persona al núcleo sin iniciar una relación.")),
                  Opcion(tr("Consultar los servicios del módulo") if s.visita is not None else tr("Consultar tu condena y conducta"),
                         estado, ayuda=tr("Accede a las opciones habituales de Monteferro."))]
+        lista.extend(peculio.guardia(p, q, lambda: m, vigente))
         lista.extend(tiempo_juntos.opciones(p, lambda: m, q.nombre, ident=ident))
         if miembro and q.prision_guardia:
             decision = IP.expediente(p, ident).get("decision_guardia")
             if decision:
                 texto = tr("{nombre} saldrá contigo.") if decision == "sale" else tr("{nombre} prefiere seguir trabajando aquí.")
                 lista.append(Opcion(texto.format(nombre=q.nombre)))
+                if decision == "se_queda":
+                    lista.extend(visita_guardia.invitacion(p, NE.ficha(p, q), vigente, lambda: m))
             else:
                 lista.append(Opcion(tr("Pedirle que salga contigo de la prisión"), pedir_salida,
                                     ayuda=tr("Esta persona decide si deja su puesto para acompañarte cuando salgas o si prefiere seguir trabajando aquí. Conservará su lealtad y sus pertenencias.")))

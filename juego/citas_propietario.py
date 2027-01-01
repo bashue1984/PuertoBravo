@@ -5,6 +5,7 @@ from random import random
 from . import acceso_propietarios, ciclo_vida, contactos_vivos, encuentros, espiritu_estado, familia_cuidados
 from . import higiene_citas, justicia_npc, noches, nucleo_estado, oferta_propietario, posesion_estado
 from . import citas_entorno, recuperar_regalo, trato_privado
+from .aviso_encuentro import Aviso
 from .i18n import tr
 from .menus import Menu, Opcion
 from .partida_local import local
@@ -207,6 +208,8 @@ def opciones(p, l, menu):
                    for datos in (relacion, ficha) for clave in ("cita_titular", "cita", "noche"))
 
     def invitar(intimo):
+        aviso = Aviso(p, nombre, pid, q)
+
         def valido():
             return vigente() and not hoy() and (not intimo or privado()) and not p.sin_consentimiento(nombre)
 
@@ -221,7 +224,8 @@ def opciones(p, l, menu):
                 p.sumar_afinidad(pid, 5)
             else:
                 p._trato(ficha, 5)
-            p.celos(pid, "aventura" if intimo else "cita", nombre=nombre)
+            if not aviso.sustituye_aviso_posterior():
+                p.celos(pid, "aventura" if intimo else "cita", nombre=nombre)
             p.son("cita", cat="interfaz")
             if intimo:
                 texto = citas_entorno.relato(p, citas_entorno.sede(l), nombre)
@@ -238,12 +242,15 @@ def opciones(p, l, menu):
 
         if not valido():
             return
-        if intimo and higiene_citas.ofrecer(p, q, nombre, valido, aceptar, pid=pid):
-            return
-        aceptar()
+        def preparar():
+            if valido() and not (intimo and higiene_citas.ofrecer(p, q, nombre, valido, aceptar, pid=pid)):
+                aceptar()
+
+        if not intimo or not aviso.preguntar(preparar):
+            preparar()
 
     ayuda = tr("Una cita al día, solo si ambos queréis. La cita no cambia la propiedad del negocio.")
-    texto = tr("Vida social con {n}") if pid else tr("Seguir en contacto con {n}")
+    texto = tr("Vida social con {n}") if pid or nucleo_estado.interlocutor(p, q) else tr("Seguir en contacto con {n}")
     filas = [Opcion(texto.format(n=nombre), contacto,
                     ayuda=tr("Citas, gestos, noches y pedirle que sea tu pareja, como con cualquiera de tu Vida social."))]
     if not hoy():

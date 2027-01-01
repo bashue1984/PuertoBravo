@@ -63,9 +63,10 @@ public final class Sonido {
             if (!originales.containsKey(nombre) && pedidos.size() >= MAX_CARGAS) return null;
             return pedirOriginal(nombre);
         }
-        public void tocar(int id, float volumen, float balance, float tono) {
-            reproducir(id, volumen, balance, tono);
+        public int tocar(int id, float volumen, float balance, float tono) {
+            return reproducir(id, volumen, balance, tono);
         }
+        public void parar(int flujo) { sonidos.stop(flujo); }
     });
     private JSONArray paisaje;
     private int portadaActual;
@@ -75,6 +76,7 @@ public final class Sonido {
 
     public void entorno(JSONObject vista) {
         if (cerrado || pausa) return;
+        if (vista.optBoolean("detenerPasos")) pasos.detener();
         if (vista.optBoolean("grabada") && !vista.optBoolean("leerSubtitulo")
                 && !vista.optString("texto").isEmpty()) callar();
         if (vista.has("entorno")) {
@@ -314,7 +316,7 @@ public final class Sonido {
         }
     }
 
-    private void reproducir(int id, float volumen, float balance, float velocidad) {
+    private int reproducir(int id, float volumen, float balance, float velocidad) {
         double angulo = (1 + Math.max(-1, Math.min(1, balance))) * Math.PI / 4;
         float nivel = Math.min(1, volumen);
         float izquierda = nivel * (float) Math.cos(angulo);
@@ -324,6 +326,7 @@ public final class Sonido {
             escuchaCorta = true;
             Log.i(TAG, "SoundPool playback started");
         }
+        return canal;
     }
 
     public void pausar() {

@@ -237,6 +237,59 @@ public final class PruebaLocucion {
         comprobar(avisos[0] == 2);
     }
 
+    private static void motoresPorCanal() {
+        List<String> lista = List.of("sistema", "personal", "otro");
+        comprobar(Locucion.ruta("", "", "sistema", lista) == null);
+        comprobar(Locucion.ruta("personal", "personal", "sistema", lista) == null);
+        comprobar(Locucion.ruta("personal", "ausente", "sistema", lista) == null);
+        comprobar("sistema".equals(Locucion.ruta("personal", "*", "sistema", lista)));
+        comprobar("otro".equals(Locucion.ruta("personal", "otro", "sistema", lista)));
+
+        int[] avisos = {0, 0};
+        Voz menu = new Voz(avisos), gps = new Voz(avisos), sucesos = new Voz(avisos);
+        menu.configurarMotor("personal", null);
+        gps.configurarMotor("sistema", menu);
+        sucesos.configurarMotor("otro", menu);
+        gps.preparar(); // Aún no hay indicaciones que leer.
+        gps.conectado(gps.actual, true, false);
+        comprobar(gps.plazo == null && gps.disponible() && !gps.ocupada());
+        gps.decir("norte", false, Locucion.Canal.GPS);
+        gps.inicio(gps.actual.turno);
+        sucesos.decir("alerta", false, Locucion.Canal.AVISOS);
+        sucesos.conectado(sucesos.actual, true, false);
+        sucesos.inicio(sucesos.actual.turno);
+        menu.decir("navegar", true);
+        menu.conectado(menu.actual, true, false);
+        menu.inicio(menu.actual.turno);
+        comprobar("personal".equals(menu.motorActivo()) && "otro".equals(sucesos.motorActivo()));
+        comprobar("personal".equals(menu.actual.paquete) && "navegar".equals(menu.actual.texto));
+        comprobar(gps.ocupada() && sucesos.ocupada() && !gps.actual.parado && !sucesos.actual.parado);
+        menu.fin(menu.actual.turno);
+        comprobar(!menu.ocupada() && gps.ocupada() && sucesos.ocupada());
+        menu.decir("menú", true);
+        sucesos.error(sucesos.actual.turno);
+        comprobar(sucesos.agotada() && "menú".equals(menu.actual.texto));
+        menu.fin(menu.actual.turno);
+        comprobar("alerta".equals(menu.actual.texto) && menu.actual.canal == Locucion.Canal.AVISOS);
+        menu.fin(menu.actual.turno);
+        comprobar(!menu.ocupada() && avisos[0] == 0);
+        gps.cerrar();
+        gps.decir("gira", true, Locucion.Canal.GPS);
+        gps.conectado(gps.actual, false, false);
+        comprobar("gira".equals(menu.actual.texto) && menu.actual.canal == Locucion.Canal.GPS);
+        menu.fin(menu.actual.turno);
+        gps.decir("sur", false, Locucion.Canal.GPS);
+        comprobar("sur".equals(menu.actual.texto));
+        menu.cerrar();
+        menu.decir("guardar", true);
+        menu.conectado(menu.actual, false, false);
+        menu.vencer();
+        comprobar(menu.actual.paquete == null);
+        menu.motores(menu.actual, "sistema", lista);
+        menu.conectado(menu.actual, true, false);
+        comprobar("guardar".equals(menu.actual.texto) && "sistema".equals(menu.motorActivo()));
+    }
+
     public static void main(String[] args) {
         Voz voz = new Voz(new int[2]);
         voz.decir("primero", true);
@@ -261,8 +314,9 @@ public final class PruebaLocucion {
             comprobar(!Locucion.interrumpe(paso, true));
         comprobar(Locucion.interrumpe("tecla:up", false));
         comprobar(Locucion.interrumpe("calle:tecla:q", true));
-        comprobar(Locucion.velocidadValida(49) == 100 && Locucion.velocidadValida(301) == 100);
-        comprobar(Locucion.velocidadValida(50) == 50 && Locucion.velocidadValida(300) == 300);
+        comprobar(Locucion.velocidadValida(49) == 100 && Locucion.velocidadValida(1001) == 100);
+        for (int i = 50; i <= 1000; i++) comprobar(Locucion.velocidadValida(i) == i);
+        motoresPorCanal();
         Voz lenta = new Voz(new int[2]);
         comprobar(!lenta.ocupada());
         lenta.decir("salida", true, Locucion.Canal.GPS);

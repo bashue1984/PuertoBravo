@@ -1,0 +1,9 @@
+{
+  "textos": {
+    "Oyes a {voz} en tu mente. «Recuerda invitar a {nombre} al núcleo. Compartir una comida ayuda a ganar confianza. La decisión de unirse es suya».": "В мыслях ты слышишь голос. {voz} говорит тебе. «Не забудь пригласить в ядро банды нового знакомого по имени {nombre}. Совместная трапеза укрепляет доверие. Пусть этот человек сам решит, присоединяться ли».",
+    "¿Quieres seguir con la propuesta?": "Хочешь продолжить?",
+    "Continuar con {nombre}": "Продолжить встречу. {nombre}",
+    "Continuar con la propuesta sin invitar a nadie al núcleo.": "Продолжить без приглашения в ядро банды.",
+    "Volver sin continuar. Puedes compartir una comida o invitar a esta persona en otro momento.": "Назад. Можно поесть вместе или сделать предложение в другой раз."
+  }
+}

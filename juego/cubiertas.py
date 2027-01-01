@@ -5,7 +5,7 @@ import weakref
 import pygame
 
 from . import alivio_actividades as AA, combate_interiores as CI, control_recinto as CR
-from . import movimiento_modos as MM, charla, encuentros_viaje, salvamento
+from . import movimiento_modos as MM, charla, encuentros_viaje, salvamento, trucos_tiempo, relevo_pasaje
 from .entidades import Persona
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -69,15 +69,30 @@ class Plano:
         return self.zonas[k][0] if k else tr("Pasillo central")
 
 
-def _estado(p, objeto, tren):
+def _estado(p, objeto, tren, *, crear=True):
     if tren is not None:
-        # Los trenes físicos son diccionarios del tráfico, no se serializa la escena en ellos.
-        clave = "_cabina_tren" if tren is getattr(p, "tren", None) else "_cabina_tranvia"
-        previo, estado = getattr(p, clave, (None, {}))
-        if previo is not tren:
-            estado = {}
-            setattr(p, clave, (tren, estado))
-        return estado
+        # Dos tranvías pueden tener datos idénticos. Conservar la tripulación por
+        # identidad, fuera del tráfico serializado, solo mientras sigan en servicio.
+        activos = {id(t): t for t in getattr(p, "tranvias", ())}
+        regional = getattr(p, "tren", None)
+        if regional is not None:
+            activos[id(regional)] = regional
+        cache = getattr(p, "_cabinas_ferro", None)
+        if cache is None:
+            if not crear:
+                return {}
+            cache = p._cabinas_ferro = {}
+        for k, (vehiculo, _) in tuple(cache.items()):
+            if activos.get(k) is not vehiculo:
+                del cache[k]
+        clave = id(tren)
+        if activos.get(clave) is not tren:
+            return {}
+        if clave not in cache:
+            if not crear:
+                return {}
+            cache[clave] = (tren, {})
+        return cache[clave][1]
     if not hasattr(p, "_salas_transporte"):
         p._salas_transporte = weakref.WeakKeyDictionary()
     return p._salas_transporte.setdefault(objeto, {})
@@ -288,6 +303,7 @@ class Cubierta(CI.Escena):
         if self.encargo and (k := self.encargo.zona()) in self.zonas:
             ops.insert(0, Opcion(self.encargo.aviso(), lambda: ir(k), ayuda=self.descripcion(k)))
         if not self.terminal:
+            ops += relevo_pasaje.opciones(self, lambda: menu)
             ops += encuentros_viaje.opciones(self.p, self.gente, self.vehiculo, conduciendo=self.mando)
         if self.salvamento:
             ops += self.salvamento.opciones(self, lambda: menu)
@@ -378,6 +394,11 @@ class Cubierta(CI.Escena):
                     p.j.x, p.j.y = v.x, v.y
         if self.viaje is not None and hasattr(self.viaje, "salir_teletransporte"):
             # La llegada pertenece al billete. Nunca se cierra un menú por debajo de la cubierta.
-            if self.viaje.t + dt >= self.viaje.total:
+            dt = trucos_tiempo.paso_actividad(self.p, dt)
+            if dt <= 0:
+                return
+            tranvia = hasattr(self.viaje, "paradas")
+            final = not tranvia or self.viaje.bajar or self.viaje.i == len(self.viaje.paradas) - 1
+            if final and self.viaje.t + dt >= (self.viaje.tramo if tranvia else self.viaje.total):
                 self.app.cerrar(self)
             self.viaje.actualizar(dt)

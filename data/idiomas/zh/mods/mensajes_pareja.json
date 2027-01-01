@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "{n}, tu esposa": "{n}，你的妻子",
+    "{n}, tu esposo": "{n}，你的丈夫",
+    "{n}, tu cónyuge": "{n}，你的配偶",
+    "Un mensaje de {remitente}: «Dime que no eres tú lo de las noticias. Me estás asustando».": "{remitente}发来消息：“告诉我新闻里说的那个人不是你。你吓到我了。”",
+    "Hay un mensaje más reciente.": "有一条更新的消息。",
+    "Habéis hablado de las noticias.": "你们已经谈过新闻的事了。",
+    "Le cuentas a {n} lo que pasó. «Me preocupé al ver las noticias. Me alegra saber que estás a salvo».": "你讲述了事情的经过。{n}说：“我看了新闻，很担心你。知道你平安就好。”",
+    "Hablad de lo que salió en las noticias. El aviso quedará contestado.": "谈谈新闻里报道的事。这条消息会标记为已回复。",
+    "Decir que estás a salvo": "告诉对方你平安无事",
+    "Hablar de tu mensaje sobre las noticias": "谈谈你发来的那条关于新闻的消息"
+  }
+}

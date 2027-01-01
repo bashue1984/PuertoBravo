@@ -1,0 +1,23 @@
+{
+  "textos": {
+    "Armas de Frente Sonoro": "Waffen aus Frente Sonoro",
+    "A distancia": "Fernkampf",
+    "Fuego y explosivos": "Feuer und Sprengstoffe",
+    "Productos de limpieza": "Reinigungsmittel",
+    "Vigilancia": "Überwachung",
+    "No tienes equipo de esta categoría.": "Du hast keine Ausrüstung in dieser Kategorie.",
+    "Vuelve con Escape.": "Mit Escape kehrst du zurück.",
+    "Ordenadas de menor a mayor daño. Intro abre el grupo. F1 describe cada arma.": "Die Waffen sind nach aufsteigendem Schaden sortiert. Eingabe öffnet die Gruppe. F1 beschreibt jede Waffe.",
+    "Intro abre una categoría. F1 describe cada opción.": "Eingabe öffnet eine Kategorie. F1 beschreibt jede Option.",
+    "Abre las armas de Frente Sonoro por tipo y daño, el equipo de campaña y los puestos.": "Waffen aus Frente Sonoro nach Typ und Schaden, Feldausrüstung und Stellungen.",
+    "Hechizos": "Zaubersprüche",
+    "Combate sin armas": "Waffenloser Kampf",
+    "Armas de fuego": "Schusswaffen",
+    "Explosivos": "Sprengstoffe",
+    "Equipo de campaña": "Feldausrüstung",
+    "Puestos fijos": "Feste Stellungen",
+    "Armamento de este vehículo": "Bewaffnung dieses Fahrzeugs",
+    "En este momento no tienes hechizos disponibles.": "Zurzeit stehen dir keine Zaubersprüche zur Verfügung.",
+    "Abre la lista de hechizos disponibles. Intro prepara uno. F1 explica su efecto y su coste.": "Öffnet die Liste der verfügbaren Zaubersprüche. Mit Eingabe bereitest du einen vor. F1 erklärt Wirkung und Kosten."
+  }
+}

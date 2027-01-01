@@ -500,6 +500,10 @@ class Original:
     def accion(self, clave):
         a = self.app
         antes = a.pila[-1]
+        p = a.partida
+        andando = bool(p and getattr(p, "paseo_auto", False))
+        mision = p.mision if p else None
+        a.mez.llegada = False
         if clave == "pausaHistoria":
             if not isinstance(antes, self.menus.Dialogo) or not antes.seguida():
                 return {}
@@ -523,7 +527,7 @@ class Original:
             if clave.startswith("tecla:pie:"):
                 # Un gesto encolado a pie nunca cambia el piloto al subir a un vehículo.
                 tecla = clave.removeprefix("tecla:pie:")
-                if tecla not in ("i", "c", "y", "shift+y") or not self._radar(antes) or self._en_vehiculo(antes):
+                if tecla not in ("i", "c", "y", "shift+y", "r") or not self._radar(antes) or self._en_vehiculo(antes):
                     return {}
                 if tecla in ("y", "shift+y") and antes is not a.partida:
                     a.decir(t("Use dog controls outside on foot."), True)
@@ -588,6 +592,19 @@ class Original:
             # Sin avanzar el reloj de la partida ni esperar a un primer fotograma.
             a._musica(0)
         entorno = self.medios.entorno(a, m)
+        if p is not None and a.partida is p:
+            # Llegar a una etapa puede dejar el destino en el GPS. No seguir
+            # caminando bajo el aviso ni arrastrar la ruta a la misión siguiente.
+            aceptada = bool(p.mision and p.mision is not mision)
+            parada = andando and (a.mez.llegada or not p.gps or not p.paseo_auto)
+            cambio = self._movimiento(antes) and (m is not antes or self._en_vehiculo(m) and not self.en_vehiculo)
+            if parada or aceptada or cambio:
+                if andando and (parada or aceptada):
+                    p.parar_paseo()
+                entorno["detenerPasos"] = True
+                # Solo las capas del propio paso llevan el quinto campo. Las
+                # voces, el aviso de llegada y los peatones se oyen completos.
+                self.sonidos[:] = [fila for fila in self.sonidos if len(fila) < 5]
         mensajes = a.voz.registro
         # En calles concurridas, reservar sitio al suelo y la suela del jugador.
         if len(self.sonidos) > 12:
@@ -604,6 +621,9 @@ class Original:
                 entorno["sonidos"] = sonidos
             return entorno
         titulo, opciones = self._pantalla(m)
+        if getattr(m, "reloj_actividad", False) and a.partida and a.partida.truco("velocidad_mundo"):
+            from juego.i18n import tr
+            opciones.append(["tecla:backspace", tr("Velocidad del mundo")])
         if isinstance(m, (self.prision, self.menus.Dialogo)) or getattr(m, "permite_paseo", False):
             titulo = t(titulo)
         opciones = [[k, v if k.startswith("fila:") else t(v)] for k, v in opciones]

@@ -1,0 +1,21 @@
+{
+  "textos": {
+    "Aún no hay miembros.": "Ainda não há membros.",
+    "Base del núcleo leal. {nombre}": "Base do núcleo da gangue. {nombre}",
+    "Consulta el núcleo leal y llama a sus miembros.": "Consulte o núcleo da gangue e telefone para os membros.",
+    "Convertir esta base en sede del núcleo leal. {e} euros cada medianoche": "Converter esta base em sede do núcleo da gangue. A manutenção custa {e} euros à meia-noite, todos os dias.",
+    "El núcleo conserva esta sede al cambiar de banda. Puedes designarla como base militar. El mantenimiento del edificio se paga aparte.": "Ao mudar de gangue, o núcleo mantém esta base. Você pode transformá-la em base militar. A manutenção do prédio é paga à parte.",
+    "Fiesta del núcleo. Una por semana. La música puede atraer a la policía.": "Festa do núcleo da gangue uma vez por semana. A música pode atrair a polícia.",
+    "Hacer de este sitio una sede del núcleo leal": "Transformar este local em sede do núcleo da gangue",
+    "Ocupar esta base sin combatir para el núcleo leal. {e} euros cada medianoche": "Ocupar esta base sem lutar para o núcleo da gangue. A manutenção custa {e} euros à meia-noite, todos os dias.",
+    "Una sede de tu núcleo leal.": "Uma base do seu núcleo da gangue.",
+    "{tipo}, en {barrio}. Núcleo sin límite de miembros. Aguante de la puerta: {r} de {m}. Vigilantes: {v}.": "{tipo} em {barrio}. Núcleo sem limite de membros. Resistência da porta, {r} de {m}. Vigilantes, {v}.",
+    "Bases del núcleo leal, {n}. Sin límite de miembros.": "Bases do núcleo da gangue, {n}. Sem limite de membros.",
+    "{sede}. Bases del núcleo de este tipo, {n}. Compra por {e} euros. Mantenimiento de {c} euros cada medianoche.": "{sede}. Bases do núcleo deste tipo, {n}. Compre por {e} euros. A manutenção custa {c} euros à meia-noite, todos os dias.",
+    "Núcleo leal": "Núcleo da gangue",
+    "Para comprar bases del núcleo, activa las sedes en el mapa.": "Ative as bases no mapa para comprar bases do núcleo da gangue.",
+    "Metes {n} euros en la caja. Ahora hay {k}.": "Você deposita {n} euros na caixa. Agora há {k}.",
+    "Hay {n} euros. Llevas {d}. El mantenimiento de todas las sedes cuesta {s} euros cada medianoche.": "Há {n} euros na caixa. Você tem {d} em mãos. A manutenção de todas as bases custa {s} euros à meia-noite, todos os dias.",
+    "Pulsa Intro para usar la sede como escondite o dejar de hacerlo.": "Pressione Enter para começar ou deixar de usar a base como esconderijo."
+  }
+}

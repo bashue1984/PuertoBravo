@@ -152,6 +152,7 @@ def acabar(p, c, pct, alivio=AA._NUEVO):
 class PantallaKaraoke:
     """La canción: la base en bucle y las notas a tiempo, una por pulso."""
     pausa_mundo = True
+    reloj_actividad = True
 
     def __init__(self, p, c, rng=None):
         from . import accesibilidad

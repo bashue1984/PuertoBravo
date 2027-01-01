@@ -1,0 +1,20 @@
+{
+  "textos": {
+    "Dar dinero en mano a {n}": "Give cash to {n}",
+    "Sale de tu bolsillo. Con {cantidad} en regalos podrá jubilarse si quiere.": "The money comes from your pocket. With {cantidad} in gifts, they can retire if they want to.",
+    "Ingresar en el peculio de {n}": "Deposit into {n}’s prison account",
+    "Ingresar en tu peculio": "Deposit into your prison account",
+    "Elige efectivo o banco e indica el importe. El dinero queda en la cuenta de la prisión.": "Choose cash or your bank account, then enter the amount. The money stays in the prison account.",
+    "Revisa el saldo y el destinatario. No se ha transferido dinero.": "Check your balance and the recipient. No money was transferred.",
+    "{n} recibe {importe} y te lo agradece. Confianza, {puntos} de 100.": "{n} receives {importe} and thanks you. Trust, {puntos} out of 100.",
+    " Ya tiene suficiente para jubilarse cómodamente.": " They now have enough to retire comfortably.",
+    "Has ingresado {importe}.": "You deposited {importe}.",
+    " Peculio disponible, {saldo}.": " Available prison account balance, {saldo}.",
+    "{accion}. ¿Confirmas la entrega de {importe}?": "{accion}. Confirm the transfer of {importe}?",
+    "Confirmar la entrega": "Confirm transfer",
+    "Importe en euros": "Amount in euros",
+    "Efectivo disponible, {saldo}": "Cash on hand, {saldo}",
+    "Banco, {saldo}": "Bank balance, {saldo}",
+    "Regalos recibidos, {saldo}.": "Gifts received, {saldo}."
+  }
+}

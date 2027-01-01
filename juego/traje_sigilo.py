@@ -4,6 +4,7 @@ from itertools import chain
 
 from . import espiritu_estado as E, nucleo_estado as NE, posesion_estado as PE, traje_sigilo_estado as T
 from .formato import euros
+from . import apoyo_economico as AE
 from .i18n import tr
 from .menus import Opcion
 
@@ -25,12 +26,8 @@ def comprar_npc(p, q, l, bolsillo):
             or q.dist(l.x, l.y) > 2.5 or PE.controlado(p, q)):
         return False
     coste = precio(p)
-    dinero = bolsillo.get("dinero")
-    if type(dinero) not in (float, int) or not math.isfinite(dinero) or dinero < coste:
+    if not AE.cobrar_npc(p, q, bolsillo, coste):
         return False
-    bolsillo["dinero"] -= coste
-    if hasattr(q, "dinero"):
-        q.dinero = bolsillo["dinero"]
     _estrenar(q)
     q.necesidades_compras = getattr(q, "necesidades_compras", 0) + 1
     return True

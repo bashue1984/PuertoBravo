@@ -1,0 +1,24 @@
+{
+  "textos": {
+    "En espíritu, sin posición física. Puedes pedirle que vuelva.": "In Geistgestalt, ohne festen Ort. Du kannst um Rückkehr bitten.",
+    "Con la flota alienígena, sin escolta activa.": "Bei der außerirdischen Flotte, derzeit ohne Begleiteinsatz.",
+    "Lugar habitual de {n}: {sitio}.": "Du findest {n} meist hier. {sitio}.",
+    "En contacto mental, fuera de las calles y recintos activos.": "In Gedanken verbunden. Zurzeit außerhalb der aktiven Karte.",
+    "Para reuniros, sal a pie a una calle de la misma época.": "Gehe für ein Treffen zu Fuß auf eine Straße eines Ortes derselben Epoche.",
+    "{n} aparece a tu lado. Pulsa J para hablar.": "{n} erscheint neben dir. Mit J sprichst du mit der Person.",
+    "{n} vuelve al mundo mortal con un cuerpo nuevo.": "{n} kehrt in einem neuen Körper in die Welt der Sterblichen zurück.",
+    "Invitar a {n} a tu lado como espíritu": "{n} als Geist zu dir einladen",
+    "Invitar a {n} a tu lado": "{n} zu dir einladen",
+    "Enviar cariño por telepatía": "Zuneigung telepathisch senden",
+    "Envías cariño a {n} por telepatía. Te responde con un abrazo mental. Seguís juntos a cualquier distancia.": "Du sendest {n} Zuneigung und spürst eine Umarmung. Keine Entfernung trennt euch.",
+    "Recibir ayuda telepática": "Telepathische Hilfe empfangen",
+    "Desactiva tus avisos de peligro y tu petición de ayuda. Tus compañeros siempre pueden pedirte ayuda.": "Ausschalten verbirgt deine Hilferufe und Warnungen vor eigener Gefahr. Andere können immer um Hilfe rufen.",
+    "Compartir dinero con el núcleo y la familia": "Geld mit Kernbande und Familie teilen",
+    "Cubre solo lo que falta para pagar. También se aplica a la familia durante la infancia.": "Deckt nur den Fehlbetrag. Gilt in der Kindheit auch für die Familie.",
+    "Precio total en euros. Se pedirá solo lo que falte.": "Gesamtpreis in Euro. Nur der Fehlbetrag wird erbeten.",
+    "Pedir dinero para cubrir un gasto": "Um Geld für eine Ausgabe bitten",
+    "La invitación sigue disponible. No puedes viajar ahora.": "Deine Einladung bleibt gültig. Eine Reise ist gerade nicht möglich.",
+    "Aquí se guardan los viajes que te han ofrecido y las misiones aplazadas.": "Hier findest du Reiseeinladungen und verschobene Missionen.",
+    "Primero las invitaciones y después las ciudades, empezando por la tuya. Pulsa Intro para abrir un grupo.": "Die Einladungen stehen vor den Städten. Deine Stadt steht dabei zuerst. Öffne eine Gruppe mit Eingabe."
+  }
+}

@@ -7,12 +7,13 @@ teclas: Intro adelanta, N repite, Tabulador dice el momento, F1 las teclas y Esc
 última opción es la de no hacer nada, y es lo que hace Escape. El contenido sale de justicia.py y de los datos.
 """
 from . import estres_personas as EP, trato_prision, tribunal_penal
+from . import peculio
 from .i18n import tr
 from . import identidad_hablada as IH
 import random
 import pygame
 
-from . import justicia as J
+from . import justicia as J, modo_banda
 from .justicia import AJ, dias_txt, euros_txt, hueco, lista_txt
 from .menus import Dialogo, Menu, Opcion, ampliar_menu
 from .menus_iglesia import Ceremonia
@@ -375,6 +376,7 @@ def opciones_personales(p, menu):
 
     ingreso = p.jus_preso()
     return [
+        peculio.propio(p, ingreso, menu),
         economato.opcion(p, ingreso, lambda: ingreso is p.jus_preso() and menu() in p.app.pila),
         *casas_trabajo.opciones_modulo(p, ingreso, lambda: menu() in p.app.pila),
         Opcion(tr("Teléfono (M)"), lambda: pulsar(pygame.K_m), ayuda=ayuda_personal(p)),
@@ -660,7 +662,7 @@ def hablar_preso(p, x):
         p.app.abrir(f)
 
     def contacto():
-        if not vigente() or (x["oficio"] == "banda" and IP.del_nucleo(p, x["id"])):
+        if not vigente() or IP.del_nucleo(p, x["id"]):
             return p.decir(tr("Esa persona no está disponible."), True)
         if x["id"] not in d["contactos"]:
             d["contactos"].append(x["id"])
@@ -677,6 +679,7 @@ def hablar_preso(p, x):
                  Opcion(tr("Ofrecerte para un favor"), favor,
                         ayuda=tr("Puedes completar un favor al día por preso. Si fallas, vuelve a intentarlo. Ganas confianza sin reanudar la condena.") if visita
                         else tr("Puedes completar un favor al día por preso. Si fallas, vuelve a intentarlo. Los favores arriesgados pueden costarte conducta. Las buenas obras y las donaciones familiares pueden reducir la condena."))]
+        lista.extend(peculio.interno(p, x["id"], lambda: m, vigente, x))
         lista.extend(tiempo_juntos.opciones(p, lambda: m, x["nombre"], ident=x["id"]))
         lista.extend(romance_penal.opciones(p, x["id"], vigente))
         if NE.local(p) and not IP.del_nucleo(p, x["id"]):
@@ -694,9 +697,12 @@ def hablar_preso(p, x):
                                 else tr("Fuerza primero la puerta principal. Tú sigues en prisión. Si te ve un guardia, irá a por ti.")))
         if not visita and x["oficio"] == "fuga" and n >= AJ("fuga_confianza") and J.PLANES:
             lista.append(Opcion(tr("Hablar del plan para salir de aquí"), fugarse, ayuda=tr("Solo te lo cuenta porque se fía de ti.")))
-        if actual["oficio"] in ("encargos", "banda") and n >= AJ("contacto_confianza"):
+        if (not IP.del_nucleo(p, x["id"]) and n >= AJ("contacto_confianza")
+                and (actual["oficio"] == "encargos" or actual["oficio"] == "banda"
+                     and (contactos_carcel.activo(p) or not modo_banda.nucleo(p)))):
             lista.append(Opcion(tr("Ya tenéis el contacto para cuando salgas") if x["id"] in d["contactos"] else tr("Quedar en buscaros cuando salgas"), contacto,
-                                ayuda=tr("Fuera, te pasará encargos.") if x["oficio"] == "encargos" else tr("Fuera, entraría en tu banda.")))
+                                ayuda=tr("Fuera, te pasará encargos.") if x["oficio"] == "encargos" else
+                                tr("Podéis seguir en contacto cuando salgas.") if modo_banda.nucleo(p) else tr("Fuera, entraría en tu banda.")))
         lista.append(Opcion(tr("Volver"), lambda: p.app.cerrar(m)))
         return lista
     m = Menu(p.app, tr("Hablas con {nombre}, {apodo}. {c}").format(nombre=IH.describir(x["nombre"], x.get("genero")), apodo=x["apodo"], c=_may(confianza_txt(p.jus_confianza(x["id"])))), ops)
@@ -1214,8 +1220,11 @@ def menu_causa(p):
         if d.get("fugado"):
             lista.append(Opcion(tr("Entregarte a la policía"), entregarte, ayuda=tr("Vuelves a cumplir lo que te quedaba, sin los días de más que trae que te cojan.")))
         vivos = p.jus_contactos_vivos()
+        if modo_banda.nucleo(p) and not contactos_carcel.activo(p):
+            vivos = [x for x in vivos if x["oficio"] != "banda"]
         if vivos:
-            lista.append(Opcion(tr("Tus contactos de la cárcel: {n}").format(n=len(vivos)), lambda: contactos(p), ayuda=tr("Gente que conociste dentro y que te pasa encargos o entraría en tu banda.")))
+            lista.append(Opcion(tr("Tus contactos de la cárcel: {n}").format(n=len(vivos)), lambda: contactos(p), ayuda=tr("Podéis seguir en contacto cuando salgas.") if modo_banda.nucleo(p)
+                                else tr("Gente que conociste dentro y que te pasa encargos o entraría en tu banda.")))
         lista.append(Opcion(tr("Tu historial: {j} juicios, {c} condenas, {d} en prisión. Certificado del taller: {s}").format(
             j=p.j.stats.get("juicios", 0), c=d.get("condenas", 0), d=dias_txt(p.j.stats.get("dias_prision", 0)), s=tr("sí") if d.get("certificado") else tr("no")),
             ayuda=tr("Haber salido de la cárcel hace poco pesa en las entrevistas de trabajo; el certificado del taller lo compensa.")))
@@ -1276,6 +1285,10 @@ def contactos(p):
         lista = []
         for x in p.jus_contactos_vivos():
             que = tr("tiene encargos") if x["oficio"] == "encargos" else tr("entraría en tu banda")
+            if x["oficio"] == "banda" and modo_banda.nucleo(p):
+                if not contactos_carcel.activo(p):
+                    continue
+                que = tr("Amistad")
             if contactos_carcel.activo(p):
                 lista.append(Opcion(tr("{apodo}, {que}. {c}").format(apodo=x["apodo"], que=que, c=_may(confianza_txt(p.jus_confianza(x["id"])))),
                                     (lambda x=x: contactos_carcel.menu_contacto(p, x, _contacto)), ayuda=x["desc"] or None))
@@ -1293,6 +1306,8 @@ def _contacto(p, x):
     if x not in p.jus_contactos_vivos():
         return p.decir(tr("Esa persona no está disponible."), True)
     if x["oficio"] == "banda":
+        if modo_banda.nucleo(p):
+            return p.decir(modo_banda.motivo(p), True)
         ok, texto = p.jus_contacto_banda(x["id"])
         if not ok:
             app.son("error")

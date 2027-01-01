@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Dirige el núcleo leal. Invita a esta persona al núcleo o cambia a la banda normal.": "O núcleo da gangue está no comando. Convide essa pessoa para o núcleo ou volte à gangue normal.",
+    "Tu banda. Núcleo leal. {n} miembros, sin límite.": "Sua gangue. Núcleo da gangue. {n} membros, sem limite.",
+    "El núcleo no cobra sueldo ni pierde lealtad. Las bases que ocupes serán del núcleo. Los edificios siguen necesitando mantenimiento.": "O núcleo não cobra salário nem perde lealdade. As bases que você conquistar ficam com o núcleo. Os prédios ainda precisam de manutenção.",
+    "Quién dirige los barrios. {modo}": "Quem comanda os bairros? {modo}",
+    "Banda normal": "Gangue normal",
+    "Se aplican los sueldos, los cupos y las reglas de lealtad de la banda normal.": "Valem as regras normais de salário, limite de membros e lealdade.",
+    "Al cambiar de mando se conserva la plantilla. La banda normal queda en pausa mientras dirige el núcleo. Las bases conservan su dueño.": "As duas equipes são mantidas. A gangue normal fica em pausa enquanto o núcleo comanda. As bases não mudam de dono.",
+    "¡{quien} me ataca! Estoy a salvo. {sitio}.": "{quien} está me atacando! Estou em segurança. {sitio}."
+  }
+}

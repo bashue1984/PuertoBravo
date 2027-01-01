@@ -146,11 +146,11 @@ def guardar_vehiculo(v, d, movimiento=False):
             estado[k] = max(0., float(valor))
             if k in ("litros","queroseno","km"):
                 d[k] = estado[k]
-    for k in BOOLEANOS + ("_rv_prestamo_ocupado", "agresor", "provocado"):
+    for k in BOOLEANOS + ("_rv_prestamo_ocupado", "agresor", "provocado", "_prestamo_linea", "_regalo_nucleo"):
         # El cargador nativo materializa estos tres falsos incluso en un coche nuevo.
         if k in ("pinchada", "pinchos", "revision_debida") or hasattr(v, k):
             estado[k] = bool(getattr(v, k, False))
-    for k in ("_rv_id", "_rv_servicio", "_rv_prestamo_ia"):
+    for k in ("_rv_id", "_rv_servicio", "_rv_prestamo_ia", "_prestamo_nucleo", "_prestamo_marcha"):
         valor = getattr(v, k, None)
         if isinstance(valor, str):
             estado[k] = valor
@@ -200,10 +200,10 @@ def cargar_vehiculo(v, d, movimiento=False):
             valor = d.get(k, estado.get(k)) if k in ("litros", "queroseno", "km") else estado.get(k)
             if isinstance(valor, (int, float)) and math.isfinite(valor):
                 setattr(v, k, max(0., float(valor)))
-        for k in BOOLEANOS + ("_rv_prestamo_ocupado", "agresor", "provocado"):
+        for k in BOOLEANOS + ("_rv_prestamo_ocupado", "agresor", "provocado", "_prestamo_linea", "_regalo_nucleo"):
             if k in estado:
                 setattr(v, k, bool(estado[k]))
-        for k in ("_rv_id", "_rv_servicio", "_rv_prestamo_ia"):
+        for k in ("_rv_id", "_rv_servicio", "_rv_prestamo_ia", "_prestamo_nucleo", "_prestamo_marcha"):
             if isinstance(estado.get(k), str):
                 setattr(v, k, estado[k])
     if type(d.get("rn_causa_jugador")) is bool:

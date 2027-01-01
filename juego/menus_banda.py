@@ -106,10 +106,20 @@ def sedes_banda_lista(p):
 
 
 def menu_sede(p, Menu, Opcion, refrescar=None):
+    from . import modo_banda
     app, j = p.app, p.j
+    nucleo = modo_banda.nucleo(p)
+
+    def propias():
+        return [x for x in sedes_banda_lista(p) if bool(x.get("nucleo_leal")) == nucleo]
+
+    def ayuda_nucleo():
+        return tr("El núcleo conserva esta sede al cambiar de banda. Puedes designarla como base militar. El mantenimiento del edificio se paga aparte.")
 
     def comprar(s):
         def hacer():
+            if p.j is not j or modo_banda.nucleo(p) != nucleo:
+                return
             ok, texto = p.bp_comprar_sede(s)
             if not (ok and p.sis.sedes.tras_comprar(texto)):     # con la opción de elegir, se pregunta el barrio (sedes_banda.py)
                 _decir(p, texto)
@@ -118,14 +128,14 @@ def menu_sede(p, Menu, Opcion, refrescar=None):
                 refrescar()
 
         def f():
-            iguales = sum(1 for x in p.sis.sedes.lista() if x.get("tipo") == s["id"]) if p.sis.sedes.activo() else 0
+            iguales = sum(1 for x in propias() if x.get("tipo") == s["id"])
             if not iguales:
                 return hacer()
             def si():                                            # ya tienes una así: se pregunta, no se compra otra con un Intro de más (foro 1066)
                 app.cerrar(c)
                 hacer()
             c = Menu(app, tr("Ya tienes {n} así. ¿Comprar otra?").format(n=iguales), [
-                Opcion(tr("Sí, comprar otra: {e} euros").format(e=p.bp_precio_sede(s)), si, ayuda=tr("Una sede más, en otro de tus barrios si puede ser. Sus plazas se suman.")),
+                Opcion(tr("Sí, comprar otra: {e} euros").format(e=p.bp_precio_sede(s)), si, ayuda=ayuda_nucleo() if nucleo else tr("Una sede más, en otro de tus barrios si puede ser. Sus plazas se suman.")),
                 Opcion(tr("No"), lambda: app.cerrar(c), ayuda=tr("No compras nada."))])
             app.abrir(c)
         return f
@@ -133,25 +143,38 @@ def menu_sede(p, Menu, Opcion, refrescar=None):
     def ops():
         from . import sedes_banda      # sedes_banda importa este módulo en su cabecera
         actual = BP.sede(j)
-        lista = [Opcion((tr('Ahora: {sede}. Deja mantener a {k} más y cuesta {c} euros cada medianoche').format(sede=actual["nombre"], k=actual["plazas"], c=actual["mantenimiento"])
-                         if actual else tr("Ahora no tenéis sede: os veis en la calle")) + tr('. Podéis ser {cupo}').format(cupo=p.bp_cupo()),
-                        ayuda=tr("El cupo de la banda sale de tus barrios, de tu sede y de tu fama, hasta un tope.")) ]
+        sedes = propias()
+        if nucleo:
+            if not sedes_banda.mapa_activo(p):
+                return [Opcion(tr("Para comprar bases del núcleo, activa las sedes en el mapa.")),
+                        Opcion(tr("Volver"), lambda: app.cerrar(m))]
+            lista = [Opcion(tr("Bases del núcleo leal, {n}. Sin límite de miembros.").format(n=len(sedes)), ayuda=ayuda_nucleo())]
+        else:
+            lista = [Opcion((tr('Ahora: {sede}. Deja mantener a {k} más y cuesta {c} euros cada medianoche').format(sede=actual["nombre"], k=actual["plazas"], c=actual["mantenimiento"])
+                             if actual else tr("Ahora no tenéis sede: os veis en la calle")) + tr('. Podéis ser {cupo}').format(cupo=p.bp_cupo()),
+                            ayuda=tr("El cupo de la banda sale de tus barrios, de tu sede y de tu fama, hasta un tope."))]
         for s in BP.SEDES:
             if actual and s["plazas"] <= actual["plazas"] and not sedes_banda.mapa_activo(p):
                 continue                                         # en el mapa se puede tener otra más, de cualquier tamaño (sedes_banda.py)
             motivo = p.bp_sede_motivo(s)
-            iguales = sum(1 for x in sedes_banda_lista(p) if x.get("tipo") == s["id"])
+            iguales = sum(1 for x in sedes if x.get("tipo") == s["id"])
+            if nucleo:
+                texto = tr("{sede}. Bases del núcleo de este tipo, {n}. Compra por {e} euros. Mantenimiento de {c} euros cada medianoche.").format(
+                    sede=s["nombre"].capitalize(), n=iguales, e=p.bp_precio_sede(s), c=s["mantenimiento"])
+                lista.append(Opcion(texto + (" " + motivo if motivo else ""), comprar(s), ayuda=ayuda_nucleo()))
+                continue
             texto = (tr('{sede}: tienes {n}. Otra, {k} plazas más, por {e} euros').format(sede=s["nombre"].capitalize(), n=iguales, k=s["plazas"], e=p.bp_precio_sede(s)) if iguales
                      else tr('{sede}: {k} más, por {e} euros').format(sede=s["nombre"].capitalize(), k=s["plazas"], e=p.bp_precio_sede(s))) + (tr(". ") + motivo if motivo else "")
             lista.append(Opcion(texto, comprar(s), ayuda=s["desc"] + " " + tr('Pide {b} barrios y algo de fama. Cuesta {c} euros cada medianoche. Si ya tienes sede, te dan la mitad de lo que costó.').format(
                 b=s["barrios_min"], c=s["mantenimiento"])))
         lista.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
         return lista
-    m = Menu(app, tr("La sede de la banda"), ops)
+    m = Menu(app, tr("Núcleo leal") if nucleo else tr("La sede de la banda"), ops)
     app.abrir(m)
 
 
 def menu_caja(p, Menu, Opcion, refrescar=None):
+    from . import modo_banda
     app = p.app
     bp = p.bp()
 
@@ -165,13 +188,19 @@ def menu_caja(p, Menu, Opcion, refrescar=None):
         return lambda: hecho(p.bp_meter_caja(min(n, p.j.dinero) if n else p.j.dinero))
 
     def ops():
-        lista = [Opcion(lambda: tr('Hay {n} euros. Tú llevas {d} encima. La paga de esta noche: {s}').format(n=bp["caja"], d=p.j.dinero, s=p.bp_nomina()),
-                        ayuda=tr("La paga sale primero de la caja. Si entre la caja y tu bolsillo no llega, el menos leal se va y los demás se enfadan."))]
+        if modo_banda.nucleo(p):
+            ayuda = modo_banda.ayuda()
+            lista = [Opcion(lambda: tr("Hay {n} euros. Llevas {d}. El mantenimiento de todas las sedes cuesta {s} euros cada medianoche.").format(
+                n=bp["caja"], d=p.j.dinero, s=p.bp_mantenimiento()), ayuda=ayuda)]
+        else:
+            ayuda = tr("Para que la paga de los tuyos no te pille sin dinero encima.")
+            lista = [Opcion(lambda: tr('Hay {n} euros. Tú llevas {d} encima. La paga de esta noche: {s}').format(n=bp["caja"], d=p.j.dinero, s=p.bp_nomina()),
+                            ayuda=tr("La paga sale primero de la caja. Si entre la caja y tu bolsillo no llega, el menos leal se va y los demás se enfadan."))]
         lista.append(Opcion(tr("Sacar todo lo de la caja"), lambda: hecho(p.bp_sacar_caja()),
                             ayuda=tr("Es dinero negro: lo de la protección no se puede justificar.")))
         for n in (100, 500, 1000):
-            lista.append(Opcion(tr('Meter {n} euros en la caja').format(n=n), meter(n), ayuda=tr("Para que la paga de los tuyos no te pille sin dinero encima.")))
-        lista.append(Opcion(tr("Meter todo lo que llevas encima"), meter(0), ayuda=tr("Para que la paga de los tuyos no te pille sin dinero encima.")))
+            lista.append(Opcion(tr('Meter {n} euros en la caja').format(n=n), meter(n), ayuda=ayuda))
+        lista.append(Opcion(tr("Meter todo lo que llevas encima"), meter(0), ayuda=ayuda))
         lista.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
         return lista
     m = Menu(app, tr("La caja de la banda"), ops)

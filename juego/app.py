@@ -5,7 +5,7 @@ import sys
 
 import pygame
 
-from . import NOMBRE, VERSION, rutas, mejoras_automaticas
+from . import NOMBRE, VERSION, rutas, mejoras_automaticas, trucos_tiempo
 from . import menus_juego, mundo, opciones_dep, opciones_propias, packs, registro, sintesis, movimiento_modos, turno_tiempo
 from .audio import Mezclador
 from .config import Config
@@ -322,7 +322,8 @@ class App:
         despues = getattr(pantalla, "cerrado_al_final", False)
         if hasattr(pantalla, "cerrado") and not despues:
             pantalla.cerrado()
-        if era_cima and self.pila and self.pila[-1] is cima:
+        if (era_cima and self.pila and self.pila[-1] is cima and
+                not (isinstance(pantalla, trucos_tiempo.VelocidadMundo) and getattr(cima, "reloj_actividad", False))):
             cima.al_entrar()
         if despues:
             pantalla.cerrado()             # lo que diga la respuesta se oye después del menú, no tapado por él
@@ -456,6 +457,10 @@ class App:
             prefijo = ("ctrl+" if mod & pygame.KMOD_CTRL else "") + ("mayús+" if mod & pygame.KMOD_SHIFT else "") + ("alt+" if mod & pygame.KMOD_ALT else "")
             registro.tecla(prefijo + nombre.replace(" ", "_"), en_texto)
         if self.pila:
+            if (ev.key == pygame.K_BACKSPACE and getattr(self.pila[-1], "reloj_actividad", False)
+                    and self.partida is not None and self.partida.truco("velocidad_mundo")):
+                self.partida.alternar_lento()
+                return
             self.pila[-1].tecla(ev)
 
     def evento_texto(self, texto):
@@ -495,7 +500,12 @@ class App:
             cima = self.pila[-1]
             self.mez.mundo_pausado = getattr(cima, "pausa_mundo", True)
             self.mando.actualizar(dt)
-            cima.actualizar(dt)
+            if getattr(cima, "reloj_actividad", False):
+                paso = trucos_tiempo.paso_actividad(self.partida, dt)
+                if paso > 0 and self.pila and self.pila[-1] is cima:
+                    cima.actualizar(paso)
+            else:
+                cima.actualizar(dt)
             turno_tiempo.actualizar_turno(self, dt)
             if self.partida is not None:
                 self.partida.red_paso(dt)          # los amigos conectados siguen oyéndote aunque tengas un menú abierto

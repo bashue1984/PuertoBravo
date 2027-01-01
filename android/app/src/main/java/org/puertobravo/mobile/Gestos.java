@@ -28,6 +28,7 @@ final class Gestos {
     private Button elegidaPendiente;
     private boolean controles, reconstruir;
     private final CombateTactil calle;
+    private final CombateTactil.Recarga recarga;
     private final CombateTactil.VariosDedos varios = new CombateTactil.VariosDedos();
     private boolean recogiendo;
     private boolean movimiento, recibido, sostenido, deslizado;
@@ -43,6 +44,7 @@ final class Gestos {
         this.juego = juego;
         distancia = c.dp(32);
         tolerancia = c.dp(15);
+        recarga = new CombateTactil.Recarga(c.dp(96), distancia);
         calle = new CombateTactil(distancia, tolerancia, c.dp(96)) {
             @Override void programar(Runnable tarea, long ms) { ui.postDelayed(tarea, ms); }
             @Override void quitar(Runnable tarea) { ui.removeCallbacks(tarea); }
@@ -304,6 +306,11 @@ final class Gestos {
     }
 
     void cancelar() {
+        recarga.cancelar();
+        cancelarOtros();
+    }
+
+    private void cancelarOtros() {
         recogiendo = false;
         varios.cancelar();
         calle.cancelar();
@@ -374,20 +381,30 @@ final class Gestos {
         int tipo = e.getActionMasked();
         int dedos = e.getPointerCount();
         if (tipo == MotionEvent.ACTION_DOWN) recogiendo = false;
+        boolean combate = moviendo() && juego.puedeCaminar() && juego.enHistoria() && juego.admiteRadar();
+        if (!combate || tipo == MotionEvent.ACTION_CANCEL || dedos > 3
+                || (!recogiendo && tipo == MotionEvent.ACTION_UP)) recarga.cancelar();
         if (tipo == MotionEvent.ACTION_POINTER_DOWN && dedos >= 3) {
-            if (!recogiendo) cancelar();
+            if (!recogiendo) cancelarOtros();
             else if (dedos == 3) return true;
             recogiendo = true;
             varios.iniciar(dedos, centro(e, true), centro(e, false));
+            if (combate && dedos == 3)
+                recarga.iniciar(centro(e, true), centro(e, false), e.getDownTime(),
+                    juego.getWindow().getDecorView().getHeight() / 3f);
             return true;
         }
         if (recogiendo) {
+            if (tipo == MotionEvent.ACTION_MOVE && dedos == 3) recarga.mover(centro(e, true), centro(e, false));
             if (tipo == MotionEvent.ACTION_CANCEL || tipo == MotionEvent.ACTION_UP) {
                 varios.cancelar();
                 recogiendo = false;
             }
             if (tipo == MotionEvent.ACTION_POINTER_UP && dedos >= 3) {
                 CombateTactil.Accion orden = varios.terminar(dedos, centro(e, true), centro(e, false), distancia);
+                if (orden != null) recarga.cancelar();
+                else if (combate && dedos == 3 && recarga.terminar(centro(e, true), centro(e, false), e.getEventTime()))
+                    juego.accesoHistoria("pie:r");
                 if (orden == CombateTactil.Accion.AVISO_SIGUIENTE) juego.historialAviso(1);
                 else if (orden == CombateTactil.Accion.AVISO_ANTERIOR) juego.historialAviso(-1);
                 else if (orden == CombateTactil.Accion.ATRAS) juego.retroceder();

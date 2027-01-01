@@ -22,7 +22,8 @@ los celos y las amistades valen también en un servidor.
 import random
 
 from . import contactos_vivos
-from . import relaciones_comun as RC, nucleo_estado as NE, identidad_prision as IP
+from . import relaciones_comun as RC, nucleo_estado as NE
+from .contactos_vivos import miembro_nucleo
 from .ajustes import Ajustes
 from .formato import euros
 from .i18n import tr
@@ -50,20 +51,6 @@ _PLANES_SERIE = [{"id": "paseo", "nombre": tr("Dar un paseo"), "precio": 0, "hor
 def celos_grado(p):
     v = p.cfg["celos_pareja"]
     return v if v in CELOS else "normales"
-
-
-def miembro_nucleo(p, pid):
-    """Las fichas de banda y de prisión pueden existir antes que el contacto social."""
-    if not pid or not isinstance(pid, str) or not NE.miembros(p) or not NE.local(p):
-        return None
-    miembro = NE.contacto(p, pid)
-    if miembro:
-        return miembro
-    if pid.startswith("prision:"):
-        return NE.ficha(p, IP.expediente(p, pid.removeprefix("prision:")))
-    if pid.startswith("banda_"):
-        return next((NE.banda(p, f) for f in p.j.banda_gente if "banda_" + str(f.get("id")) == pid), None)
-    return None
 
 
 def es_pareja(p, pid):
@@ -213,7 +200,7 @@ class Amistades(Subsistema):
             app.son("error")
             app.decir(texto, True)
             return False
-        if hoy.get("plan") == p.dia:
+        if hoy.get("plan") == p.dia and not (p.truco("dia_marmota") and contactos_vivos.del_nucleo(p, k)):
             return no(RC.frase(AJ.lista("frases_plan_hecho"), k))
         if p.mision or getattr(p, "trabajo", None):
             return no(tr("Termina antes lo que tienes entre manos."))

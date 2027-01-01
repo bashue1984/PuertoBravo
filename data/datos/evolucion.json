@@ -10582,7 +10582,8 @@
       "hacer": [
         {
           "que": "notificar",
-          "texto": "Un mensaje de tu pareja: «Dime que no eres tú lo de las noticias. Me estás asustando»."
+          "valor": "noticias_pareja",
+          "texto": "Un mensaje de {remitente}: «Dime que no eres tú lo de las noticias. Me estás asustando»."
         },
         {
           "que": "animo",

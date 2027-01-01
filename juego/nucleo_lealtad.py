@@ -1,13 +1,21 @@
 """Lealtad del núcleo en las fichas nativas, sin alterar el consentimiento."""
-from . import nucleo_estado as NE, ciclo_vida as C
+from . import nucleo_estado as NE, ciclo_vida as C, modo_banda
 
 
 def leal(p, f):
     return NE.banda(p, f) is not None
 
 
+def sin_presion(p, f):
+    """La plantilla ordinaria queda en pausa. Eso no concede pertenencia al núcleo."""
+    return modo_banda.nucleo(p) or modo_banda.esencial(p, f)
+
+
 def poner(p, f, valor):
-    f["lealtad"] = 100 if leal(p, f) else valor
+    if modo_banda.esencial(p, f):
+        f["lealtad"] = 100
+    elif not modo_banda.nucleo(p) or "lealtad" not in f:
+        f["lealtad"] = valor
     return f["lealtad"]
 
 

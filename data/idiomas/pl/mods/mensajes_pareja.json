@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "{n}, tu esposa": "{n}, twoja żona",
+    "{n}, tu esposo": "{n}, twój mąż",
+    "{n}, tu cónyuge": "{n}, osoba, z którą jesteś w związku małżeńskim",
+    "Un mensaje de {remitente}: «Dime que no eres tú lo de las noticias. Me estás asustando».": "Wiadomość. {remitente}: „Powiedz, że to nie ty w wiadomościach. Przerażasz mnie”.",
+    "Hay un mensaje más reciente.": "Jest nowsza wiadomość.",
+    "Habéis hablado de las noticias.": "Rozmowa o wiadomościach zakończona.",
+    "Le cuentas a {n} lo que pasó. «Me preocupé al ver las noticias. Me alegra saber que estás a salvo».": "Opowiadasz, co się stało. {n} mówi: „Ten reportaż napędził mi strachu. Dobrze, że nic ci nie jest”.",
+    "Hablad de lo que salió en las noticias. El aviso quedará contestado.": "Porozmawiajcie o tym, co było w wiadomościach. Wiadomość zostanie oznaczona jako załatwiona.",
+    "Decir que estás a salvo": "Powiedz, że nic ci nie jest",
+    "Hablar de tu mensaje sobre las noticias": "Porozmawiaj o twojej wiadomości na temat reportażu"
+  }
+}

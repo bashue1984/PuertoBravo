@@ -11,7 +11,10 @@ En un servidor en línea es siempre al momento: la búsqueda la lleva el servido
 
 Los números y las frases están en data/datos/crimen_memoria.json (sección testigos_corren).
 """
-from . import contenido, policia_personal
+from . import contenido, policia_personal, nucleo_estado as NE
+from . import equipo_especial as E, necesidades_npc as N, justicia_npc as J, denuncias_npc as D
+from .entidades import Persona
+from .menus import Menu, Opcion
 from .i18n import tr
 import math
 import random
@@ -62,12 +65,12 @@ class Testigos:
 
     def tm_disponible(self, q):
         """Un testigo real consciente; una persona transportada no corre por la calle."""
-        from . import equipo_especial as E, necesidades_npc as N, justicia_npc as J
-        from .entidades import Persona
         from .trucos_robo import portador
         if (getattr(q, "muerto", False) or getattr(q, "desaparecido", False)
                 or getattr(q, "dormido", False) or getattr(q, "inconsciente", False)
                 or getattr(q, "t_gas", 0) or E.incapacitado(self, q) or policia_personal.leal(self, q)):
+            return False
+        if isinstance(q, Persona) and getattr(getattr(self.sis, "nucleo", None), "aviso_ensayo", False) and NE.interlocutor(self, q):
             return False
         if isinstance(q, Persona) and (N.oculto(self, q) or J.sometido(self, q) or portador(self, q) is not None):
             return False
@@ -77,13 +80,11 @@ class Testigos:
                 and not getattr(a, "t_gas", 0) and not E.incapacitado(self, a) for a in tripulantes)
 
     def tm_ve(self, q, x, y, radio):
-        from . import equipo_especial
         return (self.tm_disponible(q) and q.dist(x, y) < radio * self.cl_vista()
-                and equipo_especial.observa(self, q, self.j))
+                and E.observa(self, q, self.j))
 
     def tm_hecho_denunciado(self, ident, q):
         """El testigo original relata un hecho guardado; no fabrica una nueva agresión."""
-        from . import denuncias_npc as D, justicia_npc as J
         if not J.local(self) or not self.tm_disponible(q):
             return None
         token = J._identidad(self, q)
@@ -105,7 +106,6 @@ class Testigos:
             return True
         t = self.tm_testigo()
         if t is not None:                                        # sólo suma hechos que este testigo realmente vio
-            from . import justicia_npc as J
             if (self.tm_ve(t["p"], x, y, AJ("radio")) if hecho is None
                     else J._identidad(self, t["p"]) in hecho["testigos"]):
                 if hecho is None:
@@ -121,7 +121,6 @@ class Testigos:
         civiles = [q for q in self.personas if q.tipo == "civil" and not q.muerto and not q.tag and not getattr(q, "acecha", False)
                    and self.tm_ve(q, x, y, AJ("radio"))]
         if hecho is not None:
-            from . import justicia_npc as J
             civiles = [q for q in civiles if J._identidad(self, q) in hecho["testigos"]]
         if not civiles:
             return False
@@ -264,7 +263,6 @@ class Testigos:
         q = t["p"]
         if q.dist(*self.pos()) > 3.5:
             return False
-        from .menus import Menu, Opcion
         app = self.app
         t["parado"] = max(t["parado"], self.t + 30)              # mientras decides, no se mueve
         g, quien = t["g"], t["quien"]

@@ -1,0 +1,9 @@
+{
+  "textos": {
+    "Oyes a {voz} en tu mente. «Recuerda invitar a {nombre} al núcleo. Compartir una comida ayuda a ganar confianza. La decisión de unirse es suya».": "You hear {voz} in your mind. “Remember to invite {nombre} to the core gang. Sharing a meal builds trust. It’s up to them whether to join.”",
+    "¿Quieres seguir con la propuesta?": "Do you want to go ahead?",
+    "Continuar con {nombre}": "Continue with {nombre}",
+    "Continuar con la propuesta sin invitar a nadie al núcleo.": "Go ahead without inviting anyone to the core gang.",
+    "Volver sin continuar. Puedes compartir una comida o invitar a esta persona en otro momento.": "Go back. You can share a meal or invite this person another time."
+  }
+}

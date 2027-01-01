@@ -29,42 +29,113 @@ final class VozAndroid extends Locucion {
     private String primeraVoz;
     private final SharedPreferences ajustes;
     private Map<String, String> catalogo = Collections.emptyMap();
+    private Map<String, String> motores = Collections.emptyMap();
+    private final Map<String, VozAndroid> secundarios = new LinkedHashMap<>();
+    private final VozAndroid base;
+    private String sistema;
     private long ultimoIntento;
 
     private String clave(Canal canal) { return "tts." + Idioma.codigo() + "." + canal.name(); }
-    String elegida(Canal canal) { return ajustes.getString(clave(canal), ""); }
+    String motor(Canal canal) { return ajustes.getString(clave(canal) + ".motor", ""); }
+    private String claveVoz(Canal canal) {
+        String paquete = motor(canal);
+        // Las elecciones guardadas antes de poder cambiar de motor conservan su clave.
+        return paquete.isEmpty() ? clave(canal) : clave(canal) + ".voz." + paquete;
+    }
+    String elegida(Canal canal) { return ajustes.getString(claveVoz(canal), ""); }
+    Map<String, String> motores() { return motores; }
+    private String preferido() {
+        String paquete = motor(Canal.PRINCIPAL);
+        return paquete.isEmpty() ? null : paquete;
+    }
+    void motor(Canal canal, String paquete) {
+        if (paquete.equals(motor(canal)) || (!paquete.isEmpty() && !motores.containsKey(paquete)
+                && !(canal != Canal.PRINCIPAL && paquete.equals("*")))) return;
+        ajustes.edit().putString(clave(canal) + ".motor", paquete).apply();
+        if (canal == Canal.PRINCIPAL) configurarMotor(preferido(), null);
+        else cerrarSecundarios();
+    }
+    private VozAndroid pista(Canal canal) {
+        if (base != null || canal == Canal.PRINCIPAL) return this;
+        String activo = motorActivo();
+        String paquete = ruta(activo == null ? motor(Canal.PRINCIPAL) : activo, motor(canal), sistema, motores.keySet());
+        if (paquete == null) return this;
+        // Una cola por motor distinto. Las voces del mismo servicio comparten turno.
+        return secundarios.computeIfAbsent(paquete, k ->
+            new VozAndroid(contexto, principal, () -> {}, () -> {}, this, k));
+    }
+    void preparar(Canal canal) { pista(canal).preparar(); }
+    boolean fallido(Canal canal) {
+        String paquete = motor(canal);
+        VozAndroid voz = pista(canal);
+        return voz.agotada() || (!paquete.isEmpty() && !"*".equals(paquete)
+                && ((!motores.isEmpty() && !motores.containsKey(paquete))
+                    || (voz.motorActivo() != null && !paquete.equals(voz.motorActivo()))));
+    }
     @Override int velocidad(Canal canal) {
         return velocidadValida(ajustes.getInt(clave(canal) + ".velocidad", 100));
     }
     void ajustarVelocidad(Canal canal, int porcentaje) {
         ajustes.edit().putInt(clave(canal) + ".velocidad", velocidadValida(porcentaje)).apply();
     }
-    Map<String, String> voces() { return catalogo; }
+    Map<String, String> voces(Canal canal) {
+        return fallido(canal) ? Collections.emptyMap() : pista(canal).catalogo;
+    }
     void elegir(Canal canal, String nombre) {
-        if (nombre.isEmpty() || catalogo.containsKey(nombre))
-            ajustes.edit().putString(clave(canal), nombre).apply();
+        if (nombre.isEmpty() || voces(canal).containsKey(nombre))
+            ajustes.edit().putString(claveVoz(canal), nombre).apply();
+    }
+    private void cerrarSecundarios() {
+        for (VozAndroid voz : secundarios.values()) voz.cerrar();
+        secundarios.clear();
+    }
+    @Override void callar() {
+        for (VozAndroid voz : secundarios.values()) voz.callar();
+        super.callar();
+    }
+    @Override void cerrar() {
+        cerrarSecundarios();
+        catalogo = Collections.emptyMap();
+        primeraVoz = null;
+        super.cerrar();
+    }
+    @Override void reintentar() {
+        for (VozAndroid voz : secundarios.values()) voz.reintentar();
+        super.reintentar();
     }
     @Override void cambiarIdioma() {
-        catalogo = Collections.emptyMap();
         super.cambiarIdioma();
+        configurarMotor(preferido(), null);
     }
     @Override void decir(String texto, boolean interrumpir, Canal canal) {
+        VozAndroid salida = pista(canal);
+        if (salida != this) {
+            salida.decir(texto, interrumpir, canal);
+            return;
+        }
         // Un servicio desconectado durante la partida puede volver sin regresar al inicio.
         long ahora = SystemClock.elapsedRealtime();
         if (!disponible() && ahora - ultimoIntento >= 15000) {
             ultimoIntento = ahora;
             reintentar();
         }
-        super.decir(texto, interrumpir, canal);
+        super.decir(texto, interrumpir && (canal == Canal.PRINCIPAL || base != null || !fallido(canal)), canal);
     }
 
     VozAndroid(Context contexto, Handler principal, Runnable sinVoz, Runnable recuperada) {
+        this(contexto, principal, sinVoz, recuperada, null, null);
+    }
+
+    private VozAndroid(Context contexto, Handler principal, Runnable sinVoz, Runnable recuperada,
+                       VozAndroid base, String paquete) {
         // Los motores de algunos teléfonos no terminan textos muy largos. Mantener
         // la frase completa en Locucion y enviar solo fragmentos recuperables.
         super(Math.min(400, TextToSpeech.getMaxSpeechInputLength()), sinVoz, recuperada);
         this.contexto = contexto;
         ajustes = contexto.getSharedPreferences("voz", Context.MODE_PRIVATE);
         this.principal = principal;
+        this.base = base;
+        configurarMotor(base == null ? preferido() : paquete, base);
     }
 
     @Override void programar(Runnable tarea, long ms) { principal.postDelayed(tarea, ms); }
@@ -104,12 +175,20 @@ final class VozAndroid extends Locucion {
                     principal.post(() -> conectado(this, false, false));
                     return;
                 }
-                if (paquete != null) return;
+                if (base != null) return;
                 try {
                     String preferido = voz.getDefaultEngine();
-                    List<String> otros = new ArrayList<>();
-                    for (TextToSpeech.EngineInfo info : voz.getEngines()) otros.add(info.name);
-                    principal.post(() -> motores(this, preferido, otros));
+                    Map<String, String> otros = new LinkedHashMap<>();
+                    for (TextToSpeech.EngineInfo info : voz.getEngines()) {
+                        if (info.name != null && !info.name.isEmpty())
+                            otros.put(info.name, info.label == null ? info.name : info.label);
+                    }
+                    principal.post(() -> {
+                        if (cerrado) return;
+                        sistema = preferido;
+                        motores = Collections.unmodifiableMap(otros);
+                        motores(this, preferido, new ArrayList<>(otros.keySet()));
+                    });
                 } catch (RuntimeException e) {
                     Log.w(TAG, "No se pudieron enumerar los motores de voz");
                 }
@@ -186,7 +265,7 @@ final class VozAndroid extends Locucion {
             });
         }
 
-        // La misma cola espera a onDone al cambiar de voz. Nunca se solapan dos motores.
+        // Dentro de un motor, esperar a onDone antes de cambiar la voz.
         private void seleccionar(String preferida, String principal) {
             Voice v = locales.get(preferida);
             if (v == null) v = locales.get(principal);
@@ -206,7 +285,7 @@ final class VozAndroid extends Locucion {
         }
 
         @Override public void decir(String texto, String id, boolean interrumpir, Canal canal) {
-            String preferida = elegida(canal), principalElegida = elegida(Canal.PRINCIPAL);
+            String preferida = elegida(canal), principalElegida = base == null ? elegida(Canal.PRINCIPAL) : "";
             float ritmo = velocidad(canal) / 100f;
             pendiente = id;
             hilo.execute(() -> {

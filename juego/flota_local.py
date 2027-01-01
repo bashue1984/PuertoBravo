@@ -213,6 +213,13 @@ class Catalogo(dict):
         self.nombres = nombres or {}
         self._naves = modelos_viajeros.modelos(viajeros)
 
+    def catalogo_completo(self):
+        """Incluye modelos ocultos del comercio sin añadirlos al tráfico o a la red."""
+        for ident in dict.fromkeys((*self, *self._naves, *equitacion.MONTURAS, *nave_alienigena.FLOTA)):
+            mo = self.get(ident)
+            if mo and mo.get("id") == ident:
+                yield mo
+
     def etiquetas(self, familia):
         """Las etiquetas son ligeras. Solo se crea el modelo al elegirlo o restaurarlo."""
         medio = TIPOS.get(familia)

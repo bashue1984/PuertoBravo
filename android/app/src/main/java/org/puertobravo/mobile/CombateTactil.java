@@ -10,6 +10,50 @@ abstract class CombateTactil {
         CATEGORIA_ANTERIOR, CATEGORIA_SIGUIENTE, TELEFONO, GPS, MISION, ESTADO, RADIO, VENTANILLAS, TURNO,
         MIRAR_FRENTE, MIRAR_DETRAS, MIRAR_IZQUIERDA, MIRAR_DERECHA }
 
+    /** Una pulsación de tres dedos no hace nada. Medir el centro de cada grupo
+     * y descartar barridos, aunque los dedos vuelvan al punto de partida. */
+    static final class Recarga {
+        private long anterior = -1, inicio;
+        private float x, y, previoX, previoY, limite;
+        private final int radio, margen;
+        private boolean activo;
+
+        Recarga(int radio, int margen) { this.radio = radio; this.margen = margen; }
+        void cancelar() { activo = false; anterior = -1; }
+        void iniciar(float px, float py, long tiempo, float tercio) {
+            if (tercio <= 0 || py < tercio || py >= 2 * tercio) {
+                cancelar();
+                return;
+            }
+            inicio = tiempo;
+            x = px;
+            y = py;
+            limite = tercio;
+            activo = true;
+        }
+        void mover(float px, float py) {
+            if (activo && (Math.hypot(px - x, py - y) >= margen || py < limite || py >= 2 * limite))
+                cancelar();
+        }
+        boolean terminar(float px, float py, long tiempo) {
+            mover(px, py);
+            if (!activo || tiempo < inicio || tiempo - inicio > DOBLE) {
+                cancelar();
+                return false;
+            }
+            activo = false;
+            if (anterior >= 0 && inicio >= anterior && inicio - anterior <= DOBLE
+                    && Math.hypot(previoX - x, previoY - y) <= radio) {
+                cancelar();
+                return true;
+            }
+            previoX = x;
+            previoY = y;
+            anterior = tiempo;
+            return false;
+        }
+    }
+
     /** El cuarto dedo sustituye al tercero. Solo el primer levantamiento da una orden. */
     static final class VariosDedos {
         private float x, y;

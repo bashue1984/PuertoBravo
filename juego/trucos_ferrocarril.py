@@ -7,7 +7,8 @@ MODELOS = {"tren": "ferro_regional", "tranvia": "ferro_tranvia", "mercancias": "
 
 def permitido(c):
     p = c.p
-    return (not c.hecho and c.terminando is None and c in p.app.pila and p.app.partida is p
+    return (not c.sv.get("prestamo_nucleo") and not c.hecho and c.terminando is None
+            and c in p.app.pila and p.app.partida is p
             and p.j.veh is None and not p.transicion and p.j.salud > 0
             and not p.en_servidor and not p.online_activo() and not p.es_anfitrion()
             and getattr(p.app, "enlace", None) is None and p.truco("volar_con_cualquiera"))

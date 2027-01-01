@@ -20,7 +20,7 @@ def nivel(k):
 
 
 def misma(p, k):
-    return "epoca_listin" not in k or k["epoca_listin"] == R.era(p)
+    return "epoca_listin" not in k or k["epoca_listin"] == R.era(p) or CV.del_nucleo(p, k) is not None
 
 
 def medio(p, k):
@@ -51,8 +51,8 @@ def entrada(p):
     def filas():
         if not R.cuenta(p).get("guia_papel"):
             return [Opcion(tr("Conseguir una guía telefónica en papel gratis"), conseguir)]
-        datos = sorted(CV.conocidos(p), key=lambda k: k["nombre"].casefold())
-        return [Opcion(ficha(p, k)) for k in datos] or [Opcion(tr("Apuntar sus datos y ser amigos"))]
+        datos = [ficha(p, k) if k else m["nombre"] + ", " + tr("Núcleo leal") for m, k in CV.agenda(p)]
+        return [Opcion(texto) for texto in sorted(datos, key=str.casefold)] or [Opcion(tr("Apuntar sus datos y ser amigos"))]
 
     def abrir():
         nonlocal menu
@@ -74,10 +74,17 @@ def tecnologia(p):
 
 def clase(p, k, comprobar, menu):
     paso = nivel(k)
+    leal = CV.del_nucleo(p, k)
 
     def practicar():
         if not comprobar() or not CV.vigente(p, k) or paso != nivel(k) or not misma(p, k):
             return
+        if CV.del_nucleo(p, k) is not leal:
+            return
+        if leal:
+            aprender(leal, k)
+            menu().refrescar(False)
+            return p.app.decir(leccion(k["nombre"]), True)
         if not tecnologia(p):
             return p.app.decir(tr("Instala una red por satélite con energía o una red autónoma en esta localidad."), True)
         k["aprendizaje_equipo"] = paso + 1
@@ -87,8 +94,21 @@ def clase(p, k, comprobar, menu):
                    tr("{nombre} ya sabe usar los demás equipos conectados y puede organizar planes."))[paso]
         p.app.decir(mensaje.format(nombre=k["nombre"]), True)
 
+    if leal:
+        return Opcion(tr("Enseñar a usar tecnología moderna en una lección"), practicar,
+                      ayuda=tr("Practica con tu equipo. Un miembro del núcleo aprende las tres habilidades a la vez."))
     return Opcion(tr("Enseñar a usar tecnología moderna, {n} de 3").format(n=paso), practicar,
                   ayuda=tr("Instala una red por satélite con energía o una red autónoma en esta localidad."))
+
+
+def aprender(m, k):
+    m["domina_equipo"] = True
+    if k is not None and "epoca_listin" in k:
+        k["aprendizaje_equipo"] = 3
+
+
+def leccion(nombre):
+    return tr("{nombre} aprende contigo a usar el móvil, el ordenador y los demás equipos en una sola lección.").format(nombre=nombre)
 
 
 def impedimento(p, k, via):
@@ -98,7 +118,7 @@ def impedimento(p, k, via):
         return tr("No puedes llamar a otra época.")
     if via == "correo" or via == "cabina" and R.era(p) >= 1890:
         return ""
-    if nivel(k) == 0:
+    if nivel(k) == 0 and CV.del_nucleo(p, k) is None:
         return tr("Llamar desde una cabina o enviar un recado desde la posta.")
     if p.sis.movil.sin_bateria():
         return p.sis.movil.sin_bateria_txt()

@@ -31,7 +31,7 @@ from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
 from .formato import euros
-from . import justicia
+from . import justicia, modo_banda, nucleo_lealtad as NL
 
 AJ = Ajustes("bajos_fondos", {
     "cara_precio": 9000, "cara_salud": 35, "cara_animo": 10, "cara_dias": 45,
@@ -324,16 +324,22 @@ class BajosFondos(Subsistema):
         return lista
 
     # ------------------------------------------------------------------ infiltrados
+    def _investigables(self):
+        p = self.p
+        if not p.j.banda or modo_banda.nucleo(p):
+            return []
+        return [f for f in p.banda_fichas() if not modo_banda.esencial(p, f)]
+
     def _infiltrado_dia(self, azar):
         p, st = self.p, self.st()
         if not self.activo("infiltrados") or not hasattr(p, "banda_fichas"):
             st.infiltrado = {}
             return
-        if p.sis.prision_fuera.congelada():                      # dentro y con lo tuyo como estaba: el infiltrado también espera
+        if modo_banda.nucleo(p) or p.sis.prision_fuera.congelada():
             if st.infiltrado:
                 st.infiltrado["desde"] = int(st.infiltrado.get("desde", p.dia)) + 1
             return
-        fichas = p.banda_fichas() if p.j.banda else []
+        fichas = self._investigables()
         inf = st.infiltrado
         if inf:
             f = next((x for x in fichas if str(x.get("id")) == str(inf.get("id"))), None)
@@ -360,13 +366,16 @@ class BajosFondos(Subsistema):
 
     def investigar(self, azar=_AZAR):
         p, st, j = self.p, self.st(), self.j
+        fichas = self._investigables()
+        if not fichas:
+            return tr("Quien investiga no encuentra nada raro.")
         precio = AJ.entero("investigar_precio")
         if j.dinero < precio:
             return tr("Te faltan {euros}.").format(euros=euros(precio - j.dinero))
         j.dinero -= precio
-        f = next((x for x in p.banda_fichas() if str(x.get("id")) == str(st.infiltrado.get("id"))), None) if st.infiltrado else None
+        f = next((x for x in fichas if str(x.get("id")) == str(st.infiltrado.get("id"))), None) if st.infiltrado else None
         if f is None or azar.random() < 0.3:                   # a veces no hay nada, o la pista apunta a otro
-            otros = [x for x in p.banda_fichas() if f is None or x is not f]
+            otros = [x for x in fichas if f is None or x is not f]
             if not otros:
                 return tr("Quien investiga no encuentra nada raro.")
             f = azar.choice(otros)
@@ -375,6 +384,8 @@ class BajosFondos(Subsistema):
 
     def senalar(self, f, azar=_AZAR):
         p, st = self.p, self.st()
+        if NL.sin_presion(p, f):
+            return tr("Quien investiga no encuentra nada raro.")
         nombre = f.get("n", "")
         if st.infiltrado and str(st.infiltrado.get("id")) == str(f.get("id")):
             st.infiltrado = {}
@@ -520,7 +531,7 @@ class BajosFondos(Subsistema):
         def senalar():
             def ops():
                 out = [Opcion(f.get("n", "?"), (lambda f=f: (p.app.cerrar(ms), p.app.decir(self.senalar(f), True))),
-                              ayuda=tr("Si es quien buscas, se va. Si no, le ofendes.")) for f in p.banda_fichas()]
+                              ayuda=tr("Si es quien buscas, se va. Si no, le ofendes.")) for f in self._investigables()]
                 out.append(Opcion(tr("Volver"), lambda: p.app.cerrar(ms)))
                 return out
             ms = Menu(p.app, tr("¿Quién es el infiltrado?"), ops)
@@ -543,7 +554,7 @@ class BajosFondos(Subsistema):
                                     hora="%02d:%02d" % (listo % 1440 // 60, listo % 60))), ir_sotano,
                                     ayuda=tr("Bajas a un sótano a cargar cajas hasta una furgoneta, con calma o deprisa. Deprisa cargas más, pero puede llegar una "
                                              "redada que se lo lleve todo. Al salir te pagan tu parte. En un servidor, es una escena privada para ti y tu grupo.")))
-            if self.activo("infiltrados") and p.j.banda and hasattr(p, "banda_fichas"):
+            if self.activo("infiltrados") and hasattr(p, "banda_fichas") and self._investigables():
                 lista.append(Opcion(tr("Pagar a alguien para que investigue a los tuyos: {euros}").format(euros=euros(AJ.entero("investigar_precio"))), decir(self.investigar),
                                     ayuda=tr("Te trae una pista. No siempre es buena.")))
                 lista.append(Opcion(tr("Señalar al infiltrado"), senalar, ayuda=tr("Eliges a uno de los tuyos. Piénsalo bien.")))

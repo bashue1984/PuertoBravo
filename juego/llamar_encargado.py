@@ -24,7 +24,7 @@ números y las frases, en evolucion.json (sección llamar_encargado) y en el edi
 import random
 
 from . import contenido, dependiente, gente, locales, negocios_vivos
-from . import direccion_negocios as DN, honrado
+from . import direccion_negocios as DN, honrado, nucleo_lealtad as NL
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -159,7 +159,7 @@ class LlamarEncargado(Subsistema):
     def _queja(self, l, enc):
         """Le has molestado: a los tuyos les baja la lealtad y al antiguo dueño le sube el rencor."""
         if enc.get("f") is not None:
-            enc["f"]["lealtad"] = max(0, int(enc["f"].get("lealtad", 50)) - AJ.entero("queja_lealtad"))
+            NL.poner(self.p, enc["f"], max(0, int(enc["f"].get("lealtad", 50)) - AJ.entero("queja_lealtad")))
         elif enc["de"] == "dueno":
             e = self._tomado(l)
             if e is not None:

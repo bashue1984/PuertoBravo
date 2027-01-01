@@ -1,0 +1,32 @@
+{
+  "textos": {
+    " Ha habido daños materiales.": " 有财物受损。",
+    "daños materiales durante un entrenamiento": "切磋时损坏财物",
+    "«¡Te voy a meter un cohete por el culo!» ": "“看我给你屁股来一发火箭弹！” ",
+    "«¡Prueba mi pistola!» ": "“尝尝我这把枪的厉害！” ",
+    "Te quedan cero puntos. Finges caer. «¿Estás bien? ¡Dime que respiras!» Saltas y gritas: «¡Bu! ¿Te asusté?»": "你的分数归零了。你假装倒下。“你没事吧？快告诉我你还在呼吸！”你突然跳起来大喊：“哈！吓到了吧？”",
+    "{nombre} se queda sin puntos y finge caer. «¿Estás bien? ¡Dime que respiras!» Se levanta de un salto. «¡Bu! ¿Te asusté?»": "{nombre}的分数归零了，假装倒下。“你没事吧？快告诉我你还在呼吸！”对方突然跳起来。“哈！吓到了吧？”",
+    " Entre risas, compartís comida y bebida.": " 你们有说有笑，一起吃东西、喝饮料。",
+    " Se ríen y comparten comida y bebida.": " 两人有说有笑，一起吃东西、喝饮料。",
+    "Puntos de entrenamiento. {a}, {pa}. {b}, {pb}.": "切磋分数。{a}，{pa}分。{b}，{pb}分。",
+    "Cada uno empieza con 100 puntos. Puedes parar cuando quieras. Las armas hacen ruido y pueden dañar el entorno.": "双方各有100点初始分数。你可以随时停止。武器会发出声响，也可能损坏附近的财物。",
+    "Entrenar o gastar una broma con {nombre}": "和{nombre}切磋或开玩笑",
+    "Acércate para entrenar.": "靠近一点再切磋。",
+    "Fin del entrenamiento.": "切磋结束。",
+    "Otro asalto": "再来一回合",
+    "Empezar un combate amistoso": "开始切磋",
+    "Elige a otro miembro del núcleo para el combate": "再选一名帮派核心成员参加切磋",
+    "No hay otro miembro cerca.": "附近没有其他核心成员。",
+    "«¡Dame tu dinero o te vuelo la cabeza!» «¡Si no te gano antes! Lo mío es mío y lo tuyo también.»": "“把钱交出来，不然我就一枪打爆你的头！”“看谁先动手！我的就是我的，你的也是我的。”",
+    "«¡Ríndete!» «¡Solo me rindo si invitas a comer!»": "“投降吧！”“除非你请我吃饭！”",
+    "Solo si los dos queréis. La broma no supone un sí.": "双方都愿意才行。开玩笑不代表同意。",
+    "Terminar el entrenamiento": "结束切磋",
+    "Amenaza de broma": "假装威胁对方",
+    "Fingís un atraco. Nadie pierde dinero ni lealtad.": "你们假装抢劫。谁都不会损失金钱或忠诚度。",
+    "Reto de rendición": "让对方投降",
+    "Pídele que se rinda de broma. Puede retarte a un combate.": "开玩笑让对方投降。对方可能会向你发起切磋挑战。",
+    "Ver un combate entre dos amigos": "观看两位朋友切磋",
+    "Combates amistosos con el núcleo leal": "和帮派核心成员切磋",
+    "Al atacar a un miembro del núcleo solo se pierden puntos de entrenamiento. Podéis bromear con J. Los testigos pueden denunciar disparos y daños. Si lo desactivas, seguís sin poder haceros daño.": "攻击帮派核心成员只会扣除切磋分数。按J可以开玩笑。目击者可能会报警举报枪声和财物损坏。关闭此选项后，双方依然无法伤害彼此。"
+  }
+}

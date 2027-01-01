@@ -229,6 +229,7 @@ def reglas():
 class Sala:
     """La pantalla de la partida: las bolas salen solas con el reloj; las teclas marcan, cantan y leen."""
     pausa_mundo = True
+    reloj_actividad = True
     juego = "bingo"
 
     def __init__(self, p, l, partida, precio):

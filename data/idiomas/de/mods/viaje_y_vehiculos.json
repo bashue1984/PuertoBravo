@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "La invitación sigue en Misiones disponibles y en Contacto alienígena, incluso si cambias de vehículo o vas a pie.": "Die Einladung bleibt unter Verfügbare Missionen und Kontakt zu Außerirdischen erhalten, auch wenn du das Fahrzeug wechselst oder zu Fuß gehst.",
+    "La primera unidad de cada modelo es gratis. Las siguientes se pagan en efectivo. Pídela a pie al aire libre.": "Das erste Fahrzeug jedes Modells ist gratis. Weitere bezahlst du bar. Fordere das Fahrzeug draußen zu Fuß an.",
+    "En una partida individual puedes traer cualquier modelo de tierra, mar o aire, incluso los de otras épocas y las naves alienígenas. El vehículo aparece a tu lado y sin cerrar.": "Im Einzelspielermodus kannst du alle Land-, Wasser- und Luftfahrzeuge anfordern, auch aus anderen Epochen und von Außerirdischen. Das Fahrzeug erscheint unverschlossen neben dir.",
+    "Nombres personales para {nombre}: {n}": "Eigene Namen für {nombre}: {n}",
+    "Este pedido ya no está disponible.": "Diese Bestellung ist nicht mehr verfügbar.",
+    "No llevas el importe en efectivo. Necesitas {precio}.": "Du hast nicht genug Bargeld dabei. Du brauchst {precio}.",
+    "Comprar {nombre} por {precio}": "{nombre} für {precio} kaufen",
+    "Aurora, mundo natal": "Aurora, Heimatplanet",
+    "Recuperar Aurora": "Aurora zurückerobern",
+    "Viajar a Aurora": "Nach Aurora reisen",
+    "Reanudar la misión en Aurora": "Mission auf Aurora fortsetzen",
+    "Seguir a bordo": "An Bord bleiben",
+    "El viaje conserva el punto de regreso y el avance de la expedición a Meridiano.": "Dein Rückkehrpunkt und der Fortschritt der Expedition nach Meridiano bleiben erhalten.",
+    "Aterriza en el delta. Los encargos se conservan al volver a la nave.": "Lande im Delta. Bei der Rückkehr zum Raumschiff bleiben deine Aufträge erhalten."
+  }
+}

@@ -1,5 +1,6 @@
 """Menús de la segunda ampliación: helipuertos, ruleta, marcadores, servicios, habilidades y logros."""
 from .i18n import tr
+from . import modo_banda
 from . import acceso_propietarios, acceso_transporte, identidad_prision as IP
 import math
 import random
@@ -156,7 +157,7 @@ def servicios(p):
             app.son("error")
             app.decir(tr("No tienes ningún vehículo aquí. Tiene que ser el que llevas o el que acabas de dejar aparcado cerca."), True)
             return
-        if getattr(v, "vehiculo_inventario", None):
+        if getattr(v, "vehiculo_inventario", None) or getattr(v, "_prestamo_nucleo", None):
             app.son("error")
             app.decir(p.motivo_ajeno(v), True)
             return
@@ -801,9 +802,9 @@ def territorios(p):
                           lambda: __import__("juego.pactos", fromlist=["x"]).menu_pactos(p),
                           ayuda=tr("Tres tratos que propones tú: devolverles un barrio tuyo a cambio de dinero, comprarles uno sin pegar un tiro, o cobrarles un tributo diario por dejarles estar. "
                                 "Lo que contestan depende de tu fuerza y de cómo te lleves con ellos, y no es igual cada día.")))
-    ops.append(Opcion(lambda: tr('Tu banda: {v}, {banda} de {cupo}').format(v=(j.banda_nombre or tr('sin nombre')), banda=(j.banda), cupo=(sistemas.cupo(j))) if j.territorios else tr("Tu banda: necesitas un territorio para tenerla"),
+    ops.append(Opcion(lambda: modo_banda.resumen(p) if modo_banda.nucleo(p) else tr('Tu banda: {v}, {banda} de {cupo}').format(v=(j.banda_nombre or tr('sin nombre')), banda=(j.banda), cupo=(sistemas.cupo(j))) if j.territorios else tr("Tu banda: necesitas un territorio para tenerla"),
                       lambda: sistemas.menu_banda(p, Menu, Opcion, EntradaTexto),
-                      ayuda=tr("Con un territorio puedes reclutar gente. Te siguen, suben a tu vehículo y pelean a tu lado. Cada territorio te deja mantener a uno más.")))
+                      ayuda=modo_banda.ayuda() if modo_banda.nucleo(p) else tr("Con un territorio puedes reclutar gente. Te siguen, suben a tu vehículo y pelean a tu lado. Cada territorio te deja mantener a uno más.")))
     if contenido.juega(p, "guerra_calle", "guerra"):           # en un servidor, si tiene las heridas encendidas y la arbitra él
         ops.append(Opcion(tr("Buscar pelea con una banda, sin conquistar nada"), lambda: buscar_pelea(p),
                           ayuda=tr("Para pelear por pelear: eliges una banda y vienen a por ti donde estés. No hay barrio en juego ni premio, y esa banda te cogerá más manía.")

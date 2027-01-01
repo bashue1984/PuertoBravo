@@ -1,0 +1,11 @@
+{
+  "textos": {
+    "Vehículo del inventario. Lo estás conduciendo": "Pojazd z ekwipunku. Teraz go prowadzisz",
+    "Vehículo del inventario en servicio": "Pojazd z ekwipunku w służbie",
+    "Vehículo del inventario prestado a {persona}": "Pojazd z ekwipunku. Korzysta z niego {persona}",
+    "Guardado en el inventario": "W ekwipunku",
+    "Cierra el móvil. Pulsa I, abre Vehículos y pulsa Intro para conducir uno disponible o recuperar uno prestado.": "Zamknij telefon. Naciśnij I, otwórz Pojazdy i naciśnij Enter, aby prowadzić dostępny pojazd lub odzyskać pożyczony.",
+    "Al bajar, este vehículo vuelve al inventario.": "Gdy wysiądziesz, pojazd wróci do ekwipunku.",
+    ". Vehículos del inventario, {n}": ". Pojazdy w ekwipunku, {n}"
+  }
+}

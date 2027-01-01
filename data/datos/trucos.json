@@ -365,12 +365,20 @@
       "ayuda": "Recoges solo, estés donde estés, el dinero, la munición, las armas, los objetos de valor, los objetos de colección y los de las misiones que haya sueltos en la localidad, a pie o en un vehículo. Con la mochila llena, los objetos de valor se quedan en el suelo."
     },
     {
+      "id": "recoleccion_automatica",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Recolectar automáticamente de todos los caídos del mapa",
+      "ayuda": "Aplica Recolectar de todos sin preguntar, incluso a distancia. Los incapacitados que sigan vivos morirán. Se mantienen los delitos y las consecuencias para las bandas. No requiere recoger objetos y no funciona en modo pacifista."
+    },
+    {
       "id": "excluir_placas",
       "categoria": "dinero",
       "tipo": "interruptor",
       "donde": "solo",
       "nombre": "Excluir las placas de policía de la recogida automática",
-      "ayuda": "Al recoger todo el mapa, dejas las placas de policía en el suelo. Puedes recogerlas a mano. El resto del botín se recoge como siempre. Solo sin conexión."
+      "ayuda": "Al recoger todo el mapa, dejas las placas para el núcleo leal. Da prioridad a policías y guardias, incluso a distancia. Si las marcas, puedes recogerlas a mano. Solo sin conexión."
     },
     {
       "id": "conservar_placas",
@@ -378,7 +386,7 @@
       "tipo": "interruptor",
       "donde": "solo",
       "nombre": "Conservar las placas encontradas",
-      "ayuda": "Impide que los policías y guardias de tu núcleo devuelvan automáticamente las placas encontradas. Aún puedes entregarlas en persona. Solo sin conexión."
+      "ayuda": "Impide que el núcleo leal recoja las placas del suelo o devuelva las que hayas encontrado. Puedes entregarlas en persona. Solo sin conexión."
     },
     {
       "id": "consumibles_infinitos",
@@ -787,7 +795,7 @@
       "tipo": "accion",
       "donde": "amigos",
       "nombre": "Todas las mejoras del taller al máximo",
-      "ayuda": "El vehículo en el que vas recibe todas las mejoras que el taller le puede montar, en su nivel más alto: a lo que vuela, solo las de aeronaves, y a tu barco, las del astillero. El claxon sigue siendo el que elegiste y el nitro sale recargado. Como en el taller, el vehículo queda a tu nombre y se guarda con sus mejoras."
+      "ayuda": "Instala todas las mejoras compatibles del taller al nivel más alto en el vehículo que conduces. Sube al máximo la velocidad, la aceleración, la frenada y la resistencia de base. Recarga el nitro y conserva tu claxon. Los barcos reciben las mejoras del astillero."
     },
     {
       "id": "mejoras_al_maximo_todos",
@@ -795,7 +803,7 @@
       "tipo": "accion",
       "donde": "amigos",
       "nombre": "Todas las mejoras al máximo en todos tus vehículos",
-      "ayuda": "De una vez, todos tus vehículos reciben todas las mejoras que les valen en su nivel más alto: los de la calle, los aparcados en otras localidades, los de tus garajes y hangares, y tus barcos, con las del astillero. Se guardan así con la partida."
+      "ayuda": "Mejora al máximo todos tus vehículos, incluidos los del inventario, aunque los hayas prestado. Además de las mejoras del taller, sube al máximo la velocidad, la aceleración, la frenada y la resistencia de base. Conservas el claxon de cada vehículo. Los barcos reciben las mejoras del astillero."
     },
     {
       "id": "traer_vehiculo",
@@ -803,7 +811,7 @@
       "tipo": "menu",
       "donde": "amigos",
       "nombre": "Traer cualquier vehículo",
-      "ayuda": "Elige un modelo de la lista: aparece a tu lado, abierto y tuyo. En el mar, solo barcos y aparatos que vuelan."
+      "ayuda": "En una partida individual puedes traer cualquier modelo de tierra, mar o aire, incluso los de otras épocas y las naves alienígenas. El vehículo aparece a tu lado y sin cerrar."
     },
     {
       "id": "vehiculos_cercanos",
@@ -883,7 +891,7 @@
       "tipo": "interruptor",
       "donde": "solo",
       "nombre": "La F te sube al vehículo fijado o seguido por GPS",
-      "ayuda": "La F usa el vehículo fijado con Q; si no hay uno válido, usa el vehículo que sigue el GPS. Te sube aunque esté lejos, cerrado, ocupado, en marcha o en el aire. Sin vehículo válido conserva su función normal."
+      "ayuda": "F usa el último vehículo que hayas elegido con Q, Tabulador, B o el GPS. Este truco permite subir incluso de lejos, con las puertas cerradas, en marcha o en vuelo."
     },
     {
       "id": "edificios_desde_vehiculo",
@@ -998,6 +1006,14 @@
       "ayuda": "Un atraco en la calle, una pelea de bandas, un maletín perdido, una persecución, una guerra de barrio, un atraco a un local o a un banco, una ambulancia, un contrato o un encargo de coche, ahora mismo y cerca de ti."
     },
     {
+      "id": "reparar_todos_los_mapas",
+      "categoria": "propiedades",
+      "tipo": "accion",
+      "donde": "solo",
+      "nombre": "Reparar todos los edificios y servicios",
+      "ayuda": "Repara una vez todos los edificios, calles y redes de todos los mapas y épocas, incluso sin ser el dueño. No cuesta dinero ni protege frente a nuevos daños."
+    },
+    {
       "id": "todas_las_propiedades",
       "categoria": "propiedades",
       "tipo": "accion",
@@ -1076,7 +1092,7 @@
       "tipo": "interruptor",
       "donde": "amigos",
       "nombre": "Contratar solo al personal de tus negocios",
-      "ayuda": "Cada medianoche se completa la plantilla de tus negocios hasta lo que admite su nivel. Los sueldos son los de siempre."
+      "ayuda": "Se cubren las vacantes y se contrata a un encargado si hace falta, sin esperar a medianoche. Se respetan los puestos ya cubiertos y los sueldos habituales."
     },
     {
       "id": "mejoras_automaticas",
@@ -1099,8 +1115,8 @@
       "categoria": "propiedades",
       "tipo": "interruptor",
       "donde": "solo",
-      "nombre": "Mantener el ánimo de la plantilla en 100 con pagas extra",
-      "ayuda": "Por defecto con las mejoras automáticas. Paga en efectivo solo a quienes estén por debajo de 100 hasta que lleguen a 100. Si baja el ánimo, vuelve a pagar. Sin dinero suficiente, espera."
+      "nombre": "Mantener la felicidad y la satisfacción laboral en 100 con pagas extra",
+      "ayuda": "Se activa con las mejoras automáticas. Solo paga al personal de tus negocios. Cada paga sube ambos valores. Se detiene al llegar los dos a 100 y se reanuda si baja cualquiera. Si falta efectivo o hay deudas pendientes, espera."
     },
     {
       "id": "alquiler_automatico",
@@ -1124,7 +1140,7 @@
       "tipo": "menu",
       "donde": "solo",
       "nombre": "Montar tu tienda de campaña",
-      "ayuda": "Descansar, guardar y usar el armario privado de tu tienda. A pie se usa al aire libre y en tierra firme; dentro de cualquier vehículo requiere el truco de acceso a edificios y conserva su posición y altura. No permite guardar durante una misión ni usarla con búsqueda policial o en red. El armario viaja contigo y pasa a la nueva partida si eliges conservar tus progresos."
+      "ayuda": "En la partida local, monta la tienda al aire libre en tierra firme, desde un vehículo con acceso a edificios o en vuelo personal estable. Aunque te busque la policía, puedes usar el váter, la ducha y el armario, y recoger la tienda. Si te buscan, solo puedes dormir en vuelo estable. No puedes guardar si te buscan o durante una misión. El armario viaja contigo y puedes conservarlo al empezar de nuevo."
     },
     {
       "id": "estudiar_sin_espera",

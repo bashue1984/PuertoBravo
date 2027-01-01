@@ -55,8 +55,11 @@ def _sumar(p, q, suma, duerme=False, decide=False):
     if reaccion == "normal" and ganas >= 100 and aspersores.recarga_automatica_npc(p, q):
         return
     if decide and (normal or urgente and reaccion in ("aqui", "dirigir")):
-        from . import incivismo_npc
-        if incivismo_npc.decidir(p, q, al_buscar=aviso, reaccion=reaccion):
+        from . import incivismo_npc, juego_bano
+        if NE.miembro(p, q):
+            if ganas < 100 and (normal and aviso or reaccion == "dirigir" and antes < limite):
+                juego_bano.invitar(p, q)
+        elif incivismo_npc.decidir(p, q, al_buscar=aviso, reaccion=reaccion):
             return
     if ganas < 100 or (reaccion != "normal" and aspersores.recarga_automatica_npc(p, q)):
         return
@@ -116,6 +119,8 @@ def instalacion(p):
     for pantalla in reversed(p.app.pila):
         if pantalla is p:
             break
+        if getattr(pantalla, "_sanitario_tienda", None) is p:
+            return "tienda", pantalla, None
         veh = getattr(pantalla, "sanitario_a_bordo", None)
         if veh is not None and pantalla.p is p:
             return "vehiculo", veh, None
@@ -214,7 +219,7 @@ def _aqui(p, q, *, automatico=False):
 
 def _abrir(p, cerrar_inventario):
     inventario = p.app.pila[-1]
-    from . import trato_privado, encuentros_bano, contactos_bano, ayuda_bano
+    from . import trato_privado, encuentros_bano, contactos_bano, ayuda_bano, juego_bano
     j, mapa = p.j, p.mundo
     escena, vehiculo = getattr(p, "_combate_interior", None), p.j.veh
     visita = encuentros_bano.Visita(p)
@@ -263,6 +268,8 @@ def _abrir(p, cerrar_inventario):
                     and not p.interior and not getattr(p, "_local", None))
 
         en_calle = calle_actual()
+        if not p.j.veh:
+            ops.extend(juego_bano.opciones(p, lambda: _elegido(p, amistoso=True), vigente, visita, lambda: p.app.cerrar(m)))
         if en_calle:
             ops.extend(trato_privado.opciones(p, lambda: _elegido(p, amistoso=True), lambda: vigente() and calle_actual(),
                                               lambda: p.app.cerrar(m), visita))

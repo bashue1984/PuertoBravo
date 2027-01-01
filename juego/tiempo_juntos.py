@@ -1,9 +1,11 @@
 """Encuentros cotidianos en persona, sin gastar la charla ni la cita del día."""
 import math
 
-from . import acceso_vehiculo, foro_183c
+from . import acceso_vehiculo, foro_183c, mensajes_pareja
 from . import encuentros, estres_personas, identidad_prision as IP, nucleo_estado, trucos_tiempo
 from . import ciclo_vida, contactos_vivos as CV, equipo_especial, necesidades_npc, nucleo_lealtad, ventanillas
+from . import entrenamiento_nucleo as EN
+from . import peculio, telepatia_nucleo
 from .i18n import tr
 from .menus import Opcion
 
@@ -269,6 +271,7 @@ def _opciones(p, obtener_menu, nombre, disponible, mejorar, invitar=None, miembr
             pasar_minutos(p, participante, 15 if hasta is None else min(15, max(0., hasta - p.reloj)))
         if p.j is jugador and p.app.pila and p.app.pila[-1] is menu:
             menu.refrescar(False)
+            telepatia_nucleo.recordar(p, texto)
             p.decir(texto, True)
 
     if not disponible():
@@ -276,6 +279,10 @@ def _opciones(p, obtener_menu, nombre, disponible, mejorar, invitar=None, miembr
     ayuda = tr("Podéis repetirlo para ganar afinidad. En Monteferro también aumenta la confianza. Pasan quince minutos, salvo con el reloj detenido.")
     ops = [Opcion(tr("Comer con {nombre}").format(nombre=nombre), lambda: compartir(True), ayuda=ayuda),
            Opcion(tr("Pasar tiempo con {nombre}").format(nombre=nombre), lambda: compartir(False), ayuda=ayuda)]
+
+    ops.extend(EN.opciones(p, obtener_menu, participante, disponible))
+    if participante is not None and not getattr(participante, "prision_guardia", False):
+        ops.extend(peculio.guardia(p, participante, obtener_menu, disponible))
 
     def solicitar():
         menu = obtener_menu()
@@ -290,4 +297,5 @@ def _opciones(p, obtener_menu, nombre, disponible, mejorar, invitar=None, miembr
     if invitar and not miembro():
         ayuda_nucleo = tr("Invita a esta persona a tu núcleo leal al llegar a 100 de afinidad, cariño, amistad, confianza o lealtad. Conserva sus pertenencias.")
         ops.append(Opcion(tr("Invitar al núcleo: {nombre}").format(nombre=nombre), solicitar, ayuda=ayuda_nucleo))
+    ops.extend(mensajes_pareja.opciones(p, participante, disponible, obtener_menu))
     return ops

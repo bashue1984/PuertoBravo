@@ -5,7 +5,7 @@ import math
 from . import estres_personas as EP, infancia_rutina as R
 from . import ciclo_vida as C, discapacidad
 from . import infancia_diario as D, infancia_autonomia as A, notas_infancia as NI
-from . import infancia_familia as F, afecto_cotidiano as AC
+from . import infancia_familia as F, afecto_cotidiano as AC, apoyo_economico as AE
 from . import infancia_pertenencias as P, alimentos_infinitos as AI
 from . import menus_infancia, prision_prologo, plan_prision
 from . import excursiones_infancia as X
@@ -168,7 +168,13 @@ class Infancia(Subsistema):
         d["dia_ultimo"] = self.p.dia
         d["dias_cuidados"] = max(0, int(_numero(d.get("dias_cuidados")))) + 1
         self.j.hambre = self.j.sed = self.j.sueno = 0.0
+        casa = F._hogar(self) if self.p.cfg["vida_realista"] else None
+        familia = list(F.presentes(self, casa)) if casa else []
+        if familia:
+            AE.necesidades_diarias(self.p, familia)
         F.comer(self)
+        for f in familia:
+            AE.comida_familiar(self.p, f)
         plan = d.get("inicio_prision")
         AC.infancia(self.p, puntos=2 if not plan or "descanso" in R.seleccion(self) else 1)
         if plan:

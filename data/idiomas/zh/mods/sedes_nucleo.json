@@ -1,0 +1,21 @@
+{
+  "textos": {
+    "Aún no hay miembros.": "暂无成员。",
+    "Base del núcleo leal. {nombre}": "核心帮派基地。{nombre}",
+    "Consulta el núcleo leal y llama a sus miembros.": "查看核心帮派并给成员打电话。",
+    "Convertir esta base en sede del núcleo leal. {e} euros cada medianoche": "将此地改为核心帮派基地。每天午夜收取维护费 {e} 欧元。",
+    "El núcleo conserva esta sede al cambiar de banda. Puedes designarla como base militar. El mantenimiento del edificio se paga aparte.": "切换帮派时，核心帮派仍保有这座基地。你可以将其设为军事基地。建筑维护费另付。",
+    "Fiesta del núcleo. Una por semana. La música puede atraer a la policía.": "每周可以为核心帮派举办一次聚会。音乐可能引来警察。",
+    "Hacer de este sitio una sede del núcleo leal": "将此地改为核心帮派基地",
+    "Ocupar esta base sin combatir para el núcleo leal. {e} euros cada medianoche": "不战而取，为核心帮派占领这座基地。每天午夜收取维护费 {e} 欧元。",
+    "Una sede de tu núcleo leal.": "你的核心帮派基地。",
+    "{tipo}, en {barrio}. Núcleo sin límite de miembros. Aguante de la puerta: {r} de {m}. Vigilantes: {v}.": "{barrio}的{tipo}。核心帮派成员人数不限。大门耐久度 {r}，上限 {m}。守卫人数 {v}。",
+    "Bases del núcleo leal, {n}. Sin límite de miembros.": "核心帮派共有 {n} 座基地。成员人数不限。",
+    "{sede}. Bases del núcleo de este tipo, {n}. Compra por {e} euros. Mantenimiento de {c} euros cada medianoche.": "{sede}。核心帮派有 {n} 座此类基地。售价 {e} 欧元。每天午夜收取维护费 {c} 欧元。",
+    "Núcleo leal": "核心帮派",
+    "Para comprar bases del núcleo, activa las sedes en el mapa.": "请先启用地图上的基地，才能为核心帮派购买基地。",
+    "Metes {n} euros en la caja. Ahora hay {k}.": "你向公款箱放入 {n} 欧元，箱内现有 {k} 欧元。",
+    "Hay {n} euros. Llevas {d}. El mantenimiento de todas las sedes cuesta {s} euros cada medianoche.": "公款箱内有 {n} 欧元，你身上有 {d} 欧元。每天午夜收取所有基地的维护费，共 {s} 欧元。",
+    "Pulsa Intro para usar la sede como escondite o dejar de hacerlo.": "按回车键启用或停用此基地的藏身功能。"
+  }
+}

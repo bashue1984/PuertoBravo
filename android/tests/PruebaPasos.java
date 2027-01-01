@@ -8,6 +8,7 @@ public final class PruebaPasos implements Pasos.Salida {
     private long hora, plazo, sueloListo;
     private Runnable tarea;
     private final List<Long> golpes = new ArrayList<>();
+    private final List<Integer> parados = new ArrayList<>();
     private final Pasos pasos = new Pasos(this);
 
     public long ahora() { return hora; }
@@ -21,10 +22,12 @@ public final class PruebaPasos implements Pasos.Salida {
         if (nombre.equals("suela")) return 1;
         return hora >= sueloListo ? Integer.valueOf(2) : null;
     }
-    public void tocar(int id, float volumen, float balance, float tono) {
+    public int tocar(int id, float volumen, float balance, float tono) {
         assert volumen == .5f && balance == -.15f && tono == (id == 1 ? 1.f : 1.2f);
         golpes.add(hora);
+        return 40 + golpes.size();
     }
+    public void parar(int flujo) { parados.add(flujo); }
     private void avanzar(long hasta) {
         while (tarea != null && plazo <= hasta) {
             Runnable r = tarea;
@@ -79,10 +82,27 @@ public final class PruebaPasos implements Pasos.Salida {
         avanzar(900);
         assert golpes.size() == 4;
     }
+    private void llegada() {
+        pisada(0, 0);
+        pisada(250, 250);
+        avanzar(300);
+        sueloListo = 900;
+        pisada(500, 500);
+        avanzar(547);  // Dos pisadas sonando y una tercera aún en el descodificador.
+        pasos.detener();
+        pasos.detener();
+        avanzar(950);
+        assert parados.equals(List.of(41, 42, 43, 44));
+        assert golpes.size() == 4 && tarea == null;
+        pisada(960, 960);  // Se puede volver a andar manualmente enseguida.
+        avanzar(1020);
+        assert golpes.size() == 6 && golpes.get(4) == 1000;
+    }
     public static void main(String[] args) {
         new PruebaPasos().marcha();
         new PruebaPasos().cargar();
         new PruebaPasos().bloqueo();
+        new PruebaPasos().llegada();
         System.out.println("Pasos sincronizados, cargas lentas, pausas y bloqueos correctos.");
     }
 }

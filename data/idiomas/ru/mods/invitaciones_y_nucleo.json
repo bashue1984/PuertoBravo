@@ -1,0 +1,24 @@
+{
+  "textos": {
+    "En espíritu, sin posición física. Puedes pedirle que vuelva.": "В форме духа, без физического местоположения. Можно попросить вернуться.",
+    "Con la flota alienígena, sin escolta activa.": "В инопланетном флоте, сейчас вне эскорта.",
+    "Lugar habitual de {n}: {sitio}.": "Обычное место пребывания {n} — {sitio}.",
+    "En contacto mental, fuera de las calles y recintos activos.": "На мысленной связи. Сейчас вне активной карты.",
+    "Para reuniros, sal a pie a una calle de la misma época.": "Для встречи выйди пешком на улицу в городе или посёлке той же эпохи.",
+    "{n} aparece a tu lado. Pulsa J para hablar.": "{n} появляется рядом. Нажми J для разговора.",
+    "{n} vuelve al mundo mortal con un cuerpo nuevo.": "{n} возвращается в мир смертных в новом теле.",
+    "Invitar a {n} a tu lado como espíritu": "Пригласить духа {n} к себе",
+    "Invitar a {n} a tu lado": "Пригласить {n} к себе",
+    "Enviar cariño por telepatía": "Передать любовь телепатически",
+    "Envías cariño a {n} por telepatía. Te responde con un abrazo mental. Seguís juntos a cualquier distancia.": "Ты посылаешь любовь {n} и чувствуешь ответные объятия. Расстояние вас не разделит.",
+    "Recibir ayuda telepática": "Получать телепатическую помощь",
+    "Desactiva tus avisos de peligro y tu petición de ayuda. Tus compañeros siempre pueden pedirte ayuda.": "Выключи, чтобы скрыть свои просьбы и предупреждения об опасности. Товарищи всегда могут позвать на помощь.",
+    "Compartir dinero con el núcleo y la familia": "Делиться деньгами с ядром банды и семьёй",
+    "Cubre solo lo que falta para pagar. También se aplica a la familia durante la infancia.": "Покрывает только недостающую сумму. В детстве действует и для семьи.",
+    "Precio total en euros. Se pedirá solo lo que falte.": "Полная цена в евро. Запросить только недостающую сумму.",
+    "Pedir dinero para cubrir un gasto": "Попросить помочь с расходами",
+    "La invitación sigue disponible. No puedes viajar ahora.": "Приглашение остаётся в силе. Сейчас поехать нельзя.",
+    "Aquí se guardan los viajes que te han ofrecido y las misiones aplazadas.": "Здесь приглашения в поездки и отложенные задания.",
+    "Primero las invitaciones y después las ciudades, empezando por la tuya. Pulsa Intro para abrir un grupo.": "Сначала приглашения, затем города, начиная с твоего. Нажми Ввод, чтобы открыть группу."
+  }
+}

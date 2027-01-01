@@ -78,6 +78,10 @@ def mapa_exterior(p):
 
 def punto(p, ident, *, exterior=False):
     m = mapa_exterior(p) if exterior else p.mundo
+    return punto_mapa(m, ident)
+
+
+def punto_mapa(m, ident):
     tabla = getattr(m, "_puntos_redes", None)
     if tabla is None:
         tabla = {}

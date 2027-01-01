@@ -29,7 +29,7 @@ import uuid
 
 from .i18n import tr
 from .ajustes import Ajustes
-from . import motos
+from . import motos, nucleo_estado
 from .subsistemas import Subsistema, registrar
 
 AJ = Ajustes("ventanillas", {
@@ -270,7 +270,7 @@ class Ventanillas(Subsistema):
         if len(gente) < 1 or random.random() * 100 >= AJ("escucha_pct"):
             return
         try:
-            texto = p.rumor()
+            texto = p.rumor(nucleo=nucleo_estado.interlocutor(p, gente[0]))
         except Exception:
             texto = ""
         if texto:

@@ -2,7 +2,7 @@
 
 Sale de juego/menus_juego.py (issue 102, 1.8.5). menus_juego lo vuelve a importar: todo se llama como antes."""
 from .i18n import tr
-from . import acceso_transporte, estacionamiento
+from . import acceso_transporte, estacionamiento, alianza_alienigena
 import math
 from .combate import ayuda_arma, ficha_corta
 from .menus import Menu, Opcion
@@ -83,20 +83,19 @@ def _por_localidad(p, obtener, fila, destacar=None):
         return p.mapas[mid].nombre if mid is not None else tr("Localidad no disponible")
 
     def grupos(misiones):
-        sitios, directas = {}, {}
+        sitios = {}
         for m in misiones:
             l = p.lugares.get(m.get("lugar"))
             if destacar and destacar(p, m, l):
-                directas[m["id"]] = (m, l)
                 continue
             sitios.setdefault(mapa(l), []).append((m, l))
         if sitios:
             sitios.setdefault(p.mundo.id, [])
-        return sitios, directas
+        return sitios
 
     def abrir(mid):
         def opciones():
-            sitios, _ = grupos(obtener()[0])
+            sitios = grupos(obtener()[0])
             pares = sitios.get(mid, ())
             orden = sorted(pares, key=lambda par: (par[1].nombre.casefold(), par[1].id) if par[1] else ("", ""))
             lista = []
@@ -110,18 +109,14 @@ def _por_localidad(p, obtener, fila, destacar=None):
         app.abrir(Menu(app, nombre(mid), opciones, intro=tr("Misiones ordenadas por lugar de inicio. Pulsa F1 para oír qué hace Intro.")))
 
     misiones, otras = obtener()
-    sitios, directas = grupos(misiones)
+    sitios = grupos(misiones)
     lista = []
     for mid in sorted(sitios, key=lambda x: (x != p.mundo.id, nombre(x).casefold(), x or "")):
         etiqueta = tr("{nombre}. Misiones: {n}.").format(nombre=nombre(mid), n=len(sitios[mid]))
         op = Opcion(etiqueta, lambda mid=mid: abrir(mid), ayuda=tr("Intro abre todas las misiones de esta localidad, juntas por lugar de inicio."))
         op.localidad = mid
         lista.append(op)
-    # Tu localidad primero. Luego los accesos directos, sin repetirlos entre las demás ofertas.
-    for i, (m, l) in enumerate(directas.values(), start=1):
-        op = fila(m, l, aplazada=True)
-        op.mision, op.lugar = m, l
-        lista.insert(i, op)
+    # Las ofertas aplazadas se muestran en Invitaciones, antes de las localidades.
     return lista, otras
 
 
@@ -255,13 +250,21 @@ def movil(p, aparato="movil", enchufe=None):
         def fila(m, l, aplazada=False):
             if p.mision and p.mision["def"] is m:
                 return en_curso(p.mision)
+
+            def sitio_vigente():
+                return (l is not None and l.mapa in p.mapas and p.mapas[l.mapa].lugares.get(l.id) is l
+                        and p.lugares.get(m.get("lugar")) is l)
+
+            aviso = tr("Esta misión ya no está disponible. Vuelve a abrir la lista.")
+            if not sitio_vigente():
+                return Opcion(f"{m['titulo']}. {aviso}", lambda: app.decir(aviso, True))
             donde = p.situar(l.x, l.y, l.nombre) if l.mapa == p.mundo.id else p.nombre_lugar(l)
 
             def elegir():
-                if (not any(x is m for x in obtener()[0]) or p.lugares.get(m["lugar"]) is not l
-                        or (aplazada and (not app.pila or app.pila[-1] is not disponibles_menu or not mision_al_entrar.aplazada(p, m, l)))
+                if (not sitio_vigente() or not any(x is m for x in obtener()[0])
+                        or (aplazada and (not app.pila or app.pila[-1] is not invitaciones_menu or not mision_al_entrar.aplazada(p, m, l)))
                         or (p.mision and p.mision["def"].get("id") == m["id"])):
-                    return app.decir(tr("Esta misión ya no está disponible. Vuelve a abrir la lista."), True)
+                    return app.decir(aviso, True)
                 if aplazada:
                     if p.mision:
                         app.son("error")
@@ -285,8 +288,11 @@ def movil(p, aparato="movil", enchufe=None):
                     if cerrar_misiones():
                         p.iniciar_mision(m)
                 elif cerrar_misiones():
-                    p.mision_marcada = m["id"]
+                    # Si el GPS deniega el viaje o no encuentra conexión, conserva el encargo de la ruta anterior.
+                    anterior = p.gps
                     p.gps_a_lugar(l, elegido=True)
+                    if p.gps is not None and p.gps is not anterior:
+                        p.mision_marcada = m["id"]
 
             if m.get("explicacion"):
                 texto = tr("Explicación: {titulo}. {txt}").format(titulo=m["titulo"], txt=p.txt(m["resumen"], m))
@@ -302,8 +308,53 @@ def movil(p, aparato="movil", enchufe=None):
                 ayuda = tr("Intro retoma la misión si estás en la puerta. Desde otro sitio marca la ruta. Al llegar, pulsa Intro para empezarla.")
             return Opcion(f"{texto} {donde}", elegir, ayuda=ayuda)
 
+        def invitaciones():
+            lista = autobus_fuga.opciones_movil(p, lambda: invitaciones_menu, cerrar_misiones, invitaciones=True)
+            def no_disponible():
+                app.decir(tr("La invitación sigue disponible. No puedes viajar ahora."), True)
+            if not lista and autobus_fuga.viaje_conocido(p):
+                lista.append(Opcion(tr("Autobús a La Gaviota"), no_disponible))
+            alianza = alianza_alienigena.estado(p)
+            aurora = alianza.get("aurora") or {}
+            if aurora.get("ofrecido") or aurora.get("aterrizaje"):
+                hogar = alianza_alienigena.hogar_aurora
+                viaje = hogar.opciones(p, alianza)
+                if not viaje:
+                    nombre = tr("Aurora, mundo natal") if hogar.liberada(alianza) else tr("Recuperar Aurora")
+                    viaje = [Opcion(nombre, no_disponible)]
+                lista.extend(viaje)
+            vistos = set()
+            for m in obtener()[0]:
+                l = p.lugares.get(m.get("lugar"))
+                if m["id"] not in vistos and mision_al_entrar.aplazada(p, m, l):
+                    op = fila(m, l, aplazada=True)
+                    op.mision, op.lugar = m, l
+                    lista.append(op)
+                    vistos.add(m["id"])
+            return lista
+
+        invitaciones_menu = None
+
+        def abrir_invitaciones():
+            nonlocal invitaciones_menu
+            if app.pila and app.pila[-1] is disponibles_menu and p is app.partida:
+                invitaciones_menu = Menu(app, tr("Invitaciones"), lambda: invitaciones() or [
+                    Opcion(tr("Volver"), lambda: app.cerrar(invitaciones_menu))])
+                app.abrir(invitaciones_menu)
+
         def ops():
-            lista, otras = _por_localidad(p, obtener, fila, destacar=mision_al_entrar.aplazada)
+            def aplazada(p, m, l):
+                nonlocal hay_invitaciones
+                destacada = mision_al_entrar.aplazada(p, m, l)
+                hay_invitaciones |= destacada
+                return destacada
+
+            aurora = alianza_alienigena.estado(p).get("aurora") or {}
+            hay_invitaciones = bool(autobus_fuga.viaje_conocido(p) or aurora.get("ofrecido") or aurora.get("aterrizaje"))
+            lista, otras = _por_localidad(p, obtener, fila, destacar=aplazada)
+            if hay_invitaciones:
+                lista.insert(0, Opcion(tr("Invitaciones"), abrir_invitaciones,
+                                       ayuda=tr("Aquí se guardan los viajes que te han ofrecido y las misiones aplazadas.")))
             if p.mision:
                 lista.append(en_curso(p.mision))
             if not lista:
@@ -312,7 +363,7 @@ def movil(p, aparato="movil", enchufe=None):
             if otras:
                 lista.append(Opcion(_ep.otras_epocas_txt(p, otras), ayuda=tr("Las misiones de otra época se ven cuando estás en ella. Se cambia en Opciones, Las épocas.")))
             return lista
-        disponibles_menu = Menu(app, tr("Misiones disponibles"), ops, intro=tr("Tu localidad va primero. Intro abre sus misiones. Si hay una en curso, también puedes volver a su objetivo al final de la lista."))
+        disponibles_menu = Menu(app, tr("Misiones disponibles"), ops, intro=tr("Primero las invitaciones y después las ciudades, empezando por la tuya. Pulsa Intro para abrir un grupo."))
         app.abrir(disponibles_menu)
 
     def abandonar():
@@ -482,7 +533,7 @@ def movil(p, aparato="movil", enchufe=None):
                  *p.sis.civica.opciones_movil(Opcion),                  # rescates, juicios y la verdad (vida_civica.py)
                  *p.sis.estilos.opciones_movil(Opcion),                 # tu estilo en cada camino: qué te da y qué te cuesta (estilos.py)
                  *p.sis.robo_casas.opciones_movil(Opcion),              # robar en una casa (robo_casas.py, issue 143)              # lo que te piden los tuyos (banda_viva.py, issue 139)          # las sisas de los tuyos en tus negocios (banda_negocios.py, issue 140)
-                 Opcion(tr("Misiones disponibles"), misiones, ayuda=tr("Elige una localidad y una misión para marcar su inicio en el GPS. Tu localidad va primero.")),
+                 Opcion(tr("Misiones disponibles"), misiones, ayuda=tr("Primero las invitaciones y después las ciudades, empezando por la tuya. Pulsa Intro para abrir un grupo.")),
                  Opcion(tr("Diario: lo que ha pasado y repetir misiones"), diario,
                         ayuda=tr("Consulta tu historia y repite misiones por localidad y lugar de inicio.")),
                  Opcion(lambda: tr("Agenda: {r}").format(r=p.agenda_resumen()), lambda: __import__("juego.agenda", fromlist=["x"]).menu_agenda(p),
@@ -522,8 +573,8 @@ def movil(p, aparato="movil", enchufe=None):
                   Opcion(lambda: tr("Jugar con amigos") + (tr(': conectado, {v} jugadores').format(v=(len(p.remotos) + 1)) if p.online_activo() else ""),
                          lambda: __import__("juego.menus_online", fromlist=["x"]).amigos(p),
                          ayuda=tr("Abre tu partida para que entren tus amigos, o únete a la de uno. Tu propio juego hace de servidor: no hace falta nada más.")),
-                  Opcion(lambda: tr('Tus conocidos: {len}').format(len=(len(CV.conocidos(p)))), lambda: __import__("juego.menus_charla", fromlist=["x"]).conocidos(p),
-                         ayuda=tr("La gente de la calle que te ha dado su número. Hablas con cualquiera con la tecla J.")),
+                  Opcion(lambda: tr('Tus conocidos: {len}').format(len=(len(CV.agenda(p)))), lambda: __import__("juego.menus_charla", fromlist=["x"]).conocidos(p),
+                         ayuda=tr("Llama a tus conocidos y a todo tu núcleo leal, incluso desde otra época.")),
                   Opcion(tr("Edad, salud y familia"), lambda: __import__("juego.ciclo_vida", fromlist=["x"]).menu(p),
                          ayuda=tr("Consulta tu edad, la enfermedad ficticia, tus hijos, la escuela y los cuidados de mayores.")),
                   Opcion(tr("Tu carrera: vida honrada y vida delictiva"), lambda: __import__("juego.menus_vida", fromlist=["x"]).carrera(p),

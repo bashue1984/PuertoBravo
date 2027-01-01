@@ -11,7 +11,7 @@ hospital, el autobús de la estación. Al subir con la F:
 El coche patrulla va aparte, con el oficio de policía (agente.py). Opción «Llaves de los vehículos de tus negocios y de los
 servicios» (Opciones, Movimiento y conducción). Las frases, con las de novatos.py. Subsistema p.sis.vehiculo_puerta."""
 from .i18n import tr
-from . import pacifismo
+from . import pacifismo, espiritu_estado as espiritu
 from .menus import Menu, Opcion
 from .novatos import AJ
 from .subsistemas import Subsistema, registrar
@@ -52,7 +52,7 @@ class VehiculoPuerta(Subsistema):
         v.cerrado = v.con_alarma = False
         v.propio = v.alquilado = v.de_trabajo = True             # con su llave, y no es tuyo para venderlo (desguace.py)
 
-    def al_entrar(self, v):
+    def al_entrar(self, v, *, remoto=False):
         """La F va a subir a este vehículo (conduccion._entrar_salir). True si se ha abierto la pregunta y hay que esperar."""
         p, modo = self.p, self.modo()
         l = self.lugar_de(v) if modo != "no" and not getattr(v, "propio", False) else None
@@ -71,10 +71,23 @@ class VehiculoPuerta(Subsistema):
             return False
         if v in self._robar:                                     # ya has dicho que lo quieres robar
             return False
-        self._preguntar(v, l, mo)
+        self._preguntar(v, l, mo, remoto=remoto)
         return True
 
-    def _preguntar(self, v, l, mo):
+    def confirmar(self, v, *, remoto=False):
+        """Una confirmación no vuelve a elegir entre los coches de la calle."""
+        p = self.p
+        if (p.app.partida is not p or p.transicion or (p.j.veh is not None and not remoto)
+                or p.j.veh is v or v.muerto
+                or v not in p.vehiculos or v.salud <= 0 or espiritu.observador(p)):
+            return
+        if remoto and p.truco("entrar_en_cualquiera"):
+            return p._tomar_mandos_remoto(v)
+        if v.dist(*p.pos()) <= 5.5 and not getattr(v, "volando", False):
+            return p._tomar_mandos(v)
+        p.decir(tr("Esa plaza ya no está disponible."), True)
+
+    def _preguntar(self, v, l, mo, *, remoto=False):
         from .trabajos import NOMBRE_TRABAJO
         p = self.p
         app = p.app
@@ -88,7 +101,7 @@ class VehiculoPuerta(Subsistema):
                 return
             app.cerrar(m)
             self._robar = [x for x in self._robar if not x.muerto][-8:] + [v]
-            p.entrar_salir()
+            self.confirmar(v, remoto=remoto)
 
         def dejar():
             app.cerrar(m)

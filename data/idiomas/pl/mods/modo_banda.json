@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Dirige el núcleo leal. Invita a esta persona al núcleo o cambia a la banda normal.": "Rządzi trzon gangu. Zaproś tę osobę do trzonu lub wróć do zwykłego gangu.",
+    "Tu banda. Núcleo leal. {n} miembros, sin límite.": "Twój gang. Trzon gangu. Liczba członków, {n}. Bez limitu.",
+    "El núcleo no cobra sueldo ni pierde lealtad. Las bases que ocupes serán del núcleo. Los edificios siguen necesitando mantenimiento.": "Trzon gangu nie pobiera pensji i zawsze pozostaje lojalny. Przejęte bazy należą do niego. Budynki nadal wymagają utrzymania.",
+    "Quién dirige los barrios. {modo}": "Kto rządzi dzielnicami? {modo}",
+    "Banda normal": "Zwykły gang",
+    "Se aplican los sueldos, los cupos y las reglas de lealtad de la banda normal.": "Obowiązują zwykłe płace, limity członków i zasady lojalności.",
+    "Al cambiar de mando se conserva la plantilla. La banda normal queda en pausa mientras dirige el núcleo. Las bases conservan su dueño.": "Po zmianie oba składy zostają zachowane. Gdy rządzi trzon, zwykły gang zawiesza działalność. Bazy zachowują właścicieli.",
+    "¡{quien} me ataca! Estoy a salvo. {sitio}.": "Atakuje mnie {quien}! Nic mi nie grozi. {sitio}."
+  }
+}

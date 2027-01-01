@@ -1,0 +1,23 @@
+{
+  "textos": {
+    "Armas de Frente Sonoro": "Vũ khí Frente Sonoro",
+    "A distancia": "Tầm xa",
+    "Fuego y explosivos": "Lửa và chất nổ",
+    "Productos de limpieza": "Sản phẩm vệ sinh",
+    "Vigilancia": "Giám sát",
+    "No tienes equipo de esta categoría.": "Bạn không có trang bị thuộc nhóm này.",
+    "Vuelve con Escape.": "Nhấn Escape để quay lại.",
+    "Ordenadas de menor a mayor daño. Intro abre el grupo. F1 describe cada arma.": "Vũ khí được xếp theo sát thương từ thấp đến cao. Nhấn Enter để mở nhóm và F1 để nghe mô tả từng vũ khí.",
+    "Intro abre una categoría. F1 describe cada opción.": "Nhấn Enter để mở nhóm. Nhấn F1 để nghe mô tả từng mục.",
+    "Abre las armas de Frente Sonoro por tipo y daño, el equipo de campaña y los puestos.": "Xem vũ khí Frente Sonoro theo loại và sát thương, cùng trang bị dã chiến và ụ súng.",
+    "Hechizos": "Phép thuật",
+    "Combate sin armas": "Chiến đấu tay không",
+    "Armas de fuego": "Súng",
+    "Explosivos": "Chất nổ",
+    "Equipo de campaña": "Trang bị dã chiến",
+    "Puestos fijos": "Ụ súng cố định",
+    "Armamento de este vehículo": "Vũ khí trên xe này",
+    "En este momento no tienes hechizos disponibles.": "Bạn chưa có phép thuật nào dùng được.",
+    "Abre la lista de hechizos disponibles. Intro prepara uno. F1 explica su efecto y su coste.": "Mở danh sách phép thuật hiện có. Nhấn Enter để chuẩn bị phép, F1 để nghe tác dụng và chi phí."
+  }
+}

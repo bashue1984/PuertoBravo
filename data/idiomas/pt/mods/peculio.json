@@ -1,0 +1,20 @@
+{
+  "textos": {
+    "Dar dinero en mano a {n}": "Dar dinheiro em mãos a {n}",
+    "Sale de tu bolsillo. Con {cantidad} en regalos podrá jubilarse si quiere.": "O dinheiro sai do seu bolso. Ao receber {cantidad} em presentes, a pessoa pode se aposentar se quiser.",
+    "Ingresar en el peculio de {n}": "Depositar na conta prisional de {n}",
+    "Ingresar en tu peculio": "Depositar na sua conta prisional",
+    "Elige efectivo o banco e indica el importe. El dinero queda en la cuenta de la prisión.": "Escolha dinheiro em espécie ou conta bancária e informe o valor. O dinheiro fica na conta prisional.",
+    "Revisa el saldo y el destinatario. No se ha transferido dinero.": "Confira o saldo e o destinatário. Nenhum valor foi transferido.",
+    "{n} recibe {importe} y te lo agradece. Confianza, {puntos} de 100.": "{n} recebe {importe} e agradece. Confiança, {puntos} de 100.",
+    " Ya tiene suficiente para jubilarse cómodamente.": " Já tem o suficiente para se aposentar com tranquilidade.",
+    "Has ingresado {importe}.": "Você depositou {importe}.",
+    " Peculio disponible, {saldo}.": " Saldo disponível na conta prisional, {saldo}.",
+    "{accion}. ¿Confirmas la entrega de {importe}?": "{accion}. Confirma a transferência de {importe}?",
+    "Confirmar la entrega": "Confirmar transferência",
+    "Importe en euros": "Valor em euros",
+    "Efectivo disponible, {saldo}": "Dinheiro em mãos, {saldo}",
+    "Banco, {saldo}": "Saldo no banco, {saldo}",
+    "Regalos recibidos, {saldo}.": "Presentes recebidos, {saldo}."
+  }
+}

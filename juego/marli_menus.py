@@ -7,7 +7,7 @@ mientras su menú está abierto y se calla al salir (PaisajeCabana, en app.tarea
 """
 import random
 
-from . import contenido, joyeria, tiempo_juntos
+from . import bodas_nucleo as BN, ciclo_vida as C, contenido, joyeria, noches, nucleo_estado as NE, tiempo_juntos
 from . import marli as MR
 from .ajustes import quien_es
 from .formato import euros
@@ -174,7 +174,7 @@ def llegar(p):
         dichos.append(("frases_saludo_madrugada", random.randrange(len(MR.AJ.lista("frases_saludo_madrugada")))))
     else:
         dichos.append(("frases_saludo", random.randrange(len(MR.AJ.lista("frases_saludo")))))
-    if int(st.ultima_visita) != p.dia:
+    if int(st.ultima_visita) != p.dia or MR.recuerda_bucle(p):
         st.visitas = int(st.visitas) + 1
         _sumar_amistad(p, MR.AJ("amistad_visita"))
     st.ultima_visita = p.dia
@@ -218,11 +218,13 @@ def opciones_cabana(p, caja):
     """Las opciones de la cabaña; caja[0] es su menú."""
     st = p.j.marli
     cfg = p.cfg
-    ops = [Opcion(tr("Charlar con Marli"), lambda: charlar(p), ayuda=tr("Habla de sí misma, de sus opiniones y de algún secreto. Una vez al día, os acerca un poco.")),
+    bucle = MR.recuerda_bucle(p)
+    ayuda_bucle = tr("Marli recuerda los días repetidos. Podéis charlar, coquetear y repetir consultas y protecciones sin esperar. Los costes y requisitos siguen vigentes.")
+    ops = [Opcion(tr("Charlar con Marli"), lambda: charlar(p), ayuda=ayuda_bucle if bucle else tr("Habla de sí misma, de sus opiniones y de algún secreto. Una vez al día, os acerca un poco.")),
            Opcion(tr("Pedirle una consulta"), lambda: menu_consultas(p),
-                  ayuda=tr("Que te lea a ti, que te interprete un sueño de tu diario, que te aconseje o que te aclare lo que dicen de ella. Las de pago, una al día.")),
+                  ayuda=ayuda_bucle if bucle else tr("Que te lea a ti, que te interprete un sueño de tu diario, que te aconseje o que te aclare lo que dicen de ella. Las de pago, una al día.")),
            Opcion(tr("Sus protecciones"), lambda: menu_protecciones(p),
-                  ayuda=tr("Las siete protecciones de Marli: lo que hace cada una, lo que pide y si te la puede dar ya. F1 en cada una lo explica.")),
+                  ayuda=ayuda_bucle if bucle else tr("Las siete protecciones de Marli: lo que hace cada una, lo que pide y si te la puede dar ya. F1 en cada una lo explica.")),
            Opcion(tr("Darle algo de lo que llevas"), lambda: menu_dar(p),
                   ayuda=tr("Le interesan los minerales y las piedras de la mina, las plantas del monte y los objetos antiguos. Unas cosas las paga y todas os acercan.")),
            Opcion(tr("Buscar hierbas por el monte"), lambda: buscar_hierbas(p),
@@ -240,8 +242,9 @@ def opciones_cabana(p, caja):
     ops.extend(tiempo_juntos.en_visita(p, lambda: caja[0], p.lugares[MR.LUGAR], tr("Marli"),
                lambda: p.j.marli is st and st.conocida and MR.activo(p) and contenido.permite(p, "marli"), amistad))
     if puede_coquetear(p):
-        ops.append(Opcion(tr("Coquetear con Marli"), lambda: coquetear(p),
-                          ayuda=tr("Si os conocéis lo bastante, le gusta; si vas deprisa, te frena. Una vez al día. Decide ella.")))
+        ops.append(Opcion(tr("Coquetear con Marli"), lambda: coquetear(p, caja[0]),
+                          ayuda=ayuda_bucle if bucle else tr("Si os conocéis lo bastante, le gusta; si vas deprisa, te frena. Una vez al día. Decide ella.")))
+        ops.extend(_tras_coqueteo(p, caja))
         if cfg["adultos"] and MR.num(st.romance) >= MR.AJ("romance_noche"):
             ops.append(Opcion(tr("Quedarte esta noche en la cabaña"), lambda: quedarse(p, caja[0]),
                               ayuda=tr("Si ella quiere. Se cuenta con un fundido, nada explícito. Pasas la noche en el monte.")))
@@ -255,7 +258,7 @@ def opciones_cabana(p, caja):
 def charlar(p):
     st = p.j.marli
     MR.decir_marli(p, "frases_charla")
-    if int(st.charla_dia) != p.dia:
+    if int(st.charla_dia) != p.dia or MR.recuerda_bucle(p):
         st.charla_dia = p.dia
         _sumar_amistad(p, MR.AJ("amistad_charla"))
 
@@ -289,7 +292,7 @@ def cobrar(p, precio):
 
 
 def _consulta_hoy(p):
-    if int(p.j.marli.consulta_dia) == p.dia:
+    if int(p.j.marli.consulta_dia) == p.dia and not MR.recuerda_bucle(p):
         p.app.decir(MR.AJ.frase("frases_consulta_hecha"), True)
         return True
     return False
@@ -417,7 +420,7 @@ def estado_proteccion(p, pr):
     if sis.activa(pr["id"]):
         return tr("puesta, quedan {n} minutos").format(n=sis.quedan_minutos(pr["id"]))
     espera = int(MR.num((st.esperas or {}).get(pr["id"]), 0)) - p.dia
-    if espera > 0:
+    if espera > 0 and not MR.recuerda_bucle(p):
         return tr("vuelve en {n} días").format(n=espera)
     if MR.num(st.amistad) < MR.num(pr.get("amistad")):
         return tr("aún no te la da")
@@ -427,7 +430,9 @@ def estado_proteccion(p, pr):
 def ayuda_proteccion(p, pr):
     horas = MR.num(pr.get("minutos"), 60) / 60.0
     dura = tr("{n} días").format(n=int(round(horas / 24))) if horas >= 24 else tr("{n} horas").format(n=round(horas, 1) if horas % 1 else int(horas))
-    return (pr.get("desc", "") + " " + tr("Dura {dura}; vuelve a darla a los {espera} días. Pide {ingredientes}, y {euros}. Hace falta su amistad: {amistad} de cien; tienes {tuya}.").format(
+    texto = (tr("Dura {dura}. Puedes repetirla sin esperar. Pide {ingredientes} y {euros}. Amistad necesaria, {amistad} de cien. Tienes {tuya}.")
+             if MR.recuerda_bucle(p) else tr("Dura {dura}; vuelve a darla a los {espera} días. Pide {ingredientes}, y {euros}. Hace falta su amistad: {amistad} de cien; tienes {tuya}."))
+    return (pr.get("desc", "") + " " + texto.format(
         dura=dura, espera=int(MR.num(pr.get("espera_dias"))), ingredientes=lista_ingredientes(p, pr.get("ingredientes")), euros=euros(int(MR.num(pr.get("precio")))),
         amistad=int(MR.num(pr.get("amistad"))), tuya=int(MR.num(p.j.marli.amistad)))).strip()
 
@@ -448,7 +453,7 @@ def comprar(p, ident):
         app.decir(MR.AJ.frase("frases_falta_amistad"), True)
         return False
     espera = int(MR.num((st.esperas or {}).get(ident), 0)) - p.dia
-    if espera > 0:
+    if espera > 0 and not MR.recuerda_bucle(p):
         app.son("error")
         app.decir(MR.AJ.frase("frases_espera", nombre=nombre, dias=espera), True)
         return False
@@ -646,9 +651,11 @@ def puede_coquetear(p):
     return bool(p.cfg["marli_coqueteo"]) and p.vida_sentimental() and p.cfg["atraccion"] in ("todos", "mujeres")
 
 
-def coquetear(p):
+def coquetear(p, menu=None):
     st = p.j.marli
-    if int(st.coqueteo_dia) == p.dia:
+    if not _disponible(p) or p.sin_consentimiento(tr("Marli")):
+        return False
+    if int(st.coqueteo_dia) == p.dia and not MR.recuerda_bucle(p):
         p.app.decir(tr("Marli sonríe sin mirarte. «Por hoy ya está bien.»"), True)
         return False
     st.coqueteo_dia = p.dia
@@ -657,8 +664,79 @@ def coquetear(p):
         return False
     st.romance = min(100, int(MR.num(st.romance) + MR.AJ("coqueteo_romance")))
     p.app.son("pareja")
+    if menu:
+        menu.refrescar(False)
     MR.decir_marli(p, "frases_coqueteo_bien")
     return True
+
+
+def _disponible(p):
+    if not MR.activo(p) or not puede_coquetear(p) or not BN._activo(p) or not p.j.marli.conocida:
+        return False
+    miembro = NE.miembros(p).get("visita:marli")
+    if miembro:
+        vida = miembro.get("vida") or {}
+        if (miembro.get("social") not in (None, MR.CONTACTO) or vida.get("muerto")
+                or vida.get("desaparecido") or not C.adulto(p, vida)
+                or miembro.get("espiritual", {}).get("forma") == "espiritu"):
+            return False
+    r = p.j.relaciones.get(MR.CONTACTO)
+    if r is None:
+        return True
+    pers = p.persona_social(MR.CONTACTO)
+    return bool(pers and noches.atraccion_contacto(p, pers) and not r.get("sep")
+                and r.get("estado") != "ex" and not p.sis.agresion_social.le_teme(MR.CONTACTO)
+                and not p.fp_retenido("pareja", MR.CONTACTO)
+                and all(f.get("interes", True) and not f.get("solo_amigos") and not f.get("parentesco")
+                        for f in (r, pers)))
+
+
+def _registrar(p):
+    """Enlaza a la anfitriona con la agenda civil solo si ambos aceptan la boda."""
+    if MR.CONTACTO not in p.j.relaciones:
+        perfil = dict(id=MR.CONTACTO, nombre=tr("Marli"), genero="m", edad=30, disponible=True,
+                      interes=True, le_atraen="hmx", lugar=MR.LUGAR, caracter="amable",
+                      oficio=tr("Curandera"), desc=tr("Marli"), gustos=[], ritmo="jugando")
+        perfil.update(noches.gustos_contacto(p))
+        p.relacion(MR.CONTACTO).update(contacto=perfil, afinidad=p.j.marli.amistad)
+        miembro = NE.miembros(p).get("visita:marli")
+        if miembro:
+            miembro["social"] = MR.CONTACTO
+        C.social(p, MR.CONTACTO)["cuerpo"] = miembro["vida"] if miembro else C.nuevo_cuerpo(p, 30, "visita:marli")
+    return p.persona_social(MR.CONTACTO)
+
+
+def _tras_coqueteo(p, caja):
+    st, mundo = p.j.marli, p.mundo
+
+    def acepta():
+        return (p.j.marli is st and p.mundo is mundo and MR.num(st.romance) > 0
+                and MR.num(st.amistad) >= MR.AJ("coqueteo_amistad") and _disponible(p))
+
+    def boda():
+        return acepta() and BN.permite(p, MR.CONTACTO, anfitrion="visita:marli")
+
+    def proponer():
+        BN.propuesta_presencial(p, tr("Marli"), caja[0], boda, lambda: _registrar(p))
+
+    def encuentro():
+        if (not p.app.pila or p.app.pila[-1] is not caja[0] or not acepta()
+                or not noches.activo(p) or p.sin_consentimiento(tr("Marli"))):
+            return
+        st.romance = min(100, int(st.romance) + 2)
+        p.cambiar_animo(8)
+        p.app.son("pareja")
+        p.app.decir(tr("Marli acepta. Pasáis un rato a solas junto a la chimenea y volvéis a la conversación."), True)
+
+    ops = []
+    if acepta():
+        if boda():
+            ops.append(Opcion(tr("Proponer matrimonio a {nombre}").format(nombre=tr("Marli")), proponer,
+                              ayuda=tr("Si ambos queréis, podéis casaros aquí mismo. Otra boda requiere el acuerdo de todos y que la nueva pareja pertenezca al núcleo.")))
+        if noches.activo(p):
+            ops.append(Opcion(tr("Proponer un encuentro privado"), encuentro,
+                              ayuda=tr("Si Marli acepta, pasáis un rato a solas en la cabaña sin quedaros hasta la mañana.")))
+    return ops
 
 
 def quedarse(p, m):
@@ -674,7 +752,7 @@ def quedarse(p, m):
 # ====================================================================== en el móvil
 def llamar(p, rng=random):
     st = p.j.marli
-    if int(st.llamada_dia) == p.dia:
+    if int(st.llamada_dia) == p.dia and not MR.recuerda_bucle(p):
         p.app.decir(tr("Marli no lo coge. Ya habéis hablado hoy: el monte no tiene buena cobertura y ella tampoco tiene ganas de teléfono."), True)
         return ""
     st.llamada_dia = p.dia

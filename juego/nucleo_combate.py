@@ -168,6 +168,10 @@ def contacto(p, defensor, q):
     if (q is not defensor and not q.muerto
             and math.dist(d.A.posicion(p, defensor), d.A.posicion(p, q)) <= AJ("contacto_metros")
             and hostil(p, defensor, q)):
+        # Un contacto letal puede resolver el combate antes de pasar por el
+        # daño ordinario. Registrar primero, con el mismo evento que el impacto.
+        if q.tipo == "policia":
+            d.J.registrar(p, defensor, q, puntos=3., tipo="ataque")
         robar(p, defensor, q)
         p.herir_por_otro(q, max(1., q.salud + 1.), defensor)
         return True

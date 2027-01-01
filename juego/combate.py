@@ -10,7 +10,7 @@ from . import limpieza_combate, maquinas_limpieza
 from . import proteccion_jugador as PJ, continuacion_vida, espiritu, posesion_estado as PE, inventario_npc as IN, control_actor as CA
 from .i18n import tr
 from . import ediciones_frente, puesto_fijo, retransmisiones
-from . import reliquias, karma_vidas
+from . import reliquias, karma_vidas, telepatia_nucleo
 from .estado_infancia import activa as infancia_activa
 import math
 import random
@@ -387,6 +387,7 @@ class Combate:
         if puesto is None and vigilancia_armas.atacar(self):
             return
         if NC.blanco_protegido(self, self.objetivo) and (puesto or self.arma()).get("truco") != "extintor":
+            trucos_mandos.ensayar(self, puesto, herramienta)
             return
         if puesto is None and self.arma().get("proyectil_historico") and not armas_epocas.disponible(self):
             return
@@ -779,7 +780,7 @@ class Combate:
     def susto_por_tiros(self, x, y, radio=40):
         """Unos disparos asustan a la gente de alrededor, la que pasea y la que estaba parada: echa a correr."""
         for p in self.personas:
-            if p.tipo == "civil" and not p.muerto and p.estado in ("pasea", "quieto") and p.dist(x, y) < radio:
+            if p.tipo == "civil" and not p.muerto and p.estado in ("pasea", "quieto") and p.dist(x, y) < radio and not getattr(p, "_tr_conflictos_objetivo", None):
                 self.asustar(p, 10)
 
     # ------------------------------------------------------------------ daños
@@ -1414,7 +1415,8 @@ class Combate:
         a_cubierto = retransmisiones.fuera_de_vista(self)
         expulsor = EV.paso(self, dt, not a_cubierto and not espiritu.en_espiritu(self)) if entorno else None
         px, py = self.pos()
-        for p in [q for q in self.personas if q is not expulsor]:
+        rival = entrenamiento_nucleo.paso(self, dt)
+        for p in [q for q in self.personas if q is not expulsor and q is not rival]:
             NN.enlazar(self, p)
             if PE.controlado(self, p) and PE.sistema(self).controlar_persona(p, dt):
                 continue
@@ -1584,6 +1586,7 @@ class Combate:
             if d < 32 and not getattr(p, "agresor", False):
                 # Viene a por ti sin que le hayas tocado: no hay que esperar al primer navajazo para que defenderse sea
                 # defensa propia. Antes, si disparabas tú primero a quien se te echaba encima, el delito era tuyo.
+                telepatia_nucleo.ataque(self, p, j)
                 self.marcar_agresor(p)
             if not equipo_especial.vision(self,p,j) or equipo_especial.turno_npc(self,p,dt):
                 continue
@@ -1676,8 +1679,7 @@ class Combate:
         if self.transicion or self.mundo is not escena:
             return
         j = self.j
-        if j.t_ataque > 0:
-            j.t_ataque -= dt
+        trucos_mandos.actualizar_cadencia(self, dt)
         for e in list(self.explosiones):
             e["t"] -= dt
             if e["t"] <= 0:
@@ -1854,7 +1856,7 @@ class Combate:
             return
         j = self.j
         self.rendido = None
-        if not voluntaria and self.truco_no_detienen():          # una entrega elegida acepta expresamente la custodia
+        if not voluntaria and (self.truco_no_detienen() or self.en_el_aire()):          # una entrega elegida acepta expresamente la custodia
             return
         nivel = j.estrellas
         if nivel > 0 and self.sis.heridas.polvora_en_detencion():      # la ropa huele a pólvora (heridas.py)
@@ -1981,7 +1983,7 @@ from . import air_services
 from . import misiones_captura
 from . import denuncias_npc
 from . import tactica
-from . import trucos_mandos
+from . import trucos_mandos, entrenamiento_nucleo
 from . import combate_interiores
 
 # ---------------------------------------------------------------- łatka polskiej wersji (latki/walka_liczebniki.py)

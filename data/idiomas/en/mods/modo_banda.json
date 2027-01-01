@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Dirige el núcleo leal. Invita a esta persona al núcleo o cambia a la banda normal.": "Your core gang is in charge. Invite this person to the core gang or switch to your regular gang.",
+    "Tu banda. Núcleo leal. {n} miembros, sin límite.": "Your gang. Core gang. Members, {n}. No limit.",
+    "El núcleo no cobra sueldo ni pierde lealtad. Las bases que ocupes serán del núcleo. Los edificios siguen necesitando mantenimiento.": "Your core gang needs no wages and never loses loyalty. Your core gang keeps the bases you take. Buildings still need upkeep.",
+    "Quién dirige los barrios. {modo}": "Who runs the neighbourhoods? {modo}",
+    "Banda normal": "Regular gang",
+    "Se aplican los sueldos, los cupos y las reglas de lealtad de la banda normal.": "Regular wages, membership limits and loyalty rules apply.",
+    "Al cambiar de mando se conserva la plantilla. La banda normal queda en pausa mientras dirige el núcleo. Las bases conservan su dueño.": "Switching keeps both rosters. Your regular gang is on hold while the core gang leads. Each base keeps its owner.",
+    "¡{quien} me ataca! Estoy a salvo. {sitio}.": "{quien} is attacking me! I’m safe. {sitio}."
+  }
+}

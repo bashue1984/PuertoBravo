@@ -24,7 +24,7 @@ redadas), oficios_jugados.con_lugar (el despacho del casino) y el móvil.
 """
 import random
 
-from . import contenido, gente as G, justicia
+from . import contenido, gente as G, justicia, nucleo_lealtad as NL
 from .ajustes import Ajustes
 from .formato import euros
 from .i18n import tr
@@ -589,12 +589,12 @@ class TratosHampa(Subsistema):
 
     def entregar(self, f, azar=_AZAR):
         p, c = self.p, self.casino()
-        if not c.get("favor") or f is None:
+        if not c.get("favor") or f is None or NL.sin_presion(p, f):
             return ""
         nombre = f.get("n", "")
         p.banda_echar(f.get("id"), callar=True)
         for x in p.banda_fichas():
-            x["lealtad"] = max(0, int(x.get("lealtad", 50)) - AJ.entero("entregar_lealtad"))
+            NL.poner(p, x, max(0, int(x.get("lealtad", 50)) - AJ.entero("entregar_lealtad")))
         p.son("puertas_cerrar", cat="interfaz", vol=0.6)
         self._stat("entregados_casino")
         texto = _may(AJ.frase("frases_casino_entregar", rng=azar, quien=self.quien(), nombre=nombre))
@@ -864,7 +864,7 @@ class TratosHampa(Subsistema):
         def entregar():
             def ops_e():
                 lista = [Opcion(f.get("n", "?"), (lambda f=f: (p.app.cerrar(me), cerrar_y(lambda: self.entregar(f))())),
-                                ayuda=tr("No vuelve. Los demás bajan su lealtad.")) for f in p.banda_fichas()]
+                                ayuda=tr("No vuelve. Los demás bajan su lealtad.")) for f in p.banda_fichas() if not NL.sin_presion(p, f)]
                 return lista + [Opcion(tr("Volver"), lambda: p.app.cerrar(me))]
             me = Menu(p.app, tr("¿A quién le entregas?"), ops_e)
             p.app.abrir(me)
@@ -874,7 +874,7 @@ class TratosHampa(Subsistema):
                 return [Opcion(tr("Volver"), lambda: p.app.cerrar(m[0]))]
             out = [Opcion(tr("Hacerlo: {trabajo}").format(trabajo=c["favor"]["trabajo"]), cerrar_y(self.hacer_trabajo),
                           ayuda=tr("Pasan unas horas. Puede que te busque la policía y te pesará en el ánimo, pero la calle te respetará más."))]
-            if p.j.banda and p.banda_fichas():
+            if p.j.banda and any(not NL.sin_presion(p, f) for f in p.banda_fichas()):
                 out.append(Opcion(tr("Entregarle a alguien de tu banda en su lugar"), entregar,
                                   ayuda=tr("Eliges a quién. Esa persona no vuelve, y los demás de tu banda te lo tendrán en cuenta.")))
             out.append(Opcion(tr("Negarte"), cerrar_y(self.negarte),

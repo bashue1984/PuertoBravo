@@ -73,6 +73,7 @@ class PantallaOido:
     """Un juego corto de oído. juego: senal (Intro al oír la señal antes que el rival), ritmo (alternar flechas izquierda y
     derecha), orden (repetir una serie con las cuatro flechas) o compas (Intro a cada golpe). al_acabar(gana, puntos)."""
     pausa_mundo = True
+    reloj_actividad = True
     FLECHAS = (pygame.K_LEFT, pygame.K_UP, pygame.K_RIGHT, pygame.K_DOWN)
     PAN = (-0.8, 0.0, 0.8, 0.0)
     TONO = (0.9, 1.15, 1.0, 0.8)

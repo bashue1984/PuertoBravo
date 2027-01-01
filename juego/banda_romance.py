@@ -18,7 +18,7 @@ import random
 
 from . import contenido, amistades
 from .i18n import tr
-from . import nucleo_lealtad as NL
+from . import nucleo_lealtad as NL, modo_banda
 from .ajustes import Ajustes
 from .justicia import lista_txt
 from .subsistemas import Subsistema, registrar
@@ -175,7 +175,7 @@ class BandaRomance(Subsistema):
     # ------------------------------------------------------------------ lo que pasa en la banda
     def al_ascender(self, f):
         """Desde banda_propia.bp_ascender: si asciendes a quien está contigo, los demás se quejan."""
-        if not self.activo() or not self.es_tuyo(f):
+        if not self.activo() or not self.es_tuyo(f) or modo_banda.nucleo(self.p):
             return ""
         for o in self.p.banda_fichas():
             if o is not f:
@@ -208,7 +208,7 @@ class BandaRomance(Subsistema):
             st.romance[k]["estado"] = ahora
             if ahora == "ex" and antes != "ex":
                 NL.poner(self.p, f, max(0, int(f.get("lealtad", 50)) - AJ.entero("ruptura_lealtad")))
-                if not NL.leal(p, f) and f["lealtad"] < AJ("se_va_lealtad"):
+                if not NL.sin_presion(p, f) and f["lealtad"] < AJ("se_va_lealtad"):
                     p.banda_echar(f["id"], callar=True)
                     st.romance.pop(k, None)
                     avisos.append(AJ.frase("frases_ruptura_se_va", n=f["n"]))
@@ -225,7 +225,7 @@ class BandaRomance(Subsistema):
             if ahora != "ex" and azar.random() * 100 < AJ("lealtad_dia_pct"):
                 NL.poner(self.p, f, min(100, int(f.get("lealtad", 50)) + 1))
             otros = [o for o in vivos.values() if o is not f and not self.es_tuyo(o)]
-            if ahora != "ex" and otros and azar.random() * 100 < AJ("celos_pct"):
+            if ahora != "ex" and otros and not modo_banda.nucleo(p) and azar.random() * 100 < AJ("celos_pct"):
                 o = azar.choice(otros)
                 if NL.leal(p, o):
                     if not NL.leal(p, f) and amistades.celos_grado(p) != "nunca":

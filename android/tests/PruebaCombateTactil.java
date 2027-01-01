@@ -316,6 +316,25 @@ public final class PruebaCombateTactil extends CombateTactil {
         barridoCalle(100, 5, -75, false);
         barridoCalle(199, 0, 60, false);
         comprobar("OBJETIVO", "ARMA", "AGACHARSE", "TIEMPO");
+        Recarga recarga = new Recarga(96, 32);
+        recarga.iniciar(40, 150, 0, 100);
+        if (recarga.terminar(42, 151, 70)) throw new AssertionError("Un toque no recarga");
+        recarga.iniciar(45, 157, 120, 100);
+        if (!recarga.terminar(45, 158, 200) || recarga.terminar(45, 158, 201))
+            throw new AssertionError("El doble toque recarga una sola vez");
+        for (int i = 0; i < 7; ++i) {
+            recarga.cancelar();
+            recarga.iniciar(40, 150, 0, 100);
+            recarga.terminar(42, 151, 70);
+            float px = i == 0 ? 300 : 40;
+            float py = i == 1 ? 99 : i == 2 ? 200 : 150;
+            long inicio = i == 3 ? 650 : 140;
+            recarga.iniciar(px, py, inicio, 100);
+            if (i == 4) recarga.mover(180, 150);
+            if (i == 5) recarga.cancelar();
+            if (recarga.terminar(px, py, inicio + (i == 6 ? 720 : 40)))
+                throw new AssertionError("Recarga accidental " + i);
+        }
         VariosDedos varios = new VariosDedos();
         for (int alto : new int[]{20, 140, 260}) {
             int[][] gestos = {{70, 2}, {-80, 1}, {2, -60}, {3, 40}, {2, 2}};

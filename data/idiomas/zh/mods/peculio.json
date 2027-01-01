@@ -1,0 +1,20 @@
+{
+  "textos": {
+    "Dar dinero en mano a {n}": "把现金交给{n}",
+    "Sale de tu bolsillo. Con {cantidad} en regalos podrá jubilarse si quiere.": "用你随身携带的现金赠送。收到的赠款累计达到{cantidad}后，对方想退休就能退休。",
+    "Ingresar en el peculio de {n}": "往{n}的监狱账户存钱",
+    "Ingresar en tu peculio": "往你的监狱账户存钱",
+    "Elige efectivo o banco e indica el importe. El dinero queda en la cuenta de la prisión.": "选择使用现金或银行账户，然后输入金额。钱会留在监狱账户里。",
+    "Revisa el saldo y el destinatario. No se ha transferido dinero.": "请核对余额和收款人。没有转出任何款项。",
+    "{n} recibe {importe} y te lo agradece. Confianza, {puntos} de 100.": "{n}收到{importe}，并向你道谢。信任度为{puntos}，满分100。",
+    " Ya tiene suficiente para jubilarse cómodamente.": " 现在这笔钱足够安享退休生活了。",
+    "Has ingresado {importe}.": "你存入了{importe}。",
+    " Peculio disponible, {saldo}.": " 监狱账户可用余额为{saldo}。",
+    "{accion}. ¿Confirmas la entrega de {importe}?": "{accion}。确认转交{importe}吗？",
+    "Confirmar la entrega": "确认转交",
+    "Importe en euros": "金额，单位为欧元",
+    "Efectivo disponible, {saldo}": "随身现金，{saldo}",
+    "Banco, {saldo}": "银行余额，{saldo}",
+    "Regalos recibidos, {saldo}.": "已收到的赠款共计{saldo}。"
+  }
+}

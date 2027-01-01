@@ -1,6 +1,7 @@
-"""Entregas únicas de la tripulación aliada, sin exponer sus modelos en el tráfico ni las tiendas."""
+"""Un regalo por modelo y ventas posteriores de la tripulación aliada."""
 from . import espiritu_estado as E, nucleo_estado as NE
 from .estado_infancia import en_curso as infancia_activa
+from .formato import euros
 from .i18n import tr
 from .menus import Opcion
 
@@ -67,13 +68,6 @@ def _tripulacion(p, a):
     return False
 
 
-def _ya_entregada(p, ident):
-    return (any(v.modelo["id"] == ident and not v.muerto for v in p.vehiculos)
-            or any(d.get("modelo") == ident for d in p.mis_lejos)
-            or any(d.get("modelo") == ident for _, _, d in p.hangares_naves())
-            or any(d.get("modelo") == ident for garaje in p.j.garajes.values() for d in garaje))
-
-
 def _hueco(p):
     """Solo a distancia de F, sin cruzar una pared ni aterrizar sobre alguien."""
     m = p.mundo
@@ -89,8 +83,8 @@ def _hueco(p):
             return x, y
 
 
-def entregar(p, amistad, ident=ID):
-    """Entrega solo al aceptar, con las condiciones vigentes y una única concesión por modelo."""
+def entregar(p, amistad, ident=ID, *, precio=None):
+    """Solo una fila con el precio visible puede cobrar por una entrega posterior."""
     a = _alianza(p)
     if ident not in FLOTA:
         return None, tr("El modelo de nave alienígena no está disponible en esta partida.")
@@ -102,24 +96,33 @@ def entregar(p, amistad, ident=ID):
     if (p.j.veh or p.nadando or p.caida or p.vuelo_alt() or p.interior or getattr(p, "_local", None)
             or getattr(p, "_combate_interior", None) or p.mundo.tipo in ("mar", "recinto")):
         return None, tr("Sal a pie a un espacio abierto en tierra firme para recibir la nave.")
-    # El inodoro también se lo regalan a civiles. Solo el recibo personal agota esa entrega,
-    # aunque se robe otro, se guarde en un hangar o se cargue una partida con él.
-    if ident != INODORO and _ya_entregada(p, ident):
-        return None, tr("Ya tienes una nave alienígena. Puedes localizarla en Mis vehículos.")
-    if ident in p.j.comunidad.nucleo.get("naves_recibidas", ()):
-        return None, tr("La tripulación ya te entregó este modelo. No lo repone si lo vendes o lo pierdes.")
-    if (p.modelos.get(ident) or {}).get("familia_local") != ident:
+    ficha = p.modelos.get(ident) or {}
+    if ficha.get("familia_local") != ident:
         return None, tr("El modelo de nave alienígena no está disponible en esta partida.")
+    # El recibo del regalo se conserva incluso si se vende o pierde el vehículo.
+    recibido = ident in p.j.comunidad.nucleo.get("naves_recibidas", ())
+    if recibido:
+        if type(precio) is not int or precio <= 0 or precio != ficha.get("precio"):
+            return None, tr("Este pedido ya no está disponible.")
+        if p.j.dinero < precio:
+            return None, tr("No llevas el importe en efectivo. Necesitas {precio}.").format(precio=euros(precio))
+    elif precio is not None:
+        return None, tr("Este pedido ya no está disponible.")
     sitio = _hueco(p)
     if sitio is None:
         return None, tr("La nave no tiene sitio para aterrizar a tu lado. Busca un lugar despejado.")
     v = p.crear_vehiculo(ident, *sitio, 0, None)
+    if recibido and (not p.puede_ser_mio(v) or not p.pagar(precio)):
+        p.quitar_vehiculo(v)
+        return None, tr("No puedes recibir la nave aquí.")
     if not p.hacer_mio(v, callar=True):
+        if recibido:
+            p.j.dinero += precio
         p.quitar_vehiculo(v)
         return None, tr("No puedes recibir la nave aquí.")
     p.vuelo_prep(v)
-    # El registro no depende de tener la nave todavía ni de seguir en el mismo mapa.
-    p.sis.nucleo.estado().setdefault("naves_recibidas", []).append(ident)
+    if not recibido:
+        p.sis.nucleo.estado().setdefault("naves_recibidas", []).append(ident)
     return v, tr("Los visitantes te entregan la nave. {sitio}. Pulsa F para subir y D para despegar con el motor en marcha.").format(
         sitio=p.situar(v.x, v.y, v.nombre))
 
@@ -132,8 +135,13 @@ def opciones_flota(p, ejecutar=None):
     jugador, mapa = p.j, p.mundo
 
     def crear(ident, nombre):
+        ficha = modelo(ident)
+        precio = ficha["precio"] if ident in jugador.comunidad.nucleo.get("naves_recibidas", ()) else None
+        if precio:
+            nombre = tr("Comprar {nombre} por {precio}").format(nombre=ficha["nombre"], precio=euros(precio))
+
         def pedir():
-            return entregar(p, _tripulacion(p, _alianza(p)), ident)[1]
+            return entregar(p, _tripulacion(p, _alianza(p)), ident, precio=precio)[1]
 
         def elegir():
             menu = p.app.pila[-1] if p.app.pila else None
@@ -145,7 +153,7 @@ def opciones_flota(p, ejecutar=None):
             p.app.cerrar(menu)
             p.decir(mensaje, True)
 
-        ayuda = modelo(ident)["desc"] + " " + tr("Una sola entrega por modelo. Pídelo a pie al aire libre. F para subir y D para despegar.")
+        ayuda = ficha["desc"] + " " + tr("La primera unidad de cada modelo es gratis. Las siguientes se pagan en efectivo. Pídela a pie al aire libre.")
         opcion = Opcion(nombre, elegir, ayuda=ayuda)
         return opcion
 

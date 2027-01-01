@@ -9,7 +9,8 @@ final class Pasos implements Runnable {
         void programar(Runnable tarea, long instante);
         void cancelar(Runnable tarea);
         Integer pedir(String nombre);
-        void tocar(int id, float volumen, float balance, float tono);
+        int tocar(int id, float volumen, float balance, float tono);
+        void parar(int flujo);
     }
 
     private static final class Capa {
@@ -26,6 +27,10 @@ final class Pasos implements Runnable {
 
     private final Salida salida;
     private final ArrayList<Capa> capas = new ArrayList<>(2);
+    // Dos capas por pie. SoundPool admite como mucho 16 flujos simultáneos.
+    // Se guardan los flujos, nunca los identificadores de muestras compartidas.
+    private final int[] flujos = new int[16];
+    private int siguiente;
     private long marca = -1, plazo, ultimo = -1;
 
     Pasos(Salida salida) { this.salida = salida; }
@@ -73,8 +78,12 @@ final class Pasos implements Runnable {
             // lanzarla sola al terminar la carga o parecerán dos pasos.
             for (Capa capa : capas) {
                 if (capa.id == null || capa.id == 0) continue;
-                salida.tocar(capa.id, capa.volumen, capa.balance, capa.tono);
-                ultimo = ahora;
+                int flujo = salida.tocar(capa.id, capa.volumen, capa.balance, capa.tono);
+                if (flujo != 0) {
+                    flujos[siguiente] = flujo;
+                    siguiente = (siguiente + 1) % flujos.length;
+                    ultimo = ahora;
+                }
             }
         }
         capas.clear();
@@ -83,6 +92,11 @@ final class Pasos implements Runnable {
     void detener() {
         salida.cancelar(this);
         capas.clear();
+        for (int i = 0; i < flujos.length; ++i) {
+            if (flujos[i] != 0) salida.parar(flujos[i]);
+            flujos[i] = 0;
+        }
+        siguiente = 0;
         marca = ultimo = -1;
     }
 }

@@ -248,7 +248,7 @@ class BandaNegocios(Subsistema):
         if turno == "noche" and azar.random() * 100 < AJ("riesgo_pct"):
             hecho, texto_riesgo = self._riesgo(l, f, hecho, azar)
         sisa = 0
-        if not NL.leal(p, f) and hecho > 0 and int(f.get("lealtad", 50)) < AJ("sisa_lealtad") and azar.random() * 100 < AJ("sisa_prob"):
+        if not NL.sin_presion(p, f) and hecho > 0 and int(f.get("lealtad", 50)) < AJ("sisa_lealtad") and azar.random() * 100 < AJ("sisa_prob"):
             sisa = max(1, int(hecho * azar.uniform(0.1, AJ("sisa_max_pct") / 100.0)))
             hecho -= sisa
             if azar.random() * 100 < AJ("pillar_prob"):
@@ -276,7 +276,7 @@ class BandaNegocios(Subsistema):
     def sisa(self, f, l, n, azar=_AZAR):
         """Lo que se queda quien tiene poca lealtad de n euros que pasan por sus manos (un turno, o el género que pides por
         teléfono, llamar_encargado.py). Si le pillan, decides tú en el móvil. Devuelve lo que se ha quedado."""
-        if n <= 0 or int(f.get("lealtad", 50)) >= AJ("sisa_lealtad") or azar.random() * 100 >= AJ("sisa_prob"):
+        if n <= 0 or NL.sin_presion(self.p, f) or int(f.get("lealtad", 50)) >= AJ("sisa_lealtad") or azar.random() * 100 >= AJ("sisa_prob"):
             return 0
         sisa = max(1, int(n * azar.uniform(0.1, AJ("sisa_max_pct") / 100.0)))
         if azar.random() * 100 < AJ("pillar_prob"):
@@ -458,9 +458,13 @@ class BandaNegocios(Subsistema):
 
     def resolver(self, x, como):
         p, st = self.p, self.j.banda_negocios
+        f = next((y for y in p.banda_fichas() if y.get("id") == x.get("id")), None)
+        if f is not None and NL.sin_presion(p, f):
+            if NL.leal(p, f) and x in st.pillados:
+                st.pillados.remove(x)
+            return ""
         if x in st.pillados:
             st.pillados.remove(x)
-        f = next((y for y in p.banda_fichas() if y.get("id") == x.get("id")), None)
         if f is None:
             return ""
         if como == "perdonar":

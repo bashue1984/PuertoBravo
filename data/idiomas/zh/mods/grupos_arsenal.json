@@ -1,0 +1,23 @@
+{
+  "textos": {
+    "Armas de Frente Sonoro": "Frente Sonoro 武器",
+    "A distancia": "远程武器",
+    "Fuego y explosivos": "火焰与爆炸物",
+    "Productos de limpieza": "清洁用品",
+    "Vigilancia": "监控设备",
+    "No tienes equipo de esta categoría.": "你没有这类装备。",
+    "Vuelve con Escape.": "按 Escape 返回。",
+    "Ordenadas de menor a mayor daño. Intro abre el grupo. F1 describe cada arma.": "武器按伤害从低到高排列。按 Enter 打开分类，按 F1 听取武器详情。",
+    "Intro abre una categoría. F1 describe cada opción.": "按 Enter 打开分类，按 F1 听取各选项的说明。",
+    "Abre las armas de Frente Sonoro por tipo y daño, el equipo de campaña y los puestos.": "按类型和伤害浏览 Frente Sonoro 武器，也可查看野战装备和固定火力点。",
+    "Hechizos": "法术",
+    "Combate sin armas": "徒手格斗",
+    "Armas de fuego": "枪械",
+    "Explosivos": "爆炸物",
+    "Equipo de campaña": "野战装备",
+    "Puestos fijos": "固定火力点",
+    "Armamento de este vehículo": "本载具的武器",
+    "En este momento no tienes hechizos disponibles.": "你目前没有可用的法术。",
+    "Abre la lista de hechizos disponibles. Intro prepara uno. F1 explica su efecto y su coste.": "打开可用法术列表。按 Enter 准备法术，按 F1 了解法术效果和消耗。"
+  }
+}

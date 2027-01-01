@@ -1,0 +1,32 @@
+{
+  "textos": {
+    " Ha habido daños materiales.": " Doszło do szkód materialnych.",
+    "daños materiales durante un entrenamiento": "uszkodzenie mienia podczas sparingu",
+    "«¡Te voy a meter un cohete por el culo!» ": "„Zaraz dostaniesz rakietą w tyłek!” ",
+    "«¡Prueba mi pistola!» ": "„Posmakuj ołowiu!” ",
+    "Te quedan cero puntos. Finges caer. «¿Estás bien? ¡Dime que respiras!» Saltas y gritas: «¡Bu! ¿Te asusté?»": "Kończą ci się punkty. Udajesz upadek. „Wszystko dobrze? Powiedz, że oddychasz!” Zrywasz się na nogi i krzyczysz „Buu! Co za strach, co?”",
+    "{nombre} se queda sin puntos y finge caer. «¿Estás bien? ¡Dime que respiras!» Se levanta de un salto. «¡Bu! ¿Te asusté?»": "{nombre} traci ostatnie punkty i udaje upadek. „Wszystko dobrze? Powiedz, że oddychasz!” Nagle zrywa się na nogi. „Buu! Co za strach, co?”",
+    " Entre risas, compartís comida y bebida.": " Śmiejecie się i dzielicie jedzeniem i piciem.",
+    " Se ríen y comparten comida y bebida.": " Oboje się śmieją i dzielą jedzeniem i piciem.",
+    "Puntos de entrenamiento. {a}, {pa}. {b}, {pb}.": "Punkty sparingowe. {a}, {pa}. {b}, {pb}.",
+    "Cada uno empieza con 100 puntos. Puedes parar cuando quieras. Las armas hacen ruido y pueden dañar el entorno.": "Każde z was zaczyna ze 100 punktami. Możesz przerwać w każdej chwili. Broń hałasuje i może spowodować szkody w okolicy.",
+    "Entrenar o gastar una broma con {nombre}": "{nombre}. Sparing lub żarty",
+    "Acércate para entrenar.": "Podejdź bliżej, aby rozpocząć sparing.",
+    "Fin del entrenamiento.": "Koniec sparingu.",
+    "Otro asalto": "Kolejna runda",
+    "Empezar un combate amistoso": "Rozpocznij sparing",
+    "Elige a otro miembro del núcleo para el combate": "Wybierz do sparingu jeszcze jedną osobę z najbliższego grona",
+    "No hay otro miembro cerca.": "W pobliżu nie ma nikogo więcej z najbliższego grona.",
+    "«¡Dame tu dinero o te vuelo la cabeza!» «¡Si no te gano antes! Lo mío es mío y lo tuyo también.»": "„Dawaj kasę albo rozwalę ci łeb!” „Chyba że cię wyprzedzę! Co moje, to moje, a co twoje, też moje.”",
+    "«¡Ríndete!» «¡Solo me rindo si invitas a comer!»": "„Poddaj się!” „Tylko jeśli stawiasz obiad!”",
+    "Solo si los dos queréis. La broma no supone un sí.": "Tylko jeśli oboje tego chcecie. Żarty nie oznaczają zgody.",
+    "Terminar el entrenamiento": "Zakończ sparing",
+    "Amenaza de broma": "Groźba na żarty",
+    "Fingís un atraco. Nadie pierde dinero ni lealtad.": "Udawany napad. Nikt nie traci pieniędzy ani lojalności.",
+    "Reto de rendición": "Wezwanie do poddania się",
+    "Pídele que se rinda de broma. Puede retarte a un combate.": "Zażartuj i zażądaj poddania się. W odpowiedzi możesz dostać wyzwanie do sparingu.",
+    "Ver un combate entre dos amigos": "Obejrzyj sparing dwojga znajomych",
+    "Combates amistosos con el núcleo leal": "Sparingi w najbliższym gronie",
+    "Al atacar a un miembro del núcleo solo se pierden puntos de entrenamiento. Podéis bromear con J. Los testigos pueden denunciar disparos y daños. Si lo desactivas, seguís sin poder haceros daño.": "Po ataku na osobę z najbliższego grona tracicie tylko punkty sparingowe. Naciśnij J, żeby pożartować. Świadkowie mogą zgłosić strzały i szkody materialne. Nawet po wyłączeniu tej opcji nie możecie się nawzajem zranić."
+  }
+}

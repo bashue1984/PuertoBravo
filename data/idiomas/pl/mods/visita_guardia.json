@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "{n} se despide y vuelve a Monteferro para empezar su turno.": "{n} żegna się i wraca do Monteferro na następną zmianę.",
+    "Cuando acabe el turno, llama desde la calle y a pie. Volverá a su puesto a las {hora}:00.": "Po zakończeniu zmiany zadzwoń z ulicy, będąc pieszo. Powrót do pracy o {hora}:00.",
+    "{n} está a tu lado hasta las {hora}:00. Pulsa J para hablar.": "{n} jest obok ciebie do godziny {hora}:00. Naciśnij J, by porozmawiać.",
+    "{n} dice: «Gracias. Me gusta mi trabajo. Podemos vernos fuera de servicio».": "{n} mówi: „Dziękuję. Lubię swoją pracę. Możemy spotykać się po służbie”.",
+    "{n} dice: «Ya tengo para vivir. Me jubilo y me quedo contigo».": "{n} mówi: „Mam już dość pieniędzy na życie. Przechodzę na emeryturę i zostaję z tobą”.",
+    "De visita hasta las {hora}:00": "W odwiedzinach do {hora}:00",
+    "De servicio hasta las {hora}:00": "Na służbie do {hora}:00",
+    "Invitar a pasar el rato hasta las {hora}:00": "Zaproś do wspólnego spędzenia czasu do {hora}:00",
+    "Proponer la jubilación": "Zaproponuj emeryturę",
+    "Ya tiene dinero suficiente para jubilarse. La decisión es suya.": "Ma dość pieniędzy na emeryturę. Decyzja należy do tej osoby."
+  }
+}

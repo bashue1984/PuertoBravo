@@ -280,6 +280,7 @@ def opcion_proveedor(p, Opcion):
 class Coccion:
     """El minijuego: mantener tu tono igual al tono fijo durante unos segundos."""
     pausa_mundo = True
+    reloj_actividad = True
 
     def __init__(self, p, lugar, sustancia, azar=None):
         self.p, self.app, self.l, self.s = p, p.app, lugar, sustancia

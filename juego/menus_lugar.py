@@ -8,6 +8,7 @@ from . import contenido
 from . import estres_personas as EP
 from .i18n import tr
 from . import acceso_propietarios, oferta_propietario, recompra_encargado, citas_propietario
+from . import plantas_comerciales as PL
 from . import produccion_alimentos, productos_limpieza, menus_industrias
 from . import armas_epocas, ediciones_frente, menus_equipo_fs
 import random
@@ -116,6 +117,7 @@ def _ampliar_edificio(p, l, menu, *, ocio_abierto=False):
             ampliar_menu(menu, "comprar_titular", lambda: oferta_propietario.opciones(p, sede, menu))
         ampliar_menu(menu, "citas_propietario", lambda: citas_propietario.opciones(p, sede, menu))
         ampliar_menu(menu, "recompra_encargado", lambda: recompra_encargado.opciones(p, sede, menu))
+        ampliar_menu(menu, "plantas_comerciales", lambda: PL.opciones(p, sede, lambda: menu, puerta=l))
     # Los turnos de las áreas ya los aporta oficios_jugados.extras, incluso al refrescar el menú.
     ampliar_menu(menu, "trato_universal", lambda: trato_universal.opciones_lugar(p, l, menu))
     ampliar_menu(menu, "plagas_interiores", lambda: plagas_interiores.opciones_lugar(p, l, menu))
@@ -611,6 +613,7 @@ def _casa(p, l):
         ops.extend(PE.opcion_familiar(p, l, envolver))
         menu = _menu_lugar(p, l, ops)
         menu._hogar_compartido = l
+        menu.refrescar(False)
         familia_origen.proteger_opciones(p, ops, lambda: menu)
         return
     ajena = l.tipo == mudanza.TIPO and l.id not in j.propiedades                           # la casa de tu pareja (mudanza.py, issue 83): no es tuya
@@ -667,6 +670,15 @@ def _casa(p, l):
         return
     garaje = [] if ajena else j.garajes.setdefault(l.id, [])     # en casa de tu pareja no tienes garaje
 
+    def hay_ducha():
+        return ((l.id in j.propiedades or mudanza.es_hogar(p, l)) and not p.alquilada(l.id)
+                and (not j.veh or p.truco_en_vehiculo_al_sitio())
+                and any(uso == "bano" for _, _, uso in constructor.habitaciones_casa(p, l, sistemas.HABITACIONES)))
+
+    def ducharse():
+        if app.partida is p and p.j is j and app.pila and app.pila[-1] is m and hay_ducha():
+            sistemas.ducha_casa(p, l)
+
     def descansar():
         if j.estrellas:
             app.son("error")
@@ -694,7 +706,7 @@ def _casa(p, l):
         v = v or j.veh
         if v is None or v.muerto:
             return
-        if v.tag or getattr(v, "vehiculo_inventario", None):
+        if v.tag or getattr(v, "vehiculo_inventario", None) or getattr(v, "_prestamo_nucleo", None):
             app.son("error")
             app.decir(p.motivo_ajeno(v), True)
             return
@@ -764,6 +776,10 @@ def _casa(p, l):
             if 0 < j.estrellas <= 2 and not ajena:                # en casa de tu pareja no te escondes (mudanza.py)
                 lista.append(Opcion(tr("Esconderte hasta que la policía deje de buscarte"), esconderse,
                                     ayuda=tr("Pasan tres horas con las persianas bajadas y la policía deja de buscarte. Solo sale con uno o dos niveles de búsqueda.")))
+        if hay_ducha():
+            equipo = aparatos_casa.equipo(p, l, "bano")
+            lista.append(Opcion(equipo.get("accion") if equipo else tr("Ducharte"), ducharse,
+                                ayuda=tr("Te deja limpio, como siempre. Con bañera, sube más el ánimo.")))
         lista += p.sis.furgon.opciones_garaje(l)                 # abrir dentro un furgón blindado guardado (furgon_blindado.py)
         for k, d in enumerate(garaje):
             lista.append(Opcion(tr('Sacar del garaje: {get}').format(get=(d.get('nombre', d['modelo']))), sacar(k),
@@ -825,6 +841,7 @@ def _casa(p, l):
             tr(" Para sacar un vehículo, usa el menú de la casa."), True)}))
     m = _menu_lugar(p, l, ops, " ".join(x for x in (aviso, p.saludo_de_casa(l), p.sis.casa_limpia.al_llegar(l)) if x) or None)
     m._hogar_compartido = l
+    m.refrescar(False)
 
 
 SIN_SILENCIADOR = mejoras_inventario.SIN_SILENCIADOR
@@ -1385,7 +1402,7 @@ def _desguace(p, l):
         if v not in p.vehiculos or v.muerto or p.mundo.id != l.mapa or (j.veh is not v and v.dist(l.x, l.y) > radio):
             app.son("error")
             return
-        if v.tag or getattr(v, "vehiculo_inventario", None):
+        if v.tag or getattr(v, "vehiculo_inventario", None) or getattr(v, "_prestamo_nucleo", None):
             app.son("error")
             app.decir(p.motivo_ajeno(v), True)
             return
@@ -1458,6 +1475,7 @@ def _negocio(p, l):
             + p.sis.negocios_mas.opciones_negocio(l, lambda: mm.refrescar(False))      # lo propio de los negocios nuevos (1.8.6)
             + p.sis.produccion.opciones_lugar(l)
             + MON.opciones(p, l, lambda: mm))      # lo que produce si es una planta (produccion_legal.py)
+        ampliar_menu(mm, "plantas_comerciales", lambda: PL.opciones(p, l, lambda: mm, puerta=l))
         return
 
     if not p.en_servidor and oferta_propietario.cotizar(p, l):

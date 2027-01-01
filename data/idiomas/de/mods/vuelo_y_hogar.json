@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "Al subir al autobús, tu vehículo vuelve al inventario.": "Beim Einsteigen in den Bus kommt dein Fahrzeug zurück ins Inventar.",
+    "Caída libre. Pulsa F otra vez para saltar del vehículo.": "Freier Fall. Drücke erneut F, um aus dem Fahrzeug zu springen.",
+    "Descansas sin aterrizar. En caída libre no se puede dormir.": "Du ruhst dich aus, ohne zu landen. Im freien Fall kannst du nicht schlafen.",
+    "Dormir en vuelo": "Im Flug schlafen",
+    "En vuelo": "Im Flug",
+    "Saltas del vehículo en caída libre. Pulsa S para abrir un paracaídas si llevas uno.": "Du springst aus dem fallenden Fahrzeug. Drücke S, um deinen Fallschirm zu öffnen, falls du einen dabei hast.",
+    "El autobús no puede recogerte ahora. Llama al aire libre en el presente, a pie, en vuelo personal estable o desde un vehículo de inventario que puedas guardar.": "Der Bus kann dich gerade nicht abholen. Rufe ihn in der Gegenwart im Freien, zu Fuß, im stabilen Flug ohne Fahrzeug oder in einem Fahrzeug, das du wieder im Inventar verstauen kannst.",
+    "Puedes pedir este viaje gratis después de la fuga, incluso otro día. Al subir, terminas el vuelo personal o guardas tu vehículo de inventario. Si no puedes guardarlo, baja antes de llamar.": "Die kostenlose Fahrt kannst du nach der Flucht auch an einem anderen Tag anfordern. Beim Einsteigen endet dein Flug oder dein Fahrzeug kommt zurück ins Inventar. Wenn es sich nicht verstauen lässt, steige vor dem Anruf aus.",
+    "En la partida local, monta la tienda al aire libre en tierra firme, desde un vehículo con acceso a edificios o en vuelo personal estable. Aunque te busque la policía, puedes usar el váter, la ducha y el armario, y recoger la tienda. Si te buscan, solo puedes dormir en vuelo estable. No puedes guardar si te buscan o durante una misión. El armario viaja contigo y puedes conservarlo al empezar de nuevo.": "Im lokalen Spiel kannst du das Zelt draußen auf festem Boden, in einem Fahrzeug mit Gebäudezugang oder im stabilen Flug ohne Fahrzeug aufstellen. Auch wenn die Polizei dich sucht, kannst du Toilette, Dusche und Schrank benutzen und das Zelt einpacken. Während der Fahndung kannst du nur im stabilen Flug schlafen. Während der Fahndung oder einer Mission kannst du nicht speichern. Der Schrank reist mit dir und du kannst ihn bei einem Neustart behalten."
+  }
+}

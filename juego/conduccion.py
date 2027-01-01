@@ -2,7 +2,7 @@
 from . import impactos_urbanos as IU
 from .i18n import tr
 from . import karma_vidas
-from . import consumibles, equitacion, pasaje, barcos_calle
+from . import consumibles, equitacion, pasaje, barcos_calle, vehiculo_nucleo
 from . import puesto_fijo, retransmisiones, pacifismo, implementos_montados
 from . import espiritu_estado as espiritu
 import math
@@ -24,7 +24,7 @@ from . import agua_libre, botin_vehiculos, vehiculos_inventario, acompanantes_co
 from . import realismo_vehiculos as RV
 from . import misiones_captura
 from . import foro_183c
-from . import trucos_robo
+from . import trucos_robo, seleccion_robo
 from . import ferrocarril
 from . import air_services
 from . import trucos_mundo
@@ -410,18 +410,24 @@ class Conduccion:
             self.decir(tr("Dejas de forzar la cerradura."), True)
             return
         cerca = [v for v in self.vehiculos if not v.muerto and v.dist(j.x, j.y) <= 5.5 and not getattr(v, "volando", False)]
-        if ferrocarril.robar_cercano(self, min((v.dist(j.x, j.y) for v in cerca), default=None), eleccion=eleccion):
+        expresa, manual = seleccion_robo.vehiculo_para_f(self)
+        if ((manual is not None and (manual not in cerca or manual.salud <= 0))
+                or (expresa and manual is None and seleccion_robo.vehiculo_perdido(self))):
+            self.decir(tr("Esa plaza ya no está disponible."), True)
+            return
+        if manual is None and ferrocarril.robar_cercano(self, min((v.dist(j.x, j.y) for v in cerca), default=None), eleccion=eleccion):
             return
         if not cerca:
             if asiento and puesto_fijo.entrar(self):
                 return
             self.decir(tr("No hay ningún vehículo a tu lado. Usa el radar con Tabulador para encontrar uno."), True)
             return
-        # Si con el radar (Tabulador) has dejado elegido un vehículo que está al alcance, la F sube a ese y no a otro;
-        # pero si al lado está el vehículo de la misión, una elección del radar que no es él no le gana.
-        elegido = self.radar_lista[self.radar_idx][3] if 0 <= self.radar_idx < len(self.radar_lista) else None
+        # Sin una orden nueva, se conserva la prioridad de la misión y el radar anterior.
+        elegido = self.radar_lista[self.radar_idx][3] if not expresa and 0 <= self.radar_idx < len(self.radar_lista) else None
         de_mision = [v for v in cerca if v.tag == "mision"]
-        if isinstance(elegido, Vehiculo) and any(v is elegido for v in cerca) and (not de_mision or any(v is elegido for v in de_mision)):
+        if manual is not None:
+            v = manual
+        elif isinstance(elegido, Vehiculo) and any(v is elegido for v in cerca) and (not de_mision or any(v is elegido for v in de_mision)):
             v = elegido
         else:
             v = min(cerca, key=lambda v: (v.tag != "mision", not self._tuyo_para_subir(v), v.dist(j.x, j.y)))
@@ -472,7 +478,7 @@ class Conduccion:
                 return pacifismo.avisar(self)
             v.cerrado = False
             return self._subir(v, False)
-        if not chofer and self.sis.novatos.preguntar_robo(v, self._entrar_salir):
+        if not chofer and self.sis.novatos.preguntar_robo(v, lambda: self.sis.vehiculo_puerta.confirmar(v)):
             return
         if v.ocupado and (v.ia in ("trafico", "huida", "rutina") or getattr(v, "_conductor_robo", None)):
             if abs(v.vel) > 6:
@@ -568,20 +574,22 @@ class Conduccion:
             if not self._vehiculo_autorizado(v):
                 return pacifismo.avisar(self)
             robado = False
-        if self.sis.rutinas_vehiculos.rechazar(v, tomar_mandos=robado):
+        cedido = not robado and bool(getattr(v, "_prestamo_nucleo", None))
+        if not cedido and self.sis.rutinas_vehiculos.rechazar(v, tomar_mandos=robado):
             return
         if espiritu.observador(self):
             return
         if (getattr(self, "heli", None) or {}).get("veh") is v:
             v.conversion_reference = "helicoptero_policia"
-        self.sis.rutinas_vehiculos.desembarcar(v)
+        if not cedido:
+            self.sis.rutinas_vehiculos.desembarcar(v)
         if getattr(v, "_conductor_robo", None):
             delitos_peatones.desembarcar(self, v, otros=True)
         air_services.detach(self, v)
         j = self.j
         if getattr(v, "tag", None) == "camuflado":              # por cualquier otra vía: deja de ser un coche camuflado
             self._vg_soltar(v)
-        prestado = RV.consentimiento(self, v)
+        prestado = not cedido and RV.consentimiento(self, v)
         propietario = bool(getattr(v, "propio", False))
         robado_antes = bool(getattr(v, "robado", False))
         if prestado:
@@ -616,7 +624,7 @@ class Conduccion:
             j.stats["vehiculos_robados"] += 1
             v.robado = True                                      # para el desguace: no es tuyo, con papeles, hasta que lo mejores
             self.ventanilla_al_robar(v)                          # lo que se veía dentro, a la mochila (tactica.py)
-        v.propio = propietario if prestado else True
+        v.propio = propietario if prestado else not cedido
         if prestado:
             v.robado = robado_antes
         puesto_fijo.limpiar(self)
@@ -830,7 +838,7 @@ class Conduccion:
         self.mt_al_bajar(v)                                      # te quitas el casco (motos.py)
         if getattr(v, "vehiculo_inventario", None) or getattr(v, "_recogiendo", False):
             acompanantes_comunidad.al_cambiar_asiento(self)
-        if vehiculos_inventario.al_salir(self, v):
+        if vehiculo_nucleo.devolver(self, v) or vehiculos_inventario.al_salir(self, v):
             return
         if not forzado:
             self.son_puerta(v)

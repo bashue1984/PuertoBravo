@@ -27,7 +27,7 @@ from . import epocas
 from . import estadio
 from . import museos
 from . import menus_museo
-from . import nucleo_estado as NE, nucleo_banda as NB
+from . import nucleo_estado as NE, nucleo_banda as NB, modo_banda
 
 # ============================================================ mejoras de vehículos
 # Lo que puede hacer una mejora, y cuánto da cada nivel de serie, en tanto por ciento. Cada mejora de los datos dice cuál
@@ -312,6 +312,8 @@ def miembros_presentes(p):
 
 
 def reclutar(p):
+    if modo_banda.nucleo(p):
+        return False, modo_banda.motivo(p)
     j = p.j
     if not j.territorios:
         return False, tr("Para tener banda necesitas un territorio. Conquista un barrio primero.")
@@ -379,6 +381,8 @@ def llamar(p):
     presentes = miembros_presentes(p)
     aqui = {getattr(e, "bid", None) for e in presentes}
     fichas = p.banda_fichas()
+    if modo_banda.nucleo(p):
+        fichas = [f for f in fichas if modo_banda.esencial(p, f)]
     de_baja = sum(1 for f in fichas if f.get("baja", 0) >= p.dia and f["id"] not in aqui)      # los heridos en un golpe no acuden hasta curarse
     from . import banda_propia as BP
     # acuden primero los que tienen la tarea de acompañarte y los de más rango; los que vigilan, defienden o cobran siguen a lo suyo
@@ -427,13 +431,17 @@ def despedir(p):
 def paga(p):
     """Cada medianoche: sueldo de la banda. Si no hay dinero, se va uno."""
     j = p.j
-    if not j.banda:
+    if not j.banda or modo_banda.nucleo(p):
         return
     if not j.territorios:
         if p.sis.prision_fuera.aguanta_banda():                  # en la cárcel, y unos días después, te esperan (prision_fuera.py)
             return
-        despedir(p)
-        p.decir(tr("Te has quedado sin territorios y tu banda se ha disuelto.") + " " + p.bp_disolver(voluntaria=False))
+        # La disolución valida primero las custodias y conserva al núcleo que
+        # está presente. Despedir antes lo quitaba del mapa incluso si fallaba.
+        texto = p.bp_disolver(voluntaria=False)
+        if not j.banda:
+            texto = tr("Te has quedado sin territorios y tu banda se ha disuelto.") + " " + texto
+        p.decir(texto)
         return
     sobran = j.banda - cupo(j)
     if sobran > 0 and not p.sis.prision_fuera.sin_recorte():     # con menos barrios caben menos: se dice quién se va
@@ -442,6 +450,8 @@ def paga(p):
         p.banda_fichas()
         p.decir(tr("Con los barrios que te quedan no puedes mantener a todos. Se van de la banda: {quienes}.").format(quienes=", ".join(fuera)))
     total = p.bp_nomina()                                        # la paga que hayas elegido (capo.py), según el rango de cada uno (banda_propia.py)
+    if not total:
+        return
     pagado = p.bp_pagar_nomina(total)
     if pagado is not None:
         p.decir(tr('Pagas {total} euros a {banda_nombre}.').format(total=(total), banda_nombre=(j.banda_nombre))
@@ -460,6 +470,13 @@ def menu_banda(p, Menu, Opcion, EntradaTexto):
     from . import menus_banda
     app = p.app
     j = p.j
+
+    def reabrir():
+        menu_banda(p, Menu, Opcion, EntradaTexto)
+
+    if modo_banda.nucleo(p):
+        return modo_banda.gestion(p, reabrir, lambda: menus_banda.menu_sede(p, Menu, Opcion),
+                                  lambda: menus_banda.menu_caja(p, Menu, Opcion))
 
     def apodar():
 
@@ -513,7 +530,7 @@ def menu_banda(p, Menu, Opcion, EntradaTexto):
         Opcion(tr("Cambiar el nombre de la banda"), nombrar, ayuda=tr("Escribes el nombre nuevo, de hasta treinta letras. Es como te llaman en la calle.")),
         Opcion(lambda: tr('Tu alias en la calle: {v}').format(v=(j.alias or tr('ninguno, te llaman por tu nombre'))), apodar,
                ayuda=tr("Tu mote como jefe, de hasta treinta letras: los de tu banda te llaman así, y quien se une a ella también. Vacío, te llaman por tu nombre.")),
-    ] + (menus_banda.opciones_banda(p, Menu, Opcion, lambda: m.refrescar(False)) if p.bp_activa() else []))
+    ] + modo_banda.selector(p, lambda: m, reabrir) + (menus_banda.opciones_banda(p, Menu, Opcion, lambda: m.refrescar(False)) if p.bp_activa() else []))
     m._es_banda = True
     app.abrir(m)
 
@@ -620,6 +637,27 @@ def al_dormir_en_casa(p, lugar):
         if arreglados:
             texto += tr(' En el garaje, {arreglados} {v}.').format(arreglados=(arreglados), v=(tr('vehículo ha quedado reparado') if arreglados == 1 else tr('vehículos han quedado reparados')))
     return texto + vehiculos_electricos.al_dormir_en_casa(p, lugar)      # la carga de los eléctricos del garaje (issue 169)
+
+
+def ducha_casa(p, lugar=None):
+    """La tienda lleva su propia ducha sencilla. En casa manda el equipo instalado."""
+    j, app = p.j, p.app
+    a = aparatos_casa.equipo(p, lugar, "bano") if lugar is not None else None
+    if not aparatos_casa.funciona(p, a):
+        return
+    app.son(a["sonido"] if a else "salpicadura", vol=0.5)
+    if a and a["tiempo"]:
+        p.pasar_horas(a["tiempo"] / 60)
+    p.ha_duchado()
+    if not a or a["id"] == "ducha":
+        p.ha_bebido(100)
+    if lugar is not None and "banera" in muebles_de(j, lugar):
+        p.cambiar_animo(5)
+        j.salud = min(j.salud_max, j.salud + 10)
+        app.decir(a["frase"] if a and a["id"] != "ducha" else tr("Un baño largo, con el agua bien caliente. Sales como nuev[o|a]."), True)
+    else:
+        p.cambiar_animo(2)
+        app.decir(a["frase"] if a and a["id"] != "ducha" else tr("Una ducha caliente. Sales como nuev[o|a]."), True)
 
 
 class Interior:
@@ -738,23 +776,7 @@ class Interior:
         app.decir(tr('Te {v} a ver la tele. Te sube el ánimo. Son las {hora_txt}.').format(v=(tr('hundes en el sofá') if 'sofa' in self.muebles else tr('sientas un rato')), hora_txt=(p.hora_txt())), True)
 
     def _ducha(self):
-        p, j, app = self.p, self.p.j, self.app
-        a = aparatos_casa.equipo(p, self.l, "bano")
-        if not aparatos_casa.funciona(p, a):
-            return
-        app.son(a["sonido"] if a else "salpicadura", vol=0.5)
-        if a and a["tiempo"]:
-            p.pasar_horas(a["tiempo"] / 60)
-        p.ha_duchado()
-        if not a or a["id"] == "ducha":
-            p.ha_bebido(100)
-        if "banera" in self.muebles:
-            p.cambiar_animo(5)
-            j.salud = min(j.salud_max, j.salud + 10)
-            app.decir(a["frase"] if a and a["id"] != "ducha" else tr("Un baño largo, con el agua bien caliente. Sales como nuev[o|a]."), True)
-        else:
-            p.cambiar_animo(2)
-            app.decir(a["frase"] if a and a["id"] != "ducha" else tr("Una ducha caliente. Sales como nuev[o|a]."), True)
+        ducha_casa(self.p, self.l)
 
     def _picar_algo(self, extra=""):
         """Lo de siempre en la cocina: una vez al día, comer algo de lo que haya por casa. No gasta nada de la despensa."""

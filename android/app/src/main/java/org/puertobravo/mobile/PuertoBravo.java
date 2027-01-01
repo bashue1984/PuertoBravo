@@ -62,7 +62,7 @@ public final class PuertoBravo extends Activity {
         }
     };
     private boolean directo, falloVoz;
-    private boolean posiciones = true, detalles;
+    private boolean posiciones = true, detalles, anunciarVersion;
     private boolean subtitulos = true, seguidas;
     boolean contarOpciones() { return posiciones; }
     String ayudaFila(Object clave) {
@@ -120,6 +120,7 @@ public final class PuertoBravo extends Activity {
     }
     private String guiaRadar(boolean vehiculos){
         return Idioma.t("Top third. Swipe left or right with two fingers for radar. Double tap to mark. Triple tap for auto-walk or autopilot.")+" "+
+            Idioma.t("Middle third. Double tap with three fingers to reload.")+" "+
             (vehiculos?Idioma.t("Middle third. Double tap to attack. Hold the second tap to keep firing.")+" "+
                 Idioma.t("Bottom third. Double tap to enter, break in or leave a vehicle.")+" "+
                 Idioma.t("Driving, bottom third. Triple tap for a shift. Swipe with two fingers up for speed, down for driving style, left for windows or right for radio."):
@@ -146,6 +147,18 @@ public final class PuertoBravo extends Activity {
             Idioma.t("Swipe three fingers anywhere. Right for the phone, left for Places and GPS, up for Quick actions, down for Pause or Back.")+" "+
             Idioma.t("Hold two fingers still at the top for GPS, in the middle for the mission objective or at the bottom for status.")+" "+
             Idioma.t("Choose Controls for buttons. In Quick actions choose Movement to return.");
+    }
+    private String bienvenida(){
+        String nombre = "Puerto Bravo";
+        if (anunciarVersion) {
+            try {
+                String version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+                if (version != null && !version.isEmpty()) nombre += " " + version;
+            } catch (android.content.pm.PackageManager.NameNotFoundException ignorada) {
+                // La portada puede abrirse aunque el gestor de paquetes no responda.
+            }
+        }
+        return nombre + ". " + indicaciones();
     }
     private String indicaciones(){
         if(explora())return Idioma.t("Use your screen reader to select controls.");
@@ -198,7 +211,7 @@ public final class PuertoBravo extends Activity {
         }
         if(enPortada()){
             actualizarGuia();
-            ultimo="Puerto Bravo. "+indicaciones();
+            ultimo=bienvenida();
         }
         Button elegida=filaElegida();
         gestos.pantalla(raiz,enPortada()?null:acciones,elegida);
@@ -387,25 +400,57 @@ public final class PuertoBravo extends Activity {
         return Idioma.t("Main voice");
     }
     private String porDefecto(Locucion.Canal canal) {
-        return canal == Locucion.Canal.PRINCIPAL ? Idioma.t("Automatic") : Idioma.t("Use main voice");
+        return canal == Locucion.Canal.PRINCIPAL || !sonido.voz().motor(canal).isEmpty()
+                ? Idioma.t("Automatic") : Idioma.t("Use main voice");
+    }
+    private String motorActual(Locucion.Canal canal) {
+        VozAndroid voz = sonido.voz();
+        String motor = voz.motor(canal);
+        if (motor.isEmpty() && canal != Locucion.Canal.PRINCIPAL) return Idioma.t("Use main engine");
+        String etiqueta = motor.isEmpty() || "*".equals(motor)
+                ? Idioma.t("System default") : voz.motores().getOrDefault(motor, motor);
+        return voz.fallido(canal) ? etiqueta + ", " + Idioma.t("Unavailable") : etiqueta;
+    }
+    private void motoresVoz(Locucion.Canal canal) {
+        LinearLayout lista = c.caja(false);
+        boolean principal = canal == Locucion.Canal.PRINCIPAL;
+        if (!principal) accionRapida(lista, Idioma.t("Use main engine"), () -> asignarMotor(canal, ""));
+        accionRapida(lista, Idioma.t("System default"), () -> asignarMotor(canal, principal ? "" : "*"));
+        for (Map.Entry<String,String> motor : sonido.voz().motores().entrySet())
+            accionRapida(lista, motor.getValue(), () -> asignarMotor(canal, motor.getKey()));
+        mostrarLista(canalVoz(canal) + ", " + Idioma.t("Speech engine") + ", " + motorActual(canal), lista);
+    }
+    private void asignarMotor(Locucion.Canal canal, String motor) {
+        sonido.voz().motor(canal, motor);
+        ajustesVoz(canalVoz(canal) + ". " + motorActual(canal));
     }
     private void vocesLocales(Locucion.Canal canal) {
         LinearLayout lista = c.caja(false);
         accionRapida(lista, porDefecto(canal), () -> asignarVoz(canal, ""));
-        for (Map.Entry<String,String> voz : sonido.voz().voces().entrySet())
+        for (Map.Entry<String,String> voz : sonido.voz().voces(canal).entrySet())
             accionRapida(lista, voz.getValue(), () -> asignarVoz(canal, voz.getKey()));
         mostrarLista(canalVoz(canal), lista);
     }
     private void asignarVoz(Locucion.Canal canal, String voz) {
         sonido.voz().elegir(canal, voz);
-        ajustesVoz(canalVoz(canal) + ". " + sonido.voz().voces().getOrDefault(voz, porDefecto(canal)));
+        ajustesVoz(canalVoz(canal) + ". " + sonido.voz().voces(canal).getOrDefault(voz, porDefecto(canal)));
     }
     private String nombreVelocidad(Locucion.Canal canal) {
         return canalVoz(canal) + ", " + Idioma.t("Speech rate");
     }
     private void velocidades(Locucion.Canal canal) {
         LinearLayout lista = c.caja(false);
-        for (int valor : new int[]{50, 65, 75, 90, 100, 110, 125, 150, 175, 200, 250, 300}) {
+        int actual = sonido.voz().velocidad(canal);
+        for (int paso : new int[]{1, -1, 10, -10}) {
+            int valor = actual + paso;
+            if (valor != Locucion.velocidadValida(valor)) continue;
+            accionRapida(lista, (paso > 0 ? "+" : "") + paso + "%, " + valor + "%", () -> {
+                sonido.voz().ajustarVelocidad(canal, valor);
+                velocidades(canal);
+            });
+        }
+        for (int valor : new int[]{50, 65, 75, 90, 100, 110, 125, 150, 175, 200, 250, 300,
+                                   350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900, 950, 1000}) {
             accionRapida(lista, valor + "%", () -> {
                 sonido.voz().ajustarVelocidad(canal, valor);
                 ajustesVoz(nombreVelocidad(canal) + ", " + valor + "%");
@@ -423,6 +468,13 @@ public final class PuertoBravo extends Activity {
             posiciones = !posiciones;
             getPreferences(MODE_PRIVATE).edit().putBoolean("posiciones", posiciones).apply();
             ajustesVoz();
+        });
+        String version = Idioma.t("Announce version at startup");
+        accionRapida(lista, version + ", " + Idioma.t(anunciarVersion ? "on" : "off"), () -> {
+            anunciarVersion = !anunciarVersion;
+            getPreferences(MODE_PRIVATE).edit().putBoolean("anunciarVersion", anunciarVersion).apply();
+            if (enPortada()) ultimo = bienvenida();
+            ajustesVoz(version + ", " + Idioma.t(anunciarVersion ? "on" : "off"));
         });
         accionRapida(lista, ayuda + ", " + Idioma.t(detalles ? "on" : "off"), () -> {
             detalles = !detalles;
@@ -442,13 +494,17 @@ public final class PuertoBravo extends Activity {
             ajustesVoz(seguir + ", " + Idioma.t(seguidas ? "on" : "off"));
         });
         for (Locucion.Canal canal : Locucion.Canal.values()) {
+            if (!explora()) sonido.voz().preparar(canal);
             String nombre = sonido.voz().elegida(canal);
-            String elegida = sonido.voz().voces().getOrDefault(nombre, porDefecto(canal));
+            String elegida = sonido.voz().voces(canal).getOrDefault(nombre,
+                    nombre.isEmpty() ? porDefecto(canal) : nombre);
+            accionRapida(lista, canalVoz(canal) + ", " + Idioma.t("Speech engine") + ", " + motorActual(canal),
+                    () -> motoresVoz(canal));
             accionRapida(lista, canalVoz(canal) + ", " + elegida, () -> vocesLocales(canal));
             accionRapida(lista, nombreVelocidad(canal) + ", " + sonido.voz().velocidad(canal) + "%",
                     () -> velocidades(canal));
         }
-        if (explora() || sonido.voz().voces().isEmpty())
+        if (explora() || sonido.voz().voces(Locucion.Canal.PRINCIPAL).isEmpty())
             accionRapida(lista, Idioma.t("Offline voices are available when game speech is active."), this::ajustesVoz);
         mostrarLista((aviso.isEmpty() ? "" : aviso + ". ") + Idioma.t("Speech settings"), lista);
     }
@@ -477,6 +533,7 @@ public final class PuertoBravo extends Activity {
         directo=getPreferences(MODE_PRIVATE).getBoolean("directo8",false);
         posiciones=getPreferences(MODE_PRIVATE).getBoolean("posiciones",true);
         detalles=getPreferences(MODE_PRIVATE).getBoolean("detalles",false);
+        anunciarVersion=getPreferences(MODE_PRIVATE).getBoolean("anunciarVersion",false);
         subtitulos=getPreferences(MODE_PRIVATE).getBoolean("subtitulos",true);
         seguidas=getPreferences(MODE_PRIVATE).getBoolean("seguidas",false);
         gestos=new Gestos(this,c);
@@ -548,7 +605,7 @@ public final class PuertoBravo extends Activity {
         c.accion(zona,Idioma.t("Help and credits"),this::acerca);
         c.poner(zona,c.texto(Idioma.t("Community edition  /  Offline"),14,SUAVE,false),15);
         gestos.pantalla(raiz,null,null);
-        ultimo="Puerto Bravo. "+indicaciones();
+        ultimo=bienvenida();
         if(activo){
             sonido.portada(getFilesDir());
             hablar(ultimo);

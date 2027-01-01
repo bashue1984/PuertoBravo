@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "{n} se despide y vuelve a Monteferro para empezar su turno.": "{n}向你道别，返回蒙特费罗上班。",
+    "Cuando acabe el turno, llama desde la calle y a pie. Volverá a su puesto a las {hora}:00.": "等对方下班后，在街上步行时打电话。对方将在{hora}:00回去上班。",
+    "{n} está a tu lado hasta las {hora}:00. Pulsa J para hablar.": "{n}会陪你到{hora}:00。按 J 交谈。",
+    "{n} dice: «Gracias. Me gusta mi trabajo. Podemos vernos fuera de servicio».": "{n}说：“谢谢。我喜欢这份工作。下班后我们还是可以见面的。”",
+    "{n} dice: «Ya tengo para vivir. Me jubilo y me quedo contigo».": "{n}说：“我的钱够生活了。我打算退休，留在你身边。”",
+    "De visita hasta las {hora}:00": "来访至{hora}:00",
+    "De servicio hasta las {hora}:00": "值班至{hora}:00",
+    "Invitar a pasar el rato hasta las {hora}:00": "邀请对方来陪你到{hora}:00",
+    "Proponer la jubilación": "建议退休",
+    "Ya tiene dinero suficiente para jubilarse. La decisión es suya.": "对方已有足够的钱退休。是否退休由对方决定。"
+  }
+}

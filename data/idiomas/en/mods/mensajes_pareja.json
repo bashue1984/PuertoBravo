@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "{n}, tu esposa": "{n}, your wife",
+    "{n}, tu esposo": "{n}, your husband",
+    "{n}, tu cónyuge": "{n}, your spouse",
+    "Un mensaje de {remitente}: «Dime que no eres tú lo de las noticias. Me estás asustando».": "A message from {remitente}: \"Tell me that’s not you on the news. You’re scaring me.\"",
+    "Hay un mensaje más reciente.": "There’s a newer message.",
+    "Habéis hablado de las noticias.": "You talked about the news.",
+    "Le cuentas a {n} lo que pasó. «Me preocupé al ver las noticias. Me alegra saber que estás a salvo».": "You tell {n} what happened. \"I was worried when I saw the news. I’m glad you’re safe.\"",
+    "Hablad de lo que salió en las noticias. El aviso quedará contestado.": "Talk about what was on the news. This marks the message as answered.",
+    "Decir que estás a salvo": "Say you’re safe",
+    "Hablar de tu mensaje sobre las noticias": "Discuss the message about the news"
+  }
+}

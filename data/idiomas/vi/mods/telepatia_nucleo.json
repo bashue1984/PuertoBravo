@@ -1,0 +1,19 @@
+{
+  "textos": {
+    "Telepatía. {nombre}. {mensaje}": "Thần giao cách cảm. {nombre}. {mensaje}",
+    "{lugar}, coordenadas {x}, {y}": "{lugar}, tọa độ {x}, {y}",
+    "Ha saltado una alarma en {sitio}.": "Chuông báo động đã vang lên tại {sitio}.",
+    "¡{quien} me ataca! Necesito ayuda. {sitio}.": "{quien} đang tấn công tôi! Tôi cần giúp đỡ. {sitio}.",
+    "¡{quien} va a por ti! {sitio}. Puedes pedirme ayuda.": "{quien} đang đuổi theo bạn! {sitio}. Bạn có thể nhờ tôi giúp.",
+    "La policía te busca. Estrellas, {n}.": "Cảnh sát đang truy nã bạn. Số sao, {n}.",
+    "Necesito ayuda en {sitio}.": "Tôi cần giúp đỡ tại {sitio}.",
+    "En contacto mental, sin posición física registrada.": "Đã kết nối bằng ý nghĩ. Chưa xác định được vị trí.",
+    "Telepatía del núcleo": "Thần giao cách cảm với thành viên nòng cốt",
+    "Localiza a tus compañeros, pide ayuda o acude en su ayuda. Funciona sin batería ni cobertura.": "Xác định vị trí bạn bè, nhờ họ giúp hoặc đến giúp họ. Vẫn hoạt động khi điện thoại hết pin hoặc mất sóng.",
+    "Aún no hay recuerdos compartidos.": "Chưa có ký ức chung.",
+    "Recuerdos compartidos": "Ký ức chung",
+    "Esa persona ya no está disponible para hablar.": "Người đó không còn có thể trò chuyện lúc này.",
+    "Pedir ayuda a {n}": "Nhờ {n} giúp đỡ",
+    "El núcleo te localiza en {sitio}.": "Các thành viên nòng cốt biết bạn đang ở {sitio}."
+  }
+}

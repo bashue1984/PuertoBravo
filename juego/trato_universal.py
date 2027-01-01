@@ -6,6 +6,8 @@ from . import acceso_vehiculo, charla, citas_entorno, ciclo_vida as C, contactos
 from . import espiritu_estado, familia_cuidados, higiene_citas, noches, nucleo_estado, tiempo_juntos
 from . import justicia_npc, trato_privado, necesidades_npc, posesion_estado, traje_sigilo_estado, policia_personal
 from .entidades import Persona
+from . import bodas_nucleo, entrenamiento_nucleo as EN
+from .aviso_encuentro import Aviso
 from .i18n import tr
 from . import identidad_hablada as IH
 from .menus import Menu, Opcion
@@ -95,6 +97,7 @@ def _privado(p, q, validar, menu, entorno=None):
     f = q.ficha
     pid = f.get("contacto_id")
     nombre = q.nombre
+    aviso = Aviso(p, nombre, pid, q)
     contexto = noches.contexto_actual(p)
     dia = p.dia
 
@@ -112,7 +115,7 @@ def _privado(p, q, validar, menu, entorno=None):
         return (disponible() and f["confianza"] >= 55
                 and not p.sin_consentimiento(nombre) and not trato_privado.buscados(p, q)
                 and (not pid or not p.sis.esquiva.veto(pid, "noche"))
-                and f.get("privado_dia") != p.dia)
+                and (f.get("privado_dia") != p.dia or nucleo_estado.recuerda_bucle(p, q)))
 
     def aceptar():
         if not valido():
@@ -122,14 +125,16 @@ def _privado(p, q, validar, menu, entorno=None):
             p.relacion(pid)["hoy"]["noche"] = p.dia
             p.sumar_afinidad(pid, 5)
         p._trato(f, 5)
-        p.celos(pid, "aventura", nombre=nombre)
+        if not aviso.sustituye_aviso_posterior():
+            p.celos(pid, "aventura", nombre=nombre)
         p.son("cita", cat="interfaz")
         menu.refrescar(False)
         texto = citas_entorno.relato(p, entorno, f["nombre"])
         p.decir(texto or tr("Ambos aceptáis pasar un rato en privado. Guardáis el recuerdo para vosotros."), True)
         return True
 
-    if not disponible() or p.sin_consentimiento(nombre) or f.get("privado_dia") == p.dia:
+    if (not disponible() or p.sin_consentimiento(nombre)
+            or (f.get("privado_dia") == p.dia and not nucleo_estado.recuerda_bucle(p, q))):
         return
     if trato_privado.buscados(p, q):
         p.decir(trato_privado.aplazamiento(nombre) if f["confianza"] >= 55
@@ -138,8 +143,12 @@ def _privado(p, q, validar, menu, entorno=None):
     if not valido():
         p.decir(tr("{n}: Hoy no.").format(n=nombre), True)
         return
-    if not higiene_citas.ofrecer(p, q, nombre, valido, aceptar, pid=pid):
-        aceptar()
+    def preparar():
+        if valido() and not higiene_citas.ofrecer(p, q, nombre, valido, aceptar, pid=pid):
+            aceptar()
+
+    if not aviso.preguntar(preparar):
+        preparar()
 
 
 def _hablar(p, q, oficio, lugar_vigente, lugar, *, visita=False):
@@ -208,15 +217,17 @@ def _hablar(p, q, oficio, lugar_vigente, lugar, *, visita=False):
                 and trato_privado.contacto_disponible(p, q, f)):
             if p.me_atrae(f.get("genero")):
                 ops.append(Opcion(tr("Coquetear") if p.modo_adulto() else tr("Mostrar interés en una cita"), interes, ayuda=ayuda))
+            ops.extend(bodas_nucleo.tras_coqueteo(p, q, lambda: m, validar))
             if f.get("contacto_id"):
                 ops.append(Opcion(tr("Abrir su ficha de Vida social"), contacto, ayuda=ayuda))
             elif p._interes_mutuo(f):
-                ops.append(Opcion(tr("Intercambiar números para una cita"), contacto, ayuda=ayuda))
+                ops.append(Opcion(tr("Organizar citas en Vida social") if nucleo_estado.interlocutor(p, q)
+                                  else tr("Intercambiar números para una cita"), contacto, ayuda=ayuda))
             entorno = citas_entorno.sede(lugar)
             if (citas_entorno.permite(p, entorno) and noches.activo(p) and p._interes_mutuo(f)
-                    and p.puede_proponer(q) and f.get("privado_dia") != p.dia):
-                ops.append(Opcion(tr("Proponer un encuentro privado"), lambda: _privado(p, q, validar, m, entorno),
-                                  ayuda=citas_entorno.ayuda() if entorno else ayuda))
+                    and p.puede_proponer(q) and (f.get("privado_dia") != p.dia or nucleo_estado.recuerda_bucle(p, q))):
+                ops.append(EN.invitacion(q, Opcion(tr("Proponer un encuentro privado"), lambda: _privado(p, q, validar, m, entorno),
+                                  ayuda=citas_entorno.ayuda() if entorno else ayuda)))
         return ops
 
     intro = policia_personal.hablar(p, q) if visita and q.tipo == "policia" else ""

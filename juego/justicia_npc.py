@@ -1,6 +1,6 @@
 """Búsqueda individual por actos reales denunciados, solo en partidas locales."""
 from . import traje_sigilo_estado as TS
-from . import estres_personas as EP, karma_vidas
+from . import estres_personas as EP, karma_vidas, telepatia_nucleo
 from contextlib import contextmanager
 import math
 
@@ -230,11 +230,14 @@ def contexto(p, evento, funcion, *args, **kwargs):
 def registrar(p, autor, victima, puntos=1., tipo='agresion', testigo=None, evento=None, *, justificable=True):
     """Registra una agresión observada, sin tocar dinero, búsqueda ni méritos del jugador."""
     if (not local(p) or not isinstance(autor, Persona) or autor is p.j or not _actual(p, autor)
-            or not _actual(p, victima, muerto=True) or autor is victima
-            or (justificable and legal(p, autor, victima))):
+            or not _actual(p, victima, muerto=True) or autor is victima):
         return False
     puntos = min(limite_puntos(), _numero(puntos))
     if puntos <= 0:
+        return False
+    if tipo in ("ataque", "agresion") and not getattr(victima, "muerto", False):
+        telepatia_nucleo.ataque(p, autor, victima)
+    if justificable and legal(p, autor, victima):
         return False
     # A real victim may defend itself even if nobody can report the crime.
     if isinstance(victima, Persona) and _actual(p, victima):

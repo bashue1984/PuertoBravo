@@ -3,7 +3,7 @@
 - Si cobras, un comerciante puede hablar con la prensa: tu fama y tu ciudadanía bajan y, con tanto miedo en la calle,
   los negocios del barrio venden menos unos días (el barrio te da menos). Cuanto más caro, más fácil; con los contratos
   voluntarios o sin cobrar, nunca. Opción «Los comerciantes hablan con la prensa».
-- Si no cobras en un barrio, o solo con contratos voluntarios, a los tuyos les llega menos y se desaniman, pero el barrio
+- Si no cobras en un barrio, o solo con contratos voluntarios, el barrio
   te ayuda: te avisa de los operativos de la policía (tu pista se enfría y los tuyos que están de encargo van con
   cuidado ese día), te cuenta por dónde se mueve una banda rival (te avisan antes de un asalto), te pasa chivatazos para
   robarles (banda_encargos.py) y, si la policía te busca y vas a pie por allí, alguien te esconde en su portal. Opción
@@ -181,9 +181,8 @@ class ProteccionVecinos(Subsistema):
 def opciones(si_no, D):
     """Las opciones, junto al precio de la protección."""
     return [si_no("proteccion_ayuda", tr("Los barrios que no pagan te ayudan"),
-                  tr("Con sí, que es lo de serie, en los barrios donde no cobras protección, o solo con contratos voluntarios, los vecinos te ayudan: te avisan de los operativos "
-                     "de la policía, te cuentan por dónde se mueven las bandas rivales, te pasan chivatazos para robarles y, si te buscan y vas a pie por allí, te esconden en un portal. "
-                     "A cambio, a los tuyos les llega menos y se desaniman. Con no, los vecinos no hacen nada."), depende="precio_proteccion"),
+                  tr("Si no cobras protección o solo aceptas contratos voluntarios, los vecinos te avisan de operativos policiales, te dan pistas sobre bandas rivales "
+                     "y pueden esconderte cuando te buscan y vas a pie. Desactiva esta opción para prescindir de esa ayuda."), depende="precio_proteccion"),
             si_no("proteccion_prensa", tr("Los comerciantes hablan con la prensa"),
                   tr("Con sí, que es lo de serie, cuando cobras protección algún comerciante puede contarlo en el periódico, tanto más cuanto más caro cobras: pierdes fama y ciudadanía, "
                      "y los negocios de ese barrio venden menos unos días. Con contratos voluntarios o sin cobrar, nunca. Con no, nadie habla con la prensa."),

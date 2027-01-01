@@ -592,7 +592,7 @@ class Golpes:
             g["detenidos"].append(f["n"])
             self.son("esposas", cat="interfaz", vol=0.6)
             self.decir(AJ.frase("frases_vigilante_detenido", nombre=f["n"]))
-            delata = not NL.leal(self, f) and f["lealtad"] < AJ("delata_lealtad")
+            delata = not NL.sin_presion(self, f) and f["lealtad"] < AJ("delata_lealtad")
             if not del_nucleo and (delata or not self.det_detener(f, "golpe")):       # quien te delata se va; los demás, con la opción, se pueden sacar (detenidos.py, 1.8.3)
                 self.banda_echar(f["id"])
             self.j.stats["banda_detenidos"] = self.j.stats.get("banda_detenidos", 0) + 1
@@ -838,7 +838,7 @@ class Golpes:
         se_van = []
         for f in fichas:
             NL.poner(self, f, max(0, f["lealtad"] - AJ.entero("lealtad_fracaso")))
-            if not NL.leal(self, f) and f["lealtad"] <= 0:
+            if not NL.sin_presion(self, f) and f["lealtad"] <= 0:
                 se_van.append(f)
         for f in se_van:
             self.banda_echar(f["id"])

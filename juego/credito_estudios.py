@@ -1,6 +1,7 @@
 """Matrículas y cursos de infancia. Solo se financia el importe que falta en efectivo."""
 from . import espiritu_estado as E
 from .formato import euros
+from . import apoyo_economico as AE
 from .i18n import tr
 from .menus import Opcion
 
@@ -20,6 +21,8 @@ def financiar(s, precio):
             or s.edad >= 18 or s._muerto()):
         return False
     precio = max(0, int(precio))
+    if p.j.dinero < precio:
+        AE.completar(p, precio)
     efectivo = min(precio, max(0, int(p.j.dinero)))
     if efectivo and not p.pagar_sin_fiar(efectivo):
         return False

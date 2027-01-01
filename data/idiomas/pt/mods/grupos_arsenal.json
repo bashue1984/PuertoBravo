@@ -1,0 +1,21 @@
+{
+  "textos": {
+    "A distancia": "À distância",
+    "Fuego y explosivos": "Fogo e explosivos",
+    "Productos de limpieza": "Produtos de limpeza",
+    "Vigilancia": "Vigilância",
+    "No tienes equipo de esta categoría.": "Não tens equipamento nesta categoria.",
+    "Vuelve con Escape.": "Prime Escape para voltar.",
+    "Ordenadas de menor a mayor daño. Intro abre el grupo. F1 describe cada arma.": "Por ordem crescente de dano. Enter abre o grupo. F1 descreve cada arma.",
+    "Intro abre una categoría. F1 describe cada opción.": "Enter abre uma categoria. F1 descreve cada opção.",
+    "Abre las armas de Frente Sonoro por tipo y daño, el equipo de campaña y los puestos.": "Consulta as armas de Frente Sonoro por tipo e dano, o equipamento de campanha e os postos.",
+    "Hechizos": "Feitiços",
+    "Combate sin armas": "Combate sem armas",
+    "Armas de fuego": "Armas de fogo",
+    "Equipo de campaña": "Equipamento de campanha",
+    "Puestos fijos": "Postos fixos",
+    "Armamento de este vehículo": "Armamento deste veículo",
+    "En este momento no tienes hechizos disponibles.": "Não tens feitiços disponíveis neste momento.",
+    "Abre la lista de hechizos disponibles. Intro prepara uno. F1 explica su efecto y su coste.": "Abre a lista de feitiços disponíveis. Enter prepara um feitiço. F1 explica o efeito e o custo."
+  }
+}

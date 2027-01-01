@@ -1,0 +1,21 @@
+{
+  "textos": {
+    "Aún no hay miembros.": "Noch keine Mitglieder.",
+    "Base del núcleo leal. {nombre}": "Basis der Kerngang. {nombre}",
+    "Consulta el núcleo leal y llama a sus miembros.": "Kerngang ansehen und ihre Mitglieder anrufen.",
+    "Convertir esta base en sede del núcleo leal. {e} euros cada medianoche": "Diese Basis zur Basis der Kerngang machen. Jeden Tag um Mitternacht werden {e} Euro fällig.",
+    "El núcleo conserva esta sede al cambiar de banda. Puedes designarla como base militar. El mantenimiento del edificio se paga aparte.": "Bei einem Wechsel behält deine Kerngang diese Basis. Du kannst sie zum Militärstützpunkt machen. Der Gebäudeunterhalt wird separat bezahlt.",
+    "Fiesta del núcleo. Una por semana. La música puede atraer a la policía.": "Feier der Kerngang. Einmal pro Woche. Musik kann die Polizei anlocken.",
+    "Hacer de este sitio una sede del núcleo leal": "Diesen Ort zur Basis der Kerngang machen",
+    "Ocupar esta base sin combatir para el núcleo leal. {e} euros cada medianoche": "Diese Basis kampflos für deine Kerngang übernehmen. Jeden Tag um Mitternacht werden {e} Euro fällig.",
+    "Una sede de tu núcleo leal.": "Eine Basis deiner Kerngang.",
+    "{tipo}, en {barrio}. Núcleo sin límite de miembros. Aguante de la puerta: {r} de {m}. Vigilantes: {v}.": "{tipo} in {barrio}. Die Kerngang kann beliebig viele Mitglieder haben. Türstärke {r} von {m}. Wachleute, {v}.",
+    "Bases del núcleo leal, {n}. Sin límite de miembros.": "Basen der Kerngang, {n}. Unbegrenzte Mitgliederzahl.",
+    "{sede}. Bases del núcleo de este tipo, {n}. Compra por {e} euros. Mantenimiento de {c} euros cada medianoche.": "{sede}. Basen dieser Art in der Kerngang, {n}. Kaufpreis {e} Euro. Jede Nacht um Mitternacht kostet der Unterhalt {c} Euro.",
+    "Núcleo leal": "Kerngang",
+    "Para comprar bases del núcleo, activa las sedes en el mapa.": "Aktiviere die Stützpunkte auf der Karte, um eine Basis für die Kerngang zu kaufen.",
+    "Metes {n} euros en la caja. Ahora hay {k}.": "Du legst {n} Euro in die Kasse. Jetzt sind es {k}.",
+    "Hay {n} euros. Llevas {d}. El mantenimiento de todas las sedes cuesta {s} euros cada medianoche.": "In der Kasse sind {n} Euro. Du hast {d} dabei. Jeden Tag um Mitternacht kostet der Unterhalt aller Stützpunkte {s} Euro.",
+    "Pulsa Intro para usar la sede como escondite o dejar de hacerlo.": "Drücke die Eingabetaste, um die Nutzung als Versteck ein- oder auszuschalten."
+  }
+}

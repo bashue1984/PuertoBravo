@@ -190,6 +190,19 @@ class Cosquillas(Subsistema):
             return p.decir(tr("¡Ni se te ocurra! A {n} le enfada tu propuesta.").format(n=q.nombre), True)
         if _confianza(p, q) < 25:
             return p.decir(tr("{n} prefiere que no le hagas cosquillas. Respetas su decisión.").format(n=q.nombre), True)
+        self._reir(q)
+
+    def proponer_en_menu(self, q):
+        """Usa el interlocutor de este menú, aunque TAB apunte a otra persona."""
+        if not self.para_broma(q):
+            return self.p.decir(tr("{n} prefiere que no le hagas cosquillas. Respetas su decisión.").format(n=q.nombre), True)
+        if self.p._t_audio < self.hasta:
+            return self.p.decir(tr("Dale un respiro antes de otra broma."), True)
+        self._pausa()
+        self._reir(q)
+
+    def _reir(self, q):
+        p = self.p
         recibo = estres_personas.preparar_alivio(p, q)
         p.son("risa", xy=(q.x, q.y), tono=q.tono, vol=.65)
         estres_personas.aliviar_actividad(p, recibo)

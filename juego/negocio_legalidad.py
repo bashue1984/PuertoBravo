@@ -202,6 +202,9 @@ def repartir(p, ingresos):
     """Solo se clasifica el abono real, descontados embargo y límite de cada caja."""
     if pacifismo.activo(p):
         ingresos = {lid: n for lid, n in ingresos.items() if not criminal(p, p.lugares.get(lid))}
+    if p.j.cobro_negocios != "recoger":
+        from . import plantas_comerciales as PL
+        ingresos = {lid: PL.repartir(p, lid, n) for lid, n in ingresos.items()}
     total = sum(ingresos.values())
     if total <= 0 or not datos(p).get("modos"):
         return HL.repartir(p, total, ingresos)

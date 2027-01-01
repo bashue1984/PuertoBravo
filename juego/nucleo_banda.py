@@ -273,7 +273,6 @@ def custodiar(p, f, detencion):
 
 
 def custodia_valida(p, f):
-    d = _dependencias()
     r = NE.banda(p, f)
     detencion = f.get("det") if isinstance(f, dict) else None
     prueba = detencion.get("nucleo") if isinstance(detencion, dict) else None
@@ -284,8 +283,10 @@ def custodia_valida(p, f):
                 and prueba.get("miembro") == r["id"]
                 and prueba.get("cuerpo") in [r["cuerpo"], *r.get("cuerpos", ())]
                 and prueba.get("necesidades_id") == cuerpo.get("necesidades_id") == r.get("necesidades_id")
-                and prueba.get("recibo") == fila.get("nucleo_custodia")
-                and cuerpo.get("ciclo_vida", {}).get("id") == r["cuerpo"])
+                and isinstance(prueba.get("recibo"), str) and prueba["recibo"]
+                and prueba["recibo"] == fila.get("nucleo_custodia")
+                and isinstance(cuerpo.get("ciclo_vida"), dict)
+                and cuerpo["ciclo_vida"].get("id") == r["cuerpo"])
 
 
 def liberar(p, f):

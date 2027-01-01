@@ -15,7 +15,7 @@ from .trucos_ajustes import AJ
 from . import necesidades_npc
 from . import justicia_npc
 from . import equipo_especial, inventario_npc as I, nucleo_combate as NC
-from . import delitos_peatones
+from . import delitos_peatones, estres_personas
 
 
 def local(p):
@@ -91,11 +91,27 @@ def _dist(a, b):
 
 def objetivo(p, q):
     """Policía percibida, banda rival percibida, o None para la IA normal."""
+    if q.tipo == "civil":
+        # La persona que decide resistirse responde por lo que haga. No hereda
+        # la búsqueda del protagonista ni convierte en rivales a sus compañeros.
+        if (not getattr(q, "equipo_especial", None) or not justicia_npc.denunciado(p, q)
+                or not NE.miembro(p, q) or not delitos_peatones._calle(p)
+                or q.estado not in ("quieto", "pasea") or q.hostil or (q.necesidades_npc or {}).get("fase")
+                or not delitos_peatones._libre(p, q, autor=True) or p.sis.rutinas_vehiculos.reserva_trayecto(q)
+                or estres_personas.actitud(p, q) != "disfruta"):
+            return None
+        agentes = (e for e in p.personas if e.tipo == "policia" and _valido(p, e)
+                   and not NE.unidos(p, q, e) and not getattr(e, "prision_id", None)
+                   and _dist(q, e) <= 30 and justicia_npc._ve(p, e, q) and justicia_npc.linea_visible(p, q, e))
+        return min(agentes, key=lambda e: (_dist(q, e), e.id), default=None)
     if getattr(q, "prision_guardia", False):
         return None  # La vigilancia del módulo no participa en guerras de bandas.
     if getattr(q, "tag", None) in ("guardia_alienigena", "guerra_mundial"):
         return None  # Ha venido a por el jugador, no a disputar territorio.
     if not _valido(p, q) or _propio(p, q) or q.tipo not in ("enemigo", "banda"):
+        return None
+    if NE.miembro(p, q) and (not NC.combatiente(p, q) or NE.espiritual(p, q)
+                             or estres_personas.actitud(p, q) != "disfruta"):
         return None
     radio = AJ("conflictos_radio")
     cerca = [e for e in p.personas if e is not q and _valido(p, e) and not _propio(p, e) and not NE.unidos(p, q, e) and (NC.mapa(p, q) or _dist(q, e) <= radio)]

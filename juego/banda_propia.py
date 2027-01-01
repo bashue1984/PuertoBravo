@@ -25,7 +25,7 @@ las sedes están en los datos (data/datos/banda_propia.json) y en el editor de m
 """
 from . import contenido, tareas_grupo as TG
 from .i18n import tr
-from . import nucleo_lealtad as NL, nucleo_banda as NB, nucleo_baja as NM
+from . import nucleo_lealtad as NL, nucleo_banda as NB, nucleo_baja as NM, modo_banda
 import random
 
 from . import sistemas
@@ -214,7 +214,8 @@ def tope(j=None):
     if modo == "fijo" or j is None:
         return base
     lista = getattr(getattr(j, "sedes", None), "lista", None) or []
-    return max(base, min(AJ.entero("tope_max"), base + AJ.entero("tope_por_sede") * max(0, len(lista) - 1)))
+    regulares = sum(1 for x in lista if not isinstance(x, dict) or not x.get("nucleo_leal"))
+    return max(base, min(AJ.entero("tope_max"), base + AJ.entero("tope_por_sede") * max(0, regulares - 1)))
 
 
 def plazas_fama(j):
@@ -329,13 +330,19 @@ class BandaPropia:
 
     # ------------------------------------------------------------------ la paga
     def bp_sueldo(self, f):
+        if NL.sin_presion(self, f):
+            return 0
         return int(self.precio("sueldo_banda", 60) * self.banda_paga_factor() * rango_de(f)["sueldo_pct"] / 100.0 * self.sis.ascensos.factor_sueldo(f))      # su grado (ascensos.py)
 
     def bp_nomina(self):
+        if modo_banda.nucleo(self):
+            return 0
         return sum(self.bp_sueldo(f) for f in self.banda_fichas())
 
     def bp_pagar_nomina(self, total):
         """Paga primero de la caja y lo que falte de tu bolsillo. Devuelve (pagado, de la caja) o None si no llega."""
+        if modo_banda.nucleo(self):
+            return 0, 0
         bp, j = self.bp(), self.j
         de_caja = min(bp["caja"], total)
         if j.dinero < total - de_caja:
@@ -448,7 +455,7 @@ class BandaPropia:
                     continue
                 euros = int(random.randint(*sorted((AJ.entero("proteccion_min"), AJ.entero("proteccion_max")))) * self.bp_rinde(f)
                             * self.prot_factor(bid))                 # con el precio que hayas puesto en ese barrio (proteccion_barrios.py, 1.8.3)
-                if not NL.leal(self, f) and int(f.get("lealtad", 50)) < self._capo_aj("sisa_lealtad"):
+                if not NL.sin_presion(self, f) and int(f.get("lealtad", 50)) < self._capo_aj("sisa_lealtad"):
                     euros = int(euros * (1 - self._capo_aj("sisa_pct") / 100.0))     # uno poco leal se queda con algo
                 caja += euros
                 avisos.append(AJ.frase("frases_proteccion", n=f["n"], barrio=_barrio_nombre(self, bid), euros=euros))
@@ -485,13 +492,16 @@ class BandaPropia:
     def _bp_mando(self, avisos):
         """Quien no tiene a nadie que se ocupe de él se enfría; quien está bajo un mando, se calienta algo. Y quien ya
         merece ascender y no asciende, se queja."""
+        if modo_banda.nucleo(self):
+            return
         fichas = self.banda_fichas()
         if not fichas:
             return
         activos = [f for f in fichas if f.get("baja", 0) < self.dia]
         mandos = [f for f in activos if rango_de(f)["a_cargo"]]
         cubiertos = self.bp_cubiertos()
-        tropa = sorted([f for f in fichas if not rango_de(f)["a_cargo"]], key=lambda f: (-rango_de(f)["nivel"], -int(f.get("lealtad", 0))))
+        tropa = sorted([f for f in fichas if not rango_de(f)["a_cargo"] and not modo_banda.esencial(self, f)],
+                       key=lambda f: (-rango_de(f)["nivel"], -int(f.get("lealtad", 0))))
         sueltos = tropa[max(0, cubiertos - len(mandos)):] if len(tropa) + len(mandos) > cubiertos else []
         grupo = sum(rango_de(f)["lealtad_grupo"] for f in mandos)
         resta = self.bp_descontrol_resta()
@@ -504,6 +514,8 @@ class BandaPropia:
                 if f not in sueltos:
                     NL.poner(self, f, min(100, int(f["lealtad"]) + min(2, grupo)))
         for f in fichas:
+            if modo_banda.esencial(self, f):
+                continue
             sig, motivo = self.bp_ascenso(f)
             if sig is not None and not motivo:
                 f["pide"] = int(f.get("pide", 0)) + 1
@@ -516,12 +528,11 @@ class BandaPropia:
 
     def _bp_policia(self, avisos):
         """Con mucha gente en la calle, la policía se fija: de vez en cuando cae uno."""
-        j = self.j
-        n = j.banda
-        if n < 10 or not AJ("policia_por_diez"):
+        if modo_banda.nucleo(self) or self.j.banda < 10 or not AJ("policia_por_diez"):
             return
-        if random.random() * 100 < AJ("policia_por_diez") * (n // 10):
-            libres = [f for f in self.banda_fichas() if f.get("baja", 0) < self.dia and self.bp_tarea(f)[0] not in ("acompanar", "negocio")]      # llevar un negocio les sirve de tapadera (issue 140)
+        regulares = [f for f in self.banda_fichas() if not modo_banda.esencial(self, f)]
+        if len(regulares) >= 10 and random.random() * 100 < AJ("policia_por_diez") * (len(regulares) // 10):
+            libres = [f for f in regulares if f.get("baja", 0) < self.dia and self.bp_tarea(f)[0] not in ("acompanar", "negocio")]      # llevar un negocio les sirve de tapadera (issue 140)
             if libres:
                 f = random.choice(libres)
                 f["baja"] = self.dia + AJ.entero("policia_baja_dias")
@@ -530,6 +541,8 @@ class BandaPropia:
                 self.det_detener(f, "redada")                    # con la opción, se queda dentro hasta que hagas algo (detenidos.py, 1.8.3)
 
     def _bp_candidatos(self, avisos):
+        if modo_banda.nucleo(self):
+            return
         bp, j = self.bp(), self.j
         bp["candidatos"] = [c for c in bp["candidatos"] if isinstance(c, dict) and c.get("n") and int(c.get("hasta", 0)) >= self.dia]
         if not j.territorios or j.banda >= self.bp_cupo() or len(bp["candidatos"]) >= AJ.entero("candidato_max"):
@@ -553,6 +566,8 @@ class BandaPropia:
         return int(self.precio("recluta", sistemas.PRECIO_RECLUTA) * AJ("candidato_pct") / 100.0)
 
     def bp_aceptar_candidato(self, c):
+        if modo_banda.nucleo(self):
+            return False, modo_banda.motivo(self)
         bp, j = self.bp(), self.j
         if c not in bp["candidatos"]:
             return False, tr("Esa persona ya no está esperando.")
@@ -609,6 +624,10 @@ class BandaPropia:
         return nueva if nueva is not None else max(0, int(s["precio"]) - (int(actual["precio"]) // 2 if actual else 0))
 
     def bp_comprar_sede(self, s):
+        if modo_banda.nucleo(self):
+            from . import sedes_banda
+            if not sedes_banda.mapa_activo(self):
+                return False, tr("Para comprar bases del núcleo, activa las sedes en el mapa.")
         motivo = self.bp_sede_motivo(s)
         if motivo:
             self.app.son("error")
@@ -617,8 +636,10 @@ class BandaPropia:
         if not self.pagar(precio):
             return False, ""
         donde = self.sis.sedes.al_comprar(s)                     # en el mapa, una más en uno de tus barrios (sedes_banda.py, 1.8.5)
-        self.bp_invertir(precio)
         self.son("banda_sede", cat="interfaz")
+        if donde and self.sis.sedes.lista()[-1].get("nucleo_leal"):
+            return True, self.sis.sedes.nombre_sede(self.sis.sedes.lista()[-1]) + ". " + donde
+        self.bp_invertir(precio)
         return True, AJ.frase("frases_sede", sede=s["nombre"]) + " " + tr('Ahora podéis ser {cupo}.').format(cupo=self.bp_cupo()) + (" " + donde if donde else "")
 
     def bp_mantenimiento(self):
@@ -647,6 +668,8 @@ class BandaPropia:
         self.j.dinero -= n
         self.bp()["caja"] += n
         self.son("banda_caja", cat="interfaz")
+        if modo_banda.nucleo(self):
+            return tr("Metes {n} euros en la caja. Ahora hay {k}.").format(n=n, k=self.bp()["caja"])
         return tr('Metes {n} euros en la caja. Ahora hay {k}: de ahí sale primero la paga de los tuyos.').format(n=n, k=self.bp()["caja"])
 
     # ------------------------------------------------------------------ cada medianoche
@@ -664,7 +687,7 @@ class BandaPropia:
             self._bp_policia(avisos)
         if j.territorios:
             self._bp_candidatos(avisos)
-        if j.territorios or any(x.get("base_rival") for x in self.sis.sedes.lista()):
+        if j.territorios or any(x.get("base_rival") or x.get("nucleo_leal") for x in self.sis.sedes.lista()):
             m = self.bp_mantenimiento()
             if m:
                 bp = self.bp()

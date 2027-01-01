@@ -14,6 +14,7 @@ data/datos/social_foro.json, sección recuperar_regalo. En un servidor no hay vi
 import random
 
 from . import genero, locales, venta_lugares
+from . import nucleo_estado as NE
 from .ajustes import Ajustes
 from .familia import huecos
 from .formato import euros
@@ -81,6 +82,8 @@ def precio_regateo(p, l):
 
 def prob(p, l, que):
     """Probabilidad, en tanto por ciento, de que acepte el regateo o devolverlo gratis."""
+    if NE.contacto(p, (_cesion(p, l) or {}).get("pid")):
+        return 100.
     a = min(100, _afinidad(p, _cesion(p, l))) / 100.0
     n = AJ("regateo_base") + AJ("regateo_afinidad") * a if que == "regateo" else AJ("gratis_afinidad") * a
     return max(0.0, min(95.0, n / _factor(p)))
@@ -88,6 +91,8 @@ def prob(p, l, que):
 
 def espera(p, l):
     """Los días que quedan hasta poder volver a negociar."""
+    if NE.contacto(p, (_cesion(p, l) or {}).get("pid")):
+        return 0
     return max(0, int(_cesion(p, l).get("espera", 0) or 0) - p.dia)
 
 
@@ -145,7 +150,7 @@ def negociar(p, l, que, azar=random):
     n = precio_regateo(p, l) if que == "regateo" else 0
     if p.j.dinero < n:
         return False, tr("No llevas {euros} encima para ofrecérselos.").format(euros=euros(n))
-    if azar.random() * 100 >= prob(p, l, que):
+    if not NE.contacto(p, x.get("pid")) and azar.random() * 100 >= prob(p, l, que):
         x["espera"] = p.dia + AJ.entero("espera_dias")
         t = _frase(p, "frases_" + que + "_no", x, local=l.nombre, euros=euros(n))
         _enfadar(p, x, AJ("no_" + que))
@@ -153,7 +158,8 @@ def negociar(p, l, que, azar=random):
     if que == "regateo":
         return comprar(p, l, n, "frases_regateo_si")
     _recuperar(p, l, x, 0)
-    _enfadar(p, x, AJ("si_gratis"))
+    if not NE.contacto(p, x.get("pid")):
+        _enfadar(p, x, AJ("si_gratis"))
     return True, _frase(p, "frases_gratis_si", x, local=l.nombre)
 
 

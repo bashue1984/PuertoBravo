@@ -22,7 +22,7 @@ from .ajustes import Ajustes
 from .i18n import tr
 from .menus import Menu, Opcion
 from . import justicia
-from . import justicia as J
+from . import justicia as J, identidad_prision as IP, modo_banda
 
 AJ = Ajustes("contactos_carcel", {
     "llamada_confianza": 3, "llamada_mal_pct": 15, "llamada_mal_confianza": 4,
@@ -101,7 +101,7 @@ class ContactosCarcel:
         if J.preso_actual(self, x["id"]) is None:
             return tr("Esa persona no está disponible.")
         d = self.cc()
-        if d["llamada"].get(x["id"]) == self.dia:
+        if d["llamada"].get(x["id"]) == self.dia and not (self.truco("dia_marmota") and IP.del_nucleo(self, x["id"])):
             return tr("Ya habéis hablado hoy. {apodo} tiene sus cosas.").format(apodo=x["apodo"])
         d["llamada"][x["id"]] = self.dia
         d["ultima"][x["id"]] = self.dia
@@ -294,7 +294,7 @@ def menu_contacto(p, x, lo_de_siempre):
             l = p.lug(q["lugar"])
             lista.append(Opcion(tr("Habéis quedado en {lugar}").format(lugar=l.nombre if l else "?"), (lambda: p.gps_a_lugar(l)) if l else None,
                                 ayuda=tr("Intro lo marca en el GPS.")))
-        if x["oficio"] in ("encargos", "banda"):
+        if x["oficio"] == "encargos" or (x["oficio"] == "banda" and not modo_banda.nucleo(p)):
             lista.append(Opcion(tr("Pedirle un encargo") if x["oficio"] == "encargos" else tr("Pedirle que entre en tu banda"), lambda: lo_de_siempre(p, x),
                                 ayuda=tr("Un contrato como los del tablón de la taberna.") if x["oficio"] == "encargos" else tr("Si hay sitio, entra en tu banda.")))
         lista.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))

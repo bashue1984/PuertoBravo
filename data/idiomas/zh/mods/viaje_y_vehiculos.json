@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "La invitación sigue en Misiones disponibles y en Contacto alienígena, incluso si cambias de vehículo o vas a pie.": "即使换车或步行，你仍然可以在可用任务和联系外星人中找到邀请。",
+    "La primera unidad de cada modelo es gratis. Las siguientes se pagan en efectivo. Pídela a pie al aire libre.": "每种型号的第一辆免费，之后需用现金购买。请在户外步行时提出请求。",
+    "En una partida individual puedes traer cualquier modelo de tierra, mar o aire, incluso los de otras épocas y las naves alienígenas. El vehículo aparece a tu lado y sin cerrar.": "单人游戏中可召唤任意陆海空交通工具，包括其他时代的载具和外星飞船。载具会出现在你身旁，且未上锁。",
+    "Nombres personales para {nombre}: {n}": "{nombre} 的自定义名称，共 {n} 个",
+    "Este pedido ya no está disponible.": "此订单已失效。",
+    "No llevas el importe en efectivo. Necesitas {precio}.": "现金不足。需要 {precio}。",
+    "Comprar {nombre} por {precio}": "花 {precio} 购买{nombre}",
+    "Aurora, mundo natal": "奥罗拉，故乡星球",
+    "Recuperar Aurora": "收复奥罗拉",
+    "Viajar a Aurora": "前往奥罗拉",
+    "Reanudar la misión en Aurora": "继续奥罗拉任务",
+    "Seguir a bordo": "留在船上",
+    "El viaje conserva el punto de regreso y el avance de la expedición a Meridiano.": "旅行会保留返回地点和梅里迪亚诺探险进度。",
+    "Aterriza en el delta. Los encargos se conservan al volver a la nave.": "在三角洲着陆。返回飞船后委托仍会保留。"
+  }
+}

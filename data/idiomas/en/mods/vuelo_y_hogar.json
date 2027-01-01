@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "Al subir al autobús, tu vehículo vuelve al inventario.": "When you board the bus, your vehicle returns to your inventory.",
+    "Caída libre. Pulsa F otra vez para saltar del vehículo.": "Free fall. Press F again to jump out of the vehicle.",
+    "Descansas sin aterrizar. En caída libre no se puede dormir.": "Rest without landing. You can’t sleep in free fall.",
+    "Dormir en vuelo": "Sleep in flight",
+    "En vuelo": "In flight",
+    "Saltas del vehículo en caída libre. Pulsa S para abrir un paracaídas si llevas uno.": "You jump out of the falling vehicle. Press S to open your parachute if you have one.",
+    "El autobús no puede recogerte ahora. Llama al aire libre en el presente, a pie, en vuelo personal estable o desde un vehículo de inventario que puedas guardar.": "The bus can’t pick you up right now. Call from outdoors in the present day, on foot, in steady personal flight or in an inventory vehicle you can stow.",
+    "Puedes pedir este viaje gratis después de la fuga, incluso otro día. Al subir, terminas el vuelo personal o guardas tu vehículo de inventario. Si no puedes guardarlo, baja antes de llamar.": "You can request this free ride after escaping, even on another day. Boarding ends personal flight or stows your inventory vehicle. If you can’t stow it, get out before calling.",
+    "En la partida local, monta la tienda al aire libre en tierra firme, desde un vehículo con acceso a edificios o en vuelo personal estable. Aunque te busque la policía, puedes usar el váter, la ducha y el armario, y recoger la tienda. Si te buscan, solo puedes dormir en vuelo estable. No puedes guardar si te buscan o durante una misión. El armario viaja contigo y puedes conservarlo al empezar de nuevo.": "In local play, pitch your tent outdoors on solid ground, from a vehicle with building access or in steady personal flight. Even while wanted, you can use the toilet, shower and wardrobe and pack up the tent. While wanted, you can only sleep in steady flight. You can’t save while wanted or on a mission. The wardrobe travels with you and you can keep it when starting over."
+  }
+}

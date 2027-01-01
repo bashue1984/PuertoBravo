@@ -210,6 +210,8 @@ def elegir_mision_aqui(self, l, ms):
     from .menus import Menu, Opcion
     app = self.app
 
+    mision_al_entrar.recordar_ofertas(self, l, ms)
+
     def empezar(m):
         def f():
             app.cerrar(menu)

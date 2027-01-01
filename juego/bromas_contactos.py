@@ -5,6 +5,7 @@ from random import random
 import pygame
 
 from . import charla, citas_entorno, ciclo_vida, contactos_vivos, familia_cuidados, nucleo_estado, trato_privado
+from . import mensajes_pareja
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -14,7 +15,11 @@ def numero(p, q):
     pid = getattr(q, "_vida_social_id", None) or f.get("contacto_id")
     if pid and pid in p.j.relaciones and contactos_vivos.social(p, pid):
         return p.j.relaciones[pid]
-    return contactos_vivos.de_persona(p, q)
+    contacto = contactos_vivos.de_persona(p, q)
+    if contacto is not None:
+        return contacto
+    miembro = nucleo_estado.ficha(p, q) or contactos_vivos.miembro_nucleo(p, pid)
+    return miembro if contactos_vivos.disponible_nucleo(p, miembro) else None
 
 
 def _familia(p, q):
@@ -120,6 +125,9 @@ class Broma(Menu):
         if not self.vigente() or _telefono(p):
             return self.terminar(tr("Llamada interrumpida."))
         if self.fase == "tono":
+            respuesta = mensajes_pareja.responder(p, mensajes_pareja.identidad(p, q))
+            if respuesta:
+                return self.terminar(respuesta)
             self.fase, self.espera = "hola", 1.8
             return p.decir(tr("{n} contesta. «¡Hola!»").format(n=q.nombre), True)
         if self.fase == "hola":

@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "La invitación sigue en Misiones disponibles y en Contacto alienígena, incluso si cambias de vehículo o vas a pie.": "Приглашение остаётся в списке доступных миссий и в меню контакта с пришельцами, даже если вы смените транспорт или пойдёте пешком.",
+    "La primera unidad de cada modelo es gratis. Las siguientes se pagan en efectivo. Pídela a pie al aire libre.": "Первый транспорт каждой модели выдаётся бесплатно. За следующие нужно платить наличными. Для заказа выйдите на открытое место пешком.",
+    "En una partida individual puedes traer cualquier modelo de tierra, mar o aire, incluso los de otras épocas y las naves alienígenas. El vehículo aparece a tu lado y sin cerrar.": "В одиночной игре можно вызвать любой наземный, водный или воздушный транспорт, в том числе из других эпох и корабли пришельцев. Транспорт появится рядом с вами с открытыми замками.",
+    "Nombres personales para {nombre}: {n}": "Свои названия для {nombre}: {n}",
+    "Este pedido ya no está disponible.": "Этот заказ больше недоступен.",
+    "No llevas el importe en efectivo. Necesitas {precio}.": "Недостаточно наличных. Нужно {precio}.",
+    "Comprar {nombre} por {precio}": "Купить {nombre} за {precio}",
+    "Aurora, mundo natal": "Аврора, родная планета",
+    "Recuperar Aurora": "Вернуть Аврору",
+    "Viajar a Aurora": "Отправиться на Аврору",
+    "Reanudar la misión en Aurora": "Продолжить миссию на Авроре",
+    "Seguir a bordo": "Остаться на борту",
+    "El viaje conserva el punto de regreso y el avance de la expedición a Meridiano.": "Сохраняются точка возврата и прогресс экспедиции на Меридиано.",
+    "Aterriza en el delta. Los encargos se conservan al volver a la nave.": "Высадитесь в дельте. Задания сохранятся после возвращения на корабль."
+  }
+}

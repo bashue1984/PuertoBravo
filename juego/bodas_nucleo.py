@@ -47,7 +47,7 @@ def admite_pareja(p, pid, otras):
                 and (not otras or (_acuerdo(p, pid) and all(_acuerdo(p, k) for k in otras))))
 
 
-def permite(p, pid, q=None):
+def permite(p, pid, q=None, *, anfitrion=None):
     """La primera boda normal no pide entrar. Cada nuevo cónyuge sí debe haberse unido."""
     relacion = p.j.relaciones.get(pid) or {}
     fuentes = (relacion, relacion.get("contacto") or {}, getattr(q, "ficha", None) or {})
@@ -61,7 +61,8 @@ def permite(p, pid, q=None):
         return True
     if any(not f.get("acepta_otras_bodas", True) or not f.get("acepta_otras_parejas", True) for f in fuentes):
         return False
-    if not (pid == p.j.pareja or NE.contacto(p, pid) or q is not None and NE.miembro(p, q)):
+    if not (pid == p.j.pareja or NE.contacto(p, pid) or q is not None and NE.miembro(p, q)
+            or anfitrion and NE.miembro(p, anfitrion)):
         return False
     if not all(_acuerdo(p, k) for k in parejas):
         return False
@@ -82,6 +83,75 @@ def celebrar(p, pers, frase):
     cambio = vinculos_encuentros.formar_pareja(p, pid)
     if cambio:
         p.decir(cambio)
+
+
+def propuesta_presencial(p, nombre, origen, disponible, obtener_contacto):
+    """Una petición y una confirmación explícita. Revalidar también al volver del diálogo."""
+    j, pareja = p.j, p.j.pareja
+
+    def vigente():
+        return (p.app.pila and p.app.pila[-1] is origen and p.j is j and j.pareja == pareja
+                and _activo(p) and disponible() and not p.sin_consentimiento(nombre))
+
+    def confirmar():
+        if not p.app.pila or p.app.pila[-1] is not pregunta:
+            return
+        p.app.cerrar(pregunta)
+        if not vigente():
+            return
+        pers = obtener_contacto()
+        if not pers or not permite(p, pers["id"]):
+            return
+        motivo = p.sep_motivo_boda(pers["id"])
+        if motivo:
+            return p.decir(motivo, True)
+        celebrar(p, pers, tr("{nombre} y tú aceptáis los votos.").format(nombre=nombre))
+        origen.refrescar(False)
+
+    if not vigente():
+        return
+    pregunta = Menu(p.app, tr("{nombre} acepta la propuesta. ¿Quieres celebrar la boda?").format(nombre=nombre), [
+        Opcion(tr("No, volver"), lambda: p.app.cerrar(pregunta), ayuda=tr("Conserva la relación.")),
+        Opcion(tr("Sí, acepto"), confirmar, ayuda=tr("La boda no sustituye a ningún cónyuge anterior."))])
+    p.app.abrir(pregunta)
+
+
+def tras_coqueteo(p, q, obtener_origen, vigente):
+    """La invitación privada es independiente de la boda. Los internos tienen su propio registro."""
+    f = q.ficha
+    if not f.get("interes") or getattr(q, "prision_id", None):
+        return []
+    pid = f.get("contacto_id") or getattr(q, "_vida_social_id", None)
+
+    def disponible():
+        if (not _activo(p) or q.ficha is not f or not p._interes_mutuo(f)
+                or not familia_cuidados.romance_permitido(p, q) or not C.adulto(p, q)
+                or q.hostil or q.muerto or f.get("solo_amigos") or f.get("parentesco")
+                or not f.get("quiere_pareja", True) or not p.puede_proponer(q)
+                or (f.get("contacto_id") or getattr(q, "_vida_social_id", None)) != pid):
+            return False
+        r = p.j.relaciones.get(pid) or {}
+        if pid and (not noches.atraccion_contacto(p, p.persona_social(pid) or {})
+                    or p.sis.agresion_social.le_teme(pid) or p.fp_retenido("pareja", pid)):
+            return False
+        miembro = NE.ficha(p, q)
+        if miembro and (miembro.get("social") not in (None, pid) or not _perfil(p, miembro)):
+            return False
+        return (r.get("estado") != "ex" and not r.get("sep") and not r.get("parentesco")
+                and not r.get("solo_amigos") and r.get("quiere_pareja", True) and permite(p, pid, q))
+
+    def contacto():
+        if not pid and not p.intercambiar_numero(q):
+            return None
+        return p.persona_social(pid or f["contacto_id"])
+
+    def proponer():
+        propuesta_presencial(p, f["nombre"], obtener_origen(), lambda: vigente() and disponible(), contacto)
+
+    if not disponible():
+        return []
+    return [Opcion(tr("Proponer matrimonio a {nombre}").format(nombre=f["nombre"]), proponer,
+                   ayuda=tr("Si ambos queréis, podéis casaros aquí mismo. Otra boda requiere el acuerdo de todos y que la nueva pareja pertenezca al núcleo."))]
 
 
 def _actor(p, miembro):

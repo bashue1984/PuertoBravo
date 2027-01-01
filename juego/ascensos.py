@@ -19,6 +19,7 @@ datos (evolucion.json, sección ascensos_banda) y en el editor.
 import random
 
 from .i18n import tr
+from . import modo_banda, nucleo_lealtad as NL
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .gente import BANDAS
@@ -78,6 +79,8 @@ class Ascensos(Subsistema):
         st = self.j.ascensos
         out = []
         for f in self.p.banda_fichas():
+            if NL.sin_presion(self.p, f):
+                continue
             r = self.sin_hueco(f)
             if r is not None:
                 desde = int(st.esperan.setdefault(str(f["id"]), self.p.dia))
@@ -101,7 +104,7 @@ class Ascensos(Subsistema):
 
     # ------------------------------------------------------------------ contentarle
     def _leal(self, f, n):
-        f["lealtad"] = max(0, min(100, int(f.get("lealtad", 50)) + int(n)))
+        NL.poner(self.p, f, max(0, min(100, int(f.get("lealtad", 50)) + int(n))))
 
     def dar_grado(self, f):
         if self.grado(f) >= AJ.entero("grados_max"):
@@ -134,10 +137,10 @@ class Ascensos(Subsistema):
 
     def con_mando(self, f):
         """¿Lleva el mando de una de tus sedes? (sedes_banda.py)"""
-        return any(x.get("mando") == f["id"] for x in self.p.sis.sedes.lista())
+        return any(x.get("mando") == f["id"] for x in self.p.sis.sedes.lista() if not x.get("nucleo_leal"))
 
     def dar_mando(self, f):
-        libre = next((x for x in self.p.sis.sedes.lista() if not x.get("mando")), None)
+        libre = next((x for x in self.p.sis.sedes.lista() if not x.get("nucleo_leal") and not x.get("mando")), None)
         if libre is None:
             return tr("Todas tus sedes tienen ya a alguien al mando.")
         libre["mando"] = f["id"]
@@ -163,6 +166,12 @@ class Ascensos(Subsistema):
     def _al_dia(self, dia):
         p, st = self.p, self.j.ascensos
         if not self._activo():
+            return
+        if modo_banda.nucleo(p):
+            # El tiempo en pausa no cuenta como espera ni incumple una promesa.
+            for pendientes in (st.esperan, st.promesa):
+                for fid in pendientes:
+                    pendientes[fid] = min(dia, int(pendientes[fid]) + 1)
             return
         lista = self.esperan()
         ids = {str(f["id"]) for f, _, _ in lista}
@@ -223,7 +232,7 @@ class Ascensos(Subsistema):
                 ops += [Opcion(tr("Una paga extra: {e} euros").format(e=AJ.entero("paga_extra")), hacer(self.paga), ayuda=tr("Gana lealtad y vuelve a contar su espera desde hoy.")),
                         Opcion(tr("Un encargo de confianza"), hacer(self.encargo), ayuda=tr("Gana lealtad y algún mérito. Uno cada semana.")),
                         *([Opcion(tr("Darle el mando de una de tus sedes"), hacer(self.dar_mando),
-                                  ayuda=tr("Lleva una sede: gana lealtad y, mientras la lleve, no se queja de esperar."))] if self.p.sis.sedes.lista() and not self.con_mando(f) else []),
+                                  ayuda=tr("Lleva una sede: gana lealtad y, mientras la lleve, no se queja de esperar."))] if any(not x.get("nucleo_leal") for x in self.p.sis.sedes.lista()) and not self.con_mando(f) else []),
                         Opcion(tr("Prometerle el siguiente hueco"), hacer(self.prometer),
                                ayuda=tr("Mientras se lo debas, no se queja. Si asciendes a otro a ese rango, o hay hueco y no le subes en unos días, la pierde."))]
                 ops.append(Opcion(tr("Volver"), lambda: app.cerrar(mm), ayuda=tr("Vuelve atrás. También sirve Escape.")))

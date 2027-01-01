@@ -1,6 +1,7 @@
 """La oferta conserva la identidad del vendedor hasta el último Intro."""
 from . import ciclo_vida, locales, negocio_legalidad, propietarios_contratados, recuperar_regalo
 from . import titulos_comerciales, necesidades_npc, patrimonio_epocas as PE
+from . import plantas_comerciales as PL
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -25,7 +26,7 @@ def titular(p, l):
             if isinstance(r, dict) and isinstance(r.get("propiedades"), list) and l.id in r["propiedades"]:
                 return "residente", r, r.get("cuerpo", {}).get("id"), r.get("nombre")
     _, jefe = propietarios_contratados.origen(p, l)
-    if jefe and not jefe.get("resuelto") and not jefe.get("empleo_temporal"):
+    if jefe and not jefe.get("resuelto") and not jefe.get("empleo_temporal") and not jefe.get("planta_independiente"):
         return "jefe", jefe, jefe.get("id"), jefe.get("nombre")
     return None
 
@@ -114,8 +115,13 @@ def opciones(p, l, menu_padre, *, remoto=False):
         return []
     vendedor, coste = oferta
     nombre = vendedor[3] or tr("Titular de {negocio}").format(negocio=l.nombre)
+    separada = PL.rechaza(p, vendedor)
     pregunta = tr("¿Pagar {euros} euros a {nombre} por {negocio}?").format(
         euros=coste, nombre=nombre, negocio=l.nombre)
+    planta = tr("¿Pagar {euros} euros por la planta baja de {negocio}? {nombre} conservará su negocio arriba sin trabajar para ti.").format(
+        euros=coste, nombre=nombre, negocio=l.nombre)
+    if separada:
+        pregunta = planta
     app, j, cuerpo, mundo = p.app, p.j, ciclo_vida.cuerpo(p), p.mundo
 
     def padre():
@@ -126,15 +132,16 @@ def opciones(p, l, menu_padre, *, remoto=False):
                 or p.mundo is not mundo or ciclo_vida.cuerpo(p) is not cuerpo):
             return False
         actual = cotizar(p, l)
-        if actual != oferta or actual[0][1] is not vendedor[1]:
+        if actual != oferta or actual[0][1] is not vendedor[1] or PL.rechaza(p, vendedor) != separada:
             padre().refrescar(False)
             p.decir(tr("La oferta ha cambiado. Vuelve a consultar el precio y el titular."), True)
             return False
         return True
 
-    def abrir():
+    def abrir(separar=separada):
         if not vigente():
             return
+        texto = planta if separar else pregunta
 
         def responder(si):
             if not app.pila or app.pila[-1] is not menu:
@@ -142,15 +149,18 @@ def opciones(p, l, menu_padre, *, remoto=False):
             app.cerrar(menu)
             if not si or not vigente():
                 return
-            if not PE.comprar(p, l, presencial=not remoto):
+            if not PE.comprar(p, l, presencial=not remoto, separar=separar):
                 return
             if remoto:
                 padre().refrescar(False)
             elif app.pila and app.pila[-1] is padre():
                 app.cerrar(padre())
 
-        menu = Menu(app, pregunta, [Opcion(tr("No"), lambda: responder(False), ayuda=tr("Volver")),
-                                    Opcion(tr("Sí"), lambda: responder(True), ayuda=pregunta)])
+        menu = Menu(app, texto, [Opcion(tr("No"), lambda: responder(False), ayuda=tr("Volver")),
+                                 Opcion(tr("Sí"), lambda: responder(True), ayuda=texto)])
         app.abrir(menu)
 
-    return [Opcion(tr("Ofrecer comprar el negocio a su titular"), abrir, ayuda=pregunta)]
+    ops = [Opcion(tr("Ofrecer comprar el negocio a su titular"), abrir, ayuda=pregunta)]
+    if not separada:
+        ops.append(Opcion(tr("Comprar solo la planta baja y conservar el negocio de arriba"), lambda: abrir(True), ayuda=planta))
+    return ops

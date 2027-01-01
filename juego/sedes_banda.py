@@ -27,7 +27,7 @@ import random
 
 from . import contenido, espiritu_estado, frente_instalar, frente_sonoro, hacienda_local as HL
 from .i18n import tr
-from . import puesto_fijo
+from . import puesto_fijo, modo_banda, nucleo_estado as NE, contactos_vivos as CV
 from . import ediciones_frente
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -99,7 +99,7 @@ def plazas(j):
     lista = getattr(st, "lista", None) if st is not None else None
     if lista:
         return sum(AJ.entero("plazas_local") if x.get("tipo") == "local" else int((next((s for s in BP.SEDES if s["id"] == x.get("tipo")), None) or {}).get("plazas", 0))
-                   for x in lista)
+                   for x in lista if not x.get("nucleo_leal"))
     return None
 
 
@@ -124,6 +124,26 @@ class Sedes(Subsistema):
     # ------------------------------------------------------------------ tus sedes
     def lista(self):
         return self.j.sedes.lista
+
+    def _alta(self, sede):
+        """El mando al ocupar la sede fija su titular. Una victoria solo reserva la puerta."""
+        if modo_banda.nucleo(self.p):
+            sede["nucleo_leal"] = True
+        self.lista().append(sede)
+        if not sede.get("nucleo_leal") and not sede.get("lugar"):
+            # El campo antiguo resume solo las sedes de la banda normal.
+            propias = (x for x in self.lista() if not x.get("nucleo_leal") and not x.get("lugar"))
+            self.p.bp()["sede"] = max(propias, key=lambda x: int(self.def_tipo(x["tipo"]).get("plazas", 0)))["tipo"]
+
+    def nombre_sede(self, x):
+        """El directorio y el mapa conservan la afiliación incluso al cambiar de mando."""
+        local = self.p.lugares.get(x["lugar"]) if x.get("lugar") else None
+        tipo = local.nombre if local else str(self.def_tipo(x["tipo"]).get("nombre", x["tipo"])).capitalize()
+        if x.get("nucleo_leal"):
+            nombre = tr("Base del núcleo leal. {nombre}").format(nombre=tipo)
+        else:
+            nombre = tr("{tipo} de {banda}").format(tipo=tipo, banda=self.j.banda_nombre or tr("tu banda"))
+        return tr("Base militar. {nombre}").format(nombre=nombre) if x.get("militar") else nombre
 
     def def_tipo(self, tipo):
         if tipo == "local":                                      # un negocio tuyo o un edificio que has construido (foro, mensaje 1021)
@@ -150,9 +170,8 @@ class Sedes(Subsistema):
         barrio = min(terr, key=lambda b: cuenta.get(b, 0))
         uid = max([int(x.get("uid", 0)) for x in self.lista()] + [0]) + 1
         mapa = epocas.mapa_de_barrio(p, barrio, getattr(p, "mundo", None)) if barrio else None      # la localidad de ese barrio, no la de donde estás
-        self.lista().append({"uid": uid, "tipo": s["id"], "mapa": getattr(mapa or p.mundo, "id", ""), "barrio": barrio, "xy": None,
-                             "resistencia": AJ.entero("resistencia")})
-        bp["sede"] = max(self.lista(), key=lambda x: int(self.def_tipo(x["tipo"]).get("plazas", 0)))["tipo"]
+        self._alta({"uid": uid, "tipo": s["id"], "mapa": getattr(mapa or p.mundo, "id", ""), "barrio": barrio, "xy": None,
+                    "resistencia": AJ.entero("resistencia")})
         self.colocar(forzar=True)
         return tr("Está en {barrio}: la tienes en el GPS, en Lugares.").format(barrio=self.nombre_barrio(self.lista()[-1]))
 
@@ -181,16 +200,13 @@ class Sedes(Subsistema):
         if not self.activo():
             return out
         self._migrar()
-        nombre_banda = p.j.banda_nombre or tr("tu banda")
         for x in self.lista():
             if x.get("lugar"):
                 continue                                         # un local tuyo: la sede está en su propio sitio
-            d = self.def_tipo(x["tipo"])
-            out[PREFIJO + str(x["uid"])] = (x["mapa"], {"id": PREFIJO + str(x["uid"]), "nombre": tr("{tipo} de {banda}").format(tipo=str(d.get("nombre", x["tipo"])).capitalize(), banda=nombre_banda),
-                                                         "tipo": "sede_banda", "desc": tr("Una sede de tu banda."), "sonido": "lugar_casa", "sede": x["uid"]}, x["barrio"])
-            if x.get("militar"):
-                dl = out[PREFIJO + str(x["uid"])][1]
-                dl["nombre"] = tr("Base militar. {nombre}").format(nombre=dl["nombre"])
+            lid = PREFIJO + str(x["uid"])
+            desc = tr("Una sede de tu núcleo leal.") if x.get("nucleo_leal") else tr("Una sede de tu banda.")
+            out[lid] = (x["mapa"], {"id": lid, "nombre": self.nombre_sede(x), "tipo": "sede_banda",
+                                    "desc": desc, "sonido": "lugar_casa", "sede": x["uid"]}, x["barrio"])
         out.update(self._rivales(p.mundo))
         return out
 
@@ -374,9 +390,11 @@ class Sedes(Subsistema):
         return True
 
     def soltar_bases(self):
-        """Al disolver la banda dejan de ser tuyas las bases ganadas y su designación."""
+        """Disolver la banda normal no retira las sedes ni la designación militar del núcleo."""
         self.p.bp().pop("bases_por_tomar", None)
         for x in list(self.lista()):
+            if x.get("nucleo_leal"):
+                continue
             x.pop("militar", None)
             if x.get("base_rival"):
                 self.lista().remove(x)
@@ -390,8 +408,10 @@ class Sedes(Subsistema):
         if (not self.activo() or not espiritu_estado.local(p) or espiritu_estado.observador(p)
                 or p.mundo.id != l.mapa or p.mundo.lugares.get(l.id) is not l or p.lugares.get(l.id) is not l):
             return False
-        if not p.j.territorios and not ocupacion and not (self.sede_de_lugar(l) or {}).get("base_rival"):
-            return False
+        if not p.j.territorios and not ocupacion:
+            sede = self.sede_de_lugar(l) or {}
+            if not (sede.get("base_rival") or sede.get("nucleo_leal")):
+                return False
         x, y = p.pos()
         return (x - l.x) ** 2 + (y - l.y) ** 2 <= (16 if p.j.veh else 7) ** 2
 
@@ -458,16 +478,20 @@ class Sedes(Subsistema):
             uid = max([int(x.get("uid", 0)) for x in self.lista()] + [0]) + 1
             lid = PREFIJO + str(uid)
             self.j.sedes.xy[lid] = list(ficha["xy"])
-            self.lista().append({"uid": uid, "tipo": "piso_franco", "mapa": l.mapa, "barrio": ficha["barrio"],
-                                 "base_rival": l.id, "resistencia": AJ.entero("resistencia")})
+            self._alta({"uid": uid, "tipo": "piso_franco", "mapa": l.mapa, "barrio": ficha["barrio"],
+                        "base_rival": l.id, "resistencia": AJ.entero("resistencia")})
             self._pendientes().pop(clave)
-            self.p.bp()["sede"] = max(self.lista(), key=lambda x: int(self.def_tipo(x["tipo"]).get("plazas", 0)))["tipo"]
             self.colocar(forzar=True)
             app.cerrar(menu())
             if anterior is not None:
                 app.cerrar(anterior)
             self.menu_lugar(self.p, self.p.lugares[lid])
 
+        if modo_banda.nucleo(self.p):
+            titulo = (tr("Ocupar esta base sin combatir para el núcleo leal. {e} euros cada medianoche") if anterior is not None
+                      else tr("Convertir esta base en sede del núcleo leal. {e} euros cada medianoche"))
+            return [Opcion(titulo.format(e=d["mantenimiento"]), tomar,
+                           ayuda=tr("El núcleo conserva esta sede al cambiar de banda. Puedes designarla como base militar. El mantenimiento del edificio se paga aparte."))]
         if anterior is not None:
             return [Opcion(tr("Ocupar esta base sin combatir. {n} plazas, {e} euros cada medianoche").format(n=d["plazas"], e=d["mantenimiento"]),
                            tomar, ayuda=tr("Te quedas con el edificio, sin conquistar el barrio ni cobrar por un asalto. Dentro puedes convertirlo en base militar."))]
@@ -492,7 +516,7 @@ class Sedes(Subsistema):
             if not militar:
                 x["militar"] = True
             self.colocar(forzar=True)
-            menu()._titulo = l.nombre
+            menu()._titulo = self.nombre_sede(x) if x.get("nucleo_leal") else l.nombre
             menu().refrescar(False)
             app.decir(tr("Esta es tu base militar.") if not militar else tr("La sede vuelve a su uso normal."), True)
 
@@ -652,8 +676,10 @@ class Sedes(Subsistema):
         except (AttributeError, KeyError, IndexError, TypeError, ValueError):
             b = ""
         uid = max([int(x.get("uid", 0)) for x in self.lista()] + [0]) + 1
-        self.lista().append({"uid": uid, "tipo": "local", "lugar": l.id, "mapa": l.mapa, "barrio": b, "resistencia": AJ.entero("resistencia")})
+        self._alta({"uid": uid, "tipo": "local", "lugar": l.id, "mapa": l.mapa, "barrio": b, "resistencia": AJ.entero("resistencia")})
         p.son("sede_puerta", cat="interfaz")
+        if self.lista()[-1].get("nucleo_leal"):
+            return self.nombre_sede(self.lista()[-1])
         return AJ.frase("frases_local_sede", lugar=l.nombre, n=AJ.entero("plazas_local"))
 
     def opciones_lugar(self, l):
@@ -663,9 +689,13 @@ class Sedes(Subsistema):
             return []
         x = self.sede_de_lugar(l)
         if x is not None:
+            if x.get("nucleo_leal"):
+                return [Opcion(self.nombre_sede(x), lambda: self.menu_lugar(p, l), ayuda=tr("Una sede de tu núcleo leal."))]
             return [Opcion(tr("La sede de tu banda, aquí dentro"), lambda: self.menu_lugar(p, l), ayuda=tr("La caja, el armero, pasar lista, la puerta, las fiestas y los cumpleaños."))]
         if self.puede_ser_sede(l):
-            return [Opcion(tr("Hacer de este sitio una sede de tu banda: {n} plazas").format(n=AJ.entero("plazas_local")),
+            titulo = (tr("Hacer de este sitio una sede del núcleo leal") if modo_banda.nucleo(p)
+                      else tr("Hacer de este sitio una sede de tu banda: {n} plazas").format(n=AJ.entero("plazas_local")))
+            return [Opcion(titulo,
                            lambda: p.app.decir(self.hacer_sede(l), True),
                            ayuda=tr("Tu banda se reúne aquí: cuenta como una sede más, con su caja, su armero y su puerta. Las bandas rivales y la policía pueden ir a por ella."))]
         return []
@@ -730,11 +760,13 @@ class Sedes(Subsistema):
 
     # ------------------------------------------------------------------ para qué sirve cada sede (1.8.6, foro 1066)
     def usos(self, uso):
-        return sum(1 for x in self.lista() if x.get("uso") == uso) if self.activo() else 0
+        return sum(1 for x in self.lista() if x.get("uso") == uso and (uso == "escondite" or not x.get("nucleo_leal"))) if self.activo() else 0
 
     def _entrenar(self, dia):
         p = self.p
-        for x in [x for x in self.lista() if x.get("uso") == "entrenamiento"]:
+        if modo_banda.nucleo(p):
+            return
+        for x in [x for x in self.lista() if x.get("uso") == "entrenamiento" and not x.get("nucleo_leal")]:
             fichas = [f for f in p.banda_fichas() if not f.get("detenido") and f.get("baja", 0) < dia]
             elegidos = random.sample(fichas, min(len(fichas), AJ.entero("entrenan")))
             for f in elegidos:
@@ -854,7 +886,10 @@ class Sedes(Subsistema):
 
     def _cumples(self, dia):
         st = self.j.sedes
-        ayer = [f for f in self.cumplen_hoy(dia - 1) if st.celebrado.get(str(f["id"])) != dia - 1]
+        if modo_banda.nucleo(self.p):
+            return
+        ayer = [f for f in self.cumplen_hoy(dia - 1) if not modo_banda.esencial(self.p, f)
+                and st.celebrado.get(str(f["id"])) != dia - 1]
         for f in ayer:
             if AJ("cumple_olvido"):
                 f["lealtad"] = max(0, int(f.get("lealtad", 50)) - AJ.entero("cumple_olvido"))
@@ -916,12 +951,13 @@ class Sedes(Subsistema):
         def fiesta():
             if st.fiesta >= 0 and p.dia - st.fiesta < AJ("fiesta_dias"):
                 return hablar(tr("La última fiesta fue hace poco. Dentro de unos días."))
-            fichas = p.banda_fichas()
+            fichas = miembros_nucleo() if x.get("nucleo_leal") else p.banda_fichas()
             if not p.pagar(AJ.entero("fiesta_precio") * max(1, len(fichas))):
                 return
             st.fiesta = p.dia
-            for f in fichas:
-                f["lealtad"] = min(100, int(f.get("lealtad", 50)) + AJ.entero("fiesta_lealtad"))
+            if not x.get("nucleo_leal"):
+                for f in fichas:
+                    f["lealtad"] = min(100, int(f.get("lealtad", 50)) + AJ.entero("fiesta_lealtad"))
             p.son("cumple_fiesta", cat="interfaz")
             t = AJ.frase("frases_fiesta")
             if random.random() * 100 < AJ("fiesta_policia_pct"):
@@ -943,10 +979,17 @@ class Sedes(Subsistema):
 
         def cambiar_uso():
             u = x.get("uso", "ninguno")
-            x["uso"] = USOS[(USOS.index(u) + 1) % len(USOS)] if u in USOS else USOS[0]
+            usos = ("ninguno", "escondite") if x.get("nucleo_leal") else USOS
+            x["uso"] = usos[(usos.index(u) + 1) % len(usos)] if u in usos else usos[0]
             hablar(tr("Desde hoy, esta sede es para {u}.").format(u=nombre_uso(x["uso"])))
 
+        def miembros_nucleo():
+            return [r for r in NE.vivos(p) if CV.disponible_nucleo(p, r)]
+
         def lista_txt():
+            if x.get("nucleo_leal"):
+                nombres = [r["nombre"] for r in miembros_nucleo()]
+                return tr("Núcleo leal") + ". " + (", ".join(nombres) if nombres else tr("Aún no hay miembros."))
             fichas = p.banda_fichas()
             baja = sum(1 for f in fichas if f.get("baja", 0) >= p.dia)
             det = sum(1 for f in fichas if f.get("detenido"))
@@ -956,12 +999,17 @@ class Sedes(Subsistema):
 
         def ops():
             d = self.def_tipo(x["tipo"])
-            lista = [Opcion(tr("{tipo}, en {barrio}: {pl} plazas. Aguante de la puerta: {r} de {m}. Vigilantes: {v}.").format(
+            detalle = (tr("{tipo}, en {barrio}. Núcleo sin límite de miembros. Aguante de la puerta: {r} de {m}. Vigilantes: {v}.")
+                       if x.get("nucleo_leal") else tr("{tipo}, en {barrio}: {pl} plazas. Aguante de la puerta: {r} de {m}. Vigilantes: {v}."))
+            lista = [Opcion(detalle.format(
                 tipo=str(d.get("nombre", x["tipo"])).capitalize(), barrio=self.nombre_barrio(x), pl=d.get("plazas", 0), r=x.get("resistencia", 0),
                 m=AJ.entero("resistencia_max"), v=self._vigilantes(x)),
                 ayuda=tr("Los que tienen la tarea de vigilar este barrio vigilan la sede. La puerta aguanta los asaltos cuando no estás."))]
             lista.append(Opcion(tr("Pasar lista"), lambda: hablar(lista_txt()), ayuda=tr("Reúnes a los tuyos en la sede y oyes quién está y cómo están.")))
-            lista.append(Opcion(lambda: tr("Para qué la usáis: {u}").format(u=nombre_uso(x.get("uso", "ninguno"))), cambiar_uso, callado=True, ayuda=AYUDA_USO))
+            if x.get("nucleo_leal"):
+                lista.append(Opcion(tr("Núcleo leal"), p.sis.nucleo.menu, ayuda=tr("Consulta el núcleo leal y llama a sus miembros.")))
+            uso = tr("Pulsa Intro para usar la sede como escondite o dejar de hacerlo.") if x.get("nucleo_leal") else AYUDA_USO
+            lista.append(Opcion(lambda: tr("Para qué la usáis: {u}").format(u=nombre_uso(x.get("uso", "ninguno"))), cambiar_uso, callado=True, ayuda=uso))
             lista.append(Opcion(lambda: tr("La caja de la banda: {c} euros").format(c=p.bp().get("caja", 0)), lambda: menus_banda.menu_caja(p, _M, Opcion, None), ayuda=tr("El dinero que tiene la caja de tu banda.")))
             if st.libro:
                 lista.append(Opcion(tr("El libro de la caja"), lambda: hablar(". ".join(reversed(st.libro[-10:])) + "."), ayuda=tr("Lo último que ha entrado y salido, primero lo más reciente.")))
@@ -976,15 +1024,20 @@ class Sedes(Subsistema):
                                     (lambda: self.menu_barrio(x, AJ.entero("traslado_precio"))) if not motivo else (lambda: hablar(motivo)),
                                     ayuda=tr("Eliges a cuál de tus barrios os mudáis, con la caja y el armero. La puerta nueva conserva solo parte de sus refuerzos "
                                              "y no se puede volver a trasladar hasta pasados unos días.")))
-            lista += p.sis.banda_viva.opciones_sede(hablar)            # cenar, el fútbol o una noche de discoteca juntos (issue 139)
+            if not x.get("nucleo_leal"):
+                lista += p.sis.banda_viva.opciones_sede(hablar)            # cenar, el fútbol o una noche de discoteca juntos (issue 139)
             lista.append(Opcion(tr("Dar una fiesta a los tuyos: {e} euros por cabeza").format(e=AJ.entero("fiesta_precio")), fiesta,
-                                ayuda=tr("Todos ganan lealtad. Pasan unas horas y, a veces, la música trae a la policía. Una cada semana.")))
-            for f in self.cumplen_hoy():
+                                ayuda=tr("Fiesta del núcleo. Una por semana. La música puede atraer a la policía.") if x.get("nucleo_leal")
+                                else tr("Todos ganan lealtad. Pasan unas horas y, a veces, la música trae a la policía. Una cada semana.")))
+            for f in ([] if x.get("nucleo_leal") else self.cumplen_hoy()):
                 if st.celebrado.get(str(f["id"])) != p.dia:
                     lista.append(Opcion(tr("Celebrar el cumpleaños de {n}: {e} euros").format(n=f["n"], e=AJ.entero("cumple_precio")), cumple(f), ayuda=tr("Celebras el cumpleaños de este miembro en la sede: sube su lealtad.")))
             lista.append(Opcion(tr("Volver"), lambda: app.cerrar(mm), ayuda=tr("Vuelve atrás. También sirve Escape.")))
             return lista
-        mm = Menu(app, l.nombre, ops, intro=AJ.frase("frases_entras", banda=p.j.banda_nombre or tr("tu banda"), tipo=NOMBRES_TIPO.get(x["tipo"], x["tipo"])))
+        if x.get("nucleo_leal"):
+            mm = Menu(app, self.nombre_sede(x), ops, intro=tr("Una sede de tu núcleo leal."))
+        else:
+            mm = Menu(app, l.nombre, ops, intro=AJ.frase("frases_entras", banda=p.j.banda_nombre or tr("tu banda"), tipo=NOMBRES_TIPO.get(x["tipo"], x["tipo"])))
         app.abrir(mm)
 
 

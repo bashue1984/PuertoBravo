@@ -192,7 +192,8 @@ def opciones_movil(p, Opcion_):
             p.app.decir(llevar_conocido.parar(p), True)
         ops.append(Opcion_(tr("Te lleva {n}: pedirle que pare aquí").format(n=c["nombre"]), parar,
                            ayuda=tr("Para en cuanto puede y te bajas con la F. Para otro destino o para despedirle, su ficha en Vida social.")))
-    if dormir_calle.activo(p) and p.casa_aqui() is None:
+    aire = dormir_calle.en_vuelo(p)
+    if aire or (dormir_calle.activo(p) and p.casa_aqui() is None):
         def dormir(noche):
             def f():
                 while p.app.pila and p.app.pila[-1] is not p:
@@ -210,11 +211,11 @@ def opciones_movil(p, Opcion_):
                 return
             m = Menu(p.app, tr("Dormir aquí: {sitio}").format(sitio=nombre), [
                 Opcion_(tr("Pasar la noche: unas {h} horas").format(h=int(dormir_calle.AJ("horas_noche"))), dormir(True),
-                        ayuda=tr("No descansas como en una cama, y según el sitio, el barrio, la hora y el tiempo te pueden robar, despertar la policía o calar la lluvia. Alguien amable, a veces, te deja una manta.")),
+                        ayuda=tr("Descansas sin aterrizar. En caída libre no se puede dormir.") if aire else tr("No descansas como en una cama, y según el sitio, el barrio, la hora y el tiempo te pueden robar, despertar la policía o calar la lluvia. Alguien amable, a veces, te deja una manta.")),
                 Opcion_(tr("Echar una cabezada: unas {h} horas").format(h=int(dormir_calle.AJ("horas_cabezada"))), dormir(False),
-                        ayuda=tr("Menos tiempo, los mismos riesgos.")),
+                        ayuda=tr("Descansas sin aterrizar. En caída libre no se puede dormir.") if aire else tr("Menos tiempo, los mismos riesgos.")),
                 Opcion_(tr("Mejor no"), lambda: p.app.cerrar(m))])
             p.app.abrir(m)
-        ops.append(Opcion_(tr("Dormir aquí, en la calle o en tu coche"), menu,
-                           ayuda=tr("Cuando no tienes casa o no llegas. El sitio sale de lo que tienes cerca: tu coche, un cajero, un portal, la playa o un banco de la calle.")))
+        ops.append(Opcion_(tr("Dormir en vuelo") if aire else tr("Dormir aquí, en la calle o en tu coche"), menu,
+                           ayuda=tr("Descansas sin aterrizar. En caída libre no se puede dormir.") if aire else tr("Cuando no tienes casa o no llegas. El sitio sale de lo que tienes cerca: tu coche, un cajero, un portal, la playa o un banco de la calle.")))
     return ops
