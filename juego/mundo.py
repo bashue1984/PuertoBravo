@@ -11,13 +11,16 @@ import math
 import os
 import random
 
-from . import ambito, campos_mods, categorias_lugar, choques_mods, ficha_mod, formato, policia_mapa, registro, reparto, rutas, salida_agua, tipos_lugar, venta_lugares, flota_local, catalogo_frente, comunidades_datos
+from . import ambito, campos_mods, categorias_lugar, choques_mods, ficha_mod, formato, policia_mapa, registro, rutas, salida_agua, tipos_lugar, venta_lugares, flota_local, catalogo_frente, comunidades_datos
 
 B = 90.0          # separación entre vías
 CALZADA = 6.0     # media anchura de la calzada
 ACERA = 9.0       # distancia del eje de la vía al final de la acera
 CARRIL = 3.0
 APARCA = 6.7       # distancia del eje a la que se aparca (pegado al bordillo, fuera del carril)
+
+from . import reparto  # noqa: E402  La navegación del reparto necesita la anchura de la calzada.
+
 DIRS = [(0, 1), (1, 0), (0, -1), (-1, 0)]       # norte, este, sur, oeste
 NOMBRE_DIR = [tr("norte"), tr("este"), tr("sur"), tr("oeste")]                     # solo se dicen
 CARDINAL8 = [tr("norte"), tr("noreste"), tr("este"), tr("sureste"), tr("sur"), tr("suroeste"), tr("oeste"), tr("noroeste")]

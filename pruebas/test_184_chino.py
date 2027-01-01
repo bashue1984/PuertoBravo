@@ -81,6 +81,8 @@ def _manual_servicios(ingles, chino):
     import hashlib
     revisadas = _leer("pruebas", "datos", "manual_servicios_urbanos.json")
     secciones = {
+        "nucleo-contactos-turnos": set(),
+        "vuelo-viajes-nucleo": set(),
         "festival-mundo": {"patrocinios-juegos"},
         "fauna-y-reciclaje": set(),
         "cuaderno-campo": set(),

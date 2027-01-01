@@ -42,5 +42,13 @@
   "festival-mundo": {
     "en": "d22932d9818c09435ff62c6a0a72c6fb05364bfc5c5256070dc5eb136f7aae2b",
     "zh": "a07a0216b477900042860d894eb0bfe884d80001414f0ea80af890e5b44ba575"
+  },
+  "nucleo-contactos-turnos": {
+    "en": "fa39dcc45c3dc789adaa55fe8a49ccf9f82b88713ce98cc87605a4ea9988eb5e",
+    "zh": "5a7e89fe20b475d9b01cdb220cfc9db5874b3ed3247bca8d388e0054b75e7792"
+  },
+  "vuelo-viajes-nucleo": {
+    "en": "3149ee7c26f72b6dfa0db26e01d49187073a70caf9416e862fbb57d99dd810d4",
+    "zh": "9553ee1ad59630f0a18dfdbc432353a852f5137503c91e7cc017b39c71a5cd74"
   }
 }

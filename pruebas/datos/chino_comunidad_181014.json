@@ -2952,7 +2952,7 @@
     "aviso_chino_exacto": "<p><strong>社区版说明：</strong>本中文手册涵盖官方基础内容。部分社区版专用文本尚未翻译；社区版的专用功能和按键差异请参阅<a href=\"manual_en.html\" hreflang=\"en\">英文手册</a>以及游戏文件夹中的完整英文主手册 README.md。</p>",
     "cantidad_etiquetas_oficial": 11540,
     "firma_etiquetas_oficial": "83bd8df7eabe333e7854427d65050e10f34fbf061d14688c38183424844817b6",
-    "firma_etiquetas_ingles_comunidad": "e33c3383d70bc3224f3d152f6fa7f22dbe7fb14c06a7b963a667d5eeee73ed71",
+    "firma_etiquetas_ingles_comunidad": "4fc425bd33a41712df075243617b1de730473c7392a2402e0296dfbe6bd21184",
     "ids_oficiales": [
       "entrar-en-una-banda"
     ],
