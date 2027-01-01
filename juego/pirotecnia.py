@@ -15,7 +15,7 @@ def registrar(p):
     p.armas_d[ID] = dict(
         id=ID, especial="pirotecnia", tipo="fuego", nombre=tr("Lanzador de fuegos artificiales"),
         sonido=SONIDO, ruido=3, sin_silenciador=True, cargador=4, balas=12, precio=240, precio_balas=36,
-        dano=28, alcance=35, cadencia=1.3, precision=.95, unidad=tr("cohete|cohetes"),
+        dano=28, alcance=35, cadencia=1.3, precision=.95, unidad=tr("cohete pirotécnico|cohetes pirotécnicos"),
         desc=tr("El lanzador es un arma. Para celebrar sin hacer daño elige la exhibición de fuegos artificiales."))
     p.orden_armas.append(ID)
 
