@@ -1,4 +1,4 @@
-# Puerto Bravo on Android, Preview 17
+# Puerto Bravo on Android, Preview 18
 
 This is an eight-language development preview based on the community codebase of **Puerto Bravo, Law of the Asphalt**. It runs offline, uses the community game's Python code and stores its own progress on the phone. The Windows release and its updates are independent.
 
@@ -6,13 +6,13 @@ This is an eight-language development preview based on the community codebase of
 
 Use a 64-bit ARM phone running Android 8.0 or newer. The test package also includes x86-64 for the Android emulator. It does not need a Windows installation. Use headphones at a comfortable volume for the direction cues. For self-voicing, install an offline voice for your chosen language in Android’s text-to-speech settings before playing. No screen reader or keyboard is required in this mode. TalkBack is still supported.
 
-Download [PuertoBravo-Android-preview-17.apk](https://github.com/bashue1984/PuertoBravo/releases/download/android-preview-17/PuertoBravo-Android-preview-17.apk). Look for **Puerto Bravo Preview 17** on your phone. If you have the signed GitHub Preview 2 through 16, save your story and install Preview 17 over it to keep your progress. Preview 1 remains separate. Uninstalling or clearing the app's storage removes its saves. There is no supported way to transfer saves between this preview and Windows.
+Download [PuertoBravo-Android-preview-18.apk](https://github.com/bashue1984/PuertoBravo/releases/download/android-preview-18/PuertoBravo-Android-preview-18.apk). Look for **Puerto Bravo** on your phone. If you have the signed GitHub Preview 2 through 17, save your story and install Preview 18 over it to keep your progress. Preview 1 remains separate. Uninstalling or clearing the app's storage removes its saves. There is no supported way to transfer saves between this preview and Windows.
 
-## In development after Preview 17
+## What changed in Preview 18
 
 The launcher name stays **Puerto Bravo** across updates. In **Quick actions → Speech settings** or **Options → Speech settings**, choose **Announce version at startup** if you want to hear the version. It starts off.
 
-Choose a **Speech engine** and **Speech rate** for the Main, GPS and Event channels. Rates range from 50% to 1,000%. Use a preset or adjust by one or ten percentage points. Actual speed depends on the installed engine. TalkBack keeps its own speech settings.
+Choose a **Speech engine** and **Speech rate** for the Main, GPS and Event channels. To hear navigation while another channel is speaking, assign different installed engines. Channels on one engine share its speech queue. If a secondary engine is unavailable, the game falls back to Main. Rates range from 50% to 1,000%. Use a preset or adjust by one or ten percentage points. Actual speed depends on the installed engine. TalkBack keeps its own speech settings.
 
 In the game's touch controls on foot, double-tap the middle third with three fingers to reload. Footsteps follow the walking or running rhythm, including when loading a sound takes longer than a step. During timed challenges the **World speed** action is available when the cheat is on.
 
