@@ -53,9 +53,13 @@ final class Pasos implements Runnable {
                 plazo += intervalo;
             marca = instante;
             // Un bloqueo largo del hilo nunca provoca una ráfaga al volver.
-            if (ultimo >= 0 && plazo - ultimo < Math.min(150, intervalo * 3 / 4))
-                plazo = ultimo + Math.min(150, intervalo * 3 / 4);
-            if (plazo > ahora + 100) return;
+            // Si el envío anterior llegó tarde, recuperar como mucho 15 ms
+            // por paso. No comprimir dos zancadas al desbloquearse la interfaz.
+            if (ultimo >= 0 && intervalo <= 1000 && ultimo + intervalo - plazo > 40) {
+                long separacion = Math.max(intervalo * 3 / 4, intervalo - 15);
+                plazo = Math.max(plazo, ultimo + separacion);
+            }
+            if (plazo > ahora + 115) return;
             salida.programar(this, Math.max(ahora, plazo));
         }
         salida.pedir(nombre);
@@ -64,7 +68,7 @@ final class Pasos implements Runnable {
 
     @Override public void run() {
         long ahora = salida.ahora();
-        if (ahora <= plazo + 55) {
+        if (ahora <= plazo + 85) {
             boolean cargando = false;
             for (Capa capa : capas) {
                 capa.id = salida.pedir(capa.nombre);

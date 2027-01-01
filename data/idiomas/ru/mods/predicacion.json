@@ -1,0 +1,32 @@
+{
+  "textos": {
+    "Guerra religiosa. Predicación en la calle, activada": "Религиозная война. Уличные проповеди, включены",
+    "Guerra religiosa. Predicación en la calle, desactivada": "Религиозная война. Уличные проповеди, выключены",
+    "Las dos patrullas intentan ganar adeptos incluso sin asamblea. Desactivarlo conserva las investigaciones en curso.": "Оба патруля приглашают людей в свои ряды даже без собрания. Отключение не прерывает текущих расследований.",
+    "Nuestra orden busca en la fe una guía para la ciudad. ¿Quieres predicar con nosotros?": "Наш орден верит, что вера должна указывать городу путь. Хочешь проповедовать вместе с нами?",
+    "Defendemos que la razón y la atención clínica guíen la ciudad. ¿Te unes a nuestra brigada?": "Мы считаем, что городом должны руководить здравый смысл и забота о здоровье людей. Вступишь в нашу бригаду?",
+    "{grupo}. {mensaje} Pulsa J para responder.": "{grupo}. {mensaje} Нажмите J, чтобы ответить.",
+    "Te unes a {grupo}.": "Вы вступаете в группу «{grupo}».",
+    "Dejas el grupo. Respetan tu decisión.": "Вы покидаете группу. Ваше решение уважают.",
+    "Rechazas la invitación. Respetan tu decisión.": "Вы отклоняете приглашение. Ваше решение уважают.",
+    "Escuchar su propuesta": "Выслушать предложение",
+    "Dejar el grupo. {grupo}": "Покинуть группу. {grupo}",
+    "Unirme a {grupo}": "Вступить в группу «{grupo}»",
+    "Rechazar la invitación": "Отклонить приглашение",
+    "{persona} escucha a {agente} y se une a su grupo.": "{persona} выслушивает предложение от {agente} и вступает в группу.",
+    "{persona} escucha a {agente} y declina la invitación.": "{persona} выслушивает предложение от {agente} и отклоняет приглашение.",
+    "Comunidades, creencias y política": "Сообщества, верования и политика",
+    "Asamblea y crónica local": "Собрание и местная хроника",
+    "Localizar a la patrulla. {grupo}": "Найти патруль. {grupo}",
+    "Marca en el GPS a un integrante de la patrulla. A pie, pulsa J a menos de cinco metros.": "Отмечает на навигаторе одного из участников патруля. Подойдите пешком ближе чем на пять метров и нажмите J.",
+    "Guerra religiosa, activada": "Религиозная война, включена",
+    "Guerra religiosa, desactivada": "Религиозная война, выключена",
+    "Ronda inquisitorial del Sello": "Инквизиторский патруль Печати",
+    "Ronda inquisitorial del Registro": "Инквизиторский патруль Реестра",
+    "Brigada psiquiátrica del Patronato": "Психиатрическая бригада попечительского совета",
+    "Brigada psiquiátrica del Umbral": "Психиатрическая бригада Порога",
+    "{grupo} pide hablar. Pulsa J para responder.": "{grupo}. С вами хотят поговорить. Нажмите J, чтобы ответить.",
+    "La patrulla no está disponible.": "Патруль недоступен.",
+    "Patrulla localizada. {persona}. Acércate a pie y pulsa J.": "Патруль найден. {persona}. Подойдите пешком и нажмите J."
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "Grimorio y clases de Marli": "Marlis Zauberbuch und Unterricht",
+    "Grimorio de Marli": "Marlis Zauberbuch",
+    "Puedes probar los hechizos al 0% sin el libro. Leerlo asegura un mínimo del 5% y una clase, del {n}%. Conservas el progreso más alto.": "Du kannst Zauber auch ohne Buch mit 0 % ausprobieren. Lesen bringt dich auf mindestens 5 %, eine Unterrichtsstunde auf mindestens {n} %. Höhere Werte behältst du.",
+    "Ya tienes el grimorio de Marli. Léelo aquí o en Inventario, Armas, Hechizos.": "Du hast jetzt Marlis Zauberbuch. Lies es hier oder öffne im Inventar unter Waffen den Eintrag Zaubersprüche.",
+    "Lees el grimorio. Hechizos nuevos: {n}. El dominio de cada hechizo permitido sube al menos al 5%.": "Du liest das Zauberbuch. Neue Zauber: {n}. Du beherrschst jetzt jeden erlaubten Zauber zu mindestens 5 %.",
+    "Marli te enseña {nombre}. Dominio: {n}%.": "Marli bringt dir {nombre} bei. Du beherrschst den Zauber jetzt zu {n} %.",
+    "Practicas {nombre} con una figura de luz.": "Du übst {nombre} an einer Gestalt aus Licht.",
+    "Leer el grimorio de Marli": "Marlis Zauberbuch lesen",
+    "Comprar el grimorio de Marli, {precio}": "Marlis Zauberbuch kaufen, {precio}",
+    "Aprender {nombre} con Marli, {precio}": "{nombre} bei Marli lernen, {precio}",
+    "Practicar {nombre}, {n}%": "{nombre} üben, {n} %",
+    "Gastas concentración y practicas sin herir a nadie.": "Das Üben kostet Konzentration und verletzt niemanden.",
+    "{nombre}, dominio aprendido: {n}%": "{nombre}, zu {n} % erlernt",
+    "Elige con I, Armas, o con la coma. Lanza con Espacio a pie. La concentración se recupera sola.": "Drücke I und wähle Waffen oder benutze die Kommataste. Wenn du zu Fuß unterwegs bist, zauberst du mit der Leertaste. Deine Konzentration erholt sich von selbst."
+  }
+}

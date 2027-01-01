@@ -1,0 +1,11 @@
+{
+  "textos": {
+    "Pedir una cita en persona": "邀请见面",
+    "Pide a esta persona que venga a verte para hablar cara a cara.": "请对方来和你当面交谈。",
+    "Esta persona no puede reunirse contigo ahora.": "对方现在无法与你见面。",
+    "{n} está a tu lado. Pulsa J para hablar cara a cara.": "{n} 已经来到你身边。按 J 当面交谈。",
+    "Para una cita en persona, espera a salir de prisión.": "离开监狱后即可请求当面会面。",
+    "Para una cita en persona, espera a que termine el viaje.": "请等行程结束后再请求当面会面。",
+    "Para quedar, llama a pie desde la calle o el interior de un edificio.": "要约人见面，请在街上或建筑物内步行时拨打电话。"
+  }
+}

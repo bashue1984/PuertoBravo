@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "Lanzador de fuegos artificiales": "烟花发射器",
+    "cohete pirotécnico|cohetes pirotécnicos": "枚烟花|枚烟花",
+    "El lanzador es un arma. Para celebrar sin hacer daño elige la exhibición de fuegos artificiales.": "发射器是一件武器。想安全庆祝，请选择“烟花表演”。",
+    "Un silbido sube al cielo. Estallan flores de colores y una lluvia de chispas se apaga con un crepitar.": "一声呼啸直上云霄。五彩缤纷的花朵在头顶绽开，随后一阵火星雨噼啪作响，渐渐熄灭。",
+    "Sin fuegos artificiales. Puedes comprar más en la armería.": "烟花用完了，可以去武器店购买。",
+    "Exhibición de fuegos artificiales": "烟花表演",
+    "Gasta un cohete para animarte. No ataca al objetivo ni causa daños o incendios. También funciona en modo pacifista.": "消耗一枚烟花，改善心情。表演会忽略选定的目标，不会造成伤害或引发火灾。和平主义模式下也可以使用。",
+    "Fiesta con fuegos artificiales por {precio}": "烟花派对，价格为{precio}",
+    "La fiesta incluye una exhibición sin daños. No necesitas lanzador ni munición. De noche los vecinos aún pueden quejarse.": "派对费用包含一场无害的烟花表演。无需自备发射器或弹药。夜间邻居仍有可能投诉。"
+  }
+}

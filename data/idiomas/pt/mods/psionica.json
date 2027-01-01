@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Pulso contra la persona o el vehículo seleccionado con Q, Tab o B. Daño: {n}.": "Dispara um pulso contra a pessoa ou o veículo selecionado com Q, Tab ou B e causa {n} de dano.",
+    "Absorbe hasta {n} de daño por impacto.": "Absorve até {n} de dano por impacto.",
+    "Esquiva el impacto sin contraatacar.": "Desvia do golpe sem contra-atacar.",
+    "Impactos: {n}. Protege tu selección o, sin ella, tu vehículo o a ti.": "Dura por {n} impactos. Protege o alvo escolhido. Sem um alvo, protege seu veículo ou você.",
+    "Elige un objetivo válido o espera a que termine su protección.": "Escolha um alvo válido ou espere a proteção dele acabar.",
+    "Ya la conoces. Actívala en un mapa con objetivos físicos.": "Você já conhece esta técnica. Ative-a em um mapa com alvos físicos.",
+    "Aprender {nombre}. Concentración, {n}.": "Aprender {nombre}. Custo de concentração, {n}.",
+    "Activar {nombre}. Concentración, {n}.": "Ativar {nombre}. Custo de concentração, {n}.",
+    "Aprende técnicas con concentración. Lo aprendido se conserva entre épocas.": "Use pontos de concentração para aprender técnicas. Você mantém o que aprendeu ao viajar entre épocas.",
+    "Probar {nombre}. Dominio, {grado}%. Concentración, {n}.": "Experimentar {nombre}. Domínio, {grado}%. Custo de concentração, {n}.",
+    "Probar {nombre}. Dominio, {grado}%. Energía, {n}.": "Experimentar {nombre}. Domínio, {grado}%. Custo de energia, {n}."
+  }
+}

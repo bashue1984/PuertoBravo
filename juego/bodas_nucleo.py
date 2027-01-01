@@ -3,7 +3,7 @@ import math
 import random
 
 from . import amistades, ciclo_vida as C, espiritu_estado, familia_cuidados, identidad_prision as IP
-from . import vinculos_encuentros
+from . import cita_nucleo, contactos_vivos, embarque_pasaje, invitados_nucleo, nucleo_espiritu, vinculos_encuentros
 from . import necesidades_npc, noches, nucleo_estado as NE, posesion_estado
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -112,7 +112,8 @@ def propuesta_presencial(p, nombre, origen, disponible, obtener_contacto):
         return
     pregunta = Menu(p.app, tr("{nombre} acepta la propuesta. ¿Quieres celebrar la boda?").format(nombre=nombre), [
         Opcion(tr("No, volver"), lambda: p.app.cerrar(pregunta), ayuda=tr("Conserva la relación.")),
-        Opcion(tr("Sí, acepto"), confirmar, ayuda=tr("La boda no sustituye a ningún cónyuge anterior."))])
+        Opcion(tr("Sí, acepto"), confirmar, ayuda=tr("La boda no sustituye a ningún cónyuge anterior.")),
+        invitados_nucleo.opcion(p, lambda: pregunta)])
     p.app.abrir(pregunta)
 
 
@@ -159,7 +160,35 @@ def _actor(p, miembro):
         for q in getattr(getattr(p, "_combate_interior", None), "gente", ()):
             if getattr(q, "prision_id", None) == miembro["prision_id"] and NE.identidad(p, q) == miembro.get("cuerpo"):
                 return q
-    return next((q for q in necesidades_npc.actores(p) if NE.identidad(p, q) == miembro.get("cuerpo")), None)
+    for grupo in (necesidades_npc.actores(p), embarque_pasaje.a_bordo(p)):
+        for q in grupo:
+            if NE.identidad(p, q) == miembro.get("cuerpo"):
+                return q
+
+
+def _voz(p, m):
+    """La ficha del billete sirve solo para el cuerpo que subió al transporte."""
+    f = m.get("perfil_llamada")
+    if (not isinstance(f, dict) or not f or m.get("cuerpo_llamada") != m.get("cuerpo")
+            or not isinstance(f.get("edad"), (int, float)) or not math.isfinite(f["edad"]) or f["edad"] < 18
+            or not cita_nucleo._valido(p, m) or nucleo_espiritu._filas(p, m)
+            or f.get("contacto_id") not in (None, m.get("social"))
+            or any(cita_nucleo._coincide(m, vars(a)) for a in necesidades_npc.actores(p))):
+        return None
+    return f
+
+
+def interlocutor(p, m):
+    """El teléfono no añade otro peatón al mapa ni sortea otra identidad."""
+    q = _actor(p, m)
+    if q is not None:
+        return q
+    f = _voz(p, m)
+    if f:
+        q = cita_nucleo._pasajero(p, m)
+        if q is not None:
+            q.ficha = f
+            return q
 
 
 def _guardia(p, miembro):
@@ -209,7 +238,7 @@ def _perfil(p, miembro, *, boda=True):
     else:
         perfil = dict(miembro.get("perfil_boda", {}))
     actor = _actor(p, miembro)
-    actual = getattr(actor, "ficha", None) or {}
+    actual = getattr(actor, "ficha", None) or (_voz(p, miembro) if actor is None else None) or {}
     requisitos = ("disponible", "quiere_casarse") if boda else ("disponible", "quiere_pareja")
     if _guardia(p, miembro):
         if not _libre(p, miembro, actor):
@@ -258,7 +287,8 @@ def _perfil(p, miembro, *, boda=True):
 
 def _pretendiente(p, miembro):
     """Las parejas de prisión sin contacto social conservan la vía presencial."""
-    if miembro.get("prision_id") and not miembro.get("social"):
+    if (miembro.get("prision_id") and not miembro.get("social")
+            or not contactos_vivos.disponible_nucleo(p, miembro)):
         return False
     perfil = _perfil(p, miembro)
     if not perfil or not p.me_atrae(perfil["genero"]):
@@ -266,8 +296,16 @@ def _pretendiente(p, miembro):
     pid = miembro.get("social")
     if not pid:
         q = _actor(p, miembro)
-        return bool(q and perfil.get("confianza", 0) >= 85 and perfil.get("disponible")
-                    and p._interes_mutuo(perfil) and permite(p, perfil.get("contacto_id"), q))
+        f = getattr(q, "ficha", None) if q is not None else _voz(p, miembro)
+        if not f or any(r.get("cuerpo", {}).get("id") == miembro["cuerpo"]
+                        for r in p.j.ciclo_vida.get("sociales", {}).values()):
+            return False
+        otras = otras_parejas(p, None)
+        return bool(not f.get("contacto_id") and not getattr(q, "_vida_social_id", None)
+                    and f.get("confianza", 0) >= 85 and f.get("disponible") and f.get("interes")
+                    and not f.get("solo_amigos") and not f.get("parentesco") and f.get("quiere_pareja", True)
+                    and (not otras or f.get("acepta_otras_parejas", True) and f.get("acepta_otras_bodas", True))
+                    and p._interes_mutuo(perfil) and permite(p, None, q, anfitrion=miembro["vida"]))
     r = p.j.relaciones.get(pid) or {}
     return (r.get("estado") != "ex" and not r.get("sep") and not r.get("parentesco")
             and not r.get("solo_amigos") and perfil.get("interes", True)
@@ -291,8 +329,10 @@ def _registrar(p, a, b):
     """La boda entre dos miembros no modifica al cónyuge ni la ficha del jugador."""
     if a["id"] == b["id"] or _casados(p, a, b):
         return ""
-    p.sis.nucleo.estado().setdefault("matrimonios", []).append({"a": a["id"], "b": b["id"], "dia": p.dia})
-    return tr("{a} y {b} se eligen mutuamente y celebran su boda.").format(a=a["nombre"], b=b["nombre"])
+    boda = {"a": a["id"], "b": b["id"], "dia": p.dia}
+    p.sis.nucleo.estado().setdefault("matrimonios", []).append(boda)
+    invitados = invitados_nucleo.celebrar(p, None, boda, pareja=(a["cuerpo"], b["cuerpo"]))
+    return tr("{a} y {b} se eligen mutuamente y celebran su boda.").format(a=a["nombre"], b=b["nombre"]) + invitados
 
 
 def trato_guardias(p, a, b):
@@ -405,11 +445,12 @@ def _menu_parejas(p, registro, ayuda):
     p.app.abrir(citas)
 
 
-def menu(p, *, propuesta=None, desde=None):
+def menu(p, *, propuesta=None, desde=None, llamada=None):
     j = p.j
 
     def vigente():
-        return p.app.pila and p.app.pila[-1] is registro and p.j is j and _activo(p)
+        return (p.app.pila and p.app.pila[-1] is registro and p.j is j and _activo(p)
+                and (llamada is None or llamada()))
 
     def sigue(m):
         return vigente() and NE.miembros(p).get(m["id"]) is m
@@ -418,23 +459,27 @@ def menu(p, *, propuesta=None, desde=None):
         if not sigue(m) or not _pretendiente(p, m) or p.sin_consentimiento(m["nombre"]):
             return
         pid = m.get("social")
-        anterior = j.pareja
+        anterior, cuerpo = j.pareja, m["cuerpo"]
+        presente = _actor(p, m)
         def confirmar():
             if not p.app.pila or p.app.pila[-1] is not pregunta:
                 return
             p.app.cerrar(pregunta)
-            if (not sigue(m) or anterior != j.pareja or m.get("social") != pid or not _pretendiente(p, m)
+            if (not sigue(m) or anterior != j.pareja or m["cuerpo"] != cuerpo or _actor(p, m) is not presente
+                    or m.get("social") != pid or not _pretendiente(p, m)
                     or p.sin_consentimiento(m["nombre"])):
                 return
             pareja = pid
             if not pareja:
-                actor = _actor(p, m)
+                actor = interlocutor(p, m)
                 if not actor or not p.intercambiar_numero(actor):
                     return
                 pareja = actor.ficha["contacto_id"]
                 if not p.persona_social(pareja):
                     return
                 m["social"] = pareja
+                if m.get("perfil_llamada"):
+                    m["perfil_llamada"]["contacto_id"] = pareja
             motivo = p.sep_motivo_boda(pareja)
             if motivo:
                 return p.decir(motivo, True)
@@ -442,7 +487,8 @@ def menu(p, *, propuesta=None, desde=None):
             registro.refrescar(False)
         pregunta = Menu(p.app, tr("{nombre} acepta la propuesta. ¿Quieres celebrar la boda?").format(nombre=m["nombre"]), [
             Opcion(tr("No, volver"), lambda: p.app.cerrar(pregunta), ayuda=tr("Conserva la relación.")),
-            Opcion(tr("Sí, acepto"), confirmar, ayuda=tr("La boda no sustituye a ningún cónyuge anterior."))])
+            Opcion(tr("Sí, acepto"), confirmar, ayuda=tr("La boda no sustituye a ningún cónyuge anterior.")),
+            invitados_nucleo.opcion(p, lambda: pregunta)])
         p.app.abrir(pregunta)
 
     def planes(m):

@@ -2,7 +2,7 @@
 import math
 
 from . import ciclo_vida, equipo_especial, espiritu_estado, familia_cuidados, identidad_prision as IP
-from . import bodas_nucleo, higiene_citas, noches, nucleo_estado
+from . import bodas_nucleo, higiene_citas, invitados_nucleo, noches, nucleo_estado
 from . import entrenamiento_nucleo as EN
 from .aviso_encuentro import Aviso
 from .i18n import tr
@@ -10,15 +10,11 @@ from .menus import Menu, Opcion
 
 
 def _turno(p, ident):
-    guardias = (f["id"] for f in p.datos.get("prision_prologo", ())
-                if f.get("guardia") in ("h", "m") and f.get("nombre") and not f.get("accion"))
-    return next((i % 2 for i, clave in enumerate(guardias) if clave == ident), None)
+    return IP.turno_guardia(p, ident)
 
 
 def en_servicio(p, ident):
-    """Los dos turnos se relevan a las seis de la mañana y de la tarde."""
-    turno = _turno(p, ident)
-    return turno is not None and (6 * 60 <= p.reloj % 1440 < 18 * 60) == (turno == 0)
+    return IP.guardia_de_turno(p, ident)
 
 
 def _disponible(p, escena, ident):
@@ -135,7 +131,8 @@ def _opcion_boda(p, q, ident, actual, escena=None, turno=""):
         ayuda = tr("Celebrar la boda en el módulo.") if escena else tr("Celebrar la boda aquí.")
         aviso = Menu(p.app, tr("¿Aceptas casarte con {nombre} aquí, ante el registro civil?").format(nombre=q.nombre), [
             Opcion(tr("No, volver"), lambda: p.app.cerrar(aviso), ayuda=tr("Conserva la relación.")),
-            Opcion(tr("Sí, acepto"), confirmar, ayuda=ayuda)])
+            Opcion(tr("Sí, acepto"), confirmar, ayuda=ayuda),
+            invitados_nucleo.opcion(p, lambda: aviso)])
         p.app.abrir(aviso)
 
     if escena:

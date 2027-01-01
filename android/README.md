@@ -1,4 +1,4 @@
-# Puerto Bravo on Android, Preview 18
+# Puerto Bravo on Android, Preview 19
 
 This is an eight-language development preview based on the community codebase of **Puerto Bravo, Law of the Asphalt**. It runs offline, uses the community game's Python code and stores its own progress on the phone. The Windows release and its updates are independent.
 
@@ -6,7 +6,25 @@ This is an eight-language development preview based on the community codebase of
 
 Use a 64-bit ARM phone running Android 8.0 or newer. The test package also includes x86-64 for the Android emulator. It does not need a Windows installation. Use headphones at a comfortable volume for the direction cues. For self-voicing, install an offline voice for your chosen language in Android’s text-to-speech settings before playing. No screen reader or keyboard is required in this mode. TalkBack is still supported.
 
-Download [PuertoBravo-Android-preview-18.apk](https://github.com/bashue1984/PuertoBravo/releases/download/android-preview-18/PuertoBravo-Android-preview-18.apk). Look for **Puerto Bravo** on your phone. If you have the signed GitHub Preview 2 through 17, save your story and install Preview 18 over it to keep your progress. Preview 1 remains separate. Uninstalling or clearing the app's storage removes its saves. There is no supported way to transfer saves between this preview and Windows.
+Download [PuertoBravo-Android-preview-19.apk](https://github.com/bashue1984/PuertoBravo/releases/download/android-preview-19/PuertoBravo-Android-preview-19.apk). Look for **Puerto Bravo** on your phone. If you have the signed GitHub Preview 2 through 18, save your story and install Preview 19 over it to keep your progress. Preview 1 remains separate. Uninstalling or clearing the app's storage removes its saves. There is no supported way to transfer saves between this preview and Windows.
+
+## What changed in Preview 19
+
+### Sound in the city
+
+The game combines duplicate radar, mission and location cues and limits their combined volume. Left and right still tell you where to go. Sounds that finish loading too late are dropped. These changes apply when entering the city in both new and continued games. No setting is needed.
+
+Footsteps get priority when sounds load and play. After a slow frame, the game smooths the spacing between steps. Long recordings receive fewer repeated volume changes. The full offline recording library stays in the APK.
+
+### Explore Zenith
+
+Once the people of Aurora have returned home, choose **Explore Zenith**. Start at Tide Pier, then restore radio contact through the Hanging Garden and Arch Observatory. Stop 4 in each district lets you travel to another one.
+
+Choose **Jobs in Zenith** for deliveries. With travellers enabled, choose **Talk to a nearby resident** when someone is within reach. Visit each café to hear a memory. After repairing the radio, explore the breakwater and decide where the recordings should go.
+
+### Testing
+
+The checks use simulated audio timing and game controls. We haven’t tested this version on a physical phone. If you still hear a volume spike or uneven footsteps, please include your phone model, Android version and where it happens.
 
 ## What changed in Preview 18
 

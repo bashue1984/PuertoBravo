@@ -62,17 +62,17 @@ def _acciones(s):
         ("frio", tr("Criogénesis"), None,
          tr("Inmoviliza la patrulla durante {n} turnos sin causarle daño.").format(n=r["hielo"])),
     ]
-    aprendidos = magia.aprendidos(p) if p.cfg["epoca_magia"] else ()
+    disponibles = magia.disponibles(p)
     for k, nombre, ident, detalle in opciones:
         if k in ("nova", "eco") and not _combate(p):
             continue
         if (k == "sintesis" and d.get("lote_creado")) or (k == "eco" and d.get("eco_aliado")):
             continue
         yield k, nombre, 0 if p.truco("baterias_infinitas") else r[k], detalle, None
-        if ident and p.cfg["epoca_magia"] and (ident in aprendidos or p.truco("todos_hechizos")):
+        if ident in disponibles:
             a = magia.ficha(p, ident)
             if a:
-                nivel = magia.dominio(p, ident)
+                nivel = 100 if p.truco("todos_hechizos") else magia.dominio(p, ident)
                 efecto = detalle
                 if k == "reparacion" and nivel == 100:
                     efecto = tr("Restaura toda la salud del traje.")
@@ -140,14 +140,14 @@ def abrir(s, camara=False):
         if d["energia"] < coste:
             sonidos_orbita.sonar(s.app, "rechazo")
             return s.anunciar(tr("Necesitas {n} de energía.").format(n=coste))
-        lance = magia.intento(p, ident) if ident else None
+        lance = magia.intento(p, ident, relato=True) if ident else None
         sonido, texto = _usar(s, k, r, lance)
         if not sonido:
             sonidos_orbita.sonar(s.app, "rechazo")
             return s.anunciar(texto)
         d["energia"] -= coste
         if lance:
-            texto += " " + magia.anotar(p, ident, lance)
+            texto += " " + magia.anotar(p, ident, lance, uso_real=True)
         s.app.cerrar(menu)
         s.app.son(sonido, vol=.5)
         s.leer(nombre + ". " + texto)

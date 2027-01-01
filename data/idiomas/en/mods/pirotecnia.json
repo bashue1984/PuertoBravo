@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "Lanzador de fuegos artificiales": "Fireworks launcher",
+    "cohete pirotécnico|cohetes pirotécnicos": "firework|fireworks",
+    "El lanzador es un arma. Para celebrar sin hacer daño elige la exhibición de fuegos artificiales.": "The launcher is a weapon. For a harmless celebration, choose Fireworks display.",
+    "Un silbido sube al cielo. Estallan flores de colores y una lluvia de chispas se apaga con un crepitar.": "A whistle rises into the sky. Flowers of colour burst overhead, then a shower of sparks crackles and fades.",
+    "Sin fuegos artificiales. Puedes comprar más en la armería.": "Out of fireworks. Buy more at a gun shop.",
+    "Exhibición de fuegos artificiales": "Fireworks display",
+    "Gasta un cohete para animarte. No ataca al objetivo ni causa daños o incendios. También funciona en modo pacifista.": "Use one firework to lift your mood. The display ignores your target, causes no damage and starts no fires. You can use it in pacifist mode.",
+    "Fiesta con fuegos artificiales por {precio}": "Fireworks party for {precio}",
+    "La fiesta incluye una exhibición sin daños. No necesitas lanzador ni munición. De noche los vecinos aún pueden quejarse.": "The party includes a harmless display. You need no launcher or ammunition. Neighbours may still complain at night."
+  }
+}

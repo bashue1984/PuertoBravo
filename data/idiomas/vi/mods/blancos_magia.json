@@ -1,0 +1,22 @@
+{
+  "textos": {
+    "Causa {n} de daño al objetivo a un máximo de {m} metros.": "Gây {n} sát thương cho mục tiêu cách xa tối đa {m} mét.",
+    "Elige un centro a {m} metros o menos. Inflige {n} de daño al objetivo y a enemigos visibles en un radio de {r} metros, hasta {b} en total.": "Chọn mục tiêu trong phạm vi {m} mét. Gây {n} sát thương cho mục tiêu và kẻ địch nhìn thấy được trong bán kính {r} mét quanh mục tiêu, tổng cộng tối đa {b} mục tiêu.",
+    "Restaura hasta {n} de salud al objetivo y a los aliados en un radio de {r} metros.": "Hồi tối đa {n} điểm máu cho mục tiêu và đồng minh trong bán kính {r} mét.",
+    "Restaura hasta {n} de salud al objetivo.": "Hồi tối đa {n} điểm máu cho mục tiêu.",
+    "Restaura toda la salud del objetivo.": "Hồi đầy máu cho mục tiêu.",
+    "El objetivo y los aliados del círculo recuperan toda la salud.": "Mục tiêu và đồng minh trong vòng tròn được hồi đầy máu.",
+    "Derriba al objetivo que elijas a tu alcance.": "Hạ gục mục tiêu bạn chọn trong tầm.",
+    "Alcanza al objetivo elegido y a todos los combatientes enemigos del mapa actual. Sin selección solo afecta a enemigos.": "Đánh trúng mục tiêu đã chọn và mọi chiến binh địch trên bản đồ hiện tại. Nếu không chọn mục tiêu thì chỉ đánh trúng kẻ địch.",
+    "Con Q, Tab o B puedes curar a una persona o reparar un vehículo. Sin selección te curas tú.": "Dùng Q, Tab hoặc B để chọn người cần chữa trị hoặc phương tiện cần sửa. Nếu không chọn mục tiêu, bạn sẽ tự chữa trị.",
+    "Elige una persona o un vehículo con Q, Tab o B. Con el núcleo solo entrenas.": "Dùng Q, Tab hoặc B để chọn người hoặc phương tiện. Với thành viên băng nhóm nòng cốt, bạn chỉ đấu tập.",
+    "Elige con Q, Tab o B una persona o un vehículo visible a tu alcance.": "Dùng Q, Tab hoặc B để chọn một người hoặc phương tiện mà bạn nhìn thấy trong tầm.",
+    "El objetivo ya está al máximo.": "Mục tiêu đã đầy máu.",
+    "{hechizo}. Objetivos alcanzados, {n}.": "{hechizo}. Số mục tiêu trúng đòn, {n}.",
+    "{hechizo}. Objetivos atendidos, {n}. Tu salud, {s}.": "{hechizo}. Số mục tiêu được giúp, {n}. Máu của bạn, {s}.",
+    "No hay heridas ni angustia. Los dos dibujáis figuras de luz para el público.": "Không có thương tích hay phiền muộn. Cả hai cùng vẽ những hình bằng ánh sáng cho khán giả xem.",
+    "{nombre} protesta: Mi fe no es un espectáculo.": "{nombre} phản đối. “Đức tin của tôi không phải trò biểu diễn.”",
+    "{nombre} protesta: No creo en dioses. ¡No intentes venderme milagros!": "{nombre} phản đối. “Tôi không tin vào thần thánh. Đừng cố rao bán phép màu cho tôi!”",
+    "{nombre} aplaude las luces.": "{nombre} vỗ tay khen màn trình diễn ánh sáng."
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "textos": {
+    "Guerra religiosa. Predicación en la calle, activada": "宗教战争。街头传教，已开启",
+    "Guerra religiosa. Predicación en la calle, desactivada": "宗教战争。街头传教，已关闭",
+    "Las dos patrullas intentan ganar adeptos incluso sin asamblea. Desactivarlo conserva las investigaciones en curso.": "即使没有集会，两支巡逻队也会招募成员。关闭此选项不会中断正在进行的调查。",
+    "Nuestra orden busca en la fe una guía para la ciudad. ¿Quieres predicar con nosotros?": "我们修会希望以信仰指引这座城市。你愿意和我们一起传教吗？",
+    "Defendemos que la razón y la atención clínica guíen la ciudad. ¿Te unes a nuestra brigada?": "我们主张让理性和临床医疗为城市指明方向。你愿意加入我们的队伍吗？",
+    "{grupo}. {mensaje} Pulsa J para responder.": "{grupo}。{mensaje} 按 J 回应。",
+    "Te unes a {grupo}.": "你加入了{grupo}。",
+    "Dejas el grupo. Respetan tu decisión.": "你离开了队伍。他们尊重你的决定。",
+    "Rechazas la invitación. Respetan tu decisión.": "你拒绝了邀请。他们尊重你的决定。",
+    "Escuchar su propuesta": "听听他们的提议",
+    "Dejar el grupo. {grupo}": "退出队伍。{grupo}",
+    "Unirme a {grupo}": "加入{grupo}",
+    "Rechazar la invitación": "拒绝邀请",
+    "{persona} escucha a {agente} y se une a su grupo.": "{persona}听了{agente}的提议，加入了对方的队伍。",
+    "{persona} escucha a {agente} y declina la invitación.": "{persona}听了{agente}的提议，拒绝了邀请。",
+    "Comunidades, creencias y política": "社群、信仰与政治",
+    "Asamblea y crónica local": "集会与地方纪事",
+    "Localizar a la patrulla. {grupo}": "定位巡逻队。{grupo}",
+    "Marca en el GPS a un integrante de la patrulla. A pie, pulsa J a menos de cinco metros.": "在 GPS 上标出一名巡逻队员。步行靠近到五米以内，按 J 交谈。",
+    "Guerra religiosa, activada": "宗教战争，已开启",
+    "Guerra religiosa, desactivada": "宗教战争，已关闭",
+    "Ronda inquisitorial del Sello": "印玺宗教裁判巡逻队",
+    "Ronda inquisitorial del Registro": "登记处宗教裁判巡逻队",
+    "Brigada psiquiátrica del Patronato": "理事会精神科小队",
+    "Brigada psiquiátrica del Umbral": "门槛精神科小队",
+    "{grupo} pide hablar. Pulsa J para responder.": "{grupo}想跟你谈谈。按 J 回应。",
+    "La patrulla no está disponible.": "当前无法找到巡逻队。",
+    "Patrulla localizada. {persona}. Acércate a pie y pulsa J.": "已定位巡逻队。{persona}。步行靠近并按 J。"
+  }
+}

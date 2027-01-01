@@ -566,6 +566,8 @@ class Escena:
     def guia(self):
         if self.plano is not None:
             self.p.sis.interiores_fisicos._puntos(self)
+        else:
+            self.p.decir(tr("Primero elige algo con el radar, pulsando Tabulador."), True)
 
     def paso_permitido(self, y):
         return True
@@ -575,13 +577,14 @@ class Escena:
 
     def elegir_punto(self, z):
         """Una elección en la guía tiene prioridad sobre el cursor del radar."""
-        self.paseo.detener()
+        self.cancelar_destino()
         self.destino = z
         self._radar, self._indice = [], -1
-        if (self._eleccion or {}).get("origen") == "tab" or RR.placa(self._eleccion) is not None:
+        if self._eleccion:
             self._eleccion = self.objetivo = None
 
     def cancelar_destino(self):
+        self.paseo.baliza = None
         self.paseo.detener()
         self.destino = None
 
@@ -598,6 +601,9 @@ class Escena:
                     or not self.mundo.transitable(q.x, q.y)):
                 return self.p.decir(tr("No tienes un objetivo real disponible fijado con la Q."), True)
             self.poner_pose_control(q.x, q.y, self.rumbo)
+            if self.p.j.veh is not None:
+                self.p.j.veh.x, self.p.j.veh.y = q.x, q.y
+            self.cancelar_destino()
             self.p.trucos_usar()
             self.p.son("teletransporte", cat="interfaz")
             self.p.decir(tr("Apareces en {nombre}.").format(nombre=q.nombre), True)
@@ -626,7 +632,7 @@ class Escena:
                 self.app.cerrar(self)
                 return
             if k in MM.FLECHAS:
-                if self.mundo.plano is not None and getattr(ev, "nueva_pulsacion", True):
+                if getattr(ev, "nueva_pulsacion", True):
                     AV.mover(self, .05, k)
                 return
             if k == pygame.K_F1 and self.plano is not None:
@@ -646,7 +652,7 @@ class Escena:
             return
         if k == pygame.K_F1:
             self.app.decir(tr("Las flechas mueven a pie dentro de las paredes. Q fija un objetivo; Mayúsculas Q abre las categorías con su truco local activo y, si no, incluye civiles. Espacio ataca a pie y Control desde el vehículo. I abre todas tus pertenencias; M abre el móvil y los micrófonos de esta escena; J permite conversar con las personas presentes; E conserva las reglas normales del atraco. Intro recoge un objeto cercano. El tiempo del mundo afecta a los NPC; tus armas mantienen su tiempo. Escape vuelve al edificio. La calle y sus proyectiles esperan fuera."), True)
-            self.app.decir(RR.ayuda())
+            self.app.decir(RR.ayuda() + (" " + PR.ayuda() if PR.vigente(self) else ""))
             self.app.decir(tr("Punto y coma o eñe para proponer o aceptar cosquillas a pie."))
             self.app.decir(tr("Apóstrofo para proponer una palmada de broma a pie."))
             self.app.decir(tr("H ríe y P grita a pie. Mayúsculas H conserva la rendición. En un vehículo, usa las acciones de voz de Mis vehículos."))
@@ -685,8 +691,7 @@ class Escena:
                 eleccion = getattr(p, "_seleccion_explicita", None)
                 p.tecla(ev)
                 nueva = getattr(p, "_seleccion_explicita", None)
-                if (k == pygame.K_q and self.destino and nueva is not eleccion
-                        and (p.objetivo is not None or RR.placa(nueva) is not None or self.destino.get("placa"))):
+                if k == pygame.K_q and nueva is not eleccion and (nueva or self.paseo.activo or self.paseo.baliza):
                     self.cancelar_destino()
 
     def actualizar(self, dt):
@@ -701,7 +706,7 @@ class Escena:
         vivos = p.sis.guerra_mundial.perseguidores(self)
         self._situar_perseguidores(vivos + [q for q in self.perseguidores if q.muerto])
         hacia = self.paseo.siguiente() if self.paseo.activo else None
-        if self.mundo.plano is not None and self.control.vehiculo() is not None:
+        if self.control.vehiculo() is not None:
             AV.mover(self, max(0., min(float(dt), .05)), hacia=hacia)
         tripulantes = set(getattr(p.j.veh, "pasajeros", ())) if p.j.veh else set()
         exteriores = [q for q in N.actores(p) if q not in self.gente and q not in self.visitantes and q not in tripulantes]
@@ -756,6 +761,7 @@ class Escena:
             if self.terminada:
                 return
             p.mez.situar_oyente(*p.pos(), p.frente())
+            self.paseo.sonar(dt)
         if hacia is not None:
             self.paseo.comprobar(dt)
         if mundo > 0 and not self.terminada:

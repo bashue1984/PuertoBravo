@@ -1,0 +1,8 @@
+{
+  "textos": {
+    "{mago} invoca a {alma} del Infierno. Han pactado atacar juntos.": "{mago} triệu hồi {alma} từ Địa ngục. Họ đã thỏa thuận cùng nhau tấn công.",
+    "{alma} te ataca por orden de {mago}.": "{alma} tấn công bạn theo lệnh của {mago}.",
+    "{alma} ataca a {victima} por orden de {mago}.": "{alma} tấn công {victima} theo lệnh của {mago}.",
+    "{alma} se retira al romperse la invocación.": "Phép triệu hồi kết thúc và {alma} rút lui."
+  }
+}

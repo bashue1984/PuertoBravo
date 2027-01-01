@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Invitar a subir": "Invite a passenger",
+    "Pedir que baje": "Ask a passenger to get out",
+    "Elige a alguien cercano. Los pasajeros bajan contigo al llegar.": "Choose someone nearby. Passengers get off with you when you arrive.",
+    "Con el vehículo parado, elige quién baja aquí.": "Stop the vehicle and choose who gets out here.",
+    "No hay pasajeros disponibles.": "No passengers are available.",
+    "{nombre} sube contigo.": "{nombre} boards with you.",
+    "{nombre} baja aquí.": "{nombre} gets off here.",
+    "Bajan aquí {nombres}.": "{nombres} get off here."
+  }
+}

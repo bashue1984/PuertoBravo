@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "Lanzador de fuegos artificiales": "Установка для фейерверков",
+    "cohete pirotécnico|cohetes pirotécnicos": "фейерверк|фейерверки",
+    "El lanzador es un arma. Para celebrar sin hacer daño elige la exhibición de fuegos artificiales.": "Установка — это оружие. Для безобидного праздника выберите «Праздничный салют».",
+    "Un silbido sube al cielo. Estallan flores de colores y una lluvia de chispas se apaga con un crepitar.": "Свист уносится в небо. Над головой распускаются яркие цветы, затем с треском гаснет дождь искр.",
+    "Sin fuegos artificiales. Puedes comprar más en la armería.": "Фейерверки закончились. Ещё можно купить в оружейном магазине.",
+    "Exhibición de fuegos artificiales": "Праздничный салют",
+    "Gasta un cohete para animarte. No ataca al objetivo ni causa daños o incendios. También funciona en modo pacifista.": "Один фейерверк поднимает настроение. Салют не затрагивает выбранную цель, не причиняет вреда и не вызывает пожара. Доступен и в режиме пацифиста.",
+    "Fiesta con fuegos artificiales por {precio}": "Вечеринка с фейерверками за {precio}",
+    "La fiesta incluye una exhibición sin daños. No necesitas lanzador ni munición. De noche los vecinos aún pueden quejarse.": "В стоимость входит безобидный салют. Установка и боеприпасы не нужны. Ночью соседи всё равно могут пожаловаться."
+  }
+}

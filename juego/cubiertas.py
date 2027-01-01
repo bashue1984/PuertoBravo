@@ -4,8 +4,8 @@ import weakref
 
 import pygame
 
-from . import alivio_actividades as AA, combate_interiores as CI, control_recinto as CR
-from . import movimiento_modos as MM, charla, encuentros_viaje, salvamento, trucos_tiempo, relevo_pasaje
+from . import alivio_actividades as AA, combate_interiores as CI, control_recinto as CR, paseo_recinto as PR
+from . import movimiento_modos as MM, charla, encuentros_viaje, salvamento, trucos_tiempo, relevo_pasaje, embarque_pasaje
 from .entidades import Persona
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -121,6 +121,8 @@ class Cubierta(CI.Escena):
         self.control = APlanta(self)
         self.mundo.plano = Plano(self.zonas)
         self.estado = _estado(p, vehiculo or viaje or lugar, tren)
+        if viaje is not None:
+            viaje._titular_pasaje = p.j
         self.objetos = self.estado.setdefault("objetos", [])
         self.fuegos = self.estado.setdefault("fuegos", [])
         self.explosiones = self.estado.setdefault("explosiones", [])
@@ -148,7 +150,7 @@ class Cubierta(CI.Escena):
     def _poblar(self):
         tipo = self.tipo
         reales = ocupantes(self.vehiculo)
-        self.gente = reales.copy()
+        self.gente = reales + self.estado.get("invitados", [])
         for i, q in enumerate(reales):
             self.posiciones.setdefault(q, (49. + i % 3, 44. - i // 3 % 5))
         equipo = self.estado.setdefault("equipo", {})
@@ -169,9 +171,9 @@ class Cubierta(CI.Escena):
         aire = tipo in ("avion", "carga")
         agua = tipo in ("crucero", "barco", "ferry")
         if not self.mando and not self.terminal:
-            if reales:
-                self.conductor = reales[0]
-            elif tipo != "asiento" or getattr(self.vehiculo, "ia", None) == "trafico":
+            self.conductor = next((q for q in reales if q not in getattr(self.vehiculo, "_pasaje_invitados", ())), None)
+            if (self.conductor is None and "guia" not in self.estado.get("bajados", ())
+                    and (tipo != "asiento" or getattr(self.vehiculo, "ia", None) == "trafico")):
                 self.conductor = puesto("guia", tr("Piloto") if aire else tr("Capitán") if agua else tr("Conductor"),
                                         "mando" if tipo != "asiento" else "asientos", dx=-1.)
         if tipo == "asiento":
@@ -195,8 +197,10 @@ class Cubierta(CI.Escena):
             self.identificar(musico, "Bruno", "h", 36, tr("músico"))
             self.identificar(oficial, "Inés", "m", 38, tr("primera oficial"))
         if tipo != "caravana":
-            puesto("pasaje", tr("Viajera"), "asientos", "camas" if "camas" in self.zonas else "mando", dx=1.)
-            puesto("viajero", tr("Viajero"), "asientos", "tienda" if "tienda" in self.zonas else "aseos", dx=2.)
+            if "pasaje" not in self.estado.get("bajados", ()):
+                puesto("pasaje", tr("Viajera"), "asientos", "camas" if "camas" in self.zonas else "mando", dx=1.)
+            if "viajero" not in self.estado.get("bajados", ()):
+                puesto("viajero", tr("Viajero"), "asientos", "tienda" if "tienda" in self.zonas else "aseos", dx=2.)
 
     def control_valido(self):
         v = self.vehiculo
@@ -233,6 +237,8 @@ class Cubierta(CI.Escena):
             self.vehiculo.t_choque = max(self.vehiculo.t_choque, self.p.t + 2.)
         self.estado.update(objetos=self.objetos, fuegos=self.fuegos, explosiones=self.explosiones)
         if self.vehiculo is not None and not self.mando:
+            if self.vehiculo in self.p.vehiculos and self.control.vigente() and self.p.mundo is self.control.mundo:
+                embarque_pasaje.desembarcar(self.p, self.vehiculo)
             self.p.pas_puertas(self.vehiculo, asientos=["delante_der"])
 
     def paso_pasaje(self, dt):
@@ -269,11 +275,15 @@ class Cubierta(CI.Escena):
                 self.app.cerrar(self)
             return
         if k == pygame.K_F1:
-            return self.app.decir(self.ayuda() + " " + CI.RR.ayuda(), True)
+            paseo = " " + PR.ayuda() if PR.vigente(self) else ""
+            return self.app.decir(self.ayuda() + " " + CI.RR.ayuda() + paseo, True)
         if k == pygame.K_l:
             return self.lista()
-        if k in MM.FLECHAS and self.sentado:
-            if getattr(ev, "nueva_pulsacion", True):
+        mod = getattr(ev, "mod", 0)
+        navegar = (not mod & (pygame.KMOD_CTRL | pygame.KMOD_ALT)
+                   and (k == pygame.K_u or k in (pygame.K_b, pygame.K_BACKQUOTE) and not mod & pygame.KMOD_SHIFT))
+        if self.sentado and (k in MM.FLECHAS or navegar):
+            if getattr(ev, "nueva_pulsacion", not getattr(ev, "repeat", False)):
                 self.app.decir(self.ayuda() if self.tipo == "asiento" else tr("Pulsa Intro para levantarte."), True)
             return
         if k in (pygame.K_RETURN, pygame.K_KP_ENTER):
@@ -284,26 +294,40 @@ class Cubierta(CI.Escena):
                 return self.usar(zona)
         return super().tecla(ev)
 
-    def lista(self):
+    def guia(self):
+        """U sin destino permite marcar una zona. L conserva su acceso directo."""
+        if PR.vigente(self):
+            self.lista(marcar=True)
+
+    def lista(self, *, marcar=False):
         def ir(clave):
-            if self.app.pila[-1] is not menu:
+            if not self.app.pila or self.app.pila[-1] is not menu:
                 return
             self.app.cerrar(menu)
-            if not self.control_valido() or self.app.pila[-1] is not self:
+            if not self.control_valido() or not self.app.pila or self.app.pila[-1] is not self:
                 return
             nombre, x, y = self.zonas[clave]
+            if marcar:
+                if PR.vigente(self):
+                    self.elegir_punto(next(z for z in self.mundo.plano.puntos if z["id"] == clave))
+                    self.app.decir(nombre + ". " + PR.ayuda(), True)
+                return
             self.sentado = self.tipo == "asiento"
             self.elegir_punto(None)
             self.xy, self._zona = (x, y), clave
             self.app.decir(nombre + ". " + self.descripcion(clave), True)
 
         ops = [Opcion(tr("{zona}, a {m} metros").format(zona=z[0], m=round(math.dist(self.xy, z[1:]))),
-                      lambda k=k: ir(k), ayuda=self.descripcion(k)) for k, z in self.zonas.items()]
+                      lambda k=k: ir(k), ayuda=PR.ayuda() if marcar else self.descripcion(k)) for k, z in self.zonas.items()]
+        if marcar:
+            menu = Menu(self.app, tr("Puntos del interior"), ops)
+            return self.app.abrir(menu)
         elegida = next((op for z, op in zip(self.mundo.plano.puntos, ops) if z is self.destino), None)
         if self.encargo and (k := self.encargo.zona()) in self.zonas:
             ops.insert(0, Opcion(self.encargo.aviso(), lambda: ir(k), ayuda=self.descripcion(k)))
         if not self.terminal:
             ops += relevo_pasaje.opciones(self, lambda: menu)
+            ops += embarque_pasaje.opciones(self.p, self.vehiculo, lambda: menu, self)
             ops += encuentros_viaje.opciones(self.p, self.gente, self.vehiculo, conduciendo=self.mando)
         if self.salvamento:
             ops += self.salvamento.opciones(self, lambda: menu)
@@ -338,6 +362,7 @@ class Cubierta(CI.Escena):
         if self.tipo == "cochera" and k == "camas":
             return self.app.decir(tr("Almacén"), True)
         if self.sentado or k == "asientos":
+            self.paseo.detener()
             self.sentado = not self.sentado
             return self.app.decir(tr("Te sientas.") if self.sentado else tr("Te levantas."), True)
         if k == "mando":

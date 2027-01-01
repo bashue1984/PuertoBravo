@@ -22,7 +22,7 @@ mismo archivo; las dos, en el editor. Subsistema p.sis.proteccion; lo que se gua
 import random
 
 from .ajustes import Ajustes, quien_es
-from . import progreso_protegido as PP, retransmisiones
+from . import progreso_protegido as PP, retransmisiones, traje_orbital
 from .donde_tengo import Sitio
 from .estado_proteccion import ZONAS, nueva, leer
 from .formato import euros
@@ -263,7 +263,8 @@ class Proteccion(Subsistema):
         return max(0.0, self.peso() - AJ("peso_libre")) * (AJ("peso_suave_pct") / 100.0 if modo == "suave" else 1.0)
 
     def factor_velocidad(self):
-        return max(AJ("velocidad_suelo") / 100.0, 1.0 - AJ("velocidad_kilo") / 100.0 * self.kilos_de_mas())
+        peso = max(AJ("velocidad_suelo") / 100.0, 1.0 - AJ("velocidad_kilo") / 100.0 * self.kilos_de_mas())
+        return peso * traje_orbital.paso(self.p)
 
     def factor_cansancio(self):
         return 1.0 + AJ("cansancio_kilo") / 100.0 * self.kilos_de_mas()

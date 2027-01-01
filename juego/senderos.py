@@ -14,14 +14,15 @@ def reglas(p):
     return next((r for r in p.datos.get("historica", ()) if r.get("id") == "reglas"), {})
 
 
-def permiso(p, ajuste, libre=True):
+def permiso(p, ajuste, libre=True, *, prision_adulta=False):
     j, mundo, cuerpo = p.j, p.mundo, C.cuerpo(p)
 
     def vigente():
         return (p.app.partida is p and p.j is j and p.mundo is mundo and p.cfg[ajuste]
                 and E.local(p) and E.puede_actuar(p) and not p.transicion and not posesion_estado.activa(p)
                 and C.cuerpo(p) is cuerpo and not cuerpo.get("muerto") and not cuerpo.get("pendiente")
-                and j.salud > 0 and not estado_infancia.en_curso(p)
+                and j.salud > 0 and (not estado_infancia.en_curso(p)
+                                     or prision_adulta and estado_infancia.prision_jugable(p) and C.adulto(p))
                 and (not libre or not p.jus_preso() and not getattr(p, "_combate_interior", None)))
     return vigente
 
@@ -126,6 +127,11 @@ class Senda(peregrinaciones.Camino):
                 self._parada_radar = 1 + (self._parada_radar - 1 + paso) % len(self.paradas)
             self.destino, self.guia = self._parada_radar, True
             self.app.son("menu_mover")
+            return self.app.decir(self.indicacion(self.destino), True)
+        if k == pygame.K_b and not mod & pygame.KMOD_SHIFT and self.paradas:
+            if self.destino is None:
+                return self.orientar()
+            self.guia = True
             return self.app.decir(self.indicacion(self.destino), True)
         if k == pygame.K_F1:
             return self.app.decir(self.ayuda_recorrido(), True)

@@ -1,0 +1,8 @@
+{
+  "textos": {
+    "{mago} invoca a {alma} del Infierno. Han pactado atacar juntos.": "{mago} 从地狱召唤了 {alma}。双方约定一起发动攻击。",
+    "{alma} te ataca por orden de {mago}.": "{alma} 奉 {mago} 之命攻击你。",
+    "{alma} ataca a {victima} por orden de {mago}.": "{alma} 奉 {mago} 之命攻击 {victima}。",
+    "{alma} se retira al romperse la invocación.": "召唤结束，{alma} 离开了。"
+  }
+}

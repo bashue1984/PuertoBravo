@@ -1,0 +1,11 @@
+{
+  "textos": {
+    "Pedir una cita en persona": "Предложить встретиться лично",
+    "Pide a esta persona que venga a verte para hablar cara a cara.": "Попросите этого человека прийти к вам и поговорить с глазу на глаз.",
+    "Esta persona no puede reunirse contigo ahora.": "Этот человек сейчас не может встретиться с вами.",
+    "{n} está a tu lado. Pulsa J para hablar cara a cara.": "{n} рядом с вами. Нажмите J, чтобы поговорить лично.",
+    "Para una cita en persona, espera a salir de prisión.": "О личной встрече можно попросить после выхода из тюрьмы.",
+    "Para una cita en persona, espera a que termine el viaje.": "Чтобы попросить о личной встрече, дождитесь конца поездки.",
+    "Para quedar, llama a pie desde la calle o el interior de un edificio.": "Чтобы договориться о встрече, позвоните, находясь пешком на улице или в здании."
+  }
+}

@@ -3,7 +3,7 @@ import math
 import random
 from typing import NamedTuple
 
-from . import amistad_maestra, ciclo_vida as C, espiritu_estado as E, pacifismo, reloj_epocas, senderos
+from . import amistad_maestra, ciclo_vida as C, defensas_psionicas, espiritu_estado as E, pacifismo, reloj_epocas, senderos
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -31,6 +31,11 @@ def heredar(origen, destino):
         conocidos = [i for i in IDS if i in a["hechizos"] or i in b.get("hechizos", ())]
         cuerpo["magia"] = dict(v=1, oficio=b.get("oficio", a["oficio"]), hechizos=conocidos,
                                dominio={i: max(_nivel(a, i), _nivel(b, i)) for i in conocidos})
+        if a.get("libro_marli") or b.get("libro_marli"):
+            cuerpo["magia"]["libro_marli"] = True
+        modernas = [k for k in conocidos if any(k in d.get("formulas_marli", ()) for d in (a, b))]
+        if modernas:
+            cuerpo["magia"]["formulas_marli"] = modernas
 
 
 def _nivel(d, k):
@@ -39,8 +44,37 @@ def _nivel(d, k):
     return min(100, max(0, n)) if type(n) is int else 0
 
 
+def registro(p, cuerpo):
+    datos = _practica(cuerpo)
+    if not datos:
+        oficio = "bruja" if p.cfg["mi_genero"] == "m" else "mago"
+        datos = cuerpo["magia"] = dict(v=1, oficio=oficio, hechizos=[], dominio={})
+    return datos
+
+
+def incorporar(d, k, minimo):
+    nivel = _nivel(d, k)
+    if k not in d["hechizos"]:
+        d["hechizos"].append(k)
+    if not isinstance(d.get("dominio"), dict):
+        d["dominio"] = {}
+    d["dominio"][k] = max(minimo, nivel)
+
+
+def prestado(p, k):
+    """El mero acceso a una fórmula al 0% no amplía el alcance del truco."""
+    return p.truco("todos_hechizos") and (_pasado(p) or p.truco("legado_epocas")
+            or k in _practica(p.j.comunidad.ciclo_vida.get("jugador", {})).get("formulas_marli", ()))
+
+
+def al_preparar(p, k):
+    # Una fórmula prestada que desaparece no se convierte sola en un ensayo.
+    if k in IDS:
+        p._prestamo_magia = firma(p, k) if prestado(p, k) else None
+
+
 def dominio(p, k):
-    if p.truco("todos_hechizos"):
+    if prestado(p, k):
         return 100
     return _nivel(_practica(p.j.comunidad.ciclo_vida.get("jugador", {})), k)
 
@@ -59,22 +93,22 @@ class Lance(NamedTuple):
         return max(1, valor // 2) if self.percance else valor
 
 
-def intento(p, k, deliberado=False):
-    grado = dominio(p, k)
+def intento(p, k, deliberado=False, *, relato=False):
+    grado = 100 if relato and k in IDS and p.truco("todos_hechizos") else dominio(p, k)
     if grado == 100:
         return Lance(grado, deliberado)
     return Lance(grado, grado > 0 and _AZAR.random() < grado / 400)
 
 
-def anotar(p, k, lance):
-    """Solo tras un efecto real. El préstamo no deja fórmulas ni experiencia."""
+def anotar(p, k, lance, *, uso_real=False):
+    """Un efecto real enseña la fórmula. Ni mirar el menú ni el préstamo dan experiencia."""
     grado = lance.grado
-    d = _practica(p.j.comunidad.ciclo_vida.get("jugador", {}))
-    if grado < 100 and k in d.get("hechizos", ()) and not p.truco("todos_hechizos"):
-        if not isinstance(d.get("dominio"), dict):
-            d["dominio"] = {}
+    cuerpo = p.j.comunidad.ciclo_vida.get("jugador", {})
+    d = _practica(cuerpo)
+    if grado < 100 and (k in d.get("hechizos", ()) or uso_real and k in disponibles(p)):
+        d = registro(p, cuerpo)
         grado = min(100, _nivel(d, k) + 5)
-        d["dominio"][k] = grado
+        incorporar(d, k, grado)
     aviso = tr("Dominio, {n} por ciento.").format(n=grado)
     if lance.percance:
         p.son("rechazo", cat="interfaz")
@@ -119,19 +153,19 @@ def _efecto(f, grado=100):
             return tr("Avanzas hasta {n} metros a pie o {n} pasos hacia la parada del capítulo.").format(n=n)
         texto = tr("Avanza hasta {n} metros a pie. En el mapa de un capítulo salta a la parada elegida.").format(n=n)
     elif ident == RAYO:
-        texto = tr("Fija a un enemigo con Q. Causa {n} de daño a {m} metros.").format(n=n, m=f["alcance"])
+        texto = tr("Causa {n} de daño al objetivo a un máximo de {m} metros.").format(n=n, m=f["alcance"])
     elif ident == CATACLISMO:
-        texto = tr("Fija con Q un enemigo a {m} metros. Inflige {n} de daño a un máximo de {b} enemigos visibles en un radio de {r} metros.").format(
+        texto = tr("Elige un centro a {m} metros o menos. Inflige {n} de daño al objetivo y a enemigos visibles en un radio de {r} metros, hasta {b} en total.").format(
             n=n, m=f["alcance"], b=lance.fuerza(f["maximo"]), r=f["radio"])
     elif ident == COSECHA:
         texto = tr("Crea {n} unidades de agua, materiales y piezas de vehículo para tus reservas.").format(n=n)
     elif ident == CIRCULO:
-        texto = tr("Recuperáis hasta {n} de salud tú y tus aliados en un radio de {r} metros.").format(n=n, r=f["radio"])
+        texto = tr("Restaura hasta {n} de salud al objetivo y a los aliados en un radio de {r} metros.").format(n=n, r=f["radio"])
     elif ident == GUARDIA:
         texto = tr("Invoca hasta {b} sombras de enemigos caídos a {r} metros. Durante {s} segundos defienden tu posición. Cada una inflige {n} de daño cada {t} segundos.").format(
             b=lance.fuerza(f["maximo"]), r=f["radio"], s=f["duracion"], n=n, t=f["intervalo"])
     else:
-        texto = tr("Recupera hasta {n} de salud.").format(n=n)
+        texto = tr("Restaura hasta {n} de salud al objetivo.").format(n=n)
     return texto
 
 
@@ -143,13 +177,13 @@ def ayuda(a, p=None):
         n = dominio(p, k)
         if n == 100:
             if k == SUTURA:
-                texto = tr("Recuperas toda tu salud.")
+                texto = tr("Restaura toda la salud del objetivo.")
             elif k == CIRCULO:
-                texto = tr("Tú y los aliados del círculo recuperáis toda la salud.")
+                texto = tr("El objetivo y los aliados del círculo recuperan toda la salud.")
             elif k == RAYO:
-                texto = tr("Derriba al enemigo que fijes con Q si está a tu alcance.")
+                texto = tr("Derriba al objetivo que elijas a tu alcance.")
             elif k == CATACLISMO:
-                texto = tr("Alcanza a todos los combatientes enemigos del mapa actual. No hace falta fijar un blanco.")
+                texto = tr("Alcanza al objetivo elegido y a todos los combatientes enemigos del mapa actual. Sin selección solo afecta a enemigos.")
             elif k == GUARDIA:
                 texto = tr("Las sombras de enemigos caídos protegen la zona y derriban a un enemigo por golpe.")
             extra = tr("Sin percances al usarlo normalmente. En la lista de hechizos, derecha e Intro preparan un fallo deliberado para un solo lanzamiento. Izquierda lo cancela antes de elegir.")
@@ -157,6 +191,10 @@ def ayuda(a, p=None):
             extra = tr("Cada uso válido suma cinco puntos. La potencia y el riesgo de percances crecen hasta el dominio total. Un fallo reduce la potencia y duplica la espera en la calle.")
             texto = _efecto(a, n)
         texto = tr("Dominio, {n} por ciento.").format(n=n) + " " + texto
+    if a["id"] in (SUTURA, CIRCULO):
+        texto += " " + tr("Con Q, Tab o B puedes curar a una persona o reparar un vehículo. Sin selección te curas tú.")
+    elif a["id"] in (RAYO, CATACLISMO):
+        texto += " " + tr("Elige una persona o un vehículo con Q, Tab o B. Con el núcleo solo entrenas.")
     coste_uso = tr("En la calle cuesta {n} de concentración. Espera {s} segundos entre usos.").format(
         n=a["coste"], s=a["cadencia"])
     return " ".join(filter(None, (texto, coste_uso, extra)))
@@ -171,8 +209,10 @@ def coste(p, a):
 
 
 def _libre(p):
-    return senderos.permiso(p, "epoca_magia")() and C.adulto(p) and not (
-        p.mision and p.mision.get("def", {}).get("solo_punos"))
+    sala = getattr(p, "_combate_interior", None)
+    return (senderos.permiso(p, "epoca_magia", libre=False, prision_adulta=True)() and C.adulto(p)
+            and (sala is None or defensas_psionicas.sala_vigente(p, sala))
+            and not (p.mision and p.mision.get("def", {}).get("solo_punos")))
 
 
 def _pasado(p):
@@ -189,13 +229,22 @@ def guardado(p, k):
         and (_pasado(p) or p.truco("legado_epocas")) and (k not in VIOLENTOS or not pacifismo.activo(p)))
 
 
-def aprendidos(p):
-    """El selector usa ranuras virtuales. Ninguna entrega de objetos puede crear una fórmula."""
-    d = _practica(p.j.comunidad.ciclo_vida.get("jugador", {}))
-    disponibles = IDS if p.truco("todos_hechizos") else d.get("hechizos", ())
-    if not disponibles or not E.local(p) or not _libre(p) or not (_pasado(p) or p.truco("legado_epocas")):
+def disponibles(p):
+    """En el mundo físico también se puede probar una fórmula desconocida al 0%."""
+    if not E.local(p) or not _libre(p):
         return []
-    return [k for k in IDS if k in disponibles and (k not in VIOLENTOS or not pacifismo.activo(p)) and ficha(p, k)]
+    return [k for k in IDS if (k not in VIOLENTOS or not pacifismo.activo(p)) and ficha(p, k)]
+
+
+def aprendidos(p):
+    """Estudio, práctica efectiva o préstamo. El menú no desbloquea lecciones por sí solo."""
+    d = _practica(p.j.comunidad.ciclo_vida.get("jugador", {}))
+    adquiridos = IDS if p.truco("todos_hechizos") else d.get("hechizos", ())
+    if not adquiridos:
+        return []
+    if not _pasado(p) and not p.truco("legado_epocas"):
+        adquiridos = [k for k in adquiridos if k in d.get("formulas_marli", ()) or _nivel(d, k) > 0]
+    return [k for k in disponibles(p) if k in adquiridos]
 
 
 def _sitio(p, a):
@@ -211,7 +260,7 @@ def _cerca(p, l):
 
 
 def controles():
-    return tr("Elige con I, Armas, o con la coma. Lanza con Espacio a pie en 1929. La concentración se recupera sola.")
+    return tr("Elige con I, Armas, o con la coma. Lanza con Espacio a pie. La concentración se recupera sola.")
 
 
 def guia_paso():
@@ -427,5 +476,4 @@ def opciones(p, anio=None, vigente=None, completado=None):
 
 
 def paso_en_relato(p):
-    return ((p.truco("todos_hechizos") or PASO in _practica(C.cuerpo(p)).get("hechizos", ()))
-            and _libre(p) and ficha(p, PASO))
+    return E.local(p) and _libre(p) and ficha(p, PASO)

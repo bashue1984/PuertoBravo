@@ -28,7 +28,7 @@ class Sombras(Subsistema):
         p = self.p
         if self.guardias and not self.vigente():
             self.disipar()
-        if not area.permitido(p) or magia.GUARDIA not in magia.aprendidos(p) or a != magia.ficha(p, magia.GUARDIA):
+        if not area.permitido(p) or magia.GUARDIA not in magia.disponibles(p) or a != magia.ficha(p, magia.GUARDIA):
             return 0
         usados = equipo_especial.estado(p.j).get("sombras_usadas", [])
         if not isinstance(usados, list):
@@ -51,7 +51,7 @@ class Sombras(Subsistema):
                 equipo_especial.estado(p.j)["sombras_usadas"] = usados
             self.invocados.add(q)
             self.guardias.append(dict(nombre=q.nombre, vida=a["duracion"], espera=a["intervalo"], lance=lance,
-                                      prestado=p.truco("todos_hechizos")))
+                                      prestado=magia.prestado(p, magia.GUARDIA)))
             nuevas += 1
         if nuevas:
             self.ficha, self.mundo, self.jugador, self.cuerpo = a, p.mundo, p.j, C.cuerpo(p)
@@ -60,7 +60,7 @@ class Sombras(Subsistema):
     def vigente(self):
         p = self.p
         return (p.j is self.jugador and p.mundo is self.mundo and area.permitido(p)
-                and C.cuerpo(p) is self.cuerpo and magia.GUARDIA in magia.aprendidos(p)
+                and C.cuerpo(p) is self.cuerpo and magia.GUARDIA in magia.disponibles(p)
                 and magia.ficha(p, magia.GUARDIA) == self.ficha and not p.j.veh
                 and p.sis.salud_social.puede_combatir())
 
@@ -77,7 +77,7 @@ class Sombras(Subsistema):
             if sombra["vida"] > 0 and sombra["espera"] <= 0:
                 sombra["espera"] += a["intervalo"]
                 atacan.append(sombra)
-        self.guardias[:] = [s for s in self.guardias if s["vida"] > 0 and (not s["prestado"] or p.truco("todos_hechizos"))]
+        self.guardias[:] = [s for s in self.guardias if s["vida"] > 0 and (not s["prestado"] or magia.prestado(p, magia.GUARDIA))]
         if not self.guardias:
             p.decir(tr("La guardia de las sombras se disipa."), canal="combate")
         if not atacan:

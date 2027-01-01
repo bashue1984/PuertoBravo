@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "Grimorio y clases de Marli": "Grymuar i lekcje Marli",
+    "Grimorio de Marli": "Grymuar Marli",
+    "Puedes probar los hechizos al 0% sin el libro. Leerlo asegura un mínimo del 5% y una clase, del {n}%. Conservas el progreso más alto.": "Możesz próbować zaklęć od 0% bez księgi. Lektura daje co najmniej 5% opanowania, a lekcja co najmniej {n}%. Jeśli twój poziom jest wyższy, zachowujesz go.",
+    "Ya tienes el grimorio de Marli. Léelo aquí o en Inventario, Armas, Hechizos.": "Masz już grymuar Marli. Przeczytaj go tutaj lub wybierz kolejno Ekwipunek, Bronie, Zaklęcia.",
+    "Lees el grimorio. Hechizos nuevos: {n}. El dominio de cada hechizo permitido sube al menos al 5%.": "Czytasz grymuar. Nowe zaklęcia: {n}. Każde dozwolone zaklęcie masz teraz opanowane w co najmniej 5%.",
+    "Marli te enseña {nombre}. Dominio: {n}%.": "Marli uczy cię zaklęcia {nombre}. Twój poziom opanowania wynosi teraz {n}%.",
+    "Practicas {nombre} con una figura de luz.": "Ćwiczysz zaklęcie {nombre} na postaci ze światła.",
+    "Leer el grimorio de Marli": "Przeczytaj grymuar Marli",
+    "Comprar el grimorio de Marli, {precio}": "Kup grymuar Marli, {precio}",
+    "Aprender {nombre} con Marli, {precio}": "Naucz się zaklęcia {nombre} u Marli, {precio}",
+    "Practicar {nombre}, {n}%": "Ćwicz zaklęcie {nombre}, {n}%",
+    "Gastas concentración y practicas sin herir a nadie.": "Ćwiczenie zużywa koncentrację i nikogo nie rani.",
+    "{nombre}, dominio aprendido: {n}%": "{nombre}, osiągnięty poziom opanowania {n}%",
+    "Elige con I, Armas, o con la coma. Lanza con Espacio a pie. La concentración se recupera sola.": "Naciśnij I i wybierz Bronie lub użyj klawisza przecinka. Gdy poruszasz się pieszo, naciśnij spację, aby rzucić zaklęcie. Koncentracja odnawia się sama."
+  }
+}

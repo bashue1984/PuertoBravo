@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app/src/main/python"))
-from movil_medios import Biblioteca
+from movil_medios import Biblioteca, lote_sonoro
 
 
 class Mezcla:
@@ -48,6 +48,30 @@ class AudioMovil(unittest.TestCase):
         self.mez = Mezcla(self.b)
         self.app = SimpleNamespace(mez=self.mez)
         self.pantalla = SimpleNamespace(pausa_mundo=False)
+
+    def test_picos_de_guias_en_tres_fotogramas_y_una_calle_llena(self):
+        for nombre in ("radar", "baliza_destino", "loc_mision", "mision_ok", "marcador_radar"):
+            mezcla = [[f"transeunte{i}", .4, 0, 1.] for i in range(16)]
+            for izq, der in ((.1, .1), (.2, 1.), (.3, .15)):
+                c = SimpleNamespace(nombre=nombre, bucle=False, cat="interfaz", rate_obj=1.,
+                                    gl_obj=izq, gr_obj=der)
+                self.b.enviar(self.mez, c, mezcla, None, "sonidos/por_defecto/enlace.flac")
+            mezcla.extend([["suela", .4, 0., 1., 77], ["paso", .4, 0., 1., 77]])
+            entorno = {}
+            lote = lote_sonoro(mezcla, entorno)
+            self.assertEqual(len(lote), 12)
+            self.assertEqual(lote[:2], mezcla[-2:])
+            self.assertEqual(entorno["guias"], {"2": [nombre, 1000]})
+            self.assertEqual(lote[2][1:], [.5, .8, 1.])
+            self.assertEqual(json.loads(json.dumps(lote)), lote)
+
+    def test_ambiente_no_cambia_y_las_guias_largas_comparten_margen(self):
+        pista = "sonidos/por_defecto/motor_largo.flac"
+        for nombre in ("baliza", "radar", "baliza", "pajaros"):
+            self.mez.sonar(nombre, archivo=pista, vol=.8)
+        filas = self.filas()
+        self.assertEqual(len(filas), 3)
+        self.assertEqual(sorted(f[2] for f in filas), [.25, .25, .8])
 
     def test_senales_de_meridiano_no_sustituyen_otros_efectos(self):
         self.assertEqual(self.mez.sonidos["enlace"], ["sonidos/por_defecto/enlace.flac"])

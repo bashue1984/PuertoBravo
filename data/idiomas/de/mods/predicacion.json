@@ -1,0 +1,32 @@
+{
+  "textos": {
+    "Guerra religiosa. Predicación en la calle, activada": "Religionskrieg. Straßenpredigten, an",
+    "Guerra religiosa. Predicación en la calle, desactivada": "Religionskrieg. Straßenpredigten, aus",
+    "Las dos patrullas intentan ganar adeptos incluso sin asamblea. Desactivarlo conserva las investigaciones en curso.": "Beide Patrouillen werben auch ohne Versammlung um Mitglieder. Wenn du dies ausschaltest, laufen bestehende Ermittlungen weiter.",
+    "Nuestra orden busca en la fe una guía para la ciudad. ¿Quieres predicar con nosotros?": "Unser Orden möchte, dass der Glaube unserer Stadt den Weg weist. Willst du mit uns predigen?",
+    "Defendemos que la razón y la atención clínica guíen la ciudad. ¿Te unes a nuestra brigada?": "Wir finden, dass Vernunft und medizinische Versorgung den Kurs unserer Stadt bestimmen sollten. Schließt du dich unserer Gruppe an?",
+    "{grupo}. {mensaje} Pulsa J para responder.": "{grupo}. {mensaje} Drücke J zum Antworten.",
+    "Te unes a {grupo}.": "Du schließt dich der Gruppe an. {grupo}.",
+    "Dejas el grupo. Respetan tu decisión.": "Du verlässt die Gruppe. Sie respektiert deine Entscheidung.",
+    "Rechazas la invitación. Respetan tu decisión.": "Du lehnst die Einladung ab. Die Gruppe respektiert deine Entscheidung.",
+    "Escuchar su propuesta": "Ihren Vorschlag anhören",
+    "Dejar el grupo. {grupo}": "Gruppe verlassen. {grupo}",
+    "Unirme a {grupo}": "Gruppe beitreten. {grupo}",
+    "Rechazar la invitación": "Die Einladung ablehnen",
+    "{persona} escucha a {agente} y se une a su grupo.": "{persona} hört sich an, was {agente} sagt, und tritt der Gruppe bei.",
+    "{persona} escucha a {agente} y declina la invitación.": "{persona} hört sich an, was {agente} sagt, und lehnt die Einladung ab.",
+    "Comunidades, creencias y política": "Gemeinschaften, Glauben und Politik",
+    "Asamblea y crónica local": "Versammlung und Ortschronik",
+    "Localizar a la patrulla. {grupo}": "Patrouille orten. {grupo}",
+    "Marca en el GPS a un integrante de la patrulla. A pie, pulsa J a menos de cinco metros.": "Markiert ein Mitglied der Patrouille im GPS. Geh zu Fuß auf weniger als fünf Meter heran und drücke J.",
+    "Guerra religiosa, activada": "Religionskrieg, an",
+    "Guerra religiosa, desactivada": "Religionskrieg, aus",
+    "Ronda inquisitorial del Sello": "Inquisitionspatrouille des Siegels",
+    "Ronda inquisitorial del Registro": "Inquisitionspatrouille des Registers",
+    "Brigada psiquiátrica del Patronato": "Psychiatrische Brigade des Kuratoriums",
+    "Brigada psiquiátrica del Umbral": "Psychiatrische Brigade der Schwelle",
+    "{grupo} pide hablar. Pulsa J para responder.": "{grupo} möchte mit dir sprechen. Drücke J zum Antworten.",
+    "La patrulla no está disponible.": "Die Patrouille ist nicht verfügbar.",
+    "Patrulla localizada. {persona}. Acércate a pie y pulsa J.": "Patrouille gefunden. {persona}. Geh zu Fuß näher und drücke J."
+  }
+}

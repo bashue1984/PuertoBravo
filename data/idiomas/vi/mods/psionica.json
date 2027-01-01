@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Pulso contra la persona o el vehículo seleccionado con Q, Tab o B. Daño: {n}.": "Phóng xung vào người hoặc phương tiện đã chọn bằng Q, Tab hoặc B, gây {n} sát thương.",
+    "Absorbe hasta {n} de daño por impacto.": "Hấp thụ tối đa {n} sát thương mỗi đòn.",
+    "Esquiva el impacto sin contraatacar.": "Né đòn mà không phản công.",
+    "Impactos: {n}. Protege tu selección o, sin ella, tu vehículo o a ti.": "Có hiệu lực trong {n} đòn. Bảo vệ mục tiêu đã chọn. Nếu không chọn mục tiêu, kỹ năng bảo vệ xe hoặc chính bạn.",
+    "Elige un objetivo válido o espera a que termine su protección.": "Chọn mục tiêu hợp lệ hoặc chờ hiệu ứng bảo vệ của mục tiêu kết thúc.",
+    "Ya la conoces. Actívala en un mapa con objetivos físicos.": "Bạn đã biết kỹ năng này. Hãy kích hoạt trên bản đồ có mục tiêu vật lý.",
+    "Aprender {nombre}. Concentración, {n}.": "Học {nombre}. Tiêu hao {n} điểm tập trung.",
+    "Activar {nombre}. Concentración, {n}.": "Kích hoạt {nombre}. Tiêu hao {n} điểm tập trung.",
+    "Aprende técnicas con concentración. Lo aprendido se conserva entre épocas.": "Dùng điểm tập trung để học kỹ năng. Bạn vẫn giữ các kỹ năng đã học khi du hành giữa các thời đại.",
+    "Probar {nombre}. Dominio, {grado}%. Concentración, {n}.": "Thử {nombre}. Độ thành thạo, {grado}%. Tiêu hao {n} điểm tập trung.",
+    "Probar {nombre}. Dominio, {grado}%. Energía, {n}.": "Thử {nombre}. Độ thành thạo, {grado}%. Tiêu hao {n} điểm năng lượng."
+  }
+}

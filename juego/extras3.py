@@ -3,7 +3,7 @@ from . import contenido, hacienda_local as HL, modo_banda
 from . import negocio_legalidad as NL
 from . import plantas_comerciales as PL
 from .i18n import tr
-from . import nucleo_estado as NE, nucleo_combate as NC, trucos_robo
+from . import nucleo_estado as NE, nucleo_combate as NC, trucos_robo, defensas_psionicas as DP
 import math
 import random
 
@@ -87,6 +87,8 @@ class Extras3:
             return
         j = self.j
         if not self.cfg["fuego_amigo"]:
+            return
+        if (dano := DP.absorber(self, p, dano)) <= 0:
             return
         if self.objetivo is p:
             self.objetivo = None

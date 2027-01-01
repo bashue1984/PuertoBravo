@@ -141,7 +141,15 @@ def avisar(p):
     p._revisar_ayuda_bano = ahora + 2.
     if p.app.pila[-1] not in (p, getattr(p, "_combate_interior", None)):
         return
-    filas = peticiones(p, solo_cerca=True)
+    filas = []
+    for r in peticiones(p, solo_cerca=True):
+        if CC.en_silencio(p, r.persona):
+            # No atribuirle una petición verbal. Conserva los avisos de otras necesidades.
+            otros = tuple(m for m in r.motivos if m[0] not in ("grito", "fragmentos", "estres", "apoyo"))
+            if not otros:
+                continue
+            r = r._replace(motivos=otros)
+        filas.append(r)
     antes, desde = getattr(p, "_aviso_ayuda_bano", (set(), -60.))
     actuales = {r.clave() for r in filas}
     if not filas:
@@ -181,20 +189,27 @@ def opcion(p, vigente):
             if not actual():
                 return
             previas = {r.clave(): r.motivos for r in elegidas}
-            nombres, atendidas = [], set()
+            nombres, atendidas, respuestas = [], set(), []
             for r in peticiones(p, solo_cerca=True):
                 if r.clave() not in previas:
                     continue
-                hechas = AC.atender(p, r, previas[r.clave()])
+                ofrecidas = previas[r.clave()]
+                if CC.en_silencio(p, r.persona):
+                    if (any(k in ("grito", "fragmentos") for k, _ in ofrecidas)
+                            and (respuesta := CC.ofrecer(p, r.persona))):
+                        respuestas.append(respuesta)
+                    if r.persona.crisis_cotidiana.get("preferencia") != "apoyo":
+                        ofrecidas = tuple(m for m in ofrecidas if m[0] not in ("grito", "fragmentos", "estres", "apoyo"))
+                hechas = AC.atender(p, r, ofrecidas)
                 if hechas:
                     nombres.append(r.nombre)
                     atendidas.update(hechas)
             menu.refrescar(False)
             padre.refrescar(False)
-            if not nombres:
-                return p.decir(tr("La petición ya no está activa."), True)
-            p.son("cisterna" if atendidas == {"ganas_bano"} else "mision_ok", cat="interfaz", vol=.5)
-            p.decir(AC.resultado(nombres, atendidas), True)
+            if nombres:
+                p.son("cisterna" if atendidas == {"ganas_bano"} else "mision_ok", cat="interfaz", vol=.5)
+                respuestas.append(AC.resultado(nombres, atendidas))
+            p.decir(" ".join(respuestas) or tr("La petición ya no está activa."), True)
 
         def marcar(r):
             if not actual() or s or sitio:
@@ -228,8 +243,11 @@ def opcion(p, vigente):
             for r in todas:
                 if r.cerca:
                     texto = tr("{n}, {motivos}, a {m} metros").format(n=r.nombre, motivos=AC.texto(r.motivos), m=r.metros)
+                    if CC.en_silencio(p, r.persona) and not r.persona.crisis_cotidiana.get("ofrecido"):
+                        texto += ". " + tr("No ha pedido ayuda. Puedes ofrecérsela.")
                     ops.append(Opcion(texto, lambda r=r: atender([r]), ayuda=ayuda))
-                    if CC.tipo(p, r.persona) and not r.persona.crisis_cotidiana.get("acompanada"):
+                    if (CC.tipo(p, r.persona) and not CC.en_silencio(p, r.persona)
+                            and not r.persona.crisis_cotidiana.get("acompanada")):
                         ops.append(Opcion(tr("Rezar las oraciones de la Estrella por {n}").format(n=r.nombre),
                                           lambda r=r, caso=r.persona.crisis_cotidiana: rezar(r, caso)))
                 elif s:

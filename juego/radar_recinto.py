@@ -66,7 +66,7 @@ def recorrer(s, delta):
 def objetivo(s):
     """J distingue un punto o una selección caducada de no haber elegido nada."""
     p = s.p
-    if (getattr(p, "_seleccion_explicita", None) or {}).get("origen") != "tab":
+    if (getattr(p, "_seleccion_explicita", None) or {}).get("origen") not in ("tab", "b"):
         return False, None
     q = seleccion_robo.obtener_seleccion(p)
     if (not isinstance(q, Persona) or q not in p.personas or getattr(q, "desaparecido", False)
@@ -96,3 +96,39 @@ def comprobar_placa(s, o):
         p.radar_lista = [f for f in p.radar_lista if f[3] is not o]
         p.radar_idx = -1
     return False
+
+
+def posicion(s, o):
+    """Posición en la sala, incluso fuera de contexto cuando el actor tiene coordenadas de calle."""
+    if isinstance(o, Persona):
+        if (o in s.gente or o in s.visitantes or o in s.perseguidores) and not (
+                o is s.control.host or o.muerto or getattr(o, "desaparecido", False)
+                or traje_sigilo_estado.activo(s.p, o)):
+            return (o.x, o.y) if s._contexto is not None else s.posiciones.get(o)
+    elif isinstance(o, Objeto):
+        if o in s.objetos and not getattr(o, "recogido", False):
+            return o.x, o.y
+    elif isinstance(o, dict) and any(o is z for z in getattr(s.mundo.plano, "puntos", ())):
+        return o["x"], o["y"]
+
+
+def marcar(s):
+    """B señala la selección actual sin programar un desvío en el GPS de la calle."""
+    p = s.p
+    with s.contexto():
+        o = seleccion_robo.obtener_seleccion(p)
+        if o is None and not s._eleccion:
+            o = s.destino
+        xy = posicion(s, o)
+        if xy is None:
+            return p.decir(tr("Primero elige algo con el radar, pulsando Tabulador."), True)
+        if isinstance(o, dict):
+            s.destino = o
+            nombre = tr(o["nombre"])
+        else:
+            nombre = _persona(o) if isinstance(o, Persona) else o.nombre
+        if o is not s.destino or any(f[3] is o for f in p.radar_lista):
+            seleccion_robo.anotar(p, o, "b")
+        s.paseo.baliza, s.paseo.intervalo = o, 0.
+        p.app.son("menu_ok")
+        p.decir(p.situar(*xy, nombre), True)

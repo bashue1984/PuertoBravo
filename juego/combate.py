@@ -6,7 +6,7 @@ from . import traje_sigilo_estado as TS
 from .antichauvinismo import ataque
 from .menus import Menu, Opcion
 from . import armas_epocas, aspersores, equitacion, implementos_montados, magia, magia_combate, pacifismo
-from . import limpieza_combate, maquinas_limpieza
+from . import limpieza_combate, maquinas_limpieza, defensas_psionicas as DP, traje_orbital
 from . import proteccion_jugador as PJ, continuacion_vida, espiritu, posesion_estado as PE, inventario_npc as IN, control_actor as CA
 from .i18n import tr
 from . import ediciones_frente, puesto_fijo, retransmisiones
@@ -18,8 +18,7 @@ import random
 import pygame
 
 from . import caos, combate_sin_armas, infancia_pertenencias, custodia_prision
-from . import gente as G
-from . import mundo as M
+from . import gente as G, mundo as M
 from . import necesidades_npc as NN, nucleo_estado as NE, nucleo_combate as NC
 from . import ventanillas, seleccion_robo
 from . import policia_mapa as PM, policia_personal as PP, expulsion_vehiculos as EV
@@ -31,13 +30,11 @@ UMBRAL = [1, 4, 8, 13, 20]
 PATRULLAS = {1: 1, 2: 1, 3: 2, 4: 3, 5: 4}
 RITMO_PATRULLAS = {1: 9.0, 2: 7.0, 3: 6.0, 4: 5.0, 5: 4.0}
 
-
 RIVAL_CAE = (tr("cae a la lona."), tr("se va al suelo y no se levanta."), tr("besa la lona."), tr("se desploma: fuera de combate."), tr("dobla las rodillas y cae."))
 
 def _num(x):
     """Un número como se dice en el idioma del juego: 0,4 en español y 0.4 en inglés; 35 y no 35.0 (issue 121, B8e1)."""
     return f"{float(x):.2f}".rstrip("0").rstrip(".").replace(".", decimal())
-
 
 def _grado(valor, tramos, ultimo):
     return next((nombre for tope, nombre in tramos if valor < tope), ultimo)
@@ -121,8 +118,6 @@ def ayuda_arma(a):
     """La descripción del arma y, detrás, su ficha."""
     return " ".join(t for t in (str(a.get("desc", "")).strip(), ficha_arma(a)) if t)
 
-
-
 def unidad(a, n):
     """«bala», «granada», «cóctel»...: lo dicen los datos de cada arma («unidad»: singular|plural)."""
     sing, _, plur = str(a.get("unidad") or (tr("pulverización|pulverizaciones") if a.get("tipo") == "defensa" else "bala|balas")).partition("|")
@@ -177,11 +172,11 @@ class Combate:
             self.decir(tr("En un combate del gimnasio solo valen los puños."), True)
             return
         if isinstance(idx, str):
-            if idx in magia.IDS and idx not in magia.aprendidos(self):
+            if idx in magia.IDS and idx not in magia.disponibles(self):
                 return
             j.arma = idx
         elif idx is None:
-            mias = [a for a in self.orden_armas if a in j.armas] + magia.aprendidos(self) + maquinas_limpieza.productos(self)
+            mias = [a for a in self.orden_armas if a in j.armas] + magia.disponibles(self) + maquinas_limpieza.productos(self)
             j.arma = mias[(mias.index(j.arma) + paso) % len(mias)] if j.arma in mias else "punos"
         else:
             if idx >= len(self.orden_armas):
@@ -191,6 +186,7 @@ class Combate:
                 self.decir(tr('No tienes {nombre}.').format(nombre=(self.armas_d[ident]['nombre'])), True)
                 return
             j.arma = ident
+        magia.al_preparar(self, j.arma)
         a = self.arma()
         self.son("amartillar", vol=0.4, cat="interfaz")
         t = a["nombre"]
@@ -229,7 +225,7 @@ class Combate:
                 return self.decir(nombre + ". " + puesto_fijo.estado(self), True)
             return self.decir(tr('Guardas {nombre}. Vas sin armas: nadie ve que vas armad[o|a]. El {tecla} la vuelve a sacar.').format(nombre=nombre, tecla=self.tecla_enfundar_txt()), True)
         guardada = getattr(j, "arma_guardada", "") or ""
-        if (guardada in j.armas or guardada in magia.aprendidos(self) or guardada in maquinas_limpieza.productos(self)) and guardada != "punos":
+        if (guardada in j.armas or guardada in magia.disponibles(self) or guardada in maquinas_limpieza.productos(self)) and guardada != "punos":
             if self.mision and self.mision["def"].get("solo_punos") and not self.truco_gimnasio():
                 self.app.son("error")
                 return self.decir(tr("En un combate del gimnasio solo valen los puños."), True)
@@ -826,7 +822,8 @@ class Combate:
         if not directo and not letal:
             dano = self.sis.proteccion.casco_enemigo(p, dano, atropello)
         dano = self.truco_golpe(p, dano, atropello, crecimiento_aplicado, letal=letal)
-        dano = NE.limitar_dano(self, p, dano, autor_nucleo)
+        if (dano := DP.absorber(self, p, NE.limitar_dano(self, p, dano, autor_nucleo))) <= 0:
+            return
         if not directo and self.se_rinde_con(p, dano):
             trucos_robo.antes_de_dano(self, p, dano)
             return
@@ -947,13 +944,13 @@ class Combate:
         if infancia_activa(self) or espiritu.en_espiritu(self):
             return
         j = self.j
-        if trucos_contacto.protegido(self, j):
-            return
-        if self.transicion or dano <= 0 or self.cfg["invulnerable"] or self.truco("invencible"):
+        if trucos_contacto.protegido(self, j) or self.transicion or dano <= 0 or self.cfg["invulnerable"] or self.truco("invencible"):
             return
         dano *= self.dificultad() * (1 - 0.02 * self.nivel("resistencia")) * self.mod_dano() * (1 - self.sis.habilidades.extra("golpes"))
         if getattr(self, "cubierto", None):
             dano *= 0.3                                          # a cubierto te llega mucho menos
+        if (dano := DP.absorber(self, j, traje_orbital.absorber(self, dano))) <= 0:
+            return
         antes = j.salud
         zona = self.sis.heridas.zona_golpe(origen)
         dano = self.sis.proteccion.parar(dano, zona)
@@ -1011,6 +1008,8 @@ class Combate:
         antes = v.salud / v.salud_max
         if v is self.j.veh:                                      # el tuyo aguanta más en fácil y en normal: de un par de golpes no arde
             dano *= {"facil": 0.5, "normal": 0.75}.get(self.cfg["dificultad"], 1.0)
+        if dano > 0 and (dano := DP.absorber(self, v, dano)) <= 0:
+            return
         v.salud -= dano
         if equitacion.tipo(v):
             if v.salud <= 0:
@@ -1590,6 +1589,8 @@ class Combate:
                 self.marcar_agresor(p)
             if not equipo_especial.vision(self,p,j) or equipo_especial.turno_npc(self,p,dt):
                 continue
+            if entorno and d < 26:
+                self.sis.hechiceros_npc.considerar(p, dt)
             if j.veh and d < 3. and EV.jugador(self, p, dt):
                 return
             a = IN.arma(self, p)

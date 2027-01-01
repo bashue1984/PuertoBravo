@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Pulso contra la persona o el vehículo seleccionado con Q, Tab o B. Daño: {n}.": "用脉冲攻击通过 Q、Tab 或 B 选中的人或车辆，造成 {n} 点伤害。",
+    "Absorbe hasta {n} de daño por impacto.": "每次受到攻击时最多吸收 {n} 点伤害。",
+    "Esquiva el impacto sin contraatacar.": "闪避攻击，不会反击。",
+    "Impactos: {n}. Protege tu selección o, sin ella, tu vehículo o a ti.": "可抵挡 {n} 次攻击。保护选中的目标。未选择目标时，保护你的车辆或你自己。",
+    "Elige un objetivo válido o espera a que termine su protección.": "请选择有效目标，或等目标的保护效果结束。",
+    "Ya la conoces. Actívala en un mapa con objetivos físicos.": "你已学会这项技巧。请在有实体目标的地图上使用。",
+    "Aprender {nombre}. Concentración, {n}.": "学习{nombre}。消耗 {n} 点专注值。",
+    "Activar {nombre}. Concentración, {n}.": "激活{nombre}。消耗 {n} 点专注值。",
+    "Aprende técnicas con concentración. Lo aprendido se conserva entre épocas.": "消耗专注值学习技巧。穿越时代后仍会保留已学会的技巧。",
+    "Probar {nombre}. Dominio, {grado}%. Concentración, {n}.": "尝试{nombre}。熟练度 {grado}%。消耗 {n} 点专注值。",
+    "Probar {nombre}. Dominio, {grado}%. Energía, {n}.": "尝试{nombre}。熟练度 {grado}%。消耗 {n} 点能量。"
+  }
+}

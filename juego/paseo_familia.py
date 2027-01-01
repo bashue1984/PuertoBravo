@@ -3,7 +3,7 @@ import math
 
 import pygame
 
-from . import ciclo_vida as C, familia_origen as F, infancia_salud as salud, mundo as M
+from . import ciclo_vida as C, familia_cuidados, familia_origen as F, infancia_salud as salud, mundo as M
 from . import movimiento_modos as MM
 from .i18n import tr
 
@@ -74,7 +74,7 @@ class Paseo:
             return self.consulta()
         if self.s.avanzar(15) and self.vigente():
             salud.anotar(self.p, "visita", l.nombre)
-            self.r["bienestar"] = min(100., self.r.get("bienestar", 50.) + 1)
+            familia_cuidados.mejorar_bienestar(self.r, 1.)
             self.app.decir(tr("{nombre} visita {lugar} durante quince minutos.").format(
                 nombre=self.nombre, lugar=l.nombre), True)
 

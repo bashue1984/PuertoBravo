@@ -55,16 +55,24 @@ public final class Sonido {
     private final SoundPool sonidos;
     private final Canales largos;
     private final Motores motores;
+    private final Guias guias;
+    private final Map<String, String> guiaPendiente = new HashMap<>();
+    private final LinkedHashMap<String, Boolean> pisadas = new LinkedHashMap<>();
     private final Pasos pasos = new Pasos(new Pasos.Salida() {
         public long ahora() { return SystemClock.uptimeMillis(); }
         public void programar(Runnable r, long cuando) { principal.postAtTime(r, cuando); }
         public void cancelar(Runnable r) { principal.removeCallbacks(r); }
         public Integer pedir(String nombre) {
-            if (!originales.containsKey(nombre) && pedidos.size() >= MAX_CARGAS) return null;
+            // Conservar las últimas parejas de suela y suelo aunque la calle
+            // esté llena de vehículos. No aumentar el límite de memoria.
+            pisadas.remove(nombre);
+            pisadas.put(nombre, true);
+            if (pisadas.size() > 6) pisadas.remove(pisadas.keySet().iterator().next());
+            if (!originales.containsKey(nombre) && pedidos.size() >= MAX_CARGAS + 2) return null;
             return pedirOriginal(nombre);
         }
         public int tocar(int id, float volumen, float balance, float tono) {
-            return reproducir(id, volumen, balance, tono);
+            return reproducir(id, volumen, balance, tono, 3);
         }
         public void parar(int flujo) { sonidos.stop(flujo); }
     });
@@ -135,6 +143,9 @@ public final class Sonido {
         ++portadaActual;
         paisaje = null;
         if (!cerrado) {
+            pendientes.clear();
+            guiaPendiente.clear();
+            guias.detener();
             motores.detener();
             pasos.detener();
             largos.detener();
@@ -160,6 +171,13 @@ public final class Sonido {
                 .setUsage(AudioAttributes.USAGE_GAME)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
             .build();
+        guias = new Guias(new Guias.Salida() {
+            public int tocar(int id, float izq, float der, float tono) {
+                return sonidos.play(id, izq, der, 2, 0, tono);
+            }
+            public void ajustar(int flujo, float izq, float der) { sonidos.setVolume(flujo, izq, der); }
+            public void parar(int flujo) { sonidos.stop(flujo); }
+        });
         motores = new Motores(new Motores.Salida() {
             public Integer pedir(String nombre) { return pedirOriginal(nombre); }
             public int iniciar(int muestra, float izq, float der, float tono) {
@@ -252,7 +270,7 @@ public final class Sonido {
             if (originales.size() > MAX_ORIGINALES) {
                 for (java.util.Iterator<Map.Entry<String, Integer>> i = originales.entrySet().iterator(); i.hasNext();) {
                     Map.Entry<String, Integer> antiguo = i.next();
-                    if (motores.ocupado(antiguo.getKey())) continue;
+                    if (motores.ocupado(antiguo.getKey()) || pisadas.containsKey(antiguo.getKey())) continue;
                     if (antiguo.getValue() != 0) sonidos.unload(antiguo.getValue());
                     i.remove();
                     break;
@@ -269,7 +287,7 @@ public final class Sonido {
     private Integer pedirOriginal(String clave) {
         Integer id = originales.get(clave);
         if (id == null && !pedidos.contains(clave)) {
-            if (pedidos.size() >= MAX_CARGAS) return 0;
+            if (pedidos.size() >= MAX_CARGAS + (pisadas.containsKey(clave) ? 2 : 0)) return 0;
             pedidos.add(clave);
             generador.execute(() -> cargarOriginal(clave));
         }
@@ -277,10 +295,10 @@ public final class Sonido {
     }
 
     public void efecto(String nombre, float volumen, float balance, float velocidad) {
-        efecto(nombre, volumen, balance, velocidad, -1);
+        efecto(nombre, volumen, balance, velocidad, -1, null);
     }
 
-    void efecto(String nombre, float volumen, float balance, float velocidad, long instantePaso) {
+    void efecto(String nombre, float volumen, float balance, float velocidad, long instantePaso, JSONArray guia) {
         if (cerrado || pausa || nombre == null || volumen <= 0 || !Float.isFinite(volumen)
                 || !Float.isFinite(balance) || !Float.isFinite(velocidad)) return;
         Integer id;
@@ -304,24 +322,45 @@ public final class Sonido {
             id = muestras.get(nombre);
             if (id == null && !java.util.Arrays.asList(NOMBRES).contains(nombre)) return;
         }
+        if (guia != null) {
+            final String aviso = guia.optString(0);
+            final String muestraActual = nombre;
+            final long ms = guia.optLong(1, 400);
+            String antigua = guiaPendiente.remove(aviso);
+            if (antigua != null) pendientes.remove(antigua);
+            if (id == null) {
+                long cuando = SystemClock.uptimeMillis();
+                guiaPendiente.put(aviso, nombre);
+                pendientes.put(nombre, muestra -> {
+                    long ahora = SystemClock.uptimeMillis();
+                    if (muestraActual.equals(guiaPendiente.get(aviso))) {
+                        guiaPendiente.remove(aviso);
+                        if (ahora - cuando <= 90) guias.tocar(ahora, aviso, ms, muestra, volumen, balance, velocidad);
+                    }
+                });
+            } else if (id != 0) {
+                guias.tocar(SystemClock.uptimeMillis(), aviso, ms, id, volumen, balance, velocidad);
+            }
+            return;
+        }
         if (id == null) {
             // Los efectos ordinarios sólo conservan la última petición de cada sonido.
             long cuando = SystemClock.elapsedRealtime();
             pendientes.put(nombre, muestra -> {
                 if (SystemClock.elapsedRealtime() - cuando < 300)
-                    reproducir(muestra, volumen, balance, velocidad);
+                    reproducir(muestra, volumen, balance, velocidad, 1);
             });
         } else if (id != 0) {
-            reproducir(id, volumen, balance, velocidad);
+            reproducir(id, volumen, balance, velocidad, 1);
         }
     }
 
-    private int reproducir(int id, float volumen, float balance, float velocidad) {
+    private int reproducir(int id, float volumen, float balance, float velocidad, int prioridad) {
         double angulo = (1 + Math.max(-1, Math.min(1, balance))) * Math.PI / 4;
         float nivel = Math.min(1, volumen);
         float izquierda = nivel * (float) Math.cos(angulo);
         float derecha = nivel * (float) Math.sin(angulo);
-        int canal = sonidos.play(id, izquierda, derecha, 1, 0, Math.max(0.5f, Math.min(2, velocidad)));
+        int canal = sonidos.play(id, izquierda, derecha, prioridad, 0, Math.max(0.5f, Math.min(2, velocidad)));
         if (canal != 0 && !escuchaCorta) {
             escuchaCorta = true;
             Log.i(TAG, "SoundPool playback started");

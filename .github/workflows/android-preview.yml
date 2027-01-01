@@ -49,11 +49,11 @@ jobs:
           python android/preparar.py
           python -S android/tests/puente_ci.py
           python -S android/tests/idiomas_ci.py
-      - name: Check live gestures and speech
+      - name: Check gestures, speech, footsteps and directional cues
         run: |
           javac -encoding UTF-8 -sourcepath android/app/src/main/java -d "$RUNNER_TEMP/mobile-tests" android/tests/Prueba*.java
-          for test in PruebaCombateTactil PruebaLocucion PruebaMotores PruebaHistorial PruebaPasos; do
-            java -cp "$RUNNER_TEMP/mobile-tests" "org.puertobravo.mobile.$test"
+          for test in PruebaCombateTactil PruebaLocucion PruebaMotores PruebaHistorial PruebaPasos PruebaGuias; do
+            java -ea -cp "$RUNNER_TEMP/mobile-tests" "org.puertobravo.mobile.$test"
           done
       - name: Compile preview for 64-bit phones and emulator
         working-directory: android

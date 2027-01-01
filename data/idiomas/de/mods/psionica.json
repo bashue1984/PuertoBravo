@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Pulso contra la persona o el vehículo seleccionado con Q, Tab o B. Daño: {n}.": "Der Impuls trifft die mit Q, Tab oder B gewählte Person oder das gewählte Fahrzeug und verursacht {n} Schaden.",
+    "Absorbe hasta {n} de daño por impacto.": "Fängt pro Treffer bis zu {n} Schadenspunkte ab.",
+    "Esquiva el impacto sin contraatacar.": "Weicht dem Treffer ohne Gegenangriff aus.",
+    "Impactos: {n}. Protege tu selección o, sin ella, tu vehículo o a ti.": "Gilt für {n} Treffer. Schützt das gewählte Ziel. Ohne Auswahl schützt es dein Fahrzeug oder dich.",
+    "Elige un objetivo válido o espera a que termine su protección.": "Wähle ein gültiges Ziel oder warte, bis sein Schutz endet.",
+    "Ya la conoces. Actívala en un mapa con objetivos físicos.": "Du kennst diese Technik bereits. Aktiviere sie auf einer Karte mit physischen Zielen.",
+    "Aprender {nombre}. Concentración, {n}.": "{nombre} lernen. Konzentrationskosten, {n}.",
+    "Activar {nombre}. Concentración, {n}.": "{nombre} aktivieren. Konzentrationskosten, {n}.",
+    "Aprende técnicas con concentración. Lo aprendido se conserva entre épocas.": "Lerne Techniken mit Konzentration. Auch bei einem Epochenwechsel behältst du sie.",
+    "Probar {nombre}. Dominio, {grado}%. Concentración, {n}.": "{nombre} ausprobieren. Beherrschung, {grado} %. Konzentrationskosten, {n}.",
+    "Probar {nombre}. Dominio, {grado}%. Energía, {n}.": "{nombre} ausprobieren. Beherrschung, {grado} %. Energiekosten, {n}."
+  }
+}

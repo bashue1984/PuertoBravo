@@ -4,6 +4,7 @@ from time import monotonic
 from movil_entrada import CODIGO, pulsacion
 from movil_idioma import t
 from movil_motor import crear
+from movil_medios import lote_sonoro
 
 
 _MAX_FILAS = 20
@@ -409,14 +410,19 @@ class Original:
         if m.p.truco("teletransporte_u"):
             yield "backquote", "Teleport to target"
         yield "c", "Where am I?"
-        if m.p.cfg["viajeros_epocas"] and (orbita or m.viajeros):
+        viajeros = m.p.cfg["viajeros_epocas"] and (m.tripulacion.personal if orbita else m.viajeros)
+        if viajeros:
             yield "j", "Locate travellers"
         if m.p.cfg["prisiones_epocas"] and (frente or orbita or m.prision) and not getattr(m, "sin_prision", False):
             yield "p", "Visit prison"
         if orbita:
-            from juego import laboratorio_orbital, poderes_orbita
+            from juego import cenit, laboratorio_orbital, poderes_orbita
             yield "i", "Orbital powers"
-            if laboratorio_orbital.activo(m):
+            if isinstance(m, cenit.Distrito):
+                if viajeros:
+                    yield "h", "Talk to a nearby resident"
+                yield "o", "Jobs in Zenith"
+            elif laboratorio_orbital.activo(m):
                 yield "x", "Orbital laboratory"
             yield "period", "Wait one turn"
             if m.patrulla:
@@ -606,10 +612,7 @@ class Original:
                 # voces, el aviso de llegada y los peatones se oyen completos.
                 self.sonidos[:] = [fila for fila in self.sonidos if len(fila) < 5]
         mensajes = a.voz.registro
-        # En calles concurridas, reservar sitio al suelo y la suela del jugador.
-        if len(self.sonidos) > 12:
-            self.sonidos.sort(key=lambda fila: len(fila) < 5)
-        sonidos = self.sonidos[:12]
+        sonidos = lote_sonoro(self.sonidos, entorno)
         self.sonidos.clear()
         en_vehiculo = self._en_vehiculo(m)
         conduciendo = self._conduciendo(m)

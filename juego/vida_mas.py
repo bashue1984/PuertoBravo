@@ -32,7 +32,7 @@ from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
 from .formato import euros
-from . import cafeina, cruces, enfermedades_cronicas as EC
+from . import cafeina, cruces, enfermedades_cronicas as EC, pirotecnia
 
 AJ = Ajustes("vida_mas", {
     "sueno_casa": 1.0, "sueno_hotel": 0.95, "sueno_coche": 0.5, "sueno_calle": 0.3, "sueno_carcel": 0.55, "sueno_animo": 6,
@@ -425,6 +425,7 @@ class VidaMas(Subsistema):
                            ayuda=tr("Sube mucho el ánimo. De noche, los vecinos pueden quejarse.")),
                     Opcion(tr("Salir a la terraza"), decir(self.terraza), ayuda=tr("Media hora de aire.")),
                     ]
+            out += pirotecnia.fiesta(p, l, self.fiesta, euros(AJ.entero("fiesta_precio")))
         return out
 
     def opciones_movil(self, Opcion_):

@@ -107,14 +107,17 @@ final class Canales {
         }
 
         void ajustar(JSONArray a) {
-            izq = (float)a.optDouble(2, 0.);
-            der = (float)a.optDouble(3, 0.);
+            float izquierda = (float)a.optDouble(2, 0.);
+            float derecha = (float)a.optDouble(3, 0.);
+            boolean volumen = izquierda != izq || derecha != der;
+            izq = izquierda;
+            der = derecha;
             float nueva = (float)Math.max(.5, Math.min(2., a.optDouble(4, 1.)));
             boolean cambio = Math.abs(nueva - velocidad) >= .015;
             if (cambio) velocidad = nueva;
             if (listo && lector != null) {
                 try {
-                    lector.setVolume(izq, der);
+                    if (volumen) lector.setVolume(izq, der);
                     if (cambio) tono();
                 } catch (RuntimeException e) { fallo(); }
             }

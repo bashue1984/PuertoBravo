@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "Grimorio y clases de Marli": "Гримуар и уроки Марли",
+    "Grimorio de Marli": "Гримуар Марли",
+    "Puedes probar los hechizos al 0% sin el libro. Leerlo asegura un mínimo del 5% y una clase, del {n}%. Conservas el progreso más alto.": "Заклинания можно пробовать с 0 % даже без книги. Чтение даёт не менее 5 % владения, а урок — не менее {n} %. Если уровень уже выше, он сохраняется.",
+    "Ya tienes el grimorio de Marli. Léelo aquí o en Inventario, Armas, Hechizos.": "Теперь у вас есть гримуар Марли. Прочитайте его здесь или выберите по порядку «Инвентарь», «Оружие», «Заклинания».",
+    "Lees el grimorio. Hechizos nuevos: {n}. El dominio de cada hechizo permitido sube al menos al 5%.": "Вы читаете гримуар. Новых заклинаний: {n}. Теперь вы владеете каждым разрешённым заклинанием как минимум на 5 %.",
+    "Marli te enseña {nombre}. Dominio: {n}%.": "Марли обучает вас заклинанию «{nombre}». Теперь вы владеете им на {n} %.",
+    "Practicas {nombre} con una figura de luz.": "Вы тренируетесь применять «{nombre}» на фигуре из света.",
+    "Leer el grimorio de Marli": "Прочитать гримуар Марли",
+    "Comprar el grimorio de Marli, {precio}": "Купить гримуар Марли, {precio}",
+    "Aprender {nombre} con Marli, {precio}": "Изучить «{nombre}» у Марли, {precio}",
+    "Practicar {nombre}, {n}%": "Тренировать «{nombre}», {n} %",
+    "Gastas concentración y practicas sin herir a nadie.": "Тренировка расходует концентрацию и никого не ранит.",
+    "{nombre}, dominio aprendido: {n}%": "«{nombre}», достигнутый уровень владения {n} %",
+    "Elige con I, Armas, o con la coma. Lanza con Espacio a pie. La concentración se recupera sola.": "Нажмите I и выберите «Оружие» или нажмите клавишу запятой. Чтобы применить заклинание, передвигаясь пешком, нажмите пробел. Концентрация восстанавливается сама."
+  }
+}

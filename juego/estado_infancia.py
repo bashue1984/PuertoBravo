@@ -27,3 +27,11 @@ def prision(p):
 def en_curso(p):
     """El prólogo adulto también mantiene el calendario vital, sin bloquear controles."""
     return activa(p) or prision(p)
+
+
+def prision_jugable(p):
+    """Solo el recorrido de la condena vigente, sin saltos de tiempo ni menús caducados."""
+    s = getattr(p, "_combate_interior", None)
+    return bool(prision(p) and getattr(s, "prologo", False) and getattr(s, "ingreso", None) is not None
+                and not p.j.infancia.datos.get("prision_rapida")
+                and p.app.pila and s.vigente_en(p.app.pila[-1]))

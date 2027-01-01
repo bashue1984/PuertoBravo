@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Invitar a subir": "Пригласить пассажира",
+    "Pedir que baje": "Попросить выйти",
+    "Elige a alguien cercano. Los pasajeros bajan contigo al llegar.": "Выбери кого-нибудь поблизости. В пункте назначения пассажиры выйдут вместе с тобой.",
+    "Con el vehículo parado, elige quién baja aquí.": "Останови транспорт и выбери, кто выйдет здесь.",
+    "No hay pasajeros disponibles.": "Нет доступных пассажиров.",
+    "{nombre} sube contigo.": "{nombre} садится вместе с тобой.",
+    "{nombre} baja aquí.": "{nombre} выходит здесь.",
+    "Bajan aquí {nombres}.": "{nombres} выходят здесь."
+  }
+}

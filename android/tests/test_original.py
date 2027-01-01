@@ -965,6 +965,54 @@ class Historia(unittest.TestCase):
         self.ir("atras")
         self.assertIs(s, p.app.pila[-1])
 
+    def test_cenit_y_rompeolas_sin_teclado(self):
+        from juego import alianza_alienigena as AA, cenit, hogar_aurora as H, rompeolas
+        from original import CODIGO
+
+        p = self._calle()
+        for nombre in ("epoca_orbita", "hogar_aurora", "tecnologia_orbital", "viajeros_epocas", "prisiones_epocas"):
+            p.cfg[nombre] = True
+        AA.estado(p, crear=True)["aurora"] = dict(aterrizaje=True, repatriacion=True, distritos=list(H.DISTRITOS))
+        self.elegir("Phone")
+        self._buscar_en_paginas("Life in other eras")
+        self._buscar_en_paginas("Explore Zenith")
+        ciudad = p.app.pila[-1]
+        self.assertIsInstance(ciudad, cenit.Distrito)
+
+        def teclas():
+            return dict(self.vista["opciones"])
+
+        self.assertNotIn("tecla:x", teclas())
+        self.assertNotIn("tecla:p", teclas())
+        self.elegir("Locate travellers")
+        self.elegir("Talk to a nearby resident")
+        self.assertIs(p.app.pila[-1], ciudad)
+        self.elegir("Jobs in Zenith")
+        self.assertEqual(self.vista["titulo"], "Jobs in Zenith")
+        self.ir("atras")
+        self.assertIs(p.app.pila[-1], ciudad)
+        p.cfg["viajeros_epocas"] = False
+        self.ir("inicio")
+        self.assertFalse({"tecla:j", "tecla:h"} & teclas().keys())
+        self.assertIn("tecla:o", teclas())
+        p.cfg["viajeros_epocas"] = True
+        flechas = {CODIGO[k]: k for k in ("left", "right", "up", "down")}
+        for destino in ("Travel to Hanging Garden", "Travel to Arch Observatory", "Explore the Breakwater"):
+            for parada in (1, 4):
+                for k in ciudad.camino(parada):
+                    self.ir("tecla:" + flechas[k])
+                self.assertEqual(ciudad.pos, ciudad.puntos[parada])
+                self.elegir("Interact")
+            self.elegir(destino)
+        archivo = p.app.pila[-1]
+        self.assertIsInstance(archivo, rompeolas.Archivo)
+        self.assertFalse({"tecla:j", "tecla:p", "tecla:o", "tecla:h"} & teclas().keys())
+        self.assertTrue({"tecla:q", "tecla:space", "tecla:t", "tecla:i", "tecla:x"} <= teclas().keys())
+        self.elegir("Negotiate a truce")
+        self.assertFalse(archivo.patrulla)
+        self.elegir("Orbital laboratory")
+        self.assertIsNot(p.app.pila[-1], archivo)
+
     def test_armas_y_sustancias_comparten_una_sola_reserva(self):
         p = self._calle()
         from juego import estado_redes as ER

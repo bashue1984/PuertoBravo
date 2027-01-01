@@ -7,9 +7,11 @@ from . import reacciones_derrota, trucos_armas as A, trucos_contacto
 from .entidades import Persona
 
 
-def permitido(p):
+def permitido(p, *, prision_adulta=False):
     return (E.local(p) and not p.transicion and not E.en_espiritu(p) and not posesion_estado.activa(p)
-            and not estado_infancia.en_curso(p) and C.adulto(p) and not pacifismo.activo(p)
+            and (not estado_infancia.en_curso(p)
+                 or prision_adulta and estado_infancia.prision_jugable(p) and p.mundo is p._combate_interior.mundo)
+            and C.adulto(p) and not pacifismo.activo(p)
             and p.j.salud > 0 and not p.rendido and not equipo_especial.incapacitado(p, p.j)
             and not (p.mision and p.mision.get("def", {}).get("solo_punos")))
 

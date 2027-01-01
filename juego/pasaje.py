@@ -151,12 +151,14 @@ def terminal(p, l, menu, *, ferry=False):
     ampliar_menu(menu, "terminal_transporte", opciones)
 
 
-def opciones_mando(p):
+def opciones_mando(p, menu=None):
     v = p.j.veh
     if v is None or not habilitado(p):
         return []
     tipo = perfil(p, v)
     opciones = escenas().encuentros_viaje.opciones(p, ocupantes(v), v, conduciendo=not p.chofer_conduce())
+    if tipo and menu:
+        opciones += escenas().embarque_pasaje.opciones(p, v, menu)
     if tipo in (None, "asiento"):
         return opciones
 

@@ -2,7 +2,7 @@
 from . import impactos_urbanos as IU
 from .i18n import tr
 from . import karma_vidas
-from . import consumibles, equitacion, pasaje, barcos_calle, vehiculo_nucleo
+from . import consumibles, equitacion, pasaje, barcos_calle, vehiculo_nucleo, embarque_pasaje
 from . import puesto_fijo, retransmisiones, pacifismo, implementos_montados
 from . import espiritu_estado as espiritu
 import math
@@ -37,7 +37,7 @@ from . import delitos_peatones
 from . import realismo_npc as RN
 from . import vigilancia_bugs
 from . import trucos_obstaculos
-from . import atascos
+from . import atascos, gruas_npc
 from . import i18n
 
 
@@ -73,8 +73,6 @@ def texto_estilo_piloto(estilo):
     if estilo == "temerario":
         return tr("Piloto temerario: a toda la velocidad del vehículo, sin parar en los semáforos y sin frenar por el que va delante. Choca a menudo.")
     return tr("Piloto normal: velocidad de ciudad, y para en los semáforos.")
-
-
 
 _ajustes_motor = fisica_conduccion.ajustes_motor
 
@@ -579,6 +577,7 @@ class Conduccion:
             return
         if espiritu.observador(self):
             return
+        gruas_npc.soltar(self, v)
         if (getattr(self, "heli", None) or {}).get("veh") is v:
             v.conversion_reference = "helicoptero_policia"
         if not cedido:
@@ -792,6 +791,7 @@ class Conduccion:
         v = j.veh
         if not v:
             return
+        gruas_npc.soltar(self, v)
         soltar = implementos_montados.enganchado(self)
         puesto_fijo.limpiar(self)
         j.veh = None
@@ -823,6 +823,7 @@ class Conduccion:
         if not self.mundo.transitable(j.x, j.y):
             j.x, j.y = self.mundo.punto_libre(v.x, v.y)
         j.rumbo = v.rumbo
+        embarque_pasaje.desembarcar(self, v)
         self.libre_temp = False
         if self.trabajo and self.trabajo.get("veh") is v:
             self.terminar_trabajo(tr("Dejas el vehículo de trabajo: se acaba el servicio.") + (tr(" La carga se queda sin entregar. Para volver a empezar, sube al camión y pulsa J.") if self.trabajo.get("tipo") == "camion" else ""))
@@ -1211,7 +1212,7 @@ class Conduccion:
     # --------------------------------------------------------- conducir
     def conducir(self, dt):
         dt = movimiento_modos.tiempo(self, dt)
-        if dt <= 0:
+        if dt <= 0 or getattr(self.j.veh, "remolcado_por", None):
             return
         j = self.j
         v = j.veh
@@ -1704,7 +1705,7 @@ class Conduccion:
                 if v.t_alarma <= 0:
                     v.alarma.parar()
                     v.alarma = None
-            if v is j.veh or vehiculo_actor.controlado(self, v):
+            if v is j.veh or vehiculo_actor.controlado(self, v) or getattr(v, "remolcado_por", None):
                 continue
             if self.sis.vuelos_npc.paso(v, dt):
                 continue

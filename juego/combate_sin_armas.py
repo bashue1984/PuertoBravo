@@ -1,6 +1,7 @@
 """Puños y patadas como estilos del mismo ataque sin armas."""
 import math
 
+from . import traje_orbital
 from .i18n import tr
 from .menus import Menu, Opcion
 from .trucos_armas import local
@@ -47,8 +48,10 @@ def _factor(perfil, clave):
 
 def arma(p, base):
     """Superpone el perfil físico conservando punos como identidad nativa desarmada."""
-    if base.get("id") != "punos" or estilo(p.j) != "patadas":
+    if base.get("id") != "punos":
         return base
+    if estilo(p.j) != "patadas":
+        return traje_orbital.punos(p, base)
     if not local(p) or _solo_punos(p):
         return base
     perfil = _perfil(p, "patadas")

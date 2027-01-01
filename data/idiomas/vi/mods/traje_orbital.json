@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Biónica y traje de potencia": "Công nghệ mô phỏng sinh học và bộ giáp trợ lực",
+    "Ponerte el traje de potencia": "Mặc bộ giáp trợ lực",
+    "Quitarte el traje de potencia": "Cởi bộ giáp trợ lực",
+    "Traje de potencia equipado.": "Đã mặc bộ giáp trợ lực.",
+    "Traje de potencia retirado.": "Đã cởi bộ giáp trợ lực.",
+    "El traje absorbe {n} de daño por golpe. Los implantes solo funcionan con el traje puesto.": "Bộ giáp hấp thụ {n} điểm sát thương mỗi đòn. Các bộ phận cấy ghép chỉ hoạt động khi bạn mặc giáp.",
+    "Andas y corres un {n}% más rápido.": "Bạn đi bộ và chạy nhanh hơn {n}%.",
+    "Daño adicional con los puños, {n}.": "Sát thương tăng thêm khi đấm, {n}.",
+    "Activar implante, {nombre}": "Bật bộ phận cấy ghép, {nombre}",
+    "Desactivar implante, {nombre}": "Tắt bộ phận cấy ghép, {nombre}",
+    "Implante desactivado, {nombre}.": "Đã tắt bộ phận cấy ghép, {nombre}."
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Invitar a subir": "Zaproś pasażera",
+    "Pedir que baje": "Poproś o wysiadkę",
+    "Elige a alguien cercano. Los pasajeros bajan contigo al llegar.": "Wybierz kogoś w pobliżu. Pasażerowie wysiądą razem z tobą na miejscu.",
+    "Con el vehículo parado, elige quién baja aquí.": "Zatrzymaj pojazd i wybierz, kto ma tu wysiąść.",
+    "No hay pasajeros disponibles.": "Brak dostępnych pasażerów.",
+    "{nombre} sube contigo.": "{nombre} wsiada z tobą.",
+    "{nombre} baja aquí.": "{nombre} tutaj wysiada.",
+    "Bajan aquí {nombres}.": "{nombres} tutaj wysiadają."
+  }
+}

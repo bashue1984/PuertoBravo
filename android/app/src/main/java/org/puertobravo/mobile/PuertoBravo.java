@@ -848,12 +848,14 @@ public final class PuertoBravo extends Activity {
         if(activo && !panel){
             if(v.has("efecto"))sonido.efecto(v.optString("efecto"),.86f,(float)v.optDouble("balance",0),1);
             JSONArray sonidos=v.optJSONArray("sonidos");
+            JSONObject guias=v.optJSONObject("guias");
             if(clave.startsWith("barrido:") || clave.equals("norte") || clave.equals("sur"))
                 Log.d("PuertoBravo","Game menu effects "+(sonidos==null?0:sonidos.length()));
             if(sonidos!=null)for(int j=0;j<sonidos.length();j++){
                 JSONArray a=sonidos.optJSONArray(j);
                 if(a!=null)sonido.efecto("pb/"+a.optString(0),(float)a.optDouble(1,1),
-                    (float)a.optDouble(2,0),(float)a.optDouble(3,1),a.optLong(4,-1));
+                    (float)a.optDouble(2,0),(float)a.optDouble(3,1),a.optLong(4,-1),
+                    guias==null?null:guias.optJSONArray(Integer.toString(j)));
             }
         }
         String t=v.optString("titulo",pantalla), texto=v.optString("texto","");

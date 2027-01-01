@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "Grimorio y clases de Marli": "Grimório e aulas de Marli",
+    "Grimorio de Marli": "Grimório de Marli",
+    "Puedes probar los hechizos al 0% sin el libro. Leerlo asegura un mínimo del 5% y una clase, del {n}%. Conservas el progreso más alto.": "Podes experimentar feitiços a 0% sem o livro. A leitura garante pelo menos 5% e uma aula garante pelo menos {n}%. Se já atingiste um valor superior, manténs esse valor.",
+    "Ya tienes el grimorio de Marli. Léelo aquí o en Inventario, Armas, Hechizos.": "Já tens o grimório de Marli. Podes lê-lo aqui ou em Inventário, Armas, Feitiços.",
+    "Lees el grimorio. Hechizos nuevos: {n}. El dominio de cada hechizo permitido sube al menos al 5%.": "Lês o grimório. Novos feitiços: {n}. Agora dominas cada feitiço permitido a pelo menos 5%.",
+    "Marli te enseña {nombre}. Dominio: {n}%.": "Marli ensina-te {nombre}. Agora dominas o feitiço a {n}%.",
+    "Practicas {nombre} con una figura de luz.": "Praticas {nombre} com uma figura de luz.",
+    "Leer el grimorio de Marli": "Ler o grimório de Marli",
+    "Comprar el grimorio de Marli, {precio}": "Comprar o grimório de Marli, {precio}",
+    "Aprender {nombre} con Marli, {precio}": "Aprender {nombre} com Marli, {precio}",
+    "Practicar {nombre}, {n}%": "Praticar {nombre}, {n}%",
+    "Gastas concentración y practicas sin herir a nadie.": "Praticar consome concentração sem magoar ninguém.",
+    "{nombre}, dominio aprendido: {n}%": "{nombre}, domínio alcançado de {n}%",
+    "Elige con I, Armas, o con la coma. Lanza con Espacio a pie. La concentración se recupera sola.": "Prime I e escolhe Armas ou usa a tecla da vírgula. Quando estiveres a pé, prime Espaço para lançar o feitiço. A concentração recupera sozinha."
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "textos": {
+    "Causa {n} de daño al objetivo a un máximo de {m} metros.": "Fügt dem Ziel in bis zu {m} Metern Entfernung {n} Schaden zu.",
+    "Elige un centro a {m} metros o menos. Inflige {n} de daño al objetivo y a enemigos visibles en un radio de {r} metros, hasta {b} en total.": "Wähle ein Ziel in bis zu {m} Metern Entfernung. Es und sichtbare Feinde im Umkreis von {r} Metern erleiden je {n} Schaden. Insgesamt werden höchstens {b} Ziele getroffen.",
+    "Restaura hasta {n} de salud al objetivo y a los aliados en un radio de {r} metros.": "Stellt beim Ziel und bei Verbündeten im Umkreis von {r} Metern bis zu {n} Lebenspunkte wieder her.",
+    "Restaura hasta {n} de salud al objetivo.": "Stellt beim Ziel bis zu {n} Lebenspunkte wieder her.",
+    "Restaura toda la salud del objetivo.": "Stellt alle Lebenspunkte des Ziels wieder her.",
+    "El objetivo y los aliados del círculo recuperan toda la salud.": "Das Ziel und die Verbündeten im Kreis erhalten alle Lebenspunkte zurück.",
+    "Derriba al objetivo que elijas a tu alcance.": "Streckt das gewählte Ziel in Reichweite nieder.",
+    "Alcanza al objetivo elegido y a todos los combatientes enemigos del mapa actual. Sin selección solo afecta a enemigos.": "Trifft das gewählte Ziel und alle feindlichen Kämpfer auf dieser Karte. Ohne Auswahl werden nur Feinde getroffen.",
+    "Con Q, Tab o B puedes curar a una persona o reparar un vehículo. Sin selección te curas tú.": "Wähle mit Q, Tab oder B eine Person zum Heilen oder ein Fahrzeug zum Reparieren. Ohne Auswahl heilst du dich selbst.",
+    "Elige una persona o un vehículo con Q, Tab o B. Con el núcleo solo entrenas.": "Wähle mit Q, Tab oder B eine Person oder ein Fahrzeug. Mit Mitgliedern der Kerngruppe trainierst du nur.",
+    "Elige con Q, Tab o B una persona o un vehículo visible a tu alcance.": "Wähle mit Q, Tab oder B eine sichtbare Person oder ein sichtbares Fahrzeug in Reichweite.",
+    "El objetivo ya está al máximo.": "Das Ziel hat bereits alle Lebenspunkte.",
+    "{hechizo}. Objetivos alcanzados, {n}.": "{hechizo}. Getroffene Ziele, {n}.",
+    "{hechizo}. Objetivos atendidos, {n}. Tu salud, {s}.": "{hechizo}. Versorgte Ziele, {n}. Deine Gesundheit, {s}.",
+    "No hay heridas ni angustia. Los dos dibujáis figuras de luz para el público.": "Es gibt keine Verletzungen oder Sorgen. Ihr zeichnet gemeinsam Lichtfiguren für das Publikum.",
+    "{nombre} protesta: Mi fe no es un espectáculo.": "{nombre} protestiert. „Mein Glaube ist kein Schauspiel.“",
+    "{nombre} protesta: No creo en dioses. ¡No intentes venderme milagros!": "{nombre} protestiert. „Ich glaube nicht an Götter. Versuch nicht, mir Wunder zu verkaufen!“",
+    "{nombre} aplaude las luces.": "{nombre} applaudiert den Lichtfiguren."
+  }
+}

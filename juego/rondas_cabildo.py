@@ -1,5 +1,5 @@
 """Patrullas humanas de dos facciones ficticias. La creencia y el diagnóstico no eligen bando."""
-from . import cabildos as C, choques_cabildo, epocas, seguimiento_remoto, tiempo_juntos
+from . import cabildos as C, choques_cabildo, epocas, predicacion, seguimiento_remoto, tiempo_juntos
 from . import conflictos_barrios as CB, espiritu_estado, equipo_especial, pacifismo, traje_sigilo_estado
 from .charla import AL_LADO_HABLAR
 from .entidades import Persona
@@ -68,6 +68,9 @@ def _libre(p, q):
 
 
 def _disponible(p, d):
+    if d.get("predicacion"):
+        return (d["mapa"] == p.mundo.id and predicacion.permitida(p)
+                and not C.consultar(p).get("activa"))
     return (d.get("activa") and CB.permitido(p) and not espiritu_estado.en_espiritu(p)
             and not p.interior and not getattr(p, "_combate_interior", None)
             and p.mundo.id == d["mapa"] and getattr(p.mundo, "tipo", None) not in ("mar", "aire"))
@@ -92,6 +95,7 @@ class Rondas:
         self.equipos = {}
         self.ruta = ()
         self.avisos = set()
+        self.predica = predicacion.Predica()
         self.calle = None
 
     def retirar(self, tipo=None):
@@ -114,18 +118,25 @@ class Rondas:
             self.avisos.discard(k)
         if tipo is None:
             self.caso = None
+            self.avisos.clear()
+            self.predica = predicacion.Predica()
             self.calle = None
             self.ruta = ()
 
     def _poblar(self, era, d):
         if self.caso is not d:
             self.retirar()
-            l = _zona(self.p, era, d)
-            if not l:
-                return
             m = self.p.mundo
-            puntos = [m.punto_libre(l.x + dx, l.y + dy) for dx, dy in
-                      ((-8, 0), (-5, -2), (8, 0), (5, 2), (0, -8), (0, 8))]
+            if d.get("predicacion"):
+                x, y = self.p.pos()
+                offsets = ((-18, 0), (-15, -3), (18, 0), (15, 3), (0, -12), (0, 12))
+            else:
+                l = _zona(self.p, era, d)
+                if not l:
+                    return
+                x, y = l.x, l.y
+                offsets = ((-8, 0), (-5, -2), (8, 0), (5, 2), (0, -8), (0, 8))
+            puntos = [m.punto_libre(x + dx, y + dy) for dx, dy in offsets]
             self.ruta = tuple(dict.fromkeys((x, y) for x, y in puntos if m.transitable(x, y)))
             if not self.ruta:
                 return
@@ -169,6 +180,14 @@ class Rondas:
         self._bajas()
         self.retirar()
 
+    def exterior(self, d):
+        """El turno de calle no crea expedientes, plazos, guerras ni noticias municipales."""
+        if d.get("activa") or not predicacion.permitida(self.p):
+            return d
+        if (self.caso or {}).get("predicacion") and self.caso["mapa"] == self.p.mundo.id:
+            return self.caso
+        return dict(predicacion=True, mapa=self.p.mundo.id, revision=0, tregua=False, rondas={})
+
     def paso(self, d, era, dt):
         p = self.p
         if not _disponible(p, d):
@@ -182,6 +201,7 @@ class Rondas:
         libres = tuple(q for grupo in self.equipos.values() for q in grupo if _activo(p, q))
         tregua = d["tregua"] or pacifismo.activo(p)
         ocupados = choques_cabildo.paso(p, d, libres, dt)
+        self.predica.paso(p, self.equipos, dt, {q for q in libres if q not in ocupados and _libre(p, q)})
         for tipo, grupo in self.equipos.items():
             r = _registro(d, tipo)
             antes = r["busca"]
@@ -196,10 +216,15 @@ class Rondas:
                 if visible and cerca < AL_LADO_HABLAR:
                     if tipo not in self.avisos:
                         self.avisos.add(tipo)
-                        p.decir(tr("{grupo} pide hablar. Pulsa J para responder.").format(grupo=titulo(tipo, era)))
+                        grupo = titulo(tipo, era)
+                        if predicacion.activa(p) and predicacion.afiliacion(p, p.j) != tipo:
+                            p.decir(predicacion.invitacion(grupo, tipo))
+                        else:
+                            p.decir(tr("{grupo} pide hablar. Pulsa J para responder.").format(grupo=grupo))
                     continue
-                if visible and r["busca"] > 0:
-                    destino, vel = p.pos(), 3.8
+                invitar = d.get("predicacion") and not q.ronda_numero and tipo not in self.avisos
+                if visible and (r["busca"] > 0 or invitar):
+                    destino, vel = p.pos(), 3.8 if r["busca"] > 0 else 1.6
                 else:
                     if q.dist(*self.ruta[q.ronda_punto]) < 1.5:
                         q.ronda_punto = (q.ronda_punto + 1) % len(self.ruta)
@@ -248,7 +273,7 @@ class Rondas:
 
     def hablar(self, q):
         p = self.p
-        d = C.consultar(p)
+        d = self.exterior(C.consultar(p))
         if not self.cerca(d, q):
             return p.decir(tr("La patrulla no está disponible."), True)
         tipo = q.ronda_cabildo
@@ -273,6 +298,11 @@ class Rondas:
                     p.app.decir(mensaje or tr("La patrulla no está disponible."), True)
                 return Opcion(texto, ejecutar, ayuda=ayuda)
 
+            def vigente():
+                return sello == C.ficha(p) and self.cerca(d, q)
+            invitacion = predicacion.opciones(p, q, grupo, vigente)
+            if d.get("predicacion"):
+                return invitacion + tiempo_juntos.con_persona(p, lambda: m, q, vigente=vigente)
             filas = [accion(tr("Examinar la orden de investigación"), "leer",
                             tr("Escucha el motivo de la visita antes de responder."))]
             if r["vista"]:
@@ -287,7 +317,7 @@ class Rondas:
                 if not d["tregua"] and not pacifismo.activo(p):
                     filas.append(accion(tr("Rechazar la citación y marcharte"), "rechazar",
                                         tr("Intentarán seguirte durante un rato mientras estés a la vista.")))
-            return filas + tiempo_juntos.con_persona(p, lambda: m, q, vigente=lambda: sello == C.ficha(p) and self.cerca(d, q))
+            return filas + invitacion + tiempo_juntos.con_persona(p, lambda: m, q, vigente=vigente)
 
         m = Menu(p.app, grupo, opciones)
         p.app.abrir(m)

@@ -82,6 +82,16 @@ public final class PruebaPasos implements Pasos.Salida {
         avanzar(900);
         assert golpes.size() == 4;
     }
+    private void cargaVariable() {
+        // El segundo lote llega con 101 ms de retraso. Recuperar despacio
+        // la diferencia en vez de precipitar la siguiente pisada.
+        pisada(0, 0);
+        pisada(351, 250);
+        pisada(500, 500);
+        pisada(750, 750);
+        avanzar(1000);
+        assert golpes.equals(List.of(40L, 40L, 351L, 351L, 586L, 586L, 836L, 836L)) : golpes;
+    }
     private void llegada() {
         pisada(0, 0);
         pisada(250, 250);
@@ -103,6 +113,7 @@ public final class PruebaPasos implements Pasos.Salida {
         new PruebaPasos().cargar();
         new PruebaPasos().bloqueo();
         new PruebaPasos().llegada();
+        new PruebaPasos().cargaVariable();
         System.out.println("Pasos sincronizados, cargas lentas, pausas y bloqueos correctos.");
     }
 }

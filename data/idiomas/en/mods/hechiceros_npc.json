@@ -1,0 +1,8 @@
+{
+  "textos": {
+    "{mago} invoca a {alma} del Infierno. Han pactado atacar juntos.": "{mago} summons {alma} from Hell. They’ve agreed to attack together.",
+    "{alma} te ataca por orden de {mago}.": "{alma} attacks you on orders from {mago}.",
+    "{alma} ataca a {victima} por orden de {mago}.": "{alma} attacks {victima} on orders from {mago}.",
+    "{alma} se retira al romperse la invocación.": "The summoning ends and {alma} withdraws."
+  }
+}

@@ -2,7 +2,7 @@
 import pygame
 
 from . import archivo_epocas, armas_epocas, ciclo_vida as C, corona, magia, moda_historica, pacifismo, senderos
-from . import expediciones, redes_epocas
+from . import expediciones, grimorio_marli, psionica, redes_epocas
 from .i18n import tr
 from . import viajeros_epocas
 from . import prisiones_epocas, reliquias
@@ -144,14 +144,14 @@ class Recorrido(senderos.Senda):
                 if not camino:
                     return self.leer()
                 self.pasos.clear()
-                lance = magia.intento(self.p, magia.PASO)
+                lance = magia.intento(self.p, magia.PASO, relato=True)
                 pasos = camino if lance.pleno else camino[:lance.fuerza(a["fuerza"])]
                 for tecla in pasos:
                     self.pos = dict(self.salidas(self.pos))[tecla]
                 if self.cuaderno:
                     self.pagina.d["posicion"] = list(self.pos)
                 self.app.son("teletransporte")
-                return self.app.decir(magia.anotar(self.p, magia.PASO, lance) + " " + self.posicion(), True)
+                return self.app.decir(magia.anotar(self.p, magia.PASO, lance, uso_real=True) + " " + self.posicion(), True)
         return super().tecla(ev)
 
     def visitar(self):
@@ -220,6 +220,8 @@ class Capitulo(Menu):
             lote = -300000 if f["anio"] < -5000 else f["anio"]
             yield from equipo(self.p, lote, self, self.vigente)
             yield from magia.opciones(self.p, f["anio"], self.vigente, lambda: d["paso"] == 3)
+        yield from grimorio_marli.opcion(self.p, contexto=self.vigente)
+        yield from psionica.opcion(self.p, contexto=self.vigente, estudio=True)
         yield from archivo_epocas.opciones(self.p)
 
     def roma(self):

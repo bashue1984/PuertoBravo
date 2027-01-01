@@ -1,0 +1,19 @@
+{
+  "textos": {
+    "Guerra religiosa. Predicación en la calle, activada": "Religious warfare. Street preaching, on",
+    "Guerra religiosa. Predicación en la calle, desactivada": "Religious warfare. Street preaching, off",
+    "Las dos patrullas intentan ganar adeptos incluso sin asamblea. Desactivarlo conserva las investigaciones en curso.": "Both patrols invite people to join even without an assembly. Turning this off leaves current investigations in place.",
+    "Nuestra orden busca en la fe una guía para la ciudad. ¿Quieres predicar con nosotros?": "Our order looks to faith to guide the city. Will you preach with us?",
+    "Defendemos que la razón y la atención clínica guíen la ciudad. ¿Te unes a nuestra brigada?": "We believe reason and clinical care should guide the city. Will you join our squad?",
+    "{grupo}. {mensaje} Pulsa J para responder.": "{grupo}. {mensaje} Press J to respond.",
+    "Te unes a {grupo}.": "You join {grupo}.",
+    "Dejas el grupo. Respetan tu decisión.": "You leave the group. They respect your decision.",
+    "Rechazas la invitación. Respetan tu decisión.": "You decline the invitation. They respect your decision.",
+    "Escuchar su propuesta": "Listen to their proposal",
+    "Dejar el grupo. {grupo}": "Leave the group. {grupo}",
+    "Unirme a {grupo}": "Join {grupo}",
+    "Rechazar la invitación": "Decline the invitation",
+    "{persona} escucha a {agente} y se une a su grupo.": "{persona} listens to {agente} and joins their group.",
+    "{persona} escucha a {agente} y declina la invitación.": "{persona} listens to {agente} and declines the invitation."
+  }
+}

@@ -35,7 +35,7 @@ from . import emergencias_edificios as EE
 from . import mundo as M
 from . import trucos_obstaculos
 from . import trucos_armas as A
-from . import desguace
+from . import desguace, gruas_npc
 
 AJ = Ajustes("vehiculos_calle", {
     "vel_minima": 3, "dano_min": 8, "aviso_metros": 1.6, "aviso_cada": 1.2, "obstaculo_vel": 1.0, "holgura": 0.35, "sangra_aviso": 25,
@@ -220,7 +220,7 @@ def es_manguera(v):
 
 
 def es_grua(v):
-    return v is not None and (v.modelo.get("id") == "grua" or bool(v.modelo.get("grua")))
+    return v is not None and (v.modelo.get("id") == "grua" or bool(v.modelo.get("grua")) or v.modelo.get("trabajo") == "grua")
 
 
 # El margen de las acciones con la X en un vehículo (opción «margen_x», 1.8.5, issue 100): cuánto se agrandan las
@@ -257,6 +257,7 @@ class VehiculosCalle:
     """Mixin de Partida."""
 
     def vc_iniciar(self):
+        self._gruas_npc = {}
         self.vc_fuegos = []              # lo que arde: [{"x", "y", "nombre", "t", "fuerza", "canal", "t_quema"}]
         self.vc_bomberos = None          # el camión que viene, apaga o se va: {"estado", "t", "fuego", "veh", "limite", "canal"}
         self.vc_manguera = None          # la manguera abierta: {"canal"}
@@ -282,6 +283,7 @@ class VehiculosCalle:
 
     def vc_cambio_mapa(self):
         from .incendios_persistentes import stop_audio
+        gruas_npc.limpiar(self)
         stop_audio(self)
         self._world_fire_elapsed, self._world_fire_audio_timer = 0., 0.
         """Al cambiar de localidad no queda nada de lo de la calle anterior, y el coche remolcado se suelta."""
@@ -965,12 +967,16 @@ class VehiculosCalle:
         return frase(clave, donde=self.x_donde(x, y), **kw)
 
     # ------------------------------------------------------------- la grúa
-    def _vc_enganchable(self, g, o):
+    def _vc_enganchable(self, g, o, *, npc=False):
         """¿Puede la grúa g enganchar el vehículo o? Aparcado, abandonado o parado en el tráfico; no uno pesado, ni otra grúa,
         ni el de una misión o un servicio, ni uno de la policía, de los bomberos, de la ambulancia o de tu chófer."""
-        if o is g or o is self.j.veh or o.muerto or o.ardiendo >= 0 or getattr(o, "volando", False) or o.modelo.get("barco") or o.modelo.get("vuela"):
+        if o is g or o.muerto or o.ardiendo >= 0 or getattr(o, "volando", False) or o.modelo.get("barco") or o.modelo.get("vuela"):
             return False
-        if o.ia not in GRUA_IA or o.tag or abs(o.vel) > 0.5 or es_grua(o) or getattr(o, "remolcado_por", None) is not None or getattr(o, "vehiculo_inventario", None):
+        if not npc and (o is self.j.veh or getattr(o, "vehiculo_inventario", None)):
+            return False
+        if o.ia not in GRUA_IA and not (npc and o.ia == "rutina"):
+            return False
+        if o.tag or abs(o.vel) > 0.5 or es_grua(o) or getattr(o, "remolcado_por", None) is not None:
             return False
         return clase_de(o.modelo)["id"] not in ("pesado", "tren", "tranvia")
 
@@ -1139,7 +1145,7 @@ class VehiculosCalle:
     def _vc_remolque_paso(self, dt):
         for g in self.vehiculos:
             o = getattr(g, "remolque", None)
-            if o is None:
+            if o is None or g in getattr(self, "_gruas_npc", ()):
                 continue
             if g.muerto or o.muerto or o not in self.vehiculos:
                 g.remolque = None
@@ -1296,5 +1302,6 @@ class VehiculosCalle:
         self._vc_bomberos_paso(dt)
         paso_propio = dt if dt_jugador is None else dt_jugador
         self._vc_manguera_paso(paso_propio)
+        gruas_npc.paso(self, dt, AJ, es_grua)
         self._vc_remolque_paso(paso_propio)
         self._vc_aviso_pie()

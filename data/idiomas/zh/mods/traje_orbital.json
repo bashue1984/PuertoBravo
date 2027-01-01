@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Biónica y traje de potencia": "仿生改造与动力装甲",
+    "Ponerte el traje de potencia": "穿上动力装甲",
+    "Quitarte el traje de potencia": "脱下动力装甲",
+    "Traje de potencia equipado.": "已穿上动力装甲。",
+    "Traje de potencia retirado.": "已脱下动力装甲。",
+    "El traje absorbe {n} de daño por golpe. Los implantes solo funcionan con el traje puesto.": "装甲每次受击可吸收{n}点伤害。只有穿上装甲，植入体才会生效。",
+    "Andas y corres un {n}% más rápido.": "步行和奔跑速度提高{n}%。",
+    "Daño adicional con los puños, {n}.": "拳击额外伤害，{n}点。",
+    "Activar implante, {nombre}": "启用植入体，{nombre}",
+    "Desactivar implante, {nombre}": "停用植入体，{nombre}",
+    "Implante desactivado, {nombre}.": "已停用植入体，{nombre}。"
+  }
+}

@@ -20,6 +20,37 @@ _MOTORES = ("motor", "sirena", "rodadura", "tranvia", "helicoptero", "tren", "av
 _PREPARAR = ("motor_coche", "rodadura", "motor_moto", "motor_camion", "sirena", "motor_deportivo")
 
 
+_GUIAS = ("baliza", "radar", "marcador_radar", "detector_radar", "loc_", "lugar_", "mision", "objetivo", "tono_objetivo", "sonar")
+
+
+class _Guia(list):
+    """No cambia el formato de las pisadas ni el de las muestras de otros modos."""
+    __slots__ = ("clave", "ms")
+
+
+def lote_sonoro(sonidos, entorno):
+    # Un pulso puede incluir tres fotogramas recuperados. Agrupar por el aviso
+    # lógico incluso si cada fotograma ha elegido una toma distinta del paquete.
+    if not sonidos:
+        return []
+    guias = {}
+    otros = []
+    for fila in sonidos:
+        if isinstance(fila, _Guia):
+            anterior = guias.get(fila.clave)
+            if anterior is None or fila[1] >= anterior[1]:
+                guias[fila.clave] = fila
+        else:
+            otros.append(fila)
+    if guias or len(otros) > 12:
+        pies = [fila for fila in otros if len(fila) == 5]
+        otros = pies + list(guias.values()) + [fila for fila in otros if len(fila) != 5]
+        if guias:
+            entorno["guias"] = {str(i): [fila.clave, fila.ms] for i, fila in enumerate(otros[:12])
+                                if isinstance(fila, _Guia)}
+    return otros[:12]
+
+
 class Biblioteca:
     def __init__(self, indice, opciones):
         self.opciones = opciones
@@ -191,8 +222,14 @@ class Biblioteca:
             balance = 0. if mez.mono else (c.gr_obj - c.gl_obj) / mayor
             volumen = min(1., mayor * mez.vols["maestro"] * self.nivel(c))
             if volumen > .001 and (not c.bucle or c.cat == "interfaz"):
-                sonidos.append([("media/" + archivo) if archivo else c.nombre,
-                                volumen, balance, max(.5, min(2., c.rate_obj))])
+                tono = max(.5, min(2., c.rate_obj))
+                fila = [("media/" + archivo) if archivo else c.nombre, volumen, balance, tono]
+                if c.nombre.startswith(_GUIAS):
+                    fila = _Guia(fila)
+                    fila.clave = c.nombre
+                    fila.ms = max(60, round(1000 * (segundos or .4) / tono))
+                    fila[1] = min(.5, volumen)
+                sonidos.append(fila)
         c.fin = True
         return c
 
@@ -211,11 +248,13 @@ class Biblioteca:
             propios.update(id(getattr(pantalla, k, None)) for k in
                            ("motor", "rodar", "freno_c", "paso_c", "aire", "ambiente", "ruido"))
             propios.update(id(c) for c in (getattr(pantalla, "canales", None) or ()))
+        ahora = time.monotonic()
+        guias = {}
         for c in mez.canales:
             # El reloj del índice arranca antes de que prepareAsync abra la pista.
             # En las escenas sólo MediaPlayer sabe cuándo ha sonado la última muestra.
             dialogo = c.nombre == "_voz_escena" and getattr(pantalla, "canal", None) is c
-            if not c.activo or (not c.bucle and not dialogo and time.monotonic() >= c.hasta):
+            if not c.activo or (not c.bucle and not dialogo and ahora >= c.hasta):
                 c.fin = True
                 continue
             if pausa and c.bucle and c.cat in ("efectos", "ambiente") and id(c) not in propios:
@@ -234,8 +273,22 @@ class Biblioteca:
             propio = vehiculo and c.xy is None
             prioridad = (5 if c.nombre == "_voz_escena" else 4 if propio else 3 if c.cat in ("interfaz", "musica") or c.protegido
                          else 2 if c.propio or not c.bucle else 1)
-            activos.append((prioridad, max(izq, der), [c.identificador, "media/" + c.archivo,
-                            izq, der, round(min(2., max(.5, c.rate_obj)), 3), c.bucle, vehiculo and self._corta(c.archivo)]))
+            fila = [c.identificador, "media/" + c.archivo, izq, der, round(min(2., max(.5, c.rate_obj)), 3),
+                    c.bucle, vehiculo and self._corta(c.archivo)]
+            if c.nombre.startswith(_GUIAS):
+                # También hay packs con avisos largos. Conservar la atenuación
+                # y el panorama del aviso más claro sin reiniciar el anterior.
+                anterior = guias.get(c.nombre)
+                if anterior is None or max(izq, der) > anterior[1]:
+                    guias[c.nombre] = (prioridad, max(izq, der), fila)
+            else:
+                activos.append((prioridad, max(izq, der), fila))
+        if guias:
+            factor = min(1., .5 / sum(v for _, v, _ in guias.values()))
+            for prioridad, pico, fila in guias.values():
+                fila[2] *= factor
+                fila[3] *= factor
+                activos.append((prioridad, pico * factor, fila))
         mez.canales = [c for c in mez.canales if c.activo]
         seleccion = [s for _, _, s in sorted(activos, reverse=True)[:8]]
         envio = {}
