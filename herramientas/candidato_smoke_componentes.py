@@ -6,8 +6,8 @@ import shutil
 import sys
 import tempfile
 
-INCLUIDOS = {"mod-marisma_negra": 11, "sonidos-alquimia": 5, "sonidos-genny": 13, "sonidos-modelado-fisico": 8}
-IDIOMA_EN = 22
+INCLUIDOS = {"mod-marisma_negra": 11, "sonidos-alquimia": 6, "sonidos-genny": 14, "sonidos-modelado-fisico": 9}
+IDIOMA_EN = 23
 PACKS = ("genny", "modelado_fisico", "alquimia")
 
 

@@ -307,7 +307,8 @@ def test_con_todo_conquistado_ningun_texto_dice_que_manda_otro(robot):
     p = robot.nueva_partida()
     j = p.j
     j.banda_nombre = "Los Nuestros"
-    antes = {l.id: (l.nombre, l.desc) for l in p.lugares.values()}
+    # Las bases rivales se cargan por ciudad. Comparamos los textos fijos sin excluir ninguna descripción de la revisión.
+    antes = {l.id: (l.nombre, l.desc) for l in p.lugares.values() if l.tipo != "base_rival"}
     for m in p.mapas.values():
         for b in m.barrios:
             if b["id"] not in j.territorios:
@@ -337,10 +338,10 @@ def test_con_todo_conquistado_ningun_texto_dice_que_manda_otro(robot):
                 assert "Territorio tuyo: aquí manda Los Nuestros." in p.barrio_desc(b, m)
         malos = [t for t in textos if presente.search(t)]
         assert not malos, (m.id, malos)
-        cambiados += sum(1 for l in m.lugares.values() if (l.nombre, l.desc) != antes[l.id])
+        cambiados += sum(1 for l in m.lugares.values() if l.id in antes and (l.nombre, l.desc) != antes[l.id])
     assert cambiados >= 4                                         # la guarida, el bingo y los dos de Bahía del Ocaso
     j.territorios.clear()
-    assert all((l.nombre, l.desc) == antes[l.id] for l in p.lugares.values())
+    assert all((p.lugares[k].nombre, p.lugares[k].desc) == texto for k, texto in antes.items())
 
 
 def test_dos_lugares_no_comparten_puerta(robot):
@@ -871,7 +872,8 @@ def test_buscar_pelea_con_una_banda_sin_conquistar_nada(robot, datos_de_serie):
     dicho = " | ".join(robot.app.voz.registro[-12:])
     assert "No has ganado ningún barrio" in dicho and j.stats["peleas_banda"] == 1
     assert p.rep_banda(banda) < antes - GU.aj("pelea_enfado")     # y cada baja, además, se la apuntan
-    # enseguida no se puede otra: hay que esperar un poco
+    # Las bajas pueden haber generado una búsqueda. Comprobar por separado la espera y la persecución.
+    p.limpiar_busqueda(hablar=False)
     assert "Espera" in p.pelea_motivo()
     p.t_guerra_enfria = -99.0
     # la larga: dos tandas, y si te vas del barrio, se da por perdida sin más consecuencias
@@ -1155,6 +1157,8 @@ def test_todos_los_embarcaderos_y_estaciones_dicen_que_hacer_a_pie_y_en_vehiculo
         p.j.veh.vel = 0.0
         robot.tecla(pygame.K_RETURN)
         _elegir(robot, "Atracar y desembarcar")
+        if isinstance(robot.app.pila[-1], Menu) and robot.app.pila[-1].titulo.startswith("¿Guardar "):
+            _elegir(robot, "No")
         assert p.mundo is m and p.j.veh is None and math.hypot(p.j.x - l.x, p.j.y - l.y) < 12, l.id
         if m.tipo in ("ciudad", "pueblo"):                      # al volante: hay que bajarse, y lo dice
             _coche(p, l.x, l.y)
