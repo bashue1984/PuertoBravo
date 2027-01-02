@@ -75,6 +75,18 @@ class _Frase(str):
 
 
 def _guardar_canal(voz):
+    from juego import registro
+
+    # La corrección automática de palabras sueltas es para el narrador.
+    # En dictados, mensajes y charlas hay que conservar lo que escribió el jugador.
+    preparar_frase = voz._a_punto
+
+    def respetar_texto(texto):
+        if registro._privado:
+            return str(texto)
+        return preparar_frase(texto)
+
+    voz._a_punto = respetar_texto
     emitir = voz.decir
 
     def decir(texto, interrumpir=False, guardar=True, hablar=True, canal=None, **kwargs):
