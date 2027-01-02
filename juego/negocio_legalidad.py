@@ -1,7 +1,7 @@
 """Procedencia comercial por título canónico; las consultas no mueven bienes."""
 from . import premisas_identidad as PI, espiritu_estado as E, posesion_estado as PE
 from .i18n import tr
-from . import pacifismo, titulos_comerciales, hacienda_local as HL
+from . import pacifismo, titulos_comerciales, hacienda_local as HL, nucleo_estado as NE
 
 TIPOS = ("exportacion", "contrabando", "taller_armas")
 _CLASES = {}
@@ -103,8 +103,9 @@ def en_venta(p, l):
             and not any(c.get("lugar") == l.id for c in p.j.creditos))
 
 
-def registrar(p, l):
+def registrar(p, l, *, tramitar=True, precio=None):
     """Conserva un solo título, incluido cuando se compra con financiación."""
+    vendedor = p.sis.patrimonio_epocas.titular_nucleo(l) if tramitar and NE.miembros(p) else None
     if l.tipo in TIPOS:
         p.imp()["locales"].append(l.id)
         p.j.stats["locales_crimen"] = p.j.stats.get("locales_crimen", 0) + 1
@@ -112,6 +113,8 @@ def registrar(p, l):
         p.j.propiedades.append(l.id)
         if l.tipo == "negocio":
             titulos_comerciales.completar(p)
+    if vendedor:
+        p.sis.patrimonio_epocas.venta_nucleo(l, vendedor, l.get("precio", 0) if precio is None else precio)
 
 
 def disponible(p, l):

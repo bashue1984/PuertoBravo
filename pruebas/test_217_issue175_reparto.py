@@ -270,6 +270,19 @@ def _dialogo_comparable(dialogo):
     return texto, [(Frase, f.peticion.frase) if isinstance(f, Frase) else f for f in grabaciones]
 
 
+def _escena_del_anillo(base, paso, trato):
+    """El texto de serie ya incluye el anillo. Se silencian las tres voces de la versión del pagaré."""
+    texto, audio = base
+    if paso == 4:
+        assert len(texto) == 5 and "anillo" in texto[2][1]
+        return texto, (audio[:2] + [None] * 3 if audio else None)
+    # Encarna da una instrucción nueva antes de la última frase de Pilar, que conserva su voz.
+    assert paso == 5 and [quien for quien, _ in texto] == ["Pilar", "Encarna", "Pilar"]
+    familiar = "abuelo" if trato == "h" else "abuela"
+    aviso = f"Tu {familiar} te dejó el anillo. Cuando termines aquí, busca el anillo rúnico del tiempo en el móvil."
+    return texto[:2] + [("Encarna", aviso)] + texto[2:], (audio[:2] + [None] + audio[2:] if audio else None)
+
+
 def test_las_misiones_de_serie_y_los_mods_de_serie_se_leen_y_suenan_como_antes(robot):
     p = robot.nueva_partida()
     p.cfg["voces_grabadas"] = True
@@ -277,7 +290,7 @@ def test_las_misiones_de_serie_y_los_mods_de_serie_se_leen_y_suenan_como_antes(r
     assert not [m["id"] for m in misiones if reparto.declara(m) or any(reparto.declara(m, x) for x in m.get("pasos", []))]
     assert not [e for m in misiones for e in reparto.problemas(m, p.datos)[0]]
     elegidas = [m for m in misiones if m["id"] in ("m01", "m02", "m05", "m10", "oc01", "rv01", "rv02", "nc00", "nc01", "di01", "di02", "pa01")]
-    assert {"m01", "oc01", "rv01", "nc01", "di01"} <= {m["id"] for m in elegidas}
+    assert {"m01", "oc01", "rv01", "nc00", "nc01", "di01"} <= {m["id"] for m in elegidas}
     comparadas = 0
     for quien in QUIENES:
         _ser(p, *quien)
@@ -285,7 +298,11 @@ def test_las_misiones_de_serie_y_los_mods_de_serie_se_leen_y_suenan_como_antes(r
             for k, paso in enumerate(m.get("pasos", [])):
                 if paso.get("tipo") != "dialogo":
                     continue
-                assert _dialogo_comparable(reparto.dialogo(p, m, k, paso)) == _dialogo_comparable(_antes(p, m, k, paso)), (quien, m["id"], k)
+                esperado = _dialogo_comparable(_antes(p, m, k, paso))
+                if m["id"] == "nc00" and k in (4, 5):
+                    assert _dialogo_comparable(reparto._dialogo_base(p, m, k, paso)) == esperado, (quien, m["id"], k)
+                    esperado = _escena_del_anillo(esperado, k, p.j.genero)
+                assert _dialogo_comparable(reparto.dialogo(p, m, k, paso)) == esperado, (quien, m["id"], k)
                 p.mision = {"def": m, "paso": k}
                 assert [p.txt(t) for _, t in paso["lineas"]] == [p.txt_jugador(t) for _, t in paso["lineas"]]
                 p.mision = None

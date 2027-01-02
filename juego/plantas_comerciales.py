@@ -22,13 +22,79 @@ def _crear(p, l):
 
 def _identidad(vendedor):
     tipo, r, clave, _ = vendedor
-    if tipo == "regalo":
+    if tipo in ("regalo", "social"):
         return {"social_id": clave}
-    if tipo == "residente":
+    if tipo in ("residente", "historia"):
         return {"vida_id": clave}
     if tipo == "conocido":
         return dict(clave[1])
-    return {"vida_id": (r or {}).get("vida_id")}
+    if tipo == "local":
+        return {"vida_id": "titular:" + str(clave)}
+    cuerpo = (r.get("cuerpo") or {}).get("ciclo_vida") or {}
+    lid = r.get("lugar")
+    return {"vida_id": r.get("vida_id") or cuerpo.get("id") or ("titular:" + str(lid) if lid else None)}
+
+
+def miembro_titular(p, vendedor):
+    return CV.del_nucleo(p, _identidad(vendedor)) if vendedor else None
+
+
+def titular_nucleo(p, l):
+    """Exige un título real antes de comprobar quién lo tiene. No busca por nombre."""
+    if not NE.miembros(p) or not NE.local(p) or not OP.comercial(p, l) or PE.propio(p, l.id):
+        return None
+    vendedor = OP.titular(p, l)
+    return vendedor if miembro_titular(p, vendedor) else None
+
+
+def preferencia(p, l, vendedor, m):
+    """Una misma persona mantiene su preferencia si se vuelve a consultar la oferta."""
+    if (vendedor[1] or {}).get("rechaza_venta"):
+        # Quería seguir dirigiendo el negocio antes de unirse al núcleo.
+        return "encargado"
+    return Random(f"{p.j.semilla}-traspaso-{l.id}-{m['id']}").choice(("encargado", "planta", "salir"))
+
+
+def resumen(d):
+    if d["decision"] == "encargado":
+        texto = tr("{nombre} decidió quedarse al frente del negocio.")
+    elif d["decision"] == "planta":
+        texto = tr("{nombre} decidió abrir su propio negocio en una planta superior.")
+    else:
+        texto = tr("{nombre} decidió marcharse y sigue en tu núcleo.")
+    return texto.format(nombre=d["nombre"])
+
+
+def traspasar(p, l, coste, vendedor, *, separar=False):
+    """El precio ya se cobró. Se abona una vez, con o sin empleo."""
+    m = miembro_titular(p, vendedor)
+    if m:
+        decision = preferencia(p, l, vendedor, m)
+        p.hon_emp(l)["decision_titular"] = dict(miembro=m["id"], nombre=m["nombre"], decision=decision)
+        if decision == "salir":
+            if vendedor[0] == "jefe":
+                vendedor[1]["resuelto"] = "compra"
+                _pagar_jefe(p, vendedor[1], vendedor[2], coste)
+            else:
+                OP.pagar_vendedor(p, l, vendedor, coste)
+            return
+        separar = decision == "planta"
+    if separar:
+        trasladar(p, l, coste, vendedor)
+    else:
+        PC.contratar(p, l, coste, vendedor)
+
+
+def _pagar_jefe(p, r, clave, coste):
+    r["dinero"] = r.get("dinero", 0) + coste
+    r["precio_pagado"] = r.get("precio_pagado", 0) + coste
+    r.pop("oferta", None)
+    if p.j.contrato.get("sucesion_jefe") == clave:
+        SL.cerrar_turnos(p, p.j.contrato)
+        p.j.contrato = {}
+    for q, registro in getattr(p, "_sucesion_actores", {}).items():
+        if registro is r and getattr(q, "_sucesion_jefe", None) == clave:
+            q.dinero = getattr(q, "dinero", 0) + coste
 
 
 def rechaza(p, vendedor):
@@ -55,18 +121,10 @@ def trasladar(p, l, coste, vendedor):
         puesto["miembro"] = m["id"]
     if tipo == "jefe":
         r["planta_independiente"] = len(altas) + 1
-        r["dinero"] = r.get("dinero", 0) + coste
-        r["precio_pagado"] = r.get("precio_pagado", 0) + coste
-        r.pop("oferta", None)
-        if p.j.contrato.get("sucesion_jefe") == clave:
-            SL.cerrar_turnos(p, p.j.contrato)
-            p.j.contrato = {}
-        for q, registro in getattr(p, "_sucesion_actores", {}).items():
-            if registro is r and getattr(q, "_sucesion_jefe", None) == clave:
-                q.dinero = getattr(q, "dinero", 0) + coste
+        _pagar_jefe(p, r, clave, coste)
     else:
         OP.pagar_vendedor(p, l, vendedor, coste)
-        if tipo == "local":
+        if tipo == "local" and not m:
             puesto["saldo"] = coste
     altas.append(puesto)
 
@@ -95,6 +153,20 @@ def titular(p, lid, q):
     return any(_pertenece(p, x, q) for grupo in (datos.get("socios", {}).values(), datos.get("altas", ())) for x in grupo)
 
 
+def cobrar_local(p, clave, n):
+    """El comerciante sin actor conserva su saldo en su propia ficha hasta el próximo cobro."""
+    m = NE.miembros(p).get("titular:" + str(clave))
+    if m and n:
+        fisico = AE._del_nucleo(p, m)
+        bolsa = AE._cartera(fisico)
+        if bolsa is None:
+            m["saldo_comercial"] = m.get("saldo_comercial", 0) + n
+        else:
+            bolsa["dinero"] += n + m.pop("saldo_comercial", 0)
+            if "dinero" in fisico:
+                fisico["dinero"] = bolsa["dinero"]
+
+
 def _abonar(p, lid, puesto, n):
     puesto["ingresos"] += n
     m = _miembro(p, puesto)
@@ -111,7 +183,7 @@ def _abonar(p, lid, puesto, n):
         if jefe and jefe.get("id") == puesto["clave_titular"]:
             jefe["dinero"] = jefe.get("dinero", 0) + n
             return
-    elif puesto.get("tipo_titular") in ("conocido", "residente", "regalo"):
+    elif puesto.get("tipo_titular") in ("conocido", "residente", "regalo", "social", "historia"):
         OP.abonar_sueldo(p, puesto, n)
         return
     # Una persona de viaje o sin cuerpo conserva su caja hasta el siguiente cobro.
@@ -252,6 +324,9 @@ def opciones(p, l, padre, *, remoto=False, puerta=None):
             baja = tr("Planta baja, tu negocio") if not nombres else tr("Planta baja, en copropiedad con {nombres}").format(
                 nombres=", ".join(nombres))
             ops = [Opcion(baja, lambda: app.cerrar(menu), ayuda=tr("Volver al menú principal de este negocio."))]
+            decision = jugador.empresa.get(l.id, {}).get("decision_titular")
+            if decision:
+                ops.append(Opcion(resumen(decision), ayuda=tr("Plantas y copropiedad")))
             for i, puesto in enumerate(datos.get("altas", ()), 1):
                 titulo = tr("Planta {numero}, {nombre}. Ventas: {ventas}. Ingresos: {euros} euros.").format(
                     numero=i, nombre=_nombre(p, puesto), ventas=puesto["ventas"], euros=puesto["ingresos"])

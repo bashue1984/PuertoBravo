@@ -75,12 +75,11 @@ def test_conversacion_de_monteferro_comprueba_al_mismo_interno(robot, guardia):
     antiguas = _acciones(m)
     assert len(antiguas) == 3
     _cerrar_cupo(p)
-    reloj = p.reloj
-    for accion in antiguas:
-        accion()
-    assert p.reloj == reloj and not IP.del_nucleo(p, q.prision_id)
     m.refrescar(False)
-    assert not _acciones(m)
+    assert len(_acciones(m)) == 3
+    next(o for o in m.opciones if o.texto.startswith("Invitar al núcleo")).accion()
+    assert IP.del_nucleo(p, q.prision_id) and NE.ficha(p, q)["plaza_historia"]
+    assert not IP.del_nucleo(p, otro.prision_id)
     assert any(o.texto.startswith("Charlar") for o in m.opciones)
 
 

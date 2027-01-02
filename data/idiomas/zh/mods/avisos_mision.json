@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Mayúsculas N permite avisar al núcleo durante un diálogo de misión sin saltar la frase.": "在任务对话中按 Shift 加 N，可以提前通知核心帮派，同时保留当前这句台词。",
+    "Perdón por lo que voy a hacer. Si parece que os traiciono o que acabo con alguien del núcleo, será una actuación para cumplir la misión.": "接下来我要做的事，请大家原谅。如果看起来像是我背叛了你们，或者杀了核心帮派的某个成员，那都只是为了完成任务而演的戏。",
+    "Cuando termine, os devolveré todo. Nadie del núcleo va a perder nada.": "等我办完事，就把所有东西都还给你们。核心帮派里谁都不会有任何损失。",
+    "Mensaje recibido. Sabemos que es un montaje. Cuenta con nosotros.": "收到。我们知道这是演戏。你尽管放心，有我们在。",
+    "Avisar a todo el núcleo": "通知核心帮派全体成员",
+    "Pide perdón por adelantado y promete devolver todas sus pertenencias.": "提前向对方道歉，并承诺归还对方的所有物品。",
+    "Todos han recibido el aviso.": "大家都收到了通知。",
+    "Avisar al núcleo antes de actuar. {titulo}": "行动前通知核心帮派。{titulo}"
+  }
+}

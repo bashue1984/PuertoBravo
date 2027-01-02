@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "Escape abre la pausa. Mayúsculas Escape vuelve al menú de la entrada. L enumera los puntos. Con I, Vehículos, puedes sacar un vehículo aquí si se permite conducir. F lo devuelve al inventario.": "Escape otwiera menu pauzy. Shift+Escape wraca do menu przy wejściu. L wylicza punkty orientacyjne. Tam, gdzie wolno jeździć, naciśnij I i wybierz Pojazdy, aby wyjąć pojazd. F chowa go z powrotem do ekwipunku.",
+    "Volver a la entrada de {lugar}": "Wróć do wejścia. {lugar}",
+    "Vehículo guardado. Sigues a pie dentro del edificio.": "Pojazd schowany. Nadal jesteś w budynku, teraz poruszasz się pieszo.",
+    "Vuelve a la entrada con Mayúsculas Escape para bajar del vehículo.": "Naciśnij Shift+Escape, aby wrócić do wejścia i wysiąść z pojazdu.",
+    "Pista de prácticas. Puedes ver a los pilotos o elegir un vehículo con I.": "Tor treningowy. Możesz obserwować kierowców lub nacisnąć I, aby wybrać pojazd.",
+    "Práctica libre. {punto}, {d} metros, rumbo {r}.": "Trening swobodny. {punto}, odległość w metrach, {d}, kurs {r}.",
+    "Vuelta {n} en {t} segundos. ": "Okrążenie {n}. Czas w sekundach, {t}. ",
+    "{nombre} completa otra vuelta de exhibición.": "{nombre} kończy kolejne okrążenie pokazowe.",
+    "Flechas para moverte. Q apunta, J conversa, Espacio ataca a pie y Control desde un vehículo. Los daños son reales.": "Poruszaj się strzałkami. Q służy do celowania, J do rozmowy, spacja do ataku pieszo, a Control do ataku z pojazdu. Obrażenia są rzeczywiste."
+  }
+}

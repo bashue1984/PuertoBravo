@@ -1,0 +1,24 @@
+{
+  "textos": {
+    "Policía, prisión y depósito": "Полиция, тюрьма и штрафстоянка",
+    "Viviendas": "Жильё",
+    "Servicios de salud": "Здравоохранение",
+    "Restaurantes y bares": "Рестораны и бары",
+    "Vehículos y talleres": "Транспорт и мастерские",
+    "Industria y construcción": "Промышленность и строительство",
+    "Ocio": "Досуг",
+    "Educación, cultura y comunidad": "Образование, культура и общественная жизнь",
+    "Servicios públicos y privados": "Государственные и частные услуги",
+    "Distrito de justicia": "Район правосудия",
+    "Abrir el menú del distrito": "Открыть меню района",
+    "Mayúsculas Intro abre el distrito de la puerta más cercana. Intro sobre un vehículo seleccionado lo guarda si falta ese modelo. Sobre un edificio lejano, anuncia quién es el dueño.": "Shift+Enter открывает меню района, в котором находится ближайшая дверь. Нажмите Enter на выбранном транспорте, чтобы убрать его в инвентарь, если такой модели ещё нет. На удалённом здании нажмите Enter, чтобы узнать, кому оно принадлежит.",
+    "Distritos": "Районы",
+    "Distrito de {nombre}": "Район «{nombre}»",
+    "Entrar en {nombre}": "Войти в «{nombre}»",
+    "Ir a pie a {nombre} y entrar": "Дойти пешком до «{nombre}» и войти",
+    "Marcar {nombre} en el GPS": "Отметить «{nombre}» в GPS",
+    "Desde la calle, Mayúsculas Intro abre las puertas del distrito. Las entradas de la misma fila se pueden visitar a pie. Para las demás, marca el GPS.": "На улице нажмите Shift+Enter, чтобы открыть список входов в районе. До входов в том же ряду можно дойти пешком. Остальные отметьте в GPS.",
+    "Elige un distrito y una entrada para marcarla en el GPS.": "Выберите район, а затем вход, который хотите отметить в GPS.",
+    "Policía y depósito": "Полиция и штрафстоянка"
+  }
+}

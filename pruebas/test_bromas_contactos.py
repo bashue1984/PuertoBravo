@@ -9,6 +9,9 @@ from pruebas.ayudas import elegir
 from pruebas.test_181_justicia_carcel import _textos
 from pruebas.test_combate_interiores import abrir, ocupante, preparar
 from pruebas.test_cosquillas import _sonidos
+from pruebas.test_infancia_integracion import nueva
+from pruebas.test_infancia_familia_adulta import terminar_familia
+from juego import combate_interiores, familia_cuidados
 from pruebas.test_reaccion_cosquillas import cerca
 
 
@@ -93,8 +96,9 @@ def test_sin_contacto_ni_agresion(robot, monkeypatch, caso):
     p, q = escena(robot)
     if caso == "familia":
         q._familia_id = "prima"
+        q.ficha["acepta_palmada"] = False
     elif caso == "parentesco":
-        q.ficha["parentesco"] = "prima"
+        q.ficha.update(parentesco="prima", ofendido=True)
     elif caso == "menor":
         q.ficha["edad"] = 17
     elif caso == "sin_confianza":
@@ -151,3 +155,81 @@ def test_palmada_recinto_revalida_distancia(robot, monkeypatch):
         q.x += 12
     elegir(robot, "Dar una palmada")
     assert p.app.pila[-1] is s and "risa" not in sonidos
+
+
+@pytest.mark.parametrize("vinculo", ["actor", "ficha", "nucleo"])
+def test_palmada_en_familia_solo_juego_con_permiso_en_cada_turno(robot, monkeypatch, vinculo):
+    p, q = escena(robot, "m")
+    if vinculo == "actor":
+        q._familia_id = "prima"
+    elif vinculo == "ficha":
+        q.ficha["parentesco"] = "prima"
+    else:
+        q.ficha["confianza"] = 100
+        assert p.sis.nucleo.agregar(q)
+        p.sis.nucleo.estado()["miembros"][q.ciclo_vida["id"]]["familia"] = "prima"
+    llamadas = []
+    monkeypatch.setattr(p, "proponer_aventura", lambda *a, **kw: llamadas.append(a))
+    sonidos = _sonidos(p, monkeypatch)
+    robot.tecla(pygame.K_QUOTE)
+    m = p.app.pila[-1]
+    assert isinstance(m, bromas_contactos.Broma) and "en familia" in m.titulo
+    elegir(robot, "Dar una palmada")
+    assert "Proponer pasar un rato juntos aquí" not in _textos(robot)
+    robot.tecla(pygame.K_QUOTE)
+    assert "¡Te toca!" in m.titulo and sonidos == ["risa", "risa"]
+    assert "Proponer pasar un rato juntos aquí" not in _textos(robot)
+    q.ficha["acepta_palmada"] = False
+    robot.tecla(pygame.K_QUOTE)
+    assert p.app.pila[-1] is p and sonidos == ["risa", "risa"] and not llamadas
+
+
+def test_asalto_familiar_solo_con_nucleo_y_permiso(robot):
+    p, q = escena(robot)
+    p.cfg["entrenamiento_nucleo"] = True
+    q._familia_id = "primo"
+    q.ficha["confianza"] = 100
+    robot.tecla(pygame.K_QUOTE)
+    assert "Empezar un combate amistoso" not in _textos(robot)
+    robot.tecla(pygame.K_ESCAPE)
+    assert p.sis.nucleo.agregar(q)
+    antes = p.j.salud, q.salud, p.j.estrellas
+    robot.tecla(pygame.K_QUOTE)
+    q.ficha["acepta_entrenar"] = False
+    elegir(robot, "Empezar un combate amistoso")
+    assert not getattr(p.sis.nucleo, "asalto", None)
+    q.ficha["acepta_entrenar"] = True
+    robot.tecla(pygame.K_QUOTE)
+    elegir(robot, "Empezar un combate amistoso")
+    assert p.sis.nucleo.asalto.puntos == [100, 75]
+    assert (p.j.salud, q.salud, p.j.estrellas) == antes and p.app.pila[-1] is p
+
+
+def test_familiar_menor_no_juega_ni_entrena(robot):
+    p, q = escena(robot)
+    q._familia_id = "prima"
+    q.ficha["edad"] = 17
+    robot.tecla(pygame.K_QUOTE)
+    assert p.app.pila[-1] is p and not getattr(p.sis.nucleo, "asalto", None)
+
+
+def test_palmada_en_casa_con_familiar_del_prologo(robot):
+    p = nueva(robot)
+    terminar_familia(p)
+    p.cfg["cosquillas"] = p.cfg["adultos"] = True
+    q, f = next((a, f) for a, f in p._familia_actores.items() if f.get("parentesco") == "madre")
+    f["confianza"] = 100
+    assert combate_interiores.abrir(p, p.lugares[f["lugar"]])
+    interior = p.app.pila[-1]
+    interior.posiciones[q] = interior.xy
+    with interior.contexto():
+        seleccion_robo.anotar(p, q, "q")
+    robot.tecla(pygame.K_QUOTE)
+    juego = p.app.pila[-1]
+    assert isinstance(juego, bromas_contactos.Broma), robot.dicho()
+    assert juego.q is q and juego.familiar
+    robot.tecla(pygame.K_QUOTE)
+    assert juego.turno == 1 and not familia_cuidados.romance_permitido(p, q)
+    assert "Proponer pasar un rato juntos aquí" not in _textos(robot)
+    robot.tecla(pygame.K_ESCAPE)
+    assert p.app.pila[-1] is interior

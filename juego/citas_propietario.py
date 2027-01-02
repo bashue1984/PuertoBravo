@@ -13,7 +13,7 @@ from .partida_local import local
 
 def _identidad(p, vendedor):
     tipo, r, clave, nombre = vendedor
-    if tipo == "regalo":
+    if tipo in ("regalo", "social"):
         return {"social_id": clave}
     if tipo == "residente":
         return {"vida_id": clave}

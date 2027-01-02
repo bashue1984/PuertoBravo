@@ -19,7 +19,7 @@ tomar_locales, concesionario_propio y compradores_coches).
 from . import conservacion_urbana as CU, hacienda_local as HL
 from . import premisas_identidad as PI, menus_operacion_negocio as MON
 from . import negocio_legalidad as NL, sucesion_laboral
-from . import direccion_negocios as DN
+from . import direccion_negocios as DN, nombres_titular
 from .i18n import tr
 from . import pacifismo
 from .comercio_catalogo import gestionado
@@ -242,8 +242,7 @@ def dueno_de(p, l):
     suyo = regalado_a(p, l)                  # se lo regalaste a alguien para su sueño: es suyo (foro 1047)
     if suyo:
         return suyo
-    nombres = AJ.lista("duenos") or [tr("el dueño")]
-    return random.Random(f"{p.j.semilla}-dueno-{l.id}").choice(nombres)
+    return nombres_titular.nombre(p, l)
 
 
 def sin_dueno(p, l):
@@ -284,7 +283,7 @@ def _estado_nuevo(p, l, como):
 
 def tomar(p, l, como, elegir=True):
     """El local pasa a ser tuyo. Trae sus consecuencias y te pregunta qué haces con él. Devuelve el estado."""
-    if como != "sin_dueno" and pacifismo.avisar(p):
+    if p.sis.patrimonio_epocas.titular_nucleo(l) or (como != "sin_dueno" and pacifismo.avisar(p)):
         return None
     e = _estado_nuevo(p, l, como)
     p.j.locales[l.id] = e
@@ -380,7 +379,7 @@ def prob_amenaza(p):
 
 def amenazar(p, l, rng=random):
     """Le explicas al dueño cómo van a ser las cosas. Si sale mal, llama a la policía y no te deja volver en unos días."""
-    if pacifismo.avisar(p):
+    if p.sis.patrimonio_epocas.titular_nucleo(l) or pacifismo.avisar(p):
         return None
     if rng.random() * 100 < prob_amenaza(p):
         return tomar(p, l, "amenaza")
@@ -402,7 +401,7 @@ def coste_deuda(p, l):
 
 def comprar_deuda(p, l):
     """Compras sus deudas y le pones los papeles delante: no puede pagarte. Es lo más limpio."""
-    if pacifismo.avisar(p):
+    if p.sis.patrimonio_epocas.titular_nucleo(l) or pacifismo.avisar(p):
         return None
     if not p.pagar_sin_fiar(coste_deuda(p, l)):
         return None
@@ -411,7 +410,7 @@ def comprar_deuda(p, l):
 
 def investigar(p, l, rng=random):
     """Pagas a alguien para que averigüe qué esconde el dueño. Lleva unas horas."""
-    if pacifismo.avisar(p):
+    if p.sis.patrimonio_epocas.titular_nucleo(l) or pacifismo.avisar(p):
         return
     e = p.j.locales.setdefault(l.id, {"modo": ""})
     if e.get("secreto"):
@@ -435,7 +434,7 @@ def investigar(p, l, rng=random):
 
 
 def chantajear(p, l, rng=random):
-    if pacifismo.avisar(p):
+    if p.sis.patrimonio_epocas.titular_nucleo(l) or pacifismo.avisar(p):
         return None
     e = p.j.locales.get(l.id) or {}
     if not e.get("secreto"):
@@ -1540,7 +1539,7 @@ def menu_local(p, l):
 
 def menu_presionar(p, l):
     """Presionar al dueño: amenazarle, comprar sus deudas, o averiguar algo y chantajearle."""
-    if pacifismo.avisar(p):
+    if p.sis.patrimonio_epocas.titular_nucleo(l) or pacifismo.avisar(p):
         return
     app = p.app
     dueno = dueno_de(p, l)
@@ -1595,7 +1594,7 @@ def opciones_lugar(p, l, menu):
                 extra += recuperar_regalo.opciones_local(p, l)
         elif p.en_servidor:
             extra.append(Opcion(tr("Quedarte con el local: no se puede en un servidor"), lambda: p.app.decir(motivo_no(p, l), True), ayuda=motivo_no(p, l)))
-        else:
+        elif not p.sis.patrimonio_epocas.titular_nucleo(l):
             bid = barrio_de(p, l)
             if bid and bid in j.territorios and not pacifismo.activo(p):
                 extra.append(Opcion(tr("El barrio es de tu banda: quedarte con el local"), lambda: (_a_la_calle(p), tomar(p, l, "conquista")), callado=True,

@@ -1,0 +1,24 @@
+{
+  "textos": {
+    "Policía, prisión y depósito": "Polícia, prisão e pátio de veículos apreendidos",
+    "Viviendas": "Residências",
+    "Servicios de salud": "Serviços de saúde",
+    "Restaurantes y bares": "Restaurantes e bares",
+    "Vehículos y talleres": "Veículos e oficinas",
+    "Industria y construcción": "Indústria e construção",
+    "Ocio": "Lazer",
+    "Educación, cultura y comunidad": "Educação, cultura e comunidade",
+    "Servicios públicos y privados": "Serviços públicos e privados",
+    "Distrito de justicia": "Distrito da justiça",
+    "Abrir el menú del distrito": "Abrir o menu do distrito",
+    "Mayúsculas Intro abre el distrito de la puerta más cercana. Intro sobre un vehículo seleccionado lo guarda si falta ese modelo. Sobre un edificio lejano, anuncia quién es el dueño.": "Shift+Enter abre o menu do distrito da porta mais próxima. Pressione Enter no veículo selecionado para guardá-lo se ainda não tiver esse modelo. Em um edifício distante, pressione Enter para ouvir o nome do proprietário.",
+    "Distritos": "Distritos",
+    "Distrito de {nombre}": "Distrito de {nombre}",
+    "Entrar en {nombre}": "Entrar em {nombre}",
+    "Ir a pie a {nombre} y entrar": "Ir a pé até {nombre} e entrar",
+    "Marcar {nombre} en el GPS": "Marcar {nombre} no GPS",
+    "Desde la calle, Mayúsculas Intro abre las puertas del distrito. Las entradas de la misma fila se pueden visitar a pie. Para las demás, marca el GPS.": "Na rua, pressione Shift+Enter para listar as entradas do distrito. Você pode ir a pé até as entradas da mesma fileira. Para as demais, marque o destino no GPS.",
+    "Elige un distrito y una entrada para marcarla en el GPS.": "Escolha um distrito e depois uma entrada para marcar no GPS.",
+    "Policía y depósito": "Polícia e pátio de veículos apreendidos"
+  }
+}

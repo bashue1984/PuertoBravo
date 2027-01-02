@@ -1,0 +1,24 @@
+{
+  "textos": {
+    "Policía, prisión y depósito": "Cảnh sát, nhà tù và bãi tạm giữ xe",
+    "Viviendas": "Nhà ở",
+    "Servicios de salud": "Dịch vụ y tế",
+    "Restaurantes y bares": "Nhà hàng và quán bar",
+    "Vehículos y talleres": "Phương tiện và xưởng sửa chữa",
+    "Industria y construcción": "Công nghiệp và xây dựng",
+    "Ocio": "Giải trí",
+    "Educación, cultura y comunidad": "Giáo dục, văn hóa và cộng đồng",
+    "Servicios públicos y privados": "Dịch vụ công và tư nhân",
+    "Distrito de justicia": "Khu tư pháp",
+    "Abrir el menú del distrito": "Mở menu khu vực",
+    "Mayúsculas Intro abre el distrito de la puerta más cercana. Intro sobre un vehículo seleccionado lo guarda si falta ese modelo. Sobre un edificio lejano, anuncia quién es el dueño.": "Shift+Enter mở menu khu vực có cánh cửa gần nhất. Nhấn Enter khi chọn một phương tiện để cất vào hành trang nếu bạn chưa có mẫu đó. Khi chọn một tòa nhà ở xa, nhấn Enter để nghe tên chủ sở hữu.",
+    "Distritos": "Các khu vực",
+    "Distrito de {nombre}": "Khu {nombre}",
+    "Entrar en {nombre}": "Vào {nombre}",
+    "Ir a pie a {nombre} y entrar": "Đi bộ đến {nombre} rồi vào trong",
+    "Marcar {nombre} en el GPS": "Đánh dấu {nombre} trên GPS",
+    "Desde la calle, Mayúsculas Intro abre las puertas del distrito. Las entradas de la misma fila se pueden visitar a pie. Para las demás, marca el GPS.": "Khi ở ngoài phố, nhấn Shift+Enter để xem danh sách lối vào trong khu vực. Bạn có thể đi bộ đến các lối vào cùng hàng. Với các lối vào khác, hãy đánh dấu điểm đến trên GPS.",
+    "Elige un distrito y una entrada para marcarla en el GPS.": "Chọn một khu vực, sau đó chọn lối vào để đánh dấu trên GPS.",
+    "Policía y depósito": "Cảnh sát và bãi tạm giữ xe"
+  }
+}

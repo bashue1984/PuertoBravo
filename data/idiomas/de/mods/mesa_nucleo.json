@@ -1,0 +1,9 @@
+{
+  "textos": {
+    "Comer y pasar tiempo con todos e invitar al núcleo": "Mit allen essen, Zeit verbringen und sie in die Kernbande einladen",
+    "Comparte comidas y tiempo con titulares, empleados y otras personas disponibles hasta 100 de confianza. Invita a quienes acepten. Si se llena el cupo, usa plazas extra propias. No compra propiedades.": "Verbringe Zeit mit Inhabern, Angestellten und anderen verfügbaren Personen und iss mit ihnen, bis das Vertrauen 100 erreicht. Wer möchte, kann beitreten. Bei vollem Kontingent gibt es eigene Zusatzplätze. Dabei wird nichts gekauft.",
+    "Comida y tiempo compartidos con {total} personas. Nuevos miembros: {n}. Plazas extra utilizadas: {extra}.": "Mit {total} Personen gegessen und Zeit verbracht. Neue Mitglieder: {n}. Belegte Zusatzplätze: {extra}.",
+    "Plazas extra de la mesa compartida: {n}": "Zusatzplätze für Gruppeneinladungen: {n}",
+    "Solo el truco de propiedades puede añadir estas plazas. No gastan plazas de la infancia.": "Nur der Immobiliencheat kann diese Plätze vergeben. Die Plätze der Kindheit bleiben frei."
+  }
+}

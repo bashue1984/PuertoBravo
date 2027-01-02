@@ -1,6 +1,6 @@
 """Parquímetros del barrio. Una sesión pertenece a una plaza y a un vehículo."""
 import math
-from . import golpes_comun as C, expulsion_vehiculos as EV
+from . import golpes_comun as C, expulsion_vehiculos as EV, entradas_justicia
 from types import SimpleNamespace
 from .menus import Menu, Opcion
 from .i18n import tr
@@ -185,9 +185,14 @@ def _retirar(p, agente, v, por_delito):
 
 
 def entrada(p):
-    """Plaza real junto a la comisaría, o la primera de un pueblo sin comisaría."""
+    """El depósito junto a la prisión o una plaza cercana a la comisaría."""
     m = p.mundo
-    if p.en_servidor or not getattr(m, "aparcados", None):
+    if p.en_servidor:
+        return None
+    fila = entradas_justicia.puertas(m)
+    if fila:
+        return fila[2]
+    if not getattr(m, "aparcados", None):
         return None
     previa = getattr(p, "_entrada_deposito", None)
     if previa and previa[0] is m:

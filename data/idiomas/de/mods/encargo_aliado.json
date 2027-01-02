@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "Es un simulacro con tu núcleo. Usa H o gana un asalto de entrenamiento. Pulsa Intro cerca para terminar.": "Das ist eine Übung mit deiner Kerngruppe. Drücke H oder gewinne eine Trainingsrunde. Geh dann näher heran und drücke Enter, um die Übung zu beenden.",
+    "Me rindo. Tú sigue el juego. Acércate y pulsa Intro.": "Ich gebe auf. Spiel einfach mit. Komm näher und drücke Enter.",
+    "Acepté porque conocía el taller y podía llevarte al escondite sin que nadie saliera herido.": "Ich hab zugesagt, weil ich die Werkstatt kannte und dich zum Versteck führen konnte, ohne dass jemand verletzt wurde.",
+    "Yo propuse fingir la derrota. Así podías cumplir el encargo sin hacer daño a nadie.": "Es war meine Idee, die Niederlage vorzutäuschen. So konntest du den Auftrag erledigen, ohne jemandem wehzutun.",
+    "Ya tienes todo lo tuyo. Perdóname por hacer como si te hubiera traicionado.": "Du hast alles wieder. Verzeih mir, dass ich so getan habe, als hätte ich dich verraten.",
+    "Era la única forma de cumplir la misión. Nunca dejaría atrás a alguien del núcleo.": "Nur so konnte ich die Mission erfüllen. Ich würde nie jemanden aus der Kerngruppe zurücklassen.",
+    "Lo sabía desde el principio. Lo ensayamos juntos. La próxima vez te toca caer a ti.": "Das wusste ich von Anfang an. Wir haben es doch zusammen geprobt. Nächstes Mal gehst du zu Boden.",
+    "Pedir disculpas a {nombre} por el encargo de {alias}": "Dich bei {nombre} für den Auftrag zu {alias} entschuldigen",
+    "Ya recuperó sus pertenencias. Hablad por telepatía de por qué fingisteis la derrota.": "Alle Sachen sind wieder zurück. Sprecht per Telepathie darüber, warum ihr die Niederlage vorgetäuscht habt.",
+    "Todo devuelto. Puedes pedir disculpas en el menú del núcleo.": "Alles zurückgegeben. Du kannst dich im Menü der Kerngruppe entschuldigen.",
+    "Todo está devuelto. Perdonadme por fingir que os traicionaba.": "Alle haben ihre Sachen zurück. Verzeiht mir den gespielten Verrat.",
+    "Todos conocíamos el plan. Seguimos el juego para que nadie saliera herido.": "Wir kannten alle den Plan. Wir haben mitgespielt, damit niemand verletzt wird.",
+    "Pedir disculpas a todos juntos": "Bei allen gemeinsam entschuldigen",
+    "Disculpas por {alias}. {n} personas": "Entschuldigung für {alias}. {n} Personen"
+  }
+}

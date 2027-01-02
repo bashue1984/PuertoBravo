@@ -6,7 +6,7 @@ import math
 import random
 
 from . import ciclo_vida as C, conservacion_urbana as CU, estres_personas as EP, justicia_npc as J
-from . import bromas_contactos, necesidades_npc as N, nucleo_estado as NE, pacifismo, risa_personaje, telepatia_nucleo
+from . import pacto_recompensa, bromas_contactos, necesidades_npc as N, nucleo_estado as NE, pacifismo, risa_personaje, telepatia_nucleo
 from . import charla, equipo_especial, espiritu_estado, posesion_estado, reto_distancia, trucos_armas
 from . import cita_nucleo, contactos_vivos, encuentros, invitaciones_nucleo
 from .i18n import tr
@@ -313,6 +313,9 @@ def _puntuar(p, r, victima, dano, arma, aviso, *, respuesta=False, espontaneo=Fa
             p.sis.nucleo.asalto = None
         perdedor = r.pareja[r.puntos.index(0)]
         _merienda(p, r)
+        if not espontaneo and p.j in r.pareja and pacto_recompensa.aliado(p, perdedor):
+            pacto_recompensa.rendir(p, perdedor)
+            return
         if espontaneo:
             texto = tr("Puntos de entrenamiento. {a}, {pa}. {b}, {pb}.").format(
                 a=r.pareja[0].nombre, pa=r.puntos[0], b=r.pareja[1].nombre, pb=r.puntos[1])

@@ -8,7 +8,9 @@ from . import infancia_rutina as R, menus_plan_infancia as plan
 from . import menus_infancia_diario as expediente, infancia_autonomia as autonomia, notas_infancia, retos_deberes
 from .i18n import tr
 from .infancia_actividades import Reglas, anio_calendario
-from .menus import Menu, Opcion
+from .menus import EntradaTexto, Menu, Opcion
+from .vida import MAX_NOMBRE, limpiar_nombre
+from . import nombres_infancia as NI
 from .formato import euros
 from . import infancia_actualidad, visitas_amistad, plan_prision, telepatia_nucleo
 
@@ -209,6 +211,9 @@ class MenuInfancia(Menu):
                       ayuda=tr("Abre el teléfono durante la infancia: trucos, permisos, pertenencias, familia y opciones. Escape vuelve a este menú.")),
                Opcion(tr("Tu familia y sus edades"), self.familia,
                       ayuda=tr("Escucha quién te cuida. Los familiares envejecen con el calendario, igual que los demás habitantes."))]
+        if NI.disponible(s):
+            ops.append(Opcion(tr("Nombres a los cero años"), self.nombres,
+                              ayuda=tr("Puedes elegir nombres antes del primer cumpleaños. Después son permanentes.")))
         ops += infancia_actualidad.opciones(s, self)
         if notas_infancia.pendiente(s) is not None:
             ops.append(notas_infancia.opcion(s, self))
@@ -302,6 +307,50 @@ class MenuInfancia(Menu):
         telefono._infancia_jugador = s.j
         self.app.son("movil")
         self.app.abrir(telefono)
+
+    def nombres(self):
+        s = self.s
+        if not vigente(s, self) or not NI.disponible(s):
+            return
+
+        def editar(k, campo, titulo, valor):
+            def aceptar(texto):
+                if not vigente(s, menu) or not NI.disponible(s):
+                    return
+                limpio = limpiar_nombre(texto)
+                if not limpio:
+                    self.app.decir(tr("Ahí solo valen letras, espacios y guiones."), True)
+                    return
+                if k is None:
+                    i = s.datos.get("anonimos_nucleo", 0)
+                    lista = s.datos.setdefault("nombres_reservados", [])
+                    lista.extend([""] * (1 + i - len(lista)))
+                    lista[i] = limpio
+                elif not NI.cambiar(s, k, campo, limpio):
+                    return
+                menu.refrescar(False)
+                self.app.decir(limpio, True)
+            if vigente(s, menu) and NI.disponible(s):
+                self.app.abrir(EntradaTexto(self.app, titulo, aceptar, inicial=valor, maximo=MAX_NOMBRE))
+
+        def opciones():
+            ops = []
+            for k, rol, r in NI.fichas(s):
+                for campo, etiqueta in (("nombre", tr("Nombre")), ("apellido", tr("Apellido"))):
+                    if campo == "apellido" and "apellido" not in r:
+                        continue
+                    valor = r.get(campo, "")
+                    titulo = f"{rol}. {etiqueta}. {valor}"
+                    ops.append(Opcion(titulo, lambda k=k, c=campo, t=titulo, v=valor: editar(k, c, t, v)))
+            i = s.datos.get("anonimos_nucleo", 0)
+            lista = s.datos.get("nombres_reservados", [])
+            reservado = lista[i] if i < len(lista) else ""
+            proximo = tr("Reservar nombre para la próxima persona sin nombre que entre al núcleo")
+            ops.append(Opcion(proximo + ". " + reservado, lambda: editar(None, None, proximo, reservado)))
+            return ops
+
+        menu = Menu(self.app, tr("Nombres a los cero años"), opciones)
+        self.app.abrir(menu)
 
     def familia(self, origen=None):
         if vigente(self.s, origen or self):

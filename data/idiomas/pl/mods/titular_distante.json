@@ -1,0 +1,10 @@
+{
+  "textos": {
+    "la guarnición militar": "garnizon wojskowy",
+    "tu núcleo leal": "twój główny gang",
+    "tú ({nombre})": "ty ({nombre})",
+    "{lugar}. No consta quién es el titular.": "{lugar}. Nie wiadomo, do kogo należy ten budynek.",
+    "{lugar}. Titular: {nombre}.": "{lugar}. Właściciel: {nombre}.",
+    "{lugar}. No tiene dueño.": "{lugar}. Ten budynek nie ma właściciela."
+  }
+}

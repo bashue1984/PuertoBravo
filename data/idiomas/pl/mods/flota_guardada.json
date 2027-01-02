@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "En inventario, {vehiculo}": "W ekwipunku, {vehiculo}",
+    "Este tipo de vehículo ya está en tu inventario.": "Ten typ pojazdu jest już w twoim ekwipunku.",
+    "No se puede guardar este vehículo ahora.": "Nie można teraz schować tego pojazdu.",
+    "Guardar las compras de vehículos en el inventario": "Umieszczaj zakupione pojazdy w ekwipunku",
+    "Guarda el primer vehículo de cada modelo al comprarlo, también barcos y aviones. Los repetidos se entregan como siempre. Para los anteriores, abre Vehículos en el inventario.": "Pierwszy zakupiony egzemplarz każdego modelu trafia do ekwipunku. Dotyczy to również łodzi i samolotów. Kolejne egzemplarze są dostarczane jak zwykle. W przypadku wcześniejszych zakupów otwórz Pojazdy w ekwipunku.",
+    "Vehículos añadidos al inventario: {n}.": "Liczba pojazdów dodanych do ekwipunku: {n}.",
+    "No hay modelos nuevos disponibles para guardar.": "Brak nowych modeli do schowania.",
+    "Guardar los vehículos que ya tienes": "Schowaj posiadane pojazdy w ekwipunku",
+    "Traslada al inventario un vehículo disponible de cada modelo desde muelles, garajes, hangares y la calle. Los repetidos se quedan donde están.": "Przenosi do ekwipunku po jednym dostępnym egzemplarzu każdego modelu z przystani, garaży, hangarów i ulic. Pozostałe egzemplarze zostają na miejscu."
+  }
+}

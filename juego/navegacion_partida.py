@@ -1,7 +1,7 @@
 """Radar, destinos del GPS y paseo automático de la partida."""
 import math
 
-from . import traje_sigilo_estado as TS, grafiti, nucleo_estado
+from . import traje_sigilo_estado as TS, grafiti, nucleo_estado, rotulos_vehiculos as VI
 from . import mundo as M, seleccion_robo, epocas, mision_al_entrar, policia_personal
 from .entidades import Objeto, Persona, Vehiculo
 from .i18n import tr, polaco as _pl
@@ -75,6 +75,8 @@ def recorrer_radar(self, delta, filas, inicial=None):
     anuncio = tr("{situar}. {v} de {len}.").format(situar=self.situar(ex, ey, nom), v=idx + 1, len=len(self.radar_lista))
     if isinstance(cosa, Persona) and nucleo_estado.interlocutor(self, cosa):
         anuncio = tr("Miembro del núcleo leal, {descripcion}").format(descripcion=anuncio)
+    elif isinstance(cosa, Vehiculo):
+        anuncio = VI.rotular_vehiculo(self, cosa, anuncio)
     self.decir(anuncio, True)
     return cosa
 
@@ -99,7 +101,9 @@ def baliza_radar(self):
         self.decir(nom, True)
     if antes is not None:
         como = tr("Al subir a él") if isinstance(obj, Vehiculo) else tr("Al llegar a su lado") if isinstance(obj, Persona) else tr("Al llegar")
-        self.decir(tr('Desvío a {nom}. {como}, el GPS vuelve a {nombre}. Con Mayúsculas G cancelas el desvío y vuelves a lo que llevabas.').format(nom=(nom), como=(como), nombre=(antes['nombre'])))
+        aviso = tr('Desvío a {nom}. {como}, el GPS vuelve a {nombre}. Con Mayúsculas G cancelas el desvío y vuelves a lo que llevabas.').format(
+            nom=nom, como=como, nombre=antes['nombre'])
+        self.decir(aviso)
 
 def _volver_del_desvio(self, texto=""):
     """Se acabó el desvío: el GPS vuelve al destino que esperaba debajo, y lo dice. False si no había ninguno."""
@@ -288,12 +292,15 @@ def gps_a_lugar(self, lugar, auto=False, callar=False, desvio=False, elegido=Fal
         g = self.fijar_gps(con.x, con.y, con.nombre, auto=auto, callar=True, radio=6 if con.tipo != "salida" else None, desvio=desvio)
         g["final"] = lugar.id
         if elegido or (not auto and not callar):
+            g["consulta_lugar"] = ident
             seleccion_robo.marcar_ruta(self, g, elegido or True)
         if not callar:
             self.app.son("notificacion")
         self.decir(tr('{nombre} está en {destino}. {como}: te guío hasta {nombre2}.').format(nombre=(lugar.nombre), destino=(destino), como=(como), nombre2=(con.nombre)))
         return
     g = self.fijar_gps(lugar.x, lugar.y, lugar.nombre, auto=auto, callar=callar, desvio=desvio)
+    if elegido or (not auto and not callar):
+        g["consulta_lugar"] = ident
     if elegido:
         seleccion_robo.marcar_ruta(self, g, elegido)
 

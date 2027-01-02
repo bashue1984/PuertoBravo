@@ -836,13 +836,12 @@ def _quiere(p):
         pr = st["proyectos"].get(pid)
         if pid in st["vendidas"]:
             v = st["vendidas"][pid]
-            if isinstance(v, dict) and v.get("nombre") and on:
-                res[lid] = (par.get("mapa"), {"id": lid, "nombre": v["nombre"], "tipo": "edificio_ajeno",
-                                              "desc": tr("Lo construiste tú, pero ya no es tuyo: lo vendiste."), "sonido": v.get("sonido") or "lugar_casa"}, par.get("junto"))
+            if isinstance(v, dict) and v.get("nombre"):
+                desc = tr("El alquiler terminó. El edificio se quedó con el dueño del terreno.") if v.get("devuelta") else tr("Lo construiste tú, pero ya no es tuyo: lo vendiste.")
+                res[lid] = (par.get("mapa"), {"id": lid, "nombre": v["nombre"], "tipo": "edificio_ajeno", "desc": desc,
+                                              "_plano": v.get("plano"), "sonido": v.get("sonido") or "lugar_casa"}, par.get("junto"))
             continue
-        if pr is None and not on:
-            continue
-        if pr is not None and not on and not pr.get("hecho"):
+        if not on and not (pr or {}).get("hecho"):
             continue
         res[lid] = (par.get("mapa"), _dict_lugar(p, par, pr), par.get("junto"))
     return res
@@ -985,15 +984,17 @@ def alquilar_parcela(p, pid):
     colocar(p, forzar=True)
     return True
 
-def _quitar(p, pid, vendida=None):
+def _quitar(p, pid, *, venta=False):
     st = estado(p)
     pr = st["proyectos"].pop(pid, None)
     lid = lid_de(pid)
     if lid in p.j.propiedades:
         aparatos_casa.al_dejar(p, lid)
         p.j.propiedades.remove(lid)
-    if vendida is not None:
-        st["vendidas"][pid] = vendida
+    h = (pr or {}).get("hecho")
+    if h or venta:
+        st["vendidas"][pid] = {"nombre": _nombre_edificio(pr), "sonido": (edificio(h.get("edificio")) or {}).get("sonido"),
+                                "plano": h.get("plano"), "averias": h.get("averias", []), "devuelta": not venta} if h else {}
     st["pedidos"][:] = [x for x in st["pedidos"] if x.get("parcela") != pid]
     colocar(p, forzar=True)
     return pr
@@ -1010,8 +1011,7 @@ def vender(p, pid):
         return False
     n = precio_venta(p, pr)
     cosa = nombre_obra(pr)
-    h = pr.get("hecho")
-    _quitar(p, pid, vendida={"nombre": _nombre_edificio(pr), "sonido": (edificio(h.get("edificio")) or {}).get("sonido")} if h else {})
+    _quitar(p, pid, venta=True)
     p.dar_dinero(n)
     p.decir(AJ.frase("frases_vender", cosa=cosa, euros=n), True)
     return True

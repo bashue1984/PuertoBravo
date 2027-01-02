@@ -18,6 +18,7 @@ from juego.policia_pruebas import PoliciaPruebas
 
 class PartidaFamilia(mochila.Mochila):
     animo_txt = Partida.animo_txt
+    vida_realista = Partida.vida_realista
     recoger = Partida.recoger
     recoger_botin = Calle.recoger_botin
 
@@ -30,7 +31,7 @@ class PartidaFamilia(mochila.Mochila):
         self.en_servidor = False
         self.dia, self.t = 1, 0
         self.cfg = {"epoca_presente": "pausa", "vida_realista": True, "velocidad_edad": 1,
-                    "policia_pruebas": "no",
+                    "policia_pruebas": "no", "influencias_hostiles": False, "discapacidades": False,
                     "brotes_ficticios": False, "brotes_delictivos": False}
         self.trucos, self.mensajes, self.sonidos = set(), [], []
         self.personas, self.vehiculos, self.objetos = [], [], []

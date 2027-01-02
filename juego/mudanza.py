@@ -14,7 +14,8 @@ duerme y se guarda la partida allí, y todo lo de vivir en pareja de convivencia
 (familia.py usa la casa en la que vivís). La casa no es tuya: no se vende ni se alquila, no tienes armario ni garaje, y
 los muebles no se ponen a tu gusto, aunque le puedes regalar uno. Cada semana pagas tu parte de los gastos, y hay sus
 normas de la casa: si las incumples, se enfada, y si se repite, te pide que te vayas. Si os separáis, te vas tú, y
-vuestros hijos se quedan en su casa. En su casa no te puedes esconder de la policía.
+vuestros hijos se quedan en su casa. La puerta permanece en el barrio aunque devuelvas las llaves.
+En su casa no te puedes esconder de la policía.
 
 La casa se crea al jugar (nunca en los mapas de los datos: el mundo del servidor no cambia) junto a un lugar que ya
 existe, y solo en solitario. En una localidad de otra época (New Calder, 1929) no pasa nada de esto.
@@ -330,7 +331,6 @@ def _ancla(p, pers, mapas):
 
 def _situar(lugar, ancla, m):
     """Pone la casa en la misma fachada que el lugar de al lado, en un hueco libre; si no hay, en otra fachada de la manzana."""
-    from .mundo import Lugar
     otros = [o for o in m.lugares_todos.values() if o.id != lugar.id]
 
     def libre(dist):
@@ -341,7 +341,7 @@ def _situar(lugar, ancla, m):
         for dist in (13.0, 8.0):
             for lado in lados:
                 for pos in (62, 18, 76, 48, 30, 8, 36, 70, 24):
-                    Lugar._situar(lugar, {"bloque": a["bloque"], "lado": lado, "pos": pos, "sonido": lugar.sonido}, m)
+                    lugar._situar({"bloque": a["bloque"], "lado": lado, "pos": pos, "sonido": lugar.sonido}, m)
                     if libre(dist):
                         lugar.d.update(bloque=list(a["bloque"]), lado=lado, pos=pos)
                         return
@@ -351,6 +351,28 @@ def _situar(lugar, ancla, m):
         if libre(6.0):
             break
     lugar.d["xy"] = [lugar.x, lugar.y]
+
+
+def _direccion(d, mapas):
+    """Solo se guardan los datos de la puerta. Ni permisos, ni llaves, ni una copia de la persona."""
+    if not isinstance(d, dict) or not isinstance(d.get("mapa"), str) or not isinstance(d.get("nombre"), str):
+        return False
+    m, xy = mapas.get(d["mapa"]), d.get("xy")
+    return (m is not None and m.tipo not in ("mar", "recinto") and not getattr(m, "epoca", None)
+            and isinstance(xy, list) and len(xy) == 2 and all(type(x) in (int, float) for x in xy)
+            and 0 <= xy[0] <= m.ancho and 0 <= xy[1] <= m.alto)
+
+
+def _puerta(p, pid, d, pareja):
+    from .mundo import Lugar
+    ficha = dict(id=PREFIJO + pid, tipo=TIPO if pareja else "casa", nombre=d["nombre"],
+                 desc=d["desc"] if pareja and isinstance(d.get("desc"), str) else tr("Casa"),
+                 sonido="lugar_casa", garaje=0, xy=list(d["xy"]))
+    if pareja:
+        ficha["de_pareja"] = pid
+    l = Lugar(ficha, p.mapas[d["mapa"]])
+    p.sis.herencias_hogares.ajustar_lugar(l)
+    return l
 
 
 def crear_lugar(p, pers, mapas):
@@ -412,8 +434,8 @@ class Mudanza:
         return bool(j.convive) and es_suya(j.convive_casa)
 
     def mud_casa_de(self, pid):
-        """El lugar de la casa de esa persona, si está en el juego ahora (o None)."""
-        return self.lug(PREFIJO + str(pid))
+        """La vivienda ofrecida por la pareja actual. La puerta de una expareja ya no da derechos."""
+        return self.lug(PREFIJO + str(pid)) if self.mud_conocida(pid) else None
 
     def mud_conocida(self, pid):
         j = self.j
@@ -422,33 +444,51 @@ class Mudanza:
         return pid == j.pareja and pid in self.mud()["conocidas"]
 
     def mud_colocar(self):
-        """Pone en los mapas las casas que conoces (solo esas) y quita las demás. Barato: se llama a menudo."""
-        mapas = self.mapas
-        quiere = {}
+        """Las direcciones persisten en esta partida. Los derechos se calculan con el vínculo y el título actuales."""
+        mapas, j = self.mapas, self.j
+        quiere, guardadas = {}, {}
         if not self.en_servidor:
-            j = self.j
+            st = self.mud()
+            if not isinstance(st.get("puertas"), dict):
+                st["puertas"] = {}
+            guardadas = {pid: d for pid, d in st["puertas"].items()
+                         if isinstance(pid, str) and pid and _direccion(d, mapas)}
             pids = set()
             if es_suya(j.convive_casa) and j.convive:
                 pids.add(j.convive_casa[len(PREFIJO):])
-            if j.pareja and j.pareja in self.mud()["conocidas"]:
+            if j.pareja and j.pareja in st["conocidas"]:
                 pids.add(j.pareja)
+            # Una partida antigua puede tener un título sin haber guardado aún sus coordenadas.
+            pids.update(k[len(PREFIJO):] for k in j.propiedades if es_suya(k) and k[len(PREFIJO):] not in guardadas)
             for pid in pids:
                 pers = self.persona_social(pid)
                 if pers is not None and vivienda_de(pers)["ofrece"]:
                     quiere[pid] = pers
-        self.sis.herencias_hogares.parejas_conservadas(quiere)
-        ids = {PREFIJO + x for x in quiere}
+            self.sis.herencias_hogares.parejas_conservadas(quiere)
+        puertas = set(quiere) | set(guardadas)
+        ids = {PREFIJO + x for x in puertas}
+        activas = {PREFIJO + x for x in quiere if self.mud_conocida(x) and PREFIJO + x not in j.propiedades}
         hay = {k for m in mapas.values() for k in m.lugares_todos if es_suya(k)}
-        if hay == ids and {k for m in mapas.values() for k in m.lugares if es_suya(k)} == ids and {k for k in self.lugares if es_suya(k)} == ids:
+        if (hay == ids and {k for m in mapas.values() for k in m.lugares if es_suya(k)} == ids
+                and {k for k in self.lugares if es_suya(k)} == ids
+                and {k for k in ids if self.lugares[k].tipo == TIPO} == activas):
             return
         limpiar_mapas(mapas)
         for k in [k for k in self.lugares if es_suya(k)]:
             self.lugares.pop(k, None)
-        for pid in sorted(quiere):
-            pers = quiere[pid]
-            l = crear_lugar(self, pers, mapas)
-            if l is None:
-                continue
+        # Primero se reservan las fachadas conocidas. Las nuevas buscan otro hueco.
+        for pid in sorted(puertas, key=lambda x: (x not in guardadas, x)):
+            activa = PREFIJO + pid in activas
+            if pid in guardadas:
+                l = _puerta(self, pid, guardadas[pid], activa)
+            else:
+                l = crear_lugar(self, quiere[pid], mapas)
+                if l is None:
+                    continue
+                d = dict(mapa=l.mapa, xy=[l.x, l.y], nombre=l.nombre, desc=l.desc)
+                st["puertas"][pid] = d
+                if not activa and l.tipo == TIPO:
+                    l = _puerta(self, pid, d, False)
             m = mapas[l.mapa]
             m.lugares[l.id] = l
             m.lugares_todos[l.id] = l
@@ -750,7 +790,7 @@ class Mudanza:
         st = self.mud()
         j = self.j
         for pid in [x for x in st["conocidas"] if x != j.pareja and not (j.convive == x and es_suya(j.convive_casa))]:
-            st["conocidas"].remove(pid)                          # lo vuestro se acabó: su casa deja de salir en tus listas
+            st["conocidas"].remove(pid)                          # lo vuestro se acabó: la puerta queda sin llaves
         self.mud_colocar()
         if self.mud_vive_en_su_casa() and self.casa_comun() is None and not en_otra_epoca(self):
             self.mud_te_vas("sola")                              # su casa ya no está (un mod la ha quitado): te vas, y se dice

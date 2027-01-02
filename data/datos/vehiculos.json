@@ -829,7 +829,8 @@
       "tono": 0.7,
       "valor": 0,
       "claxon": "tren_silbato",
-      "desc": "El tren que has sacado de la línea con el truco de volar. Conserva su servicio y viajeros al guardar. J permite atender las paradas reales, volver a la vía o terminar el servicio."
+      "desc": "El tren que has sacado de la línea con el truco de volar. Conserva su servicio y viajeros al guardar. J permite atender las paradas reales, volver a la vía o terminar el servicio.",
+      "aspecto": "Dos faros redondos flanquean el morro azul del tren. Una franja plateada recorre los coches bajo las ventanillas. Del techo se alza un brazo metálico en forma de rombo que roza el cable eléctrico."
     },
     {
       "id": "ferro_tranvia",
@@ -843,7 +844,8 @@
       "tono": 1.0,
       "valor": 0,
       "claxon": "tranvia_campana",
-      "desc": "El tranvía que has sacado de la línea con el truco de volar. Conserva su servicio y viajeros al guardar. J permite atender las paradas reales, volver a la vía o terminar el servicio."
+      "desc": "El tranvía que has sacado de la línea con el truco de volar. Conserva su servicio y viajeros al guardar. J permite atender las paradas reales, volver a la vía o terminar el servicio.",
+      "aspecto": "Un tranvía bajo y amarillo, con puertas dobles de cristal casi a ras de la acera. Unos fuelles negros, como los de un acordeón, unen los tramos y se pliegan en las curvas."
     },
     {
       "id": "ferro_mercancias",
@@ -857,7 +859,8 @@
       "tono": 1.0,
       "valor": 0,
       "claxon": "tren_silbato",
-      "desc": "El tren de mercancías que has sacado de la línea con el truco de volar. Conserva su servicio y carga al guardar. J permite atender las paradas reales, volver a la vía o terminar el servicio."
+      "desc": "El tren de mercancías que has sacado de la línea con el truco de volar. Conserva su servicio y carga al guardar. J permite atender las paradas reales, volver a la vía o terminar el servicio.",
+      "aspecto": "Una locomotora verde de morro cuadrado, con franjas amarillas en los bajos y pasamanos blancos a los lados. Detrás se extiende una larga fila de vagones de acero de color óxido."
     }
   ],
   "carreras": [

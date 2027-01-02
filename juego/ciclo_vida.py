@@ -140,7 +140,7 @@ def canonico(p, c):
     if propio is not None:
         return propio
     e = getattr(p.j, "ciclo_vida", {}) or {}
-    for grupo in ("familia", "sociales", "personal_cuidados", "residentes"):
+    for grupo in ("familia", "sociales", "personal_cuidados", "residentes", "titulares"):
         for r in e.get(grupo, {}).values():
             b = r.get("cuerpo", {})
             if b.get("id") == c["id"]:

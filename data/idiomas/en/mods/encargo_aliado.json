@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "Es un simulacro con tu núcleo. Usa H o gana un asalto de entrenamiento. Pulsa Intro cerca para terminar.": "This is a drill with your core gang. Press H or win a sparring round. Get close and press Enter to finish.",
+    "Me rindo. Tú sigue el juego. Acércate y pulsa Intro.": "I surrender. Just play along. Come closer and press Enter.",
+    "Acepté porque conocía el taller y podía llevarte al escondite sin que nadie saliera herido.": "I agreed because I knew the repair shop and could get you to the hideout without anyone getting hurt.",
+    "Yo propuse fingir la derrota. Así podías cumplir el encargo sin hacer daño a nadie.": "Taking a dive was my idea. That way you could finish the job without hurting anyone.",
+    "Ya tienes todo lo tuyo. Perdóname por hacer como si te hubiera traicionado.": "You’ve got all your stuff back. I’m sorry I pretended to betray you.",
+    "Era la única forma de cumplir la misión. Nunca dejaría atrás a alguien del núcleo.": "It was the only way to finish the mission. I’d never leave anyone in the core gang behind.",
+    "Lo sabía desde el principio. Lo ensayamos juntos. La próxima vez te toca caer a ti.": "I knew that all along. We rehearsed it together. Next time it’s your turn to go down.",
+    "Pedir disculpas a {nombre} por el encargo de {alias}": "Apologize to {nombre} for the job involving {alias}",
+    "Ya recuperó sus pertenencias. Hablad por telepatía de por qué fingisteis la derrota.": "They have their belongings back. Use telepathy to talk about why you staged the defeat.",
+    "Todo devuelto. Puedes pedir disculpas en el menú del núcleo.": "Everything’s been returned. You can apologize from the core gang menu.",
+    "Todo está devuelto. Perdonadme por fingir que os traicionaba.": "Everything's back where it belongs. I'm sorry I had to pretend to betray you all.",
+    "Todos conocíamos el plan. Seguimos el juego para que nadie saliera herido.": "We all knew the plan. We played along so nobody would get hurt.",
+    "Pedir disculpas a todos juntos": "Apologize to everyone together",
+    "Disculpas por {alias}. {n} personas": "Apologies for {alias}. {n} people"
+  }
+}

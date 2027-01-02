@@ -64,7 +64,7 @@ def test_bases_locales_incluyen_las_propias_sin_duplicarse(robot):
     assert p.app.pila[-1] is p and p._lugar_del_gps() is sedes[0]
 
 
-def test_no_marca_base_perdida_ni_localidad_bloqueada(robot, monkeypatch):
+def test_no_marca_una_puerta_falsa_ni_localidad_bloqueada(robot, monkeypatch):
     p = _inicio(robot)
     p.cambiar_mapa("monteferro", 100, 100)
     cerrada = p.sis.mundo_abierto.cerrada
@@ -77,13 +77,14 @@ def test_no_marca_base_perdida_ni_localidad_bloqueada(robot, monkeypatch):
     menu = _abrir(robot, True)
     fila = next(o for o in _filas(menu) if o.lugar.mapa == "puerto_bravo" and o.lugar.tipo == "base_rival")
     p.j.territorios.extend(b["id"] for b in p.mapas["puerto_bravo"].barrios)
+    fila.lugar.x += 10
     gps = p.gps
     fila.accion()
     assert p.app.pila[-1] is menu and p.gps is gps
 
 
 @pytest.mark.parametrize("localidad", ["monteferro", "puerto_bravo"])
-def test_base_rendida_despues_de_marcarla_no_admite_teletransporte(robot, localidad):
+def test_base_rendida_se_conserva_y_admite_teletransporte(robot, localidad):
     p = _inicio(robot)
     if localidad != p.mundo.id:
         p.cambiar_mapa(localidad, 100, 100)
@@ -92,9 +93,11 @@ def test_base_rendida_despues_de_marcarla_no_admite_teletransporte(robot, locali
     fila.accion()
     assert p.gps["final_marca"]["base_rival"] == fila.lugar.id
     p.j.territorios.extend(b["id"] for b in p.mapas["puerto_bravo"].barrios)
-    origen = p.pos()
+    esperado = (fila.lugar.x, fila.lugar.y)
     robot.tecla(pygame.K_BACKQUOTE)
-    assert p.mundo.id == localidad and p.pos() == origen
+    assert p.mundo.id == "puerto_bravo" and p.pos() == esperado
+    l = p.lugar_al_alcance()
+    assert l.id == fila.lugar.id and l.d["solar_de"] == l.id and not l.d.get("banda")
 
 
 def test_misma_banda_en_dos_ciudades_marca_la_puerta_de_la_elegida(robot):

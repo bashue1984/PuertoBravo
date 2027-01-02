@@ -1,4 +1,4 @@
-"""Primer local físico: navegación, cuerpos presentes y compra nativa."""
+"""Navegación, cuerpos presentes y compra nativa en interiores físicos."""
 import math
 
 import pygame
@@ -12,6 +12,16 @@ from .caja_clientes import CajaClientes
 from .i18n import tr
 from .menus import Menu, Opcion
 from .subsistemas import Subsistema, registrar
+
+
+def _atajos(s):
+    if getattr(s, "acceso_libre", False):
+        return tr("L enumera los puntos. Intro junto a la puerta sale al exterior. Escape pausa. Mayúsculas Escape vuelve al menú del lugar.")
+    return tr("L enumera los puntos. Intro junto a la puerta sale al exterior.")
+
+
+def _ayuda_fachada():
+    return tr("Las flechas te mueven entre los muebles. Intro identifica el punto cercano. J permite hablar, Q selecciona personas e I abre tus pertenencias.")
 
 
 @registrar
@@ -77,8 +87,12 @@ class InterioresFisicos(Subsistema):
         return (espiritu_estado.en_espiritu(p) or self.abierto(l)
                 and not p.entrada_vetada(l) and not p.portero_no_deja(l) and not p.hon_negativa(l))
 
-    def iniciar(self, s, guardado=None):
-        s.plano = self.plano(s.l)
+    def _personal(self, s):
+        if not s.plano.datos.get("fachada"):
+            return self.personal.preparar(s.l, s.plano)
+
+    def iniciar(self, s, guardado=None, *, fachada=False):
+        s.plano = plano_interior.cargar(self.p, s.l, con_fachada=fachada)
         if s.plano is None:
             return
         s.mundo.plano = s.plano
@@ -88,7 +102,7 @@ class InterioresFisicos(Subsistema):
         s._cuerpos_posiciones = {}
         if not posesion_estado.activa(self.p):
             s.xy = s.plano.entrada
-        s._dependiente_fisico = self.personal.preparar(s.l, s.plano)
+        s._dependiente_fisico = self._personal(s)
 
     def vigente(self, s):
         p = self.p
@@ -138,7 +152,7 @@ class InterioresFisicos(Subsistema):
             self.p.sis.premisas_epocas.reconciliar()
         if not self.vigente(s):
             return False
-        s._dependiente_fisico = self.personal.preparar(s.l, s.plano)
+        s._dependiente_fisico = self._personal(s)
         s.actualizar_actores()
         self.caja.vigilar(s)
         self.visitas.preparar(s)
@@ -207,8 +221,12 @@ class InterioresFisicos(Subsistema):
             return True
         # Una Escena se reutiliza al volver al mismo local. La plantilla es
         # solo el recinto: sus empleados vivos se reconcilian en cada entrada.
-        s._dependiente_fisico = self.personal.preparar(s.l, s.plano)
+        s._dependiente_fisico = self._personal(s)
         s.actualizar_actores()
+        if s.plano.datos.get("fachada"):
+            self.p.decir(tr("{lugar}. Personas presentes: {n}. L enumera los puntos. F1 explica los controles.").format(
+                lugar=s.l.nombre, n=sum(not q.muerto for q in s.gente + s.visitantes if q is not s.control.host)), True)
+            return True
         if sanatorios.es_centro(s.l):
             self.p.decir(s.l.nombre + ". " + sanatorios.ayuda(), True)
             return True
@@ -250,7 +268,8 @@ class InterioresFisicos(Subsistema):
                 self._usar(s, punto)
         if punto is not None:
             opciones.append(Opcion(tr("Usar el punto cercano"), usar,
-                                   ayuda=sanatorios.ayuda() if sanatorios.es_centro(s.l)
+                                   ayuda=_ayuda_fachada() if s.plano.datos.get("fachada")
+                                   else sanatorios.ayuda() if sanatorios.es_centro(s.l)
                                    else tr("Usa la puerta, el mostrador o la estantería que está a tu alcance.")))
         pantalla = Menu(p.app, tr("Puntos del interior"), opciones, espiritu=True)
         p.app.abrir(pantalla)
@@ -272,6 +291,8 @@ class InterioresFisicos(Subsistema):
         if punto["tipo"] == "salida":
             self._salir(s)
             return True
+        if s.plano.datos.get("fachada"):
+            return self._usar_fachada(s, punto, x, y)
         poseido = posesion_estado.activa(self.p)
         if poseido and CA.actor(self.p, s) is None:
             return True
@@ -287,21 +308,41 @@ class InterioresFisicos(Subsistema):
             return self.compras.estante(s, punto)
         return self.compras.mostrador(s)
 
+    def _usar_fachada(self, s, punto, x, y):
+        p = self.p
+        if (punto["id"] in {"mostrador", "taquilla", "recepcion", "barra", "control"}
+                and s.control.host is None and len(p.app.pila) > 1 and p.app.pila[-1] is s
+                and isinstance(p.app.pila[-2], Menu)):
+            # Regresa al menú de la propia puerta. No repite su acción ni inventa una caja.
+            p.son("menu_ok", cat="interfaz")
+            p.app.cerrar(s)
+            return True
+        nombre = tr(punto["nombre"])
+        if s.plano.datos.get("pista") and punto["id"] != "control":
+            p.decir(nombre + ". " + tr("Pulsa F1 para consultar el siguiente control de la pista."), True)
+            return True
+        dx, dy = s.plano.entrada[0] - x, s.plano.entrada[1] - y
+        p.decir(tr("{punto}. Salida a {distancia} metros, rumbo {rumbo}.").format(
+            punto=nombre, distancia=round(math.hypot(dx, dy), 1), rumbo=round(math.degrees(math.atan2(dx, dy))) % 360), True)
+        return True
+
     def tecla(self, s, ev):
         if s.plano is None or not self.vigente(s):
             return False
         p, k = self.p, ev.key
-        if k in (pygame.K_l, pygame.K_ESCAPE):
+        if k == pygame.K_l:
             self._puntos(s)
             return True
+        if k == pygame.K_F1 and s.plano.datos.get("fachada"):
+            guia = s.ensayo.guia() if getattr(s, "acceso_libre", False) and s.plano.datos.get("pista") else ""
+            p.decir((_ayuda_fachada() + " " + _atajos(s) + " " + guia).strip(), True)
+            return True
         if k == pygame.K_F1 and sanatorios.es_centro(s.l):
-            p.decir(sanatorios.ayuda(), True)
+            p.decir(sanatorios.ayuda() + " " + _atajos(s), True)
             return True
         if k == pygame.K_F1:
-            p.decir(tr("Flechas para caminar con las preferencias de movimiento. L enumera los puntos y su rumbo. "
-                       "Intro en una estantería prepara un pedido; Intro en el mostrador permite pagarlo. "
-                       "Intro junto a la puerta vuelve a la calle. Q selecciona personas, I abre tus pertenencias y E conserva las reglas del robo. "
-                       "Escape muestra la salida y los demás puntos. Los muros y muebles son sólidos."), True)
+            p.decir(tr("Flechas para caminar. Intro en una estantería prepara un pedido y en el mostrador permite pagarlo. "
+                       "Q selecciona personas, I abre tus pertenencias y E conserva las reglas del robo.") + " " + _atajos(s), True)
             return True
         if k not in (pygame.K_RETURN, pygame.K_KP_ENTER):
             return False
@@ -313,6 +354,7 @@ class InterioresFisicos(Subsistema):
 
     def cerrado(self, s):
         self.visitas.cerrar(s)
+        self.personal.despedir(s)
         self.caja.cancelar(s)
         self.compras.cancelar(s)
         self.personal.guardar()

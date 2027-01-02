@@ -9,7 +9,7 @@ import pygame
 import pytest
 
 from editor.esquema import ESQUEMAS
-from juego import aspecto_vehiculos as AV, cifrado, config, menus_lugares, misvehiculos, rutas
+from juego import aspecto_vehiculos as AV, cifrado, config, i18n, menus_lugares, misvehiculos, rutas
 from juego.entidades import Jugador
 from juego.menus import EntradaTexto
 from pruebas.ayudas import al_juego, elegir, partida, texto
@@ -63,6 +63,27 @@ def test_todos_los_modelos_dicen_como_son(robot):
             assert t not in vistos, (archivo, mo["id"], vistos[t])      # ninguno ha heredado la de otro
             vistos[t] = mo["id"]
     assert len(vistos) >= 86
+
+
+def test_descripciones_ferroviarias_en_cada_idioma(monkeypatch):
+    ids = {"ferro_regional", "ferro_tranvia", "ferro_mercancias"}
+    trenes = {mo["id"]: mo for mo in next(_modelos())[1] if mo["id"] in ids}
+    assert trenes.keys() == ids
+    anterior = i18n.actual()
+    monkeypatch.delenv("PUERTOBRAVO_IDIOMA", raising=False)
+    try:
+        for idioma in ("de", "en", "pl", "pt", "ru", "vi", "zh"):
+            assert i18n.cargar(idioma) == idioma
+            aspectos = set()
+            for clave, modelo in trenes.items():
+                traducido = i18n.traducir_datos(dict(modelo))
+                for campo in ("nombre", "desc", "aspecto"):
+                    assert traducido.get(campo) and traducido[campo] != modelo[campo], (idioma, clave, campo)
+                assert AV.de_modelo(traducido) == traducido["aspecto"]
+                aspectos.add(traducido["aspecto"])
+            assert len(aspectos) == len(trenes)
+    finally:
+        i18n.cargar(anterior)
 
 
 def test_el_editor_lo_tiene():

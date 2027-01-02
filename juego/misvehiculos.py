@@ -1240,8 +1240,9 @@ def lista_mis_vehiculos(p, *, incluir_inventario=False):
     inventario = _inventario_movil(p) if incluir_inventario else {}
 
     def ficha_v(v, tipo, donde, **kw):
+        nombre = nombre_completo(p, v.nombre, v.modelo["id"])
         fichas.append(dict(kw, tipo=tipo, veh=v, nombre=v.nombre,
-                           texto=f"{nombre_completo(p, v.nombre, v.modelo['id'])}. {donde}. {_estado_txt(v.salud, v.salud_max).capitalize()}. {_mejoras_txt(getattr(v, 'mejoras', {}))}"))
+                           texto=f"{nombre}. {donde}. {_estado_txt(v.salud, v.salud_max).capitalize()}. {_mejoras_txt(getattr(v, 'mejoras', {}))}"))
 
     def ficha_d(d, tipo, donde, **kw):
         nombre = d.get("nombre") or _modelo_nombre(p, d["modelo"])
@@ -1254,8 +1255,9 @@ def lista_mis_vehiculos(p, *, incluir_inventario=False):
                     smax = _salud_max(p, d["modelo"], d.get("mejoras"), resistencia)
             except (TypeError, ValueError, OverflowError):
                 pass
+        rotulo = nombre_completo(p, nombre, d["modelo"])
         fichas.append(dict(kw, tipo=tipo, datos=d, nombre=nombre,
-                           texto=f"{nombre_completo(p, nombre, d['modelo'])}. {donde}. {_estado_txt(d.get('salud', smax), smax).capitalize()}. {_mejoras_txt(d.get('mejoras'))}"))
+                           texto=f"{rotulo}. {donde}. {_estado_txt(d.get('salud', smax), smax).capitalize()}. {_mejoras_txt(d.get('mejoras'))}"))
 
     def en_calle(v):
         px, py = p.pos()

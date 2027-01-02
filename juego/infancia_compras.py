@@ -7,7 +7,7 @@ import weakref
 from . import ciclo_vida as C, infancia_familia as F, infancia_pertenencias as IP, infancia_autonomia as A
 from . import negocio_legalidad as NL
 from .comercio_local import Solicitud
-from .infancia_actividades import _resultado
+from .infancia_actividades import _resultado, anio_calendario
 from .formato import euros
 from . import apoyo_economico as AE
 from .i18n import tr
@@ -28,6 +28,18 @@ class InfanciaCompras(Subsistema):
     def ficha(self, actividad):
         return next((x for x in self.p.datos.get("infancia_compras", [])
                      if x.get("id") == actividad), None)
+
+    def tienda(self, actividad):
+        return actividad == "visita_jugueteria" or self.ficha(actividad) is not None
+
+    def agotada(self, actividad):
+        """Una cesta parcial cuenta para el progreso escolar, pero no completa la compra del plan."""
+        datos = self.p.sis.infancia.datos
+        return datos.get("compras_completas", {}).get(actividad) == anio_calendario(self.p.dia)
+
+    def registrar_agotada(self, actividad):
+        datos = self.p.sis.infancia.datos
+        datos.setdefault("compras_completas", {})[actividad] = anio_calendario(self.p.dia)
 
     def confirmacion(self, actividad, funcion):
         if self.ficha(actividad) is None:
@@ -267,6 +279,8 @@ class InfanciaCompras(Subsistema):
                     resultado.update(c.comprar(v["lugar"], pedido.servicio, pid, cantidad=n, solicitud=pedido))
                 else:
                     resultado.update(c.comprar_cesta(v["lugar"], pedido.servicio, cantidades, solicitud=pedido))
+                if resultado["ok"] and all(cantidades.get(k, 0) == o["maximo"] for k, o in ofertas.items()):
+                    self.registrar_agotada(v["actividad"])
                 aportacion = sum(cantidades.values()) - (0 if v["familiar"] else len(cantidades))
                 if resultado["ok"] and aportacion:
                     resultado["texto"] += " " + tr("Guardas la compra en la cocina para toda la familia.")

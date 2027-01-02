@@ -17,7 +17,7 @@ from .combate import ayuda_arma, ficha_corta
 from .menus import Menu, Opcion, ampliar_menu
 from .suenos import regalado_a
 from . import sistemas, espiritu_estado as espiritu
-from . import rehabilitacion, combate_interiores, sanatorios
+from . import rehabilitacion, combate_interiores, sanatorios, recambios_lozano, gradas_carreras
 from . import navegacion_interiores, menus_comercio_local, servicios_carretera, cerraduras_codigo
 from . import menus_reparto_leche, menus_trapero, menus_ugarte
 from . import equipo_especial
@@ -137,7 +137,8 @@ def _ampliar_edificio(p, l, menu, *, ocio_abierto=False):
         ampliar_menu(menu, "familia_cuidados", lambda: familia_cuidados.opciones_lugar(p, l))
 
 
-def lugar(p, l, *, ampliar_sin_menu=False, pasajero=False):
+def lugar(p, l, *, ampliar_sin_menu=None, pasajero=False):
+    """False reserva el rechazo explícito de una misión, sin abrir otro menú."""
     if not epocas.comprobar_destino(p, l, entrada=True):
         return
     if espiritu.observador(p):
@@ -168,6 +169,11 @@ def lugar(p, l, *, ampliar_sin_menu=False, pasajero=False):
         app.son("error")
         app.decir(f"{l.nombre}. {portero}", True)
         return
+    # La inspección y el presupuesto se hacen desde la calle, incluso tras un derrumbe.
+    if (l.tipo == "base_rival" and IU.cierre(p, l)
+            and (l.get("solar_de") or l.get("ejercito") or p.sis.sedes.reservada(l))
+            and p.sis.sedes._aqui(l, ocupacion=True)):
+        return p.sis.sedes.menu_lugar(p, l)
     abierto, cerrado_txt = encuentros.local_abierto(p, l)        # con los horarios de los locales, cada uno abre a sus horas
     if not abierto:
         from . import cerraduras
@@ -291,7 +297,7 @@ def lugar(p, l, *, ampliar_sin_menu=False, pasajero=False):
             m = _menu_lugar(p, l, [Opcion(l.desc or l.nombre, ayuda=tr("Cómo es este sitio. Intro lo vuelve a leer."))])
             _ampliar_edificio(p, l, m)
             return
-        if ((ampliar_sin_menu or j.veh and not solo_vehiculo) and rehabilitacion.local(p)
+        if ((ampliar_sin_menu or not solo_vehiculo and ampliar_sin_menu is None) and rehabilitacion.local(p)
                 and (rehabilitacion.ficha(l) or combate_interiores.es_edificio(l))
                 and not menus_cuidados_mayores.es_suyo(p, l)) or (not solo_vehiculo and oficios_jugados.extras(p, l)):
             m = _menu_lugar(p, l, [Opcion(l.desc or l.nombre, ayuda=tr("Cómo es este sitio. Intro lo vuelve a leer."))])
@@ -329,8 +335,10 @@ def lugar(p, l, *, ampliar_sin_menu=False, pasajero=False):
         return
     if app.pila and app.pila[-1] is p:
         p.salir_interior(silencio=True)
-        if (ampliar_sin_menu and combate_interiores.permitido(p, l)
-                and (rehabilitacion.ficha(l) or combate_interiores.es_edificio(l))):
+        if (arriba is p and not p.transicion and app.partida is p and p.j is j
+                and p.mundo.lugares.get(l.id) is l and combate_interiores.permitido(p, l)
+                and not combate_interiores.motivo_puerta(p, l) and not IU.cierre(p, l)
+                and not p.jus_preso() and (ampliar_sin_menu or not solo_vehiculo and ampliar_sin_menu is None)):
             # La actividad original puede limitarse a una descripción. Las
             # obras y la gestión del inmueble conservan su propio menú.
             m = _menu_lugar(p, l, [Opcion(l.desc or l.nombre, ayuda=tr("Cómo es este sitio. Intro lo vuelve a leer."))])
@@ -1116,7 +1124,22 @@ def _articulos_tienda(p, l, ordenadores, caja):
     if ops:
         ops[-1] = caja.objeto(ops[-1], "bidon", lambda: C.PRECIO_BIDON)
     ops += _agua(p)
-    if tiene_surtidor_rueda(p, l):
+    if l.id == recambios_lozano.LUGAR:
+        piezas = rehabilitacion.COMPONENTES
+        precio = 25
+
+        def comprar_pieza():
+            if caja.en_tienda() and p.pagar(precio):
+                j.objetos[piezas] = j.objetos.get(piezas, 0) + 1
+                p.son("dinero", cat="interfaz")
+                app.decir(tr("Componentes de vehículos: {cantidad}").format(cantidad=j.objetos[piezas]), True)
+
+        op = Opcion(tr("Componente de vehículo: {precio} euros. Llevas {n}").format(
+                    precio=precio, n=j.objetos.get(piezas, 0)), comprar_pieza,
+                    ayuda=tr("Compra piezas para reparar un vehículo aquí o más adelante."))
+        ops.append(caja.objeto(op, piezas, precio))
+        ops.append(Opcion(tr("Tus componentes y reparaciones"), lambda: rehabilitacion.menu_componentes(p)))
+    if tiene_surtidor_rueda(p, l) or l.id == recambios_lozano.LUGAR:
 
         def repuesto():
             if p.pagar(int(R.aj("precio_rueda"))):
@@ -1478,13 +1501,15 @@ def _negocio(p, l):
         ampliar_menu(mm, "plantas_comerciales", lambda: PL.opciones(p, l, lambda: mm, puerta=l))
         return
 
+    suyo = regalado_a(p, l)
     if not p.en_servidor and oferta_propietario.cotizar(p, l):
-        m = _menu_lugar(p, l, p.sis.negocios_mas.opciones_cliente(l)
+        origen = [Opcion(tr("Este local es de {n}: se lo regalaste para su sueño").format(n=suyo),
+                         ayuda=tr("Lo lleva a su manera y lo que da es suyo, no tuyo. Puedes entrar como cliente."))] if suyo else []
+        m = _menu_lugar(p, l, origen + p.sis.negocios_mas.opciones_cliente(l)
                         + [Opcion(tr("Descripción"), lambda: app.decir(l.desc, True), ayuda=l.desc)]
                         + recuperar_regalo.opciones_local(p, l))
         ampliar_menu(m, "comprar_titular", lambda: oferta_propietario.opciones(p, l, m))
         return
-    suyo = regalado_a(p, l)
     if suyo:                                                 # se lo regalaste para su sueño: es suyo, no está en venta (foro 1047)
         _menu_lugar(p, l, [Opcion(tr("Este negocio es de {n}: se lo regalaste para su sueño. No está en venta").format(n=suyo),
                                   ayuda=tr("Lo lleva a su manera y lo que da es suyo, no tuyo. Puedes entrar como cliente.")),
@@ -1568,20 +1593,7 @@ def _taxi(p, l):
 
 
 def _carrera(p, l):
-    app = p.app
-    if not p.j.veh:
-        app.decir(tr('{nombre}. Ven con un vehículo si quieres correr.').format(nombre=(l.nombre)), True)
-        return
-
-    def correr(c):
-        def f():
-            app.cerrar(m)
-            p.empezar_carrera(c)
-        return f
-    ops = [Opcion(tr('{nombre}: premio de {premio} euros, {tiempo} segundos').format(nombre=(c['nombre']), premio=(c['premio']), tiempo=(c['tiempo'])) + (tr(", ya ganada") if c["id"] in p.j.stats["carreras"] else ""), correr(c),
-                  ayuda=tr("Empieza al momento: pasa por los puntos de control antes de que se acabe el tiempo. La primera vez que la ganas cobras el premio entero; las siguientes, un tercio."))
-           for c in p.datos["carreras"] if c.get("mapa", "puerto_bravo") == p.mundo.id and c.get("tipo") != "aire"]      # las aéreas, en los campos (escuelas.py)
-    m = _menu_lugar(p, l, ops or [Opcion(tr("Hoy no hay carreras"), ayuda=tr("En esta localidad no se corre ninguna carrera."))])
+    m = _menu_lugar(p, l, lambda: gradas_carreras.opciones(p, l, lambda: m))
 
 
 def _periodico(p, l):

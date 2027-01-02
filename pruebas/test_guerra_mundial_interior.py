@@ -37,7 +37,7 @@ def test_misma_oleada_y_mismas_heridas_dentro_y_fuera(robot):
             assert q.mapa == s.mundo.id and s.mundo.transitable(q.x, q.y)
         assert antes[0].salud == salud
         antes[0].salud -= 1
-    robot.tecla(pygame.K_ESCAPE)
+    robot.tecla(pygame.K_ESCAPE, pygame.KMOD_SHIFT)
     assert not s.perseguidores and not set(antes).intersection(s.posiciones)
     guerra.paso(.05)
     assert all(p.personas.count(q) == 1 and q.mapa == p.mundo.id for q in antes)
@@ -61,7 +61,7 @@ def test_oleada_interior_no_se_lleva_a_los_caidos(robot):
     with s.contexto():
         assert set(caidos).issubset(cuerpos.actores(p))
         assert all(p.personas.count(q) == 1 for q in caidos + vivos)
-    robot.tecla(pygame.K_ESCAPE)
+    robot.tecla(pygame.K_ESCAPE, pygame.KMOD_SHIFT)
     p.sis.guerra_mundial.paso(.05)
     assert not set(caidos).intersection(p.personas)
     s = abrir(p, l)
@@ -101,7 +101,7 @@ def test_cancelar_en_el_recinto_retira_solo_a_los_perseguidores(robot):
     assert s.objetivo is None
     with s.contexto():
         assert cliente in p.personas and not set(grupo).intersection(p.personas)
-    robot.tecla(pygame.K_ESCAPE)
+    robot.tecla(pygame.K_ESCAPE, pygame.KMOD_SHIFT)
     p.sis.guerra_mundial.paso(.05)
     assert cliente in p.personas and not set(grupo).intersection(p.personas)
 

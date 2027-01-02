@@ -910,7 +910,11 @@ def guardar(p, actores=None, mapa=None, actor_vista=False, *, incluir_prestamist
     filas.extend(NB.pendientes(p, mapa, filas))
     filas.extend(_pendientes(filas, e["mapas"].get(mapa, ())))
     e["mapas"][mapa] = filas
-    return copy.deepcopy(e)
+    copia = copy.deepcopy(e)
+    escena = getattr(p, "_combate_interior", None)
+    if getattr(escena, "acceso_libre", False) and mapa == escena.l.mapa:
+        p.sis.interiores_fisicos.personal.despedir(escena, guardado=copia)
+    return copia
 
 
 def cargar(p, d):

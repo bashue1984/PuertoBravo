@@ -83,7 +83,7 @@ def _comprador(p, l, puesto):
             return None
         actor = next((q for q in necesidades_npc.actores(p) if (getattr(q, "ciclo_vida", None) or {}).get("id") == clave), None)
         cuenta = getattr(actor, "tr_bolsillo", None) or titular.get("fisico", {}).get("tr_bolsillo", {})
-    elif tipo == "regalo" and clave and contactos_vivos.social(p, clave):
+    elif tipo in ("regalo", "social") and clave and contactos_vivos.social(p, clave):
         titular = cuenta = p.sn(clave)
         campo = "ahorro"
     elif tipo == "local":

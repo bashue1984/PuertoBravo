@@ -5,8 +5,11 @@ from collections import Counter
 import pytest
 
 from juego import ciclo_vida as C, infancia_familia as F, encuentros, plan_prision
+from juego import infancia_rutina as R, industrias as I, juguetes_infancia as J, estado_redes as ER
 from pruebas.ayudas import elegir
-from pruebas.test_infancia_compras import familia, abrir, inicio, COMPRAS
+from pruebas.test_infancia_compras import familia, abrir, inicio, producto, COMPRAS
+from pruebas.test_juguetes_infancia import entrar
+from pruebas.test_plan_infancia import alternar
 
 
 def programar(p):
@@ -209,3 +212,60 @@ def test_plan_espera_la_apertura_de_la_tienda_y_del_edificio(familia, monkeypatc
     plan_prision._actividades(s, s.datos["avance"], {COMPRAS[0]})
     assert p.reloj == 10 * 60 + 15
     assert sum(almacen(p).values()) == 144 and not s.datos["avance"]["pendientes"]
+
+
+def test_todas_las_tiendas_en_el_plan_normal_sin_marcar_otras_actividades(familia, robot):
+    p = familia
+    p.cfg["servicios_urbanos"] = True
+    s = p.sis.infancia
+    alternar(p)
+    elegir(robot, "Acciones automáticas de la infancia")
+    elegir(robot, "Visitar todas las tiendas y comprar de todo")
+    assert set(R.seleccion(s)) == {*COMPRAS, J.ID}
+    elegir(robot, "Visitar todas las tiendas y comprar de todo")
+    assert not R.seleccion(s)
+    elegir(robot, "Visitar todas las tiendas y comprar de todo")
+    p.app.cerrar(p.app.pila[-1])
+    assert s.programar_rutina()
+    plan_prision.actividades(s, s.datos["avance"], set(R.seleccion(s)))
+    assert not s.datos["avance"]["pendientes"]
+    assert all(not maximos(p, k)[1] for k in COMPRAS)
+    assert all(not I.disponibles(p, d) for d in J._oferta(p).values())
+    assert sum(almacen(p).values()) == 360
+    assert sum(ER.cuenta(p)["compras"].values()) == 20
+
+
+@pytest.mark.parametrize("prision", [False, True])
+def test_la_cesta_manual_parcial_no_sustituye_la_compra_automatica(familia, robot, prision):
+    p = familia
+    s = p.sis.infancia
+    p.cfg["servicios_urbanos"] = True
+    producto(p, abrir(p), "pan").accion()
+    entrar(p)
+    elegir(robot, "Tren de madera")
+    assert ER.cuenta(p)["compras"] == {"tren": 1}
+    amistad = s.datos["amistad"]
+    s.datos["inicio_prision"] = prision
+    R.activar(s)
+    acciones = {COMPRAS[0], J.ID}
+    for k in acciones:
+        R.elegir(s, k, True)
+    p.sis.nucleo.estado()["compartir_fondos"] = False
+    p.j.dinero = 0
+    debe = maximos(p, COMPRAS[0])[2] + sum(I.disponibles(p, d) * d["precio"] for d in J._oferta(p).values())
+    assert s.programar_rutina()
+    plan_prision.actividades(s, s.datos["avance"], acciones)
+    assert not maximos(p, COMPRAS[0])[1] and sum(almacen(p).values()) == 143
+    assert all(not I.disponibles(p, d) for d in J._oferta(p).values())
+    assert sum(ER.cuenta(p)["compras"].values()) == 20
+    assert p.hon()["fiado"] == debe and s.datos["amistad"] == amistad
+    # Al reanudar otro turno del mismo año no se vuelve a pagar tras la reposición.
+    p.dia = C.estado(p)["dia"] = 2
+    p.reloj = inicio(p)
+    s.datos.pop("avance")
+    p.app.empezar_partida(copy.deepcopy(p.a_dict()))
+    p = robot.p
+    s = p.sis.infancia
+    assert s.programar_rutina()
+    plan_prision.actividades(s, s.datos["avance"], acciones)
+    assert maximos(p, COMPRAS[0])[1] and p.hon()["fiado"] == debe

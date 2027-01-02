@@ -154,6 +154,12 @@ def reconocer(p, q, m=None):
     if m is None:
         m = ficha(p, q) or contacto(p, getattr(q, "_vida_social_id", None) or f.get("contacto_id"))
     if m is not None:
+        if m.get("alta_infancia") and not anonimo(m.get("nombre")):
+            if m.get("nombre_elegido") or anonimo(q.nombre):
+                q.nombre = m["nombre"]
+            if m.get("nombre_elegido") or anonimo(f.get("nombre")):
+                f["nombre"] = m["nombre"]
+            return
         nombre = next((n for n in (f.get("nombre"), q.nombre, m.get("nombre")) if not anonimo(n)), None)
         if not nombre:
             return

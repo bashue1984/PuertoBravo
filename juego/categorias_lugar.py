@@ -113,7 +113,10 @@ def _pasa(p, f, l, propias):
     if propias is None:
         propias = j.propiedades
     if f == "propio":
-        return l.id in propias or venta_lugares.es_tuyo(p, l) or l.tipo == "casa_pareja" or (PI.es_alias(l) and PI.origen(p, l) is not None)
+        if PI.es_alias(l):
+            sistema = PI.sistema(p)
+            return sistema is not None and sistema.propia(l)
+        return l.id in propias or venta_lugares.es_tuyo(p, l) or l.tipo == "casa_pareja"
     if f == "nuevo":
         return l.id not in j.visitados
     if f == "venta":

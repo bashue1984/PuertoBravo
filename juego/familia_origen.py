@@ -1,9 +1,8 @@
 """Identidades y contactos de la familia de origen, sin duplicar sus cuerpos."""
 from . import acceso_vehiculo, contactos_vivos as CV, espiritu_estado as E, nucleo_estado as NE
 import math
-import random
 
-from . import gente
+from . import nombres_infancia
 from .i18n import tr
 from . import alivio_actividades as AA
 from .infancia_actividades import DIAS_ANIO
@@ -135,10 +134,10 @@ def preparar(p):
         if not f.get("nombre_asignado"):
             etiquetas = [d.get("nombre")] + list(d.get("etiquetas_anteriores", []))
             if d.get("nombre_rol") and f.get("nombre") in etiquetas:
-                rng = random.Random(str(p.j.semilla) + ":familia:" + f["id"])
-                f["nombre"] = rng.choice(gente.nombres(f.get("genero", "h")))
-                if d.get("rol") == "tutor":
-                    f["apellido"] = rng.choice(gente.lista("apellidos"))
+                if d["id"] in nombres_infancia.FAMILIA:
+                    f["nombre"], apellido = nombres_infancia.FAMILIA[d["id"]]
+                    if apellido:
+                        f["apellido"] = apellido
             f["nombre_asignado"] = True
         hogar = p.lugares.get(d.get("hogar_adulto"))
         if hogar is not None:

@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "Es un simulacro con tu núcleo. Usa H o gana un asalto de entrenamiento. Pulsa Intro cerca para terminar.": "Это учения с ядром твоей банды. Нажми H или выиграй тренировочный раунд. Подойди ближе и нажми Enter, чтобы закончить.",
+    "Me rindo. Tú sigue el juego. Acércate y pulsa Intro.": "Сдаюсь. Подыграй мне. Подойди и нажми Enter.",
+    "Acepté porque conocía el taller y podía llevarte al escondite sin que nadie saliera herido.": "Я согласился, потому что хорошо знал мастерскую и мог отвести тебя в укрытие так, чтобы никто не пострадал.",
+    "Yo propuse fingir la derrota. Así podías cumplir el encargo sin hacer daño a nadie.": "Это моя идея — подстроить поражение. Так можно было выполнить заказ и никому не навредить.",
+    "Ya tienes todo lo tuyo. Perdóname por hacer como si te hubiera traicionado.": "Все твои вещи снова у тебя. Прости меня за этот спектакль с предательством.",
+    "Era la única forma de cumplir la misión. Nunca dejaría atrás a alguien del núcleo.": "Только так можно было выполнить задание. Я никогда не брошу никого из ядра банды.",
+    "Lo sabía desde el principio. Lo ensayamos juntos. La próxima vez te toca caer a ti.": "Мне это с самого начала было ясно. Мы же вместе репетировали. В следующий раз падать тебе.",
+    "Pedir disculpas a {nombre} por el encargo de {alias}": "Извиниться перед {nombre} за заказ на {alias}",
+    "Ya recuperó sus pertenencias. Hablad por telepatía de por qué fingisteis la derrota.": "Все вещи уже возвращены. Обсудите по телепатии, зачем вы инсценировали поражение.",
+    "Todo devuelto. Puedes pedir disculpas en el menú del núcleo.": "Все вещи возвращены. Извиниться можно в меню ядра банды.",
+    "Todo está devuelto. Perdonadme por fingir que os traicionaba.": "Все вещи возвращены. Простите меня за то, что пришлось разыграть предательство.",
+    "Todos conocíamos el plan. Seguimos el juego para que nadie saliera herido.": "Мы все знали план. Подыграли тебе, чтобы никто не пострадал.",
+    "Pedir disculpas a todos juntos": "Извиниться перед всеми сразу",
+    "Disculpas por {alias}. {n} personas": "Извинения за задание «{alias}». Человек: {n}"
+  }
+}

@@ -477,7 +477,8 @@ class Infancia(Subsistema):
             AC.infancia(self.p)
         if ocio and acierto:
             EP.aliviar_actividad(self.p, alivio_comida)
-        if acierto and not resultado["practica"]:
+        # La cesta automática completa la compra manual sin repetir el premio de la excursión.
+        if acierto and (not resultado["practica"] or avance is not None and ficha.get("grupo") == "juguetes"):
             excursion = X.confirmar(self, actividad)
             if excursion:
                 resultado["texto_excursion"] = excursion

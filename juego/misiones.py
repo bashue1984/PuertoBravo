@@ -10,7 +10,7 @@ import random
 
 import pygame
 
-from . import gente as G
+from . import gente as G, avisos_mision
 from . import mundo as M
 from . import destinos as D
 from .entidades import Objeto, Persona
@@ -472,7 +472,7 @@ class Misiones:
         ms["reanudando"] = False
         if tipo == "dialogo":
             dichas, grabadas = reparto.dialogo(self, ms["def"], ms["paso"], p)
-            ms["pantalla"] = Dialogo(self.app, dichas, self._seguir_si(ms), voces=grabadas, escena=True)
+            ms["pantalla"] = avisos_mision.DialogoMision(self.app, dichas, self._seguir_si(ms), voces=grabadas, escena=True)
             self.app.abrir(ms["pantalla"])
             return
         if tipo == "decision":
@@ -1692,6 +1692,7 @@ class Misiones:
         ms = self.mision
         if not ms:
             return
+        avisos_mision.terminar(self, ms)
         if (ms.get("abriendo") or {}).get("canal") is not None:
             ms["abriendo"]["canal"].parar()
         if getattr(self, "golpe", None):                         # el golpe preparado se deshace con la misión
@@ -1732,6 +1733,7 @@ class Misiones:
         ms = self.mision
         m = ms["def"]
         antes = {x["id"] for x in self.misiones_disponibles()}
+        avisos_mision.terminar(self, ms)
         self.mision = None
         self.salir_arena(m)
         if self.gps and not self.trabajo:      # si sigues trabajando (el tutorial de los trabajos), el destino es el del trabajo

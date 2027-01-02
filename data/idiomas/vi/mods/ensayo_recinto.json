@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "Escape abre la pausa. Mayúsculas Escape vuelve al menú de la entrada. L enumera los puntos. Con I, Vehículos, puedes sacar un vehículo aquí si se permite conducir. F lo devuelve al inventario.": "Escape mở trình đơn tạm dừng. Shift+Escape trở về trình đơn ở lối vào. L liệt kê các điểm mốc. Ở nơi được phép lái xe, nhấn I và chọn Phương tiện để lấy xe ra. Nhấn F để cất xe lại vào kho đồ.",
+    "Volver a la entrada de {lugar}": "Trở về lối vào của {lugar}",
+    "Vehículo guardado. Sigues a pie dentro del edificio.": "Đã cất xe. Bạn vẫn ở trong tòa nhà và đang đi bộ.",
+    "Vuelve a la entrada con Mayúsculas Escape para bajar del vehículo.": "Nhấn Shift+Escape để trở về lối vào rồi xuống xe.",
+    "Pista de prácticas. Puedes ver a los pilotos o elegir un vehículo con I.": "Đường tập. Bạn có thể xem các tay đua hoặc nhấn I để chọn xe.",
+    "Práctica libre. {punto}, {d} metros, rumbo {r}.": "Tập tự do. {punto}, {d} mét, hướng {r}.",
+    "Vuelta {n} en {t} segundos. ": "Vòng {n} mất {t} giây. ",
+    "{nombre} completa otra vuelta de exhibición.": "{nombre} vừa hoàn thành thêm một vòng biểu diễn.",
+    "Flechas para moverte. Q apunta, J conversa, Espacio ataca a pie y Control desde un vehículo. Los daños son reales.": "Dùng các phím mũi tên để di chuyển. Q để ngắm, J để trò chuyện, phím cách để tấn công khi đi bộ và Control để tấn công từ trên xe. Thiệt hại là thật."
+  }
+}

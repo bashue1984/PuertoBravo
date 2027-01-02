@@ -61,6 +61,7 @@ def catalogo(cod):
             with open(os.path.join(carpeta(cod), "textos.json"), encoding="utf-8") as f:
                 d = json.load(f)
             _catalogos[cod] = {k: v for k, v in (d.get("textos", d) or {}).items() if isinstance(v, str) and v}
+            _catalogos[cod].update(_textos_de_mods(cod, _catalogos[cod]))
         except (OSError, ValueError, AttributeError) as e:
             _catalogos[cod] = {}
             _registrar_catalogo_roto(cod, e)
@@ -476,7 +477,9 @@ def _inverso_de_todos():
                 d = json.load(f)
         except (OSError, ValueError):
             continue
-        for es, otro in (d.get("textos", d) or {}).items():
+        textos = dict(d.get("textos", d) or {})
+        textos.update(_textos_de_mods(cod, textos))
+        for es, otro in textos.items():
             if not isinstance(otro, str) or not otro or otro == es:
                 continue
             if otro in mapa and mapa[otro] != es:

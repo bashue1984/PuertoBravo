@@ -92,7 +92,7 @@ def test_mismos_clientes_no_blancos_de_calle_y_contexto_restaurado(robot):
         assert p.mundo is s.mundo
     assert p.personas is gente and p.mundo is mundo and p.pos() == pos
     assert (q.x, q.y) == (l.x, l.y) and not hasattr(q, "_interior_pos_original")
-    robot.tecla(pygame.K_ESCAPE)
+    robot.tecla(pygame.K_ESCAPE, pygame.KMOD_SHIFT)
     assert p._combate_interior is None
 
 
@@ -149,7 +149,7 @@ def test_inventario_armas_y_robo_nativos_sin_duplicar_cliente(robot):
     assert q.tr_robo_tomado
     robot.tecla(pygame.K_e)
     assert p.j.dinero == dinero
-    robot.tecla(pygame.K_ESCAPE)
+    robot.tecla(pygame.K_ESCAPE, pygame.KMOD_SHIFT)
     s2 = abrir(p, l)
     assert s2 is s and s.gente == [q] and q.tr_robo_tomado
 
@@ -193,7 +193,7 @@ def test_vehiculo_real_ocupado_pose_vuelo_y_trabajo_intactos(robot):
         assert p.j.veh is v and p.vehiculos == [v] and A.posicion(p)[2] == 0
         assert v.vel == 0 and q in p.personas
     robot.frames(2)
-    robot.tecla(pygame.K_ESCAPE)
+    robot.tecla(pygame.K_ESCAPE, pygame.KMOD_SHIFT)
     assert p.j.veh is v and p.trabajo is trabajo
     assert tuple(getattr(v, k) for k in CI._POSE if hasattr(v, k)) == pose
 
@@ -337,7 +337,7 @@ def test_guardar_fuego_normal_interior_conserva_cadencia_no_la_marca_del_fotogra
     guardado = p.a_dict()
     fila = guardado["interiores_combate"][CI._clave(l)]["fuegos"][0]
     assert fila["rn_quema"] == f["rn_quema"] and "_rn_tick_quema" not in fila
-    robot.tecla(pygame.K_ESCAPE)
+    robot.tecla(pygame.K_ESCAPE, pygame.KMOD_SHIFT)
     p.app.empezar_partida(copy.deepcopy(guardado))
     p = robot.p
     assert p.t == 0
@@ -485,7 +485,7 @@ def test_oferta_honrada_entrada_explicita_abre_menu_y_persona_real_sin_mision(ro
     escena = p.app.pila[-1]
     assert isinstance(escena, CI.Escena) and escena.l is l and escena.gente == [q]
     assert p.mision is None and p.completadas == completadas
-    robot.tecla(pygame.K_ESCAPE)
+    robot.tecla(pygame.K_ESCAPE, pygame.KMOD_SHIFT)
     assert p.app.pila[-1] is menu and p.mundo is mundo and p.pos() == pose
     robot.tecla(pygame.K_ESCAPE)
     assert p.app.pila[-1] is p and p.mision is None
@@ -532,8 +532,11 @@ def test_actividad_apagada_conserva_descripcion_y_movil_permite_entrada_explicit
     p.teletransportar(l.x, l.y)
     p.reloj = 11 * 60
     menus_juego.lugar(p, l)
-    assert p.app.pila[-1] is p and l.nombre in robot.dicho()
-    assert not p.mision
+    puerta = p.app.pila[-1]
+    assert isinstance(puerta, Menu) and puerta.titulo.startswith(l.nombre)
+    assert any(o.texto == "Combatir dentro del edificio" for o in puerta.opciones)
+    robot.tecla(pygame.K_ESCAPE)
+    assert p.app.pila[-1] is p and not p.mision
     _entrada_movil(robot, p)
     m = p.app.pila[-1]
     assert isinstance(m, Menu) and any(o.texto == "Combatir dentro del edificio" for o in m.opciones)
@@ -579,8 +582,10 @@ def test_entrada_explicita_respeta_iglesia_cerrada_y_congregacion_precintada(rob
     p.teletransportar(l.x, l.y)
     p.cfg["consecuencias"], p.cfg["impuestos_facturas"] = "normal", True
     p.reloj = 11 * 60
-    # Sin dinero negro, la entrada nativa solo describe el lugar.
+    # Sin dinero negro se puede recorrer el edificio, pero el precinto sigue mandando.
     menus_juego.lugar(p, l)
+    assert any(o.texto == "Combatir dentro del edificio" for o in p.app.pila[-1].opciones)
+    robot.tecla(pygame.K_ESCAPE)
     assert p.app.pila[-1] is p
     p.igl()["cerradas"][cg["id"]] = p.dia + 2
     _entrada_movil(robot, p)

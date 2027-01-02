@@ -1,5 +1,6 @@
 """Venta local por medio, familia y, si las hay, etiquetas personales."""
 from . import epocas, ficha_vehiculo, flota_local
+from . import compras_flota as CF
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -38,14 +39,14 @@ def ofrecer(p, ops, medio, comprar):
                         app.cerrar(sub)
                         vender(modelo)()
                 ayuda = ficha_vehiculo.ayuda_compra(p, base)
-                opciones = [Opcion(nombre, lambda ident=ident: adquirir(ident), ayuda=ayuda)
+                opciones = [Opcion(CF.rotular(p, p.modelos[ident], nombre), lambda ident=ident: adquirir(ident), ayuda=ayuda)
                             for ident, nombre in lista]
                 sub = Menu(app, precio(base), opciones)
                 app.abrir(sub)
             return elegir
 
         def precio(m):
-            return tr("{nombre}: {precio} euros").format(nombre=m["nombre"], precio=m["precio"])
+            return CF.rotular(p, m, tr("{nombre}: {precio} euros").format(nombre=m["nombre"], precio=m["precio"]))
 
         opciones = []
         for base in familias:

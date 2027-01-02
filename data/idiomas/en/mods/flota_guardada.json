@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "En inventario, {vehiculo}": "In inventory, {vehiculo}",
+    "Este tipo de vehículo ya está en tu inventario.": "This vehicle type is already in your inventory.",
+    "No se puede guardar este vehículo ahora.": "You can’t store this vehicle right now.",
+    "Guardar las compras de vehículos en el inventario": "Store purchased vehicles in inventory",
+    "Guarda el primer vehículo de cada modelo al comprarlo, también barcos y aviones. Los repetidos se entregan como siempre. Para los anteriores, abre Vehículos en el inventario.": "Store the first vehicle of each model you buy, including boats and aircraft. Duplicates are delivered as usual. For earlier purchases, open Vehicles in your inventory.",
+    "Vehículos añadidos al inventario: {n}.": "Vehicles added to inventory: {n}.",
+    "No hay modelos nuevos disponibles para guardar.": "No new models are available to store.",
+    "Guardar los vehículos que ya tienes": "Store vehicles you already own",
+    "Traslada al inventario un vehículo disponible de cada modelo desde muelles, garajes, hangares y la calle. Los repetidos se quedan donde están.": "Move one available vehicle of each model from docks, garages, hangars and the street into your inventory. Duplicates stay where they are."
+  }
+}

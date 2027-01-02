@@ -2,6 +2,7 @@
 from . import espiritu_estado as E, nucleo_estado as NE
 from .estado_infancia import en_curso as infancia_activa
 from .formato import euros
+from . import rotulos_vehiculos
 from .i18n import tr
 from .menus import Opcion
 
@@ -115,12 +116,16 @@ def entregar(p, amistad, ident=ID, *, precio=None):
     if recibido and (not p.puede_ser_mio(v) or not p.pagar(precio)):
         p.quitar_vehiculo(v)
         return None, tr("No puedes recibir la nave aquí.")
+    p.vuelo_prep(v)
+    # El catálogo de mundo importa este módulo antes de inicializar Partida.
+    from . import compras_flota as CF
+    if recibido and (mensaje := CF.guardar(p, v)):
+        return v, mensaje
     if not p.hacer_mio(v, callar=True):
         if recibido:
             p.j.dinero += precio
         p.quitar_vehiculo(v)
         return None, tr("No puedes recibir la nave aquí.")
-    p.vuelo_prep(v)
     if not recibido:
         p.sis.nucleo.estado().setdefault("naves_recibidas", []).append(ident)
     return v, tr("Los visitantes te entregan la nave. {sitio}. Pulsa F para subir y D para despegar con el motor en marcha.").format(
@@ -139,6 +144,7 @@ def opciones_flota(p, ejecutar=None):
         precio = ficha["precio"] if ident in jugador.comunidad.nucleo.get("naves_recibidas", ()) else None
         if precio:
             nombre = tr("Comprar {nombre} por {precio}").format(nombre=ficha["nombre"], precio=euros(precio))
+            nombre = rotulos_vehiculos.rotular(p, ident, nombre)
 
         def pedir():
             return entregar(p, _tripulacion(p, _alianza(p)), ident, precio=precio)[1]

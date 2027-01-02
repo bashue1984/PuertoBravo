@@ -8,6 +8,7 @@ Todo se apoya en lo que ya hay: los fuegos son los de vehiculos_calle.py (con su
 combate.py, las noticias se suman a las de la radio (extras2.py) y del informativo de la tele (vida_protagonista.py), y
 la guerra de barrio es la de guerra.py. Los números y las frases están en trucos.json (ajustes_trucos).
 """
+from . import compras_flota as CF
 from .i18n import tr
 from . import negocio_legalidad as NL, mejoras_automaticas
 import math
@@ -628,12 +629,20 @@ def opciones_mercado(p, l, Opcion, cerrar):
             nv = p.crear_vehiculo(mo["id"], x, y, dd, None)
             nv.salud = nv.salud_max * max(0.1, lote["estado"] / 100.0)
             nv.cerrado = False
+            if mensaje := CF.guardar(p, nv):
+                cerrar()
+                p.truco_hecho(mensaje, "mision_ok")
+                return
             p.hacer_mio(nv, callar=True)
             cerrar()
             p.truco_hecho(tr("Compras {nombre} de segunda mano. {situar}.").format(nombre=mo["nombre"], situar=p.situar(nv.x, nv.y, tr("Está"))), "mision_ok")
         de = tr(", el que vendiste tú") if lote.get("de") == "tu" else ""
-        ops.append(Opcion(tr("Segunda mano: {nombre}, al {estado} por ciento{de}, {precio} euros").format(nombre=mo["nombre"], estado=lote["estado"], de=de, precio=lote["precio"]),
-                          comprar, ayuda=tr("Truco. Un vehículo usado, con algún golpe: sale a la calle junto al local y es tuyo.")))
+        texto = tr("Segunda mano: {nombre}, al {estado} por ciento{de}, {precio} euros").format(
+            nombre=mo["nombre"], estado=lote["estado"], de=de, precio=lote["precio"])
+        ayuda = (tr("Truco. Un vehículo usado, con algún golpe. Se guarda en el inventario tal como está.")
+                 if CF.disponible(p, mo["id"]) else
+                 tr("Truco. Un vehículo usado, con algún golpe: sale a la calle junto al local y es tuyo."))
+        ops.append(Opcion(CF.rotular(p, mo, texto), comprar, ayuda=ayuda))
     return ops
 
 

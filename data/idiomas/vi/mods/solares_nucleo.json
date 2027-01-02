@@ -1,0 +1,9 @@
+{
+  "textos": {
+    "Base abandonada de {banda} en {barrio}": "Căn cứ bỏ hoang của {banda} ở {barrio}",
+    "Puedes convertir este solar en base militar del núcleo.": "Bạn có thể biến khu đất này thành căn cứ quân sự của nhóm nòng cốt.",
+    "Construir una base militar del núcleo al máximo. Mantenimiento: {e} euros cada medianoche.": "Xây căn cứ quân sự nâng cấp tối đa cho nhóm nòng cốt. Phí bảo trì là {e} euro vào mỗi nửa đêm.",
+    "Conservas las demás bases. Solo pagas el mantenimiento.": "Bạn giữ các căn cứ khác và chỉ trả phí bảo trì.",
+    "Las bases militares construidas en solares conservan su designación por separado.": "Các căn cứ quân sự xây trên đất thu hồi được giữ danh hiệu riêng."
+  }
+}

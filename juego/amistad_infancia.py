@@ -1,8 +1,7 @@
 """Una amistad del prólogo, con cuerpo social y pertenencias canónicos."""
 import copy
-import random
 
-from . import ciclo_vida as C, necesidades_npc as N, gente
+from . import ciclo_vida as C, necesidades_npc as N, nombres_infancia
 from . import nucleo_estado as NE, nucleo_espiritu as NS, amistad_paseo as AP
 from .entidades import Persona
 from .subsistemas import Subsistema, registrar
@@ -70,10 +69,8 @@ class AmistadInfancia(Subsistema):
         l = p.lugares.get(self.reglas().get("lugar", "bar_gaviota"))
         if l is None:
             return None
-        azar = random.Random(str(getattr(self.j, "semilla", 0)) + ":" + ident)
-        genero = azar.choice("hm")
-        nombre = azar.choice(gente.nombres(genero))
-        apellido = azar.choice(gente.lista("apellidos"))
+        identidad = self.datos.get("nombre_amistad") or nombres_infancia.AMISTAD
+        genero, nombre, apellido = identidad["genero"], identidad["nombre"], identidad["apellido"]
         cuerpo = C.nuevo_cuerpo(p, C.edad(p), clave)
         r = {"id": clave, "nombre": nombre, "apellido": apellido, "genero": genero,
              "origen": TAG, "protagonista": origen, "cuerpo": cuerpo,

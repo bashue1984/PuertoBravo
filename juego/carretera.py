@@ -23,6 +23,7 @@ import pygame
 
 from .ajustes import Ajustes
 from .formato import euros
+from . import compras_flota as CF
 from .i18n import tr
 from .subsistemas import Subsistema, registrar
 
@@ -578,9 +579,11 @@ class Carretera(Subsistema):
         x, y, d = p.mundo.plaza_junto_a(l)
         v = p.crear_vehiculo(mo["id"], x, y, d, None)
         v.propio = True
-        p.hacer_mio(v, callar=True)
+        mensaje = CF.guardar(p, v)
+        if not mensaje:
+            p.hacer_mio(v, callar=True)
         p.son("mision_ok", cat="interfaz")
-        return AJT.frase("frases_compra", nombre=mo["nombre"])
+        return mensaje or AJT.frase("frases_compra", nombre=mo["nombre"])
 
     def de_la_empresa(self, l):
         """Un tráiler de la central, para quien no tiene: te subes y cobras la mitad."""

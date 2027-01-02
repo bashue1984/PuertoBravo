@@ -71,6 +71,7 @@ class EstadoSedes(Estado):
     """j.sedes (sedes_banda.py): las sedes de tu banda en el mapa, el asalto que se prepara y el libro de la caja."""
     CAMPOS = (("lista", "sb_lista", []),              # [{"uid", "tipo", "mapa", "barrio", "resistencia", "mando"}]
               ("xy", "sb_xy", {}),                    # {id del lugar: [x, y]}: dónde quedó cada sede y cada base rival
+              ("parcelas", "sb_parcelas", {}),           # abandonos, cesiones y obras por mapa y puerta
               ("asalto", "sb_asalto", {}),            # {"uid", "rival", "minuto"}: el asalto que se prepara
               ("libro", "sb_libro", []),              # los últimos movimientos de la caja
               ("droga_caja", "sb_droga_caja", False),  # lo que traen los que venden, a la caja

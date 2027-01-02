@@ -61,7 +61,7 @@ def _totales(p):
     # También cuentan los personajes de la trama y familiares incorporados al núcleo.
     d = _registro(p).copy()
     for clave, r in NE.miembros(p).items():
-        if not isinstance(r, dict):
+        if not isinstance(r, dict) or r.get("plaza_mesa") or r.get("plaza_fija"):
             continue
         grupo = "agentes" if r.get("recoge_placas") else "peatones"
         for ident in (r.get("cuerpo"), *(r.get("cuerpos") or ())):
@@ -143,6 +143,10 @@ def opcion(p, vigente, Menu, Opcion):
                                            tope=cupo_nucleo.MUNDIAL), ayuda=ayuda))
         filas.append(Opcion(formato.format(grupo=tr("Plazas extra de la infancia"), usados=extras,
                                            tope=cupo_nucleo.EXTRA), ayuda=ayuda))
+        extra_mesa = sum(1 for m in NE.miembros(p).values() if isinstance(m, dict) and m.get("plaza_mesa"))
+        if extra_mesa:
+            filas.append(Opcion(tr("Plazas extra de la mesa compartida: {n}").format(n=extra_mesa),
+                         ayuda=tr("Solo el truco de propiedades puede añadir estas plazas. No gastan plazas de la infancia.")))
         return filas
 
     def abrir():

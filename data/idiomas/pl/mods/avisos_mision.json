@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Mayúsculas N permite avisar al núcleo durante un diálogo de misión sin saltar la frase.": "Podczas dialogu w misji naciśnij Shift N, aby ostrzec trzon gangu bez pomijania bieżącej kwestii.",
+    "Perdón por lo que voy a hacer. Si parece que os traiciono o que acabo con alguien del núcleo, será una actuación para cumplir la misión.": "Przepraszam za to, co zaraz zrobię. Jeśli będzie wyglądało na to, że was zdradzam albo zabijam kogoś z trzonu gangu, to tylko gra potrzebna do wykonania misji.",
+    "Cuando termine, os devolveré todo. Nadie del núcleo va a perder nada.": "Kiedy skończę, wszystko wam oddam. Nikt z trzonu gangu niczego nie straci.",
+    "Mensaje recibido. Sabemos que es un montaje. Cuenta con nosotros.": "Przyjęliśmy wiadomość. Wiemy, że to ustawka. Możesz na nas liczyć.",
+    "Avisar a todo el núcleo": "Ostrzeż cały trzon gangu",
+    "Pide perdón por adelantado y promete devolver todas sus pertenencias.": "Przeproś z góry i obiecaj zwrócić wszystkie rzeczy tej osoby.",
+    "Todos han recibido el aviso.": "Wszyscy otrzymali ostrzeżenie.",
+    "Avisar al núcleo antes de actuar. {titulo}": "Ostrzeż trzon gangu przed podjęciem działania. {titulo}"
+  }
+}

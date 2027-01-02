@@ -122,8 +122,10 @@ def preparar(p, clave, lineas):
     return lista
 
 
-def crear(p, clave, lineas, al_terminar=None):
+def crear(p, clave, lineas, al_terminar=None, *, papeles=None):
     """Devuelve el Dialogo nativo; el llamador decide cuándo abrir su escena."""
     lineas = [tuple(l) for l in lineas]
+    # El reparto es independiente del nombre que leen el lector y el braille.
+    guion = [(papeles.get(quien, quien), texto) for quien, texto in lineas] if papeles else lineas
     return Dialogo(p.app, _lineas(p, lineas), al_terminar,
-                   voces=preparar(p, clave, lineas))
+                   voces=preparar(p, clave, guion))

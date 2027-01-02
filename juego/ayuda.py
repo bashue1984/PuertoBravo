@@ -25,6 +25,7 @@ TECLAS = {
         (tr("Mayúsculas F10"), tr("en un servidor con canales de rol, hablar en personaje: lo oye solo quien está cerca de ti")),
         (tr("Control F10"), tr("en un servidor con canales de rol, describir lo que hace tu personaje: escribes «abre la puerta» y los que están cerca oyen tu nombre y «abre la puerta»")),
         ("F9", tr("explorador de mapa: recorre la localidad con un cursor, cruce a cruce, sin mover al personaje. Tabulador dice los lugares junto al cursor e Intro marca el destino")),
+        (tr("Mayúsculas Intro"), tr("Mayúsculas Intro abre el distrito de la puerta más cercana. Intro sobre un vehículo seleccionado lo guarda si falta ese modelo. Sobre un edificio lejano, anuncia quién es el dueño.")),
         (tr("Tabulador y Mayúsculas Tabulador"), tr("radar: recorre lo que hay alrededor, de lo más cercano a lo más lejano")),
         ("B", tr("pone el GPS y la baliza hacia lo último que dijo el radar. Si ya ibas a algún sitio, es un desvío: al subir a ese vehículo, llegar junto a esa persona, llegar a ese objeto o recogerlo, o llegar a ese lugar, "
               "el GPS vuelve solo a lo que llevabas, y lo dice")),

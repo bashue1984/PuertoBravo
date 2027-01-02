@@ -622,6 +622,64 @@ def test_vender_lo_construido(robot):
     assert not C.disponible(p, C.parcela("par_pb_puerto"))
 
 
+@pytest.mark.parametrize("fin", ["venta", "devolucion", "impago"])
+def test_edificio_ajeno_conserva_lugar_y_plano_sin_devolver_las_llaves(robot, fin):
+    p = _partida(robot, constructor_inspecciones="nunca")
+    pid = "par_pb_puerto"
+    lid = C.lid_de(pid)
+    if fin == "venta":
+        _con_casa(p, pid)
+    else:
+        assert C.alquilar_parcela(p, pid)
+        C.proyecto(p, pid).update(edificio="casa", plano=json.loads(json.dumps(CASA)))
+    pr = _terminar_con_empresa(p, pid)
+    pr["hecho"]["averias"].append({"id": "incendio", "nombre": "Incendio", "coste": 450})
+    l = p.lugares[lid]
+    sitio = l.mapa, l.x, l.y, l.nombre, l.sonido
+    if fin == "venta":
+        assert C.vender(p, pid)
+    elif fin == "devolucion":
+        assert C.dejar_alquiler(p, pid)
+    else:
+        p.j.dinero = p.j.banco = 0
+        _pasar_dia(p, n=7 * C.AJ.entero("alquiler_parcela_impagos"))
+
+    def comprobar():
+        l = p.lugares[lid]
+        assert (l.mapa, l.x, l.y, l.nombre, l.sonido) == sitio
+        assert p.mapas[l.mapa].lugares[lid] is l is p.mapas[l.mapa].lugares_todos[lid]
+        assert l.tipo == "edificio_ajeno" and not C.es_edificio(l)
+        assert ("alquiler" in l.desc) == (fin != "venta")
+        assert l.get("_plano") == CASA and C.estado(p)["vendidas"][pid]["averias"][0]["coste"] == 450
+        assert C.proyecto(p, pid) is None and lid not in p.j.propiedades
+        assert not C.disponible(p, C.parcela(pid))
+        assert not C.comprar_parcela(p, pid) and not C.alquilar_parcela(p, pid)
+
+    comprobar()
+    p.cfg["constructor"] = "no"
+    C.colocar(p)
+    comprobar()
+    otro = next(m for m in p.mapas.values() if m.tipo == "ciudad" and m.id != l.mapa)
+    p.cambiar_mapa(otro.id, *otro.punto_libre(0, 0))
+    comprobar()
+    d = json.loads(json.dumps(p.a_dict(), default=str))
+    C.limpiar_mapas(p.mapas)
+    p.lugares.pop(lid, None)
+    p.cargar_dict(d)
+    comprobar()
+    p.cfg["constructor"] = "normal"
+    C.colocar(p)
+    comprobar()
+
+
+def test_venta_antigua_sin_plano_conserva_la_fachada(robot):
+    p = _partida(robot, constructor="no")
+    C.estado(p)["vendidas"]["par_pb_puerto"] = {"nombre": "Casa Antigua"}
+    C.colocar(p)
+    l = p.lugares[C.lid_de("par_pb_puerto")]
+    assert l.nombre == "Casa Antigua" and l.tipo == "edificio_ajeno" and not C.es_edificio(l)
+
+
 # ====================================================================== opción, servidor, móvil
 def test_con_la_opcion_apagada_no_hay_oficinas_pero_lo_construido_sigue(robot):
     p = _partida(robot, constructor="no")

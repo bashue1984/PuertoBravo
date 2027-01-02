@@ -7,7 +7,7 @@ from .estado_infancia import activa as infancia_activa
 
 from . import ciclo_vida as C, necesidades_npc as N, nucleo_estado as NE, espiritu_estado as E
 from . import posesion_estado as PE, seleccion_robo, nucleo_regalos, nucleo_espiritu
-from . import aprender_estrella, respuesta_nucleo, cupo_vecinos, cupo_nucleo
+from . import nombres_infancia, pacto_recompensa, aprender_estrella, respuesta_nucleo, cupo_vecinos, cupo_nucleo
 from .i18n import tr
 from . import bodas_nucleo, cuidados_nucleo, invitaciones_nucleo, invitados_nucleo, marli, modo_banda
 from . import afinidad_nucleo as AN, identidad_hablada as IH, listin_nucleo, contactos_vivos as CV, estado_redes
@@ -82,7 +82,7 @@ class Nucleo(Subsistema):
                 nombres=", ".join(altas)), True)
         return bool(altas)
 
-    def _registrar(self, c, nombre, social=None, genero=None, *, actor=None, familiar=None):
+    def _registrar(self, c, nombre, social=None, genero=None, *, actor=None, familiar=None, mapa_mesa=None):
         if (not NE.local(self.p) or not c.get("id") or c.get("id") == C.cuerpo(self.p)["id"] or c.get("muerto")
                 or c.get("desaparecido") or NE.historica(self.p, c) is not None):
             return False
@@ -91,16 +91,22 @@ class Nucleo(Subsistema):
         if r is None:
             if self.acuerdo_alienigena(c) is False:
                 return False
-            plaza = cupo_nucleo.plaza(self.p, actor, social=social, familiar=familiar, cuerpo=c)
+            plaza = cupo_nucleo.plaza(self.p, actor, social=social, familiar=familiar, cuerpo=c, mapa_mesa=mapa_mesa)
             if not plaza:
                 return False
             r = miembros.setdefault(c["id"], {"id": c["id"], "cuerpo": c["id"], "cuerpos": [], "vinculos": [], "vida": c, "nombre": nombre,
                 "desde": self.p.dia, "lealtad": 100, "bendicion": False, "epoca_alta": estado_redes.era(self.p),
-                "visitas_espiritu": 0, "ilimitado": False, "mapa_alta": cupo_nucleo.mapa(self.p)})
-            if plaza == "infancia":
+                "visitas_espiritu": 0, "ilimitado": False, "mapa_alta": mapa_mesa or cupo_nucleo.mapa(self.p)})
+            if plaza == "mesa":
+                r["plaza_mesa"] = True
+            elif cupo_nucleo.plaza_fija(self.p, c["id"], familiar, social):
+                r["plaza_historia"] = r["plaza_fija"] = True
+            elif plaza == "infancia":
                 r["plaza_infancia"] = True
             elif plaza == "historia":
                 r["plaza_historia"] = True
+            if infancia_activa(self.p) and C.edad(self.p) < 18:
+                nombres_infancia.identificar(self.p, r, actor, genero)
             NE.invalidar_indice(self.p)
         if genero in ("h", "m", "x"):
             r["genero"] = genero
@@ -191,6 +197,8 @@ class Nucleo(Subsistema):
             valores.append(self.j.infancia.datos.get("amistad", 0))
         afinidad = max(v for v in valores if isinstance(v, (int, float)) and math.isfinite(v))
         nombre = (r.get("nombre") or getattr(q, "nombre", None) or tr("Una persona"))
+        if (familiar or amistad) and r.get("apellido"):
+            nombre += " " + r["apellido"]
         if not self._elige_nucleo(c, afinidad):
             c["ultima_decision"] = "rechaza"
             if familiar or amistad:
@@ -218,14 +226,14 @@ class Nucleo(Subsistema):
         p.decir(tr("{nombre} elige unirse a tu núcleo como espíritu.").format(nombre=nombre), True)
         return True
 
-    def agregar(self, q, *, invitante=None):
+    def agregar(self, q, *, invitante=None, mapa_mesa=None):
         p = self.p
         if not NE.local(p) or not any(a is q for a in N.actores(p)) or not N.humano(q):
             return False
         if getattr(q, "prision_id", None):
             if getattr(q, "prision_guardia", False):
-                return self._agregar_guardia(q)
-            return self.agregar_preso(q.prision_id, q)
+                return self._agregar_guardia(q, mapa_mesa=mapa_mesa)
+            return self.agregar_preso(q.prision_id, q, mapa_mesa=mapa_mesa)
         N._preparar(p, q)
         c = C.cuerpo(p, q)
         if any(a is not q and NE.identidad(p, a) == c["id"] for a in N.actores(p)):
@@ -235,7 +243,7 @@ class Nucleo(Subsistema):
         social = social or (f.get("contacto_id") if isinstance(f, dict) else None)
         if self.acuerdo_alienigena(c) and (q.hostil or q.estado in ("ataca", "huye")):
             return False
-        if not self.acepta(q, invitante=invitante) or not self._registrar(c, q.nombre, social, IH.genero(q), actor=q):
+        if not self.acepta(q, invitante=invitante) or not self._registrar(c, q.nombre, social, IH.genero(q), actor=q, mapa_mesa=mapa_mesa):
             return False
         q.hostil = q.agresor = q.provocado = False
         if q.estado == "ataca":
@@ -259,7 +267,7 @@ class Nucleo(Subsistema):
             NB.guardar_actor(p, q)
         return True
 
-    def _agregar_guardia(self, q):
+    def _agregar_guardia(self, q, *, mapa_mesa=None):
         """Conserva el puesto y el mismo cuerpo de Monteferro, sin crear un preso ni un escolta."""
         p, ident = self.p, q.prision_id
         s = getattr(p, "_combate_interior", None)
@@ -268,14 +276,14 @@ class Nucleo(Subsistema):
                 or not s.vigente_en(p.app.pila[-1]) or not s.disponible(q) or not IP.disponible(p, ident)
                 or q.hostil or q.estado == "ataca" or IP.del_nucleo(p, ident) or not self.acepta(q)):
             return False
-        if not self._registrar(c, q.nombre, genero=IH.genero(q)):
+        if not self._registrar(c, q.nombre, genero=IH.genero(q), mapa_mesa=mapa_mesa):
             return False
         N._preparar(p, q)
         NE.ficha(p, c).update(prision_id=ident, necesidades_id=q.necesidades_id, recoge_placas=True)
         s.respetar_lealtad(q)
         return True
 
-    def agregar_preso(self, ident, seleccionado=None):
+    def agregar_preso(self, ident, seleccionado=None, *, mapa_mesa=None):
         """El patio y la selección física invitan a la misma persona, sin darle un segundo puesto."""
         p = self.p
         if (not NE.local(p) or not IP.actividad(p) or p.jus_aislado() or PE.activa(p)
@@ -295,7 +303,7 @@ class Nucleo(Subsistema):
                     or any(getattr(q, k, False) for k in ("reducido", "rehen", "dormido", "inconsciente", "t_gas"))):
                 return False
             N._preparar(p, q)
-        if not self._registrar(c, x["nombre"], genero=x.get("genero")):
+        if not self._registrar(c, x["nombre"], genero=x.get("genero"), mapa_mesa=mapa_mesa):
             return False
         miembro = NE.ficha(p, c)
         miembro["prision_id"] = ident
@@ -330,7 +338,7 @@ class Nucleo(Subsistema):
             return False
         return self._registrar(C.nuevo_cuerpo(p, edad, ident), nombre, genero=hijo.get("genero") if hijo else "m")
 
-    def agregar_social(self, pid):
+    def agregar_social(self, pid, *, mapa_mesa=None):
         """Entrada explícita para futuras incorporaciones sociales o religiosas."""
         p = self.p
         if not NE.local(p):
@@ -339,9 +347,9 @@ class Nucleo(Subsistema):
         r = C.social(p, pid) if pers is not None else None
         if not isinstance(r, dict) or not self.acepta(social=pid):
             return False
-        return self._registrar(C.cuerpo(p, r), pers["nombre"], pid, pers.get("genero"))
+        return self._registrar(C.cuerpo(p, r), pers["nombre"], pid, pers.get("genero"), mapa_mesa=mapa_mesa)
 
-    def agregar_familiar(self, ident):
+    def agregar_familiar(self, ident, *, mapa_mesa=None):
         p = self.p
         if not NE.local(p):
             return False
@@ -349,7 +357,7 @@ class Nucleo(Subsistema):
         if not isinstance(f, dict) or not self.acepta(familiar=ident):
             return False
         c = C.cuerpo(p, f)
-        if not self._registrar(c, (f.get("nombre", "") + " " + f.get("apellido", "")).strip(), genero=f.get("genero"), familiar=ident):
+        if not self._registrar(c, (f.get("nombre", "") + " " + f.get("apellido", "")).strip(), genero=f.get("genero"), familiar=ident, mapa_mesa=mapa_mesa):
             return False
         NE.ficha(p, c)["familia"] = ident
         return True
@@ -501,6 +509,7 @@ class Nucleo(Subsistema):
                 ayuda=tr("La persona decide unirse si su afecto, amor o confianza ha llegado a cien. La familia conserva su relación familiar y las actividades siguen respetando la edad."))]
             if not cupo_vecinos.puede_socializar(p, q) or (cuerpo and NE.miembro(p, q)):
                 out = []
+            out.extend(pacto_recompensa.opciones(p, vigente))
             out.extend(telepatia_nucleo.opcion(p, lambda: menu))
             out.append(cupo_vecinos.opcion(p, vigente, Menu, Opcion))
             if NE.miembros(p):

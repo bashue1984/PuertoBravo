@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "Es un simulacro con tu núcleo. Usa H o gana un asalto de entrenamiento. Pulsa Intro cerca para terminar.": "To ćwiczenie z trzonem twojego gangu. Naciśnij H lub wygraj rundę sparingu. Podejdź i naciśnij Enter, żeby zakończyć.",
+    "Me rindo. Tú sigue el juego. Acércate y pulsa Intro.": "Poddaję się. Graj dalej swoją rolę. Podejdź i naciśnij Enter.",
+    "Acepté porque conocía el taller y podía llevarte al escondite sin que nadie saliera herido.": "Zgodziłem się, bo znałem warsztat i mogłem cię zaprowadzić do kryjówki tak, żeby nikomu nic się nie stało.",
+    "Yo propuse fingir la derrota. Así podías cumplir el encargo sin hacer daño a nadie.": "To był mój pomysł, żeby udawać porażkę. Dzięki temu dało się wykonać zlecenie bez krzywdzenia kogokolwiek.",
+    "Ya tienes todo lo tuyo. Perdóname por hacer como si te hubiera traicionado.": "Masz już wszystko z powrotem. Wybacz mi tę udawaną zdradę.",
+    "Era la única forma de cumplir la misión. Nunca dejaría atrás a alguien del núcleo.": "Tylko tak dało się wykonać misję. Nigdy nie zostawię w tyle nikogo z trzonu gangu.",
+    "Lo sabía desde el principio. Lo ensayamos juntos. La próxima vez te toca caer a ti.": "To było jasne od początku. Przecież razem to ćwiczyliśmy. Następnym razem ty leżysz na ziemi.",
+    "Pedir disculpas a {nombre} por el encargo de {alias}": "Przeproś osobę o imieniu {nombre} za zlecenie dotyczące {alias}",
+    "Ya recuperó sus pertenencias. Hablad por telepatía de por qué fingisteis la derrota.": "Wszystkie rzeczy już wróciły do właściciela. Porozmawiajcie telepatycznie o tym, po co udawaliście porażkę.",
+    "Todo devuelto. Puedes pedir disculpas en el menú del núcleo.": "Wszystko zwrócono. Możesz przeprosić w menu trzonu gangu.",
+    "Todo está devuelto. Perdonadme por fingir que os traicionaba.": "Wszystko jest na swoim miejscu. Przepraszam was za tę udawaną zdradę.",
+    "Todos conocíamos el plan. Seguimos el juego para que nadie saliera herido.": "Wszyscy znaliśmy plan. Zagraliśmy swoje role, żeby nikt nie ucierpiał.",
+    "Pedir disculpas a todos juntos": "Przeproś wszystkich naraz",
+    "Disculpas por {alias}. {n} personas": "Przeprosiny za {alias}. Liczba osób: {n}"
+  }
+}

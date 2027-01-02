@@ -6,13 +6,19 @@ import pygame
 
 from . import astillero, coche_pareja, espiritu_estado, seleccion_robo, vehicle_conversion as conversion
 from .i18n import tr
+from . import ensayo_recinto
 from .menus import Menu, Opcion
+from .rotulos_vehiculos import en_inventario, rotular
 
 
 def registros(p):
     if not isinstance(p.j.flota_portatil.unidades, dict):
         p.j.flota_portatil.unidades = {}
     return p.j.flota_portatil.unidades
+
+
+def compras_activas(p):
+    return bool(getattr(p.cfg, "v", p.cfg).get("compras_al_inventario", False)) and conversion.local(p)
 
 
 def activo(p, modelo):
@@ -27,6 +33,8 @@ def ficha(p, v):
     modelo = (getattr(v, "_truco_modelo", None) or v.modelo)["id"]
     datos = p._ficha_garaje(v)
     datos.update(modelo=modelo, rumbo=v.rumbo)
+    if getattr(v, "queroseno", None) is not None:
+        datos["queroseno"] = v.queroseno
     for k in ("robado", "alquilado", "de_trabajo", "fianza_taxi", "tr_ferro_token"):
         datos.pop(k, None)
     if getattr(v, "conversion_reference", None) == "helicoptero_policia" or v.ia == "heli_policia":
@@ -61,6 +69,46 @@ def recibir(p, f):
         p.son("puerta_coche", cat="interfaz")
         p.decir(tr("{nombre} se guarda en el inventario.").format(nombre=f["nombre"]), True)
     return True
+
+
+def disponible(p, v):
+    """Guardar solo una unidad libre, sin romper un encargo ni quitar un préstamo."""
+    if (not conversion.local(p) or p.transicion or v is None or v is p.j.veh
+            or not seleccion_robo.registrada(p, v) or v.salud <= 0 or v.ardiendo >= 0
+            or getattr(v, "vehiculo_inventario", None) or getattr(v, "_convirtiendo", False)
+            or getattr(v, "_recogiendo", False) or getattr(v, "_convertido", False)
+            or any(getattr(v, k, None) for k in ("prestado_de", "alquilado", "de_trabajo", "desaparecido"))
+            or p.sis.rutinas_vehiculos.no_danar(v, p.j)):
+        return False
+    m, t = p.mision or {}, p.trabajo or {}
+    return (v is not m.get("veh") and v is not m.get("veh_objetivo") and v not in (m.get("veh_enemigos") or ())
+            and v is not t.get("veh") and v is not t.get("patrulla") and v is not getattr(p, "pasajero", None)
+            and (getattr(v, "_truco_modelo", None) or v.modelo)["id"] in p.modelos)
+
+
+def guardar_seleccion(p, v, *, anunciar=True):
+    """No se usa recibir: un segundo Intro nunca vende el duplicado."""
+    modelo = (getattr(v, "_truco_modelo", None) or v.modelo)["id"]
+    if en_inventario(p, modelo):
+        if anunciar:
+            p.decir(tr("Este tipo de vehículo ya está en tu inventario."), True)
+        return False
+    if disponible(p, v):
+        f = ficha(p, v)
+        v._recogiendo = True
+        try:
+            if conversion._limpiar(p, v):
+                seleccion_robo.retirada_voluntaria(p, v)
+                registros(p)[modelo] = f
+                if anunciar:
+                    p.son("puerta_coche", cat="interfaz")
+                    p.decir(tr("{nombre} se guarda en el inventario.").format(nombre=f["nombre"]), True)
+                return True
+        finally:
+            v._recogiendo = False
+    if anunciar:
+        p.decir(tr("No se puede guardar este vehículo ahora."), True)
+    return False
 
 
 def _puede(p, v):
@@ -154,6 +202,8 @@ def restaurar(p, v, modelo):
     v.vehiculo_inventario = modelo
     v.mio, v.propio, v.cerrado = False, True, False
     datos = f["datos"]
+    if "queroseno" in datos:
+        v.queroseno = datos["queroseno"]
     if datos.get("conversion_reference"):
         v.conversion_reference = datos["conversion_reference"]
     if datos.get("barco"):
@@ -179,9 +229,11 @@ def guardar(p, v, d):
 
 
 def _sacar(p, f):
-    if (not conversion.local(p) or p.transicion or p.j.veh or p.interior or getattr(p, "_combate_interior", None)
+    s = ensayo_recinto.desde_inventario(p)
+    if (not conversion.local(p) or p.transicion or p.j.veh
             or p.jus_preso() or getattr(p, "pasajero", None) or espiritu_estado.observador(p)
-            or getattr(p, "_local", None) or p.vuelo_alt() > 0 or p.app.pila[-1] is not p
+            or p.vuelo_alt() > 0 or (not s and (p.interior or getattr(p, "_combate_interior", None)
+                or getattr(p, "_local", None) or p.app.pila[-1] is not p))
             or f.get("prestamo") or registros(p).get(f["modelo"]) is not f or f["modelo"] not in p.modelos):
         p.decir(tr("Para conducir, sal al exterior y deja libre el asiento del conductor."), True)
         return
@@ -197,6 +249,8 @@ def _sacar(p, f):
         p._subir(v, False)
         if p.j.veh is v:
             seleccion_robo.entrada_inventario(p)
+            if s is not None:
+                ensayo_recinto.cambiar(s, v)
     if p.j.veh is not v:
         p.quitar_vehiculo(v)
 
@@ -211,7 +265,7 @@ class _MenuFlota(Menu):
         super().tecla(ev)
 
 
-def abrir(p, inventario):
+def abrir(p, inventario, anteriores=None):
     j = p.j
     coche_pareja.actualizar_inventario(p)
 
@@ -223,7 +277,8 @@ def abrir(p, inventario):
         _sacar(p, f)
 
     def opciones():
-        lista, prestamos = [], []
+        lista = anteriores(p, lambda: menu) if anteriores else []
+        prestamos = []
         for modelo, f in sorted(registros(p).items(), key=lambda item: item[1]["nombre"].casefold()):
             if modelo not in p.modelos or activo(p, modelo):
                 continue
@@ -241,6 +296,8 @@ def abrir(p, inventario):
 
 def preferencias(si_no):
     return [
+        si_no("compras_al_inventario", tr("Guardar las compras de vehículos en el inventario"),
+              tr("Guarda el primer vehículo de cada modelo al comprarlo, también barcos y aviones. Los repetidos se entregan como siempre. Para los anteriores, abre Vehículos en el inventario.")),
         si_no("menu_bajar_vehiculo", tr("Menú al salir del vehículo"),
               tr("Al bajar de un modelo nuevo, pregunta si quieres guardarlo. Si desactivas el menú, bajas sin guardarlo.")),
         si_no("convertir_duplicados", tr("Convertir vehículos repetidos en dinero"),

@@ -1,0 +1,10 @@
+{
+  "textos": {
+    "la guarnición militar": "驻军",
+    "tu núcleo leal": "你的核心帮派",
+    "tú ({nombre})": "你（{nombre}）",
+    "{lugar}. No consta quién es el titular.": "{lugar}。这座建筑的所有者不详。",
+    "{lugar}. Titular: {nombre}.": "{lugar}。所有者：{nombre}。",
+    "{lugar}. No tiene dueño.": "{lugar}。这座建筑没有主人。"
+  }
+}

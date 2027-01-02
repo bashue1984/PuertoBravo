@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "Escape abre la pausa. Mayúsculas Escape vuelve al menú de la entrada. L enumera los puntos. Con I, Vehículos, puedes sacar un vehículo aquí si se permite conducir. F lo devuelve al inventario.": "按 Escape 打开暂停菜单。按 Shift+Escape 返回入口菜单。按 L 列出各个地点。允许驾驶时，按 I 并选择“车辆”即可取出车辆。按 F 将车放回物品栏。",
+    "Volver a la entrada de {lugar}": "返回{lugar}的入口",
+    "Vehículo guardado. Sigues a pie dentro del edificio.": "车辆已收好。你仍在建筑内，现在可以步行。",
+    "Vuelve a la entrada con Mayúsculas Escape para bajar del vehículo.": "按 Shift+Escape 返回入口后下车。",
+    "Pista de prácticas. Puedes ver a los pilotos o elegir un vehículo con I.": "练习赛道。你可以观看车手练习，也可以按 I 选择车辆。",
+    "Práctica libre. {punto}, {d} metros, rumbo {r}.": "自由练习。{punto}，距离 {d} 米，航向 {r}。",
+    "Vuelta {n} en {t} segundos. ": "第 {n} 圈用时 {t} 秒。 ",
+    "{nombre} completa otra vuelta de exhibición.": "{nombre}又完成了一圈表演。",
+    "Flechas para moverte. Q apunta, J conversa, Espacio ataca a pie y Control desde un vehículo. Los daños son reales.": "按方向键移动，按 Q 瞄准，按 J 交谈，步行时按空格键攻击，在车内按 Control 攻击。会造成实际伤害。"
+  }
+}

@@ -770,6 +770,29 @@
       "desc": "El taller de El Chispas. Arregla, pinta y, si hace falta, cambia matrículas."
     },
     {
+      "id": "pb_recambios_lozano",
+      "nombre": "Recambios Lozano",
+      "tipo": "tienda",
+      "vende": [
+        "guantes",
+        "pilas",
+        "radial",
+        "cuerda",
+        "casco_moto"
+      ],
+      "bloque": [
+        0,
+        7
+      ],
+      "lado": "N",
+      "pos": 36,
+      "precio": 28000,
+      "ingresos": 240,
+      "sonido": "lugar_taller",
+      "solo_sin_conexion": true,
+      "desc": "Una persiana azul se abre al almacén de Iván Lozano. Hay ruedas junto a la puerta y cajas de repuestos tras el mostrador."
+    },
+    {
       "id": "desguace",
       "nombre": "Desguace Hierro Viejo",
       "tipo": "desguace",

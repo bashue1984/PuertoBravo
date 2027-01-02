@@ -428,10 +428,7 @@ class ComercioLocal(Subsistema):
         if dinero < total and not AE.completar(self.p, total):
             return _resultado("dinero")
         self.j.dinero -= total
-        if n.tipo == "negocio":
-            NL.registrar(self.p, n)
-        else:
-            self.j.propiedades.append(n.id)
+        NL.registrar(self.p, n, precio=total)
         self.j.comercio_local.datos = d
         s.datos = d
         self.p.son("mision_ok")

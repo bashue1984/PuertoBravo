@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Mayúsculas N permite avisar al núcleo durante un diálogo de misión sin saltar la frase.": "Pressione Shift N durante um diálogo de missão para avisar o núcleo leal sem pular a fala atual.",
+    "Perdón por lo que voy a hacer. Si parece que os traiciono o que acabo con alguien del núcleo, será una actuación para cumplir la misión.": "Me desculpem pelo que vou fazer. Se parecer que estou traindo vocês ou matando alguém do núcleo leal, é só uma encenação para cumprir a missão.",
+    "Cuando termine, os devolveré todo. Nadie del núcleo va a perder nada.": "Quando terminar, vou devolver tudo a vocês. Ninguém do núcleo leal vai perder nada.",
+    "Mensaje recibido. Sabemos que es un montaje. Cuenta con nosotros.": "Recado recebido. Sabemos que é tudo uma encenação. Pode contar com a gente.",
+    "Avisar a todo el núcleo": "Avisar todo o núcleo leal",
+    "Pide perdón por adelantado y promete devolver todas sus pertenencias.": "Peça desculpas de antemão e prometa devolver todos os pertences da pessoa.",
+    "Todos han recibido el aviso.": "Todos receberam o aviso.",
+    "Avisar al núcleo antes de actuar. {titulo}": "Avisar o núcleo leal antes de agir. {titulo}"
+  }
+}

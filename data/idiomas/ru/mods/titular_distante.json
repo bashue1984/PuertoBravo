@@ -1,0 +1,10 @@
+{
+  "textos": {
+    "la guarnición militar": "военный гарнизон",
+    "tu núcleo leal": "ядро твоей банды",
+    "tú ({nombre})": "ты ({nombre})",
+    "{lugar}. No consta quién es el titular.": "{lugar}. Неизвестно, кому принадлежит здание.",
+    "{lugar}. Titular: {nombre}.": "{lugar}. Владелец: {nombre}.",
+    "{lugar}. No tiene dueño.": "{lugar}. У этого здания нет владельца."
+  }
+}

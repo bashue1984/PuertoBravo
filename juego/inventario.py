@@ -1,7 +1,7 @@
 """Inventario por categorías: las acciones siguen perteneciendo a sus sistemas nativos."""
 from .i18n import tr
 from .menus import Menu, Opcion
-from . import carreras_epocas, flota_viajera, menus_fauna, festival
+from . import carreras_epocas, flota_viajera, menus_fauna, festival, flota_guardada
 from . import cartelera_artes
 from . import materiales_inventario, servicios_urbanos, asamblea_aurora, equipo_especial, traje_sigilo, servicios_calle
 from . import menus_cocina, recoleccion_cuerpos
@@ -175,7 +175,7 @@ def abrir(p):
         if servicios_calle.menu_disponible(p):
             lista.append(ayuda_bano.opcion(p, lambda: p.app.pila and p.app.pila[-1] is m))
         if vehicle_conversion.local(p):
-            lista.append(Opcion(tr("Vehículos"), lambda: vehiculos_inventario.abrir(p, m),
+            lista.append(Opcion(tr("Vehículos"), lambda: vehiculos_inventario.abrir(p, m, flota_guardada.opciones),
                                 ayuda=tr("Elige un vehículo para conducirlo o prestárselo a tu pareja.")))
         lista.extend(servicios_urbanos.opciones(p))
         lista.extend(menus_fauna.opciones(p))

@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "Es un simulacro con tu núcleo. Usa H o gana un asalto de entrenamiento. Pulsa Intro cerca para terminar.": "Đây là buổi diễn tập với nhóm nòng cốt của bạn. Nhấn H hoặc thắng một hiệp đấu tập. Đến gần rồi nhấn Enter để kết thúc.",
+    "Me rindo. Tú sigue el juego. Acércate y pulsa Intro.": "Tôi đầu hàng. Cứ diễn tiếp nhé. Lại gần rồi nhấn Enter.",
+    "Acepté porque conocía el taller y podía llevarte al escondite sin que nadie saliera herido.": "Tôi nhận lời vì tôi biết rõ xưởng sửa xe và có thể đưa bạn tới chỗ ẩn náu mà không ai bị thương.",
+    "Yo propuse fingir la derrota. Así podías cumplir el encargo sin hacer daño a nadie.": "Giả vờ thua là ý của tôi. Như vậy bạn có thể hoàn thành công việc mà không làm ai bị thương.",
+    "Ya tienes todo lo tuyo. Perdóname por hacer como si te hubiera traicionado.": "Bạn đã nhận lại đủ đồ rồi. Xin lỗi vì tôi đã giả vờ phản bội bạn.",
+    "Era la única forma de cumplir la misión. Nunca dejaría atrás a alguien del núcleo.": "Đó là cách duy nhất để hoàn thành nhiệm vụ. Tôi sẽ không bao giờ bỏ lại ai trong nhóm nòng cốt.",
+    "Lo sabía desde el principio. Lo ensayamos juntos. La próxima vez te toca caer a ti.": "Tôi biết ngay từ đầu rồi. Chúng ta đã tập cùng nhau mà. Lần sau đến lượt bạn ngã đấy.",
+    "Pedir disculpas a {nombre} por el encargo de {alias}": "Xin lỗi {nombre} về công việc liên quan đến {alias}",
+    "Ya recuperó sus pertenencias. Hablad por telepatía de por qué fingisteis la derrota.": "Người đó đã nhận lại đồ đạc. Hãy dùng thần giao cách cảm để nói về lý do hai người giả vờ thua.",
+    "Todo devuelto. Puedes pedir disculpas en el menú del núcleo.": "Đã trả lại đủ đồ. Bạn có thể xin lỗi trong trình đơn nhóm nòng cốt.",
+    "Todo está devuelto. Perdonadme por fingir que os traicionaba.": "Mọi thứ đã được trả lại. Xin lỗi vì tôi đã phải giả vờ phản bội mọi người.",
+    "Todos conocíamos el plan. Seguimos el juego para que nadie saliera herido.": "Tất cả chúng tôi đều biết kế hoạch. Chúng tôi diễn theo để không ai bị thương.",
+    "Pedir disculpas a todos juntos": "Xin lỗi tất cả cùng lúc",
+    "Disculpas por {alias}. {n} personas": "Xin lỗi về {alias}. {n} người"
+  }
+}

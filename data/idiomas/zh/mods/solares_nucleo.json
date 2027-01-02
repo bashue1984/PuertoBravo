@@ -1,0 +1,9 @@
+{
+  "textos": {
+    "Base abandonada de {banda} en {barrio}": "{barrio}的{banda}废弃基地",
+    "Puedes convertir este solar en base militar del núcleo.": "你可以将这块空地改建为核心帮派军事基地。",
+    "Construir una base militar del núcleo al máximo. Mantenimiento: {e} euros cada medianoche.": "建造满级核心帮派军事基地。每天午夜收取{e}欧元维护费。",
+    "Conservas las demás bases. Solo pagas el mantenimiento.": "保留你的其他基地。只需支付维护费。",
+    "Las bases militares construidas en solares conservan su designación por separado.": "在收复的地块上建造的军事基地各自保留军事基地称号。"
+  }
+}

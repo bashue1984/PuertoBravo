@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "En inventario, {vehiculo}": "Im Inventar, {vehiculo}",
+    "Este tipo de vehículo ya está en tu inventario.": "Dieser Fahrzeugtyp ist bereits in deinem Inventar.",
+    "No se puede guardar este vehículo ahora.": "Du kannst dieses Fahrzeug gerade nicht ins Inventar aufnehmen.",
+    "Guardar las compras de vehículos en el inventario": "Gekaufte Fahrzeuge ins Inventar aufnehmen",
+    "Guarda el primer vehículo de cada modelo al comprarlo, también barcos y aviones. Los repetidos se entregan como siempre. Para los anteriores, abre Vehículos en el inventario.": "Beim Kauf wird das erste Fahrzeug jedes Modells ins Inventar aufgenommen. Das gilt auch für Boote und Flugzeuge. Weitere Exemplare werden wie gewohnt geliefert. Für frühere Käufe öffne im Inventar die Kategorie Fahrzeuge.",
+    "Vehículos añadidos al inventario: {n}.": "Zum Inventar hinzugefügte Fahrzeuge: {n}.",
+    "No hay modelos nuevos disponibles para guardar.": "Es gibt keine neuen Modelle für dein Inventar.",
+    "Guardar los vehículos que ya tienes": "Eigene Fahrzeuge ins Inventar aufnehmen",
+    "Traslada al inventario un vehículo disponible de cada modelo desde muelles, garajes, hangares y la calle. Los repetidos se quedan donde están.": "Verschiebt von den Anlegestellen, aus Garagen und Hangars und von der Straße jeweils ein verfügbares Fahrzeug pro Modell ins Inventar. Weitere Exemplare bleiben an ihrem Standort."
+  }
+}

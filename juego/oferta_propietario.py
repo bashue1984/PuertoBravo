@@ -1,7 +1,7 @@
 """La oferta conserva la identidad del vendedor hasta el último Intro."""
-from . import ciclo_vida, locales, negocio_legalidad, propietarios_contratados, recuperar_regalo
-from . import titulos_comerciales, necesidades_npc, patrimonio_epocas as PE
-from . import plantas_comerciales as PL
+from . import ciclo_vida, recambios_lozano as RL, nombres_titular, locales, negocio_legalidad, propietarios_contratados, recuperar_regalo
+from . import titulos_comerciales, necesidades_npc, patrimonio_epocas as PE, identidad_prision as IP
+from . import plantas_comerciales as PL, nucleo_estado as NE, contactos_vivos as CV
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -11,6 +11,39 @@ def comercial(p, l):
             or l.tipo in titulos_comerciales.TRANSPORTE or l.tipo in titulos_comerciales.COMERCIOS
             or any(l.id in (r.get("origen"), r.get("destino")) for r in p.datos.get("lineas_ferry", ())
                    if isinstance(r, dict)))
+
+
+def _titular_de_historia(p, l):
+    clave = titulos_comerciales.FIJOS[l.id]
+    if clave == "prision:chispas":
+        registro = IP.expediente(p, "chispas")
+        ficha = next((r for r in p.datos.get("presos", ()) if r.get("id") == "chispas"), None)
+        nombre = nombres_titular.chispas(ficha) if ficha else ""
+    elif clave == RL.VIDA:
+        registro = (p.j.ciclo_vida or {}).get("titulares", {}).get(clave)
+        ficha = RL.ficha(p)
+        nombre = (ficha or {}).get("nombre", "")
+    else:
+        registro = (p.j.justicia or {}).get("familia_locutorio", {}).get(clave)
+        ficha = next((r for r in p.datos.get("familias_carcel", ()) if r.get("id") == "encarna"), None)
+        nombre = "Encarna"
+    if ficha and nombre and (not registro or CV.disponible(p, registro)):
+        return "historia", ficha, clave, nombre
+    return None
+
+
+def expediente_titular(p, clave, ficha=None):
+    """El alta se hace al invitar o pagar, nunca al consultar la oferta."""
+    if clave == "prision:chispas":
+        if not ficha:
+            ficha = next(r for r in p.datos["presos"] if r["id"] == "chispas")
+        return IP.registro(p, ficha)
+    if clave == RL.VIDA:
+        return RL.registro(p)
+    familia = p.jus().setdefault("familia_locutorio", {})
+    if clave not in familia:
+        familia[clave] = {"cuerpo": ciclo_vida.nuevo_cuerpo(p, 45, clave), "afecto": 0}
+    return familia[clave]
 
 
 def titular(p, l):
@@ -28,6 +61,21 @@ def titular(p, l):
     _, jefe = propietarios_contratados.origen(p, l)
     if jefe and not jefe.get("resuelto") and not jefe.get("empleo_temporal") and not jefe.get("planta_independiente"):
         return "jefe", jefe, jefe.get("id"), jefe.get("nombre")
+    if (l.id in titulos_comerciales.FIJOS and not PE.propio(p, l.id) and not locales.sin_dueno(p, l)
+            and not p.sv_dueno(l) and not p.sis.herencias_hogares.ajena(l.id)):
+        return _titular_de_historia(p, l)
+    if (l.id in titulos_comerciales.SOCIALES and not PE.propio(p, l.id) and not locales.sin_dueno(p, l)
+            and not p.sv_dueno(l) and not p.sis.herencias_hogares.ajena(l.id)):
+        pid = titulos_comerciales.SOCIALES[l.id]
+        ficha = p.persona_social(pid)
+        if (ficha and ficha.get("lugar") == l.id and CV.conocido(p, ficha)
+                and CV.conocido(p, {"social_id": pid})):
+            return "social", ficha, pid, ficha["nombre"]
+    if (NE.miembros(p) and NE.local(p) and NE.por_cuerpo(p, "titular:" + str(l.id))
+            and comercial(p, l) and l.tipo != "negocio" and l.tipo not in negocio_legalidad.TIPOS
+            and not PE.propio(p, l.id) and not locales.sin_dueno(p, l) and not p.sv_dueno(l)
+            and not p.sis.herencias_hogares.ajena(l.id)):
+        return "local", None, l.id, locales.dueno_de(p, l)
     return None
 
 
@@ -42,7 +90,11 @@ def pagar_vendedor(p, l, vendedor, coste):
 
 
 def abonar_cuenta(p, tipo, clave, r, coste):
-    if tipo == "conocido":
+    if tipo == "historia":
+        cuenta = expediente_titular(p, clave, r)
+        campo = "peculio" if clave.startswith("prision:") else "dinero"
+        cuenta[campo] = int(cuenta.get(campo, 0)) + coste
+    elif tipo == "conocido":
         r["dinero"] = int(r.get("dinero", 0)) + coste
     elif tipo == "residente":
         fisico = r.setdefault("fisico", {})
@@ -57,7 +109,9 @@ def abonar_cuenta(p, tipo, clave, r, coste):
         fisico.update(dinero=bolsillo["dinero"], tr_bolsillo=bolsillo)
         if q is not None:
             q.dinero, q.tr_bolsillo = bolsillo["dinero"], bolsillo
-    elif tipo == "regalo" and clave and coste:
+    elif tipo == "local":
+        PL.cobrar_local(p, clave, coste)
+    elif tipo in ("regalo", "social") and clave and coste:
         cuenta = p.sn(clave)
         cuenta["ahorro"] += coste
 
@@ -77,8 +131,16 @@ def abonar_sueldo(p, puesto, importe):
                 if r.get("cuerpo", {}).get("id") == clave:
                     abonar_cuenta(p, tipo, clave, r, importe)
                     return
-    elif tipo == "regalo":
+    elif tipo in ("regalo", "social", "local", "historia"):
         abonar_cuenta(p, tipo, clave, None, importe)
+
+
+def sin_suplente(p, l):
+    """Una identidad conocida no se sustituye por otra persona con el mismo nombre."""
+    if l.id in titulos_comerciales.FIJOS:
+        return _titular_de_historia(p, l) is None
+    pid = titulos_comerciales.SOCIALES.get(l.id)
+    return bool(pid and not CV.social(p, pid))
 
 
 def cotizar(p, l):
@@ -87,7 +149,7 @@ def cotizar(p, l):
         return None
     vendedor = titular(p, l)
     if vendedor is None:
-        if l.tipo == "negocio" or l.tipo in negocio_legalidad.TIPOS or locales.sin_dueno(p, l):
+        if l.tipo == "negocio" or l.tipo in negocio_legalidad.TIPOS or locales.sin_dueno(p, l) or sin_suplente(p, l):
             return None
         vendedor = "local", None, l.id, locales.dueno_de(p, l)
     coste = recuperar_regalo.precio(p, l) if vendedor[0] == "regalo" else PE.precio(p, l)
@@ -101,8 +163,8 @@ def ceder(p, l, vendedor):
             or vendedor[0] == "local"):
         return False
     if vendedor[0] == "regalo":
-        recuperar_regalo._recuperar(p, l, vendedor[1], 0)
-        propietarios_contratados.contratar(p, l, 0, vendedor)
+        recuperar_regalo._recuperar(p, l, vendedor[1], 0, tramitar=False)
+        PL.traspasar(p, l, 0, vendedor)
         PE.recordar(p, l.id)
     else:
         PE.inscribir(p, l, 0, vendedor)
@@ -115,12 +177,15 @@ def opciones(p, l, menu_padre, *, remoto=False):
         return []
     vendedor, coste = oferta
     nombre = vendedor[3] or tr("Titular de {negocio}").format(negocio=l.nombre)
+    miembro = PL.miembro_titular(p, vendedor)
     separada = PL.rechaza(p, vendedor)
     pregunta = tr("¿Pagar {euros} euros a {nombre} por {negocio}?").format(
         euros=coste, nombre=nombre, negocio=l.nombre)
     planta = tr("¿Pagar {euros} euros por la planta baja de {negocio}? {nombre} conservará su negocio arriba sin trabajar para ti.").format(
         euros=coste, nombre=nombre, negocio=l.nombre)
-    if separada:
+    if miembro:
+        pregunta += " " + PL.resumen(dict(nombre=miembro["nombre"], decision=PL.preferencia(p, l, vendedor, miembro)))
+    elif separada:
         pregunta = planta
     app, j, cuerpo, mundo = p.app, p.j, ciclo_vida.cuerpo(p), p.mundo
 
@@ -132,7 +197,8 @@ def opciones(p, l, menu_padre, *, remoto=False):
                 or p.mundo is not mundo or ciclo_vida.cuerpo(p) is not cuerpo):
             return False
         actual = cotizar(p, l)
-        if actual != oferta or actual[0][1] is not vendedor[1] or PL.rechaza(p, vendedor) != separada:
+        if (actual != oferta or actual[0][1] is not vendedor[1] or PL.rechaza(p, vendedor) != separada
+                or PL.miembro_titular(p, vendedor) is not miembro):
             padre().refrescar(False)
             p.decir(tr("La oferta ha cambiado. Vuelve a consultar el precio y el titular."), True)
             return False
@@ -161,6 +227,6 @@ def opciones(p, l, menu_padre, *, remoto=False):
         app.abrir(menu)
 
     ops = [Opcion(tr("Ofrecer comprar el negocio a su titular"), abrir, ayuda=pregunta)]
-    if not separada:
+    if not separada and not miembro:
         ops.append(Opcion(tr("Comprar solo la planta baja y conservar el negocio de arriba"), lambda: abrir(True), ayuda=planta))
     return ops

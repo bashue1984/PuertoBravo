@@ -57,6 +57,7 @@ POR_DEFECTO = {
     "semaforos_coche": True,       # al conducir tú, el semáforo del próximo cruce: si está en rojo o en verde
     "frenada_auto": True,
     "piloto_frena": "todos",       # ante quién frena el piloto de tu coche y la frenada automática: todos | policia | nadie (issue 228)
+    "compras_al_inventario": False,
     "menu_bajar_vehiculo": True,
     "convertir_duplicados": True,
     "motor_al_subir": True,        # al subir a un vehículo, el motor arranca solo; con no, se arranca con Mayúsculas E (issue 61)

@@ -14,6 +14,8 @@ def _sala(robot):
     p, _ = preparar(robot)
     l = next(l for l in p.mundo.lugares.values()
              if l.tipo in ("bar", "comida", "tienda") and not p.sis.interiores_fisicos.tiene_plano(l))
+    # Un mod que declara un plano incompleto conserva la sala sin mobiliario ni puntos.
+    p.datos = dict(p.datos, interiores_fisicos=[{"lugar": l.id, "mapa": l.mapa}])
     p.j.x, p.j.y = l.x, l.y
     q = ocupante(p, l, "civil")
     s = abrir(p, l)

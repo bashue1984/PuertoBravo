@@ -3,7 +3,7 @@ import math
 
 from . import nucleo_estado as NE, contactos_vivos as CV, nucleo_espiritu as NS, identidad_prision as IP
 from . import posesion_estado, necesidades_npc as N, vigia
-from . import ciclo_vida as C, cita_nucleo
+from . import ciclo_vida as C, cita_nucleo, avisos_mision
 from .entidades import Persona
 from .i18n import tr
 from .menus import Menu, Opcion, pedir_numero
@@ -282,7 +282,7 @@ def opcion(p, padre):
         if vigente(padre()) and _voces(p):
             _menu(p, vigente)
 
-    return [Opcion(tr("Telepatía del núcleo"), abrir, ayuda=tr("Localiza a tus compañeros, pide ayuda o acude en su ayuda. Funciona sin batería ni cobertura."))]
+    return [Opcion(tr("Telepatía del núcleo"), abrir, ayuda=tr("Localiza a tus compañeros, pide ayuda o acude en su ayuda. Funciona sin batería ni cobertura."))] + avisos_mision.opciones(p, lambda: vigente(padre()))
 
 
 def _conmutador(p, actual, k, titulo, ayuda):

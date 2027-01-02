@@ -1,7 +1,7 @@
 """Menús del juego: principal, pausa, opciones, móvil, lugares, tiendas, casino y guardado."""
 from .i18n import tr
 from . import ANIO, AUTOR, CAFE, FALLOS, MASTODON, VERSION, WEB, salidas
-from . import menus_armonia
+from . import menus_armonia, menus_distrito
 from . import ciclo_vida, ediciones_frente, grimorio_marli, magia, maquinas_limpieza, materiales_inventario, menus_equipo_fs, pacifismo, pirotecnia
 import json
 import math
@@ -443,6 +443,8 @@ def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True, *, solo
         grupos.insert(0, Opcion(lambda: tr("Objetivo de la misión. ") + (p.objetivo_posicion_txt() or tr("Pulsa Intro para oír qué toca ahora.")), al_objetivo,
                                 ayuda=tr("El sitio, el vehículo o la persona que pide ahora la misión o el trabajo, con su nombre tal como sale en el mapa. Intro lo marca en el GPS, dejando cualquier desvío. "
                                       "Sin abrir esta lista se hace con Mayúsculas O.")))
+    if al_elegir is None:
+        grupos.extend(menus_distrito.opcion(p, mundo, cerrar_lista))
     if otras and len(p.mapas) > 1:
         grupos.append(Opcion(tr("Otras localidades"), otras_localidades,
                               ayuda=tr("Las demás localidades del juego, cada una con sus lugares. El GPS te guía hasta la salida que lleva a la que elijas.")))

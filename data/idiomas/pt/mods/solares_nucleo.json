@@ -1,0 +1,9 @@
+{
+  "textos": {
+    "Base abandonada de {banda} en {barrio}": "Base abandonada de {banda} em {barrio}",
+    "Puedes convertir este solar en base militar del núcleo.": "Pode transformar este terreno em base militar do núcleo.",
+    "Construir una base militar del núcleo al máximo. Mantenimiento: {e} euros cada medianoche.": "Construir uma base militar do núcleo com todas as melhorias. A manutenção custa {e} euros à meia-noite de cada dia.",
+    "Conservas las demás bases. Solo pagas el mantenimiento.": "Você mantém as outras bases e só paga a manutenção.",
+    "Las bases militares construidas en solares conservan su designación por separado.": "As bases militares em terrenos recuperados mantêm a designação de forma independente."
+  }
+}

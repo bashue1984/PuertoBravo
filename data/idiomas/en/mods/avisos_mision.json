@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Mayúsculas N permite avisar al núcleo durante un diálogo de misión sin saltar la frase.": "Press Shift N during mission dialogue to warn your core gang without skipping the current line.",
+    "Perdón por lo que voy a hacer. Si parece que os traiciono o que acabo con alguien del núcleo, será una actuación para cumplir la misión.": "I'm sorry for what I'm about to do. If it looks like I'm betraying you or taking out someone in our core gang, it's all an act to get the mission done.",
+    "Cuando termine, os devolveré todo. Nadie del núcleo va a perder nada.": "When I'm done, I'll give everything back. Nobody in our core gang will lose a thing.",
+    "Mensaje recibido. Sabemos que es un montaje. Cuenta con nosotros.": "Got it. We know it's all staged. You can count on us.",
+    "Avisar a todo el núcleo": "Warn the entire core gang",
+    "Pide perdón por adelantado y promete devolver todas sus pertenencias.": "Apologize in advance and promise to return all their belongings.",
+    "Todos han recibido el aviso.": "Everyone has received the warning.",
+    "Avisar al núcleo antes de actuar. {titulo}": "Warn your core gang before you act. {titulo}"
+  }
+}

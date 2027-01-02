@@ -1,5 +1,6 @@
 """La partida en curso: movimiento a pie, orientación, GPS, radar y ambiente."""
 from . import acceso_vehiculo, flota_local, credito_estudios, maquinas_limpieza
+from . import calles_distrito
 from .eventos import Eventos
 from .subsistemas import Sistemas
 from . import apoyo_economico as AE
@@ -188,6 +189,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.lugares = {l.id: l for m in self.mapas.values() for l in m.lugares.values()}
         M.Lugar.cambiado = self.barrio_cambiado                 # los lugares que nombran a la banda del barrio preguntan si sigue mandando
         self.mundo = inicio_personaje.mundo_inicio(self, personaje) or app.mundo
+        calles_distrito.preparar(self, guardado)
         __import__("juego.epocas", fromlist=["x"]).situar(self)      # las bandas y los datos con ámbito de donde estás (epocas.py, ambito.py)
         self.pesca = None
         self.interior = None
@@ -1353,6 +1355,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             else:
                 self.entrar_salir(eleccion=simple)
         elif k in (pygame.K_RETURN, pygame.K_KP_ENTER):
+            if mayus and acciones_jugador.menus_distrito.puerta(self, self.lugar_al_alcance(), acciones_jugador.entrar, todas=True):
+                return
             self.interactuar()
         elif k == pygame.K_h and mayus:
             self.rendirse()

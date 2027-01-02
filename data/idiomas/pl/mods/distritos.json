@@ -1,0 +1,24 @@
+{
+  "textos": {
+    "Policía, prisión y depósito": "Policja, więzienie i parking dla odholowanych pojazdów",
+    "Viviendas": "Domy",
+    "Servicios de salud": "Opieka zdrowotna",
+    "Restaurantes y bares": "Restauracje i bary",
+    "Vehículos y talleres": "Pojazdy i warsztaty",
+    "Industria y construcción": "Przemysł i budownictwo",
+    "Ocio": "Rozrywka",
+    "Educación, cultura y comunidad": "Edukacja, kultura i społeczność",
+    "Servicios públicos y privados": "Usługi publiczne i prywatne",
+    "Distrito de justicia": "Dzielnica wymiaru sprawiedliwości",
+    "Abrir el menú del distrito": "Otwórz menu dzielnicy",
+    "Mayúsculas Intro abre el distrito de la puerta más cercana. Intro sobre un vehículo seleccionado lo guarda si falta ese modelo. Sobre un edificio lejano, anuncia quién es el dueño.": "Shift+Enter otwiera menu dzielnicy, w której znajdują się najbliższe drzwi. Naciśnij Enter na wybranym pojeździe, aby schować go w ekwipunku, jeśli brakuje ci tego modelu. Na odległym budynku naciśnij Enter, aby usłyszeć, do kogo należy.",
+    "Distritos": "Dzielnice",
+    "Distrito de {nombre}": "Dzielnica {nombre}",
+    "Entrar en {nombre}": "Wejdź do obiektu {nombre}",
+    "Ir a pie a {nombre} y entrar": "Podejdź do obiektu {nombre} i wejdź do środka",
+    "Marcar {nombre} en el GPS": "Zaznacz {nombre} w GPS",
+    "Desde la calle, Mayúsculas Intro abre las puertas del distrito. Las entradas de la misma fila se pueden visitar a pie. Para las demás, marca el GPS.": "Na ulicy naciśnij Shift+Enter, aby wyświetlić listę wejść w dzielnicy. Do wejść w tym samym rzędzie możesz dojść pieszo. Pozostałe zaznacz w GPS.",
+    "Elige un distrito y una entrada para marcarla en el GPS.": "Wybierz dzielnicę, a następnie wejście, które chcesz zaznaczyć w GPS.",
+    "Policía y depósito": "Policja i parking dla odholowanych pojazdów"
+  }
+}

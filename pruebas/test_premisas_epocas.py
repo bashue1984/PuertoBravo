@@ -12,7 +12,7 @@ from juego import patrimonio_epocas as P, premisas_epocas as F, premisas_identid
 from juego import nucleo_espiritu as NS
 from pruebas.test_nucleo_espiritu import escenario as nucleo
 from juego import premisas_reservas as R, ciclo_vida as C, vidas_epocas as V, empresa_temporal as ET
-from juego import menus_juego, combate_interiores as CI, plano_interior, locales as LO, necesidades_npc as N
+from juego import categorias_lugar, menus_juego, combate_interiores as CI, plano_interior, locales as LO, necesidades_npc as N
 from juego.mundo import Lugar
 from juego import mundo
 from juego.personal_interiores import clave
@@ -207,14 +207,25 @@ def test_venta_cede_dependiente_real_con_bolsillo_una_vez(robot):
     bolsillo = copy.deepcopy(q.tr_bolsillo)
     s.xy = s.plano.entrada
     robot.tecla(pygame.K_RETURN)
+    menus_juego.lugar(p, l)
+    menu = p.app.pila[-1]
+    gestionar = next(o.accion for o in menu.opciones if o.texto == "Gestionar la empresa original")
+    assert categorias_lugar._pasa(p, "propio", l, None)
     p.j.propiedades.remove("tienda_paco")
     p.j.locales.pop("tienda_paco", None)
     p.imp()["locales"][:] = [k for k in p.imp()["locales"] if k != "tienda_paco"]
     p.sis.premisas_epocas.reconciliar()
-    assert l.id not in p.lugares and l.id not in p.mapas[l.mapa].lugares_todos
+    assert puerta(p, "tienda_paco") is l and p.mapas[l.mapa].lugares_todos[l.id] is l
+    assert not categorias_lugar._pasa(p, "propio", l, None)
+    gestionar()
+    assert p.app.pila[-1] is menu
+    menu.refrescar(False)
+    assert not any(o.texto == "Gestionar la empresa original" for o in menu.opciones)
+    robot.tecla(pygame.K_ESCAPE)
     assert q in p.personas and q.tag is None and q.tr_bolsillo == bolsillo
     assert (q.x, q.y) == (l.x, l.y)
-    assert p.j.comunidad.interiores["personal"][clave(l)]["rol"] == "cedido"
+    recibo = p.sis.premisas_epocas.filas()["paco_calder"]["ultima_cesion"]
+    assert recibo["rol"] == "cedido" and recibo["cuerpo_id"] == ident
     for _ in range(3):
         p.sis.premisas_epocas.reconciliar()
     datos = json.loads(json.dumps(p.a_dict(), allow_nan=False))
@@ -223,8 +234,35 @@ def test_venta_cede_dependiente_real_con_bolsillo_una_vez(robot):
     assert len(filas) == 1 and filas[0]["cuerpo"]["tr_bolsillo"] == bolsillo
     p.app.empezar_partida(datos)
     p = robot.p
-    assert l.id not in p.lugares
+    nueva = puerta(p, "tienda_paco")
+    assert (nueva.id, nueva.x, nueva.y) == (l.id, l.x, l.y)
     assert sum(getattr(a, "ciclo_vida", {}).get("id") == ident for a in p.personas) == 1
+    s = entrar(robot, p, nueva)
+    q2 = s._dependiente_fisico
+    assert q2 is not None and C.cuerpo(p, q2)["id"] != ident
+    robot.frames(3)
+    assert s._dependiente_fisico is q2 and not P.propio(p, "tienda_paco")
+    assert p.sis.premisas_epocas.filas()["paco_calder"]["ultima_cesion"] == recibo
+    assert p.surtido(nueva) == p.surtido(p.lugares["tienda_paco"])
+
+
+def test_puerta_retirada_de_partida_antigua_reabre_sin_recuperar_el_titulo(robot):
+    p = preparar(robot)
+    l = cruzar(p, "nc_panaderia")
+    p.j.propiedades.remove("nc_panaderia")
+    p.j.locales.pop("nc_panaderia", None)
+    p.imp()["locales"][:] = [k for k in p.imp()["locales"] if k != "nc_panaderia"]
+    p.sis.premisas_epocas.reconciliar()
+    fila = p.sis.premisas_epocas.filas()["sorrentino_bravo"]
+    fila["estado"] = "retirada"
+    fila.pop("cedida", None)
+    datos = json.loads(json.dumps(p.a_dict(), allow_nan=False))
+    p.app.empezar_partida(datos)
+    p = robot.p
+    nueva = puerta(p, "nc_panaderia")
+    assert (nueva.id, nueva.x, nueva.y) == (l.id, l.x, l.y)
+    assert not P.propio(p, "nc_panaderia") and not categorias_lugar._pasa(p, "propio", nueva, None)
+    assert entrar(robot, p, nueva)._dependiente_fisico is not None
 
 
 def test_esquema_y_reservas_nativas_no_solapan_fachadas(robot):
@@ -286,11 +324,11 @@ def test_venta_desde_otra_epoca_cede_fila_sin_duplicar_ni_perder_metadatos(robot
     p.j.locales.pop("tienda_paco", None)
     p.imp()["locales"][:] = [k for k in p.imp()["locales"] if k != "tienda_paco"]
     p.sis.premisas_epocas.reconciliar()
-    assert l.id not in p.lugares
+    assert puerta(p, "tienda_paco").id == l.id and not P.propio(p, "tienda_paco")
     fila = next(r for r in N._estado(p)["mapas"][l.mapa] if r["cuerpo"]["ciclo_vida"]["id"] == ident)
     assert fila["cuerpo"]["tr_bolsillo"] == bolsillo
     assert fila["cuerpo"]["ficha"] == {"confianza": 67}
-    assert "cuerpo" not in p.j.comunidad.interiores["personal"][clave(l)]
+    assert clave(l) not in p.j.comunidad.interiores["personal"]
     datos = json.loads(json.dumps(p.a_dict(), allow_nan=False))
     p.app.empezar_partida(datos)
     p = robot.p
@@ -300,7 +338,7 @@ def test_venta_desde_otra_epoca_cede_fila_sin_duplicar_ni_perder_metadatos(robot
     assert len(gente) == 1
     q = gente[0]
     assert q.tr_bolsillo == bolsillo and q.ficha == {"confianza": 67} and q.tag is None
-    assert l.id not in p.lugares
+    assert puerta(p, "tienda_paco").id == l.id and not P.propio(p, "tienda_paco")
 
 
 def test_dos_epocas_conservan_dependientes_distintos_y_una_sola_caja(robot):
