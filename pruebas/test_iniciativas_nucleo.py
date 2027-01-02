@@ -16,6 +16,19 @@ def _dos(robot):
     return p
 
 
+def test_consultar_bodas_al_cargar_no_crea_miembros(robot):
+    p = partida(robot)
+    p.j.comunidad.nucleo = {}
+    p.sis.nucleo.al_cargar()
+    assert not p.sis.nucleo._boda_pendiente
+    assert p.j.comunidad.nucleo == {}
+    bodas = [{"invitacion": True}]
+    p.j.comunidad.nucleo["matrimonios"] = bodas
+    p.sis.nucleo.al_cargar()
+    assert p.sis.nucleo._boda_pendiente
+    assert p.j.comunidad.nucleo == {"matrimonios": bodas}
+
+
 def test_pareja_autonoma_con_dia_repetido_y_recarga(robot):
     p = _dos(robot)
     dia = p.dia

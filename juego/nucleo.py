@@ -40,7 +40,10 @@ class Nucleo(Subsistema):
         """Tras instalar la partida local ya se pueden reconocer los cuerpos del núcleo."""
         if NE.local(self.p):
             cupo_nucleo.migrar(self.p)
-        self._boda_pendiente = any(r.get("invitacion") for r in self.estado().get("matrimonios", ()))
+        # Consultar las invitaciones no debe inicializar una plantilla vacía al cargar.
+        datos = self.j.comunidad.nucleo
+        bodas = datos.get("matrimonios", ()) if isinstance(datos, dict) else ()
+        self._boda_pendiente = any(r.get("invitacion") for r in bodas)
         for q in N.actores(self.p):
             NE.calmar(self.p, q)
             AN.recuperar(self.p, q)
