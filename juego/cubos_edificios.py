@@ -106,9 +106,9 @@ def opciones_lugar(p, l, origen):
         if not presente():
             return []
         cuenta = contenido(p, sede)
-        ops = [Opcion(tr("Cubo de orgánicos. Unidades, {n}").format(n=cuenta["organicos"])),
-               Opcion(tr("Cubo de reciclables. Unidades, {n}").format(n=cuenta["reciclables"])),
-               Opcion(tr("Cubo de resto. Unidades, {n}").format(n=cuenta["resto"]))]
+        ops = [Opcion(tr("Cubo de orgánicos. Unidades, {n}").format(n=cuenta["organicos"]), ayuda=entrada.ayuda),
+               Opcion(tr("Cubo de reciclables. Unidades, {n}").format(n=cuenta["reciclables"]), ayuda=entrada.ayuda),
+               Opcion(tr("Cubo de resto. Unidades, {n}").format(n=cuenta["resto"]), ayuda=entrada.ayuda)]
         lote = _sobras(p)
         if lote is not None:
             def tirar():
@@ -134,7 +134,7 @@ def opciones_lugar(p, l, origen):
                     return casa.limpiar(sede, [tarea], depositar=lambda: depositar("resto"))
             ops.append(fila(tr("Sacar la basura de casa al cubo de resto"),
                             tr("Completa esta tarea de limpieza aquí y deja libre el contenedor de la calle."), sacar))
-        ops.append(Opcion(resumen(p)))
+        ops.append(Opcion(resumen(p), ayuda=entrada.ayuda))
         return ops
 
     def abrir():
