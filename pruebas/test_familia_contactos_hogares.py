@@ -131,10 +131,17 @@ def test_puertas_vecinas_conservan_todos_los_lugares_existentes(robot):
     p = nueva(robot)
     actual = p.mapas["puerto_bravo"]
     datos = copy.deepcopy(M.cargar_datos(con_mods=False)["ciudad"])
+    # La fila comercial agrupa después los portales no familiares. Aislar el
+    # efecto de añadir las casas en el plano de origen, antes de formar filas.
+    con_casas = M.Mundo(copy.deepcopy(datos))
     datos["lugares"] = [l for l in datos["lugares"] if l["id"] not in ("casa_padres", "casa_tutora_familia")]
     original = M.Mundo(datos)
     for ident, l in original.lugares.items():
-        assert (actual.lugares_todos[ident].x, actual.lugares_todos[ident].y) == (l.x, l.y), ident
+        assert ident in actual.lugares_todos
+        assert (con_casas.lugares_todos[ident].x, con_casas.lugares_todos[ident].y) == (l.x, l.y), ident
+    for ident in ("casa_abuela", "casa_padres", "casa_tutora_familia"):
+        a, b = actual.lugares[ident], con_casas.lugares[ident]
+        assert (a.x, a.y) == (b.x, b.y)
     abuela = actual.lugares["casa_abuela"]
     for ident in ("casa_padres", "casa_tutora_familia"):
         l = actual.lugares[ident]

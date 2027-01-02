@@ -244,7 +244,7 @@ def opciones_lugar(p, l, origen):
             ops.append(Opcion(tr("Mascotas de los vecinos. {especie}, {n}").format(especie=CF.ficha(p, k).get("nombre", k), n=n)))
         for k, n in d.get("estudia", {}).items():
             ops.append(Opcion(tr("Estudios de los vecinos. {especie}, {n}").format(especie=CF.ficha(p, k).get("nombre", k), n=n)))
-        return ops or [Opcion(tr("No hay plagas ni animales de visita."))]
+        return ops or [Opcion(tr("No hay plagas ni animales de visita."), ayuda=tr("Busca plagas y reptiles de paso. Una limpieza a fondo elimina las plagas."))]
 
     def abrir():
         nonlocal menu
@@ -309,7 +309,7 @@ def opciones(p):
     def abrir():
         nonlocal menu
         if p.app.pila and vigente() and entrada in getattr(p.app.pila[-1], "opciones", ()):
-            menu = Menu(p.app, titulo, lambda: filas() or [Opcion(tr("No hay plagas ni animales de visita."))])
+            menu = Menu(p.app, titulo, lambda: filas() or [Opcion(tr("No hay plagas ni animales de visita."), ayuda=tr("Busca plagas y reptiles de paso. Una limpieza a fondo elimina las plagas."))])
             p.app.abrir(menu)
 
     titulo = tr("Plagas y reptiles en edificios conocidos")

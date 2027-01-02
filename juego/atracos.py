@@ -10,7 +10,7 @@ consecuencias: ese proveedor deja de venderte unos días, o te sube los precios,
 
 Los números y las frases están en los datos (vida.json, sección atracos).
 """
-from .menus import SALIDAS
+from .menus import _fin_actividades
 from . import pacifismo
 from . import premisas_identidad as PI
 from . import acceso_propietarios
@@ -376,7 +376,7 @@ def con_atraco(p, lugar, menu, Opcion):
         if p.j.banda and not p.en_servidor:                      # con gente en la banda, se puede preparar antes
             nuevas.append(Opcion(texto_golpe(p), preparar, ayuda=AYUDA_GOLPE))
         nuevas += p.sis.golpes_red.opciones_local(lugar, Opcion)       # en un servidor, con tu grupo o tu banda (golpes_red.py)
-        pos = len(lista) - 1 if lista and lista[-1].texto.startswith(SALIDAS) else len(lista)
+        pos = _fin_actividades(lista)
         lista[pos:pos] = nuevas
         return lista
     menu._fuente = ops

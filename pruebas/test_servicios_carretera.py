@@ -426,7 +426,7 @@ def test_combate_interior_nativo_vuelve_sin_perder_servicio(robot, ident):
         assert sum(o.texto == "Combatir dentro del edificio" for o in m.opciones) == 1
     elegir(robot, "Combatir dentro del edificio")
     assert isinstance(p.app.pila[-1], CI.Escena) and p.app.pila[-1].l is l
-    robot.tecla(pygame.K_ESCAPE)
+    robot.tecla(pygame.K_ESCAPE, pygame.KMOD_SHIFT)
     assert p.app.pila[-1] is m
     prefijo = "Bidón de gasolina" if ident == SURTIDOR else "Pasar la noche"
     elegir(robot, prefijo)
@@ -476,7 +476,7 @@ def test_recorrido_nativo_hotel_salon_y_regreso(robot):
         robot.tecla(pygame.K_ESCAPE)
         assert p.app.pila[-1] is m
     elegir(robot, "Combatir dentro del edificio")
-    robot.tecla(pygame.K_ESCAPE)
+    robot.tecla(pygame.K_ESCAPE, pygame.KMOD_SHIFT)
     assert p.app.pila[-1] is m
     elegir(robot, "Pasar la noche")
     assert p.j.dinero == 9955 and p.j.salud == p.j.salud_max

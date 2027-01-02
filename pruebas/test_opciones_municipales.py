@@ -72,7 +72,9 @@ def test_temas_de_vida_comparten_ajustes_sin_duplicar_ni_perder_atajos(robot):
     assert vida.opciones[0].texto == "Ver las opciones de vida por temas"
     todas = vida._todas[1:-1]
     temas = opciones_vida.por_tema(todas)
-    assert len(temas) == 13 and all(0 < len(grupo) <= 32 for grupo in temas.values())
+    assert len(temas) == 13
+    fuera = {t: [getattr(o, "clave", None) for o in grupo] for t, grupo in temas.items() if not 0 < len(grupo) <= 32}
+    assert not fuera, fuera
     assert sorted(id(o) for g in temas.values() for o in g) == sorted(id(o) for o in todas)
     robot.tecla(pygame.K_RETURN)
     elegir(robot, "Negocios, personal y clientes")

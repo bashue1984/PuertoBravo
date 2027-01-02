@@ -47,7 +47,7 @@ def test_relevo_con_hermanos_menores_testamento_prioritario_y_carga(robot):
     assert isinstance(m, Menu)
     assert m.opciones[0].texto.startswith("Continuar como Leo, tu hijo, hombre de 18 años")
     assert m.opciones[1].texto.startswith("Continuar como Nora, tu hija")
-    assert m.opciones[2].texto.startswith("Continuar como Lucía, tu pareja")
+    assert m.opciones[2].texto.startswith("Continuar como Lucía Ferrer, tu pareja")
     assert not any("Nico" in o.texto for o in m.opciones)
     robot.tecla(pygame.K_ESCAPE)
     assert p.app.pila[-1] is m
@@ -57,7 +57,7 @@ def test_relevo_con_hermanos_menores_testamento_prioritario_y_carga(robot):
     assert not p.fam_hijos() and not p.j.pareja and p.j.relaciones["lucia"]["parentesco"] == "progenitor"
     parientes = familia(p)
     assert parientes["Nora"]["parentesco"] == "tu hermana"
-    assert parientes["Sara"]["vive_con"] == "Lucía, su madre"
+    assert parientes["Sara"]["vive_con"] == "Lucía Ferrer, su madre"
     assert parientes["Pablo"]["vive_con"] == "Carmen, tu abuela"
     assert parientes["Nico"]["parentesco"] == "tu tío"
     assert parientes["Lola"]["parentesco"] == "una pariente tuya"

@@ -27,7 +27,7 @@ DETRAS_DE = {
     "policia_conductor_marcha": ("policia_moto",),
     # Vida, reputación y consecuencias
     "tope_ingresos": ("dinero_sin_decir",),
-    "catastrofes": ("sucesos_fases", "sucesos_fases_efecto", "acciones_lugar"),
+    "sociedad": ("sucesos_fases", "sucesos_fases_efecto", "acciones_lugar"),
     "tu_casa": ("limpiar_casa", "limpieza_convive", "patio_casa", "patio_cria", "patio_gallo", "establo_casa"),
     "compras_internet": ("compra_espacio", "cocina_pasos", "ventanilla_comida"),
     "negocios_vivos": ("limpieza_automatica", "anuncio_radio"),
