@@ -102,7 +102,12 @@ def _guardar_plaza(p, q, baja):
     clave = getattr(q, "plaza_ronda", None)
     if not clave:
         return
-    c = q.ciclo_vida
+    c = getattr(q, "ciclo_vida", None)
+    if not isinstance(c, dict) or not c.get("id"):
+        # Una carga sobre la misma partida puede haber desligado el cuerpo
+        # anterior. Su plaza puede pertenecer ya a la nueva ronda.
+        q.plaza_ronda = None
+        return
     if baja or getattr(q, "de_banda", False) or c["id"] in nucleo_estado.miembros(p):
         # Cede el turno sin quitar su cuerpo al recluta ni al registro de fallecidos.
         vidas = p.j.comunidad.nucleo.get("vidas_ronda", {})

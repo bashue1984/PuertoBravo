@@ -11,7 +11,9 @@ lleve a donde elijas de la lista de lugares, o al destino que ya tienes en el GP
 
 Tú vas de pasajero con la F; el coche lo lleva el piloto del GPS. Por el camino te da conversación (frases según
 seáis pareja o no, la hora y el tiempo), y si se lo pides en el móvil para donde estés o te lleva a otro sitio. Al
-bajarte, se despide y se va (en tu coche, te devuelve las llaves y se va andando). Puede decir que no: según vuestra
+bajarte te espera en el coche un buen rato, más si es tu pareja: vuelves, subes y seguís a otro sitio. Antes de irse te
+escribe, y si te vas lejos en otro vehículo no te espera más (en tu coche, te devuelve las llaves y se va andando). Con la
+opción «Te esperan al bajarte» en no, se despide en cuanto te bajas. Puede decir que no: según vuestra
 relación, la hora (de madrugada cuesta más) y si te busca la policía. A quien no conoces no se lo puedes pedir.
 
 Los números y las frases están en data/datos/social_foro.json, sección llevar_conocido. En un servidor en línea no hay
@@ -29,6 +31,9 @@ AJ = Ajustes("llevar_conocido", {
     "espera_min": 20, "espera_max": 50, "metros_tu_coche": 30,
     "charla_poca_min": 70, "charla_poca_max": 110, "charla_normal_min": 35, "charla_normal_max": 60, "charla_mucha_min": 18, "charla_mucha_max": 32,
     "afinidad_viaje": 2, "despedida_segundos": 3, "metros_junto": 6,
+    # al bajarte: los minutos del juego que te espera, los que te espera tu pareja, cuántos antes te avisa y los metros a
+    # los que da por hecho que te has ido si te alejas en otro vehículo; y lo que alarga tu pareja un paseo en cada sitio nuevo
+    "espera_minutos": 60, "espera_minutos_pareja": 150, "espera_aviso": 15, "espera_metros": 500, "espera_mucha": 2.0, "paseo_alarga": 90,
 }, {
     "frases_si": [tr("«Claro, te llevo», te dice {n}. «Voy a por el coche.»")],
     "frases_si_telefono": [tr("{n} te contesta enseguida: «Paso a por ti. Tardo {cuanto}.»")],
@@ -45,6 +50,9 @@ AJ = Ajustes("llevar_conocido", {
     "frases_destino": [tr("{n}: «¿A dónde te llevo?»")],
     "frases_adios": [tr("{n} se despide con la mano: «Ya me dirás.»")],
     "frases_adios_tu_coche": [tr("{n} se baja y te devuelve las llaves: «Tu coche, sano y salvo.»")],
+    "frases_espera_aviso": [tr("{n} te escribe: «Sigo en el coche, pero en un rato me tengo que ir. ¿Vienes?»")],
+    "frases_espera_fin": [tr("{n} te escribe: «No puedo esperarte más. Hablamos luego.»")],
+    "frases_espera_vas": [tr("{n} te ve irte en otro coche y te escribe: «Pues me voy yo también.»")],
     "frases_parar": [tr("{n} pone el intermitente y para en cuanto puede: «¿Aquí? Vale.»")],
     "frases_no_llega": [tr("{n} te escribe: «No encuentro cómo llegar hasta ahí. Lo siento.»")],
     "frases_charla": [tr("{n} te cuenta cómo le ha ido el día mientras conduce.")],
@@ -55,7 +63,7 @@ AJ = Ajustes("llevar_conocido", {
     "frases_coche_cita": [tr("{n}: «Ya vamos juntos. Dime a dónde quieres ir y te llevo; el plan, allí.»")],
     "frases_coche_noche": [tr("{n}: «¿En el coche? Ni hablar. Dime a qué casa o a qué hotel vamos, y allí.»")],
     "frases_coche_otro": [tr("{n}: «Eso no se hace con el coche en marcha. Cuando bajemos.»")],
-}, cero=("noche_resta", "busqueda_max", "si_pareja", "si_afinidad", "afinidad_conocidos", "afinidad_viaje", "despedida_segundos", "si_base"))
+}, cero=("noche_resta", "busqueda_max", "si_pareja", "si_afinidad", "afinidad_conocidos", "afinidad_viaje", "despedida_segundos", "si_base", "espera_aviso", "paseo_alarga"))
 
 
 def _h(t, pers, **kw):
@@ -280,8 +288,45 @@ def otro_destino(p, l):
         p.gps_a_lugar(l, callar=True)
 
 
+def _veces(p):
+    """Cuánto se alarga la espera según la opción: 0 es que nadie espera."""
+    return {"no": 0.0, "mucho": AJ("espera_mucha")}.get(p.cfg["llevar_espera"], 1.0)
+
+
+def minutos_espera(p):
+    """Los minutos del juego que te espera en el coche quien te lleva cuando te bajas; 0 si se despide al momento."""
+    c = es_suyo(p)
+    if not c:
+        return 0.0
+    return AJ("espera_minutos_pareja" if p.j.pareja == c["conocido"] else "espera_minutos") * _veces(p)
+
+
+def alargar_paseo(p):
+    """Llegas a un sitio nuevo con tu pareja, que va contigo de paseo: no mira la hora, y el paseo se alarga."""
+    a = p.acompanante
+    if a and a.get("pid") == p.j.pareja and not p.en_servidor:
+        a["hasta"] = max(a["hasta"], p.dia * 1440 + p.reloj + AJ("paseo_alarga") * _veces(p))
+        a.pop("aviso_tarde", None)
+
+
+def _te_espera(p, c, pers):
+    """Te has bajado: te espera en el coche hasta su hora, te avisa antes de irse y no te espera si te vas en otro vehículo."""
+    ahora = p.dia * 1440 + p.reloj
+    desde = c.setdefault("espera_desde", ahora)
+    queda = desde + minutos_espera(p) - ahora
+    lejos = p.j.veh is not None and p.j.veh is not c["veh"] and c["veh"].dist(*p.pos()) > AJ("espera_metros")
+    if queda <= 0 or lejos:
+        p.son("movil", cat="interfaz", vol=0.5)
+        p.decir(frase("frases_espera_vas" if lejos else "frases_espera_fin", pers))
+        p.despedir_chofer(callar=True)
+    elif queda <= AJ("espera_aviso") and not c.get("espera_avisada"):
+        c["espera_avisada"] = True
+        p.son("movil", cat="interfaz", vol=0.5)
+        p.decir(frase("frases_espera_aviso", pers))
+
+
 def actualizar(p, dt):
-    """Cada fotograma: llega andando a tu coche, la charla por el camino y la despedida al bajarte."""
+    """Cada fotograma: llega andando a tu coche, la charla por el camino y la espera, o la despedida, al bajarte."""
     c = es_suyo(p)
     if not c:
         return
@@ -298,6 +343,8 @@ def actualizar(p, dt):
     v = c.get("veh")
     if c["estado"] == "contigo":
         c["subido"] = True
+        c.pop("espera_desde", None)
+        c.pop("espera_avisada", None)
         if v is not None and abs(getattr(v, "vel", 0.0)) > 2.0:
             c["charla_t"] = c.get("charla_t", 30.0) - dt
             if c["charla_t"] <= 0:
@@ -308,7 +355,10 @@ def actualizar(p, dt):
                     if AJ("afinidad_viaje"):
                         p.sumar_afinidad(c["conocido"], AJ.entero("afinidad_viaje"))
         return
-    if c["estado"] == "aqui" and c.get("subido"):                # te has bajado: se despide y se va
+    if c["estado"] == "aqui" and c.get("subido"):                # te has bajado
+        if minutos_espera(p) > 0:
+            _te_espera(p, c, pers)
+            return
         c["adios"] = c.get("adios", AJ("despedida_segundos")) - dt
         if c["adios"] <= 0:
             p.despedir_chofer()
@@ -325,3 +375,12 @@ def _charla(p, pers):
         claves += ["frases_charla_lluvia"]
     k = random.choice([x for x in claves if AJ.l.get(x)] or ["frases_charla"])
     return frase(k, pers)
+
+
+def opciones(si_no, lista_p, D):
+    return [lista_p("llevar_espera", tr("Te esperan al bajarte del coche"),
+                    {"normal": tr("sí, un buen rato"), "mucho": tr("sí, sin prisa"), "no": tr("no, se despiden")},
+                    tr("Cuando te lleva tu pareja o alguien que conoces y te bajas. Con sí, un buen rato, que es lo de serie, te espera en el coche: haces lo tuyo, vuelves, subes "
+                       "y seguís a otro sitio. Tu pareja espera más que los demás, te avisan antes de irse, y si te vas lejos en otro vehículo no te esperan. Además, si sales con "
+                       "tu pareja, cada sitio nuevo alarga el paseo. Con sin prisa, el doble. Con no, se despide en cuanto te bajas. En un servidor en línea no está."),
+                    depende=D("llevar_conocidos", cuando=lambda c: c["llevar_conocidos"] != "no"))]

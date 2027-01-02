@@ -47,6 +47,7 @@ def test_mercancia_mojada_se_atraca_en_isla_tortuga_con_la_lancha_de_alquiler(ro
     _atracar_en_la_isla(robot, p)
     assert "hace falta tener un barco" not in robot.dicho()
     ayudas.elegir(robot, "Atracar")
+    ayudas.elegir(robot, "No")  # devolver la lancha de alquiler sin guardarla en el inventario
     assert p.mundo.id == "isla_tortuga" and p.j.veh is None, robot.dicho()
     assert p.mision and p.mision["def"]["id"] == "x02"
     assert "hace falta tener un barco" not in robot.dicho()
@@ -60,6 +61,7 @@ def test_sin_mision_el_barco_que_llevas_cuenta_y_la_isla_queda_abierta(robot):
     assert p.sis.mundo_abierto.cerrada("isla_tortuga") == ""               # con la lancha de alquiler bajo los pies
     _atracar_en_la_isla(robot, p)
     ayudas.elegir(robot, "Atracar")
+    ayudas.elegir(robot, "No")  # devolver la lancha de alquiler sin guardarla en el inventario
     assert p.mundo.id == "isla_tortuga" and p.j.veh is None, robot.dicho()
     assert "isla_tortuga" in p.j.mundo_abierto.abiertas                    # ya en tierra, sin barco, sigue abierta
     assert p.sis.mundo_abierto.cerrada("isla_tortuga") == ""

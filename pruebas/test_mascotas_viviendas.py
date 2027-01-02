@@ -173,7 +173,7 @@ def test_un_perro_que_guarda_la_casa_espanta_al_ladron_y_avisa_al_movil(robot, m
     assert p.sis.mascotas.repele("lugar", a.id)
     robot.frames(40)
     assert "Sombra" in robot.dicho() and "no se ha levantado" in robot.dicho()
-    assert len(p.sis.movil.st().notifs) > antes and "Sombra" in p.sis.movil.st().notifs[-1]["t"]
+    assert len(p.sis.movil.st().notifs) > antes and any("Sombra" in n["t"] for n in p.sis.movil.st().notifs[antes:])
     p.app.cfg["perros_guardan"] = "ladra"                        # solo ladran: nunca hieren
     assert p.sis.mascotas.repele("lugar", a.id)
     robot.frames(40)

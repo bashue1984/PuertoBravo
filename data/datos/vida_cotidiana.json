@@ -1213,5 +1213,112 @@
         "las rodillas siempre con alguna costra"
       ]
     }
+  ],
+  "detalle_gente": [
+    {
+      "id": "detalle_gente",
+      "ropa_dias": 2,
+      "mayor_desde": 65,
+      "frases_detalle": [
+        "Lleva {ropa}. Tiene {voz} y {manos}. Huele a {olor}. {andar}.",
+        "{andar}. Hoy lleva {ropa}. Habla con {voz}, tiene {manos} y huele a {olor}."
+      ],
+      "ropa_h": [
+        "una camisa de cuadros con las mangas dobladas",
+        "un polo azul y unos vaqueros gastados",
+        "una camisa blanca bien planchada y un pantalón oscuro",
+        "una sudadera gris con capucha",
+        "una camiseta lisa y unas zapatillas de correr",
+        "una americana de lino sobre una camiseta",
+        "un mono de trabajo con las rodillas gastadas",
+        "un jersey fino de rayas"
+      ],
+      "ropa_m": [
+        "una blusa blanca y unos vaqueros",
+        "un vestido azul a media pierna y unas sandalias planas",
+        "una camisa de cuadros con las mangas dobladas",
+        "una falda larga y una camiseta lisa",
+        "una sudadera gris con capucha",
+        "un traje de chaqueta oscuro",
+        "unos pantalones anchos y unas zapatillas de correr",
+        "un jersey fino de rayas"
+      ],
+      "ropa_frio": [
+        "un abrigo largo y una bufanda de lana",
+        "un chaquetón marinero abrochado hasta arriba",
+        "un plumas que cruje al moverse",
+        "un jersey gordo de cuello alto",
+        "una gabardina y unas botas",
+        "una cazadora de cuero que también cruje",
+        "un gorro de lana y unos guantes"
+      ],
+      "ropa_calor": [
+        "una camisa de manga corta con estampado de flores",
+        "unas bermudas y una camiseta de tirantes",
+        "una camisa de lino muy ligera",
+        "un sombrero de paja y unas alpargatas",
+        "una camiseta de colores y unas chanclas que se oyen al andar"
+      ],
+      "ropa_epoca": [
+        "un traje de chaqueta con un sombrero a juego",
+        "ropa de trabajo remendada, muy limpia",
+        "un abrigo largo de paño con botones grandes",
+        "una camisa de cuello duro y zapatos de charol",
+        "una gorra de paño y una chaqueta de pana"
+      ],
+      "voces": [
+        "la voz grave y tranquila",
+        "la voz clara y alegre",
+        "la voz algo ronca",
+        "la voz suave, casi en susurros",
+        "la voz fuerte, de quien habla desde lejos",
+        "la voz un poco nasal",
+        "la voz cálida, de locución de radio",
+        "la voz rápida, comiéndose el final de las palabras"
+      ],
+      "voces_mayor": [
+        "la voz cascada y pausada",
+        "la voz grave, con un hilo de aire al final",
+        "la voz clara para su edad",
+        "la voz temblorosa y dulce",
+        "la voz ronca de toda una vida"
+      ],
+      "manos": [
+        "las manos grandes y ásperas",
+        "las manos finas y frías",
+        "las manos pequeñas y cuidadas",
+        "las manos fuertes, con algún callo",
+        "las manos largas, que mueve mucho al hablar",
+        "las manos calientes y el apretón firme"
+      ],
+      "olores": [
+        "jabón y a ropa recién lavada",
+        "colonia fresca",
+        "café",
+        "crema de manos",
+        "tabaco y a caramelo de menta",
+        "madera y a barniz",
+        "salitre, como quien vive junto al muelle",
+        "un perfume dulce, sin pasarse",
+        "champú de manzanilla",
+        "pan recién hecho"
+      ],
+      "andares": [
+        "Camina deprisa, con pasos cortos",
+        "Anda despacio, sin ninguna prisa",
+        "Pisa fuerte y se le oye llegar",
+        "Camina con mucha ligereza, casi sin ruido",
+        "Arrastra un poco los pies",
+        "Anda muy derech[o|a], con paso firme",
+        "Se balancea un poco al andar, como la gente del mar",
+        "Anda con una cojera muy leve"
+      ],
+      "andares_mayor": [
+        "Anda despacio, apoyándose en un bastón",
+        "Camina encorvad[o|a] y con pasos cortos",
+        "Anda derech[o|a] y a buen paso para su edad",
+        "Se para cada poco a tomar aire"
+      ]
+    }
   ]
 }

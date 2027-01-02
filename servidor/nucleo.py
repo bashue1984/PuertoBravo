@@ -40,6 +40,7 @@ from .ajustes import AYUDA_AJUSTES, AjustesServidor, ORDENES_EN_AJUSTES
 from .clasificaciones import AYUDA_CLASIF, Clasificaciones, ORDENES_EN_CLASIF
 from .alcaldia import AYUDA_ALCALDIA, AlcaldiaServidor, ORDENES_EN_ALCALDIA
 from .seguridad import Seguridad, ident
+from .asientos import Asientos
 from .mercado import MercadoPrecios
 from .registros import Registros
 from .remota import Remota
@@ -75,7 +76,9 @@ FUNCIONES = ("vehiculos", "combate", "bandas", "barrios", "grupos", "propiedades
              # cambiar las opciones del servidor desde el juego, para quien administra (issue 163)
              "ajustes",
              # las clasificaciones y el Salón de la Fama (clasificaciones.py) y la alcaldía en línea (alcaldia.py), si quien lleva el servidor las enciende; y los encargos entre jugadores (encargos.py, 1.8.9)
-             "clasificaciones", "alcaldia", "encargos_jugadores")
+             "clasificaciones", "alcaldia", "encargos_jugadores",
+             # elegir asiento en el vehículo de otro, cambiar de sitio y seguir dentro si se baja quien conduce (asientos.py)
+             "asientos")
 CANALES =("todos", "cerca", "banda", "priv", "grupo")
 CANALES_ROL = ("ic", "ooc", "yo")                 # en personaje, fuera de personaje y una acción
 # Órdenes que cualquiera puede escribir en el chat con una barra delante, también con un juego anterior a los canales de rol.
@@ -260,6 +263,9 @@ class Jugador:
         self.t_actividad = time.monotonic()      # la última vez que se movió o hizo algo
         self.sabe = set()          # lo nuevo que su juego dice entender: a quien no lo dice se le habla como a un juego anterior
         self.pasajero_de = None    # id del jugador en cuyo vehículo va de pasajero
+        self.en_vid = None         # el vehículo apuntado en el que va sentado sin conducir, aunque no lo lleve nadie (asientos.py)
+        self.asiento = None        # en qué asiento
+        self.gente_asi = {}        # los de su propio mundo que lleva en su vehículo: asiento -> nombre
         self.radio = ""            # la emisora del juego que lleva puesta en el vehículo, si quiere que se oiga
         self.ficha = ""            # su frase de rol, la que los demás pueden leer
         self.fiado = []            # pagas de encargos repetibles reconocidas y aún no vistas en su juego: [momento, euros]
@@ -285,7 +291,7 @@ class Jugador:
 
 
 class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Comunidad, Seguridad, Economia, Contenido, AjustesServidor, Clasificaciones,
-               MercadoPrecios, AlcaldiaServidor, Encargos, Registros, Remota):
+               MercadoPrecios, AlcaldiaServidor, Encargos, Registros, Remota, Asientos):
     def __init__(self, config=None, mundo=None, reloj_real=time.time):
         self.cfg = dict(CONFIG)
         self.cfg.update(config or {})
@@ -1345,16 +1351,6 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Comun
         j.descuento += total                                  # su juego lo descuenta al entrar: no es una compra
         return total
 
-    def _va_con(self, o):
-        """El jugador en cuyo vehículo va «o» de pasajero, o None. Quien va dentro de un vehículo no anda por la calle:
-        ni le atropellan, ni le atracan a pie, y la chapa le cubre como al conductor."""
-        if o.pasajero_de is None or o.veh is not None:
-            return None
-        c = self.jugadores.get(o.pasajero_de)
-        if c is None or not c.dentro or c.veh is None or c.mapa != o.mapa or c.dist(o) > 45:
-            return None
-        return c
-
     def _aviso_compat(self, j, clave, texto):
         """Un aviso de compatibilidad, una sola vez por sesión: algo de su versión del juego que aquí no existe."""
         if clave not in j.avisado and not j.bot:
@@ -1371,6 +1367,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Comun
             v = self.vehiculos[j.vid]
             v.update(por=None, m=j.mapa, x=j.x, y=j.y, r=j.rumbo, t=self.ahora())
             self._a_todos({"t": "veh_libre", "v": self._veh_publico(v)}, menos=j)
+            self.asi_suelta(v)
             j.vid = None
         self._grupo_salir(j, callar=True)
         self.invitaciones_grupo.pop(j.id, None)                # ni la que le hicieron, ni las que hizo
@@ -1444,8 +1441,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Comun
                 self.escena_estado(j, e.get("ec"))
             # Lo de la 1.7.1, que un juego anterior no manda: de quién va de pasajero y qué emisora del juego lleva puesta.
             if "pj" in e:
-                pj = e.get("pj")
-                j.pasajero_de = pj if isinstance(pj, int) and not isinstance(pj, bool) and pj != j.id and pj in self.jugadores else None
+                self.asi_estado(j, e.get("pj"))
             ra = e.get("ra")
             j.radio = ra if (isinstance(ra, str) and 0 < len(ra) <= 24 and ra.replace("_", "").isalnum() and j.veh is not None
                              and si(self.cfg["radio_coches"])) else ""
@@ -1686,17 +1682,6 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Comun
         else:
             self._aviso(j, (es("Tu ficha dice ahora: %s") % texto) if texto else es("Has quitado tu ficha."))
 
-    def _m_act(self, j, m):
-        d = m.get("d")
-        if isinstance(d, dict) and len(json.dumps(d)) < 3000:
-            # Subir y bajar del vehículo de otro lo cuenta así el juego, también el de antes de la 1.7.1: de aquí sabe el
-            # servidor quién va de pasajero aunque ese juego no lo diga con su posición.
-            if d.get("que") == "sube" and isinstance(d.get("a"), int) and not isinstance(d.get("a"), bool) and d["a"] != j.id and d["a"] in self.jugadores:
-                j.pasajero_de = d["a"]
-            elif d.get("que") == "baja":
-                j.pasajero_de = None
-            self._a_todos({"t": "act", "de": j.id, "nombre": j.nombre, "d": d}, menos=j)
-
     def _m_evento(self, j, m):
         que = str(m.get("que", ""))[:20]
         self._a_todos({"t": "evento", "de": j.id, "que": que}, menos=j, mapa=j.mapa)
@@ -1827,8 +1812,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Comun
                 ficha["po"] = o.po
             if o.radio:
                 ficha["ra"] = o.radio
-            if o.pasajero_de is not None and self._va_con(o) is not None:
-                ficha["pj"] = o.pasajero_de
+            self.asi_ficha(o, ficha)
             f = '"%d":%s,' % (o.id, escribir(ficha, separators=(",", ":")))
             mia[o.id] = f
             clave = (o.mapa, int(o.x // radio), int(o.y // radio)) if radio > 0 else (o.mapa, 0, 0)
@@ -2077,6 +2061,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Comun
         v["t"] = self.ahora()
         j.vid = None
         self._a_todos({"t": "veh_libre", "v": self._veh_publico(v)}, menos=j)
+        self.asi_suelta(v)
         mios = sorted((o for o in self.vehiculos.values() if o.get("dueno") == j.cuenta and o["por"] is None), key=lambda o: o.get("t", 0))
         for viejo in mios[:-int(self.cfg["vehiculos_por_jugador"])]:
             self._quitar_vehiculo(viejo["id"])
@@ -2564,7 +2549,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Comun
         if d > alcance * 1.15 + 3.0:
             return self._enviar(j, {"t": "fallo", "a": o.id, "motivo": "", "lejos": True})
         prob = float(arma["precision"]) * (1.0 - 0.45 * min(1.0, d / max(1.0, alcance)))
-        dentro = o.veh or self._va_con(o) is not None         # al volante o de pasajero: la chapa cubre igual
+        dentro = o.veh or self.va_dentro(o)         # al volante o de pasajero: la chapa cubre igual
         if o.agachado:
             prob *= 0.8
         if dentro:
@@ -2593,7 +2578,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Comun
         o = self.jugadores.get(ident(m.get("a")))
         if o is None or o is j or not o.dentro or j.veh is None or o.veh is not None:
             return
-        if self._va_con(o) is not None:                        # va de pasajero, en este vehículo o en otro: no está en la calzada
+        if self.va_dentro(o):                        # va de pasajero, en este vehículo o en otro: no está en la calzada
             return
         if o.mapa != j.mapa or j.dist(o) > 7 or not self._puede_atacar(j, o, avisar=True):
             return
@@ -2620,7 +2605,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Comun
         o = self.jugadores.get(ident(m.get("a")))
         if o is None or o is j or not o.dentro:
             return
-        if o.mapa != j.mapa or j.dist(o) > 6 or j.veh or o.veh or self._va_con(o) is not None or self._va_con(j) is not None:
+        if o.mapa != j.mapa or j.dist(o) > 6 or j.veh or o.veh or self.va_dentro(o) or self.va_dentro(j):
             return self._aviso(j, es("Para atracar a alguien tenéis que estar los dos a pie y a un paso."))
         if j.arma == "punos":
             return self._aviso(j, es("Con las manos vacías no impones. Saca un arma."))
@@ -2676,7 +2661,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Comun
             if d > radio or not self._puede_atacar(j, o):
                 continue
             self._marcar_agresion(j, o)
-            dano = round(max(1.0, float(arma["dano"]) * (1.0 - 0.6 * d / radio) * (0.5 if (o.veh or self._va_con(o) is not None) else 1.0)), 1)
+            dano = round(max(1.0, float(arma["dano"]) * (1.0 - 0.6 * d / radio) * (0.5 if (o.veh or self.va_dentro(o)) else 1.0)), 1)
             self.seg_herir(o, dano)
             self._enviar(j, {"t": "impacto", "a": o.id, "nombre": o.nombre, "dano": dano})
             if o.bot:

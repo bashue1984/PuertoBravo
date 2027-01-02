@@ -363,7 +363,15 @@
     {"id": "medico", "desarrollo": {"salud": 2}},
     {"id": "paga", "desarrollo": {"valores": 1}},
     {"id": "hablar", "desarrollo": {"confianza": 1, "valores": 1}},
-    {"id": "cumple", "desarrollo": {"confianza": 2}}
+    {"id": "cumple", "desarrollo": {"confianza": 2}},
+    {"id": "cocinar", "desarrollo": {"valores": 1, "confianza": 1}},
+    {"id": "manualidades", "desarrollo": {"estudios": 1, "confianza": 1}},
+    {"id": "cabana", "desarrollo": {"confianza": 2}},
+    {"id": "pelicula", "desarrollo": {"confianza": 1}},
+    {"id": "bici", "desarrollo": {"salud": 1, "confianza": 2}},
+    {"id": "masaje_bebe", "desarrollo": {"salud": 1}},
+    {"id": "practicas", "desarrollo": {"valores": 1, "confianza": 2}},
+    {"id": "musica", "desarrollo": {"confianza": 2}}
   ],
   "ocupaciones_hijo": [
     {"id": "universidad", "nombre": "Estudia una carrera en la universidad", "inicio": true, "requiere": {"estudios": 60}, "peso": 3, "siguientes": ["recien_titulado"],

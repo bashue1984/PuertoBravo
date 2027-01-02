@@ -15,6 +15,8 @@ li { margin-bottom: .3em; }
 <body>
 <h1>Keys and buttons of Puerto Bravo</h1>
 <p>Full list of the game's keys. It comes from the program itself, so it is always up to date. Inside the game you have it with <kbd>F1</kbd>.</p>
+<h2>Community development version 1.8.11.1</h2>
+<p>Press L and choose Districts to find an entrance. At a door, press Shift+Enter to explore its district. In Monteferro, Enter also opens the shared menu for the police station, prison and impound lot.</p>
 <!-- COMUNIDAD:ATAJOS:INICIO -->
 <h2>Community shortcuts for 1.8.10.2</h2>
 <p>On foot, X toggles crouching, Shift + X toggles lying prone and Ctrl + X takes or leaves cover near a wall or stopped vehicle. Use your configured crouch key in place of X. Lying prone makes you slower, quieter, harder to spot and harder to hit.</p>
@@ -65,7 +67,7 @@ li { margin-bottom: .3em; }
 <p>Getting in and out, accelerating and braking, assisted or free driving, cruise control, nitro, the siren, the windows, the engine and the radio.</p>
 <ul>
 <li>Any time. <kbd>F</kbd>: get in or out of a vehicle. Also onto a tram stopped at its stop or the train stopped at the station, to take it.</li>
-<li>Any time. <kbd>Shift F</kbd>: on a server, pull another player out of their vehicle and take it: they have to be going slowly and be next to you.</li>
+<li>Any time. <kbd>Shift F</kbd>: on a server, pull another player out of their vehicle and keep it: it has to be going slowly and be next to you. Sitting in another player&#x27;s vehicle, the seats: who&#x27;s in each one and switching places with the vehicle stopped.</li>
 <li>Any time. <kbd>P</kbd>: on foot, shout or order a suspect to halt. At sea or while fishing, cast or put away the rod; press Space when a fish bites. In emergency vehicles, and in your car during a special reserve assignment, toggle the siren.</li>
 <li>Any time. <kbd>F2</kbd>: switches between assisted and free driving.</li>
 <li>On foot. <kbd>P</kbd>: shout to move nearby pedestrians aside. On police duty or while pursuing a bounty, order the suspect to halt. Fishing takes priority.</li>
@@ -74,6 +76,7 @@ li { margin-bottom: .3em; }
 <li>Driving. <kbd>Space</kbd>: handbrake.</li>
 <li>Driving. <kbd>Left and right arrows</kbd>: with Vehicle movement set to Turning, assisted driving signals a turn at the next intersection; free driving turns the wheel. With Compass, left drives west and right drives east.</li>
 <li>Driving. <kbd>A and D</kbd>: in a ground vehicle without flight capability, hold these keys in assisted driving and Turning mode to change lanes: A uses the opposite lane to overtake and D moves toward the curb. In a flight-capable vehicle, D starts takeoff with Real flight either on or off. Once airborne, D climbs and A descends only with Real flight on.</li>
+<li>Driving. <kbd>Shift F</kbd>: with the vehicle stopped, park snug against the curb, on the GPS destination&#x27;s curb if it&#x27;s nearby, and you stay inside. It takes a few seconds; any arrow key cancels it. With the police behind you or with a trailer, you can&#x27;t. Change it in Options, Movement and driving.</li>
 <li>Driving. <kbd>U</kbd>: U-turn, with the car almost stopped. With the GPS autopilot, it does it by itself when the destination is behind you.</li>
 <li>Driving. <kbd>E</kbd>: in free driving, straightens the car toward the nearest cardinal point.</li>
 <li>Driving. <kbd>W</kbd>: current speed; when flying, also the altitude.</li>
@@ -115,9 +118,10 @@ li { margin-bottom: .3em; }
 <li>Any time. <kbd>Shift L</kbd>: where the vehicle you got out of is: it says so and marks it on the GPS. If you were heading somewhere else, when you reach the vehicle the GPS goes back to that destination by itself. If you have more vehicles, it says how many: they are on the phone, in My vehicles.</li>
 <li>Any time. <kbd>B</kbd>: sets the GPS and the beacon toward the last thing the radar said. If you were already going somewhere, it is a detour: when you get into that vehicle, reach that person, reach that object or pick it up, or reach that place, the GPS goes back to what you had, and says so.</li>
 <li>Any time. <kbd>L</kbd>: list of places in the city to set a destination. Inside a group, Tab changes the order: alphabetical, or from nearest to farthest. With opening hours for places, F2 says the place&#x27;s opening hours and whether it is open now; F1 also says them, after the description.</li>
-<li>Any time. <kbd>G</kbd>: repeats the GPS instruction. In a mission, with no destination set, it sets again what the mission asks; with no mission, it recovers the last destination you removed.</li>
+<li>Any time. <kbd>G</kbd>: repeats the GPS direction. In a mission, with no destination set, it sets again what the mission asks for; with no mission, it restores the last destination you removed. If the GPS is waiting after a detour, it continues.</li>
 <li>Any time. <kbd>Shift G</kbd>: removes the GPS destination. If you were on a detour, the GPS goes back to what you had; another press removes that too.</li>
 <li>Any time. <kbd>Ctrl G</kbd>: recovers the last destination or detour you removed with Shift G, without having to look for it again. If you are now going somewhere else, it enters as a detour.</li>
+<li>Any time. <kbd>Alt B</kbd>: your gang or your group: opens its options without going through your phone. If you&#x27;re in someone else&#x27;s gang, it opens that one&#x27;s; if you have none, it tells you how to get people.</li>
 <li>Any time. <kbd>Page Up and Page Down</kbd>: go back over earlier messages. Period repeats the latest one.</li>
 <li>Any time. <kbd>Shift Page Up and Shift Page Down</kbd>: go through only the messages from other players and from the server, apart from everything else: the chat, the announcements and who joins and leaves. Shift and period say the last one. They also work inside menus.</li>
 <li>Any time. <kbd>F4</kbd>: turns the GPS sound beacon on or off.</li>
@@ -127,7 +131,7 @@ li { margin-bottom: .3em; }
 <li>On foot. <kbd>Alt period and Alt comma</kbd>: with the headphones on in My music, skip to the next and previous song.</li>
 <li>On foot. <kbd>Y</kbd>: if you have a dog, you ask it to sniff out the nearest object.</li>
 <li>On foot. <kbd>Shift Y</kbd>: your dog&#x27;s menu: how it is, pet it, feed it, send it home or call it.</li>
-<li>On foot. <kbd>U</kbd>: walk by itself: with a destination set on the GPS, the character follows the route on its own until arriving. Hold Shift to make it run. Any arrow key, or U again, stops it.</li>
+<li>On foot. <kbd>U</kbd>: walk alone: with a destination set on the GPS, the character follows the route on their own until arriving, goes around buildings that block the way and waits at the curb if someone is coming. Hold Shift to run. Any arrow key, or U again, stops it.</li>
 <li>Driving. <kbd>Y</kbd>: GPS autopilot: the car goes by itself to the set destination; it accelerates, brakes, turns, waits at traffic lights and stops on arrival.</li>
 <li>Driving. <kbd>Shift Y</kbd>: how the GPS autopilot drives: normal; in a hurry, faster but stopping at red lights; in a big hurry, at full speed without stopping at traffic lights, to get away from the police; or careless, which also doesn&#x27;t brake for the car in front. As a passenger, you ask whoever is driving you to take it easy, hurry or go flat out: your autopilot mode doesn&#x27;t count when someone else drives.</li>
 <li>Driving. <kbd>Alt period and Alt comma</kbd>: in My music, skip to the next and previous song.</li>
@@ -138,7 +142,7 @@ li { margin-bottom: .3em; }
 <li>Any time. <kbd>Q</kbd>: cycles through targets; actual active mission or job targets remain available even at a distance, without extending weapon range. Shift Q selects anyone when the local category cheat is not active; when active, it opens the category menu.</li>
 <li>Any time. <kbd>Alt Q</kbd>: changes who Q locks on to: all enemies, only the gangs, only the police or only pedestrians.</li>
 <li>Any time. <kbd>Home</kbd>: how the locked-on enemy is doing: unhurt, hurt, badly hurt, about to go down or fleeing, and how many meters away.</li>
-<li>Any time. <kbd>Numbers 1 to 9</kbd>: choose a weapon. Comma goes to the next one and Shift comma to the previous one.</li>
+<li>Any time. <kbd>Numbers 1 to 9</kbd>: choose a weapon: which weapon goes on each one is changed in the weapons list, with I. Comma moves to the next and Shift comma to the previous.</li>
 <li>Any time. <kbd>0</kbd>: puts away the weapon in your hand and leaves you with your fists, without losing it: that way nobody asks you about it when you talk. Press again to take it out.</li>
 <li>Any time. <kbd>I</kbd>: open the inventory: Weapons to choose what to wield, Tent and the other item categories.</li>
 <li>Any time. <kbd>Z</kbd>: uses a first aid kit, also while running with Shift. With your health full, it heals one of your gang standing next to you.</li>
@@ -383,8 +387,10 @@ li { margin-bottom: .3em; }
 </ul>
 <h3>At a match, from the stands of the Municipal Stadium: the same keys and, in addition</h3>
 <ul>
+<li><kbd>Space</kbd>: a drum beat, if you have it: on an Atlético goal, a drum roll. Without a drum, it skips to the next moment, like Enter.</li>
+<li><kbd>T</kbd>: start a drum rhythm with the stands, if you have it: listen and repeat it with Space. Also in the stands menu.</li>
 <li><kbd>V</kbd>: blow the vuvuzela, if you bought one at the stadium gate.</li>
-<li><kbd>G</kbd>: the stands menu: blow the vuvuzela, throw something onto the pitch or start a brawl.</li>
+<li><kbd>G</kbd>: the stands menu: play the vuvuzela or the drum, throw something onto the field or start a brawl.</li>
 </ul>
 <h3>In the mine, farm and ferry jobs</h3>
 <ul>
@@ -483,6 +489,15 @@ li { margin-bottom: .3em; }
 <li>Gritar: no button of its own; it is in the action menu.</li>
 <li>Shoot from the vehicle: driving, RB.</li>
 <li>Surrender to the police: raise your hands: on foot, View button held plus left trigger; driving, View button held plus left trigger.</li>
+<li>Draw the weapon of number 1: no button; give it one in Options, Keys and gamepad.</li>
+<li>Draw the weapon of number 2: no button; give it one in Options, Keys and gamepad.</li>
+<li>Draw the weapon of number 3: no button; give it one in Options, Keys and gamepad.</li>
+<li>Draw the weapon of number 4: no button; give it one in Options, Keys and gamepad.</li>
+<li>Draw the weapon of number 5: no button; give it one in Options, Keys and gamepad.</li>
+<li>Draw the weapon of number 6: no button; give it one in Options, Keys and gamepad.</li>
+<li>Draw the weapon of number 7: no button; give it one in Options, Keys and gamepad.</li>
+<li>Draw the weapon of number 8: no button; give it one in Options, Keys and gamepad.</li>
+<li>Draw the weapon of number 9: no button; give it one in Options, Keys and gamepad.</li>
 </ul>
 <h3>Gamepad: Knowing where you are and what&#x27;s around</h3>
 <p>Where you are, your status, the radar, the time, your heading, the intersection and your needs.</p>
@@ -525,6 +540,7 @@ li { margin-bottom: .3em; }
 <ul>
 <li>Laugh: no button of its own; it is in the action menu.</li>
 <li>Teleport to the target or GPS destination, with its cheat: no button of its own; it is in the action menu.</li>
+<li>Park right by the curb, at the GPS destination&#x27;s if it&#x27;s close: no button of its own; it is in the action menu.</li>
 </ul>
 <h3>Gamepad: The sticks</h3>
 <p>What the two sticks do on foot and at the wheel: walking, the scanner, the steering, the lane, the radio and the nitro.</p>
@@ -572,6 +588,7 @@ li { margin-bottom: .3em; }
 <li>Describe what your character is doing.</li>
 <li>Write a message to the other players.</li>
 <li>Talk to and give orders to whoever is with you on foot, or how the player next to you is dressed. Only on foot.</li>
+<li>Seats of the vehicle you&#x27;re in: who&#x27;s in each one and switching places. Only on foot.</li>
 <li>Pull another player out of their vehicle. Only on foot.</li>
 <li>Rob the pedestrian next to you, or disarm whoever attacks you. Only on foot.</li>
 <li>Take cover, or leave it. Only on foot.</li>
@@ -593,6 +610,7 @@ li { margin-bottom: .3em; }
 <li>Fire engine hose, tow truck hook or ambulance stretcher. Only at the wheel.</li>
 <li>Talk to and give orders to whoever is with you in the vehicle. Only at the wheel.</li>
 <li>Vehicle status. Only at the wheel.</li>
+<li>Park right by the curb. Only at the wheel.</li>
 <li>Roll the windows up or down. Only at the wheel.</li>
 <li>Fish at sea, or siren on emergency vehicles.</li>
 <li>Mission or job objective.</li>
@@ -633,6 +651,7 @@ li { margin-bottom: .3em; }
 <li>My music: next song.</li>
 <li>My music: previous song.</li>
 <li>Change who gets locked on to: everyone, gangs, police or pedestrians.</li>
+<li>Your gang or your group.</li>
 </ul>
 <h2>In the server panel</h2>
 <p>The panel is the window for running your own online server. It is in the game's servidor folder.</p>

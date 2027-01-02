@@ -290,7 +290,7 @@ def menu_viaje(p):
     por la calle (foro): antes a pie la misma tecla solo miraba la ropa de otro jugador."""
     app = p.app
     a_pie = p.j.veh is None
-    if getattr(p, "en_servidor", False) and not aliados_contigo(p) and not aliados_esperando(p) and not a_pie:
+    if getattr(p, "en_servidor", False) and not aliados_contigo(p) and not aliados_esperando(p) and not a_pie and not p.sis.asientos.opciones():
         app.son("error")
         p.decir(tr("En un servidor en línea no viaja nadie de tu vida social contigo: las órdenes son para tu banda y tus guardaespaldas."), True)
         return None
@@ -303,6 +303,7 @@ def menu_viaje(p):
 
     def ops():
         lista = p.sis.policia_servicio.opciones_emisora(Opcion, cerrar_y)      # de servicio como policía, la emisora: pedir refuerzos
+        lista += p.sis.asientos.opciones()                        # con otros jugadores: quién va en cada asiento, y cambiarte
         lista += p.sis.banda_chofer.opciones_viaje(cerrar_y)      # conduce uno de los tuyos: adónde, seguir, perder a la policía... (issue 139)
         if p.chofer_conduce() and not p.sis.banda_chofer.conduce():      # los de tu banda ya tienen sus órdenes
             lista.append(Opcion(tr("Pedirle que vaya más o menos deprisa"), p.chofer_pide_estilo,

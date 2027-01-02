@@ -89,6 +89,8 @@ La batería entera tarda unas dos horas. No la pases entera para un cambio peque
   Un cambio en uno se copia al otro (`pruebas/test_servidor.py`).
 - `juego/cotizacion.py` y `servidor/cotizacion.py`: las cuentas del mercado de casas, negocios, armas y vehículos, iguales
   sin conexión y en el servidor. También byte a byte (`pruebas/test_215_issue171_mercado.py`).
+- `juego/asientos_plan.py` y `servidor/asientos_plan.py`: qué asientos tiene un vehículo y cuál toca, iguales en el juego, en
+  la partida de un amigo y en el servidor. También byte a byte (`pruebas/test_asientos_enlinea.py`).
 - `VERSION_RED` y `PROTOCOLO_MIN` de `juego/enlinea.py` y de `servidor/nucleo.py`: el protocolo del servidor dedicado
   (`pruebas/test_versiones_en_un_sitio.py`). La `VERSION_RED` de `juego/red.py` es otra cosa: la de jugar con amigos.
 - La versión del juego está solo en `juego/__init__.py` (`VERSION`); `herramientas/poner_version.py` la copia a

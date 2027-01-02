@@ -470,7 +470,7 @@ As vozes que acompanham o jogo são geradas com Phonon 40m, um modelo de voz da 
 
 ## 4. Pacotes de som e música
 
-O guia completo, com a descrição e duração de cada um dos 279 sons, é `data\docs\cambiar_sonidos_pt.html` (em espanhol, `cambiar_sonidos_es.html`). Resumindo:
+O guia completo, com a descrição e duração de cada um dos 1021 sons, é `data\docs\cambiar_sonidos_pt.html` (em espanhol, `cambiar_sonidos_es.html`). Resumindo:
 
 ### Sons
 

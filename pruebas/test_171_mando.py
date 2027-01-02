@@ -347,6 +347,7 @@ def test_guardar_la_compra_y_cocinar_en_casa_con_el_mando(robot, datos_de_serie)
     cocina.i = 0
     md.elegir("Cocinar", empieza=True)
     md.elegir("Huevos fritos con patatas", empieza=True)
+    md.elegir("Guardar", empieza=True)                           # desde la 1.8.11 pregunta si se come o se guarda (cocina_raciones.py)
     pantalla = robot.app.pila[-1]
     assert type(pantalla).__name__ == "Cocinando", robot.dicho()
     md.pulsar("y")                                               # un botón cualquiera dice qué pasa, con el botón de este mando

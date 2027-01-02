@@ -96,6 +96,8 @@
       "historial": 30,
       "cargadores_lleva": 3,
       "recarga_seg": 1.8,
+      "comprar_pct": 110,
+      "prot_para_pct": 60,
       "tipos": [
         "fuego",
         "cuerpo"
@@ -128,6 +130,9 @@
       "frases_recarga_armero": [
         "{n} recarga del armero de la banda: {b} balas de {arma}. En el armero quedan {q}.",
         "{n}: «¡Me quedo sin balas, tiro del armero!». Coge {b} de {arma}; quedan {q}."
+      ],
+      "frases_prot_rota": [
+        "A {n} se le ha roto la protección: {pieza}."
       ]
     }
   ],
@@ -336,6 +341,10 @@
       "tasa_por_ano": 0.5,
       "ajuste_mensual": 0.2,
       "ajuste_trimestral": 0.1,
+      "prima_base": 15,
+      "prima_por_ano": 7,
+      "prima_mensual": 4,
+      "prima_trimestral": 2,
       "penalizacion_meses": 6,
       "retencion_pct": 15,
       "generosos_pct": 150,
@@ -364,6 +373,73 @@
       "frases_devueltos": [
         "El banco ya no ofrece plazos fijos: te devuelve a la cuenta {euros}, sin penalización."
       ]
+    }
+  ],
+  "riesgo_banco": [
+    {
+      "id": "general",
+      "raro_dia": 0.05,
+      "a_veces_dia": 0.25,
+      "rumores_min": 3,
+      "rumores_max": 6,
+      "susto_pct": 50,
+      "quiebra_pct": 15,
+      "retencion_min": 5,
+      "retencion_max": 12,
+      "fondo_min": 4,
+      "fondo_max": 9,
+      "garantia": 50000,
+      "quita_min": 10,
+      "quita_max": 30,
+      "descanso": 56,
+      "frases_rumor": [
+        "Corren rumores sobre la salud del banco de la comarca. La dirección dice que todo está en orden.",
+        "Varios clientes sacan sus ahorros del banco tras un informe que pone en duda sus cuentas.",
+        "El banco de la comarca aplaza la presentación de sus cuentas. Los clientes preguntan y nadie contesta."
+      ],
+      "frases_rumor_sigue": [
+        "Sigue habiendo cola en la puerta del banco. Mañana se reúne el consejo.",
+        "El banco pide calma a sus clientes por segunda vez esta semana.",
+        "Un antiguo director dice que el banco prestó más de lo que debía."
+      ],
+      "frases_susto": [
+        "El banco publica sus cuentas y están sanas: los rumores eran eso, rumores."
+      ],
+      "frases_retencion": [
+        "El banco congela los plazos fijos mientras ordena sus cuentas: no se pueden cobrar ni romper hasta el día {dia}. Las cuentas corrientes funcionan."
+      ],
+      "frases_fin_retencion": [
+        "El banco descongela los plazos fijos: vuelven a pagar, con los intereses atrasados."
+      ],
+      "frases_quiebra": [
+        "El banco ha quebrado. Otro banco se queda con sus oficinas y con las cuentas corrientes, que están a salvo. El fondo de garantía devolverá los plazos fijos el día {dia}."
+      ],
+      "frases_devuelto": [
+        "El fondo de garantía te devuelve a la cuenta tus plazos fijos enteros: {euros}."
+      ],
+      "frases_quita": [
+        "El fondo de garantía cubre {garantia} de tus plazos fijos; de lo demás pierdes {perdido}. Vuelven a tu cuenta {euros}."
+      ]
+    }
+  ],
+  "semaforos": [
+    {
+      "id": "general",
+      "corta": 7,
+      "normal": 14,
+      "larga": 21
+    }
+  ],
+  "bolsas_compra": [
+    {
+      "id": "general",
+      "poco_pct": 50,
+      "mucho_pct": 200,
+      "muchisimo_pct": 500,
+      "bolsa_cabe": 8,
+      "bolsas_max": 2,
+      "bolsa_precio": 3,
+      "mochila_grande_mas": 10
     }
   ],
   "avisos_juego": [
@@ -616,6 +692,7 @@
       "rapido": 1.6,
       "primer_talento": 5,
       "segundo_talento": 10,
+      "xp_curso": 320,
       "niveles": [
         "0=aprendiz",
         "3=aficionado",
@@ -1330,6 +1407,17 @@
       "jaleo_pct": 5,
       "multa": 300,
       "desc": "Da bastante más, pero a veces hay jaleo de madrugada y multa."
+    }
+  ],
+  "localidades_mods": [
+    {
+      "id": "general",
+      "frases_descubierta": [
+        "Has descubierto {mapa}: ya puedes ir. {como}"
+      ],
+      "frases_libre": [
+        "Desde {mapa} no hay otra forma de volver a {base}: mientras estés aquí, puedes viajar a cualquier parte."
+      ]
     }
   ],
   "mundo_abierto": [
@@ -12197,6 +12285,15 @@
       "frases_baja": [
         "Te das de baja de {asociacion}. Te despiden sin una palabra; los acuerdos que tenías se acaban."
       ],
+      "frases_sin_banda": [
+        "Te has quedado sin banda, pero tu silla en {asociacion} sigue a tu nombre y la cuota también. ¿Sales de ella? Contesta en el móvil, en Notificaciones."
+      ],
+      "frases_silla": [
+        "Conservas tu silla en {asociacion}. Sigues pagando la cuota, puedes ir a los congresos a escuchar, y si fundas otra banda ya estará inscrita."
+      ],
+      "frases_silla_ocupada": [
+        "En {asociacion} te esperaban: {banda} ocupa la silla que guardabas, sin pagar otra inscripción."
+      ],
       "frases_congreso_hoy": [
         "Hoy a las {hora} hay congreso de {asociacion} en {lugar}."
       ],
@@ -15661,6 +15758,216 @@
       ],
       "frases_mezcla": [
         "Te sienta mal: {remedio} lleva lo mismo que lo que ya te has tomado hoy. No se deben juntar; mira siempre el prospecto."
+      ]
+    }
+  ],
+  "familia_protagonista": [
+    {
+      "personaje": "ariel",
+      "id": "ariel_madre",
+      "nombre": "Nieves",
+      "parentesco": "tu madre",
+      "genero": "m",
+      "lugar": "cb_cofradia",
+      "rol": "progenitor",
+      "edad": 58,
+      "desc": "Lleva las cuentas de la cofradía de Cala Brava y no se le escapa un céntimo. Ni una mentira tuya."
+    },
+    {
+      "personaje": "ariel",
+      "id": "ariel_padre",
+      "nombre": "Tomé",
+      "parentesco": "tu padre",
+      "genero": "h",
+      "lugar": "cb_faro",
+      "rol": "progenitor",
+      "edad": 61,
+      "desc": "Salía al mar antes de que amaneciera. Ahora cuida del faro y mira los barcos de los demás."
+    },
+    {
+      "personaje": "ariel",
+      "id": "ariel_hermana",
+      "nombre": "Marina",
+      "parentesco": "tu hermana mayor",
+      "genero": "m",
+      "lugar": "cb_chiringuito",
+      "rol": "hermano",
+      "edad": 34,
+      "desc": "Atiende el chiringuito de la playa. Dice que salió a su madre, y es verdad."
+    },
+    {
+      "personaje": "pau",
+      "id": "pau_madre",
+      "nombre": "Amalia",
+      "parentesco": "tu madre",
+      "genero": "m",
+      "lugar": "mf_hospital",
+      "rol": "progenitor",
+      "edad": 57,
+      "desc": "Enfermera en Monteferro de toda la vida. Te mira la cara y sabe si has dormido."
+    },
+    {
+      "personaje": "pau",
+      "id": "pau_padre",
+      "nombre": "Evaristo",
+      "parentesco": "tu padre",
+      "genero": "h",
+      "lugar": "mf_meson",
+      "rol": "progenitor",
+      "edad": 63,
+      "desc": "Bajó a la mina treinta años. Ahora juega al dominó y discute de política sin enfadarse. Casi."
+    },
+    {
+      "personaje": "pau",
+      "id": "pau_hermano",
+      "nombre": "Joel",
+      "parentesco": "tu hermano pequeño",
+      "genero": "h",
+      "lugar": "mf_recreativos",
+      "rol": "hermano",
+      "edad": 20,
+      "desc": "Trabaja en los recreativos y te pide consejo para todo. Luego hace lo que quiere."
+    }
+  ],
+  "vehiculos_mas": [
+    {
+      "id": "general",
+      "marchas": 5,
+      "marcha_base": 0.22,
+      "ahogo_acel": 0.45,
+      "carga_por_hueco": 0.015,
+      "carga_por_persona": 0.04,
+      "carga_por_tonelada": 0.08,
+      "carga_min": 0.55,
+      "firme_factor": 0.72,
+      "suciedad_km": 6,
+      "suciedad_lluvia": 2,
+      "suciedad_tierra": 3,
+      "suciedad_aviso": 70,
+      "lavar_precio": 8,
+      "lavar_minutos": 25,
+      "localizador_pct": 35,
+      "corte_segundos": 45,
+      "buscar_minutos": 10,
+      "registro_pct": 40,
+      "registro_busqueda": 3,
+      "marea_deriva": 0.6,
+      "aparcar_metros": 80,
+      "aparcar_vel": 1.5,
+      "aparcar_hueco": 6,
+      "aparcar_maniobra_vel": 5,
+      "aparcar_maniobra_min": 2.5,
+      "aparcar_maniobra_max": 8,
+      "aparcar_espera": 6,
+      "aparcar_olvida_segundos": 120,
+      "aparcar_olvida_metros": 150,
+      "frases_marcha": [
+        "{n}."
+      ],
+      "frases_ahoga": [
+        "El motor se ahoga: baja una marcha."
+      ],
+      "frases_sucio": [
+        "Tu vehículo está muy sucio. En las gasolineras se lava."
+      ],
+      "frases_lavado_mano": [
+        "Mojas la carrocería con la manguera, la enjabonas con la esponja y la aclaras. Queda reluciente."
+      ],
+      "frases_lavado_tunel": [
+        "Los cepillos giran, el agua a presión, el secado. Sale como nuevo."
+      ],
+      "frases_corte": [
+        "El motor se para de golpe: la policía lo ha cortado a distancia con el localizador."
+      ],
+      "frases_localizador": [
+        "Debajo del salpicadero encuentras una cajita con un piloto que parpadea: el localizador. Lo arrancas."
+      ],
+      "frases_sin_localizador": [
+        "Buscas por todas partes y no hay ningún localizador."
+      ],
+      "frases_registro": [
+        "«Abra el maletero, por favor.» Encuentran {cosas}."
+      ],
+      "frases_registro_limpio": [
+        "«Abra el maletero, por favor.» Miran, no encuentran nada y te dejan ir."
+      ],
+      "frases_ancla": [
+        "Echas el ancla. La cadena corre y el barco se queda quieto."
+      ],
+      "frases_levar": [
+        "Levas el ancla."
+      ],
+      "frases_aparcas_en": [
+        "Aparcas pegado a la acera de {lugar}."
+      ],
+      "frases_aparcas": [
+        "Aparcas pegado a la acera."
+      ],
+      "frases_aparcar_rapido": [
+        "Para primero: en marcha no se aparca."
+      ],
+      "frases_aparcar_no": [
+        "Aquí no hay acera donde aparcar."
+      ],
+      "frases_aparcar_lleno": [
+        "No hay ningún hueco libre junto a la acera."
+      ],
+      "frases_aparcar_maniobra": [
+        "Maniobras para aparcar."
+      ],
+      "frases_aparcar_dejas": [
+        "Dejas la maniobra."
+      ],
+      "frases_aparcar_estorbo": [
+        "Hay algo en medio del hueco: dejas la maniobra."
+      ],
+      "frases_aparcar_persecucion": [
+        "Con la policía detrás no hay tiempo de aparcar."
+      ],
+      "frases_aparcar_remolque": [
+        "Con un remolque detrás no cabes en el hueco."
+      ]
+    }
+  ],
+  "rodeos": [
+    {
+      "id": "general",
+      "atasco_pie": 0.6,
+      "sin_avanzar": 4,
+      "malla": 1.5,
+      "celdas_max": 5000,
+      "intentos": 3,
+      "intentos_segundos": 40,
+      "parado_segundos": 1.5,
+      "ver_metros": 28,
+      "pasar_metros": 8,
+      "frente_margen": 8,
+      "cerca_segundos": 4.5,
+      "lejos_margen": 0.8,
+      "bordillo_max": 20,
+      "aviso_metros": 1.8,
+      "aviso_cada": 4,
+      "gps_pausa": 20,
+      "frases_rodeo_pie": [
+        "Hay un obstáculo: lo rodeas."
+      ],
+      "frases_rodeo_coche": [
+        "Adelantas por la izquierda: {vehiculo}, sin moverse."
+      ],
+      "frases_rodeo_piloto": [
+        "{quien} adelanta por la izquierda: {vehiculo}, sin moverse."
+      ],
+      "frases_cruzar": [
+        "Viene un vehículo {lado}: espera antes de cruzar."
+      ],
+      "frases_cruzar_parar": [
+        "Viene un vehículo {lado}: te paras en el bordillo. Corriendo cruzas igual."
+      ],
+      "frases_gps_espera": [
+        "El GPS espera. Con la G sigue hacia {nombre}."
+      ],
+      "frases_gps_pausa": [
+        "En un momento, el GPS sigue hacia {nombre}."
       ]
     }
   ]

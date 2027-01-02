@@ -210,6 +210,7 @@ def amigos(p):
         lista += [Opcion((lambda r=r: p.donde_esta(r)), amigo(r), ayuda=tr("Intro para marcarlo en el GPS, enviarle dinero") + (tr(" o expulsarlo.") if p.es_anfitrion() else ".")) for r in p.remotos.values()]
         lista.append(Opcion(tr("Escribir un mensaje"), lambda: escribir_mensaje(p), ayuda=tr("También con la tecla F10, sin abrir el móvil.")))
         lista.append(Opcion(lambda: p.coop_txt(), ayuda=tr("Las actividades conjuntas son carreras con apuesta y repartos en equipo. Además, a pie junto al vehículo parado de un amigo, la tecla F te sube de pasajero.")))
+        lista += p.sis.asientos.opciones()
         c = p.coop
         if c is None:
             lista.append(Opcion(tr("Proponer una carrera hasta un lugar: 100 euros de apuesta"), carrera, ayuda=tr("Eliges el destino. Quien llega primero se lleva las apuestas de todos.")))

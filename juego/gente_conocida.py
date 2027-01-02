@@ -217,6 +217,11 @@ class GenteConocida(Subsistema):
         """J al lado de esa persona. Devuelve True si era alguien que conoces."""
         if getattr(q, "conocido", None) is None or q.conocido["agredido"] is not None or q.estado == "huye" or q.ficha["ofendido"]:
             return False
+        no = self.p.sis.cara_tapada.conocido(q.nombre)
+        if no:                                                   # con la cara tapada no sabe quién eres (cara_tapada.py)
+            self.p.son("murmullo", xy=(q.x, q.y), vol=0.5)
+            self.p.decir(no, True)
+            return True
         self._menu(q)
         return True
 

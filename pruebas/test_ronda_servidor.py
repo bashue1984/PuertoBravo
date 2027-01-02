@@ -223,6 +223,7 @@ def test_partida_en_linea_a_ocho_dos_bandas_y_que_gane_la_mejor(ocho, banco):
     todos(robots, 8)
     time.sleep(0.2)
     todos(robots, 4)
+    ps[5].cfg["asiento_en_linea"] = "primero"  # al volante sin preguntar el asiento: test_asientos_enlinea.py
     robots[5].tecla(pygame.K_f)
     assert hasta(lambda: ps[5].j.veh is copia and coche.muerto, robots)
     assert "Jugador6 se ha llevado tu" in robots[1].dicho()

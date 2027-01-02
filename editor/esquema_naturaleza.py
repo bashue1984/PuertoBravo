@@ -85,6 +85,7 @@ CAMPOS_LUGAR = [
       "Vacío, nada de eso."), ref="entorno_naturaleza", si=_no_salida),
     c("montar_caballo", tr("Se monta a caballo aquí"), "si_no", tr("Con sí, quien tenga caballo puede montarlo por aquí, como en los cotos."), si=_no_salida),
     c("cuadra_caballos", tr("Es una cuadra: clases de equitación y venta de caballos"), "si_no", tr("Con sí, aquí se dan clases de equitación y se compra un caballo, como en el hipódromo."), si=_no_salida),
+    c("terreno_animales", tr("Casa con terreno para un establo"), "si_no", tr("Con sí, si es una casa y es tuya, se puede construir en ella un establo para vacas y caballos."), si=_no_salida),
 ]
 CAMPO_BARRIO = c("naturaleza", tr("Entorno de naturaleza"), "ref", tr("Con un entorno, al ir a pie por este barrio suenan de vez en cuando a tu alrededor sus sonidos sueltos: "
                  "pájaros, ganado, el viento en las dunas. Vacío, solo su sonido de ambiente."), ref="entorno_naturaleza")

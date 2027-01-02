@@ -5,7 +5,7 @@ from .formato import euros
 from .i18n import tr
 from .maquinaria_campo import AJ
 from .menus import Opcion
-from .trabajos_mundo import tope
+from . import trabajos_mundo
 
 ABONO = "esparcidor_estiercol"
 HIERBA = "pulverizador_orina"
@@ -202,7 +202,7 @@ def _cultivar(p, a, huerto):
     for b in bancales:
         if not b.get("cultivo"):
             continue
-        maximo = 100 if huerto else tope(b)
+        maximo = 100 if huerto else trabajos_mundo.tope(b)
         if abono and 0 < b.get("salud", maximo) < maximo:
             cambios.append((b, "salud", min(maximo, b["salud"] + AJ.entero("aspersor_salud"))))
         elif not abono and b.get("hierba", 0) > 0:

@@ -159,9 +159,11 @@ def test_los_datos_traen_todo_y_las_opciones_vienen_como_se_pidio():
     jornadas = {"jornada:" + x["id"] for x in d["jornadas"]} | {"jornada:" + k for k in trabajos_mundo.NOMBRE_TRABAJO}     # la mina, el campo y el ferry (1.8.1)
     from juego.trabajos import NOMBRE_TRABAJO
     oficios = {"oficio:" + t for t in NOMBRE_TRABAJO}
-    titulos = {t["id"] for t in d["titulos"]}
+    from juego import oficios_oido
+    oido = {"oido:" + k for k in oficios_oido.TURNOS}
+    titulos = {t["id"] for t in d["titulos"]} | {c["id"] for c in d["carreras_universidad"]}      # un grado también es un título
     for c in d["empleos_fijos"]:
-        assert set(c["cuenta"]) <= jornadas | oficios | {"museo:" + x for x in ("visita", "conservacion", "guardia", "tasacion")} | {"taller:turno"}, c["id"]                # cada turno es un trabajo que existe
+        assert set(c["cuenta"]) <= jornadas | oficios | {"museo:" + x for x in ("visita", "conservacion", "guardia", "tasacion")} | {"taller:turno"} | oido, c["id"]                # cada turno es un trabajo que existe
         assert len(c["puestos"]) == 4 and [p["sueldo"] for p in c["puestos"]] == sorted(p["sueldo"] for p in c["puestos"])
         assert all(not p.get("titulo") or p["titulo"] in titulos for p in c["puestos"])
         assert any(p.get("mando") for p in c["puestos"])                      # arriba hay responsabilidad, no solo más paga
@@ -193,7 +195,7 @@ def test_la_seccion_de_opciones_existe_y_cambia_las_tres_cosas(robot):
         robot.tecla(pygame.K_RIGHT)
         vistos.append(app.cfg["consecuencias"])
     assert vistos == ["normal", "exigente", "apagado", "suave"]
-    assert "todo como en versiones anteriores" in [robot.tecla(pygame.K_LEFT), sec.opciones[nivel].texto][1]
+    assert "apagado, casi nada cambia" in [robot.tecla(pygame.K_LEFT), sec.opciones[nivel].texto][1]
     pareja = next(k for k, o in enumerate(sec.opciones) if o.texto.startswith("Vida sentimental apta para todos"))      # con las relaciones, desde la 1.8.3
     assert len(sec.opciones[pareja].ayuda) > 80
     for k, clave in ((impuestos, "impuestos_facturas"), (antecedentes, "antecedentes"), (pareja, "pareja_familiar")):

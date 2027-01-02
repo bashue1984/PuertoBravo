@@ -29,6 +29,7 @@ from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
 from . import familia as F
 from . import familia_vida as FV
+from . import ninera as NI
 from .encuentros import dia_semana
 
 AJ = Ajustes("instituto", {
@@ -291,6 +292,35 @@ class Instituto(Subsistema):
         if self.permiso_activo() and pm and pm.get("tipo") in FUERA and not pm.get("fin") and AJ("permiso_desde") <= hora:
             return int(pm.get("vuelta_abs", 0)) % 24
         return None
+
+    def no_esta(self, h):
+        """Por qué no puedes hacer nada ahora con un hijo menor: está en clase, en la guardería o con sus amigos, y cuándo
+        vuelve. Vacío si está. Lo miran todos los planes que se hacen estando juntos: los momentos en casa, el cumpleaños,
+        el médico, sus ceremonias, vestirle, los juegos de mesa, la tarde con quien no vive contigo y las salidas."""
+        p = self.p
+        if p.fam_es_adulto(h):
+            return ""
+        etapa, hora, hoy = p.fam_etapa(h)["id"], self._hora(), h.get("hoy") or {}
+        if etapa == "bebe":
+            c = h.get("cuida") or {}
+            if c.get("dia") == p.dia and c.get("tipo") == "guarderia" and not c.get("recogido") and hora < NI.AJ("recoger_hasta"):
+                return tr("está en la guardería: recógele a partir de las {hora}").format(hora=_hora_txt(NI.AJ.entero("recoger_desde")))
+            return ""
+        vuelve = self.ausente(h, p.dia, hora)
+        if vuelve is None:
+            lejos = not p.fam_contigo(h) and dia_semana(p) < 5 and hoy.get("sin_colegio") != p.dia       # quien vive con su otro padre también va a clase
+            if lejos and etapa == "nino" and F.AJ("colegio_hasta") <= hora < F.AJ("salida_desde"):
+                return tr("está en el colegio: sale a las {hora}").format(hora=_hora_txt(F.AJ.entero("salida_desde")))
+            if lejos and etapa == "adolescente" and self.activo() and AJ("entrada") <= hora < AJ("salida"):
+                return tr("está en el instituto: sale a las {hora}").format(hora=_hora_txt(AJ.entero("salida")))
+            return ""
+        if etapa == "nino":
+            if hora >= F.AJ("salida_desde"):
+                return tr("aún no ha vuelto del colegio: recógele, o llega a las {hora}").format(hora=_hora_txt(vuelve))
+            return tr("está en el colegio: sale a las {hora}").format(hora=_hora_txt(vuelve))
+        if self.fuera(h) is not None:
+            return tr("ha salido con sus amigos: vuelve a las {hora}").format(hora=_hora_txt(vuelve))
+        return tr("está en el instituto: sale a las {hora}").format(hora=_hora_txt(vuelve))
 
     def _hora_permiso(self, h, k, avisar):
         p = self.p

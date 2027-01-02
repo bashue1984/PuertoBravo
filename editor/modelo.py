@@ -14,7 +14,7 @@ from juego import vigia
 from juego import venta_lugares
 from juego.mundo_abierto import FORMATO_MODS
 
-from . import comprobar_ambito, comprobar_misiones, comprobar_reglas
+from . import comprobar_ambito, comprobar_localidades, comprobar_misiones, comprobar_reglas
 from .esquema import ESQUEMAS, SECCIONES
 from .esquema_ambito import todos_los_campos
 
@@ -31,7 +31,7 @@ SECCION_DE_REF = {
     "pieza_museo": "piezas_museo", "herramienta_taller": "herramientas_taller", "pieza_taller": "piezas_taller",
     "categoria_truco": "categorias_trucos", "categoria_lugar": "categorias_lugar", "sala_espectaculo": "salas_espectaculo", "personaje": "personajes",
     "suceso_fases": "sucesos_fases", "entorno_naturaleza": "entornos_naturaleza", "entorno_suceso": "entornos_suceso",
-    "plano_constructor": "planos_constructor", "constructora": "constructoras", "sueno": "suenos", "peinado": "peinados", "barba": "barbas",
+    "plano_constructor": "planos_constructor", "constructora": "constructoras", "sueno": "suenos", "tema_charla_pareja": "temas_charla_pareja", "peinado": "peinados", "barba": "barbas",
     "tatuaje": "tatuajes", "zona_tatuaje": "zonas_tatuaje",
 }
 ADULTOS = ("personas", "sustancias", "actividades", "regalos")      # las secciones que en los datos del juego van dentro de «adultos»
@@ -328,6 +328,9 @@ class Catalogo:
         if ref == "servicio_imagen":                             # lo que se hace en una peluquería o un estudio de tatuajes (issue 60)
             from .esquema_vida_protagonista import SERVICIOS
             return list(SERVICIOS)
+        if ref == "medio_viaje":                                 # cómo se viaja de una localidad a otra (conexiones_localidades.py)
+            from .esquema_localidades import MEDIOS
+            return list(MEDIOS)
         if ref == "sitio_noche":
             from .esquema_noches import SITIOS
             return list(SITIOS)
@@ -379,7 +382,11 @@ class Catalogo:
             lista = (b["adultos"] if clave in ADULTOS else b).get(clave, [])
             campo = "titulo" if ref == "mision" else "cura" if ref == "iglesia" else "nombre"
             out = {x["id"]: str(x.get(campo, x["id"])) for x in lista}
-            for x in sec.get(clave, []):
+            propias = list(sec.get(clave, []))
+            if ref == "titulo_estudios":                         # un grado de la universidad también es un título (honrado.hon_titulos)
+                out.update({x["id"]: str(x.get("nombre", x["id"])) for x in b.get("carreras_universidad", []) if x.get("id")})
+                propias += sec.get("carreras_universidad", [])
+            for x in propias:
                 if x.get("id"):
                     out[x["id"]] = str(x.get(campo, x["id"])) + tr(", del mod")
             return sorted(out.items(), key=lambda e: e[1].lower())
@@ -480,6 +487,9 @@ def renombrar_referencias_mapa(mod, viejo, nuevo):
         cambiar(c, ("mapa",))
     for a in sec.get("mapa_aire", []):
         cambiar(a, ("mapa", "id", "destino"))
+    for m in sec.get("mapas", []):
+        for x in m.get("conexiones") or []:
+            cambiar(x, ("mapa",))
     return n
 
 
@@ -762,6 +772,7 @@ def comprobar(mod, cat):
         if isinstance(pe.get("edad"), (int, float)) and pe["edad"] < 18:
             errores.append(tr('Personas, «{get}»: tiene que ser una persona adulta, de 18 años o más.').format(get=(pe.get('id', ''))))
     comprobar_misiones.comprobar(mod, cat, avisos)              # las que se exigen en círculo y los requisitos que no existen (PR 292)
+    comprobar_localidades.comprobar(mod, cat, empaquetar, errores, avisos)      # a cuáles no se llega nunca, y las conexiones sin camino
     comprobar_reglas.comprobar(mod, cat, errores, avisos)       # las reglas, los sucesos por fases y las acciones de los sitios
     comprobar_ambito.campos_sin_uso(mod, SECCIONES, avisos)     # lo que el juego no lee (issue 176)
     comprobar_ambito.choques(mod, SECCIONES, avisos, mod.ruta)  # lo que otro mod también cambia para todo el juego (issue 173)

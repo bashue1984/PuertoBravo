@@ -357,6 +357,7 @@ CAMPOS_DE_TEXTO = frozenset((
     "madera",                         # la madera de cada árbol del bosque: «40 kilos de pino»
     "unidad", "unidades",             # la de cada sustancia, explosivo y mercancía: «copa», «cóctel|cócteles», «sacos»
     "corto",                          # el nombre corto de los edificios del constructor: «chalé»
+    "asignatura", "asignaturas", "respuestas",      # los cursos del colegio y del instituto, y las respuestas de sus exámenes: «lengua», «doce»
     "antecedente",                    # lo que queda apuntado en un caso de un oficio jugado: «receptación»
 ))
 

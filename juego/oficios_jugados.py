@@ -14,7 +14,7 @@ o no. Solo sin conexión. Subsistema p.sis.oficios; lo de cada oficio, en j.ofic
 from . import pacifismo
 import random
 
-from . import contenido, areas_servicio
+from . import contenido, areas_servicio, menus_cocina_negocios
 from .i18n import tr
 from . import alivio_actividades as AA
 from .ajustes import Ajustes
@@ -273,12 +273,15 @@ def extras(p, l):
             + p.sis.ring_calle.opciones_lugar(l)                 # el ring clandestino de noche, y denunciarlo en la comisaría (ring_calle.py)
             + p.sis.familia_prota.opciones_lugar(l) + p.sis.vehiculos_mas.opciones_lugar(l) + p.sis.negocios_vivos.opciones_lugar(l) + p.sis.afluencia.opciones_lugar(l) + p.sis.ciudad_mas.opciones_lugar(l) + p.sis.vida_mas.opciones_lugar(l) + p.sis.mundo_vida.opciones_lugar(l) + p.sis.adultos_ciudad.opciones_lugar(l) + p.sis.clasif.opciones_lugar(l) + p.sis.tratos_hampa.opciones_lugar(l) + p.sis.naturaleza.opciones_lugar(l) + p.sis.asociacion.opciones_lugar(l)
             + p.sis.esquiva.opciones_lugar(l)
+            + p.sis.piratas.opciones_lugar(l)                    # los piratas: la ronda en la taberna, el patio de Isla Ceniza y entregarlos en la comisaría (piratas.py)
             + p.sis.banda_ajena.opciones_lugar(l)                # el cuartel de una banda: presentarte, o ver a los tuyos (banda_ajena.py)
+            + p.sis.oficios_oido.opciones_lugar(l)               # los oficios de oído, tu cerradura y los encargos de tu empresa (oficios_oido.py)
             + p.sis.turnos.opciones_lugar(l)                     # el turno de camarero, en bares, tabernas, pizzerías y restaurantes (turnos_hosteleria.py)
             + p.sis.vida_en_casa.opciones_lugar(l)               # el antojo del embarazo, donde se vende (vida_en_casa.py)
             + p.sis.peinado.opciones_lugar(l) + p.sis.ropa_usada.opciones_lugar(l)      # peinarte en el hotel y el gimnasio; donar o arreglar ropa (peinado.py, ropa_usada.py)
             + p.sis.clientela.opciones_lugar(l)                  # la avería del local que dejaste para otro día (clientela.py)
             + p.sis.campo_conflictos.opciones_lugar(l)           # denunciar el robo de tu ganado en el cuartel (campo_conflictos.py)
+            + menus_cocina_negocios.opciones_lugar(p, l) + p.sis.encargos_comida.opciones_lugar(l)      # la cocina de tu negocio, y entregar o cocinar un encargo de comida
             + p.sis.despensa_campo.opciones_lugar(l)            # vender lo de tu granja a bares, mesones y restaurantes (despensa_campo.py)
             + p.sis.servicios_rurales.opciones_lugar(l)      # el voluntariado del pueblo, en la cooperativa (servicios_rurales.py)
             + p.sis.campo_crimen.opciones_lugar(l)      # los golpes del campo por tu cuenta, en la cooperativa (campo_crimen.py)
@@ -341,6 +344,6 @@ def opciones(si_no):
                      "falsificaciones, furgones blindados, chantajes, trampas en el casino, arte falso y más, cada uno en su sitio o desde el móvil. Cada respuesta tiene "
                      "sus consecuencias: búsqueda de la policía, fama en la calle, antecedentes. Se cobra en negro. Con no, no salen.")),
             si_no("oficios_jugados", tr("Oficios que se juegan"),
-                  tr("Con sí, que es lo de serie, en el hospital, la comisaría, la redacción de El Muelle, la playa, el restaurante, la discoteca, el cuartel y otros "
+                  tr("Con sí, que es lo de serie, en el hospital, la comisaría, la redacción de El Faro, la playa, el restaurante, la discoteca, el cuartel y otros "
                      "sitios puedes trabajar una jornada de enfermero, médico, abogado, periodista, fotógrafo, profesor, socorrista, cocinero, DJ, cartero, guía, "
                      "guardacostas o soldado: casos en los que decides qué haces, y cobras según cómo te vaya. Algunos piden un título o estar en forma. Con no, no salen."))]

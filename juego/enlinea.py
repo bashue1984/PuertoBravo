@@ -18,7 +18,7 @@ import socket
 import threading
 import time
 
-from . import ajustes_servidor, contenido, contenido_techos, ed25519, mercado_precios, palmares, piloto_vehiculos, policia_mapa, red, registro, rutas, venta_lugares
+from . import ajustes_servidor, asientos, contenido, contenido_techos, ed25519, mercado_precios, palmares, piloto_vehiculos, policia_mapa, red, registro, rutas, venta_lugares
 from . import mundo as M
 from .entidades import Persona
 from .online import Remoto
@@ -38,8 +38,8 @@ SABE = ("rol", "radio", "pasajeros", "mis_vehiculos", "topes", "encargos",
         "talleres",
         # 1.8.3: la calle entre jugadores: notas y ecos, la lonja de encargos, el boletín económico y los sucesos de temporada
         "social",
-        # 1.8.6: lo que se juega en línea de lo que hay sin conexión, por perfiles (contenido.py; issues 154 y 155); la alcaldía del servidor (alcaldia_red.py); y los encargos entre jugadores (encargos_red.py, 1.8.9)
-        "contenido", "alcaldia", "encargos_jugadores")
+        # 1.8.6: lo que se juega en línea de lo que hay sin conexión, por perfiles (contenido.py; issues 154 y 155); la alcaldía del servidor (alcaldia_red.py); los encargos entre jugadores (encargos_red.py); y los asientos del vehículo de otro (asientos.py)
+        "contenido", "alcaldia", "encargos_jugadores", "asientos")
 CANALES_ROL = {"ic": (tr("en personaje"), "chat_personaje"), "ooc": (tr("fuera de personaje"), "chat_fuera"), "yo": (tr("acción"), "chat_accion")}
 ORDENES_ROL = {"yo": "yo", "me": "yo", "ep": "ic", "ic": "ic", "fp": "ooc", "ooc": "ooc"}
 MAX_FICHA = 200
@@ -128,7 +128,7 @@ def _mundo_servidor():
         if v["id"] in fuera["vehiculos"]:
             continue
         out["modelos"][v["id"]] = {"nombre": v["nombre"], "salud": v.get("salud", 100), "vel_max": v.get("vel_max", 25), "acel": v.get("acel", 6.0),
-                                   "freno": v.get("freno", 12), "vuela": bool(v.get("vuela"))}
+                                   "freno": v.get("freno", 12), "vuela": bool(v.get("vuela")), "asientos": asientos.plazas_de(v)}
     for mi in datos["misiones"]:
         if mi.get("honrada") or mi["id"] in fuera["misiones"]:     # el buen camino y los mods sin conexión se juegan sin conexión
             continue
@@ -929,7 +929,7 @@ class EnLinea:
 
     def sv_guardar(self, ya=False):
         if self.en_servidor and self.red is not None and self.red.conectado:
-            d = self.a_dict()
+            d = self.sis.asientos.sin_prestado(self.a_dict())      # sin el vehículo que te ha dejado otro jugador
             d.pop("veh_fuera", None)                 # en un servidor, los vehículos de la calle los lleva el servidor
             d.pop("mis_vehiculos", None)
             self.red.enviar({"t": "guardar", "p": d, "ya": bool(ya)})
@@ -1053,13 +1053,13 @@ class EnLinea:
         if ra["canal"] is None and ra["listo"] and ra["datos"] is not None:
             self.mez.registrar(SON_RADIO_AJENA, ra["datos"])
             dentro = mejor is conductor                          # de pasajero, en el mismo coche: más alta y sin posición
-            ra["canal"] = self.son(SON_RADIO_AJENA, bucle=True, xy=self.pos() if dentro else (mejor.x, mejor.y), ref=5, maxd=RADIO_AJENA_M,
+            ra["canal"] = self.son(SON_RADIO_AJENA, bucle=True, xy=self.sis.asientos.radio_xy() if dentro else (mejor.x, mejor.y), ref=5, maxd=RADIO_AJENA_M,
                                    vol=0.8 if dentro else 0.45, cat="musica")
             if not sv.get("radio_ajena_dicha"):                  # la primera vez se explica qué es y cómo se quita
                 sv["radio_ajena_dicha"] = True
                 self.decir(tr('Lo que suena es la radio del vehículo de {nombre}. Si no quieres oír las radios de los demás, se quita en Opciones, Sonido y música.').format(nombre=(mejor.nombre)))
         elif ra["canal"] is not None:
-            ra["canal"].mover(*(self.pos() if mejor is conductor else (mejor.x, mejor.y)))
+            ra["canal"].mover(*(self.sis.asientos.radio_xy() if mejor is conductor else (mejor.x, mejor.y)))
 
     def sv_dicho(self, clave, texto, cada=4.0, interrumpir=False):
         """Dice algo, pero no la misma cosa a cada momento."""
@@ -1252,7 +1252,7 @@ class EnLinea:
             if "vi" in e:
                 r.vid, r.agachado, r.pasivo, r.segura, r.dentro = e.get("vi"), bool(e.get("ag")), bool(e.get("pa")), bool(e.get("sg")), bool(e.get("in"))
                 r.estrellas = int(e.get("es") or 0)
-                r.pasajero_de = e.get("pj") if isinstance(e.get("pj"), int) else None      # de quién va de pasajero, si va
+                self.sis.asientos.del_estado(r, e)                 # de quién va de pasajero, si va, y en qué asiento
                 r.radio = e.get("ra") if isinstance(e.get("ra"), str) else ""               # la emisora del juego que lleva puesta
                 self._sv_policia_de(r, e.get("po") or [])
 
@@ -1674,11 +1674,11 @@ class EnLinea:
             m = dict(m, nombre=de.nombre, texto=tr_servidor(str(m.get("texto", ""))))
         if m.get("canal") in CANALES_ROL:
             return self._sv_chat_rol(m.get("canal"), str(m.get("nombre", "Alguien")), str(m.get("texto", "")), m.get("de"))
-        canal = {"cerca": tr(" aquí cerca"), "banda": tr(" a la banda"), "priv": tr(" solo a ti"), "grupo": tr(" al grupo")}.get(m.get("canal"), "")
+        canal = {"cerca": tr(" aquí cerca"), "banda": tr(" a la banda"), "priv": tr(" solo a ti"), "grupo": tr(" al grupo")}.get(m.get("canal"), "") + self.sis.asientos.desde(m.get("de"))
         linea = f"{m.get('nombre', 'Alguien')}{canal}: {m.get('texto', '')}"
         self.chat.append(linea)
         del self.chat[:-40]
-        self.son("chat", cat="interfaz")
+        self.sis.asientos.son_chat(m.get("de"))
         with registro.privado():
             dicho_chat = tr('{get} dice{canal}: {get2}').format(get=(m.get('nombre', tr('Alguien'))), canal=(canal), get2=(m.get('texto', '')))
             self.decir(dicho_chat)
@@ -2354,7 +2354,7 @@ class EnLinea:
             return True
         if not self.en_servidor or getattr(v, "id_red", None) is None or getattr(v, "red_mio", False):
             return False
-        self.red.enviar({"t": "veh_subir", "id": v.id_red})
+        self.sis.asientos.subir_aparcado(v)                      # al volante, o preguntando antes el asiento (asientos.py)
         return True
 
     def sv_asaltar_cerca(self):

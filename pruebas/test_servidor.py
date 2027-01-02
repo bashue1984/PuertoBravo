@@ -179,6 +179,13 @@ class Cli:
                 self.cola.append(m)
         raise AssertionError("no llega %s; en cola: %s" % (tipos, [m["t"] for m in self.cola]))
 
+    def al_dia(self, espera=30.0):
+        """Espera a que el servidor haya atendido todo lo que le ha mandado este jugador: un ping y su respuesta, que va en
+        orden detrás de lo demás. Lo que le ha llegado entretanto queda en su cola. Vale con la máquina cargada, y un
+        sleep() no."""
+        self.enviar({"t": "ping"})
+        self.leer("pong", espera=espera)
+
     def nada(self, tipos, espera=0.5):
         try:
             self.leer(tipos, espera)

@@ -298,9 +298,10 @@ def _marcar(dlg, clave, *textos):
 
 def test_las_ventanas_de_principio_a_fin(wxapp, carpetas, monkeypatch):
     import wx
-    from editor import dialogo_copiar_mod as D
+    from editor import dialogo_copiar_mod as D, preferencias
     from editor.esquema import SECCIONES
     from editor.ventana import VentanaEditor
+    monkeypatch.setattr(preferencias, "_ruta", lambda: str(carpetas / "editor.json"))
     _escribir(carpetas / "mods", _ajeno(), "aldea.json")
     (carpetas / "mods" / "roto.json").write_bytes(b"{")
     fuera = _escribir(carpetas / "ajeno", dict(_ajeno(), info={"nombre": "De fuera"}), "fuera.pbm", True)

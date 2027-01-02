@@ -7,6 +7,7 @@ def test_dejar_y_comprar_balas_para_el_armero(robot):
     p.cfg["arsenal_banda"] = "municion"
     p.dar_arma("pistola", 60)
     p.j.dinero = 10000
+    p.cfg["armas_categorias"] = False      # todo seguido; por categorías, en test_armas_por_categorias.py
     p.sis.arsenal.menu_armero()
     m = robot.app.pila[-1]
     assert isinstance(m, Menu)

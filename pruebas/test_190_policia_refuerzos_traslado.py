@@ -24,6 +24,7 @@ def datos_de_serie():
 
 
 def _turno(robot, **opciones):
+    opciones.setdefault("policia_calabozo", "no")       # aquí se entregan solos al parar; lo de sacarles y la celda, en test_1811_comisaria.py
     p = _agente(robot, **opciones)
     assert p.ingresar_policia() and p.empezar_turno(p.lugares["comisaria"])
     return p

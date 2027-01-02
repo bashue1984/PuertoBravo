@@ -1,0 +1,1099 @@
+1
+EN: {metal}: you have {g} grams
+ES: {metal}: tienes {g} gramos
+TR: 
+
+2
+EN: {pieza}. You have {d} euros
+ES: {pieza}. Tienes {d} euros
+TR: 
+
+3
+EN: {pieza}: needs {n} skill
+ES: {pieza}: pide {n} de mano
+TR: 
+
+4
+EN: , currently {nombre}
+ES: , ahora {nombre}
+TR: 
+
+5
+EN: , in hand
+ES: , en la mano
+TR: 
+
+6
+EN: , you control it, without owning it
+ES: , lo controlas, sin ser tuyo
+TR: 
+
+7
+EN: , unvisited
+ES: , sin visitar
+TR: 
+
+8
+EN: , {v} shots
+ES: , {v} disparos
+TR: 
+
+9
+EN: . Press a letter to jump, Enter to choose, F1 for the description and Tab to change the order
+ES: . Pulsa una letra para saltar, Intro para elegir, F1 para la descripción y Tabulador para cambiar el orden
+TR: 
+
+10
+EN: . Only works with the classic engine
+ES: . Solo funciona con el motor clásico
+TR: 
+
+11
+EN: Opens the full game manual in your browser. The game stays open behind it.
+ES: Abre el manual completo del juego en tu navegador. El juego sigue abierto detrás.
+TR: 
+
+12
+EN: Opens the author's Mastodon profile in your browser.
+ES: Abre en tu navegador el perfil del autor en Mastodon.
+TR: 
+
+13
+EN: Opens in your browser what has changed in each version of the game, starting with the latest.
+ES: Abre en tu navegador lo que ha cambiado en cada versión del juego, empezando por la última.
+TR: 
+
+14
+EN: Opens the list of places in that town. When you pick one, the GPS first takes you to the road, the station or the pier that goes there.
+ES: Abre la lista de lugares de esa localidad. Al elegir uno, el GPS te lleva primero hasta la carretera, la estación o el embarcadero que va allí.
+TR: 
+
+15
+EN: Opening {que} in your browser.
+ES: Abriendo {que} en tu navegador.
+TR: 
+
+16
+EN: Open the manual
+ES: Abrir el manual
+TR: 
+
+17
+EN: About
+ES: Acerca de
+TR: 
+
+18
+EN: About {NOMBRE}
+ES: Acerca de {NOMBRE}
+TR: 
+
+19
+EN: Thanks: to those who test the game and report bugs. The sounds could be better and any help with them is welcome
+ES: Agradecimientos: a quienes prueban el juego y avisan de los fallos. Los sonidos son mejorables y toda ayuda con ellos es bienvenida
+TR: 
+
+20
+EN: It asks you before leaving. Anything you haven't saved is lost.
+ES: Antes de salir te pregunta. Lo que no hayas guardado se pierde.
+TR: 
+
+21
+EN: Learn the keys: each key says what it does, without doing it
+ES: Aprender las teclas: cada tecla dice lo que hace, sin hacerlo
+TR: 
+
+22
+EN: Learn the sounds
+ES: Aprender los sonidos
+TR: 
+
+23
+EN: Learn the game's sounds
+ES: Aprender los sonidos del juego
+TR: 
+
+24
+EN: Report a bug or suggest an improvement
+ES: Avisar de un fallo o proponer una mejora
+TR: 
+
+25
+EN: Loads the most recent saved game.
+ES: Carga la partida guardada más reciente.
+TR: 
+
+26
+EN: Load game
+ES: Cargar partida
+TR: 
+
+27
+EN: Closes the game.
+ES: Cierra el juego.
+TR: 
+
+28
+EN: Standings
+ES: Clasificaciones
+TR: 
+
+29
+EN: Credits: the voices in the scenes are computer-generated with Phonon 40m, a voice model from Gradium under a Creative Commons attribution, non-commercial license. The local artificial intelligence model, if you install it, runs on llama dot c p p
+ES: Componentes: las voces de las escenas están generadas por ordenador con Phonon 40m, un modelo de voz de Gradium con licencia Creative Commons de reconocimiento y uso no comercial. El modelo local de inteligencia artificial, si lo instalas, funciona con llama punto c p p
+TR: 
+
+30
+EN: Player community, unofficial
+ES: Comunidad de jugadores, no oficial
+TR: 
+
+31
+EN: Continue
+ES: Continuar
+TR: 
+
+32
+EN: Copyright {ANIO}, {AUTOR}. Creative Commons Attribution-NonCommercial license: you can use it, change it and share it for free, crediting the source, but not sell it
+ES: Copyright {ANIO}, {AUTOR}. Licencia Creative Commons Reconocimiento-NoComercial: puedes usarlo, cambiarlo y repartirlo gratis, diciendo de dónde sale, pero no venderlo
+TR: 
+
+33
+EN: From nearest to farthest
+ES: De más cerca a más lejos
+TR: 
+
+34
+EN: Says what you have to do now in the current mission or job, or which mission is waiting for you if you have none.
+ES: Dice qué tienes que hacer ahora en la misión o el trabajo en curso, o qué misión te espera si no tienes ninguna.
+TR: 
+
+35
+EN: The GPS will guide you to the road, the station or the pier that leads there
+ES: El GPS te guiará hasta la carretera, la estación o el embarcadero que lleva allí
+TR: 
+
+36
+EN: The game is free and will stay that way. If it has given you a good time and you want to say thanks, Enter opens the donations page in the browser.
+ES: El juego es gratis y lo seguirá siendo. Si te ha hecho pasar un buen rato y quieres agradecerlo, Intro abre la página de donaciones en el navegador.
+TR: 
+
+37
+EN: The game itself sets up the server on your computer. No other program is needed.
+ES: El propio juego monta el servidor en tu ordenador. No hace falta ningún programa más.
+TR: 
+
+38
+EN: The place, vehicle or person the mission or job asks for now, with its name as it appears on the map. Enter marks it on the GPS, dropping any detour. Without opening this list, it is done with Shift O.
+ES: El sitio, el vehículo o la persona que pide ahora la misión o el trabajo, con su nombre tal como sale en el mapa. Intro lo marca en el GPS, dejando cualquier desvío. Sin abrir esta lista se hace con Mayúsculas O.
+TR: 
+
+39
+EN: The full text is in the LICENSE file, in the game folder and on the project page. Third-party material, with its license, is in LICENCIAS.md.
+ES: El texto completo está en el archivo LICENSE, en la carpeta del juego y en la página del proyecto. Lo que es de terceros, con su licencia, está en LICENCIAS.md.
+TR: 
+
+40
+EN: The text of the Phonon license comes with the game, in the file LICENCIA Phonon Gradium, and in the folder data, phonon.
+ES: El texto de la licencia de Phonon va con el juego, en el archivo LICENCIA Phonon Gradium, y en la carpeta data, phonon.
+TR: 
+
+41
+EN: Choose one of your saved games and carry on from there. Anything you haven't saved in this game is lost. You can also add a note to one, copy, export or delete it, or import one from a file.
+ES: Elige una de tus partidas guardadas y sigues desde ahí. Lo que no hayas guardado de esta partida se pierde. También se le pone una nota, se copia, se exporta, se borra o se importa una de un archivo.
+TR: 
+
+42
+EN: Choose one of your saved games: each slot is a game, and below them are the previous copies of each one. Enter on a game loads it or lets you add a note, copy, export or delete it; at the end, import a game from a file.
+ES: Elige una de tus partidas guardadas: cada ranura es una partida, y debajo están las copias anteriores de cada una. Intro en una partida la carga o le pone una nota, la copia, la exporta o la borra; al final, importar una partida de un archivo.
+TR: 
+
+43
+EN: Choose a slot to save the game as it is. If they are all taken, you choose which one to replace or delete one. You cannot do it during a mission.
+ES: Elige una ranura para guardar la partida tal como está. Si todas están ocupadas, eliges cuál sustituir o borras alguna. Durante una misión no se puede.
+TR: 
+
+44
+EN: You choose which character you play and start the story from the beginning. Your saved games are not touched.
+ES: Eliges con qué personaje juegas y empiezas la historia desde el principio. Tus partidas guardadas no se tocan.
+TR: 
+
+45
+EN: You start playing right away, with the GPS set to the place where your story begins. The keys are always on F1.
+ES: Empiezas a jugar al momento, con el GPS marcando el sitio donde empieza tu historia. Las teclas están siempre en F1.
+TR: 
+
+46
+EN: You start the story from the beginning, but with the money, weapons, skills, homes, vehicles and boats of a saved game. Mission enemies are a bit tougher each time. The saved game is not touched.
+ES: Empiezas la historia desde el principio, pero con el dinero, las armas, las habilidades, las casas, los vehículos y los barcos de una partida guardada. Los enemigos de las misiones aguantan algo más cada vez. La partida guardada no se toca.
+TR: 
+
+47
+EN: In Options, Log for reporting bugs, it explains which folder to attach.
+ES: En Opciones, Registro para informar de fallos, se explica qué carpeta adjuntar.
+TR: 
+
+48
+EN: There is nothing in this group right now. Try another group or All places.
+ES: En este grupo no hay nada ahora mismo. Prueba con otro grupo o con Todos los lugares.
+TR: 
+
+49
+EN: In alphabetical order
+ES: En orden alfabético
+TR: 
+
+50
+EN: Listen to every sound in the game with its explanation: first the most important ones and then all of them, by groups, with a search.
+ES: Escucha cada sonido del juego con su explicación: primero los más importantes y después todos, por grupos, con un buscador.
+TR: 
+
+51
+EN: This place has no opening hours: it's always open.
+ES: Este sitio no tiene horario: abre siempre.
+TR: 
+
+52
+EN: You are in the {describir}. {situar}. Walk with the arrow keys and press Enter at the door. Press F1 to see the keys.
+ES: Estás en la {describir}. {situar}. Camina con las flechas y pulsa Intro ante la puerta. Pulsa F1 para ver las teclas.
+TR: 
+
+53
+EN: Messaging groups, forums, servers and other places that players themselves create and run. It is not official: the author only gives them visibility.
+ES: Grupos de mensajería, foros, servidores y otros sitios que crean y llevan los propios jugadores. No es oficial: el autor solo les da visibilidad.
+TR: 
+
+54
+EN: Save game
+ES: Guardar partida
+TR: 
+
+55
+EN: Made by {AUTOR}
+ES: Hecho por {AUTOR}
+TR: 
+
+56
+EN: Enter to wield. F1 describes the weapon: damage, range, rate of fire and accuracy
+ES: Intro para empuñar. F1 describe el arma: daño, alcance, cadencia y precisión
+TR: 
+
+57
+EN: Buy me a coffee if you like my work
+ES: Invítame a un café si te gusta mi trabajo
+TR: 
+
+58
+EN: Play with friends
+ES: Jugar con amigos
+TR: 
+
+59
+EN: Play on a server
+ES: Jugar en un servidor
+TR: 
+
+60
+EN: The full description, the source code and all the versions.
+ES: La descripción completa, el código fuente y todas las versiones.
+TR: 
+
+61
+EN: The guide on changing sounds, in the data folder, docs, explains how to replace any sound or build a complete pack.
+ES: La guía cambiar sonidos, en la carpeta data, docs, explica cómo sustituir cualquier sonido o montar un pack completo.
+TR: 
+
+62
+EN: The version you have installed. New versions are checked for in Options, Updates.
+ES: La versión que tienes instalada. Las versiones nuevas se buscan en Opciones, Actualizaciones.
+TR: 
+
+63
+EN: The version you have, who made the game, where to report a bug and how to buy the author a coffee.
+ES: La versión que tienes, quién ha hecho el juego, dónde avisar de un fallo y cómo invitarle a un café.
+TR: 
+
+64
+EN: The standings of your games on this computer, unverified, and those of the servers on your list, without joining them. Each table measures one thing: story, exploration, fortune, races... They're honor only.
+ES: Las clasificaciones de tus partidas en este ordenador, sin verificar, y las de los servidores de tu lista, sin entrar en ellos. Cada tabla mide una cosa: la historia, la exploración, la fortuna, las carreras... Son solo honor.
+TR: 
+
+65
+EN: The other towns in the game, each with its places. The GPS guides you to the exit that leads to the one you pick.
+ES: Las demás localidades del juego, cada una con sus lugares. El GPS te guía hasta la salida que lleva a la que elijas.
+TR: 
+
+66
+EN: The four steps to hear your own music on the vehicle radio, and the option that opens the folder where songs are copied.
+ES: Los cuatro pasos para oír tu propia música en la radio de los vehículos, y la opción que abre la carpeta donde se copian las canciones.
+TR: 
+
+67
+EN: The places in this group, with where each one is, in alphabetical order or from nearest to farthest, as set in Options, Orientation and alerts. Inside, Tab changes the order. On a place, F1 says what it's like.
+ES: Los lugares de este grupo, con dónde está cada uno, en orden alfabético o de más cerca a más lejos, según Opciones, Orientación y avisos. Dentro, el Tabulador cambia el orden. Sobre un lugar, F1 dice cómo es.
+TR: 
+
+68
+EN: Places in another town are always in alphabetical order: from here, distance means nothing.
+ES: Los lugares de otra localidad van siempre en orden alfabético: desde aquí, la distancia no dice nada.
+TR: 
+
+69
+EN: Places in {nombre}
+ES: Lugares de {nombre}
+TR: 
+
+70
+EN: Author's Mastodon
+ES: Mastodon del autor
+TR: 
+
+71
+EN: My music: put your songs on the radio
+ES: Mi música: poner tus canciones en la radio
+TR: 
+
+72
+EN: Further down are the project page, where to report a bug and the author's Mastodon profile.
+ES: Más abajo están la página del proyecto, dónde avisar de un fallo y el perfil del autor en Mastodon.
+TR: 
+
+73
+EN: There are no places in this list
+ES: No hay ningún lugar en esta lista
+TR: 
+
+74
+EN: The browser could not be opened. The address is {url}
+ES: No se pudo abrir el navegador. La dirección es {url}
+TR: 
+
+75
+EN: No, keep playing
+ES: No, seguir jugando
+TR: 
+
+76
+EN: No, I know how to play
+ES: No, ya sé jugar
+TR: 
+
+77
+EN: What's new in this version
+ES: Novedades de esta versión
+TR: 
+
+78
+EN: New game
+ES: Nueva partida
+TR: 
+
+79
+EN: New game keeping what you earned
+ES: Nueva partida conservando lo ganado
+TR: 
+
+80
+EN: Current objective
+ES: Objetivo actual
+TR: 
+
+81
+EN: Mission objective. 
+ES: Objetivo de la misión. 
+TR: 
+
+82
+EN: Options
+ES: Opciones
+TR: 
+
+83
+EN: Other towns
+ES: Otras localidades
+TR: 
+
+84
+EN: To play with friends, start or load your game, open the phone with the M key and go to Play with friends. From there you can open your game, with or without a password, and give them your address, or join a friend's game.
+ES: Para jugar con amigos, empieza o carga tu partida, abre el móvil con la tecla M y entra en Jugar con amigos. Desde ahí puedes abrir tu partida, con o sin contraseña, y darles tu dirección, o unirte a la de un amigo.
+TR: 
+
+85
+EN: Pause
+ES: Pausa
+TR: 
+
+86
+EN: Press Enter to hear what to do next.
+ES: Pulsa Intro para oír qué toca ahora.
+TR: 
+
+87
+EN: Project page on GitHub
+ES: Página del proyecto en GitHub
+TR: 
+
+88
+EN: Resume
+ES: Reanudar
+TR: 
+
+89
+EN: Sound output: the Windows one{v}
+ES: Salida de sonido: la de Windows{v}
+TR: 
+
+90
+EN: Sound output: {nombre}
+ES: Salida de sonido: {nombre}
+TR: 
+
+91
+EN: Sound output: {nombre}, disconnected: playing through the Windows output until it comes back
+ES: Salida de sonido: {nombre}, desconectada: suena por la de Windows hasta que vuelva
+TR: 
+
+92
+EN: Exit
+ES: Salir
+TR: 
+
+93
+EN: Exit to main menu
+ES: Salir al menú principal
+TR: 
+
+94
+EN: Second output, for recording or streaming: {nombre}
+ES: Segunda salida, para grabar o retransmitir: {nombre}
+TR: 
+
+95
+EN: No opening hours: with opening hours for places switched off, everything is always open.
+ES: Sin horario: con los horarios de los locales apagados, todo abre siempre.
+TR: 
+
+96
+EN: Sound, voice, movement, orientation, difficulty, keys, gamepad and the rest of the settings, by sections. Changes are saved when you leave.
+ES: Sonido, voz, movimiento, orientación, dificultad, teclas, mando y el resto de ajustes, por secciones. Los cambios se guardan al salir.
+TR: 
+
+97
+EN: Yes, explain how to play
+ES: Sí, explícame cómo se juega
+TR: 
+
+98
+EN: Yes, exit
+ES: Sí, salir
+TR: 
+
+99
+EN: Keys and gamepad
+ES: Teclas y mando
+TR: 
+
+100
+EN: All the keys and the gamepad buttons, by categories: the keyboard and the gamepad, each with its subcategories. They say yours: the defaults or the ones you have changed.
+ES: Todas las teclas y los botones del mando, por categorías: el teclado y el mando, cada uno con sus subcategorías. Dicen los tuyos: los de serie o los que hayas cambiado.
+TR: 
+
+101
+EN: Everything is played by ear, with your screen reader or the Windows voice, and with the keyboard or a gamepad.
+ES: Todo se juega de oído, con tu lector de pantalla o con la voz de Windows, y con el teclado o con un mando.
+TR: 
+
+102
+EN: Your weapons
+ES: Tus armas
+TR: 
+
+103
+EN: An open-world audio game, designed from the start to be played without seeing the screen
+ES: Un audiojuego de mundo abierto, en español, pensado desde el principio para jugarse sin ver la pantalla
+TR: 
+
+104
+EN: A narrator explains how to play: the sound, movement and the basic keys. You can skip it with Escape.
+ES: Un narrador te explica cómo se juega: el sonido, el movimiento y las teclas básicas. Se puede saltar con Escape.
+TR: 
+
+105
+EN: A server is a world that never shuts down, with real players: you can do everything you do playing on your own, and also meet the others, trade, form gangs, fight over neighborhoods or do missions as a group. Your character is saved on the server.
+ES: Un servidor es un mundo que no se apaga, con jugadores de verdad: puedes hacer todo lo que haces jugando por tu cuenta, y además encontrarte con los demás, comerciar, formar bandas, pelear por los barrios o hacer misiones en grupo. Tu personaje se guarda en el servidor.
+TR: 
+
+106
+EN: Use the up and down arrow keys to move and press Enter to choose
+ES: Usa las flechas arriba y abajo para moverte y pulsa Intro para elegir
+TR: 
+
+107
+EN: Go back
+ES: Volver
+TR: 
+
+108
+EN: You go back to the game in a mode where each key you press says what it does there, on foot or at the wheel, without doing it, with your remapped keys. Escape, or Ctrl F1 again, exits. While playing you can also enter it with Ctrl F1.
+ES: Vuelves al juego en un modo en el que cada tecla que pulsas dice lo que hace ahí, a pie o al volante, sin hacerlo, con tus teclas cambiadas. Escape, o Control F1 otra vez, sale. Jugando se entra también con Control F1.
+TR: 
+
+109
+EN: You go back to the main menu. Anything you haven't saved is lost.
+ES: Vuelves al menú principal. Lo que no hayas guardado se pierde.
+TR: 
+
+110
+EN: the Mastodon profile
+ES: el perfil de Mastodon
+TR: 
+
+111
+EN: the present
+ES: el presente
+TR: 
+
+112
+EN: the PayPal donations page
+ES: la página de donaciones de PayPal
+TR: 
+
+113
+EN: the issues page
+ES: la página de incidencias
+TR: 
+
+114
+EN: the project page
+ES: la página del proyecto
+TR: 
+
+115
+EN: what's new
+ES: las novedades
+TR: 
+
+116
+EN: none
+ES: ninguna
+TR: 
+
+117
+EN: {NOMBRE}, version {VERSION}
+ES: {NOMBRE}, versión {VERSION}
+TR: 
+
+118
+EN: {NOMBRE}. Main menu
+ES: {NOMBRE}. Menú principal
+TR: 
+
+119
+EN: {grupo}, {n}
+ES: {grupo}, {n}
+TR: 
+
+120
+EN: {nombre}, in {epoca}
+ES: {nombre}, en {epoca}
+TR: 
+
+121
+EN: Do you want to hear the tutorial?
+ES: ¿Quieres escuchar el tutorial?
+TR: 
+
+122
+EN: Exit to the main menu? Anything you haven't saved will be lost
+ES: ¿Salir al menú principal? Se perderá lo que no hayas guardado
+TR: 
+
+123
+EN: , with {b}
+ES: , de {b}
+TR: 
+
+124
+EN: , on {dia}
+ES: , el {dia}
+TR: 
+
+125
+EN: , tomorrow
+ES: , mañana
+TR: 
+
+126
+EN: : opens at {hora}
+ES: : abre a las {hora}
+TR: 
+
+127
+EN: : now
+ES: : ahora
+TR: 
+
+128
+EN: : not in solitary
+ES: : en aislamiento, no
+TR: 
+
+129
+EN: : they call you at {hora}
+ES: : te llaman a las {hora}
+TR: 
+
+130
+EN: Accept the job
+ES: Aceptar el encargo
+TR: 
+
+131
+EN: You land a hit.
+ES: Aciertas.
+TR: 
+
+132
+EN: Grab them
+ES: Agarrarle
+TR: 
+
+133
+EN: A bit of mood, nothing more.
+ES: Algo de ánimo, sin más.
+TR: 
+
+134
+EN: Step aside without a word
+ES: Apartarte sin decir nada
+TR: 
+
+135
+EN: There's no tavern here to meet. Look for one in a city.
+ES: Aquí no hay ninguna taberna donde veros. Busca una en una ciudad.
+TR: 
+
+136
+EN: The district's trials are held here. Today you have nothing pending
+ES: Aquí se celebran los juicios de la comarca. Hoy no tienes nada pendiente
+TR: 
+
+137
+EN: Round {k} of 3. What do you do?
+ES: Asalto {k} de 3. ¿Qué haces?
+TR: 
+
+138
+EN: Go down to the visiting room: visits
+ES: Bajar al locutorio: las visitas
+TR: 
+
+139
+EN: It changes with your lawyer and with what the witnesses say.
+ES: Cambia con tu abogado y con lo que digan los testigos.
+TR: 
+
+140
+EN: Charges: 
+ES: Cargos: 
+TR: 
+
+141
+EN: Chat for a while
+ES: Charlar un rato
+TR: 
+
+142
+EN: Eat and drink, at midday and at night. If you don't eat here, you go hungry.
+ES: Comer y beber, a mediodía y por la noche. Si no comes aquí, pasas hambre.
+TR: 
+
+143
+EN: With the plea deal, the prosecutor lowers what she's asking for: you'd get about {d}. Acquittal is not possible.
+ES: Con la conformidad, la fiscal rebaja lo que pide: te caerían unos {d}. No hay absolución posible.
+TR: 
+
+144
+EN: With what there is against you, acquittal has a {a} percent chance. If you're convicted, the sentence is somewhat longer than if you plead guilty.
+ES: Con lo que hay en tu contra, la absolución tiene un {a} por ciento. Si te condenan, la pena es algo mayor que si te declaras culpable.
+TR: 
+
+145
+EN: Conduct: {c}
+ES: Conducta {c}
+TR: 
+
+146
+EN: Tell them how you really are
+ES: Contarle cómo estás de verdad
+TR: 
+
+147
+EN: Forty push-ups, sixty sit-ups and ten laps of the yard. You sweat, and for a while you don't think about anything.
+ES: Cuarenta flexiones, sesenta abdominales y diez vueltas al patio. Sudas, y por un rato no piensas en nada.
+TR: 
+
+148
+EN: Cover up
+ES: Cubrirte
+TR: 
+
+149
+EN: Give them the dessert
+ES: Darle el postre
+TR: 
+
+150
+EN: Monday to Friday. It's paid into your inmate account, which you get on release; with good conduct, each workshop day takes part of the sentence off, and after {n} days you get a certificate that helps in job interviews.
+ES: De lunes a viernes. Se cobra en el peculio, que te dan al salir; con buena conducta, cada día de taller redime parte de la condena, y tras {n} días te dan un certificado que ayuda en las entrevistas de trabajo.
+TR: 
+
+151
+EN: Tell them you're fine, so they don't worry
+ES: Decirle que estás bien, para no preocuparle
+TR: 
+
+152
+EN: Plead guilty
+ES: Declararte culpable
+TR: 
+
+153
+EN: Plead not guilty
+ES: Declararte inocente
+TR: 
+
+154
+EN: Will testify against you
+ES: Declarará contra ti
+TR: 
+
+155
+EN: Let the days go by without getting into trouble
+ES: Dejar pasar los días sin meterte en líos
+TR: 
+
+156
+EN: Sleep until tomorrow
+ES: Dormir hasta mañana
+TR: 
+
+157
+EN: Back out
+ES: Echarte atrás
+TR: 
+
+158
+EN: The canteen
+ES: El comedor
+TR: 
+
+159
+EN: The case is closed for sentencing.
+ES: El juicio queda visto para sentencia.
+TR: 
+
+160
+EN: Trial and prison
+ES: El juicio y la cárcel
+TR: 
+
+161
+EN: Trial and prison is turned on in Options, in Life, reputation and consequences. There is none on an online server.
+ES: El juicio y la cárcel se activa en Opciones, en Vida, reputación y consecuencias. En un servidor en línea no hay.
+TR: 
+
+162
+EN: The trial: on {dia} at {hora}, at {juzgado}. It's on your phone, in Life, in Trial and prison.
+ES: El juicio: el {dia} a las {hora}, en {juzgado}. Lo tienes en el móvil, en Vida, en El juicio y la cárcel.
+TR: 
+
+163
+EN: The visiting room
+ES: El locutorio
+TR: 
+
+164
+EN: The yard
+ES: El patio
+TR: 
+
+165
+EN: The yard. There are {n} inmates nearby
+ES: El patio. Hay {n} presos cerca
+TR: 
+
+166
+EN: Your inmate account came to {euros}.
+ES: El peculio eran {euros}.
+TR: 
+
+167
+EN: The plan will still be there.
+ES: El plan seguirá ahí.
+TR: 
+
+168
+EN: The workshop
+ES: El taller
+TR: 
+
+169
+EN: Time inside runs faster: a day, a week or until something happens, working in the workshop on weekdays and eating at mealtimes. It stops if the trial or your release comes.
+ES: El tiempo dentro va más deprisa: un día, una semana o hasta que pase algo, trabajando en el taller los días de diario y comiendo a sus horas. Se para si llega el juicio o la salida.
+TR: 
+
+170
+EN: Go in to your trial
+ES: Entrar a tu juicio
+TR: 
+
+171
+EN: Between your pocket and the bank you don't have enough.
+ES: Entre el bolsillo y el banco no te llega.
+TR: 
+
+172
+EN: Hand yourself in to the police
+ES: Entregarte a la policía
+TR: 
+
+173
+EN: Hand yourself in at the courts
+ES: Entregarte en los juzgados
+TR: 
+
+174
+EN: It's like pleading not guilty, without opening your mouth.
+ES: Es como declararte inocente, sin abrir la boca.
+TR: 
+
+175
+EN: It's a contract like those on the tavern board: it's done the same way and paid the same way.
+ES: Es un contrato como los del tablón de la taberna: se cumple igual y se cobra igual.
+TR: 
+
+176
+EN: That night you don't sleep. {apodo} knocks three times on the wall: it's time.
+ES: Esa noche no duermes. {apodo} da tres golpes en la pared: es la hora.
+TR: 
+
+177
+EN: Escape too. When you close the pause menu you come back here: while you're in prison, the prison is your world.
+ES: Escape también. Al cerrar el menú de pausa vuelves aquí: mientras estés preso, la cárcel es tu mundo.
+TR: 
+
+178
+EN: You wait in the corridor, on a wooden bench, until they call you.
+ES: Esperas en el pasillo, en un banco de madera, hasta que te llaman.
+TR: 
+
+179
+EN: They're in the Puerto Bravo Town Hall.
+ES: Están en el Ayuntamiento de Puerto Bravo.
+TR: 
+
+180
+EN: You're in solitary until {dia}.
+ES: Estás en aislamiento hasta el {dia}.
+TR: 
+
+181
+EN: You're in solitary: you don't leave your cell until {dia}.
+ES: Estás en aislamiento: de la celda no sales hasta el {dia}.
+TR: 
+
+182
+EN: You're at the gate of Monteferro Prison. With your inmate account, you're carrying {euros}. It's {hora}.
+ES: Estás en la puerta de la Prisión de Monteferro. Con el peculio, llevas {euros} encima. Son las {hora}.
+TR: 
+
+183
+EN: F1 tells you what each one is like
+ES: F1 dice cómo es cada uno
+TR: 
+
+184
+EN: Push-ups and sprints from wall to wall. It clears your head.
+ES: Flexiones y carreras de muro a muro. Despeja la cabeza.
+TR: 
+
+185
+EN: Outside, would join your gang.
+ES: Fuera, entraría en tu banda.
+TR: 
+
+186
+EN: Outside, will pass you jobs.
+ES: Fuera, te pasará encargos.
+TR: 
+
+187
+EN: Beats grabbing; loses to covering up.
+ES: Gana a agarrar; pierde contra cubrirse.
+TR: 
+
+188
+EN: Beats covering up; loses to hitting.
+ES: Gana a cubrirse; pierde contra golpear.
+TR: 
+
+189
+EN: Beats hitting; loses to grabbing.
+ES: Gana a golpear; pierde contra agarrar.
+TR: 
+
+190
+EN: People you met inside who pass you jobs or would join your gang.
+ES: Gente que conociste dentro y que te pasa encargos o entraría en tu banda.
+TR: 
+
+191
+EN: Hit
+ES: Golpear
+TR: 
+
+192
+EN: Having left prison recently weighs on job interviews; the workshop certificate makes up for it.
+ES: Haber salido de la cárcel hace poco pesa en las entrevistas de trabajo; el certificado del taller lo compensa.
+TR: 
+
+193
+EN: The defense speaks, {abogado}. 
+ES: Habla la defensa, {abogado}. 
+TR: 
+
+194
+EN: Talk about the plan to get out of here
+ES: Hablar del plan para salir de aquí
+TR: 
+
+195
+EN: You're talking with {nombre}, {apodo}. {c}
+ES: Hablas con {nombre}, {apodo}. {c}
+TR: 
+
+196
+EN: You need street reputation. If they get scared, they take it back; if not, they report you and the police come after you. At the trial they may notice. It lowers your standing.
+ES: Hace falta fama en la calle. Si se asusta, se retracta; si no, te denuncia y te buscan. En el juicio pueden notarlo. Baja tu prestigio.
+TR: 
+
+197
+EN: They need to trust you. With a gang they cover you in fights, but rivals come after you more.
+ES: Hace falta que se fíe de ti. Con banda te cubren en las peleas, pero los rivales te buscan más.
+TR: 
+
+198
+EN: Does what they can with what they have.
+ES: Hace lo que puede con lo que tiene.
+TR: 
+
+199
+EN: Work out in a corner
+ES: Hacer ejercicio en un rincón
+TR: 
+
+200
+EN: Do them the favor
+ES: Hacerle el favor
+TR: 
+
+201
+EN: Pay them a visit to scare them
+ES: Hacerle una visita para asustarle
+TR: 
+
+202
+EN: Until the trial
+ES: Hasta el juicio
+TR: 
+
+203
+EN: Until the eight o'clock count. The night goes by.
+ES: Hasta el recuento de las ocho. Pasa la noche.
+TR: 
+
+204
+EN: Until eight tomorrow.
+ES: Hasta mañana a las ocho.
+TR: 
+
+205
+EN: Until you get out
+ES: Hasta que salgas
+TR: 
+
+206
+EN: Done. {apodo} thanks you with a nod: now {c}.
+ES: Hecho. {apodo} te lo agradece con un gesto: ahora {c}.
+TR: 
+
+207
+EN: You've already been down to the visiting room today. Visits, on the next visiting day.
+ES: Hoy ya has bajado al locutorio. Las visitas, el próximo día de visita.
+TR: 
+
+208
+EN: You've already worked out today.
+ES: Hoy ya has hecho ejercicio.
+TR: 
+
+209
+EN: You've already worked in the workshop today. Come back tomorrow.
+ES: Hoy ya has trabajado en el taller. Vuelve mañana.
+TR: 
+
+210
+EN: You've already done them a favor today.
+ES: Hoy ya le has hecho un favor.
+TR: 
+
+211
+EN: Admission to Monteferro Prison
+ES: Ingreso en la Prisión de Monteferro
+TR: 
+
+212
+EN: Try it tonight
+ES: Intentarlo esta noche
+TR: 
+
+213
+EN: Enter reads them. The more there are, the less likely you are to be acquitted.
+ES: Intro las lee. Cuantas más, menos probable es que te absuelvan.
+TR: 
+
+214
+EN: Enter to change it. A better lawyer cuts the sentence and helps you get acquitted.
+ES: Intro para cambiarlo. Un abogado mejor rebaja la pena y ayuda a que te absuelvan.
+TR: 
+
+215
+EN: Go to the canteen
+ES: Ir al comedor
+TR: 
+
+216
+EN: Duty court
+ES: Juzgado de guardia
+TR: 
+
+217
+EN: The prosecution, the evidence, the witnesses, your lawyer, your plea and the verdict. It's lived in parts, like mass.
+ES: La acusación, las pruebas, los testigos, tu abogado, cómo te declaras y la sentencia. Se vive por partes, como la misa.
+TR: 
+
+218
+EN: Conduct rises each day without trouble and with the workshop; it falls with fights, favors a guard catches and escaping. With good conduct and the workshop, days are taken off.
+ES: La conducta sube cada día sin problemas y con el taller; baja con las peleas, los favores que pilla un funcionario y la fuga. Con buena conducta y taller, se redimen días.
+TR: 
+
+219
+EN: The prosecutor asks for {d}; pleading guilty, about {c}. If you plead not guilty, acquittal has a {a} percent chance
+ES: La fiscal pide {d}; declarándote culpable, unos {c}. Si te declaras inocente, la absolución tiene un {a} por ciento
+TR: 
+
+220
+EN: The escape: {plan}
+ES: La fuga: {plan}
+TR: 

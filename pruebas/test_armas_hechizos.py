@@ -9,8 +9,9 @@ from pruebas.test_182_trucos import _poner
 from pruebas.test_historica import partida, pasado
 
 
-def _hechizos(p):
-    return [magia.ficha(p, k)["nombre"] for k in sorted(magia.IDS, key=lambda k: magia.ficha(p, k)["dano"])]
+def _hechizos(p, invocacion=0):
+    armas = [magia.ficha(p, k)["nombre"] for k in sorted(magia.IDS, key=lambda k: magia.ficha(p, k)["dano"])]
+    return armas + [f"Invocar espíritus. Dominio, {invocacion} por ciento."]
 
 
 def test_hechizos_primero_incluso_con_pistola_y_sin_magia(robot):
@@ -26,7 +27,8 @@ def test_hechizos_primero_incluso_con_pistola_y_sin_magia(robot):
     robot.tecla(pygame.K_RETURN)
     assert [o.texto for o in p.app.pila[-1].opciones] == _hechizos(p) + ["Psiónica", "Volver"]
     assert "Sutura de luz" in robot.dicho()
-    assert all("Dominio, 0 por ciento." in o.ayuda for o in p.app.pila[-1].opciones[:-2])
+    assert all("Dominio, 0 por ciento." in o.ayuda for o in p.app.pila[-1].opciones[:-3])
+    assert "espíritu" in p.app.pila[-1].opciones[-3].ayuda
     assert "magia" not in C.cuerpo(p)
     robot.tecla(pygame.K_ESCAPE)
     assert p.app.pila[-1] is armas and armas.i == 0 and p.j.arma == "pistola"
@@ -71,7 +73,7 @@ def test_una_fila_antigua_no_prepara_un_hechizo_prestado(robot, cambio):
     menus_juego.menu_armas(p)
     elegir(robot, "Hechizos")
     menu = p.app.pila[-1]
-    assert [o.texto for o in menu.opciones[:-1]] == _hechizos(p) + ["Psiónica"]
+    assert [o.texto for o in menu.opciones[:-1]] == _hechizos(p, invocacion=100) + ["Psiónica"]
     accion = next(o.accion for o in menu.opciones if o.texto == "Rayo de tormenta")
     if cambio == "cerrar":
         robot.tecla(pygame.K_ESCAPE)

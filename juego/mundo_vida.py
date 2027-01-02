@@ -137,6 +137,13 @@ class MundoVida(Subsistema):
             fenomenos_locales.impacto_anunciado(self.p, c["cat"], AJ.lista("catastrofes"))
         self._aviso(AJ.frase("frases_" + c["fase"], rng=azar, cat=c["cat"]))
 
+    def tras_el_golpe(self, cat):
+        """Un golpe que ya ha pasado, como un temblor fuerte (temblores.py): desde hoy, el rescate, y luego la reconstrucción."""
+        st = self.st()
+        if self.si("catastrofes") and not st.catastrofe:
+            st.catastrofe = {"cat": cat, "fase": "rescate", "dia": self.p.dia, "ayudado": False}
+            self._aviso(AJ.frase("frases_rescate", cat=cat))
+
     def fase(self):
         c = self.st().catastrofe
         return c.get("fase", "") if c else ""
@@ -186,14 +193,24 @@ class MundoVida(Subsistema):
             p.cambiar_animo(AJ("viaje_animo"))
         j.salud = j.salud_max
         t = AJ.frase("frases_viaje", rng=azar, destino=destino)
-        casas = [x for x in j.propiedades if getattr(p.lugares.get(x), "tipo", "") == "casa" and not p.alquilada(x)]
-        cid = azar.choice(casas) if len(casas) > 1 else next(iter(casas), None)
-        if cid and azar.random() * 100 < AJ("robo_casa_pct") * p.sis.seguridad.riesgo_casa(cid) and not p.sis.mascotas.repele("lugar", cid):
-            n = min(int(j.banco), AJ.entero("robo_casa"))
-            j.banco -= n
-            t += " " + AJ.frase("frases_robo_casa", rng=azar, euros=euros(n))
+        robo = self.robo_casa(azar)
         self.st().viajes += 1
-        return t
+        p.sis.vacaciones.descansar()                             # el cansancio de trabajar sin parar se pasa (vacaciones.py)
+        return t + (" " + robo if robo else "")
+
+    def robo_casa(self, azar=_AZAR):
+        """La casa vacía mientras estás de viaje: a veces entran. Devuelve lo que se dice, o vacío."""
+        p, j = self.p, self.j
+        casas = [x for x in j.propiedades if getattr(p.lugares.get(x), "tipo", "") == "casa" and not p.alquilada(x)]
+        if not casas:
+            return ""
+        cid = azar.choice(casas) if len(casas) > 1 else casas[0]
+        riesgo = AJ("robo_casa_pct") * p.sis.seguridad.riesgo_casa(cid)
+        if azar.random() * 100 >= riesgo or p.sis.mascotas.repele("lugar", cid):
+            return ""
+        n = min(int(j.banco), AJ.entero("robo_casa"))
+        j.banco -= n
+        return AJ.frase("frases_robo_casa", rng=azar, euros=euros(n))
 
     def comprar_granja(self):
         p, st = self.p, self.st()
@@ -301,6 +318,7 @@ class MundoVida(Subsistema):
         def ops():
             lista = []
             if self.si("viajes"):
+                lista += p.sis.viaje_familia.opciones_menu(lambda: m.refrescar(False))      # con tu pareja y tus hijos (viaje_familia.py)
                 lista.append(Opcion(tr("Irte de viaje"), submenu(tr("¿Adónde?"), [
                     Opcion(tr("{d}: {n} días, {euros}").format(d=d, n=n, euros=euros(AJ.entero("viaje_dia") * int(n or 3))),
                            (lambda d=d, n=n: (p.app.cerrar(p.app.pila[-1]), p.app.decir(self.viajar(d, int(n or 3)) or "", True))),

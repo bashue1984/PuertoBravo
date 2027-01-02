@@ -346,18 +346,26 @@ class Ventanillas(Subsistema):
         p = self.p
         from . import vehiculos_delincuentes as VD, vehiculos_delincuentes_policia as VP
         c = self.control
-        if c["vehiculo"] is not v or p.j.veh is not v or v.muerto:
+        # Los controles que solo traen el tiempo se vinculan en el primer paso.
+        # Una vez asignados nunca deben pasar a otro vehículo.
+        if not c or v is None or p.j.veh is not v or v.muerto or c.setdefault("vehiculo", v) is not v:
             self.control = None
             return
+        if "evento" not in c:
+            c["evento"] = "control:" + uuid.uuid4().hex
         c["t"] -= dt
         if bajadas(v) and _kmh(v) < 2:
             self.control = None
-            if not VD.chofer_npc(p, v) and (getattr(p.j, "carne_puntos", 1) <= 0 or p.sis.carnes.sin_carne(v)) and p.normas_activas():
-                p.decir(AJ.frase("frases_control_sin_carne"), True)
-                p.delito(2, p.sis.carnes.frase_delito(v), siempre=True)
-            else:
-                p.son("menu_ok", cat="interfaz", vol=0.4)
-                p.decir(AJ.frase("frases_control_ok"), True)
+
+            def seguir():
+                if not VD.chofer_npc(p, v) and (getattr(p.j, "carne_puntos", 1) <= 0 or p.sis.carnes.sin_carne(v)) and p.normas_activas():
+                    p.decir(AJ.frase("frases_control_sin_carne"), True)
+                    p.delito(2, p.sis.carnes.frase_delito(v), siempre=True)
+                else:
+                    p.son("menu_ok", cat="interfaz", vol=0.4)
+                    p.decir(AJ.frase("frases_control_ok"), True)
+            if not p.sis.cara_tapada.en_control(seguir):         # con la cara tapada, primero te la piden
+                seguir()
         elif c["t"] <= 0:
             self.control = None
             if VD.chofer_npc(p, v):

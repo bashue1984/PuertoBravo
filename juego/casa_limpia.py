@@ -142,7 +142,7 @@ class CasaLimpia(Subsistema):
         if p.cfg["limpieza_convive"] == "no":
             return
         pers = p.conviviente() if cid else None
-        if pers is not None and self._sucias(cid, 1):
+        if pers is not None and self._sucias(cid, 1) and not p.sis.pareja_dia.estuvo_fuera(p.j.convive):      # si ha pasado el día contigo, no ha limpiado
             ganas = self.ganas(pers)
             if random.random() * 100 < ganas:
                 p.decir(quien_es(AJ.frase("frases_convive", n=pers["nombre"], tareas=self._hacen(cid, self._sucias(cid, AJ.entero("convive_tareas"))))))

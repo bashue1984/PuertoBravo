@@ -37,6 +37,18 @@ def test_patrullas_recuerdan_vidas_entre_localidades_y_al_cargar(robot):
     assert agente.postura_ronda == c["postura_doctrina"]
 
 
+def test_recarga_sobre_la_misma_partida_renueva_la_ronda_sin_perder_vidas(robot):
+    p = ciudad(robot)
+    q = _puesto(p)
+    identificador = q.ciclo_vida["id"]
+    p.cargar_dict(json.loads(json.dumps(p.a_dict())))
+    _paso(p, .1)
+    reemplazo = _puesto(p)
+    assert reemplazo is not q and q not in p.personas
+    assert reemplazo.ciclo_vida["id"] == identificador
+    assert reemplazo.ciclo_vida is p.j.comunidad.nucleo["vidas_ronda"][reemplazo.plaza_ronda]
+
+
 def test_quien_eligio_la_estrella_no_vuelve_a_reclutar_al_saludar(robot, monkeypatch):
     p = ciudad(robot)
     r = _paso(p)

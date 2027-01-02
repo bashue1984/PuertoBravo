@@ -687,7 +687,7 @@ class VidaProtagonista:
 
     def vp_al_saludar(self, nombre, f):
         """Al saludar a alguien de la calle: tu aspecto cuenta en la confianza y, a veces, lo comenta."""
-        if not self.vp_aspecto_activo():
+        if not self.vp_aspecto_activo() or self.sis.cara_tapada.no_te_conocen():
             return ""
         v, _ = self.vp_impresion("calle")
         if v and AJ.entero("trato_por_punto"):

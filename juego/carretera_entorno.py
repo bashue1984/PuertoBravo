@@ -542,9 +542,9 @@ def opciones(si_no, lista_p, D):
                        "Cámbialo con las flechas izquierda y derecha."), depende=D("carretera_vida", cuando=lambda c: c["carretera_vida"] != "no")),
             lista_p("carretera_tiempo", tr("La lluvia y la noche en la carretera"),
                     {"completo": tr("se oyen, y con lluvia se frena peor"), "oir": tr("solo se oyen"), "no": tr("no se notan")},
-                    tr("Con la primera, que es la de serie, al conducir una carretera se oyen la lluvia, los truenos, el limpiaparabrisas y la noche, más con las "
+                    tr("Con «se oyen, y con lluvia se frena peor», que es lo de serie, al conducir una carretera se oyen la lluvia, los truenos, el limpiaparabrisas y la noche, más con las "
                        "ventanillas bajadas; el tiempo puede cambiar por el camino, se dice cuando anochece y cuando amanece, y con el asfalto mojado la "
-                       "frenada es más larga, como en la ciudad. Con solo se oyen, se frena igual. Cámbialo con las flechas izquierda y derecha."), depende=conducir),
+                       "frenada es más larga, como en la ciudad. Con «solo se oyen», se frena igual. Con «no se notan», la carretera suena siempre igual. Cámbialo con las flechas izquierda y derecha."), depende=conducir),
             lista_p("carretera_frente", tr("Tráfico de frente en la carretera"),
                     {"normal": tr("normal"), "poco": tr("poco"), "mucho": tr("mucho"), "no": tr("no viene nadie")},
                     tr("Los coches, camiones, autobuses y motos que vienen por el otro carril: se oyen llegar por la izquierda y pasar. Si adelantas por el "

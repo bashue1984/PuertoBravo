@@ -53,6 +53,7 @@ def test_el_silenciador_gastado_se_cambia_en_la_armeria(robot):
     assert "armería" in heridas.AJ.frase("frases_silenciador_aviso", arma="x")
     l = _ir(robot, p, "armeria_centro")
     menus_juego.lugar(p, l)
+    elegir(robot, "Accesorios:")
     elegir(robot, "Silenciador nuevo para " + a["nombre"])
     assert "silenciador_usos" not in p.j.armas[a["id"]] and p.j.armas[a["id"]]["silenciador"] is True
     assert not any(t.startswith("Silenciador nuevo para " + a["nombre"]) for t in _textos(robot))

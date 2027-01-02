@@ -8,10 +8,13 @@ Cómo va:
   Un mes del juego es la doceava parte de ese año (unos dos días y medio) y un trimestre, una estación. Los intereses
   se pagan a tu cuenta cada mes, cada trimestre o al cumplir cada año, según lo que elijas al firmarlo; cuanto más a
   menudo, un poco menos de interés, como en los bancos de verdad.
-- El interés es por año del juego y sube con el plazo. Va por encima de lo que da la cuenta por encima de su primer
-  tramo (banco_intereses.py) y por debajo de lo que da por los primeros ahorros: tener algo a plazo fijo compensa con
-  mucho dinero, no con poco. Hay un mínimo por plazo, un tope de dinero entre todos y un tope de plazos a la vez.
+- Un plazo fijo da siempre más que tener ese mismo dinero en la cuenta (banco_intereses.py), ya quitada la retención: un
+  tanto por ciento de más, mayor cuanto más largo y algo menor si se cobra a menudo. Se compara cada día con lo que daría
+  la cuenta ese día, así que también compensa con mucho prestigio. Además hay un interés mínimo por año del juego, que es
+  el que manda con mucho dinero o si la cuenta no da intereses. Al firmar se fija el interés, y de ahí no baja.
+- Hay un mínimo por plazo, un tope de dinero entre todos y un tope de plazos a la vez: no es dinero sin fin.
 - Los intereses llevan una retención para Hacienda, que el banco descuenta antes de pagarlos.
+- Con una probabilidad muy pequeña, el banco puede tener problemas mientras tanto: riesgo_banco.py. Se dice al firmar.
 - El dinero sale de la cuenta y vuelve a ella: no se puede meter efectivo, así que no salta el tope diario de ingresos
   (capo.py) ni sirve para blanquear.
 - Al vencer, el dinero queda esperando en el banco, sin dar nada, hasta que lo cobras o lo renuevas. Romperlo antes de
@@ -24,7 +27,7 @@ en los datos (evolucion.json, sección plazos_fijos) y en el editor.
 """
 from .i18n import tr
 from . import hacienda_local as HL
-from . import banco_intereses
+from . import banco_intereses, riesgo_banco
 from .ajustes import Ajustes
 from .formato import euros
 from .ganaderia import dias_ano
@@ -34,6 +37,7 @@ from .subsistemas import Subsistema, registrar
 AJ = Ajustes("plazos_fijos", {
     "minimo": 1000, "maximo_total": 200000, "maximo_plazos": 5, "anos_min": 1, "anos_max": 5,
     "tasa_base": 3.0, "tasa_por_ano": 0.5, "ajuste_mensual": 0.2, "ajuste_trimestral": 0.1,
+    "prima_base": 15, "prima_por_ano": 7, "prima_mensual": 4, "prima_trimestral": 2,
     "penalizacion_meses": 6, "retencion_pct": 15, "generosos_pct": 150, "generosos_penalizacion_pct": 50,
 }, {
     "frases_contratar": [tr("Firmas un plazo fijo de {capital} a {anos} al {tasa} por ciento al año. Los intereses irán a tu cuenta {pago}, hasta el día {vence}.")],
@@ -44,7 +48,7 @@ AJ = Ajustes("plazos_fijos", {
     "frases_renovar": [tr("Renuevas tu plazo fijo de {capital} por {anos} más, al {tasa} por ciento al año.")],
     "frases_cancelar": [tr("Rompes tu plazo fijo antes de tiempo. El banco se queda {penalizacion} de penalización y vuelven a tu cuenta {euros}.")],
     "frases_devueltos": [tr("El banco ya no ofrece plazos fijos: te devuelve a la cuenta {euros}, sin penalización.")],
-}, cero=("tasa_por_ano", "ajuste_mensual", "ajuste_trimestral", "penalizacion_meses", "retencion_pct", "generosos_penalizacion_pct"))
+}, cero=("tasa_por_ano", "ajuste_mensual", "ajuste_trimestral", "prima_base", "prima_por_ano", "prima_mensual", "prima_trimestral", "penalizacion_meses", "retencion_pct", "generosos_penalizacion_pct"))
 
 MODOS = ("realistas", "generosos", "no")
 PAGOS = {"mensual": 12, "trimestral": 4, "anual": 1}        # cuántas veces al año del juego se pagan los intereses
@@ -67,14 +71,44 @@ def tasa_txt(t):
     return ("%.2f" % t).rstrip("0").rstrip(".").replace(".", ",")
 
 
-def tasa(p, anos, pago):
-    """El interés de un plazo, en por ciento al año del juego: el de serie, más por cada año de más, menos un poco si se
-    cobra a menudo; con generosos, más."""
+def tasa_minima(p, anos, pago):
+    """El interés del que no baja un plazo, en por ciento al año del juego: el de serie, más por cada año de más, menos un
+    poco si se cobra a menudo; con generosos, más."""
     t = AJ("tasa_base") + (int(anos) - AJ.entero("anos_min")) * AJ("tasa_por_ano")
     t -= {"mensual": AJ("ajuste_mensual"), "trimestral": AJ("ajuste_trimestral")}.get(pago, 0.0)
     if modo(p) == "generosos":
         t *= AJ("generosos_pct") / 100.0
-    return round(max(0.0, t), 2)
+    return max(0.0, t)
+
+
+def prima(p, anos, pago):
+    """Lo que da de más un plazo que ese mismo dinero en la cuenta, en por ciento: más cuanto más largo."""
+    n = AJ("prima_base") + (int(anos) - AJ.entero("anos_min")) * AJ("prima_por_ano")
+    n -= {"mensual": AJ("prima_mensual"), "trimestral": AJ("prima_trimestral")}.get(pago, 0.0)
+    if modo(p) == "generosos":
+        n *= AJ("generosos_pct") / 100.0
+    return max(0.0, n)
+
+
+def en_cuenta(p, capital):
+    """Lo que daría hoy ese mismo dinero, él solo, en la cuenta, en euros al día."""
+    return banco_intereses.interes(p, int(capital), p.j.ciudadania)
+
+
+def _neto():
+    return max(0.01, 1 - AJ("retencion_pct") / 100.0)
+
+
+def al_dia(p, capital, anos, pago, fijada=0.0):
+    """Lo que da un plazo cada día, ya quitada la retención: el interés mínimo, el que se fijó al firmar o lo de la cuenta
+    con su prima, lo que sea más."""
+    fijo = capital * max(fijada, tasa_minima(p, anos, pago)) / 100.0 * _neto() / dias_ano()
+    return max(fijo, en_cuenta(p, capital) * (1 + prima(p, anos, pago) / 100.0))
+
+
+def tasa(p, anos, pago, capital):
+    """El interés de un plazo de ese dinero firmado hoy, en por ciento al año del juego y antes de la retención."""
+    return round(al_dia(p, capital, anos, pago) * dias_ano() * 100.0 / _neto() / max(1, capital), 2)
 
 
 def vence(pf):
@@ -82,17 +116,24 @@ def vence(pf):
     return int(pf["inicio"]) + int(pf["anos"]) * dias_ano()
 
 
-def neto_hasta(pf, periodos):
-    """Los intereses, ya con la retención, de los primeros periodos de un plazo, en euros enteros. Se paga la diferencia
-    con lo ya cobrado, así que el redondeo no da ni quita nada."""
-    bruto = pf["capital"] * pf["tasa"] / 100.0 * periodos / PAGOS.get(pf["pago"], 1)
-    return int(round(bruto * (1 - AJ("retencion_pct") / 100.0), 2))      # a céntimos antes de quitarlos: 985,9999... son 986
-
-
 def debidos(pf, dia):
     """Los periodos de intereses que ya ha cumplido un plazo ese día."""
     por_ano = PAGOS.get(pf["pago"], 1)
     return max(0, min(int(pf["anos"]) * por_ano, (int(dia) - int(pf["inicio"])) * por_ano // dias_ano()))
+
+
+def poner_al_dia(p, pf, dia, paga=True):
+    """Suma al plazo lo que ha dado cada día desde la última vez, sin pasar del vencimiento (con paga en falso, esos días no
+    dan nada: el banco ha quebrado). Un plazo firmado antes de que se llevara la cuenta por días empieza con lo que le
+    correspondía con su interés de entonces."""
+    hoy = min(int(dia), vence(pf))
+    if "al_dia" not in pf:
+        pf["al_dia"] = max(int(pf["inicio"]), hoy - 1)
+        pf["acumulado"] = max(float(pf.get("cobrado", 0)), pf["capital"] * pf["tasa"] / 100.0 * _neto() * (pf["al_dia"] - int(pf["inicio"])) / dias_ano())
+        pf["acumulado"] = max(float(pf.get("cobrado", 0)), pf["acumulado"] - int(pf.pop("suspendido", 0)))
+    if paga and HL.intereses(p) and hoy > pf["al_dia"]:
+        pf["acumulado"] += al_dia(p, pf["capital"], pf["anos"], pf["pago"], pf["tasa"]) * (hoy - pf["al_dia"])
+    pf["al_dia"] = max(pf["al_dia"], hoy)
 
 
 def penalizacion(p, pf):
@@ -135,13 +176,16 @@ class PlazosFijos(Subsistema):
             p.decir(AJ.frase("frases_devueltos", euros=euros(total)))
             return
         pagado, cuantos = 0, 0
+        riesgo = p.sis.riesgo_banco
         for pf in self.lista():
             if pf.get("vencido"):
                 continue
-            n = neto_hasta(pf, debidos(pf, dia)) - int(pf.get("cobrado", 0)) - int(pf.get("suspendido", 0))
-            if n > 0 and not HL.intereses(p):
-                pf["suspendido"] = int(pf.get("suspendido", 0)) + n
-                n = 0
+            pagados = pf.setdefault("pagados", debidos(pf, int(dia) - 1))
+            poner_al_dia(p, pf, dia, paga=HL.intereses(p) and not (riesgo.bloqueado(pf) and riesgo.st().fase == riesgo_banco.QUIEBRA))
+            if riesgo.bloqueado(pf):                             # congelado: lo que da se guarda para cuando vuelva a pagar
+                continue
+            n = self.pendiente(pf) if debidos(pf, dia) > pagados else 0
+            pf["pagados"] = debidos(pf, dia)
             if n > 0:
                 pf["cobrado"] = int(pf.get("cobrado", 0)) + n
                 p.j.banco += n
@@ -159,6 +203,10 @@ class PlazosFijos(Subsistema):
             p.decir(AJ.frase("frases_intereses", capital=euros(ultimo["capital"]), euros=euros(pagado)) if cuantos == 1 else
                     AJ.frase("frases_intereses_varios", euros=euros(pagado)))
 
+    def pendiente(self, pf):
+        """Los intereses que ya ha dado un plazo y aún no te han pagado, en euros enteros."""
+        return max(0, int(round(float(pf.get("acumulado", 0)), 2)) - int(pf.get("cobrado", 0)))
+
     # ------------------------------------------------------------------ en el banco
     def por_que_no(self, capital):
         """Por qué no se puede firmar un plazo de ese dinero, o cadena vacía."""
@@ -167,6 +215,8 @@ class PlazosFijos(Subsistema):
             return tr("Este banco no ofrece plazos fijos. Se cambia en Opciones, Vida, reputación y consecuencias.")
         if not HL.intereses(self.p):
             return tr("Los intereses bancarios están suspendidos en este municipio.")
+        if self.p.sis.riesgo_banco.motivo():
+            return self.p.sis.riesgo_banco.motivo() + " " + tr("Hasta entonces no firma plazos nuevos.")
         if sum(1 for pf in self.lista() if not pf.get("vencido")) >= AJ.entero("maximo_plazos"):
             return tr("Ya tienes {n} plazos fijos, los que admite el banco a la vez.").format(n=AJ.entero("maximo_plazos"))
         if capital < AJ.entero("minimo"):
@@ -189,15 +239,22 @@ class PlazosFijos(Subsistema):
         if motivo:
             p.app.son("error")
             return False, motivo
-        pf = {"capital": capital, "anos": anos, "pago": pago if pago in PAGOS else "anual", "tasa": tasa(p, anos, pago), "inicio": int(p.dia), "cobrado": 0, "vencido": False}
+        pf = {"capital": capital, "anos": anos, "pago": pago if pago in PAGOS else "anual"}
+        self._empezar(pf)
         p.j.banco -= capital
         self.lista().append(pf)
         p.son("caja", cat="interfaz")
         return True, AJ.frase("frases_contratar", capital=euros(capital), anos=anos_txt(anos), tasa=tasa_txt(pf["tasa"]), pago=pago_txt(pf["pago"]), vence=vence(pf))
 
+    def _empezar(self, pf):
+        """Un plazo que empieza hoy, nuevo o renovado, con el interés de hoy y con el riesgo que se ha avisado."""
+        p = self.p
+        pf.update({"tasa": tasa(p, pf["anos"], pf["pago"], pf["capital"]), "inicio": int(p.dia), "cobrado": 0, "vencido": False, "acumulado": 0.0,
+                   "al_dia": int(p.dia), "pagados": 0, "riesgo": riesgo_banco.al_dia(p) > 0})
+
     def cobrar(self, pf):
         """Cobra un plazo vencido: el dinero vuelve a la cuenta."""
-        if pf not in self.lista() or not pf.get("vencido"):
+        if pf not in self.lista() or not pf.get("vencido") or self.p.sis.riesgo_banco.bloqueado(pf):
             return ""
         self.lista().remove(pf)
         self.j.banco += int(pf["capital"])
@@ -206,18 +263,18 @@ class PlazosFijos(Subsistema):
 
     def renovar(self, pf):
         """Un plazo vencido, otra vez por los mismos años, al interés de hoy."""
-        if pf not in self.lista() or not pf.get("vencido") or not self.si():
+        if pf not in self.lista() or not pf.get("vencido") or not self.si() or self.p.sis.riesgo_banco.motivo():
             return ""
         if not HL.intereses(self.p):
             return tr("Los intereses bancarios están suspendidos en este municipio.")
         pf.pop("suspendido", None)
-        pf.update({"tasa": tasa(self.p, pf["anos"], pf["pago"]), "inicio": int(self.p.dia), "cobrado": 0, "vencido": False})
+        self._empezar(pf)
         self.p.son("caja", cat="interfaz")
         return AJ.frase("frases_renovar", capital=euros(pf["capital"]), anos=anos_txt(pf["anos"]), tasa=tasa_txt(pf["tasa"]))
 
     def cancelar(self, pf):
         """Romperlo antes de tiempo: vuelve el dinero menos la penalización. Los intereses ya cobrados no se devuelven."""
-        if pf not in self.lista() or pf.get("vencido"):
+        if pf not in self.lista() or pf.get("vencido") or self.p.sis.riesgo_banco.bloqueado(pf):
             return ""
         pen = penalizacion(self.p, pf)
         self.lista().remove(pf)
@@ -226,9 +283,20 @@ class PlazosFijos(Subsistema):
         return AJ.frase("frases_cancelar", penalizacion=euros(pen), euros=euros(int(pf["capital"]) - pen))
 
     # ------------------------------------------------------------------ los textos
+    def dara_txt(self, capital, anos, pago):
+        """Lo que da al día ese plazo y lo que daría ese mismo dinero en la cuenta."""
+        cuenta = en_cuenta(self.p, capital)
+        da = tr("Da unos {euros} al día, ya quitada la retención").format(euros=euros(int(round(al_dia(self.p, capital, anos, pago)))))
+        if cuenta <= 0:
+            return da + tr("; en la cuenta, ese mismo dinero no daría nada.")
+        return da + tr("; en la cuenta, ese mismo dinero daría {euros}.").format(euros=euros(cuenta))
+
     def plazo_txt(self, pf):
         base = tr("{capital} a {anos} al {tasa} por ciento, intereses {pago}").format(
             capital=euros(pf["capital"]), anos=anos_txt(pf["anos"]), tasa=tasa_txt(pf["tasa"]), pago=pago_txt(pf["pago"]))
+        if self.p.sis.riesgo_banco.bloqueado(pf):
+            return tr("{plazo}: congelado por el banco hasta el día {dia}; te ha dado {euros}").format(
+                plazo=base, dia=self.p.sis.riesgo_banco.st().hasta, euros=euros(int(pf.get("cobrado", 0))))
         if pf.get("vencido"):
             return tr("{plazo}: vencido, esperando a que lo cobres o lo renueves").format(plazo=base)
         quedan = vence(pf) - int(self.p.dia)
@@ -246,7 +314,7 @@ class PlazosFijos(Subsistema):
         if self.p.en_servidor or ((modo(self.p) == "no" or not HL.intereses(self.p)) and not self.lista()):
             return []
         return [Opcion(lambda: self.resumen_txt(), self.menu, ayuda=tr(
-            "Dejas una parte del dinero de tu cuenta quieta de uno a cinco años del juego a cambio de más interés, que te pagan a la cuenta cada mes, cada trimestre o "
+            "Dejas una parte del dinero de tu cuenta quieta de uno a cinco años del juego a cambio de más interés que en la cuenta, que te pagan cada mes, cada trimestre o "
             "al año. El año del juego son las cuatro estaciones; un trimestre, una estación, y un mes, la doceava parte del año. Si lo rompes antes de tiempo, pagas una "
             "penalización. Intro para ver tus plazos y firmar uno."))]
 
@@ -259,11 +327,13 @@ class PlazosFijos(Subsistema):
             if self.si() and HL.intereses(self.p):
                 lista.append(Opcion(tr("Firmar un plazo fijo"), lambda: self._pedir_capital(m), ayuda=tr(
                     "Eliges cuánto dinero de tu cuenta, de {minimo} en adelante, a cuántos años y cada cuánto te pagan los intereses. El banco admite hasta {tope} entre todos "
-                    "tus plazos y {n} plazos a la vez. El interés va del {t1} por ciento al año a un año al {t2} a cinco, con una retención del {ret} por ciento para Hacienda. "
-                    "Romperlo antes de tiempo cuesta los intereses de {meses} meses del juego.").format(
+                    "tus plazos y {n} plazos a la vez. Da siempre más que ese mismo dinero en la cuenta, ya quitada la retención del {ret} por ciento para Hacienda: del {t1} por "
+                    "ciento más a un año al {t2} por ciento más a cinco. Antes de firmar te dice cuánto da al día y qué riesgo tiene. Romperlo antes de tiempo cuesta los "
+                    "intereses de {meses} meses del juego.").format(
                     minimo=euros(AJ.entero("minimo")), tope=euros(AJ.entero("maximo_total")), n=AJ.entero("maximo_plazos"),
-                    t1=tasa_txt(tasa(self.p, AJ.entero("anos_min"), "anual")), t2=tasa_txt(tasa(self.p, AJ.entero("anos_max"), "anual")),
+                    t1=tasa_txt(prima(self.p, AJ.entero("anos_min"), "anual")), t2=tasa_txt(prima(self.p, AJ.entero("anos_max"), "anual")),
                     ret=AJ.entero("retencion_pct"), meses=AJ.entero("penalizacion_meses"))))
+            lista += self.p.sis.riesgo_banco.opciones_banco()
             lista.append(Opcion(tr("Volver"), lambda: app.cerrar(m), ayuda=tr("Vuelve atrás. También sirve Escape.")))
             return lista
         m = Menu(app, tr("Plazos fijos"), ops)
@@ -281,12 +351,16 @@ class PlazosFijos(Subsistema):
                 if frase:
                     app.decir(frase, True)
             return g
-        if pf.get("vencido"):
+        if self.p.sis.riesgo_banco.bloqueado(pf):
+            ops = [Opcion(self.p.sis.riesgo_banco.motivo(), ayuda=tr("Hasta ese día no se puede cobrar, romper ni renovar. El dinero de tu cuenta está a salvo."))]
+        elif pf.get("vencido"):
             ops = [Opcion(tr("Cobrarlo: vuelven a tu cuenta {euros}").format(euros=euros(pf["capital"])), hacer(self.cobrar), callado=True,
                           ayuda=tr("El dinero vuelve a tu cuenta y el plazo se cierra."))]
             if self.si() and HL.intereses(self.p):
-                ops.append(Opcion(tr("Renovarlo por {anos} más, al {tasa} por ciento").format(anos=anos_txt(pf["anos"]), tasa=tasa_txt(tasa(self.p, pf["anos"], pf["pago"]))),
-                                  hacer(self.renovar), callado=True, ayuda=tr("El mismo dinero, otra vez a plazo fijo por los mismos años, al interés de hoy.")))
+                ops.append(Opcion(tr("Renovarlo por {anos} más, al {tasa} por ciento").format(anos=anos_txt(pf["anos"]), tasa=tasa_txt(tasa(self.p, pf["anos"], pf["pago"], pf["capital"]))),
+                                  hacer(self.renovar), callado=True, ayuda=" ".join(t for t in (
+                                      tr("El mismo dinero, otra vez a plazo fijo por los mismos años, al interés de hoy."),
+                                      self.dara_txt(pf["capital"], pf["anos"], pf["pago"]), self.p.sis.riesgo_banco.aviso_txt(pf["anos"] * dias_ano())) if t)))
         else:
             pen = penalizacion(self.p, pf)
             ops = [Opcion(tr("Romperlo antes de tiempo: te cuesta {pen} y vuelven a tu cuenta {euros}").format(pen=euros(pen), euros=euros(int(pf["capital"]) - pen)),
@@ -326,26 +400,37 @@ class PlazosFijos(Subsistema):
 
         def elegir(anos):
             return lambda: (app.cerrar(m), self._elegir_pago(capital, anos, padre))
-        ops = [Opcion(tr("A {anos}: el {tasa} por ciento al año").format(anos=anos_txt(a), tasa=tasa_txt(tasa(self.p, a, "anual"))), elegir(a),
+        ops = [Opcion(tr("A {anos}: unos {euros} al día, el {tasa} por ciento al año").format(
+            anos=anos_txt(a), euros=euros(int(round(al_dia(self.p, capital, a, "anual")))), tasa=tasa_txt(tasa(self.p, a, "anual", capital))), elegir(a),
                       ayuda=tr("{dias} días del juego. Cuanto más largo, más interés, pero más tiempo sin poder tocar ese dinero sin penalización.").format(dias=a * dias_ano()))
                for a in range(AJ.entero("anos_min"), AJ.entero("anos_max") + 1)]
-        m = Menu(app, tr("¿A cuántos años? {euros}").format(euros=euros(capital)), ops)
+        m = Menu(app, tr("¿A cuántos años? {euros}. En la cuenta, ese dinero te da {cuenta} al día").format(euros=euros(capital), cuenta=euros(en_cuenta(self.p, capital))), ops)
         app.abrir(m)
 
     def _elegir_pago(self, capital, anos, padre):
         app = self.p.app
 
         def elegir(pago):
-            def f():
-                ok, frase = self.contratar(capital, anos, pago)
-                app.cerrar(m)
-                padre.refrescar(False)
-                app.decir(frase, True)
-            return f
-        ops = [Opcion(tr("Intereses {pago}: el {tasa} por ciento al año").format(pago=pago_txt(pg), tasa=tasa_txt(tasa(self.p, anos, pg))), elegir(pg), callado=True,
+            return lambda: (app.cerrar(m), self._confirmar(capital, anos, pago, padre))
+        ops = [Opcion(tr("Intereses {pago}: el {tasa} por ciento al año").format(pago=pago_txt(pg), tasa=tasa_txt(tasa(self.p, anos, pg, capital))), elegir(pg),
                       ayuda=tr("Un mes del juego es la doceava parte del año, unos dos días y medio; un trimestre, una estación. Cuanto más a menudo te pagan, un poco menos de interés."))
                for pg in ("mensual", "trimestral", "anual")]
         m = Menu(app, tr("¿Cada cuánto te pagan los intereses? {euros} a {anos}").format(euros=euros(capital), anos=anos_txt(anos)), ops)
+        app.abrir(m)
+
+    def _confirmar(self, capital, anos, pago, padre):
+        """Lo último antes de firmar: cuánto da al día frente a la cuenta y qué riesgo tiene."""
+        app = self.p.app
+
+        def firmar():
+            _, frase = self.contratar(capital, anos, pago)
+            app.cerrar(m)
+            padre.refrescar(False)
+            app.decir(frase, True)
+        cuenta = " ".join(t for t in (self.dara_txt(capital, anos, pago), self.p.sis.riesgo_banco.aviso_txt(int(anos) * dias_ano())) if t)
+        m = Menu(app, tr("{euros} a {anos}. {cuenta} ¿Firmas?").format(euros=euros(capital), anos=anos_txt(anos), cuenta=cuenta), [
+            Opcion(tr("Firmar el plazo fijo"), firmar, callado=True, ayuda=cuenta),
+            Opcion(tr("No firmar"), lambda: app.cerrar(m), ayuda=tr("El dinero se queda en tu cuenta."))])
         app.abrir(m)
 
 
@@ -354,10 +439,10 @@ def opciones(lista_p):
                     {"realistas": tr("realistas"), "generosos": tr("generosos"), "no": tr("no")},
                     tr("En el banco, dejar una parte del dinero de tu cuenta quieta de uno a cinco años del juego a cambio de más interés. El año del juego son las cuatro "
                        "estaciones; un trimestre, una estación, y un mes, la doceava parte del año. Los intereses llegan a tu cuenta cada mes, cada trimestre o al año, "
-                       "con una retención para Hacienda, y al vencer cobras el dinero o lo renuevas; romperlo antes de tiempo cuesta los intereses de unos meses. Con "
-                       "realistas, que es lo de serie, del {t1} por ciento al año a un año al {t2} a cinco, hasta {tope} entre todos tus plazos: compensa con mucho "
-                       "dinero, porque los primeros ahorros ya rinden más en la cuenta. Con generosos, la mitad más de interés y la mitad de penalización. Con no, el "
+                       "con una retención para Hacienda, y al vencer cobras el dinero o lo renuevas; romperlo antes de tiempo cuesta los intereses de unos meses. Da siempre más "
+                       "que ese mismo dinero en la cuenta, ya quitada la retención, y más cuanto más largo: con realistas, que es lo de serie, del {t1} por ciento más a un año al {t2} "
+                       "por ciento más a cinco, hasta {tope} entre todos tus plazos. Con generosos, la mitad más de ventaja y la mitad de penalización. Con no, el "
                        "banco no los ofrece y te devuelve los que tuvieras, sin penalización. El dinero sale de tu cuenta y vuelve a ella, así que no cuenta para el "
                        "tope diario de ingresos. En un servidor en línea no hay plazos fijos: el dinero del banco lo lleva el servidor.").format(
-                        t1=tasa_txt(AJ("tasa_base")), t2=tasa_txt(AJ("tasa_base") + (AJ.entero("anos_max") - AJ.entero("anos_min")) * AJ("tasa_por_ano")),
+                        t1=tasa_txt(AJ("prima_base")), t2=tasa_txt(AJ("prima_base") + (AJ.entero("anos_max") - AJ.entero("anos_min")) * AJ("prima_por_ano")),
                         tope=euros(AJ.entero("maximo_total"))))]

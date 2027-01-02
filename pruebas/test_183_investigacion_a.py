@@ -59,7 +59,7 @@ def test_los_datos_cargan_y_un_mod_suma_un_perfil(app, tmp_path, monkeypatch):
     d = mundo.cargar_datos(con_mods=False)
     assert d["accesibilidad"] and len(d["perfiles_ayudas"]) == 3
     assert A.velocidades() == [100, 90, 80, 70, 60] and A.tiempos_extra() == [100, 125, 150, 200, 300]
-    assert set(A.AJ.lista("minijuegos_solos")) == {"marinero", "laboratorio", "pulsos"}
+    assert set(A.AJ.lista("minijuegos_solos")) == {"marinero", "laboratorio", "pulsos", "tambor"}
     # sin el archivo, las ayudas valen lo de serie: solo el perfil equilibrado
     A.configurar({})
     assert [p["id"] for p in A.PERFILES] == ["equilibrado"] and A.perfil_actual(app.cfg)
@@ -184,6 +184,7 @@ def test_lo_que_has_cambiado_y_volver_a_la_de_serie(robot):
     app = robot.app
     app.cfg["confirmar_robo"] = "preguntar"                           # el conftest la quita para que la F no pregunte
     app.cfg["contrato_boda"] = "azar"                                 # y este, para que las bodas de las pruebas no lleven contrato al azar
+    app.cfg["viaje_gps"] = "preguntar"                                # y este, para que el GPS no pregunte al ir a otra localidad
     assert asistente.cambiadas(app) == []
     app.cfg["dificultad"] = "dificil"
     app.cfg["sonar"] = False

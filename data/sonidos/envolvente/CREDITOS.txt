@@ -29,3 +29,23 @@ megafono: megafono_3147.flac, «Megaphone, larsen #9», de Joseph SARDIN. Licenc
 nevera: nevera_puerta_1158.wav, «Fridge door», de Joseph SARDIN. Licencia CC0 (dominio público). https://bigsoundbank.com/fridge-door-s1158.html. Dura 1,10 segundos.
 plato_servido: plato_grande_1189.wav, «Large Plate, set on Table», de Joseph SARDIN. Licencia CC0 (dominio público). https://bigsoundbank.com/large-plate-set-on-table-s1189.html. Dura 0,46 segundos.
 timbre: timbre_casa_0159.wav, «Doorbell house #1», de Joseph SARDIN. Licencia CC0 (dominio público). https://bigsoundbank.com/doorbell-house-1-s0159.html. Dura 2,60 segundos.
+
+EL AMBIENTE DE DENTRO DE CADA SITIO, EL MISMO DEL PACK REALISTA
+amb_dentro_almacen: el sonido del juego en estéreo, hecho por síntesis, sin grabaciones.
+amb_dentro_animales: el sonido del juego en estéreo, hecho por síntesis, sin grabaciones.
+amb_dentro_armeria: el sonido del juego en estéreo, hecho por síntesis, sin grabaciones.
+amb_dentro_autobuses: el sonido del juego en estéreo y, debajo, charla_2968, de BigSoundBank.com y LaSonotheque.org. Licencia CC0 (dominio público). https://bigsoundbank.com; motor_camion_1442, de BigSoundBank.com y LaSonotheque.org. Licencia CC0 (dominio público). https://bigsoundbank.com
+amb_dentro_bar: el sonido del juego en estéreo y, debajo, charla_2968, de BigSoundBank.com y LaSonotheque.org. Licencia CC0 (dominio público). https://bigsoundbank.com
+amb_dentro_casa: el sonido del juego en estéreo y, debajo, nevera_motor_0034, de BigSoundBank.com, grabaciones CC0 bajadas para la versión 1.7.1. Licencia CC0 (dominio público). https://bigsoundbank.com
+amb_dentro_casino: el sonido del juego en estéreo y, debajo, charla_2968, de BigSoundBank.com y LaSonotheque.org. Licencia CC0 (dominio público). https://bigsoundbank.com
+amb_dentro_cine: el sonido del juego en estéreo y, debajo, charla_2968, de BigSoundBank.com y LaSonotheque.org. Licencia CC0 (dominio público). https://bigsoundbank.com
+amb_dentro_clinica: el sonido del juego en estéreo y, debajo, charla_2968, de BigSoundBank.com y LaSonotheque.org. Licencia CC0 (dominio público). https://bigsoundbank.com
+amb_dentro_comedor: el sonido del juego en estéreo y, debajo, charla_2968, de BigSoundBank.com y LaSonotheque.org. Licencia CC0 (dominio público). https://bigsoundbank.com; sarten_0144, de BigSoundBank.com, grabaciones CC0 bajadas para la versión 1.7.1. Licencia CC0 (dominio público). https://bigsoundbank.com
+amb_dentro_comisaria: el sonido del juego en estéreo y, debajo, charla_2968, de BigSoundBank.com y LaSonotheque.org. Licencia CC0 (dominio público). https://bigsoundbank.com
+amb_dentro_gimnasio: el sonido del juego en estéreo, hecho por síntesis, sin grabaciones.
+amb_dentro_hotel: el sonido del juego en estéreo y, debajo, charla_2968, de BigSoundBank.com y LaSonotheque.org. Licencia CC0 (dominio público). https://bigsoundbank.com; water_flowing, de 30 CC0 SFX loops. Licencia CC0 (dominio público). https://opengameart.org/content/30-cc0-sfx-loops
+amb_dentro_lonja: el sonido del juego en estéreo y, debajo, charla_2968, de BigSoundBank.com y LaSonotheque.org. Licencia CC0 (dominio público). https://bigsoundbank.com; water_flowing, de 30 CC0 SFX loops. Licencia CC0 (dominio público). https://opengameart.org/content/30-cc0-sfx-loops; nevera_motor_0034, de BigSoundBank.com, grabaciones CC0 bajadas para la versión 1.7.1. Licencia CC0 (dominio público). https://bigsoundbank.com
+amb_dentro_oficina: el sonido del juego en estéreo, hecho por síntesis, sin grabaciones.
+amb_dentro_terminal: el sonido del juego en estéreo y, debajo, charla_2968, de BigSoundBank.com y LaSonotheque.org. Licencia CC0 (dominio público). https://bigsoundbank.com; avion, de Freesound, grabaciones CC0 de gecop, Bidone, ccovi, 16HPanskaWillheimova_Sara, TRP, Fission9, swordofkings128, TicAshfield y freemaster2. Licencia CC0 (dominio público). https://freesound.org
+amb_dentro_tienda: el sonido del juego en estéreo y, debajo, charla_2968, de BigSoundBank.com y LaSonotheque.org. Licencia CC0 (dominio público). https://bigsoundbank.com; nevera_motor_0034, de BigSoundBank.com, grabaciones CC0 bajadas para la versión 1.7.1. Licencia CC0 (dominio público). https://bigsoundbank.com
+amb_dentro_tren: el sonido del juego en estéreo y, debajo, charla_2968, de BigSoundBank.com y LaSonotheque.org. Licencia CC0 (dominio público). https://bigsoundbank.com; tren, de Freesound, grabaciones CC0 de gecop, Bidone, ccovi, 16HPanskaWillheimova_Sara, TRP, Fission9, swordofkings128, TicAshfield y freemaster2. Licencia CC0 (dominio público). https://freesound.org

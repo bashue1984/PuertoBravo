@@ -11,7 +11,7 @@ from . import alivio_actividades as AA
 import math
 import random
 
-from . import banco_intereses, contenido, contratos, epocas, ficha_vehiculo, mundo as M, cruces, carretera, carretera_viaje, menus_contrabando, oficios_jugados
+from . import atracos, banco_intereses, contenido, contratos, epocas, ficha_vehiculo, mundo as M, cruces, carretera, carretera_viaje, menus_contrabando, oficios_jugados, piratas_datos
 from .extras import agua_de
 from .formato import euros
 from .caja_articulos import CajaArticulos
@@ -36,8 +36,8 @@ from . import menus_honrado as mh
 from . import mochila
 from . import vestuario, menus_industrias
 from . import guardar_escaso
-from . import contratos
 from . import navegacion_interiores, acceso_vehiculo
+from .rutas_localidades import permite, saltos_en_tren
 
 PELICULAS = [
     tr("«El último tranvía»: un drama lentísimo en el que no pasa nada, pero pasa muy bien."),
@@ -241,8 +241,10 @@ def cruzar_a_pie(p, l):
 
 def _destino_pasajeros(p, origen, dest):
     """Los billetes ordinarios no sirven para cambiar de época, ni siquiera desde un menú antiguo."""
+    medio = {"estacion": "autobus", "tren": "tren", "aeropuerto": "avion", "helipuerto": "helicoptero"}.get(dest.tipo)
     return (origen.mapa == p.mundo.id and dest.mapa != origen.mapa
-            and epocas.de_aqui(p, dest) and p.mapa_jugable(dest.mapa))
+            and epocas.de_aqui(p, dest) and p.mapa_jugable(dest.mapa)
+            and (not medio or permite(p, origen.mapa, dest.mapa, medio)))
 
 
 def estacion(p, l):
@@ -380,8 +382,8 @@ def tren(p, l):
     def precio(saltos):
         return p.precio("tren_base", 10) + p.precio("tren_salto", 12) * saltos
     ops = []
-    for e in sorted((x for x in p.lugares.values() if x.tipo == "tren" and _destino_pasajeros(p, l, x)), key=lambda x: (p.saltos_por_tierra(p.mundo.id, x.mapa) or 99, x.mapa)):
-        saltos = p.saltos_por_tierra(p.mundo.id, e.mapa)
+    for e in sorted((x for x in p.lugares.values() if x.tipo == "tren" and _destino_pasajeros(p, l, x)), key=lambda x: (saltos_en_tren(p, p.mundo.id, x.mapa) or 99, x.mapa)):
+        saltos = saltos_en_tren(p, p.mundo.id, e.mapa)
         if saltos:
             ops.append(Opcion(tr('Tren a {nombre}: {precio} euros').format(nombre=(p.mapas[e.mapa].nombre), precio=(precio(saltos))), ir(e, saltos),
                               ayuda=(tr("Es la localidad vecina. ") if saltos == 1 else tr('Está a {saltos} localidades de aquí. ').format(saltos=(saltos))) + p.desc_localidad(p.mapas[e.mapa])))
@@ -589,6 +591,10 @@ def muelle(p, l):
     if not p.mapa_jugable(dest.mapa):                            # una expansión que solo se juega sin conexión
         app.son("error")
         app.decir(f"{l.nombre}. " + p.aviso_sin_conexion(dest.mapa), True)
+        return
+    if l.get("refugio") and not p.sis.piratas.deja_atracar():    # la cala de los piratas: sin conocer a nadie, no (piratas.py)
+        app.son("error")
+        app.decir(f"{l.nombre}. " + piratas_datos.AJ.frase("frases_alto"), True)
         return
     cerrada = p.sis.mundo_abierto.cerrada(dest.mapa)            # el mundo que se abre poco a poco: sigues a bordo
     if cerrada:
@@ -833,8 +839,7 @@ def banco(p, l):
            Opcion(tr("Bolsa: comprar y vender acciones"), lambda: menus_extra.bolsa(p), ayuda=tr("Cinco empresas de la comarca. Los precios cambian cada medianoche.")),
            Opcion(tr("Atracar el banco"), lambda: atracar(), ayuda=tr("Necesitas un arma de fuego. Cinco vigilantes, un botín enorme y cuatro niveles de búsqueda. Una vez al día por banco."))]
     if j.banda and not p.en_servidor:
-        from .atracos import AYUDA_GOLPE, TEXTO_GOLPE
-        ops.append(Opcion(TEXTO_GOLPE, preparar_golpe, ayuda=AYUDA_GOLPE))
+        ops.append(Opcion(atracos.texto_golpe(p), preparar_golpe, ayuda=atracos.AYUDA_GOLPE))
     ops += p.sis.golpes_red.opciones_local(l, Opcion)        # en un servidor, el golpe grande con tu grupo o tu banda (golpes_red.py)
     if not p.en_servidor:
         ops.insert(13, Opcion(lambda: tr("Créditos, hipotecas y obligaciones. ") + mh.banco_txt(p), lambda: mh.menu_banco(p, l),
@@ -911,8 +916,9 @@ def pescaderia(p, l):
     from . import limpieza
     m = _menu(p, l, lambda: [Opcion(lambda: tr('Vender tu pesca: {len} capturas por {sum} euros').format(len=(len(j.pescado)), sum=(sum(x['valor'] for x in j.pescado))), vender,
                                     ayuda=tr("Vendes todo lo que has pescado de una vez y cobras al momento. Se pesca en barco, pulsando P, o desde un muelle.")),
-                             Opcion(lambda: tr("Tus capturas: ") + (", ".join(x["nombre"] for x in j.pescado) or "ninguna"),
-                                    ayuda=tr("Lo que has pescado y aún no has vendido. Desde tierra solo pican peces pequeños; los grandes están mar adentro."))]
+                             Opcion(lambda: tr("Tus capturas: ") + (", ".join(x["nombre"] for x in j.pescado) or tr("ninguna")), lambda: p.sis.capturas.menu_capturas(lambda: m.refrescar(False)),
+                                    ayuda=tr("Lo que has pescado y aún no has vendido. Intro dice cada pieza con lo que pesa y lo que vale, y abre tu libro de capturas. "
+                                             "Desde tierra solo pican peces pequeños; los grandes están mar adentro."))]
               + p.sis.pesca_mas.opciones_lonja(lambda: m.refrescar(False))      # la subasta y el vivero (pesca_mas.py, issue 144)
               + limpieza.opciones_lugar(p, l, lambda: m.refrescar(False)))      # el contenedor de la lonja y la limpieza del agua (issue 67)
 

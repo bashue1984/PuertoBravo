@@ -1,7 +1,8 @@
 """Esquema del editor para cómo es la gente (1.8.8, issue 213): data/datos/vida_cotidiana.json, sección «aspecto_gente»
-(números, palabras y frases con que se describe el aspecto de cada persona); juego/aspecto_gente.py."""
+(números, palabras y frases con que se describe el aspecto de cada persona), y «detalle_gente» (la ropa, la voz, las manos, el
+olor y la forma de andar del grado detallado); juego/aspecto_gente.py y juego/detalle_gente.py."""
 from juego.i18n import tr
-from juego import aspecto_gente
+from juego import aspecto_gente, detalle_gente
 
 
 def c(k, e, t="texto", ayuda="", **kw):
@@ -45,13 +46,28 @@ _LISTAS = {
 }
 
 
-def _campos():
-    campos = [c("id", tr("Identificador"), req=True, defecto="aspecto_gente", ayuda=tr("Déjalo así: solo se usa el primero."))]
-    for k, serie in aspecto_gente.AJ._n.items():
-        e, ayuda, minimo, maximo = _NUM[k]
+_NUM_DETALLE = {
+    "ropa_dias": (tr("Cada cuántos días se cambia de ropa"), "", 1, 365),
+    "mayor_desde": (tr("Edad desde la que la voz y el paso son de persona mayor"), "", 18, 120),
+}
+_LISTAS_DETALLE = {
+    "frases_detalle": (tr("Lo que se suma a la descripción de un adulto"), _G_FRA, tr("Huecos: {ropa}, {voz}, {manos}, {olor}, {andar}.")),
+    "ropa_h": (tr("Ropa de los hombres"), _G_PAL, tr("Va detrás de «lleva».")), "ropa_m": (tr("Ropa de las mujeres"), _G_PAL, tr("Va detrás de «lleva».")),
+    "ropa_frio": (tr("Ropa de invierno"), _G_PAL, tr("Va detrás de «lleva».")), "ropa_calor": (tr("Ropa de verano"), _G_PAL, tr("Va detrás de «lleva».")),
+    "ropa_epoca": (tr("Ropa de otra época"), _G_PAL, tr("En las localidades de otra época.")),
+    "voces": (tr("Voces"), _G_PAL, tr("Con su artículo: la voz grave.")), "voces_mayor": (tr("Voces de las personas mayores"), _G_PAL, tr("Con su artículo: la voz grave.")),
+    "manos": (tr("Manos"), _G_PAL, tr("Con su artículo: las manos finas.")), "olores": (tr("Olores"), _G_PAL, tr("Va detrás de «huele a».")),
+    "andares": (tr("Formas de andar"), _G_PAL, tr("Una frase entera sin el punto.")), "andares_mayor": (tr("Formas de andar de las personas mayores"), _G_PAL, tr("Una frase entera sin el punto.")),
+}
+
+
+def _campos(aj=aspecto_gente.AJ, numeros=_NUM, listas=_LISTAS, ident="aspecto_gente"):
+    campos = [c("id", tr("Identificador"), req=True, defecto=ident, ayuda=tr("Déjalo así: solo se usa el primero."))]
+    for k, serie in aj._n.items():
+        e, ayuda, minimo, maximo = numeros[k]
         campos.append(c(k, e, "entero", ayuda, minimo=minimo, maximo=maximo, grupo=_G_NUM, defecto=int(serie)))
-    for k in aspecto_gente.AJ._l:
-        e, grupo, huecos = _LISTAS[k]
+    for k in aj._l:
+        e, grupo, huecos = listas[k]
         campos.append(c(k, e, "textos", " ".join(x for x in (tr("Una por línea; se usa una al azar, siempre la misma para la misma persona."), huecos, _GEN) if x), grupo=grupo))
     return campos
 
@@ -60,8 +76,12 @@ ESQUEMAS = {
     "ajuste_aspecto_gente": {"titulo": tr("Cómo es la gente: números, palabras y frases"),
                              "resumen": lambda d: tr("Con algo que se les nota: {n} de cada cien").format(n=d.get("rasgo_pct", 60)),
                              "campos": _campos()},
+    "ajuste_detalle_gente": {"titulo": tr("Cómo es la gente con detalle: ropa, voz, manos, olor y forma de andar"),
+                             "resumen": lambda d: tr("Cambian de ropa cada {n} días").format(n=d.get("ropa_dias", 2)),
+                             "campos": _campos(detalle_gente.AJ, _NUM_DETALLE, _LISTAS_DETALLE, "detalle_gente")},
 }
-SECCIONES = [("aspecto_gente", tr("Cómo es la gente: números, palabras y frases"), "ajuste_aspecto_gente")]
+SECCIONES = [("aspecto_gente", tr("Cómo es la gente: números, palabras y frases"), "ajuste_aspecto_gente"),
+             ("detalle_gente", tr("Cómo es la gente con detalle: ropa, voz, manos, olor y forma de andar"), "ajuste_detalle_gente")]
 FISICO = c("fisico", tr("Cómo es, escrito a mano"), "largo",
            tr("Su aspecto para quien no ve: hombre o mujer, estatura, pelo, ojos, cara y lo que se le nota. La primera frase es la descripción breve. "
               "Vacío, el juego le da uno, siempre el mismo."))

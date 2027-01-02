@@ -754,7 +754,7 @@ def test_parar_al_atracador_de_un_suceso_disparando_tu_primero_tampoco(robot, da
     p.cfg["rebotes"] = False                                        # una bala que rebota y da a quien pasa sí es delito: aquí no se prueba eso
     p.cfg["sucesos"] = True
     p.t_evento = 0.0
-    p.cfg["sucesos_apagados"] = ["maletin", "banda"]                # desde la 1.7.6 los sucesos son datos: solo queda el atraco
+    p.cfg["sucesos_apagados"] = [s["id"] for s in p.datos["sucesos"] if s["id"] != "atraco"]
     assert not (p.mision or p.trabajo or p.guerra or p.j.estrellas or p.transicion)
     assert p.j.veh is None and p.mundo.tipo not in ("mar", "isla")
     assert not p.nar_bloquea()
@@ -1138,7 +1138,7 @@ def test_todos_los_embarcaderos_y_estaciones_dicen_que_hacer_a_pie_y_en_vehiculo
     """La misma vuelta que a las salidas, a lo que no es carretera: en cada embarcadero se zarpa a pie y se vuelve a
     atracar en su muelle; en cada estación se abre la taquilla a pie; y al volante, las dos dicen que hay que bajarse."""
     p = robot.nueva_partida()
-    embarcaderos = _conexiones(p, ("embarcadero",))
+    embarcaderos = [(m, l) for m, l in _conexiones(p, ("embarcadero",)) if not p.lug(l.get("a_lugar")).get("refugio")]      # en la cala de los piratas no atraca cualquiera: test_mar_abierto
     estaciones = [(m, l) for m in p.mapas.values() for l in m.lugares.values() if l.tipo == "estacion"]
     assert len(embarcaderos) >= 5 and len(estaciones) >= 6
     for m, l in embarcaderos:

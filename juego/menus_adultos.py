@@ -8,11 +8,10 @@ from .caja_articulos import CajaArticulos
 from . import produccion_catalogo as PC
 import random
 
-from . import acceso_propietarios, aspecto_gente
+from . import acceso_propietarios, aspecto_gente, atracos
 from . import encuentros, suenos, tiempo_juntos, mensajes_pareja
 from .adultos import FASES
 from .menus import Dialogo, Menu, Opcion
-from . import encuentros
 from . import noches
 from . import afinidad_nucleo, amistades, familia_cuidados, bodas_nucleo
 from . import sistemas
@@ -1201,8 +1200,7 @@ def proveedor(p, l):
                             ayuda=tr("Necesitas un arma de fuego en la mano. Tienen guardia, y a veces refuerzos que llegan en un vehículo. Si acabas con ellos te llevas la mercancía que te quepa y el dinero de la caja. "
                                   "Pero no se les olvida: ese proveedor deja de venderte unos días, o te sube los precios, o manda gente a por ti.")))
         if j.banda and not p.en_servidor:
-            from .atracos import AYUDA_GOLPE, TEXTO_GOLPE
-            lista.append(Opcion(TEXTO_GOLPE, lambda: golpes.preparar(p, l, lambda plan: p.asaltar_proveedor(l, plan), tr("el asalto")), ayuda=AYUDA_GOLPE))
+            lista.append(Opcion(atracos.texto_golpe(p), lambda: golpes.preparar(p, l, lambda plan: p.asaltar_proveedor(l, plan), tr("el asalto")), ayuda=atracos.AYUDA_GOLPE))
         lista.append(Opcion(tr('Mochila: {carga} de 100 unidades. En la calle, {reputacion_txt}').format(carga=(p.carga()), reputacion_txt=(p.reputacion_txt())),
                             ayuda=tr("Los precios cambian cada día y en cada localidad: compra donde esté barato y vende donde esté caro, o al menudeo en la calle, que se paga mejor pero es más arriesgado.")))
         lista.append(Opcion(tr("Volver"), lambda: app.cerrar()))

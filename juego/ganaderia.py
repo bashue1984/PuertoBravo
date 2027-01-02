@@ -969,8 +969,8 @@ class Ganaderia(Subsistema):
             return tr("No hay animales que curar.")
         if not self.hay_enfermos() and not st.brotes:
             return tr("Todos los animales están sanos.")
-        coste = AJ.entero("vet_precio")
-        if not self.p.pagar(coste):
+        coste = 0 if self.p.sis.oficios_oido.cura_propia() else AJ.entero("vet_precio")      # si eres veterinario, los curas tú
+        if coste and not self.p.pagar(coste):
             return ""
         medicados = self.enfermos()
         for r in st.rebano.values():
@@ -980,7 +980,7 @@ class Ganaderia(Subsistema):
         st.brotes = {}
         self.p.son("curar", vol=0.5)
         riesgo = self.p.sis.riesgos_campo.al_trabajar("manejo")         # sujetar al animal: una coz o una cornada
-        return " ".join(x for x in (AJ.frase("frases_curado", rng=AZAR, euros=euros(coste)), self._medicar(medicados), riesgo) if x)
+        return " ".join(x for x in (AJ.frase("frases_curado", rng=AZAR, euros=euros(coste)) if coste else tr("Revisas tú el ganado y curas lo que hay que curar. No te cuesta nada."), self._medicar(medicados), riesgo) if x)
 
     # ------------------------------------------------------------------ el remedio de hierbas de tu obrador
     def enfermos(self):
@@ -1204,7 +1204,7 @@ class Ganaderia(Subsistema):
                                              "raza y más adiestrado está, mejor. Un mismo perro no puede guardar el ganado y venir contigo a la vez: el de caza "
                                              "es el que llevas al lado.")))
             if self.total_animales():
-                lista.append(Opcion(tr("Llamar al veterinario: {euros}").format(euros=euros(AJ.entero("vet_precio"))), decir(self.curar),
+                lista.append(Opcion(tr("Curar tú a los animales, gratis") if self.p.sis.oficios_oido.cura_propia() else tr("Llamar al veterinario: {euros}").format(euros=euros(AJ.entero("vet_precio"))), decir(self.curar),
                                     ayuda=tr("Cura a los animales enfermos, corta los brotes y les sube la salud. Con la retirada de los medicamentos encendida, "
                                              "lo que dan los tratados se tira {leche} días y no se pueden llevar al matadero en {carne}.").format(
                                         leche=dias_juego(AJ("retirada_leche_dias")), carne=dias_juego(AJ("retirada_carne_dias")))))

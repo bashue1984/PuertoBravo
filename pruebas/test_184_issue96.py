@@ -187,6 +187,8 @@ def test_una_salida_entera_con_la_pareja(robot, monkeypatch):
     assert p.j.dinero == dinero - coste and h["carino"] > carino and r["afinidad"] > afinidad
     assert h["hoy"]["salida"] == p.dia and "ya habéis salido" in FV.motivo_salida(p, h)
     assert p.j.stats["salidas_familia"] == 1
+    hoy = p.sis.pareja_dia.dia()                                  # y tu pareja lo recuerda como tiempo contigo (pareja_dia.py)
+    assert hoy["hechos"]["hijos"]["dato"] == "Leo" and hoy["min"] >= 60
 
 
 def test_lo_que_pasa_por_el_camino(robot, monkeypatch):

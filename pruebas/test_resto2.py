@@ -213,6 +213,7 @@ def test_mejoras_de_armas(robot):
     j.dinero = 10000
     arm = p.lugares["armeria_centro"]
     p.teletransportar(arm.x, arm.y)
+    p.cfg["armas_categorias"] = False                      # todo seguido; por categorías, en test_armas_por_categorias.py
     menus_juego._armeria(p, arm)
     m = app.pila[-1]
     textos = [o.texto for o in m.opciones]

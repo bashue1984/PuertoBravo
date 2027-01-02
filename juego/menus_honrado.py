@@ -176,6 +176,7 @@ def menu_contrato(p):
                 falta = p.hon_puesto_falta(sig)
                 lista.append(Opcion(tr('Siguiente puesto: {nombre}, {int} euros de nómina').format(nombre=(sig['nombre']), int=(int(_n(sig, 'sueldo')))) + (tr('. Te falta {falta}').format(falta=(falta)) if falta else tr(". Cumples lo que pide")),
                                     ayuda=tr("El puesto al que subes con las evaluaciones buenas. Si pide un título o más prestigio, no asciendes hasta tenerlo.")))
+            lista += p.sis.vacaciones.opciones_contrato(lambda: m.refrescar(False))      # pedir vacaciones (vacaciones.py)
             lista += opciones_ir_a_trabajar(p, c)
         lista += sucesion_laboral.opciones_contrato(p)
         lista.append(Opcion(tr("Presentar la dimisión"), dimitir,
@@ -268,6 +269,8 @@ def opciones_ir_a_trabajar(p, c):
         ops.append(Opcion(tr("Ir a hacer un turno en un taller"), taller, ayuda=tr("Marca en el GPS el taller más cercano. Cada turno de mecánico cuenta para tu contrato.")))
     for cl in c.get("cuenta") or []:
         tipo, _, ident = cl.partition(":")
+        if tipo == "oido":                                       # los oficios de oído (oficios_oido.py): se trabaja en su sitio
+            ops += p.sis.oficios_oido.opciones_ir(ident)
         if tipo == "oficio":
             ops.append(Opcion(tr('Ir a hacer un turno de {nombre}').format(nombre=NOMBRE_TRABAJO.get(ident, ident)), oficio(ident),
                               ayuda=tr("Marca en el GPS dónde hay aparcado un vehículo de ese oficio. Tres servicios hacen un turno.")))
@@ -284,6 +287,9 @@ def cuenta_txt(p, c):
         if tipo == "museo":
             partes.append({"visita": tr("visitas guiadas"), "conservacion": tr("turnos de conservación"), "guardia": tr("guardias de noche"),
                            "tasacion": tr("tasaciones")}.get(ident, ident))
+            continue
+        if tipo == "oido":
+            partes.append(p.sis.oficios_oido.turno_txt(ident))
             continue
         if tipo == "taller":
             partes.append(tr("turnos de mecánico en un taller"))
@@ -317,7 +323,7 @@ def menu_empleos(p, l):
     def ops():
         lista = [Opcion(lambda: tr("Tu situación: ") + p.hon_contrato_txt(), lambda: menu_contrato(p),
                         ayuda=tr("Intro abre tu trabajo: el contrato que tienes, tu jefe, el siguiente puesto y la dimisión."))]
-        for c in p.hon_empleos():
+        for c in p.sis.oficios_oido.empleos_visibles(p.hon_empleos()):
             pu = c["puestos"][0]
             lista.append(Opcion(tr('{nombre}, en {empresa}: empiezas de {nombre2}, con {int} euros de nómina por periodo').format(nombre=(c['nombre']), empresa=(c['empresa']), nombre2=(pu['nombre']), int=(int(_n(pu, 'sueldo')))) + (tr(". Empleo de confianza") if c.get("confianza") else ""),
                                 (lambda c=c: ficha(c)), ayuda=c.get("desc")))
@@ -344,9 +350,10 @@ def menu_estudios(p, l):
     def ops():
         lista = [Opcion(lambda: estudios_txt(p), ayuda=tr("Los títulos que ya tienes son tuyos para siempre. Los que estás sacando se terminan sesión a sesión, una al día."))]
         lista += credito_estudios.opciones(p, lambda: m)
+        lista += p.sis.cursos_adultos.opciones_estudios() if l is None else []      # tus cursos del instituto (cursos_adultos.py)
         for t in p.datos.get("titulos", []):
             e = j.titulos.get(t["id"], {})
-            total = int(_n(t, "sesiones", 4))
+            total = p.sis.cursos.sesiones(t)
             if e.get("ok"):
                 estado = tr("ya lo tienes")
             else:

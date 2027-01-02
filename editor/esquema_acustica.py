@@ -60,11 +60,51 @@ ESQUEMAS = {
         c("sonido", tr("Sonido"), "ref", tr("Una capa suave que acompaña a cada paso, no otro paso."), ref="sonido", req=True)]},
 }
 
+ENTORNOS = [("", tr("Un local corriente")), ("nave", tr("Nave o sala grande"))]
+
+ESQUEMAS.update({
+    "ajuste_interiores": {"titulo": tr("Ambiente dentro de los sitios: volúmenes"),
+                          "resumen": lambda d: tr('Suave, {s} por ciento; fuerte, {f}').format(s=d.get("suave", 50), f=d.get("fuerte", 170)),
+                          "campos": [
+        c("id", tr("Identificador"), req=True, defecto="general", ayuda=tr("Déjalo en general: solo se usa el primero.")),
+        c("suave", tr("Volumen con suave, por ciento"), "entero", tr("Sobre el volumen que dice cada ambiente."), minimo=1, maximo=300, defecto=50),
+        c("normal", tr("Volumen con normal, por ciento"), "entero", minimo=1, maximo=300, defecto=100),
+        c("fuerte", tr("Volumen con fuerte, por ciento"), "entero", minimo=1, maximo=300, defecto=170),
+        c("vestibulos", tr("Tipos de sitio sin puerta con vestíbulo"), "textos",
+          tr("Uno por línea, como tren, estacion o aeropuerto: su ambiente suena mientras tienes su menú abierto. Los sitios al aire libre, como una parada, no van aquí."))]},
+    "ambiente_interior": {"titulo": tr("Ambiente de dentro de una clase de sitio"),
+                          "resumen": lambda d: tr('{id}: {sonido}, en {tipos}').format(id=d.get("id", "?"), sonido=d.get("sonido", "?"), tipos=", ".join(d.get("tipos") or d.get("senales") or d.get("lugares") or ["?"])),
+                          "campos": [
+        c("id", tr("Identificador"), req=True),
+        c("sonido", tr("Sonido"), "ref", tr("Un fondo en bucle. Los del juego empiezan por amb_dentro_."), ref="sonido", req=True),
+        c("volumen", tr("Volumen, por ciento"), "entero", tr("45 es lo corriente: acompaña sin tapar al lector."), minimo=0, maximo=200, defecto=45),
+        c("tipos", tr("Tipos de sitio que lo llevan"), "textos", _TIPOS),
+        c("senales", tr("Señales de la calle que lo llevan"), "textos",
+          tr("Uno por línea: el sonido que el sitio emite en la calle, como lugar_bar. Sirve para los negocios, que son todos del mismo tipo y por dentro no se parecen. Solo cuenta si su tipo no tiene ambiente.")),
+        c("lugares", tr("Lugares sueltos que lo llevan"), "refs", tr("Manda sobre el tipo y la señal."), ref="lugar"),
+        c("entorno", tr("Cómo retumba"), "opcion", tr("El eco de lo que suena dentro."), ops=ENTORNOS),
+        c("desde", tr("Desde qué año"), "entero", tr("Para las localidades de otra época: 1950, por ejemplo, y en una de 1929 no suena. Cero, en todas."), minimo=0, maximo=3000, defecto=0),
+        c("hasta", tr("Hasta qué año"), "entero", tr("Solo en las localidades de otra época, hasta ese año. Cero, sin tope."), minimo=0, maximo=3000, defecto=0)]},
+    "tren_calle": {"titulo": tr("El tren que pasa por la localidad"), "resumen": lambda d: tr('Se oye a {n} metros').format(n=d.get("alcance", 300)),
+                   "campos": [
+        c("id", tr("Identificador"), req=True, defecto="general", ayuda=tr("Déjalo en general: solo se usa el primero.")),
+        c("alcance", tr("Metros a los que se oye"), "entero", minimo=50, maximo=600, defecto=300),
+        c("cerca", tr("Metros a los que suena del todo"), "entero", tr("Más allá empieza a bajar con la distancia."), minimo=2, maximo=200, defecto=32),
+        c("volumen_marcha", tr("Volumen en marcha, por ciento"), "entero", minimo=0, maximo=200, defecto=100),
+        c("volumen_parado", tr("Volumen parado en la estación, por ciento"), "entero", minimo=0, maximo=200, defecto=80),
+        c("volumen_freno", tr("Volumen del freno al llegar, por ciento"), "entero", minimo=0, maximo=200, defecto=60),
+        c("frena", tr("Cuánto frena al llegar"), "decimal", tr("En metros por segundo cada segundo. Con menos, empieza a frenar desde más lejos."), minimo=0.2, maximo=10, defecto=1.8),
+        c("acelera", tr("Cuánto acelera al salir"), "decimal", tr("En metros por segundo cada segundo."), minimo=0.2, maximo=10, defecto=1.3)]},
+})
+
 SECCIONES = [
     ("ajustes_acustica", tr("Cómo suena el mundo: lluvia, locales y gente"), "ajuste_acustica"),
     ("grupos_sonido", tr("Grupos de la mezcla"), "grupo_sonido"),
     ("ecos_lugares", tr("Eco de los disparos en cada sitio"), "eco_lugar"),
     ("suelas_sonido", tr("Sonido de cada suela"), "suela_sonido"),
+    ("ambientes_interior", tr("Ambiente de dentro de cada clase de sitio"), "ambiente_interior"),
+    ("ajuste_ambientes_interior", tr("Ambiente dentro de los sitios: volúmenes"), "ajuste_interiores"),
+    ("tren_calle", tr("El tren que pasa por la localidad"), "tren_calle"),
 ]
 
 

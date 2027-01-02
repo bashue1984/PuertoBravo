@@ -1,6 +1,14 @@
 PUERTO BRAVO: GESETZ DES ASPHALTS
-Ein Audiospiel mit offener Welt, auf Deutsch, Spanisch, Englisch, Vietnamesisch, brasilianischem Portugiesisch, Russisch, Polnisch und vereinfachtem Chinesisch, und vollständig barrierefrei. Community-Version 1.8.10.18 auf Grundlage der offiziellen Version 1.8.10.
+Ein Audiospiel mit offener Welt, auf Deutsch, Spanisch, Englisch, Vietnamesisch, brasilianischem Portugiesisch, Russisch, Polnisch und vereinfachtem Chinesisch, und vollständig barrierefrei. Community-Version 1.8.11.1 auf Grundlage der offiziellen Version 1.8.11.
 Gespielt wird nach Gehör, mit der Tastatur oder mit einem Xbox- oder PlayStation-Controller.
+
+Gemeinschaftsversion 1.8.11.1 in Entwicklung
+
+Drücke L und wähle Bezirke. Mit Umschalt+Eingabe an einer Tür findest du weitere Eingänge. In Monteferro öffnet die Eingabetaste das gemeinsame Menü für Polizei, Gefängnis und Verwahrstelle.
+
+Unter Bewegung und Fahren kannst du Gekaufte Fahrzeuge ins Inventar aufnehmen einschalten. Für frühere Käufe drückst du I und wählst unter Fahrzeuge den ersten Eintrag Eigene Fahrzeuge ins Inventar aufnehmen. In Geschäften und mit der Tabulatortaste hörst du, welche Modelle du schon hast.
+
+Mit der Gruppeneinladung bei den Immobilien-Cheats kannst du auch Inhaber und Angestellte zum Essen einladen, Zeit mit ihnen verbringen und ihnen einen Platz in der Kerngang anbieten.
 
 1.8.10.18
 

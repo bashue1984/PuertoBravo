@@ -7,26 +7,27 @@ from . import banda_chofer, banda_negocios, banda_romance, banda_viva, alquilere
 from . import carretera, contrabando_pesado, parque_rampas, piloto_vehiculos, palmares, torre      # carreteras, tráileres y su contrabando, piloto en todo, parque de rampas, palmarés y la radio con la torre
 from . import llamar_encargado, banda_encargos, proteccion_vecinos      # llamar a tus encargados; los encargos de tu banda; lo que hacen los vecinos según lo que cobras
 from . import afluencia, dependiente, sucesos_volante      # cuánta gente entra en tus negocios y los eventos; la paciencia de tus clientes; pararse al volante ante un suceso
-from . import taller_restaurar      # el encargado vende los coches restaurados
+from . import taller_restaurar, fuego_vecino, temblores, tambor_grada, partido_parado      # el encargado vende los coches restaurados; el fuego que se extiende; los temblores
 from . import tratos_hampa, criptas, ring_calle      # el infiltrado en la comisaría, el abogado de la banda, el casino y los golpes a la policía; las criptas y el ring clandestino
 from . import coche_funebre, sepulturero, carpinteria_ataudes, funeraria_propia, funeraria_comun      # noqa: F401  el trabajo en la funeraria (issue 168)
 from . import mercado_precios       # el mercado de casas, negocios, armas y vehículos (issue 171)
-from . import alcaldia_red      # la alcaldía de un servidor en línea (issue 171)
+from . import alcaldia_red, asientos      # la alcaldía de un servidor en línea (issue 171) y los asientos del vehículo de otro
 from . import decisiones_pendientes, ingresos_juegos, menus_cocina
 from . import vehiculos_electricos
 from . import arsenal_red, golpes_red      # el armero, el taller de armas y los golpes grandes de las bandas en línea (issue 171)
 from . import accesibilidad, alcaldia, apagones, grada, prestigio_vivo, arsenal_banda, ascensos, asistente, avisos_juego, banco_intereses, banda_heridos, bano, cafeina, caos, constructor, defensa, desarme, desgaste, epocas, gestor_mods, golpes_oficios, habilidades_mas, inquilinos_trato, joyas_puestas, mascotas_mas, menus_actualizar, menus_charla, menus_registro, menus_trucos, mercado_vivo, mision_al_entrar, mundo_abierto, musica, negocios_vida, ninera, nochevieja, novatos, pareja_se_entera, policia_golpes, portatil, ropa_hijos, sedes_banda, seguridad_privada, suplantacion, taller_modelos, venta_casa, ventanillas, votar, vozgen      # las opciones de la 1.8.5
 from . import academia_policia, agente_servicio, clasificaciones, menus_contenido, patrulla_ordenes, patrulla_operacion, policia_dureza, policia_equipo, policia_pruebas, reserva_policia
-from . import ambiente_barrios, opciones_campo, opciones_mas, opciones_municipales, opciones_vida      # opciones_mas: lo que se suma a cualquier sección. El campo, la caza y la pesca: su sección, con las opciones de cada mecánica del campo
+from . import ambiente_barrios, ambiente_interiores, disparos_estereo, opciones_campo, opciones_mas, opciones_municipales, opciones_vida      # opciones_mas: lo que se suma a cualquier sección. El campo, la caza y la pesca: su sección, con las opciones de cada mecánica del campo
 from . import menus_partidas, opciones_propias      # las ranuras, guardar, exportar e importar; las opciones de juego propias de cada partida
+from . import opciones_idioma      # el idioma del juego, lo primero
 from . import opciones_serie as serie      # si cada opción es nueva, está cambiada o de serie
 from . import patrimonio, apoyos_movilidad, edad_velocidad, emisoras_locales
 from . import suenos_noche, tiempo_real, voluntad      # los sueños al dormir, el tiempo real y las sustancias que quitan la voluntad
 from . import marli      # Marli, la curandera de Fuentefría, y su historia
 from . import vida_honrada      # la Oficina de Empleo, las licitaciones, lo que se oye trabajando y el puesto del mercado
-from . import vida_civica, estilos, gestion_locales, casino_juegos, naturaleza, casa_encargo, descarga_obra, coaliciones, asociacion_bandas, banda_ajena_menus, sucesos_entorno      # los rescates graves, los juicios orales y el informante del periódico; los estilos de juego
+from . import vida_civica, estilos, cocina_negocios, encargos_comida, gestion_locales, casino_juegos, naturaleza, casa_encargo, descarga_obra, coaliciones, asociacion_bandas, banda_ajena_menus, sucesos_entorno      # los rescates graves, los juicios orales y el informante del periódico; los estilos de juego
 from . import adicciones_pareja, agresion_social, amistades, conocidos_mas, menus_capo, menus_familia, padrinos, pareja_altibajos, pareja_banda, pareja_complice      # las relaciones que se tuercen o se estrechan (foro)
-from . import aspecto_gente, peinado, plazos_fijos, ropa_usada      # cómo es la gente (issue 213); peinarse y la ropa gastada; los plazos fijos del banco (issue 258)
+from . import aspecto_gente, peinado, plazos_fijos, riesgo_banco, ropa_usada      # cómo es la gente (issue 213); peinarse y la ropa gastada; los plazos fijos del banco (issue 258)
 from . import vehiculos_calle    # el atropello con escena (PR 226)
 from . import radio_propia, taxi_alquilado, voz_canales      # Mi música como emisora y las noticias a pie; el taxi alquilado; la radio de la policía y el GPS con su voz
 from . import casa_hijos      # la casa que les das a tus hijos mayores
@@ -123,7 +124,7 @@ def opciones(app, abrir=True, construir=False):
             app.mez.sonar("respiracion_agitada", cat="interfaz", vol={"baja": 0.4, "alta": 1.0}.get(v, 0.7))
 
     def lista_c(clave, nombre, ayuda_=None, depende=None):
-        propios = {"apagado": tr("apagado, todo como en versiones anteriores"), "suave": tr("suave, se nota sin agobiar"), "normal": tr("normal"), "exigente": tr("exigente, todo pesa más")}
+        propios = {"apagado": tr("apagado, casi nada cambia"), "suave": tr("suave, se nota sin agobiar"), "normal": tr("normal"), "exigente": tr("exigente, todo pesa más")}
 
         def aj(d):
             ops = OPCIONES[clave]
@@ -186,7 +187,7 @@ def opciones(app, abrir=True, construir=False):
                                "Cámbialo con las flechas izquierda y derecha.")), "voces_idioma", tr("Idioma de las voces grabadas"), depende)
 
     def seccion(titulo, ops, ayuda_=None, por_temas=False):
-        ops = ops + opciones_mas.extra(titulo, si_no, lista_p, D)
+        ops = opciones_mas.ordenar(ops + opciones_mas.extra(titulo, si_no, lista_p, D))
         if por_temas:
             ops = [opciones_vida.indice(app, reg, ops)] + ops
         reg.seccion(titulo, ops)
@@ -207,20 +208,6 @@ def opciones(app, abrir=True, construir=False):
     def mando():
         menus_extra.opciones_mando(app)
 
-
-    def idioma_txt():
-        if cfg["idioma"] == "auto":                       # cada idioma, en el tuyo y en el suyo: «vietnamita (Tiếng Việt)»
-            t = tr('Idioma: automático, el de tu sistema ({nombre})').format(nombre=i18n.idioma_en(i18n.elegir("auto")))
-        else:
-            t = tr('Idioma: {nombre}').format(nombre=i18n.nombre_en(cfg["idioma"]))
-        return t + (tr(". Se aplica al volver a abrir el juego") if i18n.elegir(cfg["idioma"]) != i18n.actual() else "")
-
-    def cambiar_idioma(d):
-        ops = ["auto"] + list(i18n.disponibles())
-        actual = cfg["idioma"] if cfg["idioma"] in ops else "auto"
-        cfg["idioma"] = ops[(ops.index(actual) + d) % len(ops)]
-        cfg.guardar()
-
     SAPI = D("voz_sapi", cuando=lambda c: c["voz_sapi"] or bool(getattr(getattr(app, "voz", None), "sapi", False)))     # o sin lector de pantalla
     ENVOLVENTE = D("motor_sonido", "sonido_mono", cuando=lambda c: c["motor_sonido"] == "envolvente" and not c["sonido_mono"])
     CLASICO = D("motor_sonido", "sonido_mono", cuando=lambda c: c["motor_sonido"] != "envolvente" or c["sonido_mono"])
@@ -234,10 +221,7 @@ def opciones(app, abrir=True, construir=False):
     mundo = {o.clave: o for o in mundo_vida.opciones(si_no)}
     desgaste_armas, averias_locales = desgaste.opciones(lista_p, si_no)
     secciones = [
-        Opcion(idioma_txt, ajuste=cambiar_idioma,
-               ayuda=tr("Cámbialo con las flechas izquierda y derecha. Automático usa el idioma de tu sistema: si es español, el juego va en español; "
-                        "si no, en ese idioma si está instalado, y si no, en inglés. El cambio se aplica al volver a abrir el juego. "
-                        "Los idiomas nuevos se instalan desde Opciones, Actualizaciones, Componentes, o copiando su carpeta en data, idiomas.")),
+        opciones_idioma.opcion(app),      # el idioma, que pregunta antes de cambiar
         buscar_op,
         si_no("opciones_todas", tr("Mostrar también las opciones que ahora no tienen efecto"),
               tr("Muchas opciones solo tienen efecto según cómo tengas otra: la respiración al cansarte, si te cansas al correr; la guía del policía, si puedes trabajar de policía; "
@@ -296,10 +280,12 @@ def opciones(app, abrir=True, construir=False):
             vol("vol_maestro", tr("Volumen general"), tr("Sube o baja a la vez todo el sonido del juego, de diez en diez. La voz de tu lector de pantalla no cambia. Al cambiarlo suena una muestra. Cámbialo con las flechas izquierda y derecha.")),
             vol("vol_efectos", tr("Volumen de efectos"), tr("Los sonidos de lo que pasa a tu alrededor: motores, pasos, disparos, puertas y golpes. Al cambiarlo suena una muestra. Cámbialo con las flechas izquierda y derecha.")),
             vol("vol_ambiente", tr("Volumen del ambiente"), tr("El fondo de cada sitio: la ciudad, el mar, los pájaros, la lluvia, los truenos y las campanas. Al cambiarlo suena una muestra. Cámbialo con las flechas izquierda y derecha.")),
+            *ambiente_interiores.opciones(lista_p),      # lo que suena dentro de cada sitio
+            *disparos_estereo.opciones(app, lista_p),
             *ambiente_barrios.opciones(vol, lista_p),      # el fondo de la localidad y el paso de un barrio a otro
-            vol("vol_vehiculos", tr("Volumen de vehículos")),
-            vol("vol_combate", tr("Volumen de combate")),
-            vol("vol_dialogo", tr("Volumen de diálogo grabado")),
+            vol("vol_vehiculos", tr("Volumen de vehículos"), tr("Los motores, el claxon, las ruedas y los choques, del tuyo y de los demás. Al cambiarlo suena un claxon de muestra. Cámbialo con las flechas izquierda y derecha.")),
+            vol("vol_combate", tr("Volumen de combate"), tr("Los disparos, los golpes y las explosiones. Al cambiarlo suena un disparo de muestra. Cámbialo con las flechas izquierda y derecha.")),
+            vol("vol_dialogo", tr("Volumen de diálogo grabado"), tr("Las voces grabadas de las escenas y de la gente. No cambia la voz de tu lector de pantalla. Al cambiarlo suena una voz de muestra. Cámbialo con las flechas izquierda y derecha.")),
             vol("vol_interfaz", tr("Volumen de avisos y balizas"), tr("Los sonidos de los menús, del dinero, de los mensajes y de las misiones, y las balizas. Al cambiarlo suena una muestra. Cámbialo con las flechas izquierda y derecha.")),
             vol("vol_senales", tr("Volumen de las señales de ayuda"), tr("Baliza del GPS, radar, tono de puntería, sensor de proximidad, semáforos y el sonido propio de cada lugar. "
                 "Se aplica además del volumen de su grupo: bájalo si las señales te tapan lo demás, o baja lo demás y deja este al máximo. Cámbialo con las flechas izquierda y derecha.")),
@@ -309,7 +295,7 @@ def opciones(app, abrir=True, construir=False):
                     tr("Para que todas las canciones de la radio, de Mi música y de la música de ambiente suenen igual de fuertes. Con suave, cada canción se lleva al mismo volumen "
                        "tal como se oye, y los golpes más fuertes se redondean en vez de bajar la canción entera. Con normal, que es lo de serie, además se acercan un poco los "
                        "pasajes flojos y los fuertes de una misma canción. Con fuerte, se acercan mucho: todo suena casi al mismo volumen, como en una radio de coche. "
-                       "Con no, como antes de esta versión: solo se iguala el nivel medio, y una canción con golpes muy fuertes puede quedar más baja. "
+                       "Con no, como antes: solo se iguala el nivel medio, y una canción con golpes muy fuertes puede quedar más baja. "
                        "Se aplica desde la canción siguiente. No cambia los archivos de tu música."),
                     muestra=lambda: musica.poner_igualar(cfg["musica_igualar"])),
             si_no("musica_ambiente", tr("Música de ambiente"), tr("Música de fondo que cambia con la situación. Se calla sola cuando pones la radio en un vehículo y vuelve cuando la apagas o te bajas.")),
@@ -457,7 +443,7 @@ def opciones(app, abrir=True, construir=False):
                   tr("Con sí, que es lo de serie, cuando caminas solo con la U hasta el destino del GPS, antes de cruzar una calzada o una vía te paras en la acera "
                   "a que pase el coche o el tren que viene, y sigues cuando no hay peligro. Nunca te para encima de una vía ni en medio de la calzada: si ya estás en ella, terminas de cruzar. "
                   "Si te busca la policía, no se para nunca. Con no, sigues andando sin esperar, y tienes que estar atent[o|a] tú al tráfico.")),
-            lista("conduccion", tr("Conducción"), tr("También se cambia durante el juego con F2.")),
+            lista("conduccion", tr("Conducción"), tr("Con asistida, que es lo de serie, el coche sigue el carril solo y tú aceleras, frenas y eliges por dónde girar. Con libre, llevas tú el volante y te guías por el sonido para no salirte del carril. También se cambia durante el juego con F2.")),
             conduccion_cardinal.opcion(lista_p),
             *movimiento_modos.opciones(lista_p),
             si_no("frenada_auto", tr("Frenada automática ante el tráfico"), tr("En conducción asistida, el coche frena solo para no chocar con el vehículo de delante. Mantén A para adelantarlo."), depende=ASISTIDA),
@@ -501,7 +487,7 @@ def opciones(app, abrir=True, construir=False):
                   tr("Con sí, que es lo de serie, cuando alguien sube o baja de tu vehículo se oye su puerta, desde su asiento y un momento después de la tuya, uno detrás de otro: los de tu banda, "
                      "tus guardaespaldas, tu perro, el chófer cuando se baja y te deja el coche, los clientes del taxi, los heridos de la ambulancia, los viajeros del autobús, "
                      "y tus amigos o los jugadores que suben contigo en línea. En una moto, una bici o un quad no hay puerta: suena el subir y el bajar. "
-                     "Con no, solo suenan tu puerta y la de quien te acompaña de la vida social, como antes.")),
+                     "Con no, solo suenan tu puerta y la de quien te acompaña de la vida social, como antes.")), *asientos.opciones(lista_p),
             si_no("combustible", tr("Combustible: los vehículos gastan y hay que repostar"),
                   tr("Cada coche, moto o camión tiene su depósito y gasta al rodar, más cuanto más deprisa. Avisa al entrar en reserva; con el depósito vacío, el motor se para. "
                   "Se reposta en las gasolineras sin bajarte del vehículo, con un bidón comprado en ellas o llamando a la asistencia en carretera desde el móvil, en Servicios. "
@@ -587,8 +573,8 @@ def opciones(app, abrir=True, construir=False):
                        "Los coches del tráfico atascados dan media vuelta, y los que están lejos se van. Con sí, que es lo de serie, a los {n} segundos parado; "
                        "enseguida, a los {r}; con paciencia, a los {pa}. Con no, se espera como antes: el tráfico atascado solo se va pasado un buen rato. "
                        "Los segundos se cambian en el editor de mods.").format(n=VCA.AJ.entero("atasco_normal"), r=VCA.AJ.entero("atasco_rapido"), pa=VCA.AJ.entero("atasco_paciente"))),
-            si_no("motos_calle", tr("Las motos nuevas también por la calle"),
-                  tr("Con sí, que es lo de serie, las motos que llegan en la 1.8.3 (la deportiva Rayo Negro, la custom Bisonte, la trail Lince, el ciclomotor Hormiga de reparto y la eléctrica Voltio) "
+            si_no("motos_calle", tr("Más modelos de moto por la calle"),
+                  tr("Con sí, que es lo de serie, cinco modelos más de moto (la deportiva Rayo Negro, la custom Bisonte, la trail Lince, el ciclomotor Hormiga de reparto y la eléctrica Voltio) "
                      "circulan en el tráfico y aparecen aparcadas por los barrios. Con no, solo se compran en las tiendas de motos y no salen por la calle.")),
             lista_p("caidas_moto", tr("Caerse de la moto al chocar"),
                     {"normal": tr("normal"), "leve": tr("leve, menos daño y sin lesiones"), "realista": tr("realista, más daño y más lesiones"), "sin": tr("sin caída, como en un coche")},
@@ -597,6 +583,8 @@ def opciones(app, abrir=True, construir=False):
                        "Con el casco, que se compra en las tiendas de motos y te pones solo al subir, el golpe hace mucho menos daño. Pasa igual si conduce el piloto del GPS. "
                        "Con leve hace falta ir más rápido para caerte, el golpe duele la mitad y no te lesionas; con realista basta con menos velocidad, duele más y te lesionas más a menudo. "
                        "Con sin caída, un choque en moto es como en un coche, como antes.")),
+            lista_p("choques", tr("Choques entre vehículos"), {"normal": tr("normal"), "realista": tr("realista, según lo que pesa cada uno"), "suave": tr("suave, a ti te duele la mitad")},
+                    tr("Con normal, que es lo de serie, al chocar con otro vehículo el tuyo se lleva menos daño que el otro, pesen lo que pesen. Con realista, el golpe se reparte según lo que pesa cada uno: en un camión contra un coche, el coche se lleva casi todo y tú apenas lo notas; en un coche contra un camión, te llevas más que antes, y camión contra camión, lo de siempre. Además, si le das a una moto o una bici a cierta velocidad, quien la lleva sale por los aires y queda en el suelo, como en un atropello, porque lo es; si sobrevive, a veces te denuncia. También cuentan el tranvía y el tren: estrellarte contra el tranvía hace daño de verdad, a ti y a tu vehículo, y el tren destroza un coche o una moto, deja muy tocado un camión y a ti te da un buen golpe; en moto o en bici, te arrolla. Con suave, tu vehículo y tú os lleváis la mitad del daño, y nadie se cae de la moto. Con cualquiera, una bici destrozada no arde: queda hecha chatarra. Los números se cambian en el editor de mods.")),
             si_no("astillero", tr("El astillero: mejoras para tu barco"),
                   tr("Con sí, que es lo de serie, en las náuticas de Puerto Bravo, San Lucero y Cala Brava hay astillero: a tu barco, amarrado en esa localidad, le montas casco "
                   "reforzado (aguanta más golpes), motor (más velocidad y aceleración), hélice (acelera mucho mejor), depósito mayor, sonar (pescando desde tu barco, pican antes "
@@ -632,7 +620,7 @@ def opciones(app, abrir=True, construir=False):
         seccion(tr("Orientación y avisos"), [
             *novatos.opciones(lista_p, si_no),      # preguntar antes de robar y pregúntale al juego (1.8.5, foro 1023)
             *avisos_juego.opciones(lista_p, si_no),      # a tiro, el sonido antes que la voz, el parte de la noche y los retos (1.8.5)
-            lista("direcciones", tr("Formato de las direcciones"), tr("Cómo se dicen las direcciones del radar y del GPS.")),
+            lista("direcciones", tr("Formato de las direcciones"), tr("Cómo se dicen las direcciones del radar y del GPS. Con puntos cardinales, que es lo de serie, norte, sur, este y oeste, mires hacia donde mires. Con horas del reloj, según hacia dónde miras: a las doce es delante y a las tres, a tu derecha. Con delante, derecha, detrás, izquierda, lo mismo con esas palabras.")),
             si_no("gps_voz", tr("Indicaciones habladas del GPS"),
                   tr("Con sí, mientras sigues un destino marcado en el GPS, el juego te dice cuándo y hacia dónde girar. Con no, no dice nada por el camino y solo te guía la baliza, si la tienes activada.")),
             si_no("baliza", tr("Baliza sonora del GPS"), tr("Un toque que suena desde la dirección que tienes que seguir. Al activarla se oye una muestra."),
@@ -718,7 +706,7 @@ def opciones(app, abrir=True, construir=False):
                   "La partida empieza en lunes, y los locales que cierran algún día, con los horarios activados, cierran según el día de la semana.")),
         ], tr("GPS, baliza, anuncios y sonidos de orientación.")),
         seccion(tr("Combate y dificultad"), [
-            lista("dificultad", tr("Dificultad"), tr("Cambia el daño que recibes.")),
+            lista("dificultad", tr("Dificultad"), tr("Cambia el daño que recibes. Con normal, que es lo de serie, el de siempre; con fácil, algo más de la mitad, tu vehículo aguanta más los golpes y, cuando te buscan mucho, viene una patrulla menos; con difícil, casi la mitad más.")),
             lista("punteria", tr("Ayuda de puntería"),
                   tr("Completa: al disparar se apunta sola al enemigo más cercano que esté a tu alcance. Manual: tienes que estar encarado hacia el enemigo para darle. "
                      "A mano, para quien quiera reto: sin fijado; con un arma de fuego en la mano y a pie, la A y la D, o la palanca derecha a los lados, giran la mira poco a poco, "
@@ -751,10 +739,10 @@ def opciones(app, abrir=True, construir=False):
             lista_p("aliados_policia", tr("Tus aliados y la policía"),
                     {"defensa": tr("solo se defienden si la policía os dispara"), "nunca": tr("nunca disparan a la policía si no se lo ordenas"),
                      "siempre": tr("disparan a la policía como a cualquier enemigo, como antes")},
-                    tr("Cámbialo con las flechas. Qué hacen tu banda y tus guardaespaldas cuando te busca la policía. Con «solo se defienden», que es lo de serie, no disparan a los agentes "
+                    tr("Qué hacen tu banda y tus guardaespaldas cuando te busca la policía. Con «solo se defienden», que es lo de serie, no disparan a los agentes "
                        "salvo que la policía os esté disparando, y la búsqueda que te cae es solo una parte. Con «nunca», no lo hacen por su cuenta. Con «siempre», disparan a cualquier "
                        "agente que te busque y la búsqueda te cae entera. En cualquier caso, si en el vehículo les ordenas con Mayúsculas J que disparen también a la policía, lo hacen, "
-                       "y te cuenta como si lo hicieras tú. Cada vez que disparan a un agente, el juego lo dice.")),
+                       "y te cuenta como si lo hicieras tú. Cada vez que disparan a un agente, el juego lo dice. Cámbialo con las flechas izquierda y derecha.")),
             lista("escolta_misiones", tr("Las misiones se ajustan a tu escolta"),
                   tr("Con toda tu banda y dos guardaespaldas, las misiones se hacían solas. Con esta opción, cuando llegas a una misión con gente a tu lado, te esperan algunos enemigos más, "
                   "que aguantan más y apuntan mejor, según cuántos lleves. El primero de los tuyos no cuenta, y hay un tope para que ninguna misión se vuelva imposible. "
@@ -843,7 +831,7 @@ def opciones(app, abrir=True, construir=False):
                   "costillas rotas o una herida que sangra hasta que la taponas con un botiquín. Todo se cura solo con los días, o en un hospital pagando. La tecla V dice lo que tienes. "
                   "Con no, un atropello solo quita algo de salud, como antes. Los números, las clases de vehículo y las lesiones están en los datos y en el editor de mods. "
                   "En las partidas locales los NPC también sufren impactos, lesiones y hemorragias según la masa y la velocidad reales. Tus protecciones personales no se extienden a todos los peatones.")),
-            *vehiculos_calle.opciones(si_no),                     # el atropello con escena (PR 226)
+            *vehiculos_calle.opciones(si_no), *fuego_vecino.opciones(lista_p),      # el atropello con escena; el fuego que se extiende
             si_no("coches_obstaculo", tr("A pie, los vehículos parados no se atraviesan"),
                   tr("Con sí, que es lo de serie, un coche aparcado o parado es un obstáculo, como una pared: si andas contra él suena el golpe contra la chapa y no pasas; rodéalo. "
                   "Antes de llegar suena un aviso corto desde el coche, y el escáner, con W, A, S y D, también lo avisa. Los que circulan te atropellan, como siempre. Caminando solo, con la U, el personaje los rodea por su cuenta. "
@@ -867,9 +855,9 @@ def opciones(app, abrir=True, construir=False):
                   tr("Con uno o dos niveles de búsqueda y dinero suficiente, cuando un agente te coge puedes pagar la multa en el acto, intentar sobornarle o dejarte detener. Con no, te detienen siempre, como antes."), depende=CON_POLICIA),
             lista_p("busqueda_laboratorio", tr("Si arde un laboratorio tuyo sin ti"),
                     {"relacionan": tr("te buscan solo si te relacionan con él"), "nunca": tr("nunca te buscan por eso"), "siempre": tr("te buscan siempre, como antes")},
-                    tr("Cámbialo con las flechas. Cuando uno de los tuyos cocina en un laboratorio y se le quema estando tú en otra parte, el juego cuenta lo que ha pasado y que la policía investiga. "
+                    tr("Cuando uno de los tuyos cocina en un laboratorio y se le quema estando tú en otra parte, el juego cuenta lo que ha pasado y que la policía investiga. "
                        "Con «si te relacionan», que es lo de serie, la búsqueda solo te cae a veces, más si el cocinero no te es leal. Con «nunca», no te cae. Con «siempre», te cae siempre, como antes. "
-                       "Si estás allí mismo, te pueden ver como en cualquier delito.")),
+                       "Si estás allí mismo, te pueden ver como en cualquier delito. Cámbialo con las flechas izquierda y derecha.")),
             si_no("controles_pinchos", tr("Controles de carretera y bandas de pinchos"),
                   tr("Con sí, que es lo de serie, cuando te buscan mucho y vas en un vehículo la policía se adelanta mirando hacia dónde vas: corta la calle por delante con patrullas cruzadas, "
                   "y lo avisa el juego con los metros y el nombre de la calle; el control suena desde donde está. Puedes desviarte antes de llegar o romperlo a toda velocidad, "
@@ -982,7 +970,7 @@ def opciones(app, abrir=True, construir=False):
             *reserva_policia.opciones(si_no),      # en un encargo especial, la comisaría te cubre (1.8.6, foro 1145)
             si_no("caza_pistas", tr("Cazarrecompensas: pistas de los vecinos y rastro"),
                   tr("Con sí, que es lo de serie, cuando buscas a alguien del tablón de recompensas, mientras recorres la zona que marca el GPS los vecinos te dan pistas cada poco y la zona se estrecha "
-                  "hasta dar con él; y cerca de su escondite oyes su rastro y te avisan. Con no, tienes que buscarle por la zona tú solo, y preguntar a la gente con la J. Vale también en un servidor en línea.")),
+                  "hasta dar con él; y cerca de su escondite oyes su rastro y te avisan. Con no, tienes que buscarle por la zona sin ayuda, y preguntar a la gente con la J. Vale también en un servidor en línea.")),
             si_no("guerra_calle", tr("Modo: guerra de barrios en la calle"),
                   tr("Con no, que es lo de siempre, los barrios se conquistan y se defienden desde el móvil, en Territorios. Con sí, cada barrio de las ciudades es de una banda y los suyos andan por sus calles. "
                   "Un barrio se conquista yendo allí: al tumbar a dos de los suyos, o plantándoles cara desde el móvil cuando ya estás dentro, la banda viene a por ti en tres oleadas. Tu propia banda acude a ayudarte. "
@@ -1035,7 +1023,7 @@ def opciones(app, abrir=True, construir=False):
                        "proteger la casa, mandar a tu familia fuera unos días, hablar con ellos o pedir una tregua, adelantarte asaltando su escondite o denunciar. Si no lo "
                        "paras, se llevan a alguien y te llaman, con su voz por la línea: piden un rescate con un plazo en horas. Puedes pagar en mano, de noche, en el sitio que "
                        "te digan y con el dinero encima; negociar una vez; rescatarle en una misión, encontrándole por su voz y desatándole con Intro; o llamar a la policía. "
-                       "Si se acaba el plazo, le sueltan asustado pero sin daño, y tu pareja puede dejarte. Nunca hay nada violento ni morboso. Con normal, que es lo de "
+                       "Si se acaba el plazo, le sueltan con el susto, pero sin daño, y tu pareja puede dejarte. Nunca hay nada violento ni morboso. Con normal, que es lo de "
                        "serie, pasa si das motivos; con a menudo, más; con pocas veces, menos; con nunca, no pasa. Necesita relaciones: el contenido para adultos o la vida "
                        "sentimental apta para todos. Nunca en New Calder, durante una misión o en la cárcel. En un servidor en línea no pasa."), depende=SENTIMENTAL),
             si_no("secuestro_hijos", tr("Tu familia en peligro: también tus hijos"),
@@ -1142,26 +1130,27 @@ def opciones(app, abrir=True, construir=False):
             *apoyos_movilidad.opciones(si_no),
             *emisoras_locales.opciones(si_no),
             lista_c("consecuencias", tr("Nivel de consecuencias"),
-                    tr('Cuánto pesa en el mundo cómo te ven los vecinos y la calle. Apagado: todo como en versiones anteriores; el prestigio solo cuenta en la paga, el banco y la policía. Suave, que es lo de serie: en las tiendas te rebajan si te aprecian, hasta un {entero} por ciento, y te fían; donde te evitan te cobran algo más; los vecinos a veces encubren una falta pequeña; un negocio atendido rinde más y uno abandonado, algo menos; sin fama ni escolta, alguna banda puede pedir dinero a tu negocio; y si llevas doble vida, lo que se va sabiendo puede acabar en el periódico. Normal: lo mismo con toda su fuerza, y con mala fama o antecedentes la policía te para de vez en cuando. Exigente: todo pesa la mitad más y, donde te evitan, hay comercios que no te atienden. Lo que eliges tú, como un contrato fijo, un título, un crédito o mejorar un negocio, está siempre, con cualquier nivel. En un servidor en línea no cuenta.').format(entero=(HON.entero('rebaja_ejemplar')))),
+                    tr('Cuánto pesa en el mundo cómo te ven los vecinos y la calle. Apagado, como antes: el prestigio solo cuenta en la paga, el banco y la policía. Suave, que es lo de serie: en las tiendas te rebajan si te aprecian, hasta un {entero} por ciento, y te fían; donde te evitan te cobran algo más; los vecinos a veces encubren una falta pequeña; un negocio atendido rinde más y uno abandonado, algo menos; sin fama ni escolta, alguna banda puede pedir dinero a tu negocio; y si llevas doble vida, lo que se va sabiendo puede acabar en el periódico. Normal: lo mismo con toda su fuerza, y con mala fama o antecedentes la policía te para de vez en cuando. Exigente: todo pesa la mitad más y, donde te evitan, hay comercios que no te atienden. Lo que eliges tú, como un contrato fijo, un título, un crédito o mejorar un negocio, está siempre, con cualquier nivel. En un servidor en línea no cuenta.').format(entero=(HON.entero('rebaja_ejemplar')))),
             si_no("impuestos_facturas", tr("Impuestos y facturas"),
                   tr('Con sí, cada {entero} días te cobran la luz y el agua de tus casas, su contribución y un impuesto sobre lo que han dado tus negocios, y de vez en cuando pasa una inspección por alguno. Son cantidades pequeñas, se avisan {entero2} días antes, se cobran solas y se pueden consultar en el móvil. Si no llega el dinero, queda a deber con recargo; a los {entero3} impagos te embargan parte de lo que ganes hasta saldarlo, pero nunca te quitan nada de golpe. Una partida ya empezada tiene {entero4} días de gracia. Con no, no hay facturas, impuestos ni inspecciones, como antes.').format(entero=(HON.entero('cobro_dias')), entero2=(HON.entero('aviso_dias')), entero3=(HON.entero('impagos_embargo')), entero4=(HON.entero('gracia_dias')))),
             si_no("antecedentes", tr("Antecedentes penales"),
-                  tr('Con sí, cada detención y cada multa que pagas a un agente queda en tu ficha, más grave cuanto más te buscaban. Los antecedentes cierran los empleos de confianza, el ingreso en la policía y, si son graves, los créditos; y cada delito cuenta algo más mientras estés fichado. Caducan solos: a los {entero} días los leves, a los {entero2} los medios y a los {entero3} los graves, y se atenúan con servicios a la comunidad o con un abogado. Lo que hiciste antes de esta versión no cuenta. Con no, no se apunta nada, como antes.').format(entero=(HON.entero('caduca_leve')), entero2=(HON.entero('caduca_media')), entero3=(HON.entero('caduca_grave')))),
+                  tr('Con sí, cada detención y cada multa que pagas a un agente queda en tu ficha, más grave cuanto más te buscaban. Los antecedentes cierran los empleos de confianza, el ingreso en la policía y, si son graves, los créditos; y cada delito cuenta algo más mientras estés fichado. Caducan solos: a los {entero} días los leves, a los {entero2} los medios y a los {entero3} los graves, y se atenúan con servicios a la comunidad o con un abogado. Con no, no se apunta nada, como antes.').format(entero=(HON.entero('caduca_leve')), entero2=(HON.entero('caduca_media')), entero3=(HON.entero('caduca_grave')))),
             *prestigio_vivo.opciones(lista_p),      # el prestigio pasa de 100 y se olvida si dejas de hacer el bien
-            *banco_intereses.opciones(lista_p, si_no), *plazos_fijos.opciones(lista_p),      # los intereses del banco, con tope (1.8.5), y los plazos fijos (issue 258)
+            *banco_intereses.opciones(lista_p, si_no), *plazos_fijos.opciones(lista_p), *riesgo_banco.opciones(lista_p, D),      # los intereses del banco, con tope (1.8.5), y los plazos fijos (issue 258)
             *menus_capo.opciones(lista_p),      # el tope diario de ingresos en cajeros y en el banco
             *seguridad_privada.opciones(si_no),      # seguridad contratada y almacenes más grandes (1.8.5)
             *negocios_vida.opciones(si_no),      # plantilla, especialidad, barrio y cómo te ven (1.8.5)
             *vida_honrada.opciones(lista_p, si_no, D),      # la Oficina de Empleo, las licitaciones, lo que se oye trabajando y el puesto del mercado
             negocios_mas.opcion(si_no),         # los negocios nuevos (1.8.6, issue 135)
             *clientela.opciones(lista_p, depende=D("clientela_negocios", cuando=lambda c: c["clientela_negocios"] != "no")),      # clientes, repartidores y llamadas (1.8.6, issue 134)
-            *gestion_locales.opciones(si_no, D),         # gestión de stock y almacenes, tu mensajería, limpieza automática y producción
+            *cocina_negocios.opciones(lista_p, D), *encargos_comida.opciones(lista_p), *gestion_locales.opciones(si_no, D),         # gestión de stock y almacenes, tu mensajería, limpieza automática y producción
             *afluencia.opciones(lista_p, si_no, D),      # cuánta gente entra en tus negocios y los eventos
             *dependiente.opciones(lista_p),              # la paciencia de los clientes cuando atiendes tú detrás del mostrador
             *llamar_encargado.opciones(si_no),           # llamar a tus encargados desde el móvil
             *funeraria_comun.opciones(si_no, lista_p),   # el coche fúnebre, el sepulturero, el taller de ataúdes y tu funeraria
             *(o for k, o in mundo.items() if k not in ("granja", "catastrofes")),
             *historia_mas.opciones(si_no),               # origen, relaciones, heredero, casos e historias (1.8.6, issue 145)
+            *temblores.opciones(si_no, lista_p, D),
             *vida_mas.opciones(si_no, lista_p),                 # sueño, crédito, seguros, directo, crónicas, casa y aficiones (1.8.6, issue 144)
             *ciudad_mas.opciones(si_no),                 # cruceros, ferias, barrio de moda, mercadillo, aire e internet (1.8.6, issue 144)
             *suenos_noche.opciones(lista_p, si_no, D),   # los sueños al dormir
@@ -1200,9 +1189,9 @@ def opciones(app, abrir=True, construir=False):
                                            "gente": tr("la gente: cada persona de tu vida social está en su sitio en sus horas, y libra un día a la semana"),
                                            "todo": tr("la gente y los locales: además, cada local abre y cierra a sus horas y cierra algún día")}[cfg["horarios"]],
                    ajuste=lambda d: cfg.__setitem__("horarios", OPCIONES["horarios"][(OPCIONES["horarios"].index(cfg["horarios"]) + d) % 3]),
-                   ayuda=tr("Cámbialo con las flechas. Con horarios, la ficha de cada persona dice cuándo está en su sitio y qué día libra; fuera de esas horas, llámale o proponle quedar. "
+                   ayuda=tr("Con no, que es lo de serie, todo está abierto a cualquier hora. Con la gente, la ficha de cada persona dice cuándo está en su sitio y qué día libra; fuera de esas horas, llámale o proponle quedar. "
                          "Con los locales, al llegar a uno cerrado el juego dice cuándo abre. Lo que pide una misión o un trabajo en curso está siempre abierto, y tus casas y negocios también. "
-                         "El primer día de la partida es lunes.")), "horarios", tr("Horarios")),
+                         "El primer día de la partida es lunes. Cámbialo con las flechas izquierda y derecha.")), "horarios", tr("Horarios")),
             si_no("cuerpo_cambia", tr("Un cuerpo que cambia: peso y forma física"),
                   tr("Con sí, comer mucho y moverte poco te hace ganar peso, más lento a pie y más cansado en el agua; andar, nadar y el gimnasio te ponen en forma, más rápido y "
                      "con más pegada en los golpes. La ropa te aprieta o te queda holgada, la gente lo comenta y en casa te pesas en la báscula. Con no, que es lo de serie, "
@@ -1222,9 +1211,9 @@ def opciones(app, abrir=True, construir=False):
                      "Con no, solo llevas una y las demás quedan guardadas. En un servidor en línea no se cambia de protagonista.")),
             lista_p("barrios_otras_vidas", tr("Los barrios de la banda de tu otra vida"),
                     {"respetar": tr("se respetan: no se conquistan"), "rivales": tr("se pelean como los de cualquier otra banda")},
-                    tr("Cámbialo con las flechas. Con varios protagonistas, cada uno puede tener su banda. Un barrio de la banda de tu otra vida se dice suyo en la N, el mapa y el móvil. "
+                    tr("Con varios protagonistas, cada uno puede tener su banda. Un barrio de la banda de tu otra vida se dice suyo en la N, el mapa y el móvil. "
                        "Con «se respetan», que es lo de serie, no lo puedes conquistar ni comprar: el juego te dice que es de tu otra vida. Con «se pelean», es un barrio más: "
-                       "con la guerra en la calle andan los suyos por él, se conquista como cualquiera, y tu otra vida lo pierde y se entera al volver a ella.")),
+                       "con la guerra en la calle andan los suyos por él, se conquista como cualquiera, y tu otra vida lo pierde y se entera al volver a ella. Cámbialo con las flechas izquierda y derecha.")),
             si_no("preguntar_cambio_protagonista", tr("Preguntar antes de cambiar de protagonista"),
                   tr("Cambiar de protagonista o empezar otra vida nunca guarda tu partida por su cuenta. Con sí, que es lo de serie, antes de cambiar el juego te dice "
                      "cuándo guardaste por última vez y te pregunta si cambias sin guardar, si guardas antes en la ranura de la partida, con lo que había quedando como copia "
@@ -1417,8 +1406,8 @@ def opciones(app, abrir=True, construir=False):
                     {"amigos": tr("tu pareja y tus amistades"), "pareja": tr("solo tu pareja"), "conocidos": tr("cualquier conocido de tu vida social"), "no": tr("nadie")},
                     tr("En la ficha de una persona de Vida social le pides que te lleve a donde elijas, o al destino de tu GPS: en su coche (si estáis juntos, lo tiene aparcado "
                        "al lado; si no, viene a buscarte y toca el claxon) o en el tuyo (le das las llaves; tu coche tiene que estar cerca). Subes de pasajero con la F, "
-                       "conduce el piloto del GPS y te da conversación por el camino. En el móvil o en su ficha le pides que pare o que te lleve a otro sitio; al bajarte se "
-                       "despide. Puede decirte que no, según vuestra relación, la hora (de madrugada, cuesta más) y si te busca la policía. A quien no conoces no se le pide. "
+                       "conduce el piloto del GPS y te da conversación por el camino. En el móvil o en su ficha le pides que pare o que te lleve a otro sitio; al bajarte te "
+                       "espera un rato. Puede decirte que no, según vuestra relación, la hora (de madrugada, cuesta más) y si te busca la policía. A quien no conoces no se le pide. "
                        "Con tu pareja y tus amistades, que es lo de serie, se lo puedes pedir a tu pareja y a quien tenga bastante confianza contigo; con solo tu pareja, "
                        "solo a ella; con cualquier conocido, también a quien tenga poca; con nadie, no se puede. Hace falta la vida sentimental. En un servidor en línea no existe."),
                     depende=SENTIMENTAL),
@@ -1578,7 +1567,7 @@ def opciones(app, abrir=True, construir=False):
                        "acabar los coches (uno más, pagado aparte, si no estás muy cansad[o|a]), turno de noche en los talleres que abren de noche (menos coches, mejor paga y "
                        "averías urgentes, y la grúa de guardia, que de noche paga más) y trabajos sueltos sin turno, cobrados por trabajo. Con tu propia caja de herramientas, "
                        "las llamadas al móvil para ir a domicilio y las chapuzas de los vecinos. Con todas menos la noche, igual pero sin turno de noche ni guardias. Con solo "
-                       "el turno de siempre, nada de esto, como en versiones anteriores. En un servidor en línea funciona igual y el servidor comprueba la paga."),
+                       "el turno de siempre, nada de esto, como antes. En un servidor en línea funciona igual y el servidor comprueba la paga."),
                     depende=D("vida_talleres", cuando=lambda c: c["vida_talleres"])),
             lista_p("taller_domicilio", tr("Llamadas de mecánico a domicilio"),
                     {"normal": tr("normales"), "a_menudo": tr("a menudo"), "pocas": tr("pocas"), "nunca": tr("nunca")},
@@ -1654,7 +1643,7 @@ def opciones(app, abrir=True, construir=False):
                      "taquilla o en una casa de apuestas, y la radio y el periódico cuentan cómo va el equipo. Con no, el estadio es un monumento, como antes. "
                      "En un servidor en línea de la versión 1.8.1 o posterior la temporada la lleva el servidor, la misma para todos, y las apuestas las cobra y "
                      "las paga él; en uno anterior la entrada es gratis y no se apuesta.")),
-            *grada.opciones(si_no, lista_p, D),      # la grada: los sonidos de cada lado, la ropa del equipo, la vuvuzela y las broncas
+            *grada.opciones(si_no, lista_p, D), *tambor_grada.opciones(lista_p, D), *partido_parado.opciones(lista_p, D),      # la grada, el tambor, las lesiones y la lluvia
             si_no("vida_universidad", tr("La universidad"),
                   tr("Con sí, que es lo de serie, en la Universidad de San Lucero te matriculas en una carrera (empresa, ingeniería, enfermería, derecho o turismo), vas a "
                      "clase, estudias y te examinas, con compañeros, becas y alguna fiesta. El grado cuenta como los títulos de academia a los que equivale, paga más en su "
@@ -1670,7 +1659,7 @@ def opciones(app, abrir=True, construir=False):
                     {"deporte": tr("deporte: prestigio y forma física"), "calle": tr("fama en la calle, como antes")},
                     tr("El boxeo y las artes marciales mixtas del gimnasio son deporte reglado: con guantes, árbitro y médico, en el ring del club. Con deporte, que es lo de "
                        "serie, ganar da reconocimiento entre los vecinos y forma física, no fama en la calle, que es de las peleas sin reglas de las misiones y los mods. "
-                       "Con fama en la calle, como antes de la versión 1.8.4. El premio en dinero es igual con las dos.")),
+                       "Con fama en la calle, como antes: ganar da fama, no prestigio. El premio en dinero es igual con las dos.")),
             si_no("vida_biblioteca", tr("La biblioteca"),
                   tr("Con sí, que es lo de serie, en la Biblioteca Municipal se escuchan audiolibros por capítulos, leídos por el lector de pantalla, que pasan el rato y suben "
                      "el ánimo; y se estudian libros que se notan en el juego: mecánica, cocina, primeros auxilios, idiomas, pesca y conducción. Con el carné, gratis, te "

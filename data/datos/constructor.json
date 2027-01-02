@@ -66,6 +66,9 @@
       "escondite_horas": 3,
       "descarga_metros": 25,
       "descarga_minutos": 2,
+      "carga_kg_hueco": 50,
+      "devolver_pct": 60,
+      "dejar_ciudadania": 1,
       "cambio_uso_pct": 25,
       "sin_certificado_ingresos_pct": 60,
       "averia_ingresos_pct": 10,
@@ -755,8 +758,15 @@
         "sala_tienda"
       ],
       "surtidor": true,
+      "como": "tienda",
+      "surtido": "gasolinera",
+      "vende": [
+        "botiquin",
+        "pienso"
+      ],
+      "cajero": true,
       "sonido": "lugar_taller",
-      "desc": "Surtidores y una tiendita. Repostas gratis tú, y los demás pagan.",
+      "desc": "Surtidores y una tiendita: repostas y compras como en cualquier gasolinera, pagando, y lo que gastan los clientes entra en tu caja.",
       "corto": "gasolinera"
     },
     {
@@ -1104,61 +1114,71 @@
       "id": "ladrillos",
       "nombre": "palés de ladrillos",
       "un": "un palé de ladrillos",
-      "precio": 45
+      "precio": 45,
+      "kg": 90
     },
     {
       "id": "cemento",
       "nombre": "sacos de cemento",
       "un": "un saco de cemento",
-      "precio": 9
+      "precio": 9,
+      "kg": 25
     },
     {
       "id": "arena",
       "nombre": "sacas de arena y grava",
       "un": "una saca de arena",
-      "precio": 12
+      "precio": 12,
+      "kg": 40
     },
     {
       "id": "acero",
       "nombre": "haces de varilla de acero",
       "un": "un haz de varilla",
-      "precio": 30
+      "precio": 30,
+      "kg": 60
     },
     {
       "id": "tejas",
       "nombre": "palés de tejas",
       "un": "un palé de tejas",
-      "precio": 40
+      "precio": 40,
+      "kg": 80
     },
     {
       "id": "tuberias",
       "nombre": "lotes de tuberías",
       "un": "un lote de tuberías",
-      "precio": 25
+      "precio": 25,
+      "kg": 30
     },
     {
       "id": "cable",
       "nombre": "rollos de cable",
       "un": "un rollo de cable",
-      "precio": 20
+      "precio": 20,
+      "kg": 15
     },
     {
       "id": "azulejos",
       "nombre": "cajas de azulejos",
       "un": "una caja de azulejos",
-      "precio": 15
+      "precio": 15,
+      "kg": 20
     },
     {
       "id": "madera",
       "nombre": "tablones y puertas",
       "un": "un lote de tablones",
-      "precio": 20
+      "precio": 20,
+      "kg": 35
     },
     {
       "id": "pintura",
       "nombre": "botes de pintura",
       "un": "un bote de pintura",
-      "precio": 12
+      "precio": 12,
+      "kg": 12
     }
   ],
   "constructoras": [

@@ -44,11 +44,11 @@ SISTEMAS = {
     "divorcio": "vida", "coche_pareja": "vida", "llevar_conocido": "vida", "suenos": "vida", "esquiva": "vida", "convivencia": "vida",
     "encuentros": "vida", "mascotas": "vida", "recados": "vida", "dormir_calle": "vida", "mente": "vida", "asignaturas": "vida",
     "muelle_gente": "vida", "encargos_caza": "vida", "rastreo_caza": "vida", "caza_mayor": "vida",
-    "oficios_jugados": "oficios", "rituales": "oficios", "grabaciones": "oficios", "seguridad_privada": "oficios",
+    "oficios_jugados": "oficios", "oficios_oido": "oficios", "rituales": "oficios", "grabaciones": "oficios", "seguridad_privada": "oficios",
     # la ciudad
     "ciudad_mas": "ciudad", "cruces": "ciudad", "adultos_ciudad": "ciudad", "noches": "ciudad", "apagones": "ciudad", "cronica": "ciudad",
     "periodico": "ciudad", "votar": "ciudad", "avisos_juego": "ciudad",
-    "pesca_mas": "pesca", "acuicultura": "pesca", "conservera": "pesca", "bosque": "vida", "silvicultura": "vida", "litoral": "pesca", "reglas": "reglas", "sucesos_fases": "reglas", "acciones_lugar": "reglas", "fiestas": "fiestas", "nochevieja": "fiestas", "iglesias": "fiestas",
+    "pesca_mas": "pesca", "pesca_capturas": "pesca", "acuicultura": "pesca", "conservera": "pesca", "bosque": "vida", "silvicultura": "vida", "litoral": "pesca", "reglas": "reglas", "sucesos_fases": "reglas", "acciones_lugar": "reglas", "fiestas": "fiestas", "nochevieja": "fiestas", "iglesias": "fiestas",
     "historia_mas": "historias", "historias": "historias",
     "tragaperras": "azar", "caballos": "azar", "bolsa": "azar",
     "epocas": "epocas",

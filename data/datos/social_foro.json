@@ -24,8 +24,28 @@
       "charla_mucha_min": 18,
       "charla_mucha_max": 32,
       "afinidad_viaje": 2,
+      "espera_minutos": 60,
+      "espera_minutos_pareja": 150,
+      "espera_aviso": 15,
+      "espera_metros": 500,
+      "espera_mucha": 2.0,
+      "paseo_alarga": 90,
       "despedida_segundos": 3,
       "metros_junto": 6,
+      "frases_espera_aviso": [
+        "{n} te escribe: «Sigo en el coche, pero en un rato me tengo que ir. ¿Vienes?»",
+        "Mensaje de {n}: «¿Te falta mucho? No puedo quedarme aquí toda la tarde.»",
+        "{n} te escribe: «Ya me he aprendido todas las canciones de la radio. ¿Sales ya?»"
+      ],
+      "frases_espera_fin": [
+        "{n} te escribe: «No puedo esperarte más. Hablamos luego.»",
+        "Mensaje de {n}: «Se me ha hecho tarde y me he tenido que ir. Luego me cuentas.»",
+        "{n} te escribe: «He esperado todo lo que he podido. Nos vemos otro rato.»"
+      ],
+      "frases_espera_vas": [
+        "{n} te ve irte en otro coche y te escribe: «Pues me voy yo también.»",
+        "Mensaje de {n}: «¿Te has ido sin decirme nada? Vale, me marcho.»"
+      ],
       "frases_si": [
         "«Claro, te llevo», te dice {n}. «Voy a por el coche.»",
         "«Venga, que te llevo yo», te dice {n}.",

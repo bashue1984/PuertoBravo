@@ -8,7 +8,9 @@ los modos «no» y «seguir» conservan a los perseguidores. Con la opción de s
 - si te buscaban de verdad (una represalia, un rival o el familiar de alguien a quien heriste), uno se queda acechando
   junto a la puerta, y al salir se te avisa con su grito y su frase;
 - el vehículo que traía enemigos se va con ellos, y la patrulla que acudía a la pelea se va con sus agentes y su sirena
-  (si hace falta, saldrá otra); a las demás patrullas, si no te buscan, se les calla la sirena.
+  (si hace falta, saldrá otra); a las demás patrullas, si no te buscan, se les calla la sirena;
+- la ambulancia y los bomberos que iban a acudir ya han venido y se han ido, con cualquier valor de la opción
+  (calle.auxilios_pasar_horas).
 
 La sirena que pasaba mientras estás dentro sin que pasen horas la calla el mezclador (acustica.callar_dentro).
 
@@ -53,6 +55,8 @@ class CalleAusencia(Subsistema):
         eventos.escuchar("tiempo", self._al_tiempo)
 
     def _al_pasar_horas(self, horas, dormir=False):
+        if horas >= AJ("horas_min"):
+            self.p.auxilios_pasar_horas()                        # la ambulancia y los bomberos que iban a venir ya se fueron
         modo = self.p.cfg["calle_ausencia"]
         if modo in ("acecho", "retirar") and horas >= AJ("horas_min"):
             self.retirar(acechar=modo == "acecho")

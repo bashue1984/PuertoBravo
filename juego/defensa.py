@@ -436,6 +436,10 @@ class Defensa:
                 or self.sis.noqueo.hay_que_llevar(x, y):
             self.decir(self.sis.noqueo.llamar(), True)
             return
+        lejos = self.sis.aviso_112.llamar()                      # un atraco o un asalto del que te han avisado, aunque no estés allí
+        if lejos:
+            self.decir(lejos, True)
+            return
         if self.t - getattr(self, "_t_acoso_fin", -1e9) < 600:
             self._t_acoso_fin = -1e9
             self.cambiar_ciudadania(AJ("llamada_prestigio"))

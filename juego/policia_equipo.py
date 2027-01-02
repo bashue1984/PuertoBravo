@@ -315,8 +315,8 @@ class PoliciaEquipo(Subsistema):
                 continue
             j.armas[i] = {"cargador": cap, "reserva": reserva}
             t.setdefault("dotacion", []).append(i)
-            n = p.orden_armas.index(i) + 1 if i in p.orden_armas else 0
-            dados.append(a["nombre"] + (tr(", arma número {n}").format(n=n) if 0 < n <= 9 else "")
+            n = p.sis.numeros_armas.numero(i)
+            dados.append(a["nombre"] + (tr(", arma número {n}").format(n=n) if n else "")
                          + (tr(", con {b} balas de reserva").format(b=reserva) if reserva else ""))
         if not dados and not textos:
             return ""
@@ -638,7 +638,7 @@ class PoliciaEquipo(Subsistema):
     def _denuncia_paso(self):
         p = self.p
         d = (p.trabajo or {}).get("denuncia")
-        if not d or p.t < d["t"] or len(p.app.pila) > 1 and p.app.pila[-1] is not p:
+        if not d or p.t < d["t"] or len(p.app.pila) > 1 and p.app.pila[-1] is not p or (d["chantaje"] and p.sis.cara_tapada.no_te_conocen()):
             return
         p.trabajo.pop("denuncia", None)
         self.resolver_denuncia(d)

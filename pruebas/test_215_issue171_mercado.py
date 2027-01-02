@@ -131,6 +131,7 @@ def test_la_tienda_cobra_lo_que_dice_el_mercado_y_avisa_si_ha_cambiado(robot):
     l = p.lug("armeria_colina")
     aid = "arma:pistola@" + l.id
     p.j.armas.pop("pistola", None)
+    p.cfg["armas_categorias"] = False                      # todo seguido; por categorías, en test_armas_por_categorias.py
     menus_lugar._armeria(p, l)
     nombre = next(a["nombre"] for a in p.datos["armas"] if a["id"] == "pistola")
     o = next(o for o in robot.app.pila[-1].opciones if texto(o).startswith(nombre + ":"))

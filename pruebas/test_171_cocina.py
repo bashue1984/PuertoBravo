@@ -567,7 +567,7 @@ def test_la_cocina_de_casa_el_menu_la_nevera_y_la_despensa(robot, datos_de_serie
     assert [_texto(x) for x in sub.opciones] == ["Comer una unidad", "Llevarte una encima, para comer fuera", "Congelar el lote. Congelador eléctrico", "Tirarlo todo a la basura", "Volver"]
     son.clear()
     _elegir(robot, "Comer una unidad")
-    assert j.hambre == 22.0 and j.salud == 56.0 and "comer" in son and robot.app.pila[-1] is nevera and len(nevera.opciones) == 3
+    assert j.hambre == 22.0 and j.salud == 56.0 and "comer" in son and robot.app.pila[-1] is nevera and len(nevera.opciones) == 4      # dos cosas, llevárselo todo y volver
     assert "Te comes sándwich envasado" in _ultimo(robot)
     # lo que es para cocinar no se come tal cual
     _elegir(robot, "Huevos")
@@ -820,6 +820,7 @@ def test_cocinar_en_la_cocina_recorriendo_la_casa_con_sus_sonidos(robot, datos_d
     son = _oir(robot)
     j.hambre = 70.0
     _elegir(robot, "Huevos fritos con patatas")
+    _elegir(robot, "Comer y guardar lo que sobre")
     cocinando = robot.app.pila[-1]
     assert isinstance(cocinando, MC.Cocinando) and "Te pones a cocinar huevos fritos con patatas: 15 minutos" in _ultimo(robot)
     robot.frames(20)
@@ -836,6 +837,7 @@ def test_cocinar_en_la_cocina_recorriendo_la_casa_con_sus_sonidos(robot, datos_d
     j.hambre = 70.0
     _elegir(robot, "Cocinar")
     _elegir(robot, "Macarrones con chorizo")
+    _elegir(robot, "Comer y guardar lo que sobre")
     robot.frames(2)
     robot.tecla(pygame.K_RETURN)
     robot.frames(3)
@@ -845,6 +847,7 @@ def test_cocinar_en_la_cocina_recorriendo_la_casa_con_sus_sonidos(robot, datos_d
     j.hambre = 70.0
     _elegir(robot, "Cocinar")
     _elegir(robot, "Ensalada mixta")
+    _elegir(robot, "Comer y guardar lo que sobre")
     robot.frames(90)
     assert [s for s in son if s.startswith("cocina_") or s == "plato_servido"] == ["cocina_cortar", "plato_servido"]
     assert j.stats["platos_cocinados"] == 3

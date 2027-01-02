@@ -767,7 +767,7 @@ def actualizar(p, dt):
 
 def _rencor_paso(p):
     """Quien te la tiene jurada se cruza contigo en su barrio."""
-    if en_red(p) or p.mision or p.j.veh or p.mundo.tipo in ("mar", "recinto") or getattr(p, "transicion", False):
+    if en_red(p) or p.mision or p.j.veh or p.mundo.tipo in ("mar", "recinto") or getattr(p, "transicion", False) or p.sis.cara_tapada.no_te_conocen():
         return
     c = estado(p)
     c["rencores"] = [r for r in c["rencores"] if isinstance(r, dict) and p.dia - int(r.get("dia", 0)) <= AJ("rencor_dias")]

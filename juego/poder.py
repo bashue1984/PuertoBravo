@@ -515,8 +515,8 @@ class Poder:
         if q is None or tipo not in q["favores"] or self.po_caida(pid):
             return ""
         euros = self.po_precio(pid)
-        if self.j.dinero < euros:
-            self.pagar(euros)                                    # dice que no te llega
+        if not self.sis.pagos.hay(euros):
+            self.sis.pagos.pagar(euros)                          # dice que no te llega
             return ""
         prob = _num(self.po_caracter(pid).get("soborno"), 50) * (1.5 if self.po_debil(pid) else 1.0)
         if rng.random() * 100 >= prob:
@@ -524,7 +524,7 @@ class Poder:
             if rng.random() * 100 < self._po_prob(pid, "denuncia") * AJ("soborno_denuncia") / 100.0:
                 self._po_denuncia()
             return huecos(AJ.frase("frases_soborno_no"), q["genero"], n=q["nombre"])
-        self.pagar(euros)
+        self.sis.pagos.pagar_soborno(euros)
         self._po_favor_nuevo(pid, tipo)
         self.son("po_chantaje", cat="interfaz")
         return huecos(AJ.frase("frases_soborno_ok"), q["genero"], n=q["nombre"], euros=euros)

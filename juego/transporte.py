@@ -5,18 +5,25 @@ Las vías están en `Mundo` (por qué calles van y dónde paran). Aquí está lo
 ciudad, que avanzan por la línea, paran en cada parada y tocan la campana. Se les oye venir desde donde están, y si
 el jugador está en la vía por delante, el conductor toca la campana sin parar. Si aun así no se aparta, lo arrolla.
 """
-from .i18n import tr
-from . import realismo_vehiculos as RV
 import math
 import random
+
+from . import realismo_vehiculos as RV
+from .ajustes import Ajustes
+from .i18n import tr
 
 VELOCIDAD = 8.5          # metros por segundo: un tranvía de ciudad
 VEL_TREN = 17.0          # el tren cruza la localidad bastante más deprisa
 PARADA_TREN = 9.0        # segundos parado en la estación
-OIR_TREN = 280.0         # el tren se oye desde más lejos que el tranvía
 LEJOS = 320.0            # de cuánto más allá del borde de la localidad viene, y hasta dónde se va
 PARADA = 5.0             # segundos que se detiene en cada parada
 OIR = 150.0              # desde qué distancia se crea el sonido del tranvía
+LENTO = 0.16             # a qué parte de su velocidad entra en el andén y sale de él
+
+# Cómo suena el tren desde la calle (acustica.json, sección tren_calle): a cuántos metros se oye, desde cuántos empieza a
+# bajar, el volumen de la marcha, del ralentí y del freno, por ciento, y lo que frena y acelera, en metros por segundo cada segundo.
+AJT = Ajustes("tren_calle", {"alcance": 300, "cerca": 32, "volumen_marcha": 100, "volumen_parado": 80, "volumen_freno": 60, "frena": 1.8, "acelera": 1.3},
+              cero=("volumen_marcha", "volumen_parado", "volumen_freno"))
 
 
 def callar(p):
@@ -28,8 +35,8 @@ def callar(p):
         c.parar()
     p._sonidos_transporte = []
     t = getattr(p, "tren", None)
-    if t and t.get("canal") is not None:
-        t["canal"].parar()
+    if t:
+        _callar_tren(t)
     p.tren = None
 
 
@@ -153,9 +160,11 @@ def paso(p, dt):
                 t["t_golpe"] = p.t + 3.0
                 t["espera"] = 3.0
                 p.son("choque_leve", xy=(tx, ty), vol=0.9)
-                p.danar_vehiculo(j.veh, min(16.0, abs(j.veh.vel) * 0.6))
-                j.veh.vel *= 0.2
+                v, imp = j.veh, abs(j.veh.vel)
+                v.vel *= 0.2
                 p.decir(tr("¡Chocas con el tranvía!"))
+                if not p.mt_tranvia(v, imp):                     # con los choques realistas, como contra un camión (motos.py)
+                    p.danar_vehiculo(v, min(16.0, imp * 0.6))
             elif delante and d < 14:
                 t["espera"] = 1.5
                 if not t.get("frenado"):
@@ -192,9 +201,40 @@ def lanzar_tren(p, sentido=None):
         return None
     sentido = sentido if sentido in (1, -1) else random.choice((1, -1))
     p.tren = {"s": -LEJOS if sentido > 0 else m.tren_largo + LEJOS, "sentido": sentido, "espera": 0.0, "parado": False, "ha_parado": False,
-              "canal": None, "t_silbato": 0.0, "avisado": False}
+              "canal": None, "motor": None, "marcha": 1.0, "frenando": False, "t_silbato": 0.0, "avisado": False}
     RV.restaurar_rieles(p)
     return p.tren
+
+
+def _callar_tren(t):
+    for k in ("canal", "motor"):
+        if t.get(k) is not None:
+            t[k].parar()
+            t[k] = None
+
+
+def _marcha_tren(m, t, dt):
+    """Qué parte de su velocidad lleva: frena al llegar al andén y coge velocidad al salir, para que se le oiga hacerlo."""
+    if t["ha_parado"]:
+        return min(1.0, max(LENTO, t["marcha"] + AJT("acelera") * dt / VEL_TREN))
+    return min(1.0, max(LENTO, math.sqrt(2 * AJT("frena") * abs(t["s"] - m.tren_parada)) / VEL_TREN))
+
+
+def _sonar_tren(p, t, tx, ty):
+    """El tren, desde donde está: en marcha, las ruedas y los vagones, más graves y más bajos cuanto más despacio va; lento o
+    parado en el andén, la locomotora al ralentí."""
+    if t.get("canal") is None:
+        _callar_tren(t)                                          # por si queda el motor suelto
+        ref, maxd = AJT("cerca"), AJT("alcance")
+        t["canal"] = p.son("tren_pasa", bucle=True, xy=(tx, ty), ref=ref, maxd=maxd, vol=0.0)
+        t["motor"] = p.son("tren_ralenti", bucle=True, xy=(tx, ty), ref=ref * 0.6, maxd=maxd, vol=0.0)
+    f = 0.0 if t["parado"] else t.get("marcha", 1.0)
+    for k in ("canal", "motor"):
+        t[k].mover(tx, ty)
+    t["canal"].tono(0.7 + 0.3 * f)
+    t["canal"].volumen(AJT("volumen_marcha") / 100.0 * f ** 0.6 if f else 0.0)
+    t["motor"].tono(1.0 + 0.5 * f)
+    t["motor"].volumen(AJT("volumen_parado") / 100.0 * (1.0 - f))
 
 
 def _paso_tren(p, dt, x, y):
@@ -203,6 +243,7 @@ def _paso_tren(p, dt, x, y):
     m = p.mundo
     j = p.j
     t = p.tren
+    oir = AJT("alcance")
     if t is None:
         p.t_tren -= dt
         if p.t_tren <= 0:
@@ -219,32 +260,31 @@ def _paso_tren(p, dt, x, y):
         t["espera"] -= dt
         if t["espera"] <= 0:
             t["parado"] = False
-            if d < OIR_TREN:
-                p.son("tren_silbato", xy=(tx, ty), ref=25, maxd=OIR_TREN, vol=0.9)          # sale de la estación
+            if d < oir:
+                p.son("tren_silbato", xy=(tx, ty), ref=25, maxd=oir, vol=0.9)          # sale de la estación
     else:
         antes = t["s"]
-        t["s"] += VEL_TREN * dt * t["sentido"]
+        t["marcha"] = _marcha_tren(m, t, dt)
+        t["s"] += VEL_TREN * t["marcha"] * dt * t["sentido"]
+        if not t["ha_parado"] and t["marcha"] < 0.5 and not t.get("frenando"):
+            t["frenando"] = True
+            if d < oir:
+                p.son("freno_tren", xy=(tx, ty), ref=AJT("cerca") * 0.7, maxd=oir, vol=AJT("volumen_freno") / 100.0)
         if not t["ha_parado"] and (antes - m.tren_parada) * (t["s"] - m.tren_parada) <= 0:      # llega al andén
             t["s"], t["parado"], t["ha_parado"], t["espera"] = m.tren_parada, True, True, PARADA_TREN
-            if d < OIR_TREN:
-                p.son("tren_silbato", xy=m.tren_punto(t["s"]), ref=25, maxd=OIR_TREN, vol=0.8)
-        RV.rail_rodar(p,t,t["s"]-antes)
+            if d < oir:
+                p.son("tren_silbato", xy=m.tren_punto(t["s"]), ref=25, maxd=oir, vol=0.8)
+        RV.rail_rodar(p, t, t["s"] - antes)
         tx, ty = m.tren_punto(t["s"])
         d = math.hypot(tx - x, ty - y)
         if t["s"] < -LEJOS - 1 or t["s"] > m.tren_largo + LEJOS + 1:                            # ya se ha ido
-            if t["canal"] is not None:
-                t["canal"].parar()
+            _callar_tren(t)
             p.tren = None
             return
-    if d < OIR_TREN:
-        if t["canal"] is None:
-            t["canal"] = p.son("tren", bucle=True, xy=(tx, ty), ref=16, maxd=OIR_TREN, vol=1.0)
-        t["canal"].mover(tx, ty)
-        t["canal"].tono(0.6 if t["parado"] else 1.0)
-        t["canal"].volumen(0.3 if t["parado"] else 1.0)
-    elif t["canal"] is not None:
-        t["canal"].parar()
-        t["canal"] = None
+    if d < oir:
+        _sonar_tren(p, t, tx, ty)
+    else:
+        _callar_tren(t)
     if t["parado"] or p.en_el_aire():                           # volando, el tren pasa por debajo
         t["avisado"] = False
         return
@@ -254,14 +294,16 @@ def _paso_tren(p, dt, x, y):
         t["t_silbato"] -= dt
         if t["t_silbato"] <= 0:
             t["t_silbato"] = 1.6
-            p.son("tren_silbato", xy=(tx, ty), ref=30, maxd=OIR_TREN, vol=1.0)
+            p.son("tren_silbato", xy=(tx, ty), ref=30, maxd=oir, vol=1.0)
         if not t["avisado"]:
             t["avisado"] = True
             p.decir(tr('¡Viene el tren, {direccion_txt}! Sal de las vías.').format(direccion_txt=(p.direccion_txt(tx, ty))))
         if por_delante < 4.0 and not p.transicion:
             p.son("choque", xy=(tx, ty), vol=1.0)
             ax, ay = m.fuera_de_la_via(x, y)
-            if j.veh:
+            if j.veh and p.mt_tren(j.veh, ax, ay, (tx, ty), VEL_TREN, tr("¡Te ha arrollado el tren! Sales despedid[o|a] fuera de las vías.")):
+                pass                                             # con los choques realistas, según lo que pesa (motos.py)
+            elif j.veh:
                 p.danar_vehiculo(j.veh, 50)
                 j.veh.vel *= 0.1
                 j.veh.x, j.veh.y = ax, ay
@@ -273,6 +315,6 @@ def _paso_tren(p, dt, x, y):
                 j.x, j.y = ax, ay
                 p.danar_jugador(60, (tx, ty))
                 p.app.vibrar(1.0, 1.0, 500)
-                p.decir(tr("¡Te ha arrollado el tren! Sales despedido fuera de las vías."))
+                p.decir(tr("¡Te ha arrollado el tren! Sales despedid[o|a] fuera de las vías."))
     else:
         t["avisado"] = False

@@ -243,6 +243,7 @@ def test_guardia_del_hospital_permite_seguir_y_salir_por_teclado(robot):
 
 def test_comercios(robot, azar_fijo):
     p = robot.nueva_partida()
+    p.cfg["armas_categorias"] = False                       # la armería, todo en una lista: la prueba compra lo que ve
     j = p.j
     j.dinero = 500000
     p.completadas.append("m05")
@@ -603,29 +604,27 @@ def test_encargos_repetibles_sucesos_y_logros(robot):
             p.salir_vehiculo(forzado=True)
             p.quitar_vehiculo(v)
         p._fin_persecucion()
-    # Probar aquí los tres sucesos clásicos. Los de auxilio (test_apuros_bano)
-    # se resuelven con una conversación, no combatiendo ni recogiendo un maletín.
-    clasicos = {"atraco", "banda", "maletin"}
-    p.cfg["sucesos_apagados"] = [s["id"] for s in p.datos["sucesos"] if s["id"] not in clasicos]
-    vistos = set()
-    for _ in range(40):
-        p.t_evento = 0.0
-        p.evento = None
-        robot.frames(3)
-        if p.evento:
-            vistos.add(p.evento["tipo"])
-            ev = p.evento
-            if ev["tipo"] == "maletin":
-                j.x, j.y = ev["objeto"].x, ev["objeto"].y
-            else:
-                for e in ev["personas"]:
-                    if e.tipo == "enemigo":
-                        p.danar_persona(e, 9999)
-            robot.frames(25)
-            assert p.evento is None
-        if len(vistos) == 3:
-            break
-    assert vistos == {"atraco", "banda", "maletin"} and j.stats.get("eventos", 0) >= 3
+    # sucesos callejeros: los de la calle de siempre, uno detrás de otro, con los demás quitados en Opciones
+    p.cfg["asaltos_locales"] = "nunca"                         # desde la 1.8.10 salen también asaltos: aquí se cuentan los tres de siempre
+    todos = [s["id"] for s in p.datos["sucesos"]]
+    for suceso in ("atraco", "banda", "maletin"):
+        p.cfg["sucesos_apagados"] = [s for s in todos if s != suceso]
+        ganados = j.stats.get("eventos", 0)
+        for _ in range(40):                                      # si no hay hueco cerca, el juego lo deja para más tarde
+            p.t_evento = 0.0
+            robot.frames(3)
+            if p.evento:
+                break
+        assert p.evento and p.evento["tipo"] == suceso, (suceso, robot.dicho())
+        ev = p.evento
+        if suceso == "maletin":
+            j.x, j.y = ev["objeto"].x, ev["objeto"].y
+        else:
+            for e in ev["personas"]:
+                if e.tipo == "enemigo":
+                    p.danar_persona(e, 9999)
+        robot.frames(25)
+        assert p.evento is None and j.stats.get("eventos", 0) == ganados + 1, suceso
     # logros y noticias
     j.dinero = 300000
     p.t_logros = 0

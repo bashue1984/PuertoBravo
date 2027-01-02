@@ -18,7 +18,7 @@ NUEVOS = ("estadio_publico", "estadio_canticos", "silbato_arbitro", "estadio_gol
 
 def _partida(robot, **opciones):
     p = robot.nueva_partida()
-    for k, v in dict(dict(sucesos=False, patrullas_calle=False, ambulancias=False, charla_peatones="nada"), **opciones).items():
+    for k, v in dict(dict(sucesos=False, patrullas_calle=False, ambulancias=False, charla_peatones="nada", estadio_lesiones="no", estadio_lluvia="no"), **opciones).items():
         p.cfg[k] = v
     p.t_evento = 1e9
     for v in [v for v in p.vehiculos if v is not p.j.veh]:
@@ -598,7 +598,7 @@ def test_los_datos_traen_todo_y_el_editor_lo_edita(robot):
     d = M.cargar_datos()
     for clave in M.SECCIONES_ESTADIO:
         assert d[clave], clave
-    assert len(d["ligas"]) == 4 and len(d["carreras_universidad"]) == 6 and len([x for x in d["libros_biblioteca"] if x["tipo"] == "audiolibro"]) == 4
+    assert len(d["ligas"]) == 4 and len(d["carreras_universidad"]) == 7 and len([x for x in d["libros_biblioteca"] if x["tipo"] == "audiolibro"]) == 4
     for c in d["carreras_universidad"]:
         assert len(c["preguntas"]) >= U.AJ.entero("preguntas_examen") and all(0 <= q["correcta"] < len(q["opciones"]) for q in c["preguntas"])
     from editor import esquema

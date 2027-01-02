@@ -27,7 +27,7 @@ li { margin-bottom: .3em; }
 <h2>1. Onde está tudo</h2>
 <ul>
 <li><code>data\sonidos</code>: todos os efeitos sonoros, espalhados em subpastas.</li>
-<li><code>data\sonidos\por_defecto</code>: os sons padrão, um arquivo por som. Existem arquivos 974. Se algum estiver faltando ou você o excluir, o jogo o criará novamente.</li>
+<li><code>data\sonidos\por_defecto</code>: os sons padrão, um arquivo por som. Existem arquivos 1021. Se algum estiver faltando ou você o excluir, o jogo o criará novamente.</li>
 <li><code>data\radio</code>: a música das estações de rádio, um arquivo por estação.</li>
 <li><code>data\radio\mi_musica</code>: sua própria estação. Copie aqui as músicas que você deseja.</li>
 <li><code>data\musica</code>: a música ambiente, com uma pasta por situação e diversas peças em cada.</li>
@@ -63,7 +63,7 @@ li { margin-bottom: .3em; }
 <p>Cada gravação tem um volume diferente. Para que isso não prejudique o equilíbrio do jogo, ao carregar um som que você alterou o jogo o coloca no mesmo nível que o original tinha: mede o trecho mais alto do seu arquivo, compara-o com o som original e aumenta ou diminui conforme necessário, sem deixá-lo cortar. Dessa forma, alguns passos não podem ser mais altos que um tiro ou um sinal sonoro inaudível. Você pode desligar isso em Opções, Som e música, equilibrando o volume dos sons alterados.</p>
 <p>Se um som específico ainda parecer alto ou baixo para você, vá para Opções, Som e música, Ajuste o volume de cada som. Eles estão todos lá, nos mesmos grupos da lista no final deste documento: Enter reproduz e as setas esquerda e direita diminuem ou aumentam, de 30 a 200 por cento. A busca por um som o encontra por uma palavra de seu nome, sem precisar saber em qual grupo ele está. O menu diz quantos sons você alterou, no total e em cada grupo, e permite retornar um único, um grupo inteiro ou todos eles ao volume padrão. A configuração é salva com suas opções e atende pelo nome do arquivo, para que não seja perdida quando você atualizar o jogo.</p>
 <h3>Ouvir qualquer som dentro do jogo</h3>
-<p>No menu principal e no menu de pausa, Aprender os sons tem os sons 974 do jogo: primeiro o grupo O mais importante, depois Procurar um som e depois todos eles, nos mesmos grupos da lista no final deste documento e na mesma ordem. Entre em um grupo e pressione Enter em um som: o jogo diz como se chama e o que significa, e joga sozinho, com o pack que você escolheu. Com Procurar um som você digita uma palavra, por exemplo sirene, e obtém todas as que a possuem no nome ou na explicação. É útil verificar como ficou uma de suas gravações sem precisar acionar o som durante a reprodução.</p>
+<p>No menu principal e no menu de pausa, Aprender os sons tem os sons 1021 do jogo: primeiro o grupo O mais importante, depois Procurar um som e depois todos eles, nos mesmos grupos da lista no final deste documento e na mesma ordem. Entre em um grupo e pressione Enter em um som: o jogo diz como se chama e o que significa, e joga sozinho, com o pack que você escolheu. Com Procurar um som você digita uma palavra, por exemplo sirene, e obtém todas as que a possuem no nome ou na explicação. É útil verificar como ficou uma de suas gravações sem precisar acionar o som durante a reprodução.</p>
 
 <h2>3. Pacotes de som</h2>
 <p>Um pacote é uma pasta com arquivos com o mesmo nome dos sons do jogo. Os pacotes vão dentro de <code>data\sonidos</code>, cada um em sua subpasta, ao lado de <code>por_defecto</code>, e você os escolhe dentro do jogo em Opções, Som e música, Pacote de sons, com as setas esquerda e direita. A mudança é ouvida imediatamente e não afeta seus arquivos em <code>data\sonidos\por_defecto</code>: para voltar, escolha «default».</p>
@@ -72,7 +72,7 @@ li { margin-bottom: .3em; }
 <li>O volume de cada som do pacote é igual ao original, conforme explicado acima.</li>
 <li>Os pacotes que acompanham o jogo trazem exatamente os mesmos arquivos do <code>por_defecto</code>, com os mesmos nomes: nem um a mais e nem um a menos. Suas gravações são de domínio público (licença CC0) e vêm de kenney.nl, opengameart.org, freesound.org e bigsoundbank.com.</li>
 <li>Os tons dos canais interpretação de personagem (<code>chat_personaje</code>, <code>chat_fuera</code> e <code>chat_accion</code>) e o de espera pelo servidor (<code>espera_servidor</code>) são os padrões em cada pack, propositalmente: são um código de tons e isso ajuda se eles soarem sempre iguais.</li>
-<li>Os pacotes instalados como padrão são «Alternativo», com sons 974, «Envolvente», com sons 974, «Realista», com sons 974, «Retrô», com sons 974. Cada um traz todos os sons do jogo: substituem por gravações de domínio público tudo o que não é orientação, e mantêm o original para os sons de orientação: balizas, tons, semáforos, radar, localizadores e sons de lugares. O arquivo <code>CREDITOS.txt</code> de cada pacote diz de onde vem cada som e quais são originais.</li>
+<li>Os pacotes instalados como padrão são «Alternativo», com sons 1021, «Envolvente», com sons 1021, «Realista», com sons 1021, «Retrô», com sons 1021. Cada um traz todos os sons do jogo: substituem por gravações de domínio público tudo o que não é orientação, e mantêm o original para os sons de orientação: balizas, tons, semáforos, radar, localizadores e sons de lugares. O arquivo <code>CREDITOS.txt</code> de cada pacote diz de onde vem cada som e quais são originais.</li>
 </ul>
 <h3>Pacotes normais e estendidos</h3>
 <p>Ao escolher um pacote em Opções, o jogo diz que tipo de pacote é. Um pacote normal traz sons do jogo com o mesmo nome. Um pacote estendido traz também sons que o jogo só usa se o pacote os tiver:</p>
@@ -145,7 +145,7 @@ li { margin-bottom: .3em; }
 <p>O nome do arquivo é aquele que está no início de cada linha, com a extensão <code>.flac</code> para aqueles que o jogo traz. O seu pode ter qualquer um dos suportados. Depois vem o nome que o jogo diz em voz alta e o que significa ouvi-lo.</p>
 <p>Os grupos são iguais, com os mesmos nomes e na mesma ordem, como em Aprenda os sons e em Opções, Som e música, ajuste o volume de cada som. Eles seguem o que você faz no jogo. Dentro de cada grupo, os sons estão em ordem alfabética do nome falado. Cada grupo é um título: pule de um para o outro com a tecla H ou pesquise uma palavra com a pesquisa do seu navegador.</p>
 
-<p>Existem 35 grupos:</p>
+<p>Existem 39 grupos:</p>
 <ol>
 <li>Orientação e GPS: 38 sons.</li>
 <li>Sons de lugares: 40 sons.</li>
@@ -153,12 +153,12 @@ li { margin-bottom: .3em; }
 <li>Veículos e condução: 44 sons.</li>
 <li>A estrada, com suas pontes, túneis e passagens de nível: 10 sons.</li>
 <li>Avarias, oficina, gás e roubo de veículos: 17 sons.</li>
-<li>Barcos, helicópteros, trem, bonde e avião: 30 sons.</li>
+<li>Barcos, helicópteros, trem, bonde e avião: 34 sons.</li>
 <li>Tunagem, saltos, paraquedas e mergulho: 27 sons.</li>
 <li>Armas, o tiro de cada uma: 16 sons.</li>
 <li>Combate, mira e ferimentos: 39 sons.</li>
 <li>Polícia e serviços de emergência: 45 sons.</li>
-<li>Pessoas na rua e animais: 39 sons.</li>
+<li>Pessoas na rua e animais: 43 sons.</li>
 <li>Casa, cozinha e comida: 38 sons.</li>
 <li>Lojas, dinheiro e itens: 14 sons.</li>
 <li>Menus, telefone e alertas de jogos: 42 sons.</li>
@@ -169,17 +169,21 @@ li { margin-bottom: .3em; }
 <li>Pesca, cassino e jogos: 45 sons.</li>
 <li>Caça-níqueis e negócios novos: 13 sons.</li>
 <li>Igrejas, missa, festas e casamentos: 22 sons.</li>
-<li>Estádio, teatro, shows, universidade e biblioteca: 41 sons.</li>
+<li>Estádio, teatro, shows, universidade e biblioteca: 42 sons.</li>
 <li>A mina, o campo e a balsa: 45 sons.</li>
 <li>Museus e cemitério: 20 sons.</li>
 <li>O julgamento e a prisão: 11 sons.</li>
 <li>A oficina do mecânico: 33 sons.</li>
 <li>Sua imagem, a TV, o console e o celular: 27 sons.</li>
 <li>Os truques: 9 sons.</li>
-<li>Família e filhos: 29 sons.</li>
+<li>Família e filhos: 31 sons.</li>
 <li>Vozes interiores, estresse, gostos e testamento: 16 sons.</li>
 <li>Golpes, ofícios e encomendas: 26 sons.</li>
-<li>Ambiente e clima: 45 sons.</li>
+<li>Ambiente e clima: 37 sons.</li>
+<li>O tambor da arquibancada: 5 sons.</li>
+<li>Ofícios de ouvido: 11 sons.</li>
+<li>O mau tempo e os tremores: 10 sons.</li>
+<li>Dentro dos lugares: 18 sons.</li>
 <li>Relacionamentos, apenas com conteúdo adulto: 12 sons.</li>
 <li>Substâncias e tráfico, apenas com conteúdo adulto: 20 sons.</li>
 </ol>
@@ -384,7 +388,7 @@ li { margin-bottom: .3em; }
 <li><code>cristal</code>: Vidro quebrado. Quebra de vidro: janela de carro ou vitrine. Dura 0.70 segundos.</li>
 </ul>
 <h3>Barcos, helicópteros, trem, bonde e avião</h3>
-<p>30 sons. O trem, o bonde e a cabine do avião funcionam em loop, assim como os motores.</p>
+<p>34 sons. O trem, o bonde e a cabine do avião funcionam em loop, assim como os motores.</p>
 <ul>
 <li><code>abordaje</code>: Abordagem. Dois ganchos de ferro que caem sobre um costado, cabos que se esticam e alguém que salta para o convés: piratas abordam um barco. Soa onde está. Dura 2.00 segundos.</li>
 <li><code>alarma_cabina</code>: Alarme da cabine. Pilotando, quatro bipes urgentes: resta muito pouco combustível, há um obstáculo ou tráfego à frente, ou o motor parou. Conduzindo um trem ou um bonde, você está acima do limite de velocidade. Dura 0.62 segundos.</li>
@@ -399,23 +403,27 @@ li { margin-bottom: .3em; }
 <li><code>tranvia</code>: Bonde. Você está em um bonde: um zumbido elétrico sobre os trilhos. Ele toca em loop. Dura 2.00 segundos.</li>
 <li><code>sirena_barco</code>: Buzina de navio. Um navio zarpa. No mar, também marca o anoitecer. Dura 1.80 segundos.</li>
 <li><code>avion_despegue</code>: Decolagem de avião. O avião acelera na pista e decola. Dura 4.00 segundos.</li>
-<li><code>freno_tren</code>: Freios do trem. Conduzindo um trem ou um bonde, o rangido das sapatas e o sopro do ar enquanto você freia: quanto mais forte você freia, mais se ouve. Ele toca em loop. Dura 1.50 segundos.</li>
+<li><code>freno_tren</code>: Freios do trem. Conduzindo um trem ou um bonde, o guincho das sapatas e o sopro do ar enquanto você freia: quanto mais forte frear, mais se ouve. A pé, um trem que chega à estação e para. Ele toca em loop. Dura 1.50 segundos.</li>
 <li><code>motor_helicoptero</code>: Helicóptero. As hélices de um helicóptero em que você está viajando. Ele toca em loop. Dura 1.00 segundos.</li>
 <li><code>motor_locomotora</code>: Locomotiva a diesel. Você conduz um trem de carga: o motor grande da locomotiva, batendo. O tom sobe com a velocidade. Ele toca em loop. Dura 2.00 segundos.</li>
 <li><code>motor_barco</code>: Motor de barco. O motor de um grande barco: um barco de pesca, um veleiro ou um iate. Ele toca em loop. Dura 1.00 segundos.</li>
 <li><code>motor_lancha</code>: Motor de lancha. O motor de uma lancha ou outra embarcação rápida. Ele toca em loop. Dura 1.00 segundos.</li>
+<li><code>tren_ralenti</code>: O trem parado na estação. O motor grande da locomotiva em marcha lenta, com o compressor e o ar dos freios que escapa: há um trem parado na plataforma, prestes a sair. Ele toca em loop. Dura 8.00 segundos.</li>
+<li><code>tren_pasa</code>: O trem que passa pela linha. Um trem visto da rua: o motor da locomotiva, o bater das rodas nas emendas do trilho e o estrondo dos vagões. Cresce quando vem e se perde quando vai: não fique nos trilhos. Ele toca em loop. Dura 8.00 segundos.</li>
 <li><code>paso_nivel</code>: Passagem de nível. Conduzindo um trem, os sinos da passagem de nível à sua frente: soam mais forte quanto mais perto ela está. Toque a buzina antes de cruzá-la. Ele toca em loop. Dura 1.20 segundos.</li>
 <li><code>mar_socorro</code>: Pedido de socorro pelo rádio. Um estalo, estática e um alarme de dois tons pelo alto-falante do rádio do barco: no mar, alguém pede socorro. Escute onde e vá. Dura 2.20 segundos.</li>
 <li><code>puertas_abrir</code>: Portas que se abrem. Conduzindo um trem ou um bonde, você abre as portas na plataforma: duas notas que sobem e o sopro do ar. Dura 1.40 segundos.</li>
 <li><code>puertas_cerrar</code>: Portas que se fecham. Conduzindo um trem ou um bonde, você fecha as portas: quatro bipes de aviso, o ar e a batida das folhas. Dura 2.20 segundos.</li>
 <li><code>aterrizaje</code>: Pouso. A aeronave pousa: um baque, o guincho das rodas e o rolamento desaparecendo. Dura 1.25 segundos.</li>
+<li><code>radiobaliza_mar</code>: Radiobaliza da costa. Dois bipes de rádio, um grave e outro agudo, que chegam de onde fica a costa quando você está em alto-mar: siga-os e volte. Dura 0.80 segundos.</li>
 <li><code>tranvia_campana</code>: Sino do bonde. O bonde parte: dois toques de sino. Dirigindo um bonde, é o sino dele. Dura 0.90 segundos.</li>
 <li><code>nc_sirena_vapor</code>: Sirene do vapor de passageiros. Dois toques longos e muito graves, com eco no porto: um vapor de passageiros entra em New Calder, em 1929. Dura 7.80 segundos.</li>
 <li><code>tono_alineacion</code>: Tom de alinhamento. Ao voar sem piloto automático, dois cliques soam na lateral para a qual você precisa dirigir. No centro e em tons mais agudos, você está bem alinhado. Dura 0.11 segundos.</li>
 <li><code>tono_altitud</code>: Tom de altitude. Durante o voo, uma nota soa sempre que sua altitude muda: quanto mais alto o tom, mais alto você voa. Dura 0.13 segundos.</li>
-<li><code>tren</code>: Trem. Você está em uma viagem de trem: o vagão rola, com o barulho dos trilhos. Ele toca em loop. Dura 2.00 segundos.</li>
+<li><code>tren</code>: Trem. Você viaja de trem: o vagão por dentro, em movimento, com o trepidar dos trilhos. Ele toca em loop. Dura 4.00 segundos.</li>
 <li><code>turbulencia</code>: Turbulência. A aeronave treme: há turbulência ou você está voando no meio de uma tempestade. Dura 1.30 segundos.</li>
 <li><code>avion_cielo</code>: Um avião que cruza o céu. Um rumor grave e largo que chega lá do alto, passa e se afasta: um avião de passageiros ou de carga cruza o céu. É ambiente. Ele toca em loop. Dura 8.00 segundos.</li>
+<li><code>bulto_flota</code>: Um volume boiando. Uma caixa que balança na água: batidas ocas de madeira contra as ondas. Soa onde está, para você ir até ela. Dura 1.40 segundos.</li>
 </ul>
 <h3>Tunagem, saltos, paraquedas e mergulho</h3>
 <p>27 sons. O que se ouve com as peças da oficina de tuning, nas rampas, ao saltar de paraquedas e ao mergulhar junto aos barcos afundados. O escapamento esportivo, a queda livre, o planeio e o propulsor se repetem sem corte: o final deve emendar com o início.</p>
@@ -561,7 +569,7 @@ li { margin-bottom: .3em; }
 <li><code>testigo_alcanzado</code>: Você alcança a testemunha. Uma freada de solas na calçada e um ofegar assustado: você alcançou quem corria para te denunciar. Está ao seu lado: pressione Enter. Dura 1.20 segundos.</li>
 </ul>
 <h3>Pessoas na rua e animais</h3>
-<p>39 sons. Vozes sem palavras, passos alheios e o cachorro.</p>
+<p>43 sons. Vozes sem palavras, passos alheios e o cachorro.</p>
 <ul>
 <li><code>abejas_colmena</code>: A colmeia. A batida da tampa de madeira e o zumbido das abelhas, que aumenta ao ficarem os quadros expostos: você monta uma colmeia, ou a varroa ataca as suas. Dura 3.00 segundos.</li>
 <li><code>vertido</code>: Alguém joga lixo. Um barco ou um caminhão joga lixo perto da água onde você está: o motor e os sacos que caem. Soa de onde acontece. Dura 2.20 segundos.</li>
@@ -572,6 +580,7 @@ li { margin-bottom: .3em; }
 <li><code>tm_cencerro</code>: Chocalhos. Uns chocalhos de lata que soam a cada passo de cada vaca: no campo e nas fazendas de Tierra Mansa, o rebanho caminha perto. Dura 2.60 segundos.</li>
 <li><code>conejo</code>: Coelho. Dentes que roem depressa e uma batida de pata no chão da gaiola: um coelho da sua coelheira. Soa ao comprá-lo, quando nascem os filhotes e ao abatê-lo. Dura 1.00 segundos.</li>
 <li><code>mascota_entregar</code>: Devolver o animal. Um gemidinho contente e duas notas que sobem: você o devolveu a quem o perdeu. Dura 1.30 segundos.</li>
+<li><code>cepillar_caballo</code>: Escovar um cavalo. Três escovadas longas e um bufo: você cuida de um cavalo seu. Dura 2.90 segundos.</li>
 <li><code>evento</code>: Evento de rua. Algo está acontecendo nas proximidades: um assalto, alguns membros da gangue ou uma pasta perdida. Ajudar é opcional. Dura 0.74 segundos.</li>
 <li><code>gallina</code>: Galinhas. Uns «có, có, có» nervosos e o cacarejo longo: no campo, galinhas fugidas do galinheiro. Soam onde estão. Dura 1.90 segundos.</li>
 <li><code>ganso</code>: Ganso. Dois grasnados fortes e metálicos que se ouvem em todo o curral: um ganso da sua fazenda. Soa ao comprá-lo, quando nascem os filhotes e ao abatê-lo. Dura 1.50 segundos.</li>
@@ -590,12 +599,15 @@ li { margin-bottom: .3em; }
 <li><code>gato_juega</code>: O gato brinca. Patinhas que correm, um salto e o guizo de um brinquedo que rola: seu gato brinca com você ou aprende um truque. Dura 1.60 segundos.</li>
 <li><code>gato_bufa</code>: O gato bufa. Um bufo entre os dentes e uma patada rápida: seu gato está muito descuidado e não se deixa tocar. Dê comida e dê tempo a ele. Dura 0.90 segundos.</li>
 <li><code>gato_ronronea</code>: O gato ronrona. Um ronronar grave e contínuo, mais forte ao soltar o ar: seu gato está gostando do carinho. Dura 2.20 segundos.</li>
+<li><code>ordenar_vaca</code>: Ordenhar uma vaca. Jatos de leite que batem no balde e depois a espuma: você ordenha no estábulo da sua casa. Dura 3.20 segundos.</li>
 <li><code>paso_npc</code>: Os passos de outra pessoa. Alguém está andando perto de você. Dura 0.08 segundos.</li>
 <li><code>oveja</code>: Ovelha. Um balido trêmulo, duas vezes: no campo, uma ovelha perdida. Soa onde está, para encontrá-la de ouvido. Dura 2.00 segundos.</li>
+<li><code>paja_comedero</code>: Palha no comedouro. Uma braçada de palha que cai na madeira e umas mordidas: você dá comida no seu estábulo. Dura 2.40 segundos.</li>
 <li><code>panico</code>: Pânico na rua. Muita gente grita e foge ao mesmo tempo: um tiroteio, uma explosão ou um atropelamento espalhou o pânico ao seu redor. Dura 2.20 segundos.</li>
 <li><code>pato</code>: Pato. Uns «quá, quá» curtos, nasais e roucos: um pato do seu curral. Soa ao comprá-lo, quando nascem os filhotes e ao abatê-lo. Dura 1.50 segundos.</li>
 <li><code>mascota_coger</code>: Pegar o animal. O roçar da roupa e um ronronar tranquilo: você já o tem nos braços. Dura 1.60 segundos.</li>
 <li><code>pavo</code>: Peru. Um glu-glu rápido que gorgoleja e desce de tom: um peru do seu curral. Soa ao comprá-lo, quando nascem os filhotes e ao abatê-lo. Dura 1.50 segundos.</li>
+<li><code>pollitos</code>: Pintinhos. Vários pintinhos que piam ao mesmo tempo: nasceram no quintal da sua casa, ou você os dá a uma vizinha. Dura 2.00 segundos.</li>
 <li><code>cerdo</code>: Porco. Três grunhidos graves pelo nariz: no campo, um porco fugido do chiqueiro. Soa onde está. Dura 1.50 segundos.</li>
 <li><code>risa</code>: Risada. Alguém ri entre as pessoas perto de você. Dura 0.85 segundos.</li>
 <li><code>tos</code>: Tosse. Alguém tosse: quem recebeu o gás de pimenta, de onde está, ou você, se chegou em você. Dura 0.85 segundos.</li>
@@ -912,7 +924,7 @@ li { margin-bottom: .3em; }
 <li><code>campanas_misa</code>: Sinos da missa. Dois sinos repicam alternadamente: chamam para a missa. Perto de uma igreja tocam um pouco antes do início; lá dentro, ao começar e ao terminar. Dura 6.20 segundos.</li>
 </ul>
 <h3>Estádio, teatro, shows, universidade e biblioteca</h3>
-<p>41 sons. O futebol no Estádio Municipal, o teatro e os shows, as aulas e as provas da universidade e a sala da biblioteca. O público do estádio e da sala, a sala de aula e a sala da biblioteca se repetem sem corte: o final deve emendar com o começo.</p>
+<p>42 sons. O futebol no Estádio Municipal, o teatro e os shows, as aulas e as provas da universidade e a sala da biblioteca. O público do estádio e da sala, a sala de aula e a sala da biblioteca se repetem sem corte: o final deve emendar com o começo.</p>
 <ul>
 <li><code>po_recuento</code>: A apuração das eleições. O murmúrio da sala, o roçar das cédulas e três notas que sobem: começa a campanha ou se sabe quem ganha as eleições. Dura 1.40 segundos.</li>
 <li><code>afinar_orquesta</code>: A orquestra afina. O lá do oboé e todos os instrumentos por cima: vai começar um concerto ou um musical. Dura 4.50 segundos.</li>
@@ -937,6 +949,7 @@ li { margin-bottom: .3em; }
 <li><code>estadio_gol_rival</code>: Gol do adversário. O estádio fica calado de repente, com um murmúrio baixo de decepção e, ao fundo e longe, um punhado de visitantes que comemoram: o rival marcou. Dura 3.20 segundos.</li>
 <li><code>musica_clasica</code>: Música clássica. Cordas que tocam uma frase num salão com eco: um concerto de música clássica. Dura 5.50 segundos.</li>
 <li><code>estadio_ocasion_propia</code>: O Atlético perde uma chance. Um «uuuh!» longo de pena de toda a arquibancada, que sobe com a esperança e cai devagar, com algum lamento solto e umas palmas de ânimo: o Atlético Bravo esteve perto de marcar. Dura 2.60 segundos.</li>
+<li><code>estadio_silencio</code>: O estádio calado. O estádio inteiro guarda silêncio por um jogador machucado: só vento, uma ou outra tosse e vozes soltas bem longe. Ele toca em loop. Dura 8.00 segundos.</li>
 <li><code>po_mazo</code>: O martelo do plenário. Duas batidas de madeira numa sala com eco: o plenário da prefeitura vota uma portaria. Dura 1.00 segundos.</li>
 <li><code>telon</code>: O pano de boca. O tecido pesado que roça, as cordas na roldana e a batida contra o chão: o pano se abre ou se fecha. Dura 3.00 segundos.</li>
 <li><code>publico_sala</code>: O público na sala. Murmúrio de poltronas, tosses e algum programa que se abre: você espera a apresentação começar. Repete sem corte. Dura 7.80 segundos.</li>
@@ -1126,7 +1139,7 @@ li { margin-bottom: .3em; }
 <li><code>truco_accion</code>: Truque na hora. Um clarão de faíscas e um acorde: uma ação dos truques, como te dar dinheiro ou te curar. Dura 1.00 segundos.</li>
 </ul>
 <h3>Família e filhos</h3>
-<p>29 sons. O que soa com seus filhos: o bebê que chora ou balbucia, a risada de uma criança, o ultrassom, a canção de ninar, o chocalho, a história, a escola, o aniversário e o primeiro choro no parto. O batimento do ultrassom se repete sem corte: o final deve emendar com o começo.</p>
+<p>31 sons. O que soa com seus filhos: o bebê que chora ou balbucia, a risada de uma criança, o ultrassom, a canção de ninar, o chocalho, a história, a escola, o aniversário e o primeiro choro no parto. O batimento do ultrassom se repete sem corte: o final deve emendar com o começo.</p>
 <ul>
 <li><code>fp_bolsa</code>: A bolsa do resgate. Uma bolsa esportiva que cai no chão e seu zíper: você deixa o dinheiro do resgate onde mandaram. Dura 1.20 segundos.</li>
 <li><code>fp_proteger</code>: Alguém protege sua casa. Um carro que estaciona, uma porta e um assobio grave: alguém da sua gangue vigia sua casa. Dura 1.60 segundos.</li>
@@ -1139,12 +1152,14 @@ li { margin-bottom: .3em; }
 <li><code>sonajero</code>: Chocalho. Bolinhas dentro de um plástico: você brinca com seu bebê. Dura 1.30 segundos.</li>
 <li><code>fp_denuncia</code>: Denúncia na delegacia. Um carimbo no papel e uma máquina de escrever: você denuncia as ameaças, ou chama a polícia pelo sequestro. Dura 1.40 segundos.</li>
 <li><code>fp_sobre</code>: Envelope debaixo da porta. Papel que roça a madeira e desliza: alguém deixou um envelope debaixo da sua porta. Um aviso. Dura 0.90 segundos.</li>
+<li><code>manualidades</code>: Fazer trabalhos manuais. Você faz trabalhos manuais com os seus filhos: tesouras cortando cartolina e papel colando. Dura 2.50 segundos.</li>
 <li><code>cumple_fiesta</code>: Festa de aniversário. A língua de sogra, o sopro das velas e umas palmas: o aniversário do seu filho. Dura 2.80 segundos.</li>
 <li><code>hermanos_pelea</code>: Irmãos que brigam. Duas vozes de criança que se atropelam e reclamam: seus filhos discutem. Dura 2.00 segundos.</li>
 <li><code>hermanos_juegan</code>: Irmãos que brincam. Duas crianças que riem uma de cada vez e correm: seus filhos brincam juntos. Dura 2.60 segundos.</li>
 <li><code>fp_secuestro</code>: Levaram alguém da sua família. A porta de uma van batendo e um motor que sai depressa: levaram seu par ou seu filho. Logo o telefone toca. Dura 2.60 segundos.</li>
 <li><code>fp_llamada</code>: Ligação de quem ameaça os seus. Dois toques de telefone insistentes: ligam para você os que ameaçam sua família, ou os que a levaram. Dura 2.40 segundos.</li>
 <li><code>fp_llamada_muda</code>: Ligação muda. Você atende e só se ouve a linha e uma respiração, e desligam: o primeiro aviso de que alguém está atrás dos seus. Dura 2.20 segundos.</li>
+<li><code>cabana_salon</code>: Montar uma cabana com almofadas. Vocês montam uma cabana na sala: almofadas que caem e um lençol que se estende. Dura 3.00 segundos.</li>
 <li><code>bano_nino</code>: O banho do seu filho. Chapinhadas na banheira e uma risadinha: dão banho no seu filho. Dura 2.60 segundos.</li>
 <li><code>cuento_pagina</code>: Página da história. O papel que vira: você lê uma história ou ajuda com a lição de casa. Dura 0.75 segundos.</li>
 <li><code>recien_nacido</code>: Primeiro choro. Um choro fino e agudo: acaba de nascer seu filho ou sua filha. Dura 2.00 segundos.</li>
@@ -1209,9 +1224,8 @@ li { margin-bottom: .3em; }
 <li><code>go_rebobinar</code>: Voltar a gravação. Um rangido que sobe rápido: você volta ou avança uma gravação na tela de escuta do detetive. Dura 0.40 segundos.</li>
 </ul>
 <h3>Ambiente e clima</h3>
-<p>45 sons. Longos loops que tocam ao fundo em cada bairro, com chuva e à noite, e sons únicos que aparecem de vez em quando ao seu redor.</p>
+<p>37 sons. Longos loops que tocam ao fundo em cada bairro, com chuva e à noite, e sons únicos que aparecem de vez em quando ao seu redor.</p>
 <ul>
-<li><code>niebla_sirena</code>: A sirene da balsa na neblina. Um bramido grave e longo, pelo lado do mar: com neblina, os barcos avisam onde estão. Dura 3.00 segundos.</li>
 <li><code>amb_campo</code>: Ambiente campestre. Você está no campo: pássaros e sinos. Ele toca em loop. Dura 9.70 segundos.</li>
 <li><code>amb_rv_fundicion</code>: Ambiente da fundição fechada, em Rocaviva. Você está no Barrio del Horno de Rocaviva: o vento dentro de um galpão enorme e vazio, uma chapa solta que bate numa viga e gotas que caem do teto. Ele toca em loop. Dura 9.70 segundos.</li>
 <li><code>amb_rv_embalse</code>: Ambiente da represa, em Rocaviva. Você está junto à represa de Peñanegra: a água lambe a margem, a barragem zumbe ao longe e, às vezes, soa bem baixinho um sino. Ele toca em loop. Dura 11.70 segundos.</li>
@@ -1234,28 +1248,81 @@ li { margin-bottom: .3em; }
 <li><code>amb_puerto</code>: Ambiente portuário. Você está no porto: ondas e o buzina de um navio distante. Ele toca em loop. Dura 8.70 segundos.</li>
 <li><code>amb_residencial</code>: Ambiente tranquilo de bairro. Você está em um bairro residencial. Ele toca em loop. Dura 7.70 segundos.</li>
 <li><code>amb_ciudad</code>: Ambiente urbano. Você está no centro da cidade: trânsito distante. Ele toca em loop. Dura 7.70 segundos.</li>
-<li><code>apagon</code>: Apagão. O zumbido da rede que cai e um estalo: um bairro ficou sem luz. Dura 1.60 segundos.</li>
 <li><code>claxon_lejano</code>: Buzina distante. Uma buzina de carro distante, como ambiente: não é para você. Dura 0.45 segundos.</li>
-<li><code>tiempo_calor</code>: Calor. Cigarras que cantam de vez em quando: o calor aperta. Com a vida realista, dá mais sede. Ele toca em loop. Dura 5.70 segundos.</li>
 <li><code>lluvia</code>: Chuva. Está chovendo: o chão está mais escorregadio e você ouve menos. Ele toca em loop. Dura 4.70 segundos.</li>
 <li><code>lluvia_charco</code>: Chuva nas poças. Uma camada suave sobre a chuva: chove na terra, na grama ou na areia e se formam poças. Ele toca em loop. Dura 3.70 segundos.</li>
 <li><code>lluvia_suelo</code>: Chuva no asfalto. Uma camada suave sobre a chuva: chove na pista, na calçada ou numa praça. Ele toca em loop. Dura 3.70 segundos.</li>
 <li><code>lluvia_chapa</code>: Chuva no telhado. Você está dentro de um estabelecimento e lá fora chove: as gotas batem no telhado. Ele toca em loop. Dura 3.70 segundos.</li>
 <li><code>lluvia_cabina</code>: Chuva no teto do carro. Você está num veículo fechado e chove: as gotas tamborilam no teto. Ele toca em loop. Dura 3.70 segundos.</li>
-<li><code>tiempo_gota_fria</code>: Chuva torrencial. Um aguaceiro e as ruas que correm como rios, com borbulhas: chuva torrencial. Os carros morrem e a água arrasta mercadoria das lojas. Ele toca em loop. Dura 6.70 segundos.</li>
 <li><code>charla</code>: Conversa de um estabelecimento. Você passa pela porta de um bar, restaurante ou cassino aberto: dá para ouvir as pessoas lá dentro. Ele toca em loop. Dura 5.80 segundos.</li>
 <li><code>gaviota</code>: Gaivotas. Gaivotas, na praia e no porto. Dura 2.00 segundos.</li>
 <li><code>martillo</code>: Martelamento de construção. Obras de construção à distância, no porto e nos parques industriais. Dura 1.20 segundos.</li>
 <li><code>multitud</code>: Murmúrio de uma multidão. Há muitas pessoas ao redor. Ele toca em loop. Dura 5.70 segundos.</li>
 <li><code>musica_local</code>: Música de um estabelecimento. Você passa pela porta de uma boate ou clube aberto: dá para ouvir a música, mais clara quanto mais você se aproxima. Não é o sinal do lugar. Ele toca em loop. Dura 4.94 segundos.</li>
-<li><code>tiempo_niebla</code>: Névoa. Um ar parado e abafado, com gotas que caem dos beirais: há neblina. A polícia e as testemunhas enxergam menos. Ele toca em loop. Dura 7.70 segundos.</li>
 <li><code>pajaro</code>: Pássaro. Um pássaro, em parques e bairros tranquilos. Dura 0.90 segundos.</li>
 <li><code>sirena_lejana</code>: Sirene distante. Uma sirene ao longe, de ambiente: não vêm atrás de você. Se soa com frequência, a vigilância de fundo está alta e passam mais viaturas por onde você anda. Dura 2.00 segundos.</li>
-<li><code>tiempo_temporal</code>: Temporal na costa. Ondas que quebram contra o molhe a cada poucos segundos, com seu estrondo: há temporal. A balsa não sai e navegar é perigoso. Ele toca em loop. Dura 7.80 segundos.</li>
 <li><code>trueno</code>: Trovão. Trovão, quando chove. Dura 3.50 segundos.</li>
-<li><code>temporal_ola</code>: Uma onda bate no seu barco. Uma batida oca e a água que cai sobre o convés: com temporal, cada onda danifica o barco. Dura 1.80 segundos.</li>
 <li><code>viento_playa</code>: Vento. Vento na cara, quando você está em um helicóptero. Dura 8.70 segundos.</li>
+</ul>
+<h3>O tambor da arquibancada</h3>
+<p>5 sons. O que soa ao tocar o tambor no estádio. Toca-se no ritmo: a batida tem que começar no primeiro instante, sem silêncio antes. O seu tambor, a arquibancada que marca o ritmo e o aviso de que é sua vez devem se distinguir sem dúvida.</p>
+<ul>
+<li><code>tambor_guia</code>: A arquibancada marca o ritmo. A arquibancada bate palmas com uma batida de bumbo distante: a batida que você tem que repetir no seu tambor. Dura 0.30 segundos.</li>
+<li><code>tambor_turno</code>: É sua vez com o tambor. Dois toques secos de madeira: a arquibancada se cala e é sua vez de repetir o ritmo. Dura 0.35 segundos.</li>
+<li><code>tambor_grada</code>: O seu tambor. Uma batida do seu tambor na arquibancada. Dura 0.35 segundos.</li>
+<li><code>tambor_redoble</code>: Rufar do gol. Um rufar do seu tambor que acaba numa batida forte: você comemora um gol do Atlético. Dura 2.00 segundos.</li>
+<li><code>tambor_ronda</code>: Um ritmo de tambor com a arquibancada. O seu tambor e as palmas da arquibancada, juntos, durante um ritmo inteiro. Dura 5.00 segundos.</li>
+</ul>
+<h3>Ofícios de ouvido</h3>
+<p>11 sons. O quadro elétrico, a fechadura, o consultório do veterinário e a cabine do locutor: o som é a pista. O jogo muda o tom de alguns para dizer que algo vai mal. O zumbido do circuito se repete sem corte: o fim deve emendar com o começo.</p>
+<ul>
+<li><code>cerradura_abre</code>: A fechadura gira. A chave dá a volta e o trinco recua. Dura 0.90 segundos.</li>
+<li><code>cerradura_rota</code>: A fechadura quebra. Um estalo de metal e peças caindo. Dura 1.00 segundos.</li>
+<li><code>animal_tripas</code>: As tripas de um animal. O gorgolejo normal de uma barriga. Dura 1.10 segundos.</li>
+<li><code>luz_roja</code>: No ar. O microfone do rádio se abre. Dura 0.35 segundos.</li>
+<li><code>interruptor_cuadro</code>: O disjuntor do quadro. Um golpe seco de alavanca: a corrente cai ou volta. Dura 0.25 segundos.</li>
+<li><code>animal_silbido</code>: Um animal que chia ao respirar. A respiração com um chiado: os pulmões não vão bem. Dura 1.60 segundos.</li>
+<li><code>animal_respira</code>: Um animal que respira bem. O ar entra e sai limpo, ouvido com o estetoscópio. Dura 1.90 segundos.</li>
+<li><code>circuito_zumbido</code>: Um circuito que zumbe. O zumbido uniforme de um circuito elétrico saudável. Mais agudo, está sobrecarregado; mais grave e rouco, perde corrente. Ele toca em loop. Dura 2.00 segundos.</li>
+<li><code>cerradura_pin</code>: Um pino no lugar. O clique limpo de um pino da fechadura que encaixa. Dura 0.15 segundos.</li>
+<li><code>latido_soplo</code>: Uma batida com sopro. O coração de um animal com um sopro entre uma batida e outra. Dura 0.90 segundos.</li>
+<li><code>caricia_animal</code>: Você faz carinho num animal. Uma mão que passa pelo pelo e um bufo tranquilo. Dura 1.10 segundos.</li>
+</ul>
+<h3>O mau tempo e os tremores</h3>
+<p>10 sons. A névoa, o vento do leste, o calor, o temporal, a chuva torrencial, o apagão e os tremores de terra. O tempo e o tremor se repetem sem corte: o fim deve emendar com o começo.</p>
+<ul>
+<li><code>niebla_sirena</code>: A sirene da balsa na neblina. Um bramido grave e longo, pelo lado do mar: com neblina, os barcos avisam onde estão. Dura 3.00 segundos.</li>
+<li><code>temblor</code>: A terra treme. O chão ruge e tudo em volta trepida, vidros e portas de aço incluídos, enquanto dura o tremor. Ele toca em loop. Dura 4.00 segundos.</li>
+<li><code>apagon</code>: Apagão. O zumbido da rede que cai e um estalo: um bairro ficou sem luz. Dura 1.60 segundos.</li>
+<li><code>temblor_aviso</code>: Aviso de um tremor. Um zumbido bem grave que sobe do chão: em alguns segundos a terra vai tremer. Dura 3.00 segundos.</li>
+<li><code>tiempo_calor</code>: Calor. Cigarras que cantam de vez em quando: o calor aperta. Com a vida realista, dá mais sede. Ele toca em loop. Dura 5.70 segundos.</li>
+<li><code>tiempo_gota_fria</code>: Chuva torrencial. Um aguaceiro e as ruas que correm como rios, com borbulhas: chuva torrencial. Os carros morrem e a água arrasta mercadoria das lojas. Ele toca em loop. Dura 6.70 segundos.</li>
+<li><code>tiempo_niebla</code>: Névoa. Um ar parado e abafado, com gotas que caem dos beirais: há neblina. A polícia e as testemunhas enxergam menos. Ele toca em loop. Dura 7.70 segundos.</li>
+<li><code>tiempo_temporal</code>: Temporal na costa. Ondas que quebram contra o molhe a cada poucos segundos, com seu estrondo: há temporal. A balsa não sai e navegar é perigoso. Ele toca em loop. Dura 7.80 segundos.</li>
+<li><code>temporal_ola</code>: Uma onda bate no seu barco. Uma batida oca e a água que cai sobre o convés: com temporal, cada onda danifica o barco. Dura 1.80 segundos.</li>
 <li><code>tiempo_levante</code>: Vento de levante. Rajadas de vento que assobiam entre os prédios: sopra o levante. Nota-se na pesca, no golfe, no paraquedismo e no voo. Ele toca em loop. Dura 7.70 segundos.</li>
+</ul>
+<h3>Dentro dos lugares</h3>
+<p>18 sons. O fundo que toca em loop enquanto você está dentro de uma estação, um bar, uma delegacia, uma loja ou uma casa. Vêm em estéreo nos pacotes. Devem deixar ouvir os menus e as vozes.</p>
+<ul>
+<li><code>amb_dentro_gimnasio</code>: Dentro da academia. Anilhas de ferro, alguém que corre na esteira, um saco de pancada que leva golpes e bufadas. Ele toca em loop. Dura 12.00 segundos.</li>
+<li><code>amb_dentro_comisaria</code>: Dentro da delegacia. Telefones, teclados, o rádio da polícia que abre e fecha e, ao fundo, uma porta de cela. Ele toca em loop. Dura 14.00 segundos.</li>
+<li><code>amb_dentro_tren</code>: Dentro da estação de trem. O saguão da estação de trem: teto alto, gente passando, malas de rodinhas, um aviso no alto-falante e um trem parado ao fundo. Ele toca em loop. Dura 14.00 segundos.</li>
+<li><code>amb_dentro_armeria</code>: Dentro da loja de armas. Um local pequeno: um ferrolho que corre, carregadores encaixando, a vitrine e algum tiro no estande do porão. Ele toca em loop. Dura 12.00 segundos.</li>
+<li><code>amb_dentro_lonja</code>: Dentro da peixaria. Gelo jogado às pazadas, a faca na tábua, água e gente pedindo. Ele toca em loop. Dura 12.00 segundos.</li>
+<li><code>amb_dentro_autobuses</code>: Dentro da rodoviária. O motor de um ônibus na plataforma, as portas a ar, a máquina de bilhetes e a fila. Ele toca em loop. Dura 14.00 segundos.</li>
+<li><code>amb_dentro_almacen</code>: Dentro de um depósito ou um local escondido. Um galpão frio que ecoa: uma gota, caixas arrastadas, uma empilhadeira e passos. Ele toca em loop. Dura 14.00 segundos.</li>
+<li><code>amb_dentro_oficina</code>: Dentro de um escritório. Teclados, a impressora, um telefone discreto e folhas virando: o banco, o jornal ou o centro de emprego. Ele toca em loop. Dura 14.00 segundos.</li>
+<li><code>amb_dentro_comedor</code>: Dentro de um lugar de comida. Talheres e pratos, conversas nas mesas e, atrás, a chapa da cozinha e uma sineta. Ele toca em loop. Dura 14.00 segundos.</li>
+<li><code>amb_dentro_casa</code>: Dentro de uma casa. A geladeira, o relógio de parede, uma gota na pia e a rua bem abafada atrás da janela. Ele toca em loop. Dura 12.00 segundos.</li>
+<li><code>amb_dentro_tienda</code>: Dentro de uma loja. O caixa que apita e se abre, sacolas, cabides, a sineta da porta e uma câmera que zumbe. Ele toca em loop. Dura 14.00 segundos.</li>
+<li><code>amb_dentro_animales</code>: Dentro do abrigo de animais. Cães latindo nos canis, um que geme, as tigelas de metal e a mangueira. Ele toca em loop. Dura 14.00 segundos.</li>
+<li><code>amb_dentro_terminal</code>: Dentro do aeroporto. O terminal: ar-condicionado, muita gente longe, malas, o aviso de um voo e um avião lá fora. Ele toca em loop. Dura 16.00 segundos.</li>
+<li><code>amb_dentro_bar</code>: Dentro do bar. O balcão: copos, a máquina de café soltando vapor e gente conversando e rindo. Ele toca em loop. Dura 16.00 segundos.</li>
+<li><code>amb_dentro_casino</code>: Dentro do cassino. Os caça-níqueis, a bolinha na roleta, as fichas e a gente em volta das mesas. Ele toca em loop. Dura 16.00 segundos.</li>
+<li><code>amb_dentro_cine</code>: Dentro do cinema. O saguão: a pipoca estourando, a fila e o filme retumbando atrás da porta. Ele toca em loop. Dura 14.00 segundos.</li>
+<li><code>amb_dentro_clinica</code>: Dentro do hospital ou da farmácia. Um corredor comprido: um monitor apitando no ritmo, uma maca rodando, passos de sola de borracha e um chamado no alto-falante. Ele toca em loop. Dura 14.00 segundos.</li>
+<li><code>amb_dentro_hotel</code>: Dentro do hotel. O saguão: a sineta do balcão, o elevador que chega, uma fonte e passos no mármore. Ele toca em loop. Dura 16.00 segundos.</li>
 </ul>
 <h3>Relacionamentos, apenas com conteúdo adulto</h3>
 <p>12 sons. Ame a vida.</p>

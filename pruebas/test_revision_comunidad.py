@@ -5,8 +5,9 @@ from pruebas.test_fuentes_oficiales import instalacion, servidor
 
 
 def test_revision_local_y_siguiente_version_oficial_se_ordenan():
-    assert VERSION_BASE == '1.8.10'
-    assert VERSION == '1.8.10.18'
+    assert VERSION_BASE == '1.8.11'
+    assert VERSION == '1.8.11.1'
+    assert A.es_mas_nueva(VERSION, '1.8.10.18')
     assert A.es_mas_nueva(VERSION, '1.8.10.17')
     assert not A.es_mas_nueva('1.8.10.17', VERSION)
     assert A.es_mas_nueva(VERSION, '1.8.10.16')
@@ -30,15 +31,15 @@ def test_revision_local_y_siguiente_version_oficial_se_ordenan():
     assert A.es_mas_nueva(VERSION, '1.8.10.9')
     assert A.es_mas_nueva(VERSION, '1.8.10.11')
     assert A.es_mas_nueva(VERSION, '1.8.10.10')
-    assert A.es_mas_nueva('1.8.11', VERSION)
+    assert A.es_mas_nueva('1.8.12', VERSION)
     assert not A.es_mas_nueva(VERSION_BASE, VERSION)
 
 
 def test_fuentes_predeterminadas_son_la_base_oficial_no_la_revision(instalacion):
     red = servidor(version=VERSION_BASE)
     resultado = F.sincronizar(abrir=red)
-    assert resultado['receipt']['tag'] == 'v1.8.10'
-    assert any('/git/ref/tags/v1.8.10' in u for u in red.pedidos)
+    assert resultado['receipt']['tag'] == 'v1.8.11'
+    assert any('/git/ref/tags/v1.8.11' in u for u in red.pedidos)
     assert not any('v' + VERSION in u for u in red.pedidos)
 
 

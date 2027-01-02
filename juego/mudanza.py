@@ -718,21 +718,29 @@ class Mudanza:
         return texto
 
     def mud_al_entrar(self, l):
-        """Al entrar en su casa, donde vives: las normas que se ven al llegar (armas, sustancias, policía, visitas, horas)."""
+        """Al entrar en su casa, donde vives: las normas que se ven al llegar (armas, sustancias, policía, visitas, horas). Si tu
+        pareja no está en casa, nadie las ve."""
         if not activo(self) or not self.mud_vive_en_su_casa() or l is None or l.id != self.j.convive_casa:
             return ""
         pers = self.conviviente()
         if pers is None:
             return ""
         j = self.j
+        if not self.pareja_en_casa() and getattr(self, "_llegais_juntos", None) != j.convive:
+            return ""
         h = int(self.reloj // 60) % 24
         hoy = self.mud().setdefault("vistas", {})                # cada norma, una bronca al día como mucho
         for n in normas_de(self, pers):
             k = n["id"]
             if hoy.get(k) == self.dia:
                 continue
-            mal = ((k == "armas" and j.arma not in ("", "punos", None))
-                   or (k == "sustancias" and any(c > 0 for s, c in j.sustancias.items() if s != "alcohol"))
+            if k == "armas":                                     # según lo que lleves: queja, aviso o falta (armas_en_casa.py)
+                dicho = self.sis.armas_casa.norma(n, pers)
+                if dicho:
+                    hoy[k] = self.dia
+                    return dicho
+                continue
+            mal = ((k == "sustancias" and any(c > 0 for s, c in j.sustancias.items() if s != "alcohol"))
                    or (k == "policia" and j.estrellas > 0)
                    or (k == "visitas" and bool(self.acompanante) and self.acompanante.get("pid") != pers["id"])
                    or (k == "madrugada" and AJ.entero("madrugada_desde") <= h < AJ.entero("madrugada_hasta")))

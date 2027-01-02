@@ -38,6 +38,7 @@ def _ids(p):
 
 
 def _armeria(p):
+    p.cfg["armas_categorias"] = False                      # todo seguido; por categorías, en test_armas_por_categorias.py
     menus_lugar._armeria(p, next(l for l in p.lugares.values() if l.tipo == "armeria"))
 
 

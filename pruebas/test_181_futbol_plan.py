@@ -12,7 +12,7 @@ from juego.menus import Dialogo, Menu
 
 
 def _partida(robot, **opciones):
-    return ayudas.partida(robot, **dict(dict(horarios="apagado", pareja_familiar=True), **opciones))
+    return ayudas.partida(robot, **dict(dict(horarios="apagado", pareja_familiar=True, estadio_lesiones="no", estadio_lluvia="no"), **opciones))
 
 
 def _ir(robot, p, ident, hora=None, dia=None):

@@ -65,6 +65,7 @@
    "contrato": "liquidacion",
    "sistemas": [
     "oficios_jugados",
+    "oficios_oido",
     "rituales",
     "seguridad_privada"
    ],
@@ -422,7 +423,8 @@
    "contrato": "liquidacion",
    "sistemas": [
     "pesca_mas",
-    "litoral"
+    "litoral",
+    "pesca_capturas"
    ],
    "estado": "online",
    "version_cambio": "",
@@ -1244,6 +1246,26 @@
  ],
  "nunca_en_linea": [
   {
+   "id": "cocina_negocios",
+   "nombre": "El género por ingredientes de tus bares y restaurantes",
+   "modulo": "cocina_negocios",
+   "motivo": "en un servidor lo que da cada negocio lo lleva el servidor, con los estantes de siempre. Se juega en tu partida, sin conexión.",
+   "estado": "offline_by_design",
+   "version": "1.8.11",
+   "entrada": "En un negocio de comida tuyo, con la opción La cocina, y en el móvil, en Las cocinas de tus negocios",
+   "prueba": "pruebas/test_cocina_negocios.py"
+  },
+  {
+   "id": "encargos_comida",
+   "nombre": "Los encargos de comida",
+   "modulo": "encargos_comida",
+   "motivo": "cocinar pasa su rato, y en un servidor el reloj es de todos. Se juega en tu partida, sin conexión.",
+   "estado": "offline_by_design",
+   "version": "1.8.11",
+   "entrada": "En el móvil, en Encargos de comida, cuando alguien te llama",
+   "prueba": "pruebas/test_encargos_comida.py"
+  },
+  {
    "id": "constructor",
    "nombre": "El modo constructor",
    "motivo": "construir cambia el mapa de todos; en un servidor no se puede.",
@@ -1496,6 +1518,16 @@
    "prueba": "pruebas/test_patio_casa.py"
   },
   {
+   "id": "establo_casa",
+   "nombre": "El establo de tus casas",
+   "modulo": "establo_casa",
+   "motivo": "ordeñar y cepillar pasan su rato, y en un servidor el reloj es de todos. Se juega en tu partida, sin conexión.",
+   "estado": "offline_by_design",
+   "version": "1.8.11",
+   "entrada": "En el menú de una casa tuya con terreno, con la opción El establo de tus casas",
+   "prueba": "pruebas/test_establo_casa.py"
+  },
+  {
    "id": "casa_limpia",
    "nombre": "Limpiar la casa",
    "modulo": "casa_limpia",
@@ -1554,6 +1586,196 @@
    "version": "1.8.9",
    "entrada": "En el móvil, Tu familia",
    "prueba": "pruebas/test_vida_en_casa.py"
+  },
+  {
+   "id": "empresa_oficio",
+   "nombre": "Tu propia empresa de un oficio",
+   "modulo": "empresa_oficio",
+   "motivo": "los encargos serían de una ciudad que es de todos. Se juega en tu partida, sin conexión; los oficios, sí se trabajan en línea.",
+   "estado": "offline_by_design",
+   "version": "1.8.11",
+   "entrada": "En el móvil, Tus oficios de oído y tu empresa",
+   "prueba": "pruebas/test_oficios_oido.py"
+  },
+  {
+   "id": "ampliar_negocios",
+   "nombre": "Ampliar tus negocios con máquinas e instalaciones",
+   "modulo": "ampliar_negocios",
+   "motivo": "en un servidor la dirección de los negocios la lleva el servidor: sus máquinas no se compran.",
+   "estado": "offline_by_design",
+   "version": "1.8.11",
+   "entrada": "En el menú de un negocio tuyo",
+   "prueba": "pruebas/test_ampliar_negocios.py"
+  },
+  {
+   "id": "cuenta_negocio",
+   "nombre": "De dónde sale lo que da cada negocio",
+   "modulo": "cuenta_negocio",
+   "motivo": "en un servidor la cuenta de los negocios la hace el servidor.",
+   "estado": "offline_by_design",
+   "version": "1.8.11",
+   "entrada": "En el menú de un negocio tuyo",
+   "prueba": "pruebas/test_ampliar_negocios.py"
+  },
+  {
+   "id": "pagar_de",
+   "nombre": "Pagar negocios y sobornos desde el banco",
+   "modulo": "pagar_de",
+   "motivo": "en un servidor el banco lo lleva el servidor: se paga con lo que llevas encima.",
+   "estado": "offline_by_design",
+   "version": "1.8.11",
+   "entrada": "En Opciones, Vida, reputación y consecuencias",
+   "prueba": "pruebas/test_ampliar_negocios.py"
+  },
+  {
+   "id": "cabina_pintura",
+   "nombre": "La cabina de pintura de tu taller",
+   "modulo": "cabina_pintura",
+   "motivo": "en un servidor no hay taller propio: se trabaja de mecánico en los del mapa.",
+   "estado": "offline_by_design",
+   "version": "1.8.11",
+   "entrada": "En tu taller, Llevar el negocio",
+   "prueba": "pruebas/test_ampliar_negocios.py"
+  },
+  {
+   "id": "ataudes_distancia",
+   "nombre": "Encargar ataúdes y flores por teléfono",
+   "modulo": "ataudes_distancia",
+   "motivo": "en un servidor no hay funeraria propia.",
+   "estado": "offline_by_design",
+   "version": "1.8.11",
+   "entrada": "En el móvil, o al llamar al encargado de tu funeraria",
+   "prueba": "pruebas/test_ampliar_negocios.py"
+  },
+  {
+   "id": "genero_piezas",
+   "nombre": "Pasar género del mostrador de tu taller a piezas",
+   "modulo": "genero_piezas",
+   "motivo": "en un servidor no hay taller propio.",
+   "estado": "offline_by_design",
+   "version": "1.8.11",
+   "entrada": "En tu taller, Llevar el negocio",
+   "prueba": "pruebas/test_ampliar_negocios.py"
+  },
+  {
+   "id": "gasolinera_propia",
+   "nombre": "Repostar a precio de coste en tu gasolinera",
+   "modulo": "gasolinera_propia",
+   "motivo": "en un servidor el precio del combustible lo pone el servidor.",
+   "estado": "offline_by_design",
+   "version": "1.8.11",
+   "entrada": "En el surtidor de tu gasolinera",
+   "prueba": "pruebas/test_ampliar_negocios.py"
+  },
+  {
+   "id": "vacaciones",
+   "nombre": "Las vacaciones pagadas del empleo fijo",
+   "modulo": "vacaciones",
+   "motivo": "la nómina la paga el servidor contando turnos. Las vacaciones están en tu partida, sin conexión.",
+   "estado": "offline_by_design",
+   "version": "1.8.11",
+   "entrada": "En el móvil, Tu trabajo",
+   "prueba": "pruebas/test_vacaciones_trabajo.py"
+  },
+  {
+   "id": "cursos",
+   "nombre": "El colegio y el instituto por cursos, los de tus hijos y los tuyos",
+   "modulo": "cursos",
+   "motivo": "en un servidor no hay hijos, y tus estudios por cursos van con tu partida, sin conexión.",
+   "estado": "offline_by_design",
+   "version": "1.8.11",
+   "entrada": "En Tu familia y en las academias",
+   "prueba": "pruebas/test_cursos_escolares.py"
+  },
+  {
+   "id": "viaje_familia",
+   "nombre": "Viajar con tu pareja y tus hijos",
+   "modulo": "viaje_familia",
+   "motivo": "en un servidor no hay familia y el tiempo no se adelanta. Se viaja en tu partida, sin conexión.",
+   "estado": "offline_by_design",
+   "version": "1.8.11",
+   "entrada": "En el móvil, Tu familia",
+   "prueba": "pruebas/test_viaje_familia.py"
+  },
+  {
+   "id": "ninera_fija",
+   "nombre": "Una niñera fija",
+   "modulo": "ninera_fija",
+   "motivo": "en un servidor no hay hijos, ni testamento: tu familia está en tu partida, sin conexión.",
+   "estado": "offline_by_design",
+   "version": "1.8.11",
+   "entrada": "En el móvil, Tu familia",
+   "prueba": "pruebas/test_1811_familia.py"
+  },
+  {
+   "id": "nietos",
+   "nombre": "Los nietos",
+   "modulo": "nietos",
+   "motivo": "en un servidor no hay hijos, ni testamento: tu familia está en tu partida, sin conexión.",
+   "estado": "offline_by_design",
+   "version": "1.8.11",
+   "entrada": "En el móvil, Tu familia",
+   "prueba": "pruebas/test_1811_familia.py"
+  },
+  {
+   "id": "abuelos_cuidan",
+   "nombre": "Que los abuelos se queden con tus hijos",
+   "modulo": "abuelos_cuidan",
+   "motivo": "en un servidor no hay hijos, ni testamento: tu familia está en tu partida, sin conexión.",
+   "estado": "offline_by_design",
+   "version": "1.8.11",
+   "entrada": "En el móvil, Tu familia",
+   "prueba": "pruebas/test_1811_familia.py"
+  },
+  {
+   "id": "herencia_eleccion",
+   "nombre": "Elegir con qué te quedas al heredar",
+   "modulo": "herencia_eleccion",
+   "motivo": "en un servidor no hay hijos, ni testamento: tu familia está en tu partida, sin conexión.",
+   "estado": "offline_by_design",
+   "version": "1.8.11",
+   "entrada": "Al seguir la historia como otra persona",
+   "prueba": "pruebas/test_1811_familia.py"
+  },
+  {
+   "id": "grupo_golpes",
+   "nombre": "Un grupo pequeño para dar golpes y traslados",
+   "modulo": "grupo_golpes",
+   "motivo": "en un servidor tu gente son los demás jugadores: se juntan en una banda o un grupo en el menú En línea. Se juega en tu partida, sin conexión.",
+   "estado": "offline_by_design",
+   "version": "1.8.11",
+   "entrada": "En el móvil, Tu banda o tu grupo, o Alt B",
+   "prueba": "pruebas/test_1811_grupo_golpes.py"
+  },
+  {
+   "id": "locales_perdidos",
+   "nombre": "Recuperar un negocio que te han quitado",
+   "modulo": "locales_perdidos",
+   "motivo": "en un servidor los locales no se toman sin comprarlos, así que ninguna banda te los quita. Se juega en tu partida, sin conexión.",
+   "estado": "offline_by_design",
+   "version": "1.8.11",
+   "entrada": "En la puerta del local, o en el móvil, Propiedades",
+   "prueba": "pruebas/test_1811_locales_perdidos.py"
+  },
+  {
+   "id": "alta_mar",
+   "nombre": "Alta mar",
+   "modulo": "mar_abierto",
+   "motivo": "es un mapa que el servidor no tiene, y el tiempo, las olas y el gasóleo son los de tu partida. Se juega en ella, sin conexión.",
+   "estado": "offline_by_design",
+   "version": "1.8.11",
+   "entrada": "En un barco, más allá del borde del Mar de Poniente, con la opción Alta mar",
+   "prueba": "pruebas/test_mar_abierto.py"
+  },
+  {
+   "id": "tripulacion_pirata",
+   "nombre": "Las tripulaciones piratas",
+   "modulo": "piratas",
+   "motivo": "viven en alta mar, que no está en los servidores. Se juega en tu partida, sin conexión.",
+   "estado": "offline_by_design",
+   "version": "1.8.11",
+   "entrada": "En las tabernas del puerto, y en el móvil, El mar, con la opción Las tripulaciones piratas de alta mar",
+   "prueba": "pruebas/test_piratas.py"
   }
  ]
 }

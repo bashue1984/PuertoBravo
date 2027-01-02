@@ -23,7 +23,7 @@ data/datos/familia.json (secciones familia, etapas_familia y momentos_familia), 
 """
 from . import contenido
 from .i18n import tr
-from . import presente_pausa
+from . import familia_tope, presente_pausa
 import random
 import re
 import zlib
@@ -74,6 +74,7 @@ AJ = Ajustes("familia", {
     "frases_recordar_colegio": [tr("Son las {hora}: hora de llevar a {n} al colegio. Se hace desde casa, en el menú de {n}.")],
     "frases_recordar_recoger": [tr("A las {hora} sale {n} del colegio: alguien tiene que ir a recogerl{lo}.")],
     "frases_cumple": [tr("¡Hoy es el cumpleaños de {n}: cumple {anios}! Celébralo con {el} antes de que acabe el día.")],
+    "frases_mudanza_hijos": [tr("Cajas, juguetes y unas cuantas vueltas después, ya estáis instalados en {casa}. {n} elige cuarto antes que nadie.")],
     "frases_cumple_olvido": [tr("Se te pasó el cumpleaños de {n}. No dice nada, pero lo nota.")],
     "frases_etapa_nino": [tr("{n} ya no es un bebé: ahora es {hijo} que corre por toda la casa y pregunta por todo.")],
     "frases_etapa_adolescente": [tr("{n} ya es adolescente: menos abrazos, más puerta cerrada y mucha música.")],
@@ -205,7 +206,7 @@ def configurar(datos):
             MOMENTOS.append({"id": str(d["id"]), "nombre": str(d["nombre"]), "especial": str(d.get("especial") or ""), "etapas": _lista(d.get("etapas")),
                              "minutos": max(0, int(_n(d.get("minutos"), 20))), "cuidado": _n(d.get("cuidado"), 0), "carino": _n(d.get("carino"), 0),
                              "coste": max(0, int(_n(d.get("coste"), 0))), "sonido": str(d.get("sonido") or ""), "ayuda": str(d.get("ayuda") or ""),
-                             "opciones": _lista(d.get("opciones")), "frases": _lista(d.get("frases")), "finales": _lista(d.get("finales"))})
+                             "opciones": _lista(d.get("opciones")), "frases": _lista(d.get("frases")), "finales": _lista(d.get("finales")), "extra": bool(d.get("extra"))})
     if not MOMENTOS:
         MOMENTOS.extend({"especial": "", "coste": 0, "opciones": [], **x} for x in _MOMENTOS_SERIE)
 
@@ -330,9 +331,7 @@ class Familia:
             return tr("Para tener hijos, primero tenéis que vivir juntos.")
         if f.get("embarazo") or f.get("adopcion"):
             return tr("Ya estáis esperando un hijo.")
-        if len(self.fam_hijos()) >= AJ.entero("max_hijos"):
-            return tr("Ya tenéis una familia grande: no queréis más hijos.")
-        return ""
+        return familia_tope.motivo(self, AJ.entero("max_hijos"))      # el tope, y dónde se cambia (familia_tope.py)
 
     def fam_hablar(self, pers):
         """Le hablas de tener un hijo. Devuelve (de acuerdo, frase)."""
@@ -610,9 +609,7 @@ class Familia:
         return tr(e["nombre_f"] if h.get("genero") == "m" else e["nombre"])      # «adulta» parece un identificador: se traduce aquí
 
     def fam_edad_txt(self, h):
-        a = self.fam_anios(h)
-        if self.fam_etapa(h)["id"] == ETAPAS[-1]["id"]:
-            return self.fam_etapa_nombre(h)
+        a = self.vs_anios_hijo(h) if self.fam_etapa(h)["id"] == ETAPAS[-1]["id"] else self.fam_anios(h)
         if a == 0:
             return tr("{etapa}, de meses").format(etapa=self.fam_etapa_nombre(h))
         return tr("{etapa}, de {a} años").format(etapa=self.fam_etapa_nombre(h), a=a) if a != 1 else tr("{etapa}, de un año").format(etapa=self.fam_etapa_nombre(h))
@@ -637,6 +634,8 @@ class Familia:
             return False
         if getattr(self, "fp_fuera", None) and self.fp_fuera(h):   # la mandaste fuera unos días (familia_peligro.py)
             return False
+        if self.sis.abuelos.fuera(h):                            # duerme unos días con los abuelos (abuelos_cuidan.py)
+            return False
         if self.fp_retenido("hijo", h.get("id")):                # se lo han llevado: sigue secuestrado (familia_peligro.py)
             return False
         c = self.fam_custodia(h)
@@ -647,11 +646,22 @@ class Familia:
         return False
 
     def fam_casa_propia(self):
-        """Tu casa: la que compartes con quien vives, si vives con alguien; si no, la primera casa tuya. None si no hay."""
+        """Tu casa: la que compartes con quien vives, si vives con alguien; si no, la que elegiste para tus hijos o la última
+        en la que viviste acompañado, y si no hay, la primera que no esté alquilada. None si no hay."""
         if self.j.convive and self.j.convive_casa and self.lug(self.j.convive_casa) is not None:
             return self.lug(self.j.convive_casa)
         casas = [self.lug(x) for x in self.j.propiedades if self.lug(x) is not None and self.lug(x).tipo == "casa" and epocas.del_presente(self, self.lug(x))]
-        return casas[0] if casas else None
+        libres = [c for c in casas if not self.alquilada(c.id)] or casas
+        return next((c for c in libres if c.id == self.fam().get("casa")), libres[0] if libres else None)
+
+    def fam_mudar(self, l):
+        """Te llevas a tus hijos a vivir a otra casa tuya, cuando no vives con nadie. Devuelve la frase, o vacío si no cambia nada."""
+        antes = self.fam_casa_propia()
+        if self.j.convive or l is None or l.id not in self.j.propiedades or self.alquilada(l.id) or antes is not None and antes.id == l.id:
+            return ""
+        self.fam()["casa"] = l.id
+        hijos = [h for h in self.fam_hijos() if not self.fam_es_adulto(h)]
+        return frase("frases_mudanza_hijos", hijos[0] if hijos else {}, casa=self.nombre_lugar(l)) if hijos else ""
 
     def fam_casa(self, h):
         """La casa donde vive contigo: la que compartís o, si no, la tuya (la de tu pareja de ahora, si vivís juntos)."""
@@ -688,7 +698,7 @@ class Familia:
         lectivo = dia_semana(self) < 5
         out = []
         for m in MOMENTOS:
-            if e["id"] not in m["etapas"]:
+            if e["id"] not in m["etapas"] or (m.get("extra") and self.cfg["momentos_hijos"] == "basicos"):
                 continue
             esp = m["especial"]
             motivo = ""
@@ -712,6 +722,8 @@ class Familia:
                 continue
             elif esp == "colegio" and (not lectivo or not AJ("colegio_desde") <= hora < AJ("colegio_hasta")):
                 continue
+            if not motivo and esp != "recoger" and not (esp == "hablar" and not en_casa) and self.fam_contigo(h):
+                motivo = self.sis.instituto.no_esta(h)           # en clase, en la guardería o con sus amigos: ni cumpleaños ni nada hasta que vuelva
             out.append((m, motivo))
         return out
 
@@ -955,6 +967,8 @@ class Familia:
             a["fase"] = "visita"
             self.son("notificacion", cat="interfaz")
             self.decir(tr("Los servicios sociales te avisan: la trabajadora social os espera en casa. Pasa por vuestra casa para recibirla."))
+        if j.convive and j.convive_casa in j.propiedades:        # si un día dejáis de vivir juntos, tus hijos siguen en la casa de siempre
+            f["casa"] = j.convive_casa
         mult = self.fam_cuidados()
         gasto = pension = 0
         cobra = self.dia >= int(_n(f.get("gasto_prox"), 0))
@@ -986,7 +1000,8 @@ class Familia:
                 if self.fam_contigo(h):                          # se celebra en casa, contigo; si hoy no está contigo, ni aviso ni olvido
                     h["cumple_hoy"] = self.dia
                     self.son("cumple_fiesta", cat="interfaz", vol=0.5)
-                    self.decir(frase("frases_cumple", h, anios=tr("{a} años").format(a=anios) if anios != 1 else tr("un año")))
+                    if h["id"] not in self.sis.viaje_familia.fuera:                  # de viaje con los tuyos se celebra allí (viaje_familia.py)
+                        self.decir(frase("frases_cumple", h, anios=tr("{a} años").format(a=anios) if anios != 1 else tr("un año")))
                 else:
                     h["cumple"] = anios
             c = self.fam_custodia(h)

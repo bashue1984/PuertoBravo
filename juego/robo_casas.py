@@ -182,7 +182,7 @@ class RoboCasas(Subsistema):
             return
         if not self.cerca():
             return p.app.decir(AJ.frase("frases_lejos"), True)
-        ruido = {"forzada": AJ("ruido_ganzua"), "forzada_ruidosa": AJ("ruido_ventana"), "puerta": AJ("ruido_ganzua"),
+        ruido = {"forzada": AJ("ruido_ganzua") * self.p.sis.oficios_oido.factor_ganzua(), "forzada_ruidosa": AJ("ruido_ventana"), "puerta": AJ("ruido_ganzua") * self.p.sis.oficios_oido.factor_ganzua(),
                  "ventana": AJ("ruido_ventana"), "terraza": AJ("ruido_terraza")}[como]
         if como == "puerta":
             if p.j.objetos.get("ganzua", 0) <= 0:

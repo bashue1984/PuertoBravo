@@ -272,7 +272,9 @@ def test_entrar_con_un_arma_es_una_falta_al_dia(robot):
     casa = _vivir_alli(p, pers)
     if not any(n["id"] == "armas" for n in MU.normas_de(p, pers)):
         pytest.skip("su carácter no tiene la norma de las armas")
-    p.j.arma = "pistola"
+    p.j.arma, p.reloj = "pistola", 22 * 60.0
+    assert p.mud_al_entrar(casa) and p.mud()["faltas"] == 0        # la primera vez, solo avisa
+    p.dia += 1
     assert p.mud_al_entrar(casa)
     assert p.mud()["faltas"] == 1
     p.mud_al_entrar(casa)

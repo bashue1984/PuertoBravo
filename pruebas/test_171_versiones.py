@@ -195,6 +195,7 @@ def jugar_juntos(taller, s, a, b):
         assert ambos(x, q, "getattr(v, 'id_red', None) is not None", "ro.veh == 'sedan'"), (x.nombre, q.ev("ro.veh"))
         q("p.teletransportar(ro.x + 1.5, ro.y)")
         ambos(a, b, seg=0.6)
+        q("p.cfg['asiento_en_linea'] = 'primero'")               # sin preguntar el asiento: test_asientos_enlinea.py
         q("p.entrar_salir()")
         assert ambos(x, q, "True", "getattr(p, 'pasajero', None) is not None", 5), q.ev("dicho(3)")
         assert "Subes de pasajero con %s" % x.nombre in q.ev("dicho(6)") and "%s sube a tu vehículo" % q.nombre in x.ev("(frames(6), dicho(6))[1]")

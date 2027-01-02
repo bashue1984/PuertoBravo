@@ -84,7 +84,10 @@ junta la ciudad, la catástrofe, la noche para adultos y los cruces; `combate.at
 y los menús de los sitios pasan por `oficios_jugados.con_lugar`, que reúne las opciones de cada subsistema. En línea, la
 comunidad de un servidor es `servidor/comunidad.py` (un mixin más del servidor) y `juego/comunidad_red.py`. Los encargos entre jugadores con la
 paga en depósito (1.8.9) son `servidor/encargos.py` y `juego/encargos_red.py` (`p.sis.encargos_red`); ahí está también el pago
-que se cobra una sola vez aunque se corte la conexión: cada uno lleva su número y espera a que un personaje guardado lo traiga.
+que se cobra una sola vez aunque se corte la conexión: cada uno lleva su número y espera a que un personaje guardado lo traiga. Los asientos del
+vehículo de otra persona los reparte quien manda en la partida: `servidor/asientos.py` en un servidor y
+`juego/asientos_amigos.py` en la de un amigo, con las cuentas de `asientos_plan.py`; el juego los pide y los dice en
+`juego/asientos.py` (`p.sis.asientos`).
 
 ## Las pruebas y el robot
 

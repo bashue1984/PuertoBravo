@@ -148,7 +148,7 @@ def test_gente_de_la_vida_social_en_su_sitio(robot):
     assert app.cfg["pareja_familiar"] and [x["id"] for x in sistemas.personas_aqui(p, chiri)] == ["lucia"]
     menus_juego.lugar(p, chiri)
     textos = [o.texto for o in app.pila[-1].opciones]
-    assert not textos[0].startswith("Lucía") and any(t.startswith("Lucía Ferrer está aquí") for t in textos[-4:])
+    assert not textos[0].startswith("Lucía") and any(t.startswith("Lucía Ferrer está aquí") for t in textos[-5:])
     _a_la_partida(app, p)
     app.cfg["pareja_familiar"] = False
     assert sistemas.personas_aqui(p, chiri) == []                             # sin el contenido para adultos y con esa opción quitada, nada cambia

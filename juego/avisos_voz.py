@@ -92,7 +92,7 @@ def opciones(si_no, lista_p, D):
         lista_p("voz_prioridad", tr("Lo importante primero"),
                 {"no": tr("no, cada aviso cuando llega"), "persecuciones": tr("en las persecuciones y las peleas"), "conducir": tr("en las persecuciones, las peleas y siempre al conducir")},
                 tr("Para que en un momento de prisa no se acumulen los avisos y oigas a tiempo lo que tienes delante. Con no, que es lo de serie, se dicen en el orden en que llegan. "
-                   "Con las otras dos, mientras hay prisa, los cruces, los giros del GPS, los controles, los pinchos y el peligro se dicen en el acto, aunque haya que cortar otra cosa; "
+                   "Con «en las persecuciones y las peleas», hay prisa cuando te persiguen o te atacan; con la otra, también siempre que conduces. Mientras hay prisa, los cruces, los giros del GPS, los controles, los pinchos y el peligro se dicen en el acto, aunque haya que cortar otra cosa; "
                    "los avisos normales esperan a que haya hueco y se dicen siempre, y los secundarios, como la radio de la policía, los tuyos que caen o se levantan o el tiempo que hace, esperan a un silencio y, "
                    "si tardan demasiado, se quedan solo en el historial. Lo que preguntas con una tecla se contesta siempre al momento. Todo queda en el historial, con Re Pág.")),
     ]

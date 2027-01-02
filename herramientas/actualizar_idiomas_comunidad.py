@@ -12,7 +12,7 @@ from pruebas import test_184_mando_idiomas as mando
 from pruebas.idiomas_comunidad import firma
 
 RAIZ = Path(__file__).resolve().parents[1]
-SALIDA = RAIZ / "pruebas/datos/idiomas_comunidad_181018.json"
+SALIDA = RAIZ / "pruebas/datos/idiomas_comunidad_18111.json"
 IDIOMAS = ("pt", "ru", "vi", "pl", "de")
 
 
@@ -73,14 +73,14 @@ def medir(muestra_oficial, claves):
     return {"muestra_oficial": muestra_oficial, "firma_muestra_comunidad": firma(muestra),
             "cantidad_muestra_comunidad": len(muestra), "cobertura_comunidad": cobertura,
             "clasificacion_omisiones": clasificacion,
-            "nota": "Se conserva la muestra fija oficial 1.8.5 y se mide además la muestra completa de la comunidad 1.8.10.18."}
+            "nota": "Se conserva la muestra fija oficial 1.8.5 y se mide además la muestra completa de la comunidad 1.8.11.1."}
 
 
 def main():
-    previo = leer("pruebas/datos/idiomas_comunidad_181017.json")
+    previo = leer("pruebas/datos/idiomas_comunidad_181018.json")
     base = leer("data/componentes_base_comunidad.json")
     incluidos = leer("herramientas/componentes_incluidos_comunidad.json")
-    if ((VERSION, VERSION_BASE) != ("1.8.10.18", "1.8.10") or base["version_base"] != VERSION_BASE
+    if ((VERSION, VERSION_BASE) != ("1.8.11.1", "1.8.11") or base["version_base"] != VERSION_BASE
             or base["autor_publicado"]["sha256"] != incluidos["manifiesto_sha256"]):
         raise ValueError("No coincide la edición con la base de componentes verificada")
     origen = leer("traduccion/origen.json")
@@ -103,7 +103,7 @@ def main():
     if ausentes:
         raise ValueError("Faltan referencias inglesas históricas: " + repr(ausentes[:10]))
     salida = {"version": VERSION, "version_base": VERSION_BASE,
-              "upstream_commit": "f10869677dbc31109fc179341f36c6cacc5167ba",
+              "upstream_commit": "585b0ef3b61601d5114b5a413500d5ca4acc50ee",
               "manifiesto_sha256": incluidos["manifiesto_sha256"],
               "idiomas": idiomas, "ingles_historico": {k: historico[k] for k in sorted(antiguas)},
               "mando": medir(previo["mando"]["muestra_oficial"], claves)}

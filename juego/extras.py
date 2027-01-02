@@ -72,6 +72,7 @@ class Extras:
         self.pesca = {"fase": "espera", "t": random.uniform(3, 10) * (1 - 0.05 * self.nivel("pesca")) * (1 - self.sis.habilidades.extra("picada")), "muelle": desde_muelle, "agua": agua or "mar", "mapa": self.mundo.id, "x": self.pos()[0], "y": self.pos()[1]}
         self.pesca["t"] *= self.limpieza_espera(self.pesca["agua"], self.pesca["x"], self.pesca["y"])      # en agua limpia pican antes (limpieza.py)
         self.pesca["t"] *= self.ast_pesca_espera()               # con el sonar de tu barco, antes aún (astillero.py)
+        self.pesca["t"] *= self.sis.mar_abierto.pesca_espera()   # en alta mar, según cómo esté la mar (mar_abierto.py)
         self.pesca["t"] *= self.cl_pesca()                       # con levante o temporal, tardan más en picar (clima.py)
         self.son("pesca_lanzar", vol=0.7)
         self.decir(tr("Lanzas el anzuelo. Cuando oigas que pican, pulsa Espacio enseguida. No te muevas."), True)
@@ -91,6 +92,7 @@ class Extras:
             ps["fase"] = "pica"
             ps["t"] = 1.3
             self.son("pez_pica", vol=0.9, cat="interfaz")
+            self.sis.capturas.pican()                            # también se dice, no solo suena (pesca_capturas.py)
             self.app.vibrar(0.3, 1.0, 500)
         else:
             self.pesca = None
@@ -114,7 +116,7 @@ class Extras:
             peces = [{"nombre": tr("Sardina"), "valor": 5, "peso": 10}]
         if ps["muelle"]:
             peces = [p for p in peces if p.get("valor", 0) <= 40] or peces
-        pez = random.choices(peces, weights=self.sis.pesca_mas.pesos(peces, self.ast_pesos_peces(peces, self.limpieza_pesos(peces, ps))))[0]      # la marea (pesca_mas.py)      # y con el sonar, mejores      # con el agua limpia, menos basura y más peces buenos (limpieza.py)
+        pez = random.choices(peces, weights=self.sis.mar_abierto.pesos_peces(peces, self.sis.pesca_mas.pesos(peces, self.ast_pesos_peces(peces, self.limpieza_pesos(peces, ps)))))[0]      # la marea (pesca_mas.py)      # y con el sonar, mejores      # con el agua limpia, menos basura y más peces buenos (limpieza.py)
         self.son("carrete", vol=0.6)
         self.son("salpicadura", vol=0.6)
         if self.limpieza_pescada(pez, ps):                       # una bota vieja o un neumático: a la bolsa de basura
@@ -122,12 +124,13 @@ class Extras:
         if pez.get("valor", 0) <= 0:
             self.decir(tr('Sacas {nombre}. No vale nada.').format(nombre=(pez['nombre'])), True)
             return
-        self.j.pescado.append({"nombre": pez["nombre"], "valor": int(pez["valor"] * random.uniform(0.8, 1.3) * (1 + 0.05 * self.nivel("pesca") + self.sis.habilidades.extra("valor_pez")) * self.ast_valor_pez())})
-        self.sis.pesca_mas.al_pescar(self.j.pescado[-1])         # las vedas (pesca_mas.py, issue 144)
+        c = self.sis.capturas.medir(pez)                         # lo que mide y pesa, y de ahí lo que vale (pesca_capturas.py)
+        self.j.pescado.append({**{k: v for k, v in c.items() if k != "suerte"}, "valor": int(pez["valor"] * c["suerte"] * (1 + 0.05 * self.nivel("pesca") + self.sis.habilidades.extra("valor_pez")) * self.ast_valor_pez())})
+        veda = self.sis.pesca_mas.al_pescar(self.j.pescado[-1])  # las vedas (pesca_mas.py, issue 144)
         self.ganar_xp("pesca", 25)
         self.j.stats["peces"] = self.j.stats.get("peces", 0) + 1
         AA.terminar(self, alivio)
-        self.decir(tr('¡Has pescado {nombre}! Llevas {len} capturas. Véndelas en una pescadería o en la lonja.').format(nombre=(pez['nombre']), len=(len(self.j.pescado))), True)
+        self.sis.capturas.pescado(self.j.pescado[-1], veda)      # qué es, cuánto pesa, si es un récord y lo que vale
 
     # ------------------------------------------------------ atracar peatones
     def atracar_peaton(self):

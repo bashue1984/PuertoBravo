@@ -120,8 +120,8 @@ class CazaMayor(Subsistema):
                 and ocio.en_temporada(self.p, x)]
 
     def caballo(self):
-        """Tu caballo, si lo tienes y está en forma para el monte: su ficha (deportes.py), o None."""
-        c = self.j.deportes.caballo
+        """El caballo tuyo que esté más en forma, si vale para el monte: su ficha (deportes.py), o None."""
+        c = max(self.p.sis.deportes.caballos(), key=lambda x: int(x.get("forma", 0)), default=None)
         return c if c and self.p.sis.deportes.activo() and int(c.get("forma", 0)) >= AJ("batida_caballo_forma") else None
 
     def motivo_batida(self):

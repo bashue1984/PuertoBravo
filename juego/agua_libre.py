@@ -242,6 +242,10 @@ def _aqui(p, l):
 
 
 def _destino(p, l, mar):
+    # La recalada la lleva mar_abierto. Un vehículo anfibio debe pasar el mismo
+    # control de los piratas que los barcos de puerto antes de entrar en su cala.
+    if l.get("mar_abierto") or (l.get("refugio") and not p.sis.piratas.deja_atracar()):
+        return None
     dest = p.lug(l.get("a_lugar"))
     if (dest is None or dest.mapa not in p.mapas or not p.mapa_jugable(dest.mapa)
             or (p.mapas[dest.mapa].tipo == "mar") != mar):
@@ -364,6 +368,19 @@ def atracar(p, l, v=None):
     if (not _aqui(p, l) or dest is None or v is not p.j.veh or not en_agua(p, v)
             or v not in p.vehiculos or profundidad(v) > 0 or abs(v.vel) > 3):
         return False
+    if not traer_a_tierra(p, v, dest):
+        return False
+    p.son("lugar_embarcadero", cat="interfaz")
+    aviso = tr("Sales del agua con {nombre} en {lugar}.").format(nombre=v.nombre, lugar=dest.nombre)
+    if en_seco(p, v) and not p.truco("barcos_en_tierra") and not p.truco_veh_intacto(v):
+        aviso += " " + tr("En tierra, el casco pierde un punto por metro. A un punto queda varado. Con F desembarcas.")
+    p.decir(aviso, True)
+    p.practica_evento("atracar")
+    return True
+
+
+def traer_a_tierra(p, v, dest):
+    """Atracar y el remolque de alta mar devuelven el mismo vehículo a tierra."""
     # Las partidas antiguas aún no marcaban el alquiler. Una embarcación física
     # que vino de tierra por su cuenta conserva el indicador de agua libre.
     del_puerto = (modelo(v).get("barco") and getattr(v, "propio", False)
@@ -384,12 +401,6 @@ def atracar(p, l, v=None):
     _sonido(p, False)
     _situar_pasajeros(v)
     p.preparar_conduccion()
-    p.son("lugar_embarcadero", cat="interfaz")
-    aviso = tr("Sales del agua con {nombre} en {lugar}.").format(nombre=v.nombre, lugar=dest.nombre)
-    if en_seco(p, v) and not p.truco("barcos_en_tierra") and not p.truco_veh_intacto(v):
-        aviso += " " + tr("En tierra, el casco pierde un punto por metro. A un punto queda varado. Con F desembarcas.")
-    p.decir(aviso, True)
-    p.practica_evento("atracar")
     return True
 
 
@@ -670,6 +681,8 @@ def nadar(self, dt):
         return True
     if not self.buceando and puede_salir_nadando(self):
         for l in self.mundo.lugares.values():               # llegar nadando a un muelle te saca a tierra
+            if l.get("mar_abierto") or l.get("refugio"):
+                continue
             dest = self.lug(l.get("a_lugar")) if l.get("a_mapa") in self.mapas else None
             if dest is not None and math.hypot(l.x - j.x, l.y - j.y) < 14:
                 self._fin_agua()

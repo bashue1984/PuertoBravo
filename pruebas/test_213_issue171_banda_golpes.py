@@ -6,13 +6,12 @@ Lo de protocolo, con un servidor de verdad (Banco) y clientes de protocolo (Cli)
 fabrica un arma, se ve en el armero, se da a un miembro y sigue ahí tras volver a entrar y tras reiniciar el servidor; un
 golpe de dos en una escena privada con el botín, el dinero y la búsqueda que pone el servidor; y un reinicio o una
 desconexión en pleno golpe lo cierran sin dejarlo colgado. Lo del juego, con el juego abierto (robot) y conectado."""
-import time
 
 from juego import contenido
 from servidor import contenido as SC
 from servidor import opciones as SO
 from test_195_contenido_en_linea import _perfil
-from test_199_issue154_pendiente import ECO, jug, nuevo, saldo_tras
+from test_199_issue154_pendiente import _hasta, ECO, jug, nuevo, saldo_tras
 from test_servidor import Banco, mundo
 
 BANCO = next(l for l in mundo()["mapas"]["puerto_bravo"]["lugares"] if l["id"] == "banco")
@@ -22,15 +21,16 @@ def cn(c, que, espera=5, **campos):
     return c.leer("cn", filtro=lambda m: m.get("que") == que and all(m.get(k) == v for k, v in campos.items()), espera=espera)
 
 
-def ultimo(c, que="arsenal"):
-    """El último de esos mensajes que le ha llegado: cada cambio en el armero se manda a todos los de la banda."""
-    time.sleep(0.4)
-    m = cn(c, que)
-    while True:
-        try:
-            m = c.leer("cn", filtro=lambda x: x.get("que") == que, espera=0.2)
-        except AssertionError:
-            return m
+def ultimo(c, tras=None, que="arsenal"):
+    """El último de esos mensajes que le ha llegado, atendido ya lo que han mandado él y «tras» (quien hace el cambio, si es
+    otro): cada cambio en el armero se manda a todos los de la banda. Saca de su cola todos los de esa clase."""
+    if tras is not None:
+        tras.al_dia()
+    c.al_dia()
+    suyos = [m for m in c.cola if m["t"] == "cn" and m.get("que") == que]
+    assert suyos, [m["t"] for m in c.cola]
+    c.cola[:] = [m for m in c.cola if m not in suyos]
+    return suyos[-1]
 
 
 def hasta(c, cumple, que="arsenal", espera=10):
@@ -51,7 +51,8 @@ def _banda(b, jefe, otro, nombre="Los del Torno"):
     """jefe funda una banda, mete a otro y deja dinero en la caja."""
     jefe.estado(x=600.0, y=600.0, di=5000)
     otro.estado(x=600.0, y=600.0, di=5000)
-    time.sleep(0.2)
+    jefe.al_dia()
+    otro.al_dia()
     jefe.enviar({"t": "banda_crear", "nombre": nombre})
     jefe.leer("banda")
     jefe.enviar({"t": "banda_invitar", "a": otro.id})
@@ -59,7 +60,7 @@ def _banda(b, jefe, otro, nombre="Los del Torno"):
     otro.enviar({"t": "banda_resp", "si": True})
     otro.leer("banda")
     jefe.enviar({"t": "banda_ingresar", "n": 2000})
-    time.sleep(0.3)
+    jefe.al_dia()
     return b.hacer(lambda: jug(b, jefe).banda)
 
 
@@ -108,12 +109,12 @@ def test_el_taller_fabrica_el_armero_lo_ven_todos_se_da_y_sigue_al_volver_y_al_r
         arsenal(jefe, "asignar", a=cuenta_beto, arma="pistola")
         r = beto.leer("recibe", filtro=lambda m: m.get("clase") == "arma")
         assert r["id"] == "pistola" and beto.leer("recibe", filtro=lambda m: m.get("clase") == "balas")["n"] == balas
-        assert ultimo(beto)["tuya"]["arma"] == "pistola"
+        assert ultimo(beto, tras=jefe)["tuya"]["arma"] == "pistola"
         arsenal(jefe, "asignar", a=cuenta_beto, arma="pistola")                    # ya lleva una
         assert "ya lleva" in cn(jefe, "arsenal_no")["motivo"]
         # vuelve a entrar: el servidor le dice qué arma suya es del armero
         beto.cerrar()
-        time.sleep(0.3)
+        assert _hasta(lambda: beto.id not in b.srv.jugadores)
         beto = nuevo(b, "Beto")
         assert cn(beto, "arsenal", ok=True)["tuya"]["arma"] == "pistola"
         beto.cerrar()
@@ -159,7 +160,7 @@ def test_el_taller_fabrica_el_armero_lo_ven_todos_se_da_y_sigue_al_volver_y_al_r
 def _al_banco(*clis):
     for c in clis:
         c.estado(x=BANCO["x"] + 5, y=BANCO["y"] + 5, di=1000)
-    time.sleep(0.3)
+        c.al_dia()
 
 
 def _en_grupo(a, c):
@@ -258,7 +259,7 @@ def test_un_reinicio_o_una_desconexion_en_pleno_golpe_lo_cierran_sin_dejarlo_col
     _al_banco(a, c)
     ok = _golpe_de_dos(b, a, c)
     golpe(a, "fase", id=ok["id"], fase="control")
-    time.sleep(0.2)
+    a.al_dia()
     a.cerrar()
     c.cerrar()
     b.parar()

@@ -15,7 +15,7 @@ agujeros. Así que el uniforme de un muerto no se puede usar, y la comisaría no
   que te dejen pasar o sacarle información. La gente a veces duda (y alguno llama a la policía). Un agente de verdad te
   reconoce siempre. Pasado un tiempo, o antes si alguien se fija al usarla, se descubre que su dueño o su dueña está
   muert[o|a]: empieza una búsqueda especial y dura (nivel de búsqueda alto que no se puede despistar, unidades de
-  intervención y controles) hasta que tires la placa (arriba del móvil) o pase su tiempo. Si te detienen con ella, se
+  intervención y controles) hasta que tires la placa (arriba del móvil) o pase su tiempo, y la placa ya no se la cree nadie. Si te detienen con ella, se
   la quedan. Opciones «Placa de un agente muerto» (normal, creíble, dudosa o no) y «Búsqueda especial por la placa
   robada» (normal, suave o dura).
 
@@ -62,7 +62,9 @@ AJ = Ajustes("suplantacion", {
     "frases_comisaria": [tr("En la puerta de la comisaría se conocen todos: te calan el disfraz en el acto. Te lo quitan y te buscan por suplantar a un agente.")],
     "frases_placa_cuerpo": [tr("{h:El agente|La agente} lleva la placa en el cinturón. Pulsa Intro junto al cuerpo para cogerla.")],
     "frases_placa_coger": [tr("Coges la placa de {h:el agente|la agente} {agente}. Con ella, Intro junto a alguien de la calle o a un coche parado con su conductor. "
-                              "Cuando se descubra que {h:su dueño|su dueña} está muert{o}, la policía irá a por ti en serio: arriba del móvil puedes tirarla.")],
+                              "Ojo, no dura: entre {min} y {max} minutos del juego después encontrarán el cuerpo; entonces dejará de servir y la policía irá a por ti en serio. Arriba del móvil puedes tirarla.")],
+    "frases_placa_coger_otra": [tr("Coges la placa de {h:el agente|la agente} {agente}, pero no te da más tiempo: cuando encuentren el primer cuerpo, ninguna servirá y la policía irá a por ti en serio. Arriba del móvil puedes tirarla.")],
+    "frases_placa_coger_tarde": [tr("Coges la placa de {h:el agente|la agente} {agente}, pero ya saben que llevas placas robadas: no te la va a creer nadie.")],
     "frases_descubierta": [tr("La emisora no para: han encontrado a {h:el agente|la agente} {agente}, y su placa no estaba. Saben que la llevas tú. "
                               "Búsqueda especial: unidades de intervención y controles, y no se dejan despistar.")],
     "frases_visto": [tr("Alguien se ha fijado demasiado en la placa. La noticia correrá antes.")],
@@ -292,7 +294,9 @@ class Suplantacion:
             return
         self.son("recoger", cat="interfaz")
         self.j.stats["placas_robadas"] = self.j.stats.get("placas_robadas", 0) + 1
-        self.decir(_huecos(AJ.frase("frases_placa_coger"), st["placa"]["g"], agente=st["placa"]["agente"]), True)
+        clave = "frases_placa_coger" if not antes else "frases_placa_coger_tarde" if antes.get("descubierta") else "frases_placa_coger_otra"
+        lo, hi = sorted((AJ.entero("descubre_min"), AJ.entero("descubre_max")))
+        self.decir(_huecos(AJ.frase(clave, min=lo, max=hi), st["placa"]["g"], agente=st["placa"]["agente"]), True)
 
     def _sup_placa(self, dt):
         PR.mostrador_npc(self, dt)
@@ -407,6 +411,8 @@ class Suplantacion:
 
     # ------------------------------------------------------------------ usar la placa: Intro junto a alguien
     def _sup_duda(self):
+        if (self.sup().get("placa") or {}).get("descubierta"):
+            return True                                          # ya han encontrado al agente: la placa ha dejado de servir
         return random.random() * 100 < AJ("duda_" + (self.sup_grado() if self.sup_grado() in ("creible", "dudosa") else "normal"))
 
     def _sup_usada(self):

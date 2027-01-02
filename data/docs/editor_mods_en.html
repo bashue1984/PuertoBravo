@@ -108,6 +108,16 @@ li { margin-bottom: .3em; }
 <li>Buttons: Add, Edit, Duplicate, Delete, Move up, Move down, Copy from the original game and Copy from another mod.</li>
 </ul>
 <p>Each list and each button has its access letter: press <kbd>Alt</kbd> and the letter your screen reader announces to jump to it.</p>
+<h3>Sections, as a list or a tree</h3>
+<p>Since 1.8.11, in the View menu you choose how the sections look. Sections as a list is the usual: all one after another. Sections as a tree splits them into groups that open and close: Maps, places and travel; Missions and story; People and phrases; Vehicles; Weapons, combat and injuries; Gangs and crime; Police and justice; Jobs and trades; Businesses, homes and money; Stores, food and clothing; The country, hunting and the sea; Leisure, sports and shows; The weather, holidays and events; Phone, sound and accessibility; Adult content, and Online play. Inside each there are smaller groups, and inside those, the sections.</p>
+<ul>
+<li><kbd>Right arrow</kbd> opens a group and <kbd>Left arrow</kbd> closes it, or goes up to the group you're in. <kbd>Enter</kbd> also opens and closes a group; on a section, it takes you to its items.</li>
+<li>The asterisk on the numeric keypad opens a group with everything inside it. The View menu has Expand all groups and Collapse all groups.</li>
+<li>As you go past a group, the item list is still that of the last section you were in: its name says so.</li>
+<li>The editor remembers the view you chose and, in the tree, the open groups and the section you were in when you closed it.</li>
+</ul>
+<h3>Search for a section</h3>
+<p>With <kbd>Ctrl F</kbd>, in both views, you type one or more words from the name of a section or its group, with or without accents. The editor says how many there are and which is the first. With <kbd>Enter</kbd> you go to it; with <kbd>Down arrow</kbd> you move to the list to choose another, which also says which group each one is in.</p>
 <h3>Sections</h3>
 <ul>
 <li>Places: stores, homes, businesses, banks, job centers, academies, soup kitchens and all the other types, with their position, their sound and their options.</li>
@@ -207,6 +217,15 @@ li { margin-bottom: .3em; }
 <li><kbd>Control G</kbd>: write the mod's voice script, to record the lines of the missions.</li>
 <li><kbd>Control Shift V</kbd>: open the voices folder.</li>
 <li><kbd>Control Shift A</kbd>: add your own sound, to use it for weapons, vehicles and places.</li>
+<li><kbd>Ctrl L</kbd>: add many places at once.</li>
+<li><kbd>Ctrl Shift Z</kbd>: undo the last places added at once.</li>
+</ul>
+<h3>View menu</h3>
+<ul>
+<li>Sections as a list and Sections as a tree: how the sections look.</li>
+<li><kbd>Ctrl F</kbd>: find a section.</li>
+<li><kbd>Ctrl Shift E</kbd>: in the tree, expand all groups.</li>
+<li><kbd>Ctrl Shift W</kbd>: in the tree, collapse all groups.</li>
 </ul>
 <h3>In the item lists</h3>
 <ul>
@@ -220,6 +239,7 @@ li { margin-bottom: .3em; }
 <li><kbd>Alt</kbd> plus the field's letter: jump to that field.</li>
 <li><kbd>Control Tab</kbd>: in forms with tabs, go to the next tab.</li>
 <li><kbd>Enter</kbd>: accept. <kbd>Escape</kbd>: cancel without saving the changes to the form.</li>
+<li><kbd>F1</kbd> or <kbd>Ctrl H</kbd>: the explanation of the field you're on.</li>
 </ul>
 
 <h2>4. Creating an item</h2>
@@ -241,6 +261,23 @@ li { margin-bottom: .3em; }
 <p>Whatever it needs to work comes along by itself: with a mission come its place, its vehicles, its characters and the missions that go before it. In "If something already exists in your mod" you choose between keeping yours, replacing it or bringing it in under another name; with another name, whatever comes along and points to it is changed too.</p>
 <p>When you press See what will be brought in, the full list opens. Uncheck what you don't want and read the notes: which sounds and voices are copied, and what's missing that you'll have to add yourself. With <kbd>Escape</kbd> you go back to choosing without losing what you checked. When you press Bring it into my mod, everything goes into your mod, but it isn't saved to disk until you use Save; the sounds and voices are copied at that moment. If you're not happy with it, close the mod without saving.</p>
 <p>The editor notes in your mod's data, under Credits, who made what you've brought in. Don't delete it: it's read in the mod's details. If the other mod doesn't state its license, ask whoever made it for permission before publishing yours.</p>
+<h3>Adding many places at once</h3>
+<p>Since 1.8.11, in the Mod menu, Add many places at once, or <kbd>Ctrl L</kbd>, you can create a whole city of shops and houses by writing a list. The Add button, to create them one by one, is still the same. Choose the town and write or paste one place per line: name, type and spot, separated by semicolons. A tab, a vertical bar and a comma also work. For example:</p>
+<ul>
+<li><code>La Espiga Bakery; tienda; El Centro</code></li>
+<li><code>Hostal del Puerto; hotel; 2,1; A small guesthouse with views.; precio_noche=45</code></li>
+<li><code>Lighthouse House; casa; ; precio=90000; garaje=1</code></li>
+</ul>
+<ul>
+<li>The type is written by its identifier or its name, with or without accents.</li>
+<li>The spot can be a neighborhood; a block, like 2,1, which is the avenue and the street counting from zero; another place, so that it ends up near it, or another town. To say both, the town, a colon and the neighborhood. If you leave it empty, it's put wherever there's room.</li>
+<li>The editor finds the position: a free frontage, without overlapping any place in the game, in your mod or in the list itself. If you want to say it yourself, write the block, <code>lado=S</code> and <code>pos=36</code>.</li>
+<li>After the spot you can put the description, as is, and any other form field written as field=value.</li>
+<li>Empty lines and lines starting with a hash sign don't count.</li>
+</ul>
+<p>The Import from a file button brings in the list from a text file or a spreadsheet saved as csv. If the first line is the column names (nombre, tipo, barrio, localidad, descripción, precio...), they can go in any order. The How to write it button gives the examples, the neighborhoods of the chosen town, all the place types and all the fields. Each list holds 500 places.</p>
+<p>When you press See what will be created, nothing is created yet: the preview opens. First it lists the lines with errors, with their number and what's wrong with them; then the warnings, like a house with no price, and at the end the places, with the spot found for each one. You can create only the good ones or go back to the list, with the cursor on the first line that fails.</p>
+<p>If you regret it, <kbd>Ctrl Shift Z</kbd> removes all the places from the last list, and again, those from the one before, as long as you don't close the mod. First it tells you which they are, which ones you had changed afterwards and which ones another part of the mod uses, such as a mission.</p>
 
 <h3>Creating your own vehicle</h3>
 <p>A new vehicle is just one more item: you do not need to program anything. In the Vehicles section, press Add, or bring in a similar one with Copy from the original game and change its identifier. Fill in the name, the top speed, the acceleration, the braking and the toughness; choose the engine sound and its pitch, which sounds higher with a bigger number; and, if you want, the horn, the siren, the liters in the tank and the job that can be done with it. Check whether it is a boat or whether it flies. To make it appear in the game: add it to the vehicles of a neighborhood so that it drives around and parks there, give it a price so that dealerships or boat dealers sell it, or use it in a mission step. Without a price it cannot be bought anywhere, and the mod check (<kbd>F5</kbd>) warns about it. With a price it is sold in every dealership that does not limit its models; to have only one sell it, tick it in that dealership's Models for sale.</p>
@@ -805,6 +842,16 @@ li { margin-bottom: .3em; }
 <li>The town has the field Year from another era (since 1.8.3). Empty, the town is from today. With a year, for example 1929, it is from another time: it doesn't appear on the regional map and you can't fly there, and the only way in is through its exits, usually an exit on foot. Also set it not to add the public transport that is missing, and give it your own tram, as New Calder does.</li>
 </ul>
 <p>If you create a new town and don't add anything, it works the same: the game adds whatever is missing. If you add the stops yourself, it doesn't add any more. The Check button warns you if an intersection on the tracks doesn't exist, if two stops have the same order, or if a stop is more than sixty meters from the tracks.</p>
+<h3>Towns that are discovered, and which ones each connects to</h3>
+<p>Since 1.8.11, a town's form has the Discovering and traveling tab. If you don't touch anything, everything stays as before: the town is visible from the start and you travel to it from any other by whatever both of them have.</p>
+<ul>
+<li>Hidden until this mission is finished: until then the town doesn't appear in buses, trains, airports, piers, the map, the GPS or the lists, and the missions that start there aren't offered. When the mission is finished, you hear that it has been discovered and how to get there.</li>
+<li>What is heard on discovering it: your own sentence. Without one, its name is said.</li>
+<li>Which towns it connects with: all of them; only those of this mod and those on the list, or only those on the list.</li>
+<li>List of connections, with their means: each town and how you travel there: by road, on foot, by bus, by train, by plane, by helicopter or by boat. If none are marked, all of them. Both towns have to allow the connection and there has to be a way: a bus trip, for example, needs a station in both.</li>
+</ul>
+<p><kbd>F5</kbd> warns about towns that can never be reached, saying why, about connections that have no route and about a mission that can't be finished without entering the town it hides.</p>
+<p>Nobody gets locked in. Anyone who had already been to a town, or had already finished the mission, has it discovered; and if from where you are there's no way back to where you started, the game opens all travel while you stay there. Each player can also see them all and open all connections in Options, Saved games. On an online server no town is hidden and no connection is cut. The game's lines are in the Towns that get discovered: phrases section.</p>
 <h3>Driving the train and the tram</h3>
 <p>A mod's town with a train station or a tram has its lines even if the mod does not write them. To change them or add others there are four sections:</p>
 <ul>

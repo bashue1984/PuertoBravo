@@ -350,6 +350,7 @@ def test_diez_y_el_dinero_gastar_ganar_el_tope_por_hora_transferir_y_dar_cosas(t
         quita = g[1].leer("saldo")
         assert 95 <= quita["quita"] <= 100
         g[1].est(di=1300 - quita["quita"])
+        sinc(g[1])
         # ---- el tope por hora: el margen vuelve con el tiempo, sin pasar nunca de lo de una hora
         sin_margen(g[1])
         banco.hacer(lambda: setattr(J(banco, g[1]), "t_margen", time.monotonic() - 1800))       # media hora después
@@ -420,6 +421,7 @@ def test_diez_y_el_dinero_gastar_ganar_el_tope_por_hora_transferir_y_dar_cosas(t
         sinc(g[6])
         assert saldo(g[6]) == 1000 + paga and not sacar(g[6], "saldo")
         g[6].enviar({"t": "mision_ok", "id": "m04"})
+        sin_margen(g[6])                                         # el margen vuelve a un euro por segundo: con la máquina lenta, aquí ya llevaba varios
         g[6].est(di=800 + 2 * paga)
         assert g[6].leer("saldo")["quita"] >= paga - 5
         g[6].est(di=800 + paga)
@@ -436,9 +438,8 @@ def test_diez_y_el_dinero_gastar_ganar_el_tope_por_hora_transferir_y_dar_cosas(t
         assert saldo(g[7]) == 500 and not sacar(g[7], "saldo") and banco.hacer(lambda: J(banco, g[7]).dinero) == 300
         assert not [l for l in banco.lineas[marca:] if "no se le reconocen" in l]
         # y dos cobros seguidos, con el juego enterándose del primero cuando el servidor ya ha hecho el segundo
-        banco.hacer(lambda: setattr(J(banco, g[7]), "credito", 2000))
-        g[7].est(di=300 + 2000)
-        sinc(g[7])
+        assert g[7].e["di"] == 300
+        dar_credito(g[7], 2000)
         g[7].enviar({"t": "banda_ingresar", "n": 600})
         g[7].enviar({"t": "banda_ingresar", "n": 400})
         g[7].est()                                               # todavía no sabe nada
@@ -450,6 +451,7 @@ def test_diez_y_el_dinero_gastar_ganar_el_tope_por_hora_transferir_y_dar_cosas(t
         # quien no hace caso del cobro no se queda con el dinero: pasado un rato, deja de contar como pendiente
         g[7].enviar({"t": "banda_ingresar", "n": 1000})
         sinc(g[7])
+        sin_margen(g[7])
         banco.hacer(lambda: (setattr(J(banco, g[7]), "t_cobros", time.monotonic() - 60), setattr(J(banco, g[7]), "t_saldo", 0.0)))
         g[7].est()
         assert g[7].leer("saldo")["quita"] >= 995
@@ -950,7 +952,8 @@ def test_diez_con_casas_negocios_atracos_vehiculos_trafico_y_gente_de_la_calle(t
         for c in g:
             assert sacar(c, "tr_revienta", lambda m: m["id"] == otro["id"])
         # ---- la gente de la calle, también
-        banco.hacer(lambda: [srv.peatones_pensar() for _ in range(60)])
+        # desde cero: quien salió a la calle cuando Ana andaba por otra zona sigue ahí mientras alguien lo tenga cerca
+        banco.hacer(lambda: (srv.peatones.clear(), [srv.peatones_pensar() for _ in range(60)]))
         cuantos = len(srv.peatones)
         # hasta siete por cada zona con jugadores: Ana se ha ido a por un coche del tráfico, que unas veces queda en la
         # zona de los otros nueve y otras en la de al lado
@@ -968,7 +971,11 @@ def test_diez_con_casas_negocios_atracos_vehiculos_trafico_y_gente_de_la_calle(t
                                                                  modulo_peatones.posicion(p["bi"], p["bj"], p["u"])[1] - g[1].e["y"]) <= 38]
         assert all(p["huye"] > 0 for p in cerca)
         # al que atracan ya no lleva nada para el siguiente, y al que tumban, cae para todos
-        victima, otra = list(srv.peatones.values())[:2]
+        # (los dos que Dora tiene más cerca: los de la zona de Ana no le llegan)
+        def lejos_de_dora(p):
+            px, py = modulo_peatones.posicion(p["bi"], p["bj"], p["u"])
+            return math.hypot(px - g[3].e["x"], py - g[3].e["y"])
+        victima, otra = banco.hacer(lambda: sorted(srv.peatones.values(), key=lejos_de_dora)[:2])
         g[2].enviar({"t": "pe_atraco", "id": victima["id"]})
         sinc(g[2])
         assert victima["atracado"] and victima["huye"] > 0
@@ -1926,6 +1933,7 @@ def test_diez_juegos_de_verdad_en_un_servidor_cifrado_con_todo_encendido(diez_ju
         _todos(robots, 8)
         time.sleep(0.2)
         _todos(robots, 4)
+        ps[6].cfg["asiento_en_linea"] = "primero"  # al volante sin preguntar el asiento: test_asientos_enlinea.py
         robots[6].tecla(pygame.K_f)
         assert _hasta(lambda: ps[6].j.veh is copia and coche.muerto, robots), robots[6].dicho()[-300:]
         assert "Jugador7 se ha llevado tu" in robots[5].dicho()

@@ -188,7 +188,7 @@ def opcion(si_no):
     """En Opciones, Vida, reputación y consecuencias (menus_opciones.py)."""
     return si_no("taxi_llaves", tr("Alquilar un taxi con sus llaves, para trabajar y devolverlo"),
                  tr("Con sí, que es lo de serie, en una parada de taxis pagas el alquiler y una fianza, te dan las llaves y sales con el taxi ya trabajando de taxista: "
-                    "subirte no es robarlo, y la J termina el servicio. Al acabar, lo devuelves en cualquier parada de taxis, aparcado junto a ella o montado en él, "
+                    "subirte no es robarlo, y la J termina el servicio. Al acabar, lo devuelves en cualquier parada de taxis, aparcado junto a ella o sin bajarte de él, "
                     "y te devuelven la fianza; si lo destrozas, la pierdes. Con no, como antes: te lo dejan aparcado en la calle, sin fianza, y lo usas mientras quieras. "
                     "En un servidor en línea, siempre como antes. Los precios, en el editor de mods."))
 
@@ -287,7 +287,7 @@ def opcion_grua(si_no):
     return si_no("grua_llaves", tr("Alquilar una grúa con sus llaves, para trabajar y devolverla"),
                  tr("Con sí, que es lo de serie, en un negocio de grúas que no es tuyo, como Grúas y Depósito Hierro en el Polígono, pagas el alquiler y una "
                     "fianza, te dan las llaves y sales con la grúa ya haciendo el servicio de grúa: subirte no es robarla, y la J termina el servicio. Al acabar, "
-                    "la devuelves en cualquier negocio de grúas, aparcada en la puerta o montado en ella, y te devuelven la fianza; si la destrozas, la pierdes. "
+                    "la devuelves en cualquier negocio de grúas, aparcada en la puerta o sin bajarte de ella, y te devuelven la fianza; si la destrozas, la pierdes. "
                     "Con no, como antes: la grúa solo se tiene comprando el negocio de grúas o un taller. En un servidor en línea no se alquila, porque el negocio "
                     "de grúas es solo sin conexión. Los precios, en el editor de mods."))
 
@@ -296,5 +296,5 @@ def opcion_dias(si_no):
     """En Opciones, junto a las del taxi y la grúa (menus_opciones.py)."""
     return si_no("alquiler_oficio_dias", tr("El taxi y la grúa alquilados se pagan por días"),
                  tr("Con sí, que es lo de serie, cada medianoche que tengas un taxi o una grúa de alquiler se cobra otro día, de lo que llevas encima o del banco. Si no te "
-                    "llega, se los llevan y pierdes la fianza; si vas montado, en cuanto te bajes. Con no, se paga una sola vez y los tienes hasta que los devuelvas. "
+                    "llega, se los llevan y pierdes la fianza; si vas dentro, en cuanto te bajes. Con no, se paga una sola vez y los tienes hasta que los devuelvas. "
                     "Vale para los que se alquilan con sus llaves. En un servidor en línea no hay días de alquiler."))

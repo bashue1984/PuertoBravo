@@ -1,0 +1,237 @@
+{
+ "grupo_golpes": [
+  {
+   "id": "general",
+   "plazas_pequeno": 3,
+   "plazas_normal": 5,
+   "plazas_grande": 8,
+   "plazas_empiezan": 2,
+   "plazas_por_trabajo": 1,
+   "ofrecen": 3,
+   "ofrecen_dias": 3,
+   "precio": 300,
+   "precio_conocido": 100,
+   "conocido_valor": 45,
+   "bueno_min": 65,
+   "bueno_max": 88,
+   "resto_min": 25,
+   "resto_max": 60,
+   "leal_min": 50,
+   "leal_max": 70,
+   "leal_conocido": 75,
+   "leal_bien": 4,
+   "leal_mal": 5,
+   "leal_generoso": 3,
+   "leal_iguales": 1,
+   "leal_tacano": 4,
+   "enfria_dias": 7,
+   "enfria_resta": 1,
+   "enfria_se_va": 15,
+   "generoso_pct": 130,
+   "generoso_tope": 75,
+   "tacano_pct": 60,
+   "traslado_cada": 2,
+   "traslados_ofrecen": 2,
+   "traslado_parte": 12,
+   "traslado_min": 200,
+   "traslado_max": 900,
+   "nombres": [
+    "Los de siempre",
+    "La cuadrilla",
+    "Los de la mesa del fondo",
+    "Los discretos",
+    "El equipo"
+   ],
+   "frases_formado": [
+    "Ya tienes grupo: {grupo}. Ni barrios ni guerras: unos pocos de confianza y un trabajo de vez en cuando. Ahora, busca a quien se venga contigo."
+   ],
+   "frases_entra": [
+    "{n} se viene contigo. Ya sois {cuantos} además de ti.",
+    "«Cuando haya algo, me llamas», dice {n}. Ya sois {cuantos} además de ti."
+   ],
+   "frases_no": [
+    "{n} se lo piensa y dice que no: eso no es lo suyo.",
+    "«Yo no valgo para eso», dice {n}. No se lo volverás a pedir."
+   ],
+   "frases_plaza": [
+    "Se corre la voz de que hacéis las cosas bien: ya cabéis {cuantos} en el grupo."
+   ],
+   "frases_enfria": [
+    "Hace tiempo que no hay trabajo, y {n} empieza a mirar a otro lado."
+   ],
+   "frases_se_va": [
+    "{n} se ha cansado de esperar y se ha ido por su cuenta. Sin malas caras."
+   ],
+   "frases_banda": [
+    "{grupo} ya es una banda de verdad, con su barrio. Desde hoy hay paga cada medianoche, rangos y tareas, y las demás bandas os miran de otra manera."
+   ],
+   "frases_grupo": [
+    "Lo dejáis en lo pequeño: {grupo} vuelve a ser un grupo de confianza. Sin barrios, sin paga y sin guerras. Os quedáis {quienes}."
+   ],
+   "frases_sin_barrios": [
+    "Te has quedado sin barrios, pero no del todo sol[o|a]: {quienes} se quedan contigo. Ahora sois un grupo, sin paga ni guerras."
+   ],
+   "frases_cedido": [
+    "Dejas el barrio: {grupo} no quiere calles que defender."
+   ],
+   "frases_se_van": [
+    "Los demás se despiden: {quienes}."
+   ],
+   "frases_deshecho": [
+    "{grupo} se deshace. Cada uno por su lado, y sin rencores."
+   ],
+   "frases_plan": [
+    "Golpe planeado en {lugar}. Cuando llegues a la puerta, entra en Preparar el golpe: acuden y cada uno ya sabe lo suyo."
+   ],
+   "frases_traslado_aviso": [
+    "Hay un traslado para tu grupo. Está en el móvil, en Tu grupo."
+   ],
+   "frases_traslado_bien": [
+    "Entregado. Os pagan {total} euros: {partes}. Para ti, {mio}.",
+    "El cliente lo repasa todo y paga {total} euros: {partes}. Te quedan {mio}."
+   ],
+   "frases_traslado_bien_solo": [
+    "Entregado. Te pagan {total} euros."
+   ],
+   "frases_traslado_mal": [
+    "El traslado se ha quedado a medias. Al grupo no le ha gustado."
+   ],
+   "frases_emboscada": [
+    "¡Os estaban esperando! Son {n}, y quieren {objeto}. Acaba con ellos."
+   ],
+   "frases_control": [
+    "¡La policía ha visto la carga! Despístala antes de entregar."
+   ]
+  }
+ ],
+ "traslados_grupo": [
+  {
+   "id": "tabaco",
+   "nombre": "Cajas de tabaco sin sello",
+   "objeto": "las cajas de tabaco",
+   "paga_min": 900,
+   "paga_max": 1500,
+   "emboscada": 20,
+   "control": 25,
+   "gente": 2,
+   "nivel": 1,
+   "texto": "En {lugar} os esperan unas cajas de tabaco que nadie ha declarado. Recógelas.",
+   "entrega": "Lleva las cajas a {destino}. Pagan al descargar."
+  },
+  {
+   "id": "recambios",
+   "nombre": "Recambios de coche",
+   "objeto": "los recambios",
+   "paga_min": 800,
+   "paga_max": 1300,
+   "emboscada": 15,
+   "control": 20,
+   "gente": 2,
+   "nivel": 1,
+   "texto": "Hay un lote de recambios de procedencia dudosa en {lugar}. Cárgalo.",
+   "entrega": "Un taller los espera en {destino}. Sin factura, claro."
+  },
+  {
+   "id": "joyas",
+   "nombre": "Un maletín con joyas",
+   "objeto": "el maletín",
+   "paga_min": 1600,
+   "paga_max": 2600,
+   "emboscada": 45,
+   "control": 15,
+   "gente": 3,
+   "nivel": 2,
+   "texto": "Un joyero nervioso te da un maletín en {lugar}. Demasiada gente sabe que existe.",
+   "entrega": "El maletín tiene que llegar cerrado a {destino}."
+  },
+  {
+   "id": "papeles",
+   "nombre": "Unos papeles comprometidos",
+   "objeto": "la carpeta",
+   "paga_min": 1200,
+   "paga_max": 2000,
+   "emboscada": 30,
+   "control": 30,
+   "gente": 2,
+   "nivel": 2,
+   "texto": "Alguien del puerto quiere que una carpeta salga de {lugar} antes de un registro.",
+   "entrega": "Deja la carpeta en {destino} y olvida lo que has visto."
+  },
+  {
+   "id": "aparatos",
+   "nombre": "Televisores caídos de un camión",
+   "objeto": "los televisores",
+   "paga_min": 1000,
+   "paga_max": 1700,
+   "emboscada": 20,
+   "control": 35,
+   "gente": 2,
+   "nivel": 1,
+   "texto": "Veinte televisores se han caído de un camión y han ido a parar a {lugar}. Cárgalos.",
+   "entrega": "El comprador está en {destino}. Date prisa, que abultan."
+  }
+ ],
+ "locales_perdidos": [
+  {
+   "id": "general",
+   "pagar_pct": 45,
+   "pagar_pct_deuda": 25,
+   "facil": 0.7,
+   "dificil": 1.4,
+   "pacto_pct": 30,
+   "pacto_dias": 10,
+   "pacto_rencor": 15,
+   "asalto_gente": 3,
+   "asalto_mas": 1,
+   "asalto_max": 7,
+   "asalto_rencor": 50,
+   "asalto_reputacion": 8,
+   "denuncia_coste": 250,
+   "denuncia_deuda": 85,
+   "denuncia_fuerza": 15,
+   "denuncia_multa_pct": 6,
+   "denuncia_espera": 4,
+   "denuncia_rencor": 10,
+   "plazo_dias": 4,
+   "frases_como": [
+    "Puedes recuperar {local}: {formas}. En su puerta, o en el móvil, en Propiedades."
+   ],
+   "frases_pagado": [
+    "{dueno} cuenta los billetes dos veces y te da las llaves: {local} vuelve a ser tuyo, y en paz."
+   ],
+   "frases_pactado": [
+    "Trato hecho: {local} vuelve a ser tuyo, y {banda} se lleva el {pct} por ciento de lo que dé durante {dias} noches."
+   ],
+   "frases_asaltado": [
+    "{banda} sale por pies. {local} vuelve a ser tuyo."
+   ],
+   "frases_denuncia_si": [
+    "El juez mira los papeles y te da la razón: {local} vuelve a ser tuyo."
+   ],
+   "frases_denuncia_no": [
+    "El juez no te da la razón con {local}. Dentro de {dias} días puedes volver a intentarlo."
+   ],
+   "frases_denuncia_mal": [
+    "El juez pregunta cómo te hiciste con {local}, y no le gusta la respuesta: {euros} de multa. Dentro de {dias} días puedes volver a intentarlo."
+   ],
+   "frases_barrio": [
+    "El barrio vuelve a ser tuyo, y {local} también."
+   ],
+   "frases_parte": [
+    "{banda} se lleva esta noche {euros} de {local}, por el trato. Quedan {dias} noches."
+   ],
+   "frases_parte_fin": [
+    "{banda} se lleva {euros} de {local}. Era la última noche: el trato está cumplido."
+   ],
+   "frases_asalto_ir": [
+    "Ve a {local}: {banda} tiene gente dentro."
+   ],
+   "frases_asalto": [
+    "Son {n} de {banda}. Échalos de {local}."
+   ],
+   "frases_plazo": [
+    "{banda} viene a por {local}. Tienes {dias} días para defenderlo."
+   ]
+  }
+ ]
+}

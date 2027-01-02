@@ -1,6 +1,14 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-Trò chơi âm thanh thế giới mở, bằng tiếng Việt, tiếng Anh, tiếng Tây Ban Nha, tiếng Bồ Đào Nha Brasil, tiếng Nga, tiếng Ba Lan và tiếng Trung giản thể, hoàn toàn tiếp cận. Bản cộng đồng 1.8.10.18, dựa trên phiên bản chính thức 1.8.10.
+Trò chơi âm thanh thế giới mở, bằng tiếng Việt, tiếng Anh, tiếng Tây Ban Nha, tiếng Bồ Đào Nha Brasil, tiếng Nga, tiếng Ba Lan, tiếng Trung giản thể và tiếng Đức, hoàn toàn tiếp cận. Bản cộng đồng 1.8.11.1, dựa trên phiên bản chính thức 1.8.11.
 Trải nghiệm hoàn toàn bằng thính giác, sử dụng bàn phím hoặc tay cầm Xbox / PlayStation.
+
+Bản cộng đồng 1.8.11.1 đang phát triển
+
+Nhấn L và chọn Các khu vực để tìm lối vào. Khi đứng trước cửa, nhấn Shift+Enter để xem các lối vào trong cùng khu vực. Tại Monteferro, nhấn Enter để mở trình đơn chung của đồn cảnh sát, nhà tù và bãi tạm giữ xe.
+
+Trong phần di chuyển và lái xe, bật Cất phương tiện đã mua vào hành trang cho các lần mua sau. Với xe đã mua, nhấn I, mở mục phương tiện rồi chọn mục đầu tiên, Cất các phương tiện bạn đang sở hữu. Cửa hàng và phím Tab cho biết mẫu xe nào đã có trong hành trang. Chọn một xe và nhấn Enter để cất từ xa. Chọn một tòa nhà ở xa và nhấn Enter để nghe tên chủ sở hữu.
+
+Lời mời hàng loạt trong mục gian lận bất động sản áp dụng cả với chủ doanh nghiệp và nhân viên. Ăn cùng nhau và dành thời gian bên nhau giúp tăng lòng tin. Những người đồng ý sẽ gia nhập nhóm nòng cốt.
 
 1.8.10.18
 

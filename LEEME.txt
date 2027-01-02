@@ -1,6 +1,14 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-Audiojuego de mundo abierto, en español, en inglés, en vietnamita, en portugués de Brasil, en ruso, en polaco y en chino simplificado, y totalmente accesible. Edición comunitaria 1.8.10.18, basada en la versión oficial 1.8.10.
+Audiojuego de mundo abierto, en español, en inglés, en vietnamita, en portugués de Brasil, en ruso, en polaco, en chino simplificado y en alemán, y totalmente accesible. Edición comunitaria 1.8.11.1, basada en la versión oficial 1.8.11.
 Se juega con el oído, con teclado o con mando de Xbox o de PlayStation.
+
+Versión comunitaria 1.8.11.1 en desarrollo
+
+Pulsa L y elige Distritos para localizar una entrada. En la puerta, pulsa Mayúsculas e Intro para explorar el distrito. En Monteferro, Intro también abre el menú común de la comisaría, la prisión y el depósito municipal de vehículos.
+
+Para futuras compras, activa Guardar las compras de vehículos en el inventario en Movimiento y conducción. Para las anteriores, pulsa I, abre Vehículos y elige la primera opción, Guardar los vehículos que ya tienes. Las tiendas y el tabulador anuncian los modelos que ya tienes. Selecciona un vehículo y pulsa Intro para guardarlo a distancia, o selecciona un edificio lejano para saber de quién es.
+
+La invitación colectiva de los trucos de propiedades incluye a los dueños y al personal de los negocios. Compartir comida y tiempo aumenta la confianza. Quienes aceptan la invitación se unen al núcleo leal.
 
 1.8.10.18
 

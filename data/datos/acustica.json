@@ -1,5 +1,5 @@
 {
-  "nota": "Cómo suena el mundo (acustica.py): los grupos de la mezcla, el eco de los disparos en cada sitio, las suelas, la lluvia, los locales que se oyen desde la calle y el murmullo de la gente. Todos los sonidos que nombra son de serie y vienen en todos los packs. Las señales de orientación, y las que se añadan aquí como protegidas, suenan siempre igual. Se cambia con el editor de mods; un mod lo cambia por id.",
+  "nota": "Cómo suena el mundo (acustica.py): los grupos de la mezcla, el eco de los disparos en cada sitio, las suelas, la lluvia, los locales que se oyen desde la calle, el murmullo de la gente, el ambiente de dentro de cada clase de sitio (ambiente_interiores.py) y el tren que pasa por la calle (transporte.py). Todos los sonidos que nombra son de serie y vienen en todos los packs. Las señales de orientación, y las que se añadan aquí como protegidas, suenan siempre igual. Se cambia con el editor de mods; un mod lo cambia por id.",
   "ajustes_acustica": [
     {
       "id": "general",
@@ -42,5 +42,34 @@
     {"id": "bota", "sonido": "suela_bota"},
     {"id": "dura", "sonido": "suela_dura"},
     {"id": "blanda", "sonido": "suela_blanda"}
+  ],
+  "ajuste_ambientes_interior": [
+    {"id": "general", "suave": 50, "normal": 100, "fuerte": 170, "vestibulos": ["tren", "estacion", "aeropuerto"]}
+  ],
+  "ambientes_interior": [
+    {"id": "estacion_tren", "sonido": "amb_dentro_tren", "volumen": 45, "tipos": ["tren"], "entorno": "nave"},
+    {"id": "estacion_autobuses", "sonido": "amb_dentro_autobuses", "volumen": 45, "tipos": ["estacion"], "senales": ["lugar_estacion"], "desde": 1950},
+    {"id": "terminal", "sonido": "amb_dentro_terminal", "volumen": 45, "tipos": ["aeropuerto"], "senales": ["lugar_aeropuerto"], "entorno": "nave", "desde": 1950},
+    {"id": "comisaria", "sonido": "amb_dentro_comisaria", "volumen": 45, "tipos": ["comisaria"], "senales": ["lugar_comisaria"], "desde": 1950},
+    {"id": "armeria", "sonido": "amb_dentro_armeria", "volumen": 45, "tipos": ["armeria", "taller_armas", "galeria"], "senales": ["lugar_armeria"]},
+    {"id": "bar", "sonido": "amb_dentro_bar", "volumen": 45, "tipos": ["bar", "taberna", "club", "bolera"], "senales": ["lugar_bar", "lugar_club"]},
+    {"id": "comedor", "sonido": "amb_dentro_comedor", "volumen": 45, "tipos": ["comida", "pizzeria", "ong"], "senales": ["lugar_comida"]},
+    {"id": "tienda", "sonido": "amb_dentro_tienda", "volumen": 45, "tipos": ["tienda", "bazar", "ropa", "ferreteria", "mercado", "centro_comercial", "gasolinera", "joyeria", "empenos", "loteria"], "senales": ["lugar_tienda"], "desde": 1950},
+    {"id": "clinica", "sonido": "amb_dentro_clinica", "volumen": 45, "tipos": ["hospital", "farmacia"], "senales": ["lugar_hospital"], "desde": 1950},
+    {"id": "oficina", "sonido": "amb_dentro_oficina", "volumen": 45, "tipos": ["banco", "periodico", "empleo"], "senales": ["lugar_banco", "lugar_periodico", "lugar_empleo"], "desde": 1950},
+    {"id": "hotel", "sonido": "amb_dentro_hotel", "volumen": 45, "tipos": ["hotel"]},
+    {"id": "casa", "sonido": "amb_dentro_casa", "volumen": 45, "tipos": ["casa", "casa_pareja"], "senales": ["lugar_casa"]},
+    {"id": "gimnasio", "sonido": "amb_dentro_gimnasio", "volumen": 45, "tipos": ["gimnasio", "club_deportivo"], "senales": ["lugar_gimnasio"], "entorno": "nave", "desde": 1950},
+    {"id": "casino", "sonido": "amb_dentro_casino", "volumen": 45, "tipos": ["casino", "apuestas"], "senales": ["lugar_casino"], "desde": 1950},
+    {"id": "feria", "sonido": "fiesta_feria", "volumen": 35, "tipos": ["feria"]},
+    {"id": "academia", "sonido": "aula_clase", "volumen": 40, "tipos": ["academia"], "senales": ["lugar_academia"]},
+    {"id": "taller", "sonido": "taller_ambiente", "volumen": 55, "tipos": ["taller", "desguace", "concesionario", "nautica"], "senales": ["lugar_taller"], "entorno": "nave"},
+    {"id": "protectora", "sonido": "amb_dentro_animales", "volumen": 45, "tipos": ["protectora"], "senales": ["lugar_protectora"], "entorno": "nave"},
+    {"id": "almacen", "sonido": "amb_dentro_almacen", "volumen": 45, "tipos": ["proveedor", "exportacion", "contrabando", "sede_banda", "base_rival"], "senales": ["lugar_proveedor"], "entorno": "nave"},
+    {"id": "lonja", "sonido": "amb_dentro_lonja", "volumen": 45, "tipos": ["pescaderia"], "entorno": "nave"},
+    {"id": "cine", "sonido": "amb_dentro_cine", "volumen": 45, "tipos": ["cine"], "senales": ["lugar_cine"]}
+  ],
+  "tren_calle": [
+    {"id": "general", "alcance": 300, "cerca": 32, "volumen_marcha": 100, "volumen_parado": 80, "volumen_freno": 60, "frena": 1.8, "acelera": 1.3}
   ]
 }

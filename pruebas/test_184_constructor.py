@@ -456,10 +456,11 @@ def test_cargar_material_en_la_furgoneta_y_descargarlo_en_la_obra(robot, monkeyp
     class Furgo:
         nombre = "la furgoneta"
         modelo = {"id": "furgoneta"}
-    monkeypatch.setattr(C, "vehiculo_carga", lambda partida: (Furgo(), 40))
+    furgo = Furgo()
+    monkeypatch.setattr(C, "vehiculo_carga", lambda partida: (furgo, 40))
     assert C.comprar_material(p, None, {"cemento": 10}, "cargar")
-    assert C.estado(p)["carga"]["cemento"] == 10
-    C.estado(p)["carga"]["ladrillos"] = 30
+    assert furgo.carga_obra["cemento"] == 10
+    furgo.carga_obra["ladrillos"] = 30
     assert not C.comprar_material(p, None, {"ladrillos": 35}, "cargar")      # no cabe ni una más
     assert C.descargar(p, "par_pb_puerto")
     assert pr["obra"]["material"]["cemento"] == 10 and C.carga_total(p) == 0
@@ -475,11 +476,12 @@ def test_robar_material_de_noche_y_el_inspector_lo_encuentra(robot, monkeypatch)
     class Furgo:
         nombre = "la furgoneta"
         modelo = {"id": "furgoneta"}
-    monkeypatch.setattr(C, "vehiculo_carga", lambda partida: (Furgo(), 40))
+    furgo = Furgo()
+    monkeypatch.setattr(C, "vehiculo_carga", lambda partida: (furgo, 40))
     p.reloj = 23 * 60
     assert C.es_de_noche(p)
     assert C.robar_material(p, rng=NADA)
-    assert C.estado(p)["robado_carga"] > 0
+    assert furgo.carga_robada > 0
     C.descargar(p, "par_pb_puerto")
     assert pr["obra"]["robado"] > 0
     antes = p.j.dinero
@@ -760,11 +762,12 @@ def test_un_pedido_mayor_que_el_camion_se_carga_hasta_donde_cabe(robot, monkeypa
     class Camion:
         nombre = "el camión"
         modelo = {"id": "camion"}
-    monkeypatch.setattr(C, "vehiculo_carga", lambda partida: (Camion(), 120))
+    camion = Camion()
+    monkeypatch.setattr(C, "vehiculo_carga", lambda partida: (camion, 120))
     pedido = {"cemento": 100, "ladrillos": 90}
     antes = p.j.dinero
     assert C.comprar_material(p, "par_pb_puerto", pedido, "cargar")
-    carga = dict(C.estado(p)["carga"])
+    carga = dict(camion.carga_obra)
     assert C.carga_total(p) == 120 and all(carga[m] <= pedido[m] for m in carga)
     assert p.j.dinero == antes - C.coste_materiales(p, carga)    # solo se paga lo que se carga
     assert "para otro viaje quedan 70 " in robot.dicho()
@@ -872,4 +875,4 @@ def test_lo_robado_sigue_siendo_robado_al_descargar_con_la_x(robot):
     p, pr, v, _ = _al_volante_con_carga(robot, carga={"cemento": 10})
     C.estado(p)["robado_carga"] = 10
     _x(robot)
-    assert pr["obra"]["robado"] == 10 and C.estado(p)["robado_carga"] == 0
+    assert pr["obra"]["robado"] == 10 and C.estado(p)["robado_carga"] == 0 and not v.carga_robada

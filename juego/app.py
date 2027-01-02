@@ -1,5 +1,6 @@
 """Aplicación: ventana, bucle principal y pila de pantallas."""
 from .i18n import tr
+import gc
 import os
 import sys
 
@@ -88,6 +89,14 @@ class EventoFalso:
         self.key = key
         self.mod = mod
         self.unicode = unicode
+
+
+def apartar_lo_cargado():
+    """Lo que se carga al abrir el juego (datos, mapas, módulos) dura hasta que se cierra: se saca de lo que Python repasa de
+    vez en cuando buscando memoria que soltar. Cada repaso entero pararía el juego más de cien milisegundos, y mucho más en
+    un equipo antiguo."""
+    gc.collect()
+    gc.freeze()
 
 
 class App:

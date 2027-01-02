@@ -110,7 +110,9 @@ def crear():
         creditos.append(f"{nombre}: {f.get('titulo_original', 'sin título')}, de {f.get('autor', 'autor desconocido')}. Licencia {f.get('licencia', 'CC0')}. {f.get('pagina', '')}".rstrip())
     with open(os.path.join(DESTINO, "CREDITOS.txt"), "w", encoding="utf-8-sig", newline="\r\n") as f:
         f.write("\n".join(creditos) + "\n")
-    estereo = sum(1 for v in nuevos.values() if v["canales"] == 2)
+    import crear_packs                                          # los créditos de lo que toma del realista (grabaciones sueltas e interiores)
+    crear_packs.creditos_envolvente(DESTINO, BASE)
+    estereo = crear_packs.cuantos_en_estereo(DESTINO)
     meta = {"nombre": "Envolvente",
             "descripcion": "Los sonidos del pack realista, con ambientes de barrio grabados en estéreo. Los sonidos de orientación son los de serie.",
             "licencia": "CC0, dominio público", "sonidos": copiados, "ambientes_en_estereo": estereo,

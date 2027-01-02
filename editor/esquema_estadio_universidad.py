@@ -2,7 +2,7 @@
 juego/estadio.py, juego/universidad.py y juego/biblioteca.py): los números y las frases de cada uno, las ligas del
 Atlético Bravo con sus equipos, las carreras con sus asignaturas y sus preguntas de examen, y los libros con sus capítulos."""
 from juego.i18n import tr
-from juego import biblioteca, estadio, grada, universidad
+from juego import biblioteca, estadio, grada, partido_parado, tambor_grada, universidad
 
 
 def c(k, e, t="texto", ayuda="", **kw):
@@ -142,6 +142,56 @@ _FR_GRADA = {
     "frases_vetado": (tr("La taquilla no te deja entrar"), "{dia}"), "frases_bronca_comp": (tr("Quien va contigo, en una bronca"), "{n}"),
 }
 
+# ---------------------------------------------------------------------- el tambor y el partido que se para
+_G_TRI = tr("El ritmo")
+_G_TCO = tr("Lo que deja")
+_G_LES = tr("La lesión grave")
+_G_LLU = tr("La lluvia")
+_G_TOR = tr("La tormenta")
+_PCT = tr("Por ciento.")
+_NUM_TAMBOR = {
+    "precio": (tr("Precio del tambor"), _G_TCO, "", 0, 10000), "consigna_dias": (tr("Días desde que te echaron en los que el tambor se queda en la consigna"), _G_TCO, "", 0, 365),
+    "pulsos_suave": (tr("Pulsos por minuto con el ritmo suave"), _G_TRI, "", 30, 240), "pulsos_normal": (tr("Pulsos por minuto con el normal"), _G_TRI, "", 30, 240),
+    "pulsos_exigente": (tr("Pulsos por minuto con el exigente"), _G_TRI, "", 30, 240),
+    "ventana_suave": (tr("Margen de cada golpe con el ritmo suave, en segundos"), _G_TRI, tr("Antes o después del momento justo."), 0.03, 1),
+    "ventana_normal": (tr("Margen con el normal"), _G_TRI, "", 0.03, 1), "ventana_exigente": (tr("Margen con el exigente"), _G_TRI, "", 0.03, 1),
+    "vueltas": (tr("Veces que repites el ritmo en una ronda"), _G_TRI, "", 1, 10), "bien_pct": (tr("Golpes a tiempo para que salga bien"), _G_TRI, _PCT, 1, 100),
+    "mal_pct": (tr("Por debajo de estos, sale mal"), _G_TRI, _PCT, 1, 100), "falta_de_mas": (tr("Golpes que resta cada uno que sobra"), _G_TRI, "", 0, 5),
+    "animo": (tr("Ánimo que da clavarlo, una vez por partido"), _G_TCO, "", 0, 100), "apoyo": (tr("Apoyo al equipo para la temporada siguiente"), _G_TCO, tr("Un partido visto cuenta uno."), 0, 10),
+    "afinidad": (tr("Afinidad que gana quien va contigo"), _G_TCO, "", 0, 100), "silencio_afinidad": (tr("Afinidad que pierde si tocas durante una lesión"), _G_TCO, "", 0, 100),
+    "silencio_molestia": (tr("Lo que molesta tocar durante una lesión"), _G_TCO, tr("Cuenta como los toques de vuvuzela."), 0, 100),
+}
+_ENT_TAMBOR = ("precio", "consigna_dias", "pulsos_suave", "pulsos_normal", "pulsos_exigente", "vueltas", "bien_pct", "mal_pct", "animo", "afinidad", "silencio_afinidad")
+_FR_TAMBOR = {
+    "ritmos": (tr("Los ritmos"), tr("el nombre, un igual y los golpes: cada signo es medio pulso, una x es un golpe y un punto un silencio. Por ejemplo, la palmada=x.x.xx.x")),
+    "frases_compra": (tr("Compras el tambor"), ""), "frases_puerta": (tr("El tambor pasa por la puerta"), ""), "frases_consigna": (tr("Se queda en la consigna"), ""),
+    "frases_escucha": (tr("La grada marca el ritmo"), "{ritmo}"), "frases_bien": (tr("Te sale bien"), ""), "frases_regular": (tr("Te sale regular"), ""), "frases_mal": (tr("Te sale mal"), ""),
+    "frases_solo": (tr("Suena solo"), "{ritmo}"), "frases_gol": (tr("Redoblas en un gol"), ""), "frases_silencio": (tr("Tocas durante una lesión"), ""),
+    "frases_comp": (tr("Quien va contigo, cuando te sale bien"), "{n}"),
+}
+_NUM_PARADO = {
+    "lesion_pocas": (tr("Partidos de cada cien con una lesión, con «pocas»"), _G_LES, _PCT, 0, 100), "lesion_normales": (tr("Con «normales»"), _G_LES, _PCT, 0, 100), "lesion_muchas": (tr("Con «muchas»"), _G_LES, _PCT, 0, 100),
+    "lesion_propio_pct": (tr("Probabilidad de que sea del Atlético"), _G_LES, _PCT, 0, 100), "ambulancia_pct": (tr("Probabilidad de que entre la ambulancia"), _G_LES, _PCT, 0, 100),
+    "baja_min": (tr("Días de baja, como poco"), _G_LES, "", 1, 365), "baja_max": (tr("Días de baja, como mucho"), _G_LES, "", 1, 365),
+    "seg_silencio": (tr("Segundos de cada momento con el partido parado"), _G_LES, "", 0.5, 60), "animo_aplauso": (tr("Ánimo que da aplaudirle, una vez al día"), _G_LES, "", 0, 100),
+    "retraso_lluvia": (tr("Con lluvia, probabilidad de que empiece tarde"), _G_LLU, _PCT, 0, 100), "parada_lluvia": (tr("Con lluvia, de que se pare un rato"), _G_LLU, _PCT, 0, 100),
+    "retraso_min": (tr("Minutos de retraso, como poco"), _G_LLU, "", 1, 240), "retraso_max": (tr("Minutos de retraso, como mucho"), _G_LLU, "", 1, 240),
+    "parada_min": (tr("Minutos parado, como poco"), _G_LLU, "", 1, 240), "parada_max": (tr("Minutos parado, como mucho"), _G_LLU, "", 1, 240),
+    "animo_bailar": (tr("Ánimo que da cantar bajo la lluvia, una vez al día"), _G_LLU, "", 0, 100),
+    "aplaza_tormenta": (tr("Con tormenta, probabilidad de que se aplace"), _G_TOR, tr("Las cuatro de la tormenta se suman: con más de cien, las últimas no salen."), 0, 100),
+    "suspende_tormenta": (tr("Con tormenta, de que se suspenda a medias"), _G_TOR, _PCT, 0, 100), "parada_tormenta": (tr("Con tormenta, de que se pare un rato"), _G_TOR, _PCT, 0, 100),
+    "retraso_tormenta": (tr("Con tormenta, de que empiece tarde"), _G_TOR, _PCT, 0, 100),
+}
+_ENT_PARADO = tuple(k for k in _NUM_PARADO if k != "seg_silencio")
+_FR_PARADO = {
+    "frases_lesion": (tr("Un jugador cae lesionado"), "{minuto}, {jugador}"), "frases_silencio": (tr("La grada se calla"), ""), "frases_asistencias": (tr("Entran las asistencias"), ""),
+    "frases_ambulancia": (tr("Entra la ambulancia"), ""), "frases_sale": (tr("Se lo llevan"), ""), "frases_reanuda": (tr("El partido sigue"), ""), "frases_aplaudir": (tr("Le aplaudes"), ""),
+    "frases_callar": (tr("Te quedas en silencio"), ""), "frases_parte": (tr("El parte del club, al día siguiente"), "{jugador}, {dias}"), "frases_vuelve": (tr("Vuelve de la baja"), "{jugador}"),
+    "frases_retraso": (tr("Empieza tarde por la lluvia"), "{minutos}"), "frases_parada": (tr("Se para por la lluvia"), "{minuto}, {minutos}"), "frases_sigue": (tr("Sigue tras la lluvia"), ""),
+    "frases_suspende": (tr("Se suspende"), "{minuto}"), "frases_aplaza": (tr("Se aplaza"), ""), "frases_vale": (tr("La entrada vale para otro día"), ""),
+    "frases_visera": (tr("Te resguardas"), ""), "frases_bailar": (tr("Cantas bajo la lluvia"), ""), "frases_comp": (tr("Quien va contigo, bajo la lluvia"), "{n}"),
+}
+
 # ---------------------------------------------------------------------- la universidad
 _G_HOR = tr("Horario y clases")
 _G_EX = tr("Exámenes y beca")
@@ -246,6 +296,11 @@ ESQUEMAS = {
     "ajuste_grada": {"titulo": tr("La grada del estadio: la ropa del equipo, la vuvuzela y las broncas"),
                      "resumen": lambda d: tr('vuvuzela a {get} euros, {get2} días sin entrar si te echan').format(get=d.get("vuvuzela_precio", 8), get2=d.get("veto_dias", 7)),
                      "campos": _campos_ajuste(grada.AJ, _NUM_GRADA, _ENT_GRADA, _FR_GRADA)},
+    "ajuste_tambor": {"titulo": tr("El tambor en la grada"), "resumen": lambda d: tr("A {n} euros, con {r} ritmos").format(n=d.get("precio", 60), r=len(d.get("ritmos") or [])),
+                      "campos": _campos_ajuste(tambor_grada.AJ, _NUM_TAMBOR, _ENT_TAMBOR, _FR_TAMBOR)},
+    "ajuste_partido_parado": {"titulo": tr("El partido que se para: lesiones, lluvia y tormenta"),
+                              "resumen": lambda d: tr("Con «normales», lesión en {n} de cada cien partidos").format(n=d.get("lesion_normales", 20)),
+                              "campos": _campos_ajuste(partido_parado.AJ, _NUM_PARADO, _ENT_PARADO, _FR_PARADO)},
     "liga": {"titulo": tr("Liga del Atlético Bravo"), "resumen": lambda d: tr('{get}: {get2} equipos').format(get=d.get("nombre", "?"), get2=len(d.get("equipos") or [])), "campos": [
         c("id", tr("Identificador"), req=True), c("nombre", tr("Nombre de la categoría"), req=True),
         c("nivel", tr("Nivel"), "entero", tr("De la más baja, 1, a la más alta. El Atlético empieza en la más baja."), minimo=1, maximo=50, defecto=1, req=True),
@@ -296,7 +351,8 @@ ESQUEMAS = {
         c("titulo", tr("Título")), c("partes", tr("El texto, por partes"), "textos", tr("Una parte por línea: el lector las lee en orden, con una pausa entre una y otra."), req=True)]},
 }
 SECCIONES = [("vida_estadio", tr("El estadio y el Atlético Bravo: números y frases"), "ajuste_estadio"),
-             ("grada_estadio", tr("La grada del estadio: la ropa del equipo, la vuvuzela y las broncas"), "ajuste_grada"), ("ligas", tr("Ligas del Atlético Bravo"), "liga"),
+             ("grada_estadio", tr("La grada del estadio: la ropa del equipo, la vuvuzela y las broncas"), "ajuste_grada"),
+             ("tambor_grada", tr("El tambor en la grada"), "ajuste_tambor"), ("partido_parado", tr("El partido que se para: lesiones, lluvia y tormenta"), "ajuste_partido_parado"), ("ligas", tr("Ligas del Atlético Bravo"), "liga"),
              ("vida_universidad", tr("La universidad: números y frases"), "ajuste_universidad"), ("carreras_universidad", tr("Carreras de la universidad"), "carrera_universidad"),
              ("vida_biblioteca", tr("La biblioteca: números y frases"), "ajuste_biblioteca"), ("libros_biblioteca", tr("Libros de la biblioteca"), "libro_biblioteca")]
 

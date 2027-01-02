@@ -86,7 +86,7 @@ class Seguridad(Subsistema):
 
     def riesgo_casa(self, cid):
         """La misma protección del inmueble durante un viaje y en el recuento diario."""
-        return (1 - self.p._mueble(cid, "contra_robos") / 100) * (1 - self.reduce_robo(cid)) * self.p.sis.marli.hogar()
+        return (1 - self.p._mueble(cid, "contra_robos") / 100) * (1 - self.reduce_robo(cid)) * self.p.sis.marli.hogar() * self.p.sis.oficios_oido.factor_robo(cid)
 
     def disuade_extorsion(self):
         """¿La seguridad de tus negocios aleja hoy a la banda que iba a extorsionarte? (honrado.py)"""
@@ -124,9 +124,12 @@ class Seguridad(Subsistema):
                 continue
             total += cuota
         if total:
-            pagado = min(p.j.dinero, total)
-            p.j.dinero -= pagado
-            p.j.banco -= total - pagado
+            if p.sis.pagos.modo_medianoche() == "antes":
+                pagado = min(p.j.dinero, total)
+                p.j.dinero -= pagado
+                p.j.banco -= total - pagado
+            else:
+                p.sis.pagos.cobrar_noche(total)
             p.decir(AJ.frase("frases_cuota", euros=total))
 
     # ------------------------------------------------------------------ menús

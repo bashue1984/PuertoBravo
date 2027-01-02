@@ -898,7 +898,7 @@ def menu_parada(viaje, q, antes=None):
     def al_salir():
         if viaje.en_parada is None:
             return
-        if q["tipo"] == "bascula" and q["abierta"] and not pesado["si"] and C.es_trailer(v) and car.encargo():
+        if q["tipo"] == "bascula" and q["abierta"] and not pesado["si"] and car.cargado(v):
             car.bascula_saltada()
         viaje.salir_parada()
 
@@ -968,7 +968,7 @@ def menu_parada(viaje, q, antes=None):
                 Opcion(tr("Comer: {e}").format(e=euros(AJ.entero("comida_precio"))), lambda: hecho(comer()), ayuda=tr("El menú de los camioneros."))]
     elif q["tipo"] == "bascula":
         ops.append(Opcion(tr("Pasar por la báscula"), lambda: hecho(pesar()),
-                          ayuda=tr("Se pesa el tráiler cargado. Si la báscula está abierta y llevas carga, tienes que pasar; con sobrepeso, multa.")))
+                          ayuda=tr("Se pesa el tráiler cargado, o tu vehículo si lleva materiales de obra. Si la báscula está abierta y llevas carga, tienes que pasar; con sobrepeso, multa.")))
     elif q["tipo"] == "mirador":
         ops.append(Opcion(tr("Contemplar el paisaje"), lambda: hecho(mirar()), ayuda=tr("Te asomas un rato. Te anima.")))
     elif q["tipo"] == "venta":

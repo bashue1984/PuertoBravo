@@ -189,7 +189,8 @@ def test_menu_de_dispositivo_conserva_escena_interior_y_rechaza_callback_cerrado
     opcion = next(o for o in menu.opciones if o.texto == q.nombre)
     if caducado:
         robot.tecla(pygame.K_ESCAPE)
-        robot.tecla(pygame.K_ESCAPE)
+        assert p.app.pila[-1] is escena
+        robot.tecla(pygame.K_ESCAPE, pygame.KMOD_SHIFT)  # Escape solo abre la pausa del recorrido.
         assert escena.terminada and getattr(p, "_combate_interior", None) is None
         opcion.accion()
         assert _unidades(p) == antes and not V.existente(p, q)

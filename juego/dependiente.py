@@ -132,7 +132,7 @@ def mostrador_de(p, l, empleo=False):
         return None
     lista = [m for m in mostradores(p) if not empleo or m.get("empleo")]
     m = next((m for m in lista if l.id in (m.get("lugares") or [])), None)
-    if m is None and l.tipo == "tienda":
+    if m is None and "tienda" in (l.tipo, l.get("como")):      # o una gasolinera construida (constructor.py)
         tt = p.tipo_tienda(l)
         m = next((m for m in lista if tt and tt["id"] in (m.get("tipos_tienda") or [])), None) if tt else None
     if m is None:

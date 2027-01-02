@@ -195,7 +195,7 @@ class Conspiraciones:
         c = self.cs()
         if c is None:
             return False
-        if not self.pagar(AJ.entero("soborno_euros")):
+        if not self.sis.pagos.pagar_soborno(AJ.entero("soborno_euros")):
             return False
         if random.random() * 100 < AJ("soborno_ok"):
             self.cm()["conspira"] = None

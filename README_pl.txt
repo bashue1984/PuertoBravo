@@ -1,6 +1,14 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-Gra audio z otwartym światem, po polsku, po hiszpańsku, po angielsku, po wietnamsku, po portugalsku (Brazylia), po rosyjsku i po chińsku (uproszczonym), w pełni dostępna. Wersja społecznościowa 1.8.10.18, oparta na oficjalnej wersji 1.8.10.
+Gra audio z otwartym światem, po polsku, po hiszpańsku, po angielsku, po wietnamsku, po portugalsku (Brazylia), po rosyjsku, po chińsku (uproszczonym) i po niemiecku, w pełni dostępna. Wersja społecznościowa 1.8.11.1, oparta na oficjalnej wersji 1.8.11.
 Gra się słuchem, na klawiaturze albo padzie Xbox lub PlayStation.
+
+Wersja społecznościowa 1.8.11.1 w przygotowaniu
+
+Naciśnij L i wybierz Dzielnice. Przy drzwiach naciśnij Shift+Enter, aby znaleźć pozostałe wejścia. W Monteferro Enter otwiera wspólne menu komisariatu, więzienia i parkingu policyjnego.
+
+W opcjach ruchu i jazdy włącz Umieszczaj zakupione pojazdy w ekwipunku. Aby schować pojazdy kupione wcześniej, naciśnij I i wybierz pierwszą pozycję w menu pojazdów, Schowaj posiadane pojazdy w ekwipunku. W sklepie i po naciśnięciu Tab usłyszysz, które modele już masz.
+
+Grupowe zaproszenie w kodach dotyczących nieruchomości obejmuje też właścicieli i pracowników firm. Wspólne posiłki i spędzony razem czas budują zaufanie. Chętni mogą dołączyć do głównego gangu.
 
 1.8.10.18
 

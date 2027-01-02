@@ -200,8 +200,11 @@ def test_tren_y_avion_se_oyen_desde_la_calle(robot):
     robot.frames(3)
     assert p.tren is not None                                                 # entra un tren en la localidad, por la vía
     p.tren["s"] = p.mundo.tren_parada - 80 * p.tren["sentido"]                # ya llega al andén
-    robot.frames(30 * 7)
-    assert any(n == "tren" for n, _ in sonidos) and any(n == "tren_silbato" for n, _ in sonidos) and p.tren["parado"]
+    for _ in range(30 * 40):                                                  # frena antes de parar: tarda más que antes
+        robot.frames(1)
+        if p.tren["parado"]:
+            break
+    assert any(n == "tren_pasa" for n, _ in sonidos) and any(n == "tren_silbato" for n, _ in sonidos) and p.tren["parado"]
     for _ in range(30 * 90):
         robot.frames(1)
         if p.tren is None:
@@ -220,9 +223,13 @@ def test_tren_y_avion_se_oyen_desde_la_calle(robot):
     robot.frames(3)
     assert p.tren is not None
     p.tren["s"] = p.mundo.tren_parada - 80 * p.tren["sentido"]
-    robot.frames(30 * 7)
+    for _ in range(30 * 40):
+        robot.frames(1)
+        if p.tren["parado"]:
+            break
+    assert p.tren["parado"]
     p.son = original
-    assert not any(n in ("tren_silbato", "tren") for n, _ in sonidos)
+    assert not any(n in ("tren_silbato", "tren", "tren_pasa") for n, _ in sonidos)
 
 
 def test_recorrer_a_pie_todas_las_paradas_estaciones_y_aeropuertos(robot):

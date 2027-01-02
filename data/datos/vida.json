@@ -4137,6 +4137,10 @@
       "planton_dias": 3,
       "planton_amistad": 15,
       "ya_juntos_horas": 18,
+      "casa_noche": 19,
+      "casa_manana": 9,
+      "casa_dia_pct": 35,
+      "metros_banda": 40,
       "invitacion_cada_dias": 3,
       "invitacion_pct": 60,
       "invitacion_afinidad": 35,
@@ -5437,6 +5441,8 @@
       "alto_prob": 45,
       "alto_arma": 20,
       "pelea_alto_prob": 60,
+      "pelea_queda_entrega": 45,
+      "pelea_queda_huye": 35,
       "temerario_obedece": 70,
       "temerario_segundos": 3,
       "persecucion_salud": 55,
@@ -5545,6 +5551,18 @@
         "Se separan refunfuñando y cada uno se va por su lado.",
         "Uno pide perdón, el otro se sacude la ropa. Aquí no ha pasado nada.",
         "Bajan los puños. Les tomas el nombre y los mandas a casa."
+      ],
+      "frases_pelea_calma_uno": [
+        "Baja los puños y pide perdón. Le tomas el nombre y lo mandas a casa.",
+        "Se sacude la ropa, refunfuña y se va por donde vino."
+      ],
+      "frases_pelea_bronca_uno": [
+        "No le ha gustado nada que te metas: ahora la pelea es contigo.",
+        "Te mira, escupe al suelo y viene a por ti."
+      ],
+      "frases_pelea_separados": [
+        "Con uno ya con las esposas puestas, se acabó la pelea.",
+        "La pelea se deshace: queda uno de los dos."
       ],
       "frases_pelea_bronca": [
         "Uno de ellos se revuelve contra ti: «¡Tú no te metas!».",
@@ -5658,6 +5676,8 @@
         "Estás a su lado. Pulsa Intro para ponerle la multa, dejarlo en un aviso o detenerle.",
         "Ya puedes hablar con el conductor: pulsa Intro."
       ],
+      "choque_leve_vel": 8,
+      "choque_aviso_cada": 30,
       "refuerzos_max": 2,
       "refuerzos_llegada": 10,
       "refuerzos_agentes": 2,
@@ -5683,6 +5703,14 @@
       "frases_refuerzos_llegan": [
         "Se oye la sirena: llega la patrulla de refuerzo y se bajan {n} agentes. {situar}. Van a por los que huyen.",
         "Llegan los refuerzos con la sirena puesta: {n} agentes salen a la carrera. {situar}."
+      ],
+      "frases_choque_leve": [
+        "Un roce entre patrullas: te hacen una seña y cada cual a lo suyo.",
+        "Solo ha sido un toque. Desde la otra patrulla te levantan la mano: sin parte."
+      ],
+      "frases_choque_urgente": [
+        "Central: golpe entre patrullas en plena urgencia, anotado. No cuenta como falta.",
+        "Los de la otra patrulla lo entienden: con esas prisas, pasa."
       ],
       "frases_refuerzos_detienen": [
         "{agente} alcanza a {nombre}, le reduce y le esposa. La patrulla de refuerzo se lo lleva.",
@@ -9074,6 +9102,60 @@
       "horas": 3,
       "desc": "Navegación, maniobra en puerto, radio, reglamento de abordajes y seguridad del pasaje, con prácticas en el puente de un ferry.",
       "abre": "Con ella puedes llevar el ferry a las islas de patrón, desde la terminal del ferry o el muelle de la isla, y ascender a patrón y a capitán en la Naviera del Poniente."
+    },
+    {
+      "id": "electricidad",
+      "nombre": "Título de electricista",
+      "sesiones": 5,
+      "precio": 170,
+      "horas": 3,
+      "desc": "Cuadros, circuitos, averías de oído y, antes de nada, cortar la corriente. El grado en Ingeniería también vale.",
+      "abre": "Con él trabajas de electricista con la paga entera, asciendes, arreglas la luz de tus casas y puedes montar tu empresa."
+    },
+    {
+      "id": "cerrajeria",
+      "nombre": "Título de cerrajería",
+      "sesiones": 4,
+      "precio": 150,
+      "horas": 3,
+      "desc": "Pines, llaves, puertas blindadas y a quién no se le abre nunca.",
+      "abre": "Con él trabajas de cerrajero con la paga entera, asciendes, cambias la cerradura de tus casas y puedes montar tu empresa."
+    },
+    {
+      "id": "aux_veterinaria",
+      "nombre": "Título de auxiliar de veterinaria",
+      "sesiones": 5,
+      "precio": 180,
+      "horas": 3,
+      "desc": "Sujetar sin hacer daño, auscultar, vacunas y dosis. El grado en Veterinaria también vale.",
+      "abre": "Con él trabajas en la consulta y curas gratis a tus animales. Para ser veterinario y abrir consulta hace falta el grado."
+    },
+    {
+      "id": "centralita",
+      "nombre": "Título de operador de emergencias",
+      "sesiones": 4,
+      "precio": 160,
+      "horas": 3,
+      "desc": "Escuchar, calmar, sacar el sitio y mandar a quien toca sin perder un segundo.",
+      "abre": "Con él trabajas en la centralita de emergencias."
+    },
+    {
+      "id": "locucion",
+      "nombre": "Título de locución y radio",
+      "sesiones": 4,
+      "precio": 140,
+      "horas": 3,
+      "desc": "Voz, ritmo, mesa de mezclas y directo. El grado en Periodismo también vale.",
+      "abre": "Con él haces tu programa de radio con la paga entera y asciendes."
+    },
+    {
+      "id": "pintor_cabina",
+      "nombre": "Pintura en cabina",
+      "sesiones": 3,
+      "precio": 180,
+      "horas": 3,
+      "desc": "Preparar y lijar la chapa, imprimación, color y barniz con pistola, temperatura, filtros y protección contra los vapores, con prácticas en una cabina.",
+      "abre": "Con él puedes manejar la cabina de pintura de tu propio taller: tu vehículo y los encargos de los clientes."
     }
   ],
   "empleos_fijos": [
@@ -9472,6 +9554,205 @@
           "mando": true
         }
       ]
+    },
+    {
+      "id": "oido_electricista",
+      "nombre": "Electricidad",
+      "empresa": "Electricidad del Levante",
+      "sin_servidor": true,
+      "desc": "Averías de luz por toda la comarca. Se empieza de aprendiz, sin título.",
+      "cuenta": [
+        "oido:electricista"
+      ],
+      "puestos": [
+        {
+          "nombre": "aprendiz de electricista",
+          "sueldo": 240,
+          "cupo": 3
+        },
+        {
+          "nombre": "oficial electricista",
+          "sueldo": 460,
+          "cupo": 4,
+          "titulo": "electricidad"
+        },
+        {
+          "nombre": "jef[e|a] de cuadrilla",
+          "sueldo": 700,
+          "cupo": 4,
+          "titulo": "electricidad",
+          "prestigio": 40,
+          "mando": true
+        },
+        {
+          "nombre": "director[|a] de obras",
+          "sueldo": 980,
+          "cupo": 3,
+          "titulo": "direccion",
+          "prestigio": 60,
+          "mando": true
+        }
+      ]
+    },
+    {
+      "id": "oido_cerrajero",
+      "nombre": "Cerrajería",
+      "empresa": "Cerrajeros de Guardia",
+      "sin_servidor": true,
+      "desc": "Puertas que no abren, a cualquier hora. Se empieza de aprendiz. Piden la ficha limpia.",
+      "cuenta": [
+        "oido:cerrajero"
+      ],
+      "puestos": [
+        {
+          "nombre": "aprendiz de cerrajería",
+          "sueldo": 230,
+          "cupo": 3
+        },
+        {
+          "nombre": "cerrajer[o|a]",
+          "sueldo": 440,
+          "cupo": 4,
+          "titulo": "cerrajeria"
+        },
+        {
+          "nombre": "jef[e|a] de turno",
+          "sueldo": 680,
+          "cupo": 4,
+          "titulo": "cerrajeria",
+          "prestigio": 40,
+          "mando": true
+        },
+        {
+          "nombre": "gerente",
+          "sueldo": 950,
+          "cupo": 3,
+          "titulo": "direccion",
+          "prestigio": 60,
+          "mando": true
+        }
+      ],
+      "confianza": true
+    },
+    {
+      "id": "oido_veterinario",
+      "nombre": "Veterinaria",
+      "empresa": "Red Comarcal de Salud Animal",
+      "sin_servidor": true,
+      "desc": "La consulta de las protectoras y de la cooperativa. Hace falta el título de auxiliar; para subir, el grado.",
+      "cuenta": [
+        "oido:veterinario"
+      ],
+      "puestos": [
+        {
+          "nombre": "auxiliar de veterinaria",
+          "sueldo": 260,
+          "cupo": 3,
+          "titulo": "aux_veterinaria"
+        },
+        {
+          "nombre": "veterinari[o|a]",
+          "sueldo": 560,
+          "cupo": 4,
+          "titulo": "grado_veterinaria"
+        },
+        {
+          "nombre": "jef[e|a] de consulta",
+          "sueldo": 790,
+          "cupo": 4,
+          "titulo": "grado_veterinaria",
+          "prestigio": 40,
+          "mando": true
+        },
+        {
+          "nombre": "director[|a] de la red",
+          "sueldo": 1040,
+          "cupo": 3,
+          "titulo": "grado_veterinaria",
+          "prestigio": 65,
+          "mando": true
+        }
+      ]
+    },
+    {
+      "id": "oido_centralita",
+      "nombre": "Centralita de emergencias",
+      "empresa": "Sala Comarcal de Emergencias",
+      "sin_servidor": true,
+      "desc": "Las llamadas de la comarca. Empleo de confianza: piden el título y la ficha limpia.",
+      "cuenta": [
+        "oido:centralita"
+      ],
+      "puestos": [
+        {
+          "nombre": "operador[|a] en prácticas",
+          "sueldo": 280,
+          "cupo": 3,
+          "titulo": "centralita"
+        },
+        {
+          "nombre": "operador[|a] de emergencias",
+          "sueldo": 520,
+          "cupo": 4,
+          "titulo": "centralita",
+          "prestigio": 30
+        },
+        {
+          "nombre": "jef[e|a] de sala",
+          "sueldo": 760,
+          "cupo": 4,
+          "titulo": "centralita",
+          "prestigio": 50,
+          "mando": true
+        },
+        {
+          "nombre": "coordinador[|a] de la sala",
+          "sueldo": 1040,
+          "cupo": 3,
+          "titulo": "direccion",
+          "prestigio": 70,
+          "mando": true
+        }
+      ],
+      "confianza": true
+    },
+    {
+      "id": "oido_locutor",
+      "nombre": "La radio",
+      "empresa": "Cadena Brisa",
+      "sin_servidor": true,
+      "desc": "Programas en directo en la Emisora Onda Brava y en la radio de la Universidad de San Lucero.",
+      "cuenta": [
+        "oido:locutor"
+      ],
+      "puestos": [
+        {
+          "nombre": "becari[o|a] de la radio",
+          "sueldo": 200,
+          "cupo": 3
+        },
+        {
+          "nombre": "locutor[|a]",
+          "sueldo": 430,
+          "cupo": 4,
+          "titulo": "locucion"
+        },
+        {
+          "nombre": "voz de la mañana",
+          "sueldo": 690,
+          "cupo": 4,
+          "titulo": "locucion",
+          "prestigio": 40
+        },
+        {
+          "nombre": "director[|a] de programas",
+          "sueldo": 960,
+          "cupo": 3,
+          "titulo": "direccion",
+          "prestigio": 60,
+          "mando": true
+        }
+      ]
     }
   ],
   "mejoras_negocio": [
@@ -9620,50 +9901,6 @@
       "situar": "Está",
       "objeto": "Maletín perdido",
       "pierdes": "Alguien ha encontrado el maletín antes que tú."
-    },
-    {
-      "id": "apuro_bano",
-      "clase": "auxilio",
-      "nombre": "Apuros en el baño",
-      "violento": false,
-      "entornos": [
-        "ciudad",
-        "pueblo",
-        "rural",
-        "isla"
-      ],
-      "ayuda": "Alguien no ha llegado al baño a tiempo. Sigue el GPS y decide si le echas una mano con discreción.",
-      "peso": 1,
-      "duracion": 150,
-      "distancia": [
-        45,
-        80
-      ],
-      "zona": 0,
-      "sitio": "La puerta del baño",
-      "sonido_lugar": "campanilla",
-      "aviso": "Suceso: apuros en el baño. Una persona mayor te hace señas junto a un baño portátil cerrado. {situar}. El GPS te guía.",
-      "situar": "Está",
-      "al_llegar": "«El cartel dice que vuelven en cinco minutos. Mi vejiga no sabe leer. ¿Me echas una mano?»",
-      "pregunta": "No ha llegado a tiempo al baño. ¿Qué haces?",
-      "opciones": [
-        {
-          "texto": "Prestar tu abrigo para que pueda taparse",
-          "ayuda": "Le das tiempo para cambiarse a cubierto. Te devuelve el abrigo.",
-          "prestigio": 2,
-          "animo": 3,
-          "dice": "Le prestas el abrigo y esperas de espaldas. Al devolvértelo, te dice: «Hoy has salvado mi dignidad. Y estos zapatos, por los pelos»."
-        },
-        {
-          "texto": "Pedir que abran el baño del personal",
-          "ayuda": "Pides la llave y una toalla sin dar explicaciones.",
-          "prestigio": 2,
-          "animo": 3,
-          "sonido": "cisterna",
-          "dice": "Te traen una toalla y abren el baño. Al salir, te devuelven la llave. «Gracias. La próxima vez me traigo una ganzúa»."
-        }
-      ],
-      "pierdes": "Ya han abierto el baño y alguien ha venido a ayudar."
     },
     {
       "id": "atraco",
@@ -10267,7 +10504,8 @@
       "nombre": "Una llamada de socorro en el mar",
       "violento": false,
       "entornos": [
-        "mar"
+        "mar",
+        "alta_mar"
       ],
       "ayuda": "En mar abierto. Una lancha con una vía de agua pide auxilio por la radio: el GPS te lleva y decides cómo ayudar.",
       "peso": 1.2,
@@ -10317,7 +10555,8 @@
       "nombre": "Un pescador desaparecido",
       "violento": false,
       "entornos": [
-        "mar"
+        "mar",
+        "alta_mar"
       ],
       "ayuda": "En mar abierto. Un pescador no ha vuelto a puerto: el GPS te lleva a la zona donde lo vieron, y para dar con él hay que guiarse por su silbato.",
       "peso": 1,
@@ -10348,7 +10587,8 @@
       "nombre": "Un barco a la deriva",
       "violento": false,
       "entornos": [
-        "mar"
+        "mar",
+        "alta_mar"
       ],
       "ayuda": "En mar abierto. Un pesquero va a la deriva, sin nadie al timón: el GPS te lleva y decides qué haces con él.",
       "peso": 1,
@@ -10406,7 +10646,8 @@
       "nombre": "Piratas al abordaje",
       "violento": true,
       "entornos": [
-        "mar"
+        "mar",
+        "alta_mar"
       ],
       "ayuda": "En mar abierto. Unos piratas abordan un pesquero para robarle la carga: el GPS te lleva y decides si les plantas cara, pides ayuda o te unes al saqueo.",
       "peso": 0.8,
@@ -10468,6 +10709,291 @@
           }
         }
       ]
+    },
+    {
+      "id": "contenedor_deriva",
+      "clase": "auxilio",
+      "nombre": "Un contenedor a la deriva",
+      "violento": false,
+      "entornos": [
+        "alta_mar"
+      ],
+      "ayuda": "En alta mar. Un contenedor caído de un carguero flota a ras de agua: el GPS te lleva y decides qué haces con él.",
+      "peso": 1,
+      "duracion": 600,
+      "distancia": [
+        250,
+        600
+      ],
+      "zona": 0,
+      "sitio": "El contenedor",
+      "sonido_lugar": "barco_deriva",
+      "aviso": "Aviso a los navegantes, por la radio: un contenedor a la deriva, casi hundido, peligroso para la navegación. {situar}. El GPS te lleva hasta allí.",
+      "situar": "Está",
+      "al_llegar": "El contenedor sube y baja con las olas, con una esquina fuera del agua. La puerta está medio abierta.",
+      "pregunta": "¿Qué haces con el contenedor?",
+      "opciones": [
+        {
+          "texto": "Marcarlo con una boya y dar la posición",
+          "ayuda": "Rápido, y nadie chocará con él.",
+          "prestigio": 2.5,
+          "animo": 2,
+          "dinero": 60,
+          "dice": "Le atas una boya con luz y das la posición por la radio. Un mercante te contesta con tres toques de sirena: pasaba por ahí esta noche."
+        },
+        {
+          "texto": "Abrirlo y llevarte lo que se pueda",
+          "ayuda": "Dinero fácil, si el contenedor aguanta. Si se da la vuelta, mal asunto.",
+          "tentacion": true,
+          "dinero": 420,
+          "animo": -1,
+          "delito": 1,
+          "riesgo": 30,
+          "dice": "Cajas de zapatos, secas de milagro. Cargas las que puedes y te vas antes de que se hunda.",
+          "mal": {
+            "salud": -15,
+            "dice": "Al tirar de la primera caja, el contenedor se da la vuelta y te golpea en el hombro. Sales de allí sin nada."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ballena_enredada",
+      "clase": "auxilio",
+      "nombre": "Una ballena enredada",
+      "violento": false,
+      "entornos": [
+        "alta_mar"
+      ],
+      "ayuda": "En alta mar. Una ballena se ha enredado en una red perdida: el GPS te lleva y decides si la ayudas.",
+      "peso": 0.9,
+      "duracion": 600,
+      "distancia": [
+        250,
+        550
+      ],
+      "zona": 60,
+      "sitio": "La ballena",
+      "sonido_lugar": "ballena_canto",
+      "aviso": "Se oye un canto largo y ronco bajo el casco, y luego golpes en el agua. {situar}. El GPS te lleva hasta allí.",
+      "situar": "Viene de un punto",
+      "al_llegar": "Una ballena joven, con una red vieja enrollada en la cola. Respira deprisa y no se aparta de tu barco.",
+      "pregunta": "¿Qué haces con la ballena?",
+      "opciones": [
+        {
+          "texto": "Cortar la red poco a poco, desde la borda",
+          "ayuda": "Una hora, con mucha paciencia. De un coletazo te puede tirar.",
+          "horas": 1,
+          "prestigio": 4,
+          "animo": 8,
+          "riesgo": 20,
+          "dice": "Cortas el último cabo y la ballena se queda un momento a tu lado, soltando el aire. Luego se hunde y, a lo lejos, salta.",
+          "mal": {
+            "salud": -12,
+            "prestigio": 3,
+            "animo": 4,
+            "dice": "Un coletazo te manda al suelo de la cubierta y te deja el costado morado. Pero la red ya estaba suelta: se va nadando."
+          }
+        },
+        {
+          "texto": "Avisar por la radio a quien sepa hacerlo",
+          "ayuda": "Das la posición y esperas media hora a que lleguen.",
+          "horas": 0.5,
+          "prestigio": 2.5,
+          "animo": 4,
+          "dice": "Un barco de biólogas llega a toda máquina. Te quedas mirando hasta que la sueltan, y te regalan una gorra."
+        },
+        {
+          "texto": "Seguir tu camino",
+          "ayuda": "No es asunto tuyo.",
+          "animo": -4,
+          "dice": "Pones rumbo a otra parte. El canto se sigue oyendo un buen rato."
+        }
+      ]
+    },
+    {
+      "id": "velero_sin_mastil",
+      "clase": "auxilio",
+      "nombre": "Un velero sin mástil",
+      "violento": false,
+      "entornos": [
+        "alta_mar"
+      ],
+      "ayuda": "En alta mar. Una pareja que da la vuelta al mundo se ha quedado sin mástil: el GPS te lleva y decides cómo ayudar.",
+      "peso": 1,
+      "duracion": 600,
+      "distancia": [
+        250,
+        600
+      ],
+      "zona": 0,
+      "sitio": "El velero sin mástil",
+      "sonido": "mar_socorro",
+      "sonido_lugar": "silbato",
+      "aviso": "Por la radio del barco, una voz cansada: «Velero sin mástil, sin motor y con poca agua. ¿Alguien nos oye?». {situar}. El GPS te lleva hasta allí.",
+      "situar": "Está",
+      "al_llegar": "Dos personas te saludan desde un velero con el mástil partido. Llevan once días a la deriva y han acabado las galletas.",
+      "pregunta": "¿Cómo ayudas al velero?",
+      "opciones": [
+        {
+          "texto": "Remolcarlos hasta un sitio seguro",
+          "ayuda": "Una hora de remolque, despacio. El GPS te lleva.",
+          "llevar": "puerto",
+          "horas": 1,
+          "prestigio": 4,
+          "animo": 5,
+          "dinero": 350,
+          "dice": "Los dejas a salvo en {lugar}. Te dan un sobre y una caracola de una isla que no sale en los mapas."
+        },
+        {
+          "texto": "Darles agua, comida y dinero para el arreglo",
+          "ayuda": "Ochenta euros y un rato de charla.",
+          "coste": 80,
+          "prestigio": 3,
+          "animo": 4,
+          "dice": "Les pasas un bidón de agua y todo lo que llevas de comer. Improvisan una vela con una lona y siguen, despacio, hacia la costa."
+        },
+        {
+          "texto": "Pedirles dinero por remolcarlos",
+          "ayuda": "No están para negociar. Se sabrá.",
+          "tentacion": true,
+          "dinero": 700,
+          "prestigio": -4,
+          "animo": -4,
+          "horas": 1,
+          "dice": "Se miran, cuentan lo que llevan y te lo dan todo. En el puerto no te dan las gracias."
+        }
+      ]
+    },
+    {
+      "id": "barco_sin_nadie",
+      "clase": "auxilio",
+      "nombre": "Un barco sin nadie a bordo",
+      "violento": false,
+      "entornos": [
+        "alta_mar"
+      ],
+      "ayuda": "En alta mar. Un barco antiguo navega solo, con una campana que suena: el GPS te lleva y decides si subes.",
+      "peso": 0.5,
+      "duracion": 600,
+      "distancia": [
+        300,
+        600
+      ],
+      "zona": 0,
+      "sitio": "El barco sin nadie",
+      "sonido_lugar": "campana_ring",
+      "aviso": "Entre las olas se oye una campana, muy despacio. Un barco viejo va a la deriva, y nadie contesta a la radio. {situar}. El GPS te lleva hasta allí.",
+      "situar": "Está",
+      "al_llegar": "La mesa está puesta para cinco, con el café todavía templado. No hay nadie. La campana vuelve a sonar sola.",
+      "pregunta": "¿Qué haces?",
+      "opciones": [
+        {
+          "texto": "Leer el cuaderno de a bordo y dar parte",
+          "ayuda": "Media hora a bordo. Alguien querrá saber qué pasó.",
+          "horas": 0.5,
+          "prestigio": 3,
+          "animo": 1,
+          "dinero": 150,
+          "dice": "La última página solo dice: «Vuelven a cantar». Das parte por la radio. Una aseguradora te paga por la posición, y nadie te pregunta nada más."
+        },
+        {
+          "texto": "Llevarte la caja del capitán",
+          "ayuda": "Pesa. Quién sabe de quién era.",
+          "tentacion": true,
+          "dinero": 600,
+          "animo": -5,
+          "riesgo": 35,
+          "dice": "Monedas antiguas y un anillo. Al alejarte, la campana deja de sonar.",
+          "mal": {
+            "dinero": 0,
+            "salud": -10,
+            "animo": -6,
+            "dice": "La caja está vacía. Una puerta se cierra de golpe a tu espalda y te pilla la mano. Te vas sin mirar atrás."
+          }
+        },
+        {
+          "texto": "No subir y marcharte",
+          "ayuda": "Hay cosas que mejor dejar como están.",
+          "animo": -1,
+          "dice": "Te alejas despacio. La campana se oye hasta que la tapa el viento."
+        }
+      ]
+    },
+    {
+      "id": "balsa_naufragos",
+      "clase": "auxilio",
+      "nombre": "Una balsa con náufragos",
+      "violento": false,
+      "entornos": [
+        "alta_mar"
+      ],
+      "ayuda": "En alta mar. Su barco se hundió de noche: el GPS te lleva a la zona y, para dar con la balsa, hay que guiarse por el silbato.",
+      "peso": 1,
+      "duracion": 700,
+      "distancia": [
+        300,
+        700
+      ],
+      "zona": 120,
+      "sitio": "La zona de la balsa",
+      "sonido": "mar_socorro",
+      "sonido_lugar": "naufrago_silbato",
+      "aviso": "Por la radio, el barco faro: «Un pesquero no contesta desde anoche. Puede haber una balsa por la zona». {situar}. Cuando estés cerca, guíate por el silbato.",
+      "situar": "La zona está",
+      "al_llegar": "Cuatro personas en una balsa naranja, abrazadas para darse calor. Las subes una a una. La última no suelta el silbato.",
+      "premio": [
+        300,
+        600
+      ],
+      "prestigio": 6,
+      "a_puerto": true,
+      "gracias": "En {lugar} les esperan con mantas y caldo. El patrón del pesquero no puede hablar: te aprieta la mano, y ya está.",
+      "pierdes": "Por la radio: otro barco ha encontrado la balsa. Están todos vivos."
+    },
+    {
+      "id": "apuro_bano",
+      "clase": "auxilio",
+      "nombre": "Apuros en el baño",
+      "violento": false,
+      "entornos": [
+        "ciudad",
+        "pueblo",
+        "rural",
+        "isla"
+      ],
+      "ayuda": "Alguien no ha llegado al baño a tiempo. Sigue el GPS y decide si le echas una mano con discreción.",
+      "peso": 1,
+      "duracion": 150,
+      "distancia": [
+        45,
+        80
+      ],
+      "zona": 0,
+      "sitio": "La puerta del baño",
+      "sonido_lugar": "campanilla",
+      "aviso": "Suceso: apuros en el baño. Una persona mayor te hace señas junto a un baño portátil cerrado. {situar}. El GPS te guía.",
+      "situar": "Está",
+      "al_llegar": "«El cartel dice que vuelven en cinco minutos. Mi vejiga no sabe leer. ¿Me echas una mano?»",
+      "pregunta": "No ha llegado a tiempo al baño. ¿Qué haces?",
+      "opciones": [
+        {
+          "texto": "Prestar tu abrigo para que pueda taparse",
+          "ayuda": "Le das tiempo para cambiarse a cubierto. Te devuelve el abrigo.",
+          "prestigio": 2,
+          "animo": 3,
+          "dice": "Le prestas el abrigo y esperas de espaldas. Al devolvértelo, te dice: «Hoy has salvado mi dignidad. Y estos zapatos, por los pelos»."
+        },
+        {
+          "texto": "Pedir que abran el baño del personal",
+          "ayuda": "Pides la llave y una toalla sin dar explicaciones.",
+          "prestigio": 2,
+          "animo": 3,
+          "sonido": "cisterna",
+          "dice": "Te traen una toalla y abren el baño. Al salir, te devuelven la llave. «Gracias. La próxima vez me traigo una ganzúa»."
+        }
+      ],
+      "pierdes": "Ya han abierto el baño y alguien ha venido a ayudar."
     }
   ],
   "ajuste_sucesos_entorno": [
@@ -10680,6 +11206,13 @@
       "nombre": "las islas",
       "tipos_mapa": [
         "isla"
+      ]
+    },
+    {
+      "id": "alta_mar",
+      "nombre": "alta mar",
+      "localidades": [
+        "alta_mar"
       ]
     },
     {
@@ -14750,6 +15283,16 @@
       "excepto": [
         "bar_gaviota"
       ]
+    },
+    {
+      "id": "comida",
+      "nombre": "local de comida",
+      "tipos_lugar": [
+        "comida",
+        "pizzeria"
+      ],
+      "ingresos": 300,
+      "precio": 15000
     },
     {
       "id": "club",

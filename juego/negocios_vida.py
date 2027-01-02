@@ -131,18 +131,22 @@ class Negocios(Subsistema):
         return tr("próspero"), AJ("barrio_prospero") / 100.0
 
     def factor(self, l):
-        """Lo que multiplica lo que da un negocio tuyo esta medianoche (partida._cobrar_negocios)."""
+        """Lo que multiplica lo que da un negocio tuyo esta medianoche (cuenta_negocio.noche)."""
+        f = 1.0
+        for _, x in self.partes(l):
+            f *= x
+        return f
+
+    def partes(self, l):
+        """[(clave, lo que multiplica)]: la especialidad, el barrio, quien ha faltado hoy y la gente de la Oficina de Empleo."""
         p = self.p
         if not activo(p):
-            return 1.0
-        f = 1.0
+            return []
         e = self.especialidad(l)
-        if e:
-            f *= 1 + (e["ingreso_pct"] if p.j.ciudadania >= e.get("prestigio_min", 0) else e.get("sin_prestigio_pct", 0)) / 100.0
-        f *= self.nivel_barrio(p.sis.apagones._barrio_de(l))[1]
+        partes = [("especialidad", 1 + (e["ingreso_pct"] if p.j.ciudadania >= e.get("prestigio_min", 0) else e.get("sin_prestigio_pct", 0)) / 100.0)] if e else []
         faltan = self.j.negocios_vida.faltan.get(l.id, 0)
-        f *= max(0.0, 1 - faltan * AJ("falta_resta") / 100.0)
-        return f * p.sis.plantilla_oficina.factor(l)            # la gente que manda la Oficina de Empleo (plantilla_oficina.py)
+        return partes + [("barrio", self.nivel_barrio(p.sis.apagones._barrio_de(l))[1]), ("faltan", max(0.0, 1 - faltan * AJ("falta_resta") / 100.0)),
+                         ("plantilla", p.sis.plantilla_oficina.factor(l))]            # la gente que manda la Oficina de Empleo (plantilla_oficina.py)
 
     # ------------------------------------------------------------------ cada día
     def _al_dia(self, dia):

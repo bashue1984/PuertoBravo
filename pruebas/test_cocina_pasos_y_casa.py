@@ -47,6 +47,7 @@ def _hacer(robot, pantalla, sal=None, fuego=None, espera=0.0):
 def _abrir(robot, p, casa, r):
     MC.menu_recetas(p, casa)
     elegir(robot, r["nombre"])
+    elegir(robot, "Comer y guardar lo que sobre")                # de serie pregunta si se come o se guarda (cocina_raciones.py)
     return robot.app.pila[-1]
 
 

@@ -1,0 +1,3432 @@
+{
+ "vacaciones_trabajo": [
+  {
+   "id": "general",
+   "dias_periodo": 1,
+   "antiguedad_cada": 4,
+   "antiguedad_suma": 0.5,
+   "dias_periodo_tope": 2,
+   "saldo_tope": 14,
+   "generosas_pct": 200,
+   "estrictas_pct": 50,
+   "negar_alta_pct": 60,
+   "negar_avisos_pct": 20,
+   "negar_exigente": 15,
+   "negar_paciente": 20,
+   "negar_merito": 8,
+   "negar_sindicato": 15,
+   "negar_cortas_pct": 50,
+   "insistir_pct": 35,
+   "insistir_merito": 12,
+   "insistir_animo": 3,
+   "animo_dia": 4,
+   "nota_periodo_fuera": 40,
+   "cansancio_periodos": 6,
+   "cansancio_calidad": 4,
+   "cansancio_tope": 16,
+   "cansancio_animo": 4,
+   "finiquito_pct": 100,
+   "buscar_dias": 35,
+   "temporada_alta": [
+    "hosteleria|verano",
+    "comercio|invierno",
+    "campo|otoño",
+    "naviera|verano",
+    "museos|primavera",
+    "emergencias|verano",
+    "transporte|verano"
+   ],
+   "frases_si": [
+    "{jefe} mira el calendario y asiente: «Sin problema. Descansa».",
+    "«Te lo has ganado», dice {jefe}. Apunta tus días en el cuadrante.",
+    "{jefe} consulta los turnos, tacha tu nombre esos días y te desea buen descanso."
+   ],
+   "frases_no_alta": [
+    "{jefe} resopla: «¿Ahora? Es cuando más gente hace falta. Imposible».",
+    "«En plena temporada, no puedo prescindir de nadie», dice {jefe}.",
+    "{jefe} te enseña el cuadrante lleno: «Mira cómo estamos. En estas fechas, no»."
+   ],
+   "frases_no_avisos": [
+    "{jefe} levanta una ceja: «Con los avisos que llevas, primero cumple y luego hablamos».",
+    "«¿Vacaciones? Antes quiero verte venir a trabajar», dice {jefe}."
+   ],
+   "frases_otra": [
+    "Te ofrece otras fechas: {cuando}."
+   ],
+   "frases_insistir_si": [
+    "Insistes, le recuerdas lo que has trabajado, y {jefe} cede: «Está bien. Pero déjalo todo hecho».",
+    "{jefe} suspira: «De acuerdo, ya nos apañaremos. Me debes una»."
+   ],
+   "frases_insistir_no": [
+    "{jefe} corta la conversación: «He dicho que no». Sales con mal cuerpo.",
+    "«No me lo pidas otra vez», dice {jefe}, y vuelve a sus papeles."
+   ],
+   "frases_empiezan": [
+    "Hoy empiezan tus vacaciones: vuelves al trabajo {vuelta}. Disfruta.",
+    "Ni despertador ni jefe: estás de vacaciones hasta {ultimo}."
+   ],
+   "frases_acaban": [
+    "Hoy es tu último día de vacaciones: mañana vuelves al trabajo.",
+    "Se acaban las vacaciones. Mañana, otra vez al trabajo."
+   ],
+   "frases_devuelto": [
+    "Ayer trabajaste estando de vacaciones: ese día vuelve a tu cuenta."
+   ],
+   "frases_gana": [
+    "Te quedan {dias} de vacaciones."
+   ],
+   "frases_cansancio": [
+    "Llevas {n} periodos sin parar y se nota: te cuesta concentrarte en el trabajo. Pide unos días de vacaciones.",
+    "{n} periodos seguidos sin un descanso. Los turnos te salen peor: a tu cuerpo le hacen falta vacaciones."
+   ],
+   "frases_finiquito": [
+    "La empresa te paga {dias} de vacaciones que te quedaban: {euros}."
+   ]
+  }
+ ],
+ "cursos_escolares": [
+  {
+   "id": "general",
+   "edad_primero": 7,
+   "nota_aprobado": 5,
+   "base": 3.5,
+   "base_estudios": 5,
+   "aptitud": 1.2,
+   "azar": 0.9,
+   "falta": 0.5,
+   "suave": 1,
+   "exigente": 1,
+   "repaso_punto": 1,
+   "repaso_tope": 2.5,
+   "repaso_telefono_pct": 50,
+   "repaso_preguntas": 3,
+   "repaso_minutos": 45,
+   "repaso_carino": 3,
+   "repaso_estudios": 1,
+   "recuperacion_mas": 1.5,
+   "pendientes_max": 1,
+   "nota_buena": 7,
+   "buena_estudios": 2,
+   "suspenso_estudios": 1,
+   "repetir_animo": 5,
+   "repetir_carino": 2,
+   "titulo_animo": 12,
+   "titulo_carino": 5,
+   "examen_preguntas": 2,
+   "examen_peso_pct": 60,
+   "adulto_precio": 600,
+   "adulto_dias": 6,
+   "adulto_estudios": 45,
+   "propio_precio": 90,
+   "propio_clases": 5,
+   "clase_horas": 2,
+   "examen_horas": 2,
+   "prep_apuntes": 2,
+   "prep_preguntar": 2.5,
+   "prep_charlar": 0.5,
+   "prep_dormir": 0,
+   "prep_pizarra": 1.5,
+   "pizarra_pct": 60,
+   "prep_repaso": 1.5,
+   "prep_repite_pct": 50,
+   "examen_propio_pct": 70,
+   "recuperar_dias": 2,
+   "propio_sueno": 5,
+   "propio_animo": 15,
+   "propio_prestigio": 5,
+   "uni_descuento": 20,
+   "sesiones_menos": 1,
+   "merito_inicial": 1,
+   "plus_nomina": 5,
+   "ocupaciones_titulo": [
+    "universidad"
+   ],
+   "nombres_profesores": [
+    "Aurora Ledesma",
+    "Tomás Riquelme",
+    "Elvira Montes",
+    "Gaspar Ochoa",
+    "Nuria Salcedo",
+    "Bruno Escudero"
+   ],
+   "frases_empieza": [
+    "{n} empieza {curso}.",
+    "Mochila nueva y nervios: {n} empieza {curso}."
+   ],
+   "frases_pasa": [
+    "{n} pasa a {curso}, con un {media} de media.",
+    "Curso aprobado: {n} tiene un {media} y empieza {curso}."
+   ],
+   "frases_pasa_bien": [
+    "¡Notazas! {n} acaba con un {media} y pasa a {curso}.",
+    "{n} te enseña las notas con orgullo: un {media}. Pasa a {curso}."
+   ],
+   "frases_suspende": [
+    "{n} suspende {asigs}. Mañana tiene la recuperación.",
+    "{n} te enseña las notas mirando al suelo: suspende {asigs}. La recuperación es mañana."
+   ],
+   "frases_recupera": [
+    "{n} aprueba la recuperación y sigue en {curso}.",
+    "¡Recuperado! {n} respira y sigue en {curso}."
+   ],
+   "frases_pendiente": [
+    "{n} no recupera {asigs}, pero pasa de curso con eso pendiente: sigue en {curso}."
+   ],
+   "frases_repite": [
+    "{n} no aprueba la recuperación: le toca repetir {curso}.",
+    "No ha podido ser: {n} repite {curso}. Necesita que le eches una mano."
+   ],
+   "frases_titulo": [
+    "¡{n} ha acabado el instituto! Ya tiene su título, con un {media} en el último curso.",
+    "{n} cruza la puerta del instituto por última vez, con el título en la mano."
+   ],
+   "frases_sin_titulo": [
+    "{n} cumple la mayoría de edad y deja el instituto en {curso}, sin el título. Si quieres, puedes pagarle el instituto para adultos."
+   ],
+   "frases_examen_hoy": [
+    "Hoy tiene los exámenes de fin de curso."
+   ],
+   "frases_repaso_entra": [
+    "{n} extiende los libros en la mesa. «A ver si me acuerdo de algo».",
+    "Os sentáis juntos con los apuntes. {n} suspira: «Empieza por lo difícil».",
+    "{n} te pasa el cuaderno: «Pregúntame, pero ayúdame si me atasco»."
+   ],
+   "frases_repaso_telefono": [
+    "{n} pone el manos libres y abre el cuaderno: «Venga, pregúntame»."
+   ],
+   "frases_repaso_bien": [
+    "Eso es. {n} lo apunta.",
+    "«¡Ah, claro!», dice {n}, y lo escribe.",
+    "Correcto. {n} asiente: ya no se le olvida."
+   ],
+   "frases_repaso_mal": [
+    "No era eso. Lo buscáis en el libro: {buena}.",
+    "{n} mira la solución y se ríe: era {buena}."
+   ],
+   "frases_repaso_fin": [
+    "Cerráis los libros. {n} va más tranquil{o} al examen.",
+    "«Gracias», dice {n}. Y lo dice de verdad."
+   ],
+   "frases_examen_entra": [
+    "Os ponéis con el examen de {n}: folio en blanco, lápiz y silencio."
+   ],
+   "frases_examen_fin": [
+    "{n} entrega el examen. Mañana, las notas."
+   ],
+   "frases_adulto_paga": [
+    "Pagas la matrícula. {n} se apunta al instituto para adultos: en {dias} días se examina."
+   ],
+   "frases_adulto_titulo": [
+    "{n} te llama, content{o}: ¡ha aprobado! Ya tiene el título de instituto."
+   ],
+   "frases_clase_entra": [
+    "Suena el timbre. {profesor} entra con una carpeta: «Hoy toca {asignatura}».",
+    "Te sientas entre compañeros de todas las edades. {profesor} empieza con {asignatura}.",
+    "{profesor} escribe en la pizarra: {asignatura}. Alguien saca un termo de café."
+   ],
+   "frases_apuntes": [
+    "Lo apuntas todo, con flechas y subrayados.",
+    "Llenas dos páginas de apuntes."
+   ],
+   "frases_preguntar": [
+    "Levantas la mano. {profesor} se alegra: «Muy buena pregunta».",
+    "Preguntas sin vergüenza, y media clase te lo agradece."
+   ],
+   "frases_charlar": [
+    "Charlas bajito con quien tienes al lado: también trabaja de día y estudia de noche."
+   ],
+   "frases_dormir": [
+    "Cierras los ojos un segundo. Cuando los abres, la pizarra está llena y no entiendes nada."
+   ],
+   "frases_pizarra": [
+    "{profesor} te señala: «A la pizarra»."
+   ],
+   "frases_pizarra_bien": [
+    "Lo has clavado. {profesor} asiente y sigue.",
+    "Bien. Vuelves a tu sitio con la cabeza alta."
+   ],
+   "frases_pizarra_mal": [
+    "No era así. {profesor} lo explica: {buena}."
+   ],
+   "frases_clase_fin": [
+    "Suena el timbre y se recoge el aula."
+   ],
+   "frases_propio_examen": [
+    "{profesor} reparte los exámenes: «Con calma. Ya habéis hecho lo más difícil, que es venir»."
+   ],
+   "frases_propio_pasa": [
+    "¡Apruebas {curso}! Media: {media}. Ya puedes matricularte en el siguiente."
+   ],
+   "frases_propio_suspende": [
+    "Te quedan {asigs}. Puedes recuperarlo dentro de {dias} días; lo aprobado se guarda."
+   ],
+   "frases_propio_pendiente": [
+    "No recuperas {asigs}, pero te dejan pasar con eso pendiente. Curso acabado, con un {media}."
+   ],
+   "frases_propio_repite": [
+    "La recuperación no sale: te toca repetir {curso}. No empiezas de cero, algo de lo estudiado te queda."
+   ],
+   "frases_propio_titulo": [
+    "{profesor} te da la mano y un papel con tu nombre: el título de instituto. Te aplaude toda la clase."
+   ]
+  }
+ ],
+ "cursos_escuela": [
+  {
+   "id": "colegio1",
+   "etapa": "colegio",
+   "n": 1,
+   "nombre": "primero de colegio",
+   "asignaturas": [
+    "lengua",
+    "matemáticas",
+    "ciencias",
+    "música"
+   ]
+  },
+  {
+   "id": "colegio2",
+   "etapa": "colegio",
+   "n": 2,
+   "nombre": "segundo de colegio",
+   "asignaturas": [
+    "lengua",
+    "matemáticas",
+    "ciencias",
+    "música"
+   ]
+  },
+  {
+   "id": "colegio3",
+   "etapa": "colegio",
+   "n": 3,
+   "nombre": "tercero de colegio",
+   "asignaturas": [
+    "lengua",
+    "matemáticas",
+    "ciencias",
+    "música"
+   ]
+  },
+  {
+   "id": "colegio4",
+   "etapa": "colegio",
+   "n": 4,
+   "nombre": "cuarto de colegio",
+   "asignaturas": [
+    "lengua",
+    "matemáticas",
+    "ciencias",
+    "música"
+   ]
+  },
+  {
+   "id": "colegio5",
+   "etapa": "colegio",
+   "n": 5,
+   "nombre": "quinto de colegio",
+   "asignaturas": [
+    "lengua",
+    "matemáticas",
+    "ciencias",
+    "música"
+   ]
+  },
+  {
+   "id": "colegio6",
+   "etapa": "colegio",
+   "n": 6,
+   "nombre": "sexto de colegio",
+   "asignaturas": [
+    "lengua",
+    "matemáticas",
+    "ciencias",
+    "música"
+   ]
+  },
+  {
+   "id": "instituto1",
+   "etapa": "instituto",
+   "n": 7,
+   "nombre": "primero de instituto",
+   "asignaturas": [
+    "lengua",
+    "matemáticas",
+    "ciencias",
+    "geografía"
+   ]
+  },
+  {
+   "id": "instituto2",
+   "etapa": "instituto",
+   "n": 8,
+   "nombre": "segundo de instituto",
+   "asignaturas": [
+    "lengua",
+    "matemáticas",
+    "ciencias",
+    "geografía"
+   ]
+  },
+  {
+   "id": "instituto3",
+   "etapa": "instituto",
+   "n": 9,
+   "nombre": "tercero de instituto",
+   "asignaturas": [
+    "lengua",
+    "matemáticas",
+    "ciencias",
+    "economía"
+   ]
+  },
+  {
+   "id": "instituto4",
+   "etapa": "instituto",
+   "n": 10,
+   "nombre": "cuarto de instituto",
+   "asignaturas": [
+    "lengua",
+    "matemáticas",
+    "ciencias",
+    "economía"
+   ]
+  },
+  {
+   "id": "instituto5",
+   "etapa": "instituto",
+   "n": 11,
+   "nombre": "quinto de instituto",
+   "asignaturas": [
+    "lengua",
+    "matemáticas",
+    "ciencias",
+    "economía"
+   ]
+  },
+  {
+   "id": "adultos1",
+   "etapa": "adultos",
+   "n": 1,
+   "nivel": 7,
+   "nombre": "primero del instituto para adultos",
+   "asignaturas": [
+    "lengua",
+    "matemáticas",
+    "ciencias",
+    "geografía"
+   ]
+  },
+  {
+   "id": "adultos2",
+   "etapa": "adultos",
+   "n": 2,
+   "nivel": 9,
+   "nombre": "segundo del instituto para adultos",
+   "asignaturas": [
+    "lengua",
+    "matemáticas",
+    "ciencias",
+    "economía"
+   ]
+  },
+  {
+   "id": "adultos3",
+   "etapa": "adultos",
+   "n": 3,
+   "nivel": 11,
+   "nombre": "tercero del instituto para adultos",
+   "asignaturas": [
+    "lengua",
+    "matemáticas",
+    "ciencias",
+    "economía"
+   ]
+  }
+ ],
+ "preguntas_curso": [
+  {
+   "id": "len_1_3_1",
+   "asignatura": "lengua",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Cuál es el contrario de «alto»?",
+   "respuestas": [
+    "bajo",
+    "grande",
+    "lejos"
+   ]
+  },
+  {
+   "id": "len_1_3_2",
+   "asignatura": "lengua",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Cuál es el contrario de «rápido»?",
+   "respuestas": [
+    "lento",
+    "fuerte",
+    "nuevo"
+   ]
+  },
+  {
+   "id": "len_1_3_3",
+   "asignatura": "lengua",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Cuál de estas palabras es el nombre de un animal?",
+   "respuestas": [
+    "caballo",
+    "mesa",
+    "correr"
+   ]
+  },
+  {
+   "id": "len_1_3_4",
+   "asignatura": "lengua",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Qué se pone al final de una frase?",
+   "respuestas": [
+    "un punto",
+    "un acento",
+    "una hache"
+   ]
+  },
+  {
+   "id": "len_1_3_5",
+   "asignatura": "lengua",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Cuál es el plural de «gato»?",
+   "respuestas": [
+    "gatos",
+    "gata",
+    "gatito"
+   ]
+  },
+  {
+   "id": "len_1_3_6",
+   "asignatura": "lengua",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Cómo empieza siempre el nombre de una persona?",
+   "respuestas": [
+    "con mayúscula",
+    "con una hache",
+    "con un punto"
+   ]
+  },
+  {
+   "id": "len_1_3_7",
+   "asignatura": "lengua",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Qué palabra dice una acción?",
+   "respuestas": [
+    "saltar",
+    "verde",
+    "silla"
+   ]
+  },
+  {
+   "id": "len_1_3_8",
+   "asignatura": "lengua",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Qué palabra dice cómo es algo?",
+   "respuestas": [
+    "suave",
+    "comer",
+    "ventana"
+   ]
+  },
+  {
+   "id": "len_1_3_9",
+   "asignatura": "lengua",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Cuál es el contrario de «abrir»?",
+   "respuestas": [
+    "cerrar",
+    "entrar",
+    "mirar"
+   ]
+  },
+  {
+   "id": "len_1_3_10",
+   "asignatura": "lengua",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Cómo se llama quien escribe un cuento?",
+   "respuestas": [
+    "autor",
+    "lector",
+    "pintor"
+   ]
+  },
+  {
+   "id": "len_3_6_1",
+   "asignatura": "lengua",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Qué clase de palabra es «correr»?",
+   "respuestas": [
+    "un verbo",
+    "un adjetivo",
+    "un nombre"
+   ]
+  },
+  {
+   "id": "len_3_6_2",
+   "asignatura": "lengua",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Qué clase de palabra es «montaña»?",
+   "respuestas": [
+    "un nombre",
+    "un verbo",
+    "un adverbio"
+   ]
+  },
+  {
+   "id": "len_3_6_3",
+   "asignatura": "lengua",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Qué clase de palabra es «amable»?",
+   "respuestas": [
+    "un adjetivo",
+    "un verbo",
+    "un artículo"
+   ]
+  },
+  {
+   "id": "len_3_6_4",
+   "asignatura": "lengua",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Cuál es un sinónimo de «contento»?",
+   "respuestas": [
+    "alegre",
+    "cansado",
+    "serio"
+   ]
+  },
+  {
+   "id": "len_3_6_5",
+   "asignatura": "lengua",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Cuál es un sinónimo de «empezar»?",
+   "respuestas": [
+    "comenzar",
+    "acabar",
+    "esperar"
+   ]
+  },
+  {
+   "id": "len_3_6_6",
+   "asignatura": "lengua",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "En «la perra de Alba duerme», ¿quién hace la acción?",
+   "respuestas": [
+    "la perra",
+    "Alba",
+    "dormir"
+   ]
+  },
+  {
+   "id": "len_3_6_7",
+   "asignatura": "lengua",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿En qué tiempo está «mañana iremos al río»?",
+   "respuestas": [
+    "en futuro",
+    "en pasado",
+    "en presente"
+   ]
+  },
+  {
+   "id": "len_3_6_8",
+   "asignatura": "lengua",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿En qué tiempo está «ayer comimos pescado»?",
+   "respuestas": [
+    "en pasado",
+    "en futuro",
+    "en presente"
+   ]
+  },
+  {
+   "id": "len_3_6_9",
+   "asignatura": "lengua",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Qué se usa para hacer una pregunta por escrito?",
+   "respuestas": [
+    "signos de interrogación",
+    "comillas",
+    "paréntesis"
+   ]
+  },
+  {
+   "id": "len_3_6_10",
+   "asignatura": "lengua",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Cómo se llama el libro donde se busca lo que significa una palabra?",
+   "respuestas": [
+    "diccionario",
+    "novela",
+    "agenda"
+   ]
+  },
+  {
+   "id": "len_3_6_11",
+   "asignatura": "lengua",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Cómo se llama el personaje principal de una historia?",
+   "respuestas": [
+    "protagonista",
+    "narrador",
+    "editor"
+   ]
+  },
+  {
+   "id": "len_7_9_1",
+   "asignatura": "lengua",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "En «el marinero arregla la red», ¿cuál es el sujeto?",
+   "respuestas": [
+    "el marinero",
+    "la red",
+    "arregla"
+   ]
+  },
+  {
+   "id": "len_7_9_2",
+   "asignatura": "lengua",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "En «el marinero arregla la red», ¿qué es «la red»?",
+   "respuestas": [
+    "el complemento directo",
+    "el sujeto",
+    "el verbo"
+   ]
+  },
+  {
+   "id": "len_7_9_3",
+   "asignatura": "lengua",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "¿Qué clase de palabra es «lentamente»?",
+   "respuestas": [
+    "un adverbio",
+    "un adjetivo",
+    "un pronombre"
+   ]
+  },
+  {
+   "id": "len_7_9_4",
+   "asignatura": "lengua",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "¿Qué clase de palabra es «nosotros»?",
+   "respuestas": [
+    "un pronombre",
+    "un nombre propio",
+    "una preposición"
+   ]
+  },
+  {
+   "id": "len_7_9_5",
+   "asignatura": "lengua",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "¿Qué figura hay en «tus dientes son perlas»?",
+   "respuestas": [
+    "una metáfora",
+    "una rima",
+    "una pregunta"
+   ]
+  },
+  {
+   "id": "len_7_9_6",
+   "asignatura": "lengua",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "¿Qué figura hay en «fuerte como un roble»?",
+   "respuestas": [
+    "una comparación",
+    "una hipérbole",
+    "un refrán"
+   ]
+  },
+  {
+   "id": "len_7_9_7",
+   "asignatura": "lengua",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "¿Qué figura hay en «te lo he dicho un millón de veces»?",
+   "respuestas": [
+    "una exageración",
+    "una comparación",
+    "una adivinanza"
+   ]
+  },
+  {
+   "id": "len_7_9_8",
+   "asignatura": "lengua",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "¿Cómo se llama una historia breve con animales y una moraleja?",
+   "respuestas": [
+    "fábula",
+    "biografía",
+    "noticia"
+   ]
+  },
+  {
+   "id": "len_7_9_9",
+   "asignatura": "lengua",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "¿Cómo se llama el relato de la vida de una persona real?",
+   "respuestas": [
+    "biografía",
+    "fábula",
+    "poema"
+   ]
+  },
+  {
+   "id": "len_7_9_10",
+   "asignatura": "lengua",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "¿Cómo se llama cada línea de un poema?",
+   "respuestas": [
+    "verso",
+    "párrafo",
+    "capítulo"
+   ]
+  },
+  {
+   "id": "len_7_9_11",
+   "asignatura": "lengua",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "¿Cómo se llama un grupo de versos?",
+   "respuestas": [
+    "estrofa",
+    "frase",
+    "acto"
+   ]
+  },
+  {
+   "id": "len_9_11_1",
+   "asignatura": "lengua",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Cómo se llama un texto que defiende una opinión con razones?",
+   "respuestas": [
+    "argumentativo",
+    "descriptivo",
+    "narrativo"
+   ]
+  },
+  {
+   "id": "len_9_11_2",
+   "asignatura": "lengua",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Qué narrador dice «yo» y vive la historia?",
+   "respuestas": [
+    "el narrador en primera persona",
+    "el narrador que lo sabe todo",
+    "el lector"
+   ]
+  },
+  {
+   "id": "len_9_11_3",
+   "asignatura": "lengua",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Cómo se llama una obra escrita para representarse?",
+   "respuestas": [
+    "teatro",
+    "ensayo",
+    "crónica"
+   ]
+  },
+  {
+   "id": "len_9_11_4",
+   "asignatura": "lengua",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "En «lo que dijo me sorprendió», ¿cuál es el verbo principal?",
+   "respuestas": [
+    "sorprendió",
+    "dijo",
+    "que"
+   ]
+  },
+  {
+   "id": "len_9_11_5",
+   "asignatura": "lengua",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Qué quiere decir que una palabra es polisémica?",
+   "respuestas": [
+    "que tiene varios significados",
+    "que se escribe sin tildes",
+    "que no se usa"
+   ]
+  },
+  {
+   "id": "len_9_11_6",
+   "asignatura": "lengua",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Qué es un eufemismo?",
+   "respuestas": [
+    "una forma suave de decir algo duro",
+    "una palabra inventada",
+    "un insulto"
+   ]
+  },
+  {
+   "id": "len_9_11_7",
+   "asignatura": "lengua",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Qué es la ironía?",
+   "respuestas": [
+    "decir lo contrario de lo que se piensa para que se note",
+    "contar algo muy deprisa",
+    "repetir una palabra"
+   ]
+  },
+  {
+   "id": "len_9_11_8",
+   "asignatura": "lengua",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Qué va primero en una carta formal?",
+   "respuestas": [
+    "el saludo",
+    "la firma",
+    "la despedida"
+   ]
+  },
+  {
+   "id": "len_9_11_9",
+   "asignatura": "lengua",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Qué hace una buena conclusión?",
+   "respuestas": [
+    "recoge lo principal",
+    "añade un tema nuevo",
+    "repite el título"
+   ]
+  },
+  {
+   "id": "len_9_11_10",
+   "asignatura": "lengua",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Qué es un arcaísmo?",
+   "respuestas": [
+    "una palabra que ya casi no se usa",
+    "una palabra de otro idioma",
+    "una falta"
+   ]
+  },
+  {
+   "id": "mat_1_3_1",
+   "asignatura": "matemáticas",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Cuánto es siete más cinco?",
+   "respuestas": [
+    "doce",
+    "once",
+    "trece"
+   ]
+  },
+  {
+   "id": "mat_1_3_2",
+   "asignatura": "matemáticas",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Cuánto es quince menos seis?",
+   "respuestas": [
+    "nueve",
+    "ocho",
+    "once"
+   ]
+  },
+  {
+   "id": "mat_1_3_3",
+   "asignatura": "matemáticas",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Cuántas patas tienen tres gatos?",
+   "respuestas": [
+    "doce",
+    "seis",
+    "nueve"
+   ]
+  },
+  {
+   "id": "mat_1_3_4",
+   "asignatura": "matemáticas",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Cuál es el doble de ocho?",
+   "respuestas": [
+    "dieciséis",
+    "diez",
+    "dieciocho"
+   ]
+  },
+  {
+   "id": "mat_1_3_5",
+   "asignatura": "matemáticas",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Cuál es la mitad de veinte?",
+   "respuestas": [
+    "diez",
+    "cinco",
+    "doce"
+   ]
+  },
+  {
+   "id": "mat_1_3_6",
+   "asignatura": "matemáticas",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Cuántos lados tiene un triángulo?",
+   "respuestas": [
+    "tres",
+    "cuatro",
+    "cinco"
+   ]
+  },
+  {
+   "id": "mat_1_3_7",
+   "asignatura": "matemáticas",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "Tienes diez caramelos y das cuatro. ¿Cuántos te quedan?",
+   "respuestas": [
+    "seis",
+    "cinco",
+    "siete"
+   ]
+  },
+  {
+   "id": "mat_1_3_8",
+   "asignatura": "matemáticas",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Qué número va después del noventa y nueve?",
+   "respuestas": [
+    "cien",
+    "noventa y ocho",
+    "ciento diez"
+   ]
+  },
+  {
+   "id": "mat_1_3_9",
+   "asignatura": "matemáticas",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Cuántos minutos tiene una hora?",
+   "respuestas": [
+    "sesenta",
+    "cien",
+    "veinticuatro"
+   ]
+  },
+  {
+   "id": "mat_1_3_10",
+   "asignatura": "matemáticas",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Cuántos días tiene una semana?",
+   "respuestas": [
+    "siete",
+    "cinco",
+    "diez"
+   ]
+  },
+  {
+   "id": "mat_3_6_1",
+   "asignatura": "matemáticas",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Cuánto es siete por ocho?",
+   "respuestas": [
+    "cincuenta y seis",
+    "cincuenta y cuatro",
+    "sesenta y tres"
+   ]
+  },
+  {
+   "id": "mat_3_6_2",
+   "asignatura": "matemáticas",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Cuánto es nueve por seis?",
+   "respuestas": [
+    "cincuenta y cuatro",
+    "cincuenta y seis",
+    "cuarenta y cinco"
+   ]
+  },
+  {
+   "id": "mat_3_6_3",
+   "asignatura": "matemáticas",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Cuánto es ochenta y uno entre nueve?",
+   "respuestas": [
+    "nueve",
+    "ocho",
+    "siete"
+   ]
+  },
+  {
+   "id": "mat_3_6_4",
+   "asignatura": "matemáticas",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Cuánto es un cuarto de cuarenta?",
+   "respuestas": [
+    "diez",
+    "cuatro",
+    "veinte"
+   ]
+  },
+  {
+   "id": "mat_3_6_5",
+   "asignatura": "matemáticas",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Cuántos gramos tiene un kilo?",
+   "respuestas": [
+    "mil",
+    "cien",
+    "diez mil"
+   ]
+  },
+  {
+   "id": "mat_3_6_6",
+   "asignatura": "matemáticas",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Cuántos centímetros tiene un metro?",
+   "respuestas": [
+    "cien",
+    "mil",
+    "diez"
+   ]
+  },
+  {
+   "id": "mat_3_6_7",
+   "asignatura": "matemáticas",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Cuántos grados tiene un ángulo recto?",
+   "respuestas": [
+    "noventa",
+    "cuarenta y cinco",
+    "ciento ochenta"
+   ]
+  },
+  {
+   "id": "mat_3_6_8",
+   "asignatura": "matemáticas",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Cuál es el perímetro de un cuadrado de cinco metros de lado?",
+   "respuestas": [
+    "veinte metros",
+    "veinticinco metros",
+    "diez metros"
+   ]
+  },
+  {
+   "id": "mat_3_6_9",
+   "asignatura": "matemáticas",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "Si tres barras cuestan seis euros, ¿cuánto cuestan cinco?",
+   "respuestas": [
+    "diez euros",
+    "ocho euros",
+    "quince euros"
+   ]
+  },
+  {
+   "id": "mat_3_6_10",
+   "asignatura": "matemáticas",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Qué fracción es más grande?",
+   "respuestas": [
+    "un medio",
+    "un tercio",
+    "un cuarto"
+   ]
+  },
+  {
+   "id": "mat_3_6_11",
+   "asignatura": "matemáticas",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "Una película empieza a las cinco y media y dura dos horas. ¿A qué hora acaba?",
+   "respuestas": [
+    "a las siete y media",
+    "a las siete",
+    "a las ocho y media"
+   ]
+  },
+  {
+   "id": "mat_7_9_1",
+   "asignatura": "matemáticas",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "¿Cuánto es menos tres más siete?",
+   "respuestas": [
+    "cuatro",
+    "diez",
+    "menos cuatro"
+   ]
+  },
+  {
+   "id": "mat_7_9_2",
+   "asignatura": "matemáticas",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "¿Cuánto es menos cuatro por menos cinco?",
+   "respuestas": [
+    "veinte",
+    "menos veinte",
+    "menos nueve"
+   ]
+  },
+  {
+   "id": "mat_7_9_3",
+   "asignatura": "matemáticas",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "¿Cuánto es dos elevado a cinco?",
+   "respuestas": [
+    "treinta y dos",
+    "diez",
+    "veinticinco"
+   ]
+  },
+  {
+   "id": "mat_7_9_4",
+   "asignatura": "matemáticas",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "¿Cuál es la raíz cuadrada de ciento cuarenta y cuatro?",
+   "respuestas": [
+    "doce",
+    "catorce",
+    "once"
+   ]
+  },
+  {
+   "id": "mat_7_9_5",
+   "asignatura": "matemáticas",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "Si equis más nueve es quince, ¿cuánto vale equis?",
+   "respuestas": [
+    "seis",
+    "veinticuatro",
+    "cinco"
+   ]
+  },
+  {
+   "id": "mat_7_9_6",
+   "asignatura": "matemáticas",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "Si tres equis es veintisiete, ¿cuánto vale equis?",
+   "respuestas": [
+    "nueve",
+    "veinticuatro",
+    "siete"
+   ]
+  },
+  {
+   "id": "mat_7_9_7",
+   "asignatura": "matemáticas",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "¿Cuánto es el veinte por ciento de ciento cincuenta?",
+   "respuestas": [
+    "treinta",
+    "veinte",
+    "quince"
+   ]
+  },
+  {
+   "id": "mat_7_9_8",
+   "asignatura": "matemáticas",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "¿Cuánto suman los ángulos de un triángulo?",
+   "respuestas": [
+    "ciento ochenta grados",
+    "trescientos sesenta grados",
+    "noventa grados"
+   ]
+  },
+  {
+   "id": "mat_7_9_9",
+   "asignatura": "matemáticas",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "¿Cuál es el área de un rectángulo de seis por cuatro?",
+   "respuestas": [
+    "veinticuatro",
+    "veinte",
+    "diez"
+   ]
+  },
+  {
+   "id": "mat_7_9_10",
+   "asignatura": "matemáticas",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "¿Cuál de estos números es primo?",
+   "respuestas": [
+    "diecisiete",
+    "quince",
+    "veintiuno"
+   ]
+  },
+  {
+   "id": "mat_7_9_11",
+   "asignatura": "matemáticas",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "¿Cuál es el mínimo común múltiplo de cuatro y seis?",
+   "respuestas": [
+    "doce",
+    "veinticuatro",
+    "dos"
+   ]
+  },
+  {
+   "id": "mat_9_11_1",
+   "asignatura": "matemáticas",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "Un triángulo rectángulo tiene catetos de tres y cuatro. ¿Cuánto mide la hipotenusa?",
+   "respuestas": [
+    "cinco",
+    "siete",
+    "seis"
+   ]
+  },
+  {
+   "id": "mat_9_11_2",
+   "asignatura": "matemáticas",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "Si dos equis menos cinco es once, ¿cuánto vale equis?",
+   "respuestas": [
+    "ocho",
+    "tres",
+    "seis"
+   ]
+  },
+  {
+   "id": "mat_9_11_3",
+   "asignatura": "matemáticas",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Cuáles son las soluciones de equis al cuadrado igual a nueve?",
+   "respuestas": [
+    "tres y menos tres",
+    "solo tres",
+    "nueve y menos nueve"
+   ]
+  },
+  {
+   "id": "mat_9_11_4",
+   "asignatura": "matemáticas",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "Algo cuesta cien euros, sube un diez por ciento y luego baja un diez por ciento. ¿Cuánto cuesta?",
+   "respuestas": [
+    "noventa y nueve euros",
+    "cien euros",
+    "ciento un euros"
+   ]
+  },
+  {
+   "id": "mat_9_11_5",
+   "asignatura": "matemáticas",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "Tiras un dado. ¿Qué probabilidad hay de sacar un número par?",
+   "respuestas": [
+    "un medio",
+    "un tercio",
+    "un sexto"
+   ]
+  },
+  {
+   "id": "mat_9_11_6",
+   "asignatura": "matemáticas",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "Tiras dos monedas. ¿Qué probabilidad hay de sacar dos caras?",
+   "respuestas": [
+    "un cuarto",
+    "un medio",
+    "un tercio"
+   ]
+  },
+  {
+   "id": "mat_9_11_7",
+   "asignatura": "matemáticas",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Cuál es la media de cuatro, seis y once?",
+   "respuestas": [
+    "siete",
+    "seis",
+    "ocho"
+   ]
+  },
+  {
+   "id": "mat_9_11_8",
+   "asignatura": "matemáticas",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Cuánto es diez elevado a menos dos?",
+   "respuestas": [
+    "una centésima",
+    "menos cien",
+    "menos veinte"
+   ]
+  },
+  {
+   "id": "mat_9_11_9",
+   "asignatura": "matemáticas",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Qué pendiente tiene una recta horizontal?",
+   "respuestas": [
+    "cero",
+    "uno",
+    "infinita"
+   ]
+  },
+  {
+   "id": "mat_9_11_10",
+   "asignatura": "matemáticas",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "Si doblas el lado de un cuadrado, ¿cuánto crece su área?",
+   "respuestas": [
+    "se multiplica por cuatro",
+    "se dobla",
+    "se multiplica por ocho"
+   ]
+  },
+  {
+   "id": "mat_9_11_11",
+   "asignatura": "matemáticas",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Cuánto vale equis si dos elevado a equis es dieciséis?",
+   "respuestas": [
+    "cuatro",
+    "ocho",
+    "tres"
+   ]
+  },
+  {
+   "id": "cie_1_3_1",
+   "asignatura": "ciencias",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Qué necesita una planta para vivir?",
+   "respuestas": [
+    "agua y luz",
+    "leche y pan",
+    "sal y humo"
+   ]
+  },
+  {
+   "id": "cie_1_3_2",
+   "asignatura": "ciencias",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Con qué parte del cuerpo oímos?",
+   "respuestas": [
+    "con los oídos",
+    "con la nariz",
+    "con las manos"
+   ]
+  },
+  {
+   "id": "cie_1_3_3",
+   "asignatura": "ciencias",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Qué animal pone huevos?",
+   "respuestas": [
+    "la gallina",
+    "la vaca",
+    "el perro"
+   ]
+  },
+  {
+   "id": "cie_1_3_4",
+   "asignatura": "ciencias",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Dónde viven los peces?",
+   "respuestas": [
+    "en el agua",
+    "en los árboles",
+    "bajo tierra"
+   ]
+  },
+  {
+   "id": "cie_1_3_5",
+   "asignatura": "ciencias",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Qué le pasa al hielo cuando hace calor?",
+   "respuestas": [
+    "se derrite",
+    "crece",
+    "se endurece"
+   ]
+  },
+  {
+   "id": "cie_1_3_6",
+   "asignatura": "ciencias",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Qué astro nos da luz de día?",
+   "respuestas": [
+    "el Sol",
+    "la Luna",
+    "una estrella fugaz"
+   ]
+  },
+  {
+   "id": "cie_1_3_7",
+   "asignatura": "ciencias",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Cuántas patas tiene una araña?",
+   "respuestas": [
+    "ocho",
+    "seis",
+    "cuatro"
+   ]
+  },
+  {
+   "id": "cie_1_3_8",
+   "asignatura": "ciencias",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Qué hace la abeja?",
+   "respuestas": [
+    "miel",
+    "lana",
+    "queso"
+   ]
+  },
+  {
+   "id": "cie_1_3_9",
+   "asignatura": "ciencias",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Qué estación es la más fría?",
+   "respuestas": [
+    "el invierno",
+    "el verano",
+    "la primavera"
+   ]
+  },
+  {
+   "id": "cie_1_3_10",
+   "asignatura": "ciencias",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Qué comen los animales herbívoros?",
+   "respuestas": [
+    "plantas",
+    "carne",
+    "piedras"
+   ]
+  },
+  {
+   "id": "cie_3_6_1",
+   "asignatura": "ciencias",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Qué órgano mueve la sangre por el cuerpo?",
+   "respuestas": [
+    "el corazón",
+    "el pulmón",
+    "el estómago"
+   ]
+  },
+  {
+   "id": "cie_3_6_2",
+   "asignatura": "ciencias",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Con qué órganos respiramos?",
+   "respuestas": [
+    "con los pulmones",
+    "con los riñones",
+    "con el hígado"
+   ]
+  },
+  {
+   "id": "cie_3_6_3",
+   "asignatura": "ciencias",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Qué planeta es el más cercano al Sol?",
+   "respuestas": [
+    "Mercurio",
+    "Marte",
+    "Júpiter"
+   ]
+  },
+  {
+   "id": "cie_3_6_4",
+   "asignatura": "ciencias",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Cuánto tarda la Tierra en dar una vuelta sobre sí misma?",
+   "respuestas": [
+    "un día",
+    "un mes",
+    "un año"
+   ]
+  },
+  {
+   "id": "cie_3_6_5",
+   "asignatura": "ciencias",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Cómo se llama el paso del agua líquida a vapor?",
+   "respuestas": [
+    "evaporación",
+    "congelación",
+    "fusión"
+   ]
+  },
+  {
+   "id": "cie_3_6_6",
+   "asignatura": "ciencias",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Qué parte de la planta toma el agua del suelo?",
+   "respuestas": [
+    "la raíz",
+    "la hoja",
+    "la flor"
+   ]
+  },
+  {
+   "id": "cie_3_6_7",
+   "asignatura": "ciencias",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Qué animal es un mamífero?",
+   "respuestas": [
+    "el delfín",
+    "el tiburón",
+    "la tortuga"
+   ]
+  },
+  {
+   "id": "cie_3_6_8",
+   "asignatura": "ciencias",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Qué animal es un anfibio?",
+   "respuestas": [
+    "la rana",
+    "la serpiente",
+    "el gorrión"
+   ]
+  },
+  {
+   "id": "cie_3_6_9",
+   "asignatura": "ciencias",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Por qué se ve la Luna de noche?",
+   "respuestas": [
+    "porque refleja la luz del Sol",
+    "porque tiene luz propia",
+    "porque está ardiendo"
+   ]
+  },
+  {
+   "id": "cie_3_6_10",
+   "asignatura": "ciencias",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Qué sentido está en la lengua?",
+   "respuestas": [
+    "el gusto",
+    "el olfato",
+    "el tacto"
+   ]
+  },
+  {
+   "id": "cie_3_6_11",
+   "asignatura": "ciencias",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Qué gas tomamos del aire al respirar?",
+   "respuestas": [
+    "oxígeno",
+    "helio",
+    "humo"
+   ]
+  },
+  {
+   "id": "cie_7_9_1",
+   "asignatura": "ciencias",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "¿Cuál es la unidad más pequeña de un ser vivo?",
+   "respuestas": [
+    "la célula",
+    "el hueso",
+    "la piel"
+   ]
+  },
+  {
+   "id": "cie_7_9_2",
+   "asignatura": "ciencias",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "¿Cómo fabrican las plantas su alimento?",
+   "respuestas": [
+    "con la fotosíntesis",
+    "con la digestión",
+    "con la fermentación"
+   ]
+  },
+  {
+   "id": "cie_7_9_3",
+   "asignatura": "ciencias",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "¿De qué está hecha el agua?",
+   "respuestas": [
+    "de hidrógeno y oxígeno",
+    "de carbono y oxígeno",
+    "de nitrógeno y sal"
+   ]
+  },
+  {
+   "id": "cie_7_9_4",
+   "asignatura": "ciencias",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "¿Qué fuerza hace que las cosas caigan?",
+   "respuestas": [
+    "la gravedad",
+    "el rozamiento",
+    "el magnetismo"
+   ]
+  },
+  {
+   "id": "cie_7_9_5",
+   "asignatura": "ciencias",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "¿A qué temperatura hierve el agua al nivel del mar?",
+   "respuestas": [
+    "a cien grados",
+    "a cincuenta grados",
+    "a doscientos grados"
+   ]
+  },
+  {
+   "id": "cie_7_9_6",
+   "asignatura": "ciencias",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "¿Qué lleva el oxígeno en la sangre?",
+   "respuestas": [
+    "los glóbulos rojos",
+    "los glóbulos blancos",
+    "las plaquetas"
+   ]
+  },
+  {
+   "id": "cie_7_9_7",
+   "asignatura": "ciencias",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "¿Qué viaja más deprisa?",
+   "respuestas": [
+    "la luz",
+    "el sonido",
+    "el viento"
+   ]
+  },
+  {
+   "id": "cie_7_9_8",
+   "asignatura": "ciencias",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "¿Cómo se llama un animal sin columna vertebral?",
+   "respuestas": [
+    "invertebrado",
+    "mamífero",
+    "vertebrado"
+   ]
+  },
+  {
+   "id": "cie_7_9_9",
+   "asignatura": "ciencias",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "¿Qué roca sale de un volcán?",
+   "respuestas": [
+    "el basalto",
+    "la caliza",
+    "la arenisca"
+   ]
+  },
+  {
+   "id": "cie_7_9_10",
+   "asignatura": "ciencias",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "¿Qué une los músculos a los huesos?",
+   "respuestas": [
+    "los tendones",
+    "las venas",
+    "los nervios"
+   ]
+  },
+  {
+   "id": "cie_7_9_11",
+   "asignatura": "ciencias",
+   "desde": 7,
+   "hasta": 9,
+   "pregunta": "¿Por qué no se oye nada en el espacio?",
+   "respuestas": [
+    "porque no hay aire",
+    "porque hace frío",
+    "porque está oscuro"
+   ]
+  },
+  {
+   "id": "cie_9_11_1",
+   "asignatura": "ciencias",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Qué carga tiene un electrón?",
+   "respuestas": [
+    "negativa",
+    "positiva",
+    "ninguna"
+   ]
+  },
+  {
+   "id": "cie_9_11_2",
+   "asignatura": "ciencias",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Dónde está casi toda la masa de un átomo?",
+   "respuestas": [
+    "en el núcleo",
+    "en los electrones",
+    "repartida por igual"
+   ]
+  },
+  {
+   "id": "cie_9_11_3",
+   "asignatura": "ciencias",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿En qué se mide la fuerza?",
+   "respuestas": [
+    "en newtons",
+    "en vatios",
+    "en litros"
+   ]
+  },
+  {
+   "id": "cie_9_11_4",
+   "asignatura": "ciencias",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿En qué se mide la potencia?",
+   "respuestas": [
+    "en vatios",
+    "en newtons",
+    "en grados"
+   ]
+  },
+  {
+   "id": "cie_9_11_5",
+   "asignatura": "ciencias",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Qué guarda la información de los seres vivos?",
+   "respuestas": [
+    "el ADN",
+    "la glucosa",
+    "la sal"
+   ]
+  },
+  {
+   "id": "cie_9_11_6",
+   "asignatura": "ciencias",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Qué indica un pH de dos?",
+   "respuestas": [
+    "que es un ácido fuerte",
+    "que es neutro",
+    "que es agua pura"
+   ]
+  },
+  {
+   "id": "cie_9_11_7",
+   "asignatura": "ciencias",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Qué le pasa a la energía, según la física?",
+   "respuestas": [
+    "se transforma, pero no se pierde",
+    "se gasta y desaparece",
+    "solo aumenta"
+   ]
+  },
+  {
+   "id": "cie_9_11_8",
+   "asignatura": "ciencias",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Qué parte de la célula le da energía?",
+   "respuestas": [
+    "la mitocondria",
+    "la membrana",
+    "la pared"
+   ]
+  },
+  {
+   "id": "cie_9_11_9",
+   "asignatura": "ciencias",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "Si aprietas un gas sin cambiar la temperatura, ¿qué hace su presión?",
+   "respuestas": [
+    "sube",
+    "baja",
+    "no cambia"
+   ]
+  },
+  {
+   "id": "cie_9_11_10",
+   "asignatura": "ciencias",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Qué defiende al cuerpo de las infecciones?",
+   "respuestas": [
+    "los glóbulos blancos",
+    "los glóbulos rojos",
+    "las uñas"
+   ]
+  },
+  {
+   "id": "cie_9_11_11",
+   "asignatura": "ciencias",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Por qué hay estaciones?",
+   "respuestas": [
+    "por la inclinación del eje de la Tierra",
+    "porque el Sol se enfría",
+    "por las mareas"
+   ]
+  },
+  {
+   "id": "mus_1_3_1",
+   "asignatura": "música",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Qué instrumento se toca soplando?",
+   "respuestas": [
+    "la flauta",
+    "el tambor",
+    "la guitarra"
+   ]
+  },
+  {
+   "id": "mus_1_3_2",
+   "asignatura": "música",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Qué instrumento se toca golpeando?",
+   "respuestas": [
+    "el tambor",
+    "el violín",
+    "la trompeta"
+   ]
+  },
+  {
+   "id": "mus_1_3_3",
+   "asignatura": "música",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Qué instrumento tiene cuerdas?",
+   "respuestas": [
+    "la guitarra",
+    "la flauta",
+    "el platillo"
+   ]
+  },
+  {
+   "id": "mus_1_3_4",
+   "asignatura": "música",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Cómo suena un ratón comparado con una vaca?",
+   "respuestas": [
+    "más agudo",
+    "más grave",
+    "igual"
+   ]
+  },
+  {
+   "id": "mus_1_3_5",
+   "asignatura": "música",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Cómo se llama cantar muchas personas juntas?",
+   "respuestas": [
+    "cantar en coro",
+    "cantar solo",
+    "silbar"
+   ]
+  },
+  {
+   "id": "mus_1_3_6",
+   "asignatura": "música",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Qué nota va después de «do»?",
+   "respuestas": [
+    "re",
+    "sol",
+    "si"
+   ]
+  },
+  {
+   "id": "mus_1_3_7",
+   "asignatura": "música",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Cómo se dice que una música va muy deprisa?",
+   "respuestas": [
+    "que es rápida",
+    "que es grave",
+    "que es corta"
+   ]
+  },
+  {
+   "id": "mus_1_3_8",
+   "asignatura": "música",
+   "desde": 1,
+   "hasta": 3,
+   "pregunta": "¿Qué marca los pasos al bailar?",
+   "respuestas": [
+    "el ritmo",
+    "el color",
+    "el título"
+   ]
+  },
+  {
+   "id": "mus_3_6_1",
+   "asignatura": "música",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Cuántas notas hay, de «do» a «si»?",
+   "respuestas": [
+    "siete",
+    "cinco",
+    "diez"
+   ]
+  },
+  {
+   "id": "mus_3_6_2",
+   "asignatura": "música",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Cuántas líneas tiene un pentagrama?",
+   "respuestas": [
+    "cinco",
+    "siete",
+    "cuatro"
+   ]
+  },
+  {
+   "id": "mus_3_6_3",
+   "asignatura": "música",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Cómo se llama quien dirige una orquesta?",
+   "respuestas": [
+    "director",
+    "solista",
+    "afinador"
+   ]
+  },
+  {
+   "id": "mus_3_6_4",
+   "asignatura": "música",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿De qué familia es el violín?",
+   "respuestas": [
+    "de cuerda",
+    "de viento",
+    "de percusión"
+   ]
+  },
+  {
+   "id": "mus_3_6_5",
+   "asignatura": "música",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿De qué familia es la trompeta?",
+   "respuestas": [
+    "de viento",
+    "de cuerda",
+    "de percusión"
+   ]
+  },
+  {
+   "id": "mus_3_6_6",
+   "asignatura": "música",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Cómo se llama un grupo de cuatro músicos?",
+   "respuestas": [
+    "cuarteto",
+    "dúo",
+    "trío"
+   ]
+  },
+  {
+   "id": "mus_3_6_7",
+   "asignatura": "música",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Qué es un silencio en una partitura?",
+   "respuestas": [
+    "un rato sin sonar",
+    "una nota muy grave",
+    "el final de la canción"
+   ]
+  },
+  {
+   "id": "mus_3_6_8",
+   "asignatura": "música",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Cómo se llama la parte que se repite en una canción?",
+   "respuestas": [
+    "estribillo",
+    "estrofa",
+    "título"
+   ]
+  },
+  {
+   "id": "mus_3_6_9",
+   "asignatura": "música",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Qué voz es la más aguda?",
+   "respuestas": [
+    "soprano",
+    "bajo",
+    "barítono"
+   ]
+  },
+  {
+   "id": "mus_3_6_10",
+   "asignatura": "música",
+   "desde": 3,
+   "hasta": 6,
+   "pregunta": "¿Qué quiere decir tocar «piano» en una partitura?",
+   "respuestas": [
+    "tocar flojo",
+    "tocar deprisa",
+    "tocar fuerte"
+   ]
+  },
+  {
+   "id": "geo_7_11_1",
+   "asignatura": "geografía",
+   "desde": 7,
+   "hasta": 11,
+   "pregunta": "¿Qué dibuja un mapa político?",
+   "respuestas": [
+    "las fronteras y las ciudades",
+    "las montañas y los ríos",
+    "el tiempo que hace"
+   ]
+  },
+  {
+   "id": "geo_7_11_2",
+   "asignatura": "geografía",
+   "desde": 7,
+   "hasta": 11,
+   "pregunta": "¿Qué marca la aguja de una brújula?",
+   "respuestas": [
+    "el norte",
+    "el oeste",
+    "la hora"
+   ]
+  },
+  {
+   "id": "geo_7_11_3",
+   "asignatura": "geografía",
+   "desde": 7,
+   "hasta": 11,
+   "pregunta": "¿Por dónde sale el Sol?",
+   "respuestas": [
+    "por el este",
+    "por el oeste",
+    "por el norte"
+   ]
+  },
+  {
+   "id": "geo_7_11_4",
+   "asignatura": "geografía",
+   "desde": 7,
+   "hasta": 11,
+   "pregunta": "¿Cómo se llama un trozo de tierra rodeado de agua?",
+   "respuestas": [
+    "isla",
+    "península",
+    "cabo"
+   ]
+  },
+  {
+   "id": "geo_7_11_5",
+   "asignatura": "geografía",
+   "desde": 7,
+   "hasta": 11,
+   "pregunta": "¿Cómo se llama un trozo de tierra rodeado de agua menos por un lado?",
+   "respuestas": [
+    "península",
+    "isla",
+    "lago"
+   ]
+  },
+  {
+   "id": "geo_7_11_6",
+   "asignatura": "geografía",
+   "desde": 7,
+   "hasta": 11,
+   "pregunta": "¿Dónde acaba la mayoría de los ríos?",
+   "respuestas": [
+    "en el mar",
+    "en una montaña",
+    "en un desierto"
+   ]
+  },
+  {
+   "id": "geo_7_11_7",
+   "asignatura": "geografía",
+   "desde": 7,
+   "hasta": 11,
+   "pregunta": "¿Cómo se llama la línea que parte la Tierra en dos mitades, norte y sur?",
+   "respuestas": [
+    "ecuador",
+    "meridiano",
+    "trópico"
+   ]
+  },
+  {
+   "id": "geo_7_11_8",
+   "asignatura": "geografía",
+   "desde": 7,
+   "hasta": 11,
+   "pregunta": "¿Qué es un archipiélago?",
+   "respuestas": [
+    "un grupo de islas",
+    "una cadena de montañas",
+    "una bahía"
+   ]
+  },
+  {
+   "id": "geo_7_11_9",
+   "asignatura": "geografía",
+   "desde": 7,
+   "hasta": 11,
+   "pregunta": "¿Cómo se llama la parte de un río donde se junta con otro?",
+   "respuestas": [
+    "confluencia",
+    "nacimiento",
+    "orilla"
+   ]
+  },
+  {
+   "id": "geo_7_11_10",
+   "asignatura": "geografía",
+   "desde": 7,
+   "hasta": 11,
+   "pregunta": "¿Qué hace que suban y bajen las mareas?",
+   "respuestas": [
+    "sobre todo la Luna",
+    "el viento",
+    "los barcos"
+   ]
+  },
+  {
+   "id": "geo_7_11_11",
+   "asignatura": "geografía",
+   "desde": 7,
+   "hasta": 11,
+   "pregunta": "Un mapa tiene una escala de uno a mil. ¿Qué es un centímetro del mapa?",
+   "respuestas": [
+    "diez metros",
+    "cien metros",
+    "un kilómetro"
+   ]
+  },
+  {
+   "id": "geo_7_11_12",
+   "asignatura": "geografía",
+   "desde": 7,
+   "hasta": 11,
+   "pregunta": "¿Dónde suele llover más?",
+   "respuestas": [
+    "en las montañas cerca del mar",
+    "en el centro de un desierto",
+    "en los polos"
+   ]
+  },
+  {
+   "id": "geo_7_11_13",
+   "asignatura": "geografía",
+   "desde": 7,
+   "hasta": 11,
+   "pregunta": "¿Cómo se llama irse a vivir a otro lugar?",
+   "respuestas": [
+    "emigrar",
+    "exportar",
+    "censar"
+   ]
+  },
+  {
+   "id": "geo_7_11_14",
+   "asignatura": "geografía",
+   "desde": 7,
+   "hasta": 11,
+   "pregunta": "¿Qué es un censo?",
+   "respuestas": [
+    "un recuento de la población",
+    "un impuesto",
+    "un tipo de mapa"
+   ]
+  },
+  {
+   "id": "geo_7_11_15",
+   "asignatura": "geografía",
+   "desde": 7,
+   "hasta": 11,
+   "pregunta": "¿Qué sector es la pesca?",
+   "respuestas": [
+    "el primario",
+    "el industrial",
+    "el de servicios"
+   ]
+  },
+  {
+   "id": "geo_7_11_16",
+   "asignatura": "geografía",
+   "desde": 7,
+   "hasta": 11,
+   "pregunta": "¿Qué sector es el turismo?",
+   "respuestas": [
+    "el de servicios",
+    "el primario",
+    "el industrial"
+   ]
+  },
+  {
+   "id": "geo_7_11_17",
+   "asignatura": "geografía",
+   "desde": 7,
+   "hasta": 11,
+   "pregunta": "¿Cómo se llama el terreno llano que deja un río al desbordarse?",
+   "respuestas": [
+    "vega",
+    "acantilado",
+    "cordillera"
+   ]
+  },
+  {
+   "id": "eco_9_11_1",
+   "asignatura": "economía",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "Si mucha gente quiere algo y hay poco, ¿qué hace su precio?",
+   "respuestas": [
+    "sube",
+    "baja",
+    "no cambia"
+   ]
+  },
+  {
+   "id": "eco_9_11_2",
+   "asignatura": "economía",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Qué es la inflación?",
+   "respuestas": [
+    "que los precios suben en general",
+    "que los sueldos bajan",
+    "que cierran las tiendas"
+   ]
+  },
+  {
+   "id": "eco_9_11_3",
+   "asignatura": "economía",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Qué es un interés?",
+   "respuestas": [
+    "lo que se paga por el dinero prestado",
+    "lo que se ahorra al mes",
+    "un descuento"
+   ]
+  },
+  {
+   "id": "eco_9_11_4",
+   "asignatura": "economía",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Qué es una hipoteca?",
+   "respuestas": [
+    "un préstamo con una casa como garantía",
+    "un alquiler largo",
+    "un seguro"
+   ]
+  },
+  {
+   "id": "eco_9_11_5",
+   "asignatura": "economía",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "Ganas mil y gastas novecientos. ¿Qué tienes?",
+   "respuestas": [
+    "un ahorro de cien",
+    "una deuda de cien",
+    "una pérdida"
+   ]
+  },
+  {
+   "id": "eco_9_11_6",
+   "asignatura": "economía",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Qué es el beneficio de una empresa?",
+   "respuestas": [
+    "lo que ingresa menos lo que gasta",
+    "todo lo que vende",
+    "lo que debe al banco"
+   ]
+  },
+  {
+   "id": "eco_9_11_7",
+   "asignatura": "economía",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Para qué sirven los impuestos?",
+   "respuestas": [
+    "para pagar lo que es de todos",
+    "para subir los precios",
+    "para premiar a las empresas"
+   ]
+  },
+  {
+   "id": "eco_9_11_8",
+   "asignatura": "economía",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Qué es un monopolio?",
+   "respuestas": [
+    "una sola empresa que lo vende todo",
+    "un juego de bolsa",
+    "una tienda barata"
+   ]
+  },
+  {
+   "id": "eco_9_11_9",
+   "asignatura": "economía",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Qué es un presupuesto?",
+   "respuestas": [
+    "un plan de ingresos y gastos",
+    "una multa",
+    "un préstamo"
+   ]
+  },
+  {
+   "id": "eco_9_11_10",
+   "asignatura": "economía",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Qué pasa si solo pagas el mínimo de una deuda?",
+   "respuestas": [
+    "que pagas más intereses",
+    "que se perdona",
+    "que baja sola"
+   ]
+  },
+  {
+   "id": "eco_9_11_11",
+   "asignatura": "economía",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Qué es una nómina?",
+   "respuestas": [
+    "el papel con lo que cobras por tu trabajo",
+    "un recibo de la luz",
+    "una acción de bolsa"
+   ]
+  },
+  {
+   "id": "eco_9_11_12",
+   "asignatura": "economía",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "¿Qué es diversificar tus ahorros?",
+   "respuestas": [
+    "no ponerlos todos en el mismo sitio",
+    "gastarlos deprisa",
+    "guardarlos en casa"
+   ]
+  },
+  {
+   "id": "eco_9_11_13",
+   "asignatura": "economía",
+   "desde": 9,
+   "hasta": 11,
+   "pregunta": "Compras algo por ochenta y lo vendes por cien. ¿Cuánto ganas?",
+   "respuestas": [
+    "veinte",
+    "ciento ochenta",
+    "ochenta"
+   ]
+  }
+ ],
+ "viaje_familia": [
+  {
+   "id": "general",
+   "precio_nino_pct": 50,
+   "precio_bebe_pct": 0,
+   "gasolina": 45,
+   "caravana_pct": 50,
+   "ninera_dia": 60,
+   "animales_dia": 12,
+   "dias_max": 7,
+   "planes_max": 5,
+   "suceso_pct": 55,
+   "carino": 8,
+   "carino_tope": 30,
+   "cuidado": 85,
+   "afinidad": 6,
+   "afinidad_tope": 18,
+   "animo": 20,
+   "clase_estudios": 1,
+   "pronto_dias": 14,
+   "pronto_pct": 40,
+   "afinidad_para_venir": 30,
+   "carino_enfado": 20,
+   "se_queda_carino": 3,
+   "agenda_dice": 3,
+   "coches": [
+    "utilitario|5",
+    "sedan|5",
+    "coche_electrico|5",
+    "todoterreno|5",
+    "furgoneta|7",
+    "pickup|5",
+    "lujo|4",
+    "descapotable|4",
+    "limusina|7",
+    "caravana|7",
+    "taxi|5"
+   ],
+   "coches_con_cama": [
+    "caravana"
+   ],
+   "frases_salida": [
+    "Maletas, bocadillos y una última vuelta a casa a por lo que se olvidaba. Salís hacia {destino}.",
+    "Cerráis la puerta con llave, dos veces. Hacia {destino}.",
+    "Por fin: todos dentro y rumbo a {destino}."
+   ],
+   "frases_salida_nino": [
+    "A los cinco minutos, {n} pregunta: «¿Falta mucho?».",
+    "{n} va pegad{o} a la ventanilla, contándolo todo."
+   ],
+   "frases_salida_bebe": [
+    "{n} se duerme antes de la primera curva."
+   ],
+   "frases_salida_adolescente": [
+    "{n} se pone los cascos y mira por la ventanilla. Pero sonríe.",
+    "{n} dice que preferiría quedarse. Nadie se lo cree."
+   ],
+   "frases_pareja": [
+    "{pareja} te aprieta la mano: «Nos hacía falta esto».",
+    "{pareja} apaga el móvil y lo mete en el fondo de la maleta."
+   ],
+   "frases_dia": [
+    "Día {k}. ¿Qué hacéis?"
+   ],
+   "frases_nada": [
+    "No hacéis nada, y qué bien sienta. Siesta, charla y cena tarde.",
+    "Un día sin reloj. Nadie lo echa de menos."
+   ],
+   "frases_cumple": [
+    "Cumpleaños de {quienes} lejos de casa: soplasteis las velas allí, y eso no se olvida.",
+    "El cumpleaños de {quienes} lo celebrasteis allí, con tarta y desconocidos cantando."
+   ],
+   "frases_vuelta": [
+    "De vuelta en casa. Huele a cerrado y a hogar.",
+    "Deshacéis las maletas entre risas. Queda arena, polvo o barro hasta en los bolsillos.",
+    "Otra vez en Puerto Bravo, con cara de haber descansado."
+   ],
+   "frases_recuerdo": [
+    "Lo que más recordaréis: {plan}.",
+    "De este viaje os queda sobre todo {plan}."
+   ],
+   "frases_pronto": [
+    "Ha estado bien, aunque con tantos viajes seguidos ya no hace la misma ilusión."
+   ],
+   "frases_antes": [
+    "Os volvéis antes de tiempo. Lo pagado, pagado está."
+   ],
+   "frases_se_queda": [
+    "{n} te esperaba en la puerta. Un poco enfadad{o}, pero te abraza."
+   ],
+   "frases_no_viene": [
+    "{pareja} niega con la cabeza: «Como estamos, no me apetece irme de viaje contigo»."
+   ]
+  }
+ ],
+ "destinos_familia": [
+  {
+   "id": "islas",
+   "nombre": "las Islas Coral",
+   "desc": "Playas, barcas y pescado a la brasa. Se llega en barco o en avión.",
+   "dias": 4,
+   "precio_dia": 70,
+   "transportes": [
+    "barco",
+    "avion"
+   ],
+   "ambiente": "amb_playa",
+   "llegada": [
+    "El aire huele a sal y a crema. Desde la habitación se oye el mar: habéis llegado a las Islas Coral.",
+    "Bajáis con las maletas y la arena ya se os mete en los zapatos. Las Islas Coral."
+   ]
+  },
+  {
+   "id": "sierra",
+   "nombre": "la Sierra Alta",
+   "desc": "Montaña, chimenea y senderos.",
+   "dias": 3,
+   "precio_dia": 55,
+   "transportes": [
+    "coche",
+    "tren",
+    "autobus"
+   ],
+   "ambiente": "amb_montana",
+   "llegada": [
+    "Hace fresco y huele a leña. La casa de la sierra cruje como si os saludara.",
+    "Las curvas se acaban y aparece el valle entero. Habéis llegado a la Sierra Alta."
+   ]
+  },
+  {
+   "id": "canales",
+   "nombre": "Valdeluna, la ciudad de los canales",
+   "desc": "Puentes, museos y paseos en barca.",
+   "dias": 4,
+   "precio_dia": 85,
+   "transportes": [
+    "coche",
+    "tren",
+    "autobus",
+    "avion"
+   ],
+   "ambiente": "olas_casco",
+   "llegada": [
+    "El agua golpea las paredes y las campanas dan la hora: estáis en Valdeluna.",
+    "Cruzáis el primer puente con las maletas a cuestas. En Valdeluna todo va más despacio."
+   ]
+  },
+  {
+   "id": "desierto",
+   "nombre": "el desierto de Arenales",
+   "desc": "Dunas, tiendas de tela y noches llenas de estrellas.",
+   "dias": 4,
+   "precio_dia": 65,
+   "transportes": [
+    "coche",
+    "avion",
+    "autobus"
+   ],
+   "ambiente": "amb_tm_dunas",
+   "llegada": [
+    "Silencio. Solo el viento moviendo la arena. El campamento os recibe con té.",
+    "El calor os abraza al bajar. Las dunas de Arenales empiezan en la misma puerta."
+   ]
+  },
+  {
+   "id": "balneario",
+   "nombre": "el balneario de Aguas Claras",
+   "desc": "Piscinas calientes y jardines. Cerca y tranquilo.",
+   "dias": 2,
+   "precio_dia": 75,
+   "transportes": [
+    "coche",
+    "tren",
+    "autobus"
+   ],
+   "ambiente": "amb_campo",
+   "llegada": [
+    "Os dan un albornoz a cada uno. El agua caliente se oye desde la entrada.",
+    "Huele a eucalipto. En Aguas Claras, hasta la gente de recepción habla bajito."
+   ]
+  },
+  {
+   "id": "parque",
+   "nombre": "el parque de atracciones Giralunas",
+   "desc": "Norias, colas y algodón de azúcar. Ideal con niños.",
+   "dias": 2,
+   "precio_dia": 80,
+   "transportes": [
+    "coche",
+    "tren",
+    "autobus"
+   ],
+   "ambiente": "fiesta_feria",
+   "llegada": [
+    "Se oyen los gritos de la montaña rusa antes de ver la puerta. Giralunas.",
+    "Música, palomitas y un plano que nadie entiende. Habéis llegado a Giralunas."
+   ]
+  }
+ ],
+ "transportes_viaje": [
+  {
+   "id": "coche",
+   "nombre": "en tu coche",
+   "propio": true,
+   "precio": 0,
+   "sonido": "puerta_coche"
+  },
+  {
+   "id": "tren",
+   "nombre": "en tren",
+   "precio": 45,
+   "sonido": "tren_silbato"
+  },
+  {
+   "id": "autobus",
+   "nombre": "en autobús",
+   "precio": 25,
+   "sonido": "puerta_autobus_cerrar"
+  },
+  {
+   "id": "barco",
+   "nombre": "en barco",
+   "precio": 60,
+   "sonido": "ferry_bocina"
+  },
+  {
+   "id": "avion",
+   "nombre": "en avión",
+   "precio": 120,
+   "sonido": "avion_despegue"
+  }
+ ],
+ "planes_viaje": [
+  {
+   "id": "castillo",
+   "nombre": "un castillo de arena en la playa",
+   "recuerdo": "el castillo de arena",
+   "destinos": [
+    "islas"
+   ],
+   "precio": 0,
+   "ayuda": "Gratis, y con los pequeños no falla.",
+   "etapas": [
+    "bebe",
+    "nino"
+   ],
+   "con_hijos": true,
+   "sonido": "amb_playa",
+   "carino": 5,
+   "animo": 5,
+   "frases": [
+    "{n} manda y los demás cargáis cubos. El castillo aguanta hasta la segunda ola.",
+    "Foso, torres y una concha de bandera. {n} no deja que lo pise nadie."
+   ]
+  },
+  {
+   "id": "bucear",
+   "nombre": "bucear con gafas entre peces",
+   "recuerdo": "los peces de colores",
+   "destinos": [
+    "islas"
+   ],
+   "precio": 20,
+   "ayuda": "",
+   "etapas": [
+    "nino",
+    "adolescente"
+   ],
+   "sonido": "bajo_agua",
+   "carino": 4,
+   "afinidad": 3,
+   "animo": 7,
+   "salud": 0,
+   "confianza": 1,
+   "frases": [
+    "Peces amarillos por todas partes. {n} señala uno y se le olvida que bajo el agua no se habla.",
+    "Flotáis boca abajo un buen rato, mirando el fondo. Salís con los dedos arrugados."
+   ]
+  },
+  {
+   "id": "barca",
+   "nombre": "un paseo en barca por las calas",
+   "recuerdo": "las calas desde la barca",
+   "destinos": [
+    "islas"
+   ],
+   "precio": 25,
+   "ayuda": "",
+   "sonido": "motor_lancha",
+   "carino": 3,
+   "afinidad": 4,
+   "animo": 6,
+   "frases": [
+    "El barquero apaga el motor en una cala sin nadie. Solo se oye el agua.",
+    "Coméis bocadillos en la barca. Saben mejor que en ningún sitio."
+   ]
+  },
+  {
+   "id": "pescado",
+   "nombre": "cenar pescado en el puerto",
+   "recuerdo": "la cena en el puerto",
+   "destinos": [
+    "islas"
+   ],
+   "precio": 30,
+   "ayuda": "",
+   "sonido": "plato_servido",
+   "carino": 2,
+   "afinidad": 5,
+   "animo": 6,
+   "frases": [
+    "Pescado a la brasa y los pies colgando sobre el agua.",
+    "Os quedáis hasta que recogen las mesas de al lado."
+   ]
+  },
+  {
+   "id": "sendero",
+   "nombre": "subir al mirador por el sendero",
+   "recuerdo": "el mirador",
+   "destinos": [
+    "sierra"
+   ],
+   "precio": 0,
+   "ayuda": "Gratis, pero cansa.",
+   "etapas": [
+    "nino",
+    "adolescente"
+   ],
+   "sonido": "amb_montana",
+   "carino": 4,
+   "afinidad": 3,
+   "animo": 7,
+   "confianza": 1,
+   "frases": [
+    "Cuesta arriba protestáis todos. Arriba no protesta nadie.",
+    "{n} llega {h:el primero|la primera} al mirador y grita. El eco le contesta."
+   ]
+  },
+  {
+   "id": "chimenea",
+   "nombre": "una tarde de juegos junto a la chimenea",
+   "recuerdo": "la tarde junto a la chimenea",
+   "destinos": [
+    "sierra"
+   ],
+   "precio": 0,
+   "ayuda": "",
+   "sonido": "fuego",
+   "carino": 5,
+   "afinidad": 4,
+   "animo": 5,
+   "frases": [
+    "Cartas, dados y trampas. Nadie confiesa.",
+    "Fuera llueve y dentro jugáis sin mirar la hora."
+   ]
+  },
+  {
+   "id": "granja",
+   "nombre": "visitar una granja",
+   "recuerdo": "la granja",
+   "destinos": [
+    "sierra"
+   ],
+   "precio": 12,
+   "ayuda": "",
+   "etapas": [
+    "bebe",
+    "nino"
+   ],
+   "con_hijos": true,
+   "sonido": "vaca",
+   "carino": 5,
+   "animo": 5,
+   "valores": 1,
+   "frases": [
+    "Una cabra se come el plano. {n} no puede parar de reír.",
+    "{n} le da de comer a un ternero y quiere llevárselo a casa."
+   ]
+  },
+  {
+   "id": "caballo",
+   "nombre": "una excursión a caballo",
+   "recuerdo": "la excursión a caballo",
+   "destinos": [
+    "sierra",
+    "desierto"
+   ],
+   "precio": 35,
+   "ayuda": "",
+   "etapas": [
+    "nino",
+    "adolescente"
+   ],
+   "sonido": "caballo_relincho",
+   "carino": 4,
+   "afinidad": 4,
+   "animo": 7,
+   "confianza": 1,
+   "frases": [
+    "{n} le habla al caballo al oído todo el camino.",
+    "Los caballos se saben el sendero mejor que el guía."
+   ]
+  },
+  {
+   "id": "museo",
+   "nombre": "el museo del agua",
+   "recuerdo": "el museo del agua",
+   "destinos": [
+    "canales"
+   ],
+   "precio": 14,
+   "ayuda": "Se aprende algo.",
+   "etapas": [
+    "nino",
+    "adolescente"
+   ],
+   "sonido": "museo_sala",
+   "carino": 3,
+   "afinidad": 2,
+   "animo": 4,
+   "estudios": 1,
+   "frases": [
+    "Molinos, esclusas y una sala donde llueve. {n} pregunta cosas que no sabe ni la guía.",
+    "Salís sabiendo cómo se sostiene una ciudad sobre el agua."
+   ]
+  },
+  {
+   "id": "gondola",
+   "nombre": "una barca por los canales al atardecer",
+   "recuerdo": "la barca por los canales",
+   "destinos": [
+    "canales"
+   ],
+   "precio": 30,
+   "ayuda": "",
+   "sonido": "cabo_amarre",
+   "carino": 3,
+   "afinidad": 6,
+   "animo": 6,
+   "frases": [
+    "El remo apenas suena. Alguien canta desde un balcón.",
+    "Pasáis bajo un puente y pedís un deseo, como manda la costumbre."
+   ]
+  },
+  {
+   "id": "perderse",
+   "nombre": "perderos por los callejones",
+   "recuerdo": "los callejones",
+   "destinos": [
+    "canales"
+   ],
+   "precio": 0,
+   "ayuda": "Gratis.",
+   "sonido": "multitud",
+   "carino": 3,
+   "afinidad": 4,
+   "animo": 5,
+   "frases": [
+    "Tres veces por la misma plaza. A la tercera os sentáis a tomar algo.",
+    "Os perdéis a propósito y acabáis en la mejor panadería de la ciudad."
+   ]
+  },
+  {
+   "id": "titeres",
+   "nombre": "un teatro de títeres",
+   "recuerdo": "los títeres",
+   "destinos": [
+    "canales",
+    "parque"
+   ],
+   "precio": 12,
+   "ayuda": "",
+   "etapas": [
+    "bebe",
+    "nino"
+   ],
+   "con_hijos": true,
+   "sonido": "risas_publico",
+   "carino": 5,
+   "animo": 4,
+   "frases": [
+    "{n} avisa a gritos al títere bueno de que viene el malo.",
+    "Al acabar, {n} saluda a los títeres uno por uno."
+   ]
+  },
+  {
+   "id": "estrellas",
+   "nombre": "una noche mirando las estrellas",
+   "recuerdo": "las estrellas del desierto",
+   "destinos": [
+    "desierto",
+    "sierra"
+   ],
+   "precio": 0,
+   "ayuda": "Gratis.",
+   "sonido": "amb_noche",
+   "carino": 5,
+   "afinidad": 6,
+   "animo": 6,
+   "frases": [
+    "Tumbados en una manta, contáis estrellas fugaces hasta perder la cuenta.",
+    "Nadie habla durante un rato largo. No hace falta."
+   ]
+  },
+  {
+   "id": "dunas",
+   "nombre": "bajar las dunas en tabla",
+   "recuerdo": "las dunas en tabla",
+   "destinos": [
+    "desierto"
+   ],
+   "precio": 15,
+   "ayuda": "",
+   "etapas": [
+    "nino",
+    "adolescente"
+   ],
+   "sonido": "amb_tm_dunas",
+   "carino": 5,
+   "afinidad": 3,
+   "animo": 7,
+   "frases": [
+    "{n} baja gritando y sube corriendo para repetir.",
+    "Acabáis con arena hasta en las orejas."
+   ]
+  },
+  {
+   "id": "mercado",
+   "nombre": "el mercado del oasis",
+   "recuerdo": "el mercado del oasis",
+   "destinos": [
+    "desierto"
+   ],
+   "precio": 18,
+   "ayuda": "",
+   "sonido": "campanilla_tienda",
+   "carino": 2,
+   "afinidad": 4,
+   "animo": 5,
+   "frases": [
+    "Regateáis por una lámpara que nadie necesita. Os la lleváis.",
+    "Especias, telas y un vendedor que os invita a té."
+   ]
+  },
+  {
+   "id": "termas",
+   "nombre": "una mañana en las aguas termales",
+   "recuerdo": "las aguas termales",
+   "destinos": [
+    "balneario"
+   ],
+   "precio": 20,
+   "ayuda": "",
+   "sonido": "agua_limpia",
+   "carino": 3,
+   "afinidad": 5,
+   "animo": 8,
+   "frases": [
+    "El agua está tan caliente que nadie quiere salir.",
+    "Flotáis con los ojos cerrados. Hasta los hombros dan las gracias."
+   ]
+  },
+  {
+   "id": "jardines",
+   "nombre": "un paseo por los jardines",
+   "recuerdo": "los jardines",
+   "destinos": [
+    "balneario"
+   ],
+   "precio": 0,
+   "ayuda": "Gratis.",
+   "sonido": "pato",
+   "carino": 4,
+   "afinidad": 4,
+   "animo": 5,
+   "frases": [
+    "Patos, estanques y un banco a la sombra.",
+    "Camináis despacio y habláis de todo lo que en casa no da tiempo."
+   ]
+  },
+  {
+   "id": "masaje",
+   "nombre": "un masaje",
+   "recuerdo": "el masaje",
+   "destinos": [
+    "balneario"
+   ],
+   "precio": 40,
+   "ayuda": "",
+   "sonido": "calma_respiro",
+   "afinidad": 5,
+   "animo": 9,
+   "frases": [
+    "Salís con las piernas de mantequilla.",
+    "Entras con los hombros en las orejas y sales dos dedos más alt[o|a]."
+   ]
+  },
+  {
+   "id": "rusa",
+   "nombre": "la montaña rusa",
+   "recuerdo": "la montaña rusa",
+   "destinos": [
+    "parque"
+   ],
+   "precio": 15,
+   "ayuda": "Para quien no se maree.",
+   "etapas": [
+    "nino",
+    "adolescente"
+   ],
+   "sonido": "multitud",
+   "carino": 6,
+   "afinidad": 2,
+   "animo": 7,
+   "confianza": 1,
+   "frases": [
+    "{n} levanta los brazos en la bajada. Tú no sueltas la barra.",
+    "Bajáis temblando. «¿Otra vez?», dice alguien. Otra vez."
+   ]
+  },
+  {
+   "id": "noria",
+   "nombre": "la noria",
+   "recuerdo": "la noria",
+   "destinos": [
+    "parque"
+   ],
+   "precio": 8,
+   "ayuda": "",
+   "sonido": "fiesta_feria",
+   "carino": 4,
+   "afinidad": 5,
+   "animo": 5,
+   "frases": [
+    "Arriba se para un momento. Se oye el parque entero, muy lejos.",
+    "Desde lo alto buscáis vuestro hotel y no os ponéis de acuerdo."
+   ]
+  },
+  {
+   "id": "tiro",
+   "nombre": "los puestos de la feria",
+   "recuerdo": "los puestos de la feria",
+   "destinos": [
+    "parque"
+   ],
+   "precio": 10,
+   "ayuda": "",
+   "sonido": "diana",
+   "carino": 4,
+   "afinidad": 3,
+   "animo": 5,
+   "frases": [
+    "Seis tiros, un oso de peluche y un orgullo que no os cabe.",
+    "No dais ni una. El de la caseta os regala un llavero por pena."
+   ]
+  }
+ ],
+ "sucesos_viaje": [
+  {
+   "id": "maleta",
+   "transportes": [
+    "avion",
+    "tren",
+    "autobus",
+    "barco"
+   ],
+   "texto": "Falta una maleta. Nadie sabe dónde está.",
+   "opciones": [
+    {
+     "texto": "Comprar lo que falta",
+     "coste": 90,
+     "animo": 1,
+     "dice": "Un par de camisetas horribles que acabarán siendo vuestras favoritas."
+    },
+    {
+     "texto": "Reclamar y esperar",
+     "animo": -4,
+     "dice": "Aparece a la mañana siguiente. Hoy, todos con la misma ropa."
+    }
+   ]
+  },
+  {
+   "id": "pinchazo",
+   "transportes": [
+    "coche"
+   ],
+   "sonido": "pinchazo",
+   "texto": "Un golpe seco y el coche tira a un lado: habéis pinchado.",
+   "opciones": [
+    {
+     "texto": "Cambiar la rueda entre todos",
+     "carino": 2,
+     "afinidad": 2,
+     "dice": "Gato, llave y manos negras. Os sentís capaces de todo."
+    },
+    {
+     "texto": "Llamar a una grúa",
+     "coste": 80,
+     "dice": "Llega en una hora. Mientras, cantáis."
+    }
+   ]
+  },
+  {
+   "id": "lluvia",
+   "sonido": "trueno",
+   "texto": "Llueve a cántaros y se os cae el plan.",
+   "opciones": [
+    {
+     "texto": "Salir igual, a mojarse",
+     "carino": 3,
+     "afinidad": 2,
+     "animo": 3,
+     "salud": -3,
+     "dice": "Volvéis empapados y muertos de risa."
+    },
+    {
+     "texto": "Quedaros dentro",
+     "carino": 1,
+     "animo": 1,
+     "dice": "Tarde de cartas y chocolate."
+    }
+   ]
+  },
+  {
+   "id": "fiebre",
+   "etapas": [
+    "bebe",
+    "nino"
+   ],
+   "sonido": "tos",
+   "texto": "{n} tiene fiebre y no quiere cenar.",
+   "opciones": [
+    {
+     "texto": "Llamar a un médico",
+     "coste": 60,
+     "carino": 3,
+     "dice": "Un jarabe y a la cama. Por la mañana está como nuev{o}."
+    },
+    {
+     "texto": "Pasar la noche a su lado",
+     "carino": 5,
+     "animo": -3,
+     "dice": "No pegas ojo, pero al amanecer la fiebre ha bajado."
+    }
+   ]
+  },
+  {
+   "id": "perdido",
+   "etapas": [
+    "nino"
+   ],
+   "sonido": "multitud",
+   "texto": "Te giras y {n} no está.",
+   "opciones": [
+    {
+     "texto": "Llamarle a gritos",
+     "carino": 3,
+     "animo": -2,
+     "dice": "Aparece detrás de un puesto de helados. Os abrazáis fuerte."
+    },
+    {
+     "texto": "Avisar por megafonía",
+     "carino": 2,
+     "dice": "Dicen su nombre por los altavoces y viene corriendo, muy orgullos{o} de ser famos{o}."
+    }
+   ]
+  },
+  {
+   "id": "amor",
+   "etapas": [
+    "adolescente"
+   ],
+   "texto": "{n} ha conocido a alguien y pide volver más tarde esta noche.",
+   "opciones": [
+    {
+     "texto": "Dejarle, con hora de vuelta",
+     "carino": 5,
+     "confianza": 2,
+     "dice": "Vuelve cinco minutos antes y te da las gracias."
+    },
+    {
+     "texto": "Decirle que no",
+     "carino": -5,
+     "dice": "Portazo. Mañana será otro día."
+    }
+   ]
+  },
+  {
+   "id": "discusion",
+   "con_pareja": true,
+   "texto": "Tú quieres descansar y {pareja} quiere verlo todo. La voz va subiendo.",
+   "opciones": [
+    {
+     "texto": "Ceder",
+     "afinidad": 5,
+     "animo": -1,
+     "dice": "Lo veis todo. Y tenía razón en una cosa: merecía la pena."
+    },
+    {
+     "texto": "Repartir el día",
+     "afinidad": 3,
+     "dice": "Mañana de visitas y tarde de siesta. Trato hecho."
+    },
+    {
+     "texto": "Plantarte",
+     "afinidad": -5,
+     "dice": "Os quedáis, sin hablaros hasta la cena."
+    }
+   ]
+  },
+  {
+   "id": "musicos",
+   "sonido": "flamenco_palmas",
+   "texto": "Unos músicos tocan en la calle y os animan a bailar.",
+   "opciones": [
+    {
+     "texto": "Bailar",
+     "carino": 3,
+     "afinidad": 4,
+     "animo": 4,
+     "dice": "Pisotones y aplausos. Hacía años que no os reíais así."
+    },
+    {
+     "texto": "Echarles unas monedas",
+     "coste": 5,
+     "animo": 2,
+     "dice": "Os dedican la siguiente."
+    }
+   ]
+  },
+  {
+   "id": "cartera",
+   "texto": "Encuentras una cartera llena en un banco.",
+   "opciones": [
+    {
+     "texto": "Devolverla",
+     "carino": 4,
+     "afinidad": 3,
+     "valores": 2,
+     "dice": "El dueño casi llora. Los tuyos te miran de otra manera."
+    },
+    {
+     "texto": "Dejarla donde está",
+     "animo": -1,
+     "dice": "Seguís andando, mirando atrás."
+    }
+   ]
+  },
+  {
+   "id": "sol",
+   "destinos": [
+    "islas",
+    "desierto"
+   ],
+   "texto": "Demasiado sol: estáis todos rojos como tomates.",
+   "opciones": [
+    {
+     "texto": "Comprar crema buena",
+     "coste": 15,
+     "animo": 1,
+     "dice": "Huele a coco y alivia enseguida."
+    },
+    {
+     "texto": "Aguantar",
+     "animo": -3,
+     "salud": -4,
+     "dice": "Nadie se puede tocar los hombros en dos días."
+    }
+   ]
+  }
+ ]
+}

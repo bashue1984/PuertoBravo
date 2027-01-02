@@ -66,6 +66,7 @@ RELEVO = {
                 "hijo": "sobrino", "cunado": "pariente", "suegro": "pariente"},
     "pareja": {"progenitor": "suegro", "hermano": "cunado", "abuelo": "pariente", "tio": "pariente", "primo": "pariente", "sobrino": "sobrino",
                "hijo": "hijo", "cunado": "hermano", "suegro": "progenitor"},
+    "nieto": {"progenitor": "bisabuelo", "hijo": "tio", "suegro": "bisabuelo"},      # el hijo que es su madre o su padre, al_relevo
 }
 # El parentesco de los miembros de serie que no lo dicen («rol»), por su identificador.
 ROL_DE_ID = {"madre": "progenitor", "padre": "progenitor", "hermano": "hermano", "hermana": "hermano", "abuelo": "abuelo", "abuela": "abuelo",
@@ -106,10 +107,20 @@ _AZAR = random.Random()                                         # sus tiradas no
 
 
 def configurar(d):
+    """Las familias de serie y, encima, las de los datos: un miembro con el mismo protagonista y el mismo identificador sustituye al de
+    serie, y los demás se suman (así, la familia de un protagonista nuevo no deja sin la suya a los otros)."""
     v = [x for x in d.get("familia_protagonista", []) if isinstance(x, dict) and x.get("id") and x.get("personaje")]
     edades = {(x["personaje"], x["id"], x["nombre"]): x["edad"] for x in FAMILIA_SERIE if "edad" in x}
-    _DATOS["familia"] = [dict(x, edad=x.get("edad", edades.get((x["personaje"], x["id"], x.get("nombre")))))
-                         for x in v] or [dict(x) for x in FAMILIA_SERIE]
+    v = [dict(x, edad=x.get("edad", edades.get((x["personaje"], x["id"], x.get("nombre"))))) for x in v]
+    suyos = {(x["personaje"], x["id"]) for x in v}
+    _DATOS["familia"] = [dict(x) for x in FAMILIA_SERIE if (x["personaje"], x["id"]) not in suyos] + v
+
+
+def de_jugador(j):
+    """Toda la familia de ese jugador: la de su protagonista en los datos y la que viene de quien llevaba antes."""
+    st = getattr(j, "familia_prota", None)
+    extra = [x for x in st.extra if isinstance(x, dict) and x.get("id")] if st is not None and isinstance(st.extra, list) else []
+    return [x for x in _DATOS["familia"] if x.get("personaje") == getattr(j, "personaje", "dani")] + extra
 
 
 def _cfg(p, k, serie):
@@ -354,9 +365,9 @@ class FamiliaProta(Subsistema):
             n += 1
         return f"{base}_{n}"
 
-    def al_relevo(self, tipo, quita="", heredero=None):
+    def al_relevo(self, tipo, quita="", progenitor=None, *, heredero=None):
         """La historia sigue con otra persona, que es «hijo», «hermano» o «pareja» de quien murió (`quita`: el miembro de la
-        familia que pasa a ser tú). Cada uno de la familia pasa a ser lo que es de quien sigue (RELEVO), y los demás hijos
+        familia que pasa a ser tú; `progenitor`: con «nieto», el hijo de quien murió que es tu madre o tu padre). Cada uno de la familia pasa a ser lo que es de quien sigue (RELEVO), y los demás hijos
         de quien murió dejan de ser tus hijos: los mayores de edad hacen su vida y los menores se quedan con quien les
         cuida (cuidan_menores). Con la pareja, sus hijos siguen siendo sus hijos. Devuelve las frases de lo que pasa con
         cada uno. Hay que llamarlo antes de cambiar de protagonista."""
@@ -381,10 +392,10 @@ class FamiliaProta(Subsistema):
                 if r["id"] != heredero and r["id"] not in vinculados and CV.disponible(p, r):
                     nuevos.append({"id": "vida:" + r["id"], "familia_id": r["id"], "rol": tabla["hijo"],
                                    "nombre": r["nombre"], "genero": r.get("genero", "h")})
-            for h in p.fam_hijos():
+            for h in list(p.fam_hijos()):
                 if any(h.get(k) for k in ("muerto", "desaparecido", "pendiente")):
                     continue
-                rol = tabla.get(h.get("tutela") or "hijo", "pariente")
+                rol = "progenitor" if progenitor is not None and h.get("id") == progenitor else tabla.get(h.get("tutela") or "hijo", "pariente")
                 que = parentesco_txt(rol, h.get("genero"))
                 nombre = h.get("nombre") or que
                 if p.fam_es_adulto(h):
@@ -442,7 +453,7 @@ class FamiliaProta(Subsistema):
 
     def para_la_cena(self):
         """fiestas_mas.cena: los de la familia con quien estás bien vienen a la cena de Nochebuena."""
-        return [x["nombre"] for x in self.miembros() if int(self.reg(x)["carino"]) >= 60]
+        return [x["nombre"] for x in self.miembros() if int(self.reg(x)["carino"]) >= 60] + self.p.sis.nietos.para_la_cena()
 
 
 def opciones(si_no):

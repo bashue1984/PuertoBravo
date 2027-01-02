@@ -114,6 +114,7 @@ def test_el_armero_guarda_lo_que_dejas_y_cada_uno_lleva_lo_suyo(robot):
     p = robot.nueva_partida()
     f = _banda(p)[0]
     p.j.armas["rifle"] = {"cargador": 5, "reserva": 20}
+    p.cfg["armas_categorias"] = False      # todo seguido; por categorías, en test_armas_por_categorias.py
     p.sis.arsenal.menu_armero()
     m = robot.app.pila[-1]
     next(o for o in m.opciones if "rifle" in str(o.texto).lower() and str(o.texto).startswith("Dejar en el armero tu")).accion()

@@ -7,7 +7,7 @@ no cuenta."""
 import math
 import random
 
-from . import desguace, gente as G
+from . import desguace, gente as G, venta_lugares
 from .banda_ajena_datos import AJ, ENCARGOS, de, num
 from .formato import euros
 from .i18n import tr
@@ -89,7 +89,8 @@ def _lugar_del_barrio(s, banda):
     """Un sitio de esta localidad en un barrio de la banda, o uno cualquiera."""
     p = s.p
     ids = {b["id"] for m, b in p.pb_barrios(banda) if m.id == p.mundo.id}
-    cands = [l for l in p.mundo.lugares.values() if "xy" not in l.d and l.tipo not in ("salida", "muelle", "embarcadero", "comisaria") and p.mundo.barrio(l.x, l.y)["id"] in ids]
+    cands = [l for l in p.mundo.lugares.values() if "xy" not in l.d and l.tipo not in ("salida", "muelle", "embarcadero", "comisaria")
+             and p.mundo.barrio(l.x, l.y)["id"] in ids and not venta_lugares.lo_tuyo(p, l)]
     return _AZAR.choice(cands) if cands else p._destino_azar(150, 700)
 
 

@@ -117,8 +117,8 @@ def _indice(p, mid):
 def repartir(p, total, ingresos):
     """El desglose fiscal no incorpora fletes ni cambia el destino de los cobros."""
     if voluntaria(p, _cargo(p)):
-        return p.repartir_ingresos_negocios(total, desglose_fiscal=ingresos)
-    return p.repartir_ingresos_negocios(total)
+        return p.repartir_ingresos_negocios(total, ingresos.copy(), desglose_fiscal=ingresos)
+    return p.repartir_ingresos_negocios(total, ingresos.copy())
 
 
 def factor(p, lid):

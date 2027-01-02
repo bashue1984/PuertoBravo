@@ -52,9 +52,21 @@
       "realista_dano": 1.5,
       "realista_vel": 0.8,
       "realista_lesion": 1.4,
+      "peso_min": 0.25,
+      "peso_max": 1.75,
+      "otros_vel": 9,
+      "otros_dano_base": 15,
+      "otros_dano_ms": 3,
+      "denuncia_pct": 33,
+      "suave_dano": 0.5,
+      "tranvia_dano": 6,
+      "tren_dano": 0.075,
+      "tren_dano_max": 1.5,
+      "tren_cuerpo": 70,
       "modelos_nuevos": ["moto_rayo", "chopper", "trail", "ciclomotor", "moto_electrica"],
       "clases": ["moto", "bici"],
       "excluidos": ["buggy"],
+      "sin_fuego": ["bici"],
       "objeto_casco": ["casco_moto"],
       "frases_caida": [
         "¡Te caes de {vehiculo}! Sales despedid[o|a] y ruedas por el asfalto.",
@@ -79,6 +91,12 @@
       ],
       "frases_aviso_casco": [
         "Vas sin casco: si te caes, te harás mucho más daño. Se venden en las tiendas de motos."
+      ],
+      "frases_tiras": [
+        "¡Le das a {vehiculo}: {quien} sale despedid{o} y cae rodando por el asfalto!"
+      ],
+      "frases_chatarra": [
+        "No queda nada de {vehiculo}: solo chatarra retorcida."
       ]
     }
   ],
@@ -90,6 +108,25 @@
       "maximo": 4,
       "maximo_dos_ruedas": 1,
       "pasajeros_autobus": 3
+    }
+  ],
+  "asientos_linea": [
+    {
+      "id": "general",
+      "plazas_coche": 5,
+      "plazas_moto": 2,
+      "plazas_camion": 3,
+      "plazas_barco": 5,
+      "plazas_aereo": 4,
+      "metros_subir": 8,
+      "motor_delante": 75,
+      "motor_detras": 50,
+      "frases_cambio": ["Te cambias de sitio: {asiento}."],
+      "frases_cambia_otro": ["{nombre} se cambia de sitio: {asiento}."],
+      "frases_sube_otro": ["{nombre} sube también: {asiento}."],
+      "frases_baja_otro": ["{nombre} se baja."],
+      "frases_sin_conductor": ["{nombre} deja el volante y el vehículo se queda parado. Sigues dentro: {asiento}."],
+      "frases_nuevo_conductor": ["Ahora conduce {nombre}."]
     }
   ],
   "vehiculos_electricos": [

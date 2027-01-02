@@ -100,6 +100,8 @@ def test_eliges_quien_sigue_y_tus_hermanos_son_tus_hermanos(robot):
     assert j.dinero == 1234 and j.banco == 5000 and j.propiedades == casas
     assert "Ahora eres Leo Roca, hijo de Dani Roca" in dicho
     robot.saltar_dialogos()
+    assert robot.app.pila[-1].titulo == "¿Con qué te quedas de lo que era de Dani Roca?"      # 1.8.11: y con qué te quedas (herencia_eleccion.py)
+    robot.tecla(pygame.K_ESCAPE)
     assert robot.app.pila[-1] is p
     # en el móvil, en Tu familia, se les llama
     p.sis.familia_prota.menu()

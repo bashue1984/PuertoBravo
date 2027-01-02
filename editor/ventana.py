@@ -9,13 +9,15 @@ import wx
 
 from juego import NOMBRE, VERSION, rutas
 
-from . import copiar_mod, modelo
+from . import copiar_mod, dialogo_lugares_de_golpe, lugares_de_golpe, modelo, preferencias
+from .accesibilidad import voz
 from .accesibilidad.ayuda import habilitar_ayuda_contextual
 from .accesibilidad.dialogos import confirmar, crear_botonera, mostrar_error, mostrar_mensaje, preparar_dialogo
 from .accesibilidad.nombres import crear_campo
 from .dialogo_copiar_mod import copiar
 from .esquema import ESQUEMAS, SECCIONES
-from .formulario import DialogoFormulario, PanelElementos, con_letra
+from .formulario import DialogoFormulario, PanelElementos, con_letra, letra_de
+from .selector_secciones import DialogoBuscarSeccion, SelectorSecciones
 
 
 class DialogoActivar(wx.Dialog):
@@ -47,30 +49,36 @@ class VentanaEditor(wx.Frame):
         super().__init__(None, title=tr("Editor de mods"), size=(760, 620), name=tr("Editor de mods"))
         self.cat = modelo.Catalogo()
         self.mod = modelo.Mod()
+        self.pref = preferencias.leer()
+        self.tandas = []                     # lo añadido de golpe, para quitarlo con Deshacer: lo último, al final
         self._menus()
         panel = wx.Panel(self)
         sizer = wx.BoxSizer(wx.VERTICAL)
-        from .formulario import letra_de
-        usadas = {letra_de(tr(t)) for t in (tr("&Archivo"), tr("&Mod"), tr("A&yuda"))}     # letras de los menús Archivo, Mod y Ayuda, en el idioma que sea
-        _, self.secciones = crear_campo(panel, con_letra(tr("Secciones"), usadas) + ":", wx.ListBox, choices=[t for _, t, _ in SECCIONES], style=wx.LB_SINGLE, size=(700, 150),
-                                        ayuda=tr("Elige qué parte del mod quieres editar. Al cambiar de sección cambia la lista de elementos de abajo."), sizer=sizer)
-        self.secciones.SetSelection(0)
-        clave, _, esq = SECCIONES[0]
+        usadas = {letra_de(tr(t)) for t in (tr("&Archivo"), tr("&Mod"), tr("&Ver"), tr("A&yuda"))}     # letras de los menús, en el idioma que sea
+        self.selector = SelectorSecciones(panel, con_letra(tr("Secciones"), usadas) + ":", self._al_elegir, self.pref)
+        sizer.Add(self.selector, 0, wx.EXPAND)
+        clave, _, esq = SECCIONES[self.selector.elegida]
         self.panel_elementos = PanelElementos(panel, esq, self.mod.secciones[clave], self.cat, self.mod, al_cambiar=self._cambiado, usadas=usadas,
                                               etiqueta=tr("Elementos de la sección"),
                                               extra=(("original", tr("Copiar del juego original"), tr("Copia al mod un elemento del juego para modificarlo. Con el mismo identificador, sustituye al original.")),
                                                      ("otro_mod", tr("Copiar de otro mod"), tr("Trae misiones, lugares, personajes o lo que quieras de otro mod, con lo que necesite para funcionar."))))
+        self.etiqueta_elementos = self.panel_elementos.etiqueta.GetLabel()
         self.panel_elementos.botones["original"].Bind(wx.EVT_BUTTON, lambda e: self.copiar_original())
         self.panel_elementos.botones["otro_mod"].Bind(wx.EVT_BUTTON, lambda e: self.copiar_de_otro())
         sizer.Add(self.panel_elementos, 1, wx.EXPAND)
         panel.SetSizer(sizer)
         self.CreateStatusBar()
-        self.secciones.Bind(wx.EVT_LISTBOX, lambda e: self._seccion())
         self.Bind(wx.EVT_CLOSE, self._cerrar)
         habilitar_ayuda_contextual(self)
         self._titulo()
+        self._seccion()
         self.Centre()
         self.secciones.SetFocus()
+
+    @property
+    def secciones(self):
+        """El control de las secciones que se ve: la lista o el árbol."""
+        return self.selector.control
 
     # ------------------------------------------------------------------ menús
     def _menus(self):
@@ -86,6 +94,8 @@ class VentanaEditor(wx.Frame):
         mod = wx.Menu()
         self._item(mod, tr("&Datos del mod...\tCtrl+D"), tr("Nombre, autor, versión y descripción."), self.datos_mod)
         self._item(mod, tr("C&opiar de otro mod...\tCtrl+Shift+C"), tr("Trae misiones, lugares, personajes o lo que quieras de otro mod, con lo que necesite para funcionar."), self.copiar_de_otro)
+        self._item(mod, tr("Añadir &muchos lugares de golpe...\tCtrl+L"), tr("Pega o importa una lista con un lugar en cada línea, mira lo que saldría y créalos todos a la vez."), self.muchos_lugares)
+        self._item(mod, tr("D&eshacer los últimos lugares añadidos de golpe\tCtrl+Shift+Z"), tr("Quita del mod todos los lugares de la última lista que has añadido."), self.deshacer_lugares)
         self._item(mod, tr("&Comprobar el mod\tF5"), tr("Busca errores: referencias que no existen, posiciones imposibles, pasos incoherentes."), self.comprobar)
         self._item(mod, tr("&Activar o desactivar mods...\tCtrl+M"), tr("Elige qué mods carga el juego."), self.activar)
         self._item(mod, tr("A&brir la carpeta de mods\tCtrl+B"), tr("Abre la carpeta en el Explorador."), self.carpeta)
@@ -94,6 +104,19 @@ class VentanaEditor(wx.Frame):
         self._item(mod, tr("Añadir un &sonido propio...\tCtrl+Shift+A"), tr("Copia un archivo de sonido tuyo a la carpeta de sonidos de los mods, para elegirlo en las armas, los vehículos o los lugares."), self.anadir_sonido)
         self._item(mod, tr("&Probar en el juego\tF9"), tr("Guarda el mod y abre el juego."), self.probar)
         barra.Append(mod, tr("&Mod"))
+        ver = wx.Menu()
+        self.vistas = {}
+        for vista, texto, explica in (("lista", tr("Secciones en &lista"), tr("Todas las secciones seguidas, una detrás de otra.")),
+                                      ("arbol", tr("Secciones en á&rbol"), tr("Las secciones repartidas en grupos que se abren y se cierran: mapas y lugares, misiones, vehículos..."))):
+            self.vistas[vista] = ver.AppendRadioItem(wx.ID_ANY, texto, explica)
+            self.Bind(wx.EVT_MENU, lambda e, v=vista: self.poner_vista(v), self.vistas[vista])
+        self.vistas[self.pref["vista_secciones"]].Check()
+        ver.AppendSeparator()
+        self._item(ver, tr("&Buscar una sección...\tCtrl+F"), tr("Escribe parte del nombre y ve a esa sección."), self.buscar_seccion)
+        self.solo_arbol = [self._item(ver, tr("&Abrir todos los grupos\tCtrl+Shift+E"), tr("En el árbol, deja a la vista todas las secciones."), lambda: self.selector.abrir_todo(True)),
+                           self._item(ver, tr("&Cerrar todos los grupos\tCtrl+Shift+W"), tr("En el árbol, deja a la vista solo los grupos grandes."), lambda: self.selector.abrir_todo(False))]
+        self._activar_menu_arbol()
+        barra.Append(ver, tr("&Ver"))
         ayuda = wx.Menu()
         self._item(ayuda, tr("&Manual del editor\tF1"), tr("Abre el manual en el navegador."), self.manual)
         self._item(ayuda, tr("&Invítame a un café si te gusta mi trabajo"), tr("Abre la página de donaciones de PayPal en el navegador."), self.cafe)
@@ -104,6 +127,34 @@ class VentanaEditor(wx.Frame):
     def _item(self, menu, texto, ayuda, accion):
         item = menu.Append(wx.ID_ANY, texto, ayuda)
         self.Bind(wx.EVT_MENU, lambda e: accion(), item)
+        return item
+
+    # ------------------------------------------------------------- las secciones
+    def _activar_menu_arbol(self):
+        for item in self.solo_arbol:
+            item.Enable(self.pref["vista_secciones"] == "arbol")
+
+    def _al_elegir(self, entrar):
+        """Otra sección elegida; con «entrar» (Intro en el árbol), además, a sus elementos."""
+        self._seccion()
+        if entrar:
+            self.panel_elementos.lista.SetFocus()
+
+    def poner_vista(self, vista):
+        self.selector.poner_vista(vista)
+        self._activar_menu_arbol()
+        self._seccion()
+        preferencias.guardar(self.pref)
+
+    def buscar_seccion(self):
+        foco = wx.Window.FindFocus()
+        with DialogoBuscarSeccion(self) as dlg:
+            elegida = dlg.elegida() if dlg.ShowModal() == wx.ID_OK else None
+        if elegida is not None:
+            self.selector.elegir(elegida)
+            self.secciones.SetFocus()
+        elif foco:
+            foco.SetFocus()
 
     # ----------------------------------------------------------------- estado
     def _titulo(self):
@@ -117,10 +168,10 @@ class VentanaEditor(wx.Frame):
         self._titulo()
 
     def _seccion(self):
-        i = self.secciones.GetSelection()
-        if i < 0:
-            return
-        clave, _, esq = SECCIONES[i]
+        clave, titulo, esq = SECCIONES[self.selector.elegida]
+        # en el árbol se puede estar en un grupo: la lista de abajo dice de qué sección es
+        base = self.etiqueta_elementos
+        self.panel_elementos.etiqueta.SetLabel(tr("{elementos}, {seccion}:").format(elementos=base.rstrip(":"), seccion=titulo.replace("&", "&&")) if self.selector.en_arbol else base)
         self.panel_elementos.fijar(esq, self.mod.secciones[clave])
 
     def _descartar(self):
@@ -134,6 +185,7 @@ class VentanaEditor(wx.Frame):
 
     def _cargar_en_ventana(self, mod):
         self.mod = mod
+        self.tandas = []
         self.panel_elementos.mod = mod
         self._seccion()
         self._titulo()
@@ -191,6 +243,8 @@ class VentanaEditor(wx.Frame):
         if evento.CanVeto() and not self._descartar():
             evento.Veto()
             return
+        self.selector.recordar()
+        preferencias.guardar(self.pref)
         self.Destroy()
 
     # -------------------------------------------------------------------- mod
@@ -289,8 +343,7 @@ class VentanaEditor(wx.Frame):
             mostrar_error(self, tr('No se pudo abrir el juego.\n{e}').format(e=(e)))
 
     def copiar_original(self):
-        i = self.secciones.GetSelection()
-        clave, titulo, esq = SECCIONES[i]
+        clave, titulo, esq = SECCIONES[self.selector.elegida]
         originales = self.cat.elementos_base(clave)
         if not originales:
             mostrar_mensaje(self, tr("El juego original no tiene elementos en esta sección."), tr("Copiar del juego original"))
@@ -317,10 +370,56 @@ class VentanaEditor(wx.Frame):
             return
         self._cambiado()
         clave = plan.vienen()[0].clave                           # se queda en la sección de lo primero que se pidió
-        self.secciones.SetSelection(next(n for n, s in enumerate(SECCIONES) if s[0] == clave))
-        self._seccion()
+        self._ir_a(clave)
         self.panel_elementos.refrescar(len(self.mod.secciones[clave]) - sum(p.clave == clave for p in plan.vienen()))
         self.panel_elementos.lista.SetFocus()
+
+    def _ir_a(self, clave):
+        self.selector.elegir(next(n for n, s in enumerate(SECCIONES) if s[0] == clave))
+
+    # ------------------------------------------------- muchos lugares de golpe
+    def muchos_lugares(self):
+        foco = wx.Window.FindFocus()
+        tanda = dialogo_lugares_de_golpe.anadir(self, self.cat, self.mod)
+        if not tanda:
+            if foco:
+                foco.SetFocus()
+            return
+        self.tandas.append(tanda)
+        self._cambiado()
+        self._ir_a("lugares")
+        self.panel_elementos.refrescar(len(self.mod.secciones["lugares"]) - len(tanda))
+        self.panel_elementos.lista.SetFocus()
+        self._decir((tr("Un lugar añadido.") if len(tanda) == 1 else tr("{n} lugares añadidos.").format(n=len(tanda))) + " " + tr("Con Control más Mayúsculas más Z se quitan."))
+
+    def deshacer_lugares(self):
+        titulo = tr("Deshacer")
+        while self.tandas and not lugares_de_golpe.estado(self.tandas[-1], self.mod)[0]:
+            self.tandas.pop()                                    # ya se habían borrado a mano
+        if not self.tandas:
+            mostrar_mensaje(self, tr("No hay ningún lugar añadido de golpe que deshacer desde que abriste este mod."), titulo)
+            return
+        siguen, cambiados, usados = lugares_de_golpe.estado(self.tandas[-1], self.mod)
+
+        def nombres(lista):
+            return ", ".join(l["nombre"] for l in lista[:15]) + (tr(" y {n} más").format(n=len(lista) - 15) if len(lista) > 15 else "")
+        partes = [(tr("Se va a quitar 1 lugar del mod: {lista}.") if len(siguen) == 1 else tr("Se van a quitar {n} lugares del mod: {lista}.")).format(n=len(siguen), lista=nombres(siguen))]
+        if cambiados:
+            partes.append(tr("Has cambiado después estos, y se pierden los cambios: {lista}.").format(lista=nombres(cambiados)))
+        if usados:
+            partes.append(tr("Otras partes del mod usan estos, y se quedarían sin ellos: {lista}.").format(lista=nombres(usados)))
+        if confirmar(self, "\n".join(partes + [tr("¿Los quito?")]), titulo, peligroso=bool(cambiados or usados)) != wx.ID_YES:
+            return
+        n = lugares_de_golpe.quitar(self.tandas.pop(), self.mod)
+        self._cambiado()
+        self._ir_a("lugares")
+        self.panel_elementos.lista.SetFocus()
+        self._decir(tr("Un lugar quitado.") if n == 1 else tr("{n} lugares quitados.").format(n=n))
+
+    def _decir(self, texto):
+        """Lo deja en la barra de estado, para consultarlo, y lo dice."""
+        self.SetStatusText(texto)
+        voz.hablar(texto, interrumpir=False)
 
     # ------------------------------------------------------------------ ayuda
     def manual(self):

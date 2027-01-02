@@ -1080,7 +1080,7 @@ class Justicia:
         x = preso_actual(self, ident)
         if x is None or x["oficio"] != "banda" or ident not in d["contactos"]:
             return False, tr("Esa persona no está disponible.")
-        if not j.territorios:
+        if not sistemas.cupo(j):
             return False, tr("Para tener banda necesitas un territorio. Conquista un barrio primero.")
         if j.banda >= sistemas.cupo(j):
             return False, sistemas.sin_sitio_en_banda(j)

@@ -92,6 +92,8 @@ def mover(self, v, dt, t, actor=None, caida=None):
         return
     if mar:
         if s != "agua":
+            if actor is None and self.sis.mar_abierto.borde(v, nx, ny, s):
+                return
             imp = abs(v.vel)
             if imp > 2:
                 self.son("choque" if imp > 8 else "choque_leve")
@@ -170,16 +172,19 @@ def choques(self, v, actor=None, caida=None):
             fg = self._golpe(v)
             self.son("choque" if imp > 8 else "choque_leve", xy=(o.x, o.y), ref=10, vol=0.5 + 0.5 * fg, tono=0.8 + 0.2 * fg)
             self.app.vibrar(min(1.0, imp / 14.0), 0.5, 300)
-            danar(self, v, imp * (0.4 if o.tag == "objetivo" else 0.6) * (1 - 0.03 * self.nivel("conduccion") if actor is None else 1) * (1 - self.sis.habilidades.extra("choques") if actor is None else 1) * fg, actor)
+            pv, po, pj = self.mt_choque(v, o)
+            if actor is None and not VD.chofer_npc(self, v):
+                self.mt_tirar(v, o, imp)
+            danar(self, v, imp * pv * (0.4 if o.tag == "objetivo" else 0.6) * (1 - 0.03 * self.nivel("conduccion") if actor is None else 1) * (1 - self.sis.habilidades.extra("choques") if actor is None else 1) * fg, actor)
             # La patrulla frenará al 60 % tras el golpe; se conserva el mismo criterio de culpa.
             culpa_patrulla = o.ia == "policia" and (delante > 0.3 or o.vel * 0.6 < 0.5)
-            pasajero = golpe_otro(self, v, o, imp * (2.2 if o.tag == "objetivo" and not getattr(o, "no_embestir", False) else 1.4), culpa_patrulla, actor)
+            pasajero = golpe_otro(self, v, o, imp * po * (2.2 if o.tag == "objetivo" and not getattr(o, "no_embestir", False) else 1.4), culpa_patrulla, actor)
             if not (pasajero and culpa_patrulla):
                 self.sis.socorro.golpe(v, o, imp, actor)
-            if (self.mt_caida(v, imp) if actor is None else caida is not None and caida(v, imp)):
+            if (self.mt_caida(v, imp, vehiculo=True) if actor is None else caida is not None and caida(v, imp)):
                 pass
-            elif imp > 14:
-                herir(self, actor, imp * 0.4 * fg)
+            elif imp * pj > 14:
+                herir(self, actor, imp * 0.4 * fg * pj)
             atras = -1 if v.vel > 0 else 1
             v.x += math.sin(rad) * 1.5 * atras
             v.y += math.cos(rad) * 1.5 * atras
@@ -188,7 +193,7 @@ def choques(self, v, actor=None, caida=None):
                 o.vel = max(o.vel, min(o.vel + imp * 0.4, 30)) if o.ia == "huida" else o.vel * 0.6
             if o.ia == "trafico":
                 self.son(o.modelo.get("claxon", "claxon"), xy=(o.x, o.y))
-            if o.ia == "policia" and (delante > 0.3 or o.vel < 0.5) and not pasajero:  # quien conduce responde del golpe
+            if o.ia == "policia" and (delante > 0.3 or o.vel < 0.5) and not pasajero and not self.sis.policia_servicio.choque_perdonado(imp):  # quien conduce responde del golpe
                 if policia_personal.pacifico(self, o):
                     policia_personal.provocar(self, o)
                 self.delito(1, tr("chocar contra un coche patrulla"), siempre=True)

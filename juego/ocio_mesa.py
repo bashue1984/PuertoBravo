@@ -253,7 +253,7 @@ def candidatos_casa(p, l):
     try:
         if p.fam_activa():
             for h in p.fam_hijos():
-                if p.fam_en_casa(h, l) and p.fam_etapa(h)["id"] in ("nino", "adolescente", "adulto"):
+                if p.fam_en_casa(h, l) and p.fam_etapa(h)["id"] in ("nino", "adolescente", "adulto") and not p.sis.instituto.no_esta(h):
                     out.append(rival_hijo(p, h))
     except Exception:
         pass

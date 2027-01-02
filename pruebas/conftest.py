@@ -198,6 +198,7 @@ def app():
     a.cfg["interiores_transporte"] = False
     a.cfg["confirmar_robo"] = "no"       # la F roba sin preguntar, como antes de la 1.8.5: la pregunta la prueba test_185_novatos
     a.cfg["contrato_boda"] = "no"        # las bodas de las pruebas, sin el contrato prematrimonial al azar (1.8.6): lo prueba test_187_contrato_boda
+    a.cfg["viaje_gps"] = "como_antes"    # a otra localidad, sin preguntar cómo ir: lo prueba test_1811_viaje_gps
     yield a
     cerrar_juego(a)
     shutil.rmtree(rutas.data(CARPETA_PARTIDAS), ignore_errors=True)

@@ -671,7 +671,7 @@ def test_entrar_en_los_sitios_sin_bajarte(robot):
 
 def test_piloto_del_gps_para_barcos(robot):
     p = _partida(robot)
-    mar = next(m for m in p.mapas.values() if m.tipo == "mar")
+    mar = next(m for m in p.mapas.values() if m.tipo == "mar" and not m.costero)
     p.cambiar_mapa(mar.id, *mar.punto_libre(mar.ancho / 2, mar.alto / 2))
     barco = next((mo for mo in p.datos["vehiculos"] if mo.get("barco")), None)
     v = p.crear_vehiculo(barco["id"], p.j.x, p.j.y, 0, None)

@@ -27,16 +27,19 @@ from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
-from . import combustible, cruces
+from . import combustible, constructor_carga, cruces
 
 AJ = Ajustes("vehiculos_mas", {
     "marchas": 5, "marcha_base": 0.22, "ahogo_acel": 0.45,
-    "carga_por_hueco": 0.015, "carga_por_persona": 0.04, "carga_min": 0.55,
+    "carga_por_hueco": 0.015, "carga_por_persona": 0.04, "carga_por_tonelada": 0.08, "carga_min": 0.55,
     "firme_factor": 0.72,
     "suciedad_km": 6, "suciedad_lluvia": 2, "suciedad_tierra": 3, "suciedad_aviso": 70, "lavar_precio": 8, "lavar_minutos": 25,
     "localizador_pct": 35, "corte_segundos": 45, "buscar_minutos": 10,
     "registro_pct": 40, "registro_busqueda": 3,
     "marea_deriva": 0.6,
+    "aparcar_metros": 80, "aparcar_vel": 1.5, "aparcar_hueco": 6,      # aparcar junto a la acera (aparcado.py)
+    "aparcar_maniobra_vel": 5, "aparcar_maniobra_min": 2.5, "aparcar_maniobra_max": 8, "aparcar_espera": 6,
+    "aparcar_olvida_segundos": 120, "aparcar_olvida_metros": 150,
 }, {
     "frases_marcha": [tr("{n}.")],
     "frases_ahoga": [tr("El motor se ahoga: baja una marcha.")],
@@ -50,6 +53,16 @@ AJ = Ajustes("vehiculos_mas", {
     "frases_registro_limpio": [tr("«Abra el maletero, por favor.» Miran, no encuentran nada y te dejan ir.")],
     "frases_ancla": [tr("Echas el ancla. La cadena corre y el barco se queda quieto.")],
     "frases_levar": [tr("Levas el ancla.")],
+    "frases_aparcas_en": [tr("Aparcas pegado a la acera de {lugar}.")],
+    "frases_aparcas": [tr("Aparcas pegado a la acera.")],
+    "frases_aparcar_rapido": [tr("Para primero: en marcha no se aparca.")],
+    "frases_aparcar_no": [tr("Aquí no hay acera donde aparcar.")],
+    "frases_aparcar_lleno": [tr("No hay ningún hueco libre junto a la acera.")],
+    "frases_aparcar_maniobra": [tr("Maniobras para aparcar.")],
+    "frases_aparcar_dejas": [tr("Dejas la maniobra.")],
+    "frases_aparcar_estorbo": [tr("Hay algo en medio del hueco: dejas la maniobra.")],
+    "frases_aparcar_persecucion": [tr("Con la policía detrás no hay tiempo de aparcar.")],
+    "frases_aparcar_remolque": [tr("Con un remolque detrás no cabes en el hueco.")],
 }, cero=("localizador_pct", "registro_pct", "suciedad_lluvia", "suciedad_tierra", "marea_deriva"))
 MARCHAS = [tr("Primera"), tr("Segunda"), tr("Tercera"), tr("Cuarta"), tr("Quinta"), tr("Sexta")]
 _AZAR = random.Random()                                         # sus tiradas no tocan el azar del resto del juego
@@ -135,7 +148,8 @@ class VehiculosMas(Subsistema):
         huecos = p.moc_usado() if hasattr(p, "moc_usado") else 0
         v = self.j.veh
         gente = sum(1 for e in p.personas if e.tipo == "aliado" and not e.muerto and v is not None and e.dist(v.x, v.y) < 4)
-        return max(AJ("carga_min"), 1.0 - AJ("carga_por_hueco") * huecos - AJ("carga_por_persona") * gente)
+        obra = constructor_carga.kilos(v) / 1000.0               # los materiales de obra de este vehículo
+        return max(AJ("carga_min"), 1.0 - AJ("carga_por_hueco") * huecos - AJ("carga_por_persona") * gente - AJ("carga_por_tonelada") * obra)
 
     # ------------------------------------------------------------------ cada momento
     def _al_evento(self, cual="", datos=None, **kw):
@@ -261,6 +275,8 @@ class VehiculosMas(Subsistema):
             partes.append(tr("muy sucio") if s >= AJ("suciedad_aviso") else tr("algo sucio"))
         if self.si("peso_carga") and self.factor_carga() < 0.95:
             partes.append(tr("cargado"))
+        if constructor_carga.lleva(v):
+            partes.append(tr("con materiales de obra: {m}, {k} kilos").format(m=constructor_carga.txt(v), k=int(round(constructor_carga.kilos(v)))))
         if v.modelo.get("barco") and self.si("fondear"):
             partes.append((tr("con el ancla echada") + ". " if getattr(v, "ancla", False) else "") + self.marea_txt())
         return ", ".join(partes)
@@ -291,7 +307,7 @@ class VehiculosMas(Subsistema):
         p, v = self.p, self.j.veh
         if v is None or getattr(p, "en_servidor", False):
             return []
-        return [Opcion_(tr("Tu vehículo ahora"), self.menu, ayuda=tr("La marcha, la suciedad, la carga, el localizador de un coche robado y, en el mar, el ancla y la marea."))]
+        return [Opcion_(tr("Tu vehículo ahora"), self.menu, ayuda=tr("La marcha, la suciedad, la carga y los materiales de obra, el localizador de un coche robado y, en el mar, el ancla y la marea."))]
 
     def menu(self):
         p = self.p
@@ -311,6 +327,10 @@ class VehiculosMas(Subsistema):
             lista = [Opcion(lambda: self.estado_txt(v) or tr("Todo en orden."), ayuda=tr("Cómo va ahora tu vehículo."))]
             if getattr(v, "robado", False) and _con_ruedas(v) and self.si("localizador_corte"):
                 lista.append(Opcion(tr("Buscar un localizador"), decir(self.buscar_localizador), ayuda=tr("Parad[o|a]: unos minutos mirando debajo del salpicadero y los asientos.")))
+            if constructor_carga.lleva(v):
+                lista.append(Opcion(tr("Dejar los materiales aquí"), lambda: self._dejar_materiales(m, v),
+                                    ayuda=tr("Parad[o|a]. Los descargas en la calle y se pierden, para dejar libre el vehículo. En tu obra se descargan con la X, y en un almacén de materiales te los "
+                                             "compran por menos.")))
             if v.modelo.get("barco") and self.si("fondear"):
                 lista.append(Opcion(lambda: tr("Levar el ancla") if getattr(v, "ancla", False) else tr("Echar el ancla"), decir(self.ancla),
                                     ayuda=tr("Con el ancla, el barco no se mueve. Sin ella y con el motor apagado, la marea lo lleva.")))
@@ -318,6 +338,21 @@ class VehiculosMas(Subsistema):
             return lista
         m = Menu(p.app, tr("Tu vehículo ahora"), ops)
         p.app.abrir(m)
+
+    def _dejar_materiales(self, menu, v):
+        """Antes de tirar la carga, se pregunta: lo que se deja, se pierde."""
+        p, app = self.p, self.p.app
+        if abs(v.vel) > 0.5:
+            app.son("error")
+            return app.decir(tr("Para el vehículo primero."), True)
+
+        def si():
+            app.cerrar(m)
+            app.decir(constructor_carga.dejar_material(p, v), True)
+            menu.refrescar(False)
+        m = Menu(app, tr("¿Dejar aquí {m}? Se pierden").format(m=constructor_carga.txt(v)),
+                 [Opcion(tr("No, seguir con la carga"), lambda: app.cerrar(m)), Opcion(tr("Sí, dejarlos aquí"), si, callado=True, ayuda=tr("Los materiales se quedan en el suelo y no se recuperan."))])
+        app.abrir(m)
 
     def opciones_lugar(self, l):
         p = self.p

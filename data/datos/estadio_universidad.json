@@ -349,6 +349,157 @@
       ]
     }
   ],
+  "tambor_grada": [
+    {
+      "id": "general",
+      "precio": 60,
+      "consigna_dias": 30,
+      "pulsos_suave": 80,
+      "pulsos_normal": 100,
+      "pulsos_exigente": 124,
+      "ventana_suave": 0.22,
+      "ventana_normal": 0.16,
+      "ventana_exigente": 0.1,
+      "vueltas": 2,
+      "bien_pct": 75,
+      "mal_pct": 40,
+      "falta_de_mas": 0.5,
+      "animo": 3,
+      "apoyo": 0.25,
+      "afinidad": 2,
+      "silencio_afinidad": 3,
+      "silencio_molestia": 2,
+      "ritmos": [
+        "Atlético, Atlético=x.x.xxx.",
+        "Vamos, equipo=x..xx.x.",
+        "la palmada de la peña=x.x.x.xx",
+        "el bombo del puerto=xx.xx.x."
+      ],
+      "frases_compra": [
+        "El vendedor te cuelga el tambor del hombro: «Con eso se te oye hasta en el campo del rival»."
+      ],
+      "frases_puerta": [
+        "En la puerta, seguridad mira dentro del tambor, le da dos golpes y te deja pasar.",
+        "El de seguridad palpa el tambor por dentro: «Adelante, y dale fuerte»."
+      ],
+      "frases_consigna": [
+        "En la puerta se acuerdan de tu última bronca: el tambor se queda hoy en la consigna. Lo recoges al salir."
+      ],
+      "frases_escucha": [
+        "La grada marca {ritmo}. Escucha, y luego lo tocas tú con Espacio."
+      ],
+      "frases_bien": [
+        "¡Lo clavas! Toda la grada se suma a tu tambor y los jugadores miran hacia arriba.",
+        "Llevas el ritmo como si fueras de la peña de toda la vida. Canta el fondo entero."
+      ],
+      "frases_regular": [
+        "Más o menos. Los de alrededor dan palmas contigo."
+      ],
+      "frases_mal": [
+        "Vas a destiempo. La grada se ríe y sigue a lo suyo.",
+        "El ritmo se te escapa y un chaval te enseña con las palmas cómo va."
+      ],
+      "frases_solo": [
+        "Tocas {ritmo} con la grada y las palmas te acompañan."
+      ],
+      "frases_gol": [
+        "Redoblas el tambor celebrando el gol y todo el fondo salta contigo."
+      ],
+      "frases_silencio": [
+        "«¡Chsss!» La grada entera está callada por el jugador que está en el suelo. Bajas las baquetas."
+      ],
+      "frases_comp": [
+        "{n} da palmas a tu lado, sin perder el compás."
+      ]
+    }
+  ],
+  "partido_parado": [
+    {
+      "id": "general",
+      "lesion_pocas": 8,
+      "lesion_normales": 20,
+      "lesion_muchas": 45,
+      "lesion_propio_pct": 60,
+      "ambulancia_pct": 35,
+      "baja_min": 6,
+      "baja_max": 20,
+      "seg_silencio": 5,
+      "animo_aplauso": 1,
+      "retraso_lluvia": 25,
+      "parada_lluvia": 25,
+      "retraso_tormenta": 30,
+      "parada_tormenta": 40,
+      "suspende_tormenta": 30,
+      "aplaza_tormenta": 20,
+      "retraso_min": 15,
+      "retraso_max": 45,
+      "parada_min": 10,
+      "parada_max": 30,
+      "animo_bailar": 2,
+      "frases_lesion": [
+        "Minuto {minuto}. {jugador} cae tras un choque y no se levanta. El árbitro para el partido y pide las asistencias con los dos brazos.",
+        "Minuto {minuto}. Una entrada muy fea a {jugador}. Se queda en el suelo, sin moverse, y los compañeros llaman al banquillo."
+      ],
+      "frases_silencio": [
+        "El estadio entero se calla. Solo se oyen las voces de los jugadores y las banderas."
+      ],
+      "frases_asistencias": [
+        "Entran las asistencias corriendo, con la camilla. Le ponen un collarín y le hablan.",
+        "El médico se arrodilla a su lado. Despliegan la camilla."
+      ],
+      "frases_ambulancia": [
+        "Por el fondo entra una ambulancia, despacio y con la sirena baja, hasta el borde del área."
+      ],
+      "frases_sale": [
+        "Se lo llevan en la camilla. Levanta una mano, y las dos aficiones le aplauden en pie.",
+        "Sale del campo con el pulgar en alto. El estadio, puesto en pie, le despide con un aplauso enorme."
+      ],
+      "frases_reanuda": [
+        "El árbitro pita y el partido sigue. Habrá que añadir unos minutos."
+      ],
+      "frases_aplaudir": [
+        "Aplaudes con todos hasta que desaparece por el túnel."
+      ],
+      "frases_callar": [
+        "Te quedas en silencio, de pie, como los demás."
+      ],
+      "frases_parte": [
+        "El club da el parte de {jugador}: lesión seria, pero fuera de peligro. Estará de baja unos {dias} días."
+      ],
+      "frases_vuelve": [
+        "{jugador} vuelve a entrenar con el Atlético. Se le espera en el próximo partido."
+      ],
+      "frases_retraso": [
+        "Llueve a cántaros y hay charcos en las bandas. Por megafonía: el partido empezará {minutos} minutos más tarde.",
+        "El árbitro sale con un balón, lo deja caer y no bota. Hay que esperar {minutos} minutos a que drene el césped."
+      ],
+      "frases_parada": [
+        "Minuto {minuto}. Ya no se ve ni el balón: el árbitro manda a los equipos al vestuario. {minutos} minutos de espera bajo la lluvia."
+      ],
+      "frases_sigue": [
+        "Afloja un poco. Los equipos vuelven al campo, entre aplausos, y el partido sigue."
+      ],
+      "frases_suspende": [
+        "Minuto {minuto}. Un trueno encima del estadio y el árbitro no se lo piensa: partido suspendido. Lo que falta se jugará a puerta cerrada."
+      ],
+      "frases_aplaza": [
+        "Por megafonía: la tormenta no deja jugar y el partido se aplaza. Se jugará esta noche, cuando pase, a puerta cerrada."
+      ],
+      "frases_vale": [
+        "Guarda la entrada: te vale para el siguiente partido en casa al que vayas.",
+        "En la salida te sellan la entrada: vale para el próximo partido en casa al que vengas."
+      ],
+      "frases_visera": [
+        "Te apretujas con los demás bajo la visera. Alguien reparte pipas."
+      ],
+      "frases_bailar": [
+        "Cantas bajo la lluvia con los de la peña, empapad[o|a] hasta los huesos y riéndote."
+      ],
+      "frases_comp": [
+        "{n} se pega a ti para taparse con tu chaqueta."
+      ]
+    }
+  ],
   "ligas": [
     {
       "id": "preferente",
@@ -817,14 +968,8 @@
       "precio": 350,
       "clases": 4,
       "prestigio": 20,
-      "equivale": [
-        "oficios",
-        "transporte"
-      ],
-      "empleos": [
-        "industria",
-        "transporte"
-      ],
+      "equivale": ["oficios", "transporte", "electricidad"],
+      "empleos": ["industria", "transporte", "oido_electricista"],
       "jornada_nombre": "Jornada de ingeniería en el astillero",
       "jornada_paga": 200,
       "asignaturas": [
@@ -1358,8 +1503,8 @@
       "precio": 280,
       "clases": 3,
       "prestigio": 10,
-      "equivale": [],
-      "empleos": [],
+      "equivale": ["locucion"],
+      "empleos": ["oido_locutor"],
       "jornada_nombre": "Jornada de redacción en El Faro",
       "jornada_paga": 160,
       "asignaturas": [
@@ -1476,6 +1621,150 @@
             "{profesor} habla del tiempo: «Las grandes historias no salen en una tarde. Hay que volver al sitio, una y otra vez».",
             "{profesor} explica cómo proteger a las fuentes: «Ni su nombre, ni nada que permita adivinarlo. Ni en el móvil, ni en un papel olvidado».",
             "{profesor} habla del final: «Cuando lo publicáis, ya no es vuestro. Preparaos para defender cada línea»."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grado_veterinaria",
+      "nombre": "Grado en Veterinaria",
+      "facultad": "Facultad de Ciencias de la Salud",
+      "desc": "Curar a quien no puede contar qué le duele: anatomía animal, auscultación, fármacos por peso y cirugía, con prácticas en el refugio y en las granjas.",
+      "abre": "Cuenta como el título de auxiliar de veterinaria. Asciendes a veterinario, puedes abrir tu consulta y curas gratis a tus animales.",
+      "precio": 340,
+      "clases": 4,
+      "prestigio": 20,
+      "equivale": [
+        "aux_veterinaria"
+      ],
+      "empleos": [
+        "oido_veterinario"
+      ],
+      "jornada_nombre": "Jornada de veterinaria en una granja",
+      "jornada_paga": 190,
+      "asignaturas": [
+        "Anatomía animal",
+        "Auscultación y diagnóstico",
+        "Fármacos y dosis",
+        "Cirugía y urgencias"
+      ],
+      "profesores": [
+        "la profesora Arizmendi",
+        "el profesor Cabrales"
+      ],
+      "lecciones": [
+        "{profesor} entra con una gallina debajo del brazo: «Esta es vuestra primera paciente. Ya os digo yo que no va a colaborar».",
+        "{profesor} insiste: «El animal no os va a decir dónde le duele. Os lo dice su cuerpo, y hay que callarse para oírlo».",
+        "{profesor} repasa la norma de la casa: «Primero se calma al animal. Luego se le toca. Quien lo hace al revés se va a casa con una mordedura».",
+        "{profesor} escribe un número en la pizarra: «Un gato de cuatro kilos no es un perro pequeño. Ni la dosis ni el carácter»."
+      ],
+      "preguntas": [
+        {
+          "pregunta": "¿Qué se hace antes de explorar a un animal asustado?",
+          "opciones": [
+            "Calmarlo",
+            "Sujetarlo con toda la fuerza",
+            "Anestesiarlo siempre"
+          ],
+          "correcta": 0
+        },
+        {
+          "pregunta": "Una medicina lleva 2 miligramos por kilo. ¿Cuánto se le da a un perro de 15 kilos?",
+          "opciones": [
+            "30 miligramos",
+            "15 miligramos",
+            "150 miligramos"
+          ],
+          "correcta": 0
+        },
+        {
+          "pregunta": "¿Cuántas cavidades tiene el estómago de una vaca?",
+          "opciones": [
+            "Cuatro",
+            "Una",
+            "Siete"
+          ],
+          "correcta": 0
+        },
+        {
+          "pregunta": "Un caballo se mira la barriga, suda y no se oyen sus tripas. ¿Qué se sospecha?",
+          "opciones": [
+            "Un cólico",
+            "Un resfriado",
+            "Una muela rota"
+          ],
+          "correcta": 0
+        },
+        {
+          "pregunta": "¿Qué animal tiene el corazón más rápido en reposo?",
+          "opciones": [
+            "El gato",
+            "El caballo",
+            "La vaca"
+          ],
+          "correcta": 0
+        },
+        {
+          "pregunta": "¿Qué indica un silbido al respirar?",
+          "opciones": [
+            "Que las vías del aire están estrechas",
+            "Que el animal está contento",
+            "Que tiene hambre"
+          ],
+          "correcta": 0
+        }
+      ],
+      "temas": [
+        {
+          "asignatura": "Anatomía animal",
+          "lecciones": [
+            "{profesor} compara esqueletos: «El caballo camina sobre la uña de un solo dedo. Todo ese peso, sobre cuatro uñas. Por eso un casco enfermo es cosa seria».",
+            "{profesor} dibuja el estómago de una vaca: «Cuatro cavidades. La hierba sube otra vez a la boca y se mastica de nuevo. Si una vaca deja de rumiar, algo va mal».",
+            "{profesor} habla de los gatos: «No tienen clavícula fija. Por eso caben por donde cabe su cabeza, y por eso caen tan bien».",
+            "{profesor} explica el oído del perro: «Oye sonidos que para vosotros no existen. Una clínica ruidosa, para él, es un tormento».",
+            "{profesor} repasa las aves: «Huesos huecos y sacos de aire por todo el cuerpo. Si aprietas el pecho de un pájaro, no puede respirar».",
+            "{profesor} enseña la dentadura de un caballo: «Los dientes le crecen toda la vida. Por el desgaste se calcula la edad, y por el dolor se sabe si come mal».",
+            "{profesor} habla de la piel: «Un perro casi no suda: se enfría jadeando. En un coche al sol no tiene cómo defenderse».",
+            "{profesor} cierra el tema: «Pulso, respiración y temperatura normales cambian en cada especie. Aprendeos la tabla; os salvará más de un susto»."
+          ]
+        },
+        {
+          "asignatura": "Auscultación y diagnóstico",
+          "lecciones": [
+            "{profesor} reparte fonendos: «Cerrad los ojos. Dos golpes, pausa, dos golpes. Eso es un corazón sano. Lo demás se aprende comparando».",
+            "{profesor} pone un latido con un soplido en medio: «Eso es un soplo: una válvula que no cierra bien y deja escapar sangre».",
+            "{profesor} explica los pulmones: «El aire limpio apenas se oye. Si silba, hay estrechez; si burbujea, hay líquido».",
+            "{profesor} habla de la barriga: «Las tripas tienen que sonar. Un silencio largo en la barriga de un caballo es una urgencia».",
+            "{profesor} insiste en el orden: «Siempre igual: corazón, pulmones, barriga, patas y boca. Quien va sin orden se deja algo».",
+            "{profesor} cuenta un caso: «Cojeaba de una pata y el problema estaba en la espalda. Mirad el animal entero, no solo donde se queja».",
+            "{profesor} habla con las familias: «Preguntad desde cuándo, qué ha comido y qué ha cambiado en casa. La mitad del diagnóstico está ahí».",
+            "{profesor} advierte: «Dos males pueden sonar parecido. Si dudáis, volved a escuchar. Repetir no cuesta nada; equivocarse, sí»."
+          ]
+        },
+        {
+          "asignatura": "Fármacos y dosis",
+          "lecciones": [
+            "{profesor} escribe una cuenta: «Miligramos por kilo, por los kilos que pesa. Pesad siempre al animal; a ojo se equivoca todo el mundo».",
+            "{profesor} levanta una pastilla: «Esto os quita el dolor de cabeza a vosotros y puede matar a un gato. No hay medicinas inocentes».",
+            "{profesor} explica las vías: «Por la boca, bajo la piel, en el músculo o en vena. Un animal que vomita no aprovecha una pastilla».",
+            "{profesor} habla del ganado: «Después de un antibiótico, la leche y la carne no se venden hasta que pase el plazo. Apuntadlo».",
+            "{profesor} repasa los ceros: «El error más común es una coma mal puesta: diez veces la dosis. Leed la cuenta en voz alta».",
+            "{profesor} explica las vacunas: «No curan: enseñan al cuerpo a defenderse. Por eso se ponen con el animal sano».",
+            "{profesor} habla de las alergias: «Tras el pinchazo, diez minutos de espera. Si se hincha o respira mal, que os pille a su lado».",
+            "{profesor} pone un ejemplo: «Cinco miligramos por kilo y una oveja de sesenta. Trescientos. Ahora, otra vez, sin calculadora»."
+          ]
+        },
+        {
+          "asignatura": "Cirugía y urgencias",
+          "lecciones": [
+            "{profesor} enseña a lavarse: «Manos, muñecas y codos, y no tocar nada más. La infección entra por donde te has descuidado».",
+            "{profesor} habla de las hemorragias: «Gasa, presión y paciencia. No la levantéis cada diez segundos para mirar».",
+            "{profesor} explica el golpe de calor: «Agua fresca, nunca helada, y a la sombra. Enfriarlo de golpe puede ser peor».",
+            "{profesor} enseña a entablillar: «Se inmoviliza la articulación de arriba y la de abajo. Y el animal, sobre una tabla, sin que apoye».",
+            "{profesor} habla de los envenenamientos: «Traed el envase. No le hagáis vomitar sin preguntar: algunos venenos queman dos veces».",
+            "{profesor} explica la anestesia: «Dormir a un animal es fácil. Lo difícil es despertarlo. Alguien vigila su respiración todo el tiempo».",
+            "{profesor} habla de un parto en el campo: «Si el ternero viene de patas, calma y cuerdas limpias. Se tira cuando la madre empuja, no antes».",
+            "{profesor} baja la voz: «Algún día no podréis hacer nada. Ese día, quedaos con la familia. También es vuestro trabajo»."
           ]
         }
       ]

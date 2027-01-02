@@ -27,7 +27,7 @@ import random
 
 import pygame
 
-from . import aparatos_casa, sistemas, trucos_supervivencia as TS
+from . import aparatos_casa, cocina_raciones, sistemas, trucos_supervivencia as TS
 from . import infancia_pertenencias as IP
 from .ajustes import Ajustes
 from .formato import euros
@@ -409,7 +409,7 @@ class Compra:
     def tipo_tienda(self, l):
         """La clase de tienda que es un lugar (qué pasillos tiene y cómo de cara es), o None si allí no se vende comida para casa."""
         l = PI.origen(self, l)
-        if l is None or l.tipo != "tienda":
+        if l is None or (l.tipo != "tienda" and l.get("como") != "tienda"):      # o una gasolinera construida (constructor.py)
             return None
         tipos_vistos = getattr(getattr(self, "_consulta_catalogo_comercio", None), "tipos", None)
         if tipos_vistos is not None and id(l) in tipos_vistos:
@@ -580,13 +580,15 @@ class Compra:
     def encima(self):
         return self._sanear(self.j.encima)
 
+    def encima_max(self):
+        """Lo que puedes cargar: la opción, tus bolsas y la mochila grande (bolsas_compra.py)."""
+        return self.sis.bolsas_compra.capacidad()
+
     def encima_capacidad(self, cantidad=1):
-        from .trucos_supervivencia import capacidad
-        return capacidad(self, AJ.entero("capacidad_encima"), self._total(self.encima()), cantidad)
+        return TS.capacidad(self, self.encima_max(), self._total(self.encima()), cantidad)
 
     def encima_tope_txt(self):
-        from .trucos_supervivencia import activo
-        return tr("sin límite") if activo(self, "capacidad_ilimitada") else str(self.encima_capacidad())
+        return tr("sin límite") if TS.activo(self, "capacidad_ilimitada") else str(self.encima_capacidad())
 
     def encima_cabe(self, cantidad=1):
         return max(0, self.encima_capacidad(cantidad) - self._total(self.encima()))
@@ -772,6 +774,15 @@ class Compra:
             origen.remove(lote)
         return n
 
+    def llevar_todo(self, casa, lotes):
+        """Pasa a lo que llevas encima todo lo de esos lotes de la cocina, hasta donde quepa: primero, lo que antes caduca.
+        Devuelve (te_llevas, se_queda)."""
+        despensa = self.despensa(casa)
+        llevas = 0
+        for lote in sorted((x for x in lotes if x in despensa), key=lambda x: int(x.get("cad") or 10 ** 9)):
+            llevas += self.pasar_lote(despensa, self.j.encima, lote, lote["n"], self.encima_cabe())
+        return llevas, sum(int(x["n"]) for x in lotes if x in despensa)
+
     def guardar_compra(self, casa):
         """Guarda en la cocina lo que llevas encima: lo fresco a la nevera y lo demás a la despensa, hasta donde quepa.
         Devuelve (guardado, se_queda_encima)."""
@@ -811,10 +822,11 @@ class Compra:
         plato = dict(r)
         return (tr('Lleva {_junta}. {int} minutos, {v}. Salen {_cuantos}, que aguantan {_cuantos2} en la nevera. Cada ración {efecto_txt}. {v2}').format(_junta=(_junta(nombres)), int=(int(_num(r, 'minutos', 20))), v=(FUEGOS.get(r.get('fuego'), FUEGOS['hervir'])[0]), _cuantos=(_cuantos(int(_num(r, 'raciones', 1)), 'ración', 'raciones')), _cuantos2=(_cuantos(int(_num(r, 'caduca', 2)), 'día', 'días')), efecto_txt=(efecto_txt(plato)), v2=(r.get('desc') or ''))).strip()
 
-    def cocinar(self, casa, r, rng=random, mano=None):
+    def cocinar(self, casa, r, rng=random, mano=None, comer=None):
         """Cocina una receta en una casa tuya: gasta los ingredientes, pasa el tiempo, decide cómo sale, te sirve una ración
         y guarda las demás en la nevera. Devuelve la frase con lo que ha pasado, o None si falta algo (y lo dice). Con
-        `mano` (1 de categoría, 0 normal, -1 quemado), cómo sale lo deciden tus pasos (cocina_pasos.py) y no el azar."""
+        `mano` (1 de categoría, 0 normal, -1 quemado), cómo sale lo deciden tus pasos (cocina_pasos.py) y no el azar. `comer`
+        es lo que has elegido: comer o guardarlo todo (cocina_raciones.py); sin decirlo, lo de Opciones."""
         if IP.bloquear(self) or not aparatos_casa.cocina_lista(self, casa, r):
             return None
         j = self.j
@@ -853,6 +865,8 @@ class Compra:
                  "animo": round(_num(r, "animo") + (AJ("animo_especial") if calidad > 0 else -AJ("animo_quemado") if calidad < 0 else 0), 1)}
         if r.get("bebida"):
             plato["bebida"] = True
+        if calidad:
+            plato["calidad"] = calidad                           # cómo ha salido, para quien te lo encargue (encargos_comida.py)
         raciones = max(1, int(_num(r, "raciones", 1)))
         nivel0 = nivel_cocina(self)
         j.cocina_practica = min(100.0, practica + AJ("practica_plato"))
@@ -861,8 +875,9 @@ class Compra:
             j.stats["platos_especiales"] = j.stats.get("platos_especiales", 0) + 1
         partes = [f"{r['nombre']}: {_cuantos(raciones, 'ración', 'raciones')}. " + AJ.frase("frases_especial" if calidad > 0 else "frases_quemado" if calidad < 0 else "frases_normal", rng)]
         # quien vive contigo come de lo que cocinas: una vez al día cuenta para la relación
-        pers = self.conviviente() if casa.id == j.convive_casa else None
-        if pers is not None and self.pareja_en_casa() and raciones > 1:
+        comer = cocina_raciones.se_come(self, comer)
+        pers = cocina_raciones.quien_come(self, casa) if comer else None
+        if pers is not None and raciones > 1:
             raciones -= 1
             partes.append(AJ.frase("frases_pareja", rng, n=pers["nombre"]))
             if j.convive_hoy.get("cocinado") != self.dia and calidad >= 0:
@@ -874,7 +889,9 @@ class Compra:
         # una ración para ti, si te apetece
         temporal = [dict(plato, n=1)]
         info = self.lote_info(temporal[0])
-        if not self._sin_ganas(info, automatico=True):
+        if not comer:
+            partes.append(tr("Lo guardas todo para después."))
+        elif not self._sin_ganas(info, automatico=True):
             comido = self.comer_lote(temporal, temporal[0], servido=True)
             raciones -= 1
             if comido:

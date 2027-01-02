@@ -92,6 +92,16 @@ li { margin-bottom: .3em; }
 <li>Przyciski: Dodaj, Edytuj, Powiel, Usuń, Przesuń w górę, Przesuń w dół, Kopiuj z oryginalnej gry i Kopiuj z innego moda.</li>
 </ul>
 <p>Każda lista i każdy przycisk ma swoją literę dostępu: naciśnij <kbd>Alt</kbd> i literę, którą podaje twój czytnik, żeby do niego przejść.</p>
+<h3>Sekcje jako lista albo drzewo</h3>
+<p>Od wersji 1.8.11 w menu Widok wybierasz, jak wyglądają sekcje. „Sekcje jako lista” to to, co zawsze: wszystkie po kolei. „Sekcje jako drzewo” dzieli je na grupy, które się rozwija i zwija: Mapy, miejsca i podróże; Misje i historia; Ludzie i zdania; Pojazdy; Broń, walka i rany; Bandy i przestępczość; Policja i sprawiedliwość; Praca i zawody; Interesy, domy i pieniądze; Sklepy, jedzenie i ubrania; Wieś, polowanie i morze; Rozrywka, sport i widowiska; Pogoda, święta i zdarzenia; Telefon, dźwięk i dostępność; Treści dla dorosłych oraz Gra online. W każdej są mniejsze grupy, a w nich sekcje.</p>
+<ul>
+<li><kbd>Strzałka w prawo</kbd> rozwija grupę, a <kbd>Strzałka w lewo</kbd> ją zwija albo przechodzi do grupy, w której jesteś. <kbd>Enter</kbd> też rozwija i zwija grupę; na sekcji przenosi do jej elementów.</li>
+<li>Gwiazdka na klawiaturze numerycznej rozwija grupę ze wszystkim, co zawiera. W menu Widok są Otwórz wszystkie grupy i Zwiń wszystkie grupy.</li>
+<li>Przy przechodzeniu przez grupę lista elementów pozostaje z ostatniej sekcji: mówi o tym jej nazwa.</li>
+<li>Edytor pamięta wybrany widok, a w drzewie rozwinięte grupy i sekcję, w której był przy zamykaniu.</li>
+</ul>
+<h3>Szukanie sekcji</h3>
+<p>Przez <kbd>Ctrl F</kbd>, w obu widokach, wpisujesz jedno lub kilka słów z nazwy sekcji albo jej grupy, z polskimi czy hiszpańskimi znakami lub bez. Edytor mówi, ile ich jest i która pierwsza. <kbd>Enter</kbd> do niej przechodzi; <kbd>Strzałka w dół</kbd> przenosi na listę, żeby wybrać inną, a lista mówi też, w której grupie jest każda.</p>
 <h3>Sekcje</h3>
 <ul>
 <li>Miejsca: sklepy, domy, interesy, banki, urzędy pracy, akademie, jadłodajnie i wszystkie inne rodzaje, z położeniem, dźwiękiem i opcjami.</li>
@@ -191,6 +201,15 @@ li { margin-bottom: .3em; }
 <li><kbd>Control G</kbd>: zapis scenariusza nagrań moda, do nagrania zdań z misji.</li>
 <li><kbd>Control Shift V</kbd>: otwórz folder z głosami.</li>
 <li><kbd>Control Shift A</kbd>: dodaj własny dźwięk, żeby użyć go w broni, pojazdach i miejscach.</li>
+<li><kbd>Ctrl L</kbd>: dodać wiele miejsc naraz.</li>
+<li><kbd>Ctrl Shift Z</kbd>: cofnąć ostatnio dodane naraz miejsca.</li>
+</ul>
+<h3>Menu Widok</h3>
+<ul>
+<li>Sekcje jako lista i Sekcje jako drzewo: jak wyglądają sekcje.</li>
+<li><kbd>Ctrl F</kbd>: szukać sekcji.</li>
+<li><kbd>Ctrl Shift E</kbd>: w drzewie, rozwinąć wszystkie grupy.</li>
+<li><kbd>Ctrl Shift W</kbd>: w drzewie, zwinąć wszystkie grupy.</li>
 </ul>
 <h3>Na listach elementów</h3>
 <ul>
@@ -204,6 +223,7 @@ li { margin-bottom: .3em; }
 <li><kbd>Alt</kbd> z literą pola: przejście do tego pola.</li>
 <li><kbd>Control Tab</kbd>: w formularzach z kartami przejście do następnej karty.</li>
 <li><kbd>Enter</kbd>: zatwierdzenie. <kbd>Escape</kbd>: anulowanie bez zapisywania zmian w formularzu.</li>
+<li><kbd>F1</kbd> albo <kbd>Ctrl H</kbd>: objaśnienie pola, w którym jesteś.</li>
 </ul>
 
 <h2>4. Tworzenie elementu</h2>
@@ -225,6 +245,23 @@ li { margin-bottom: .3em; }
 <p>To, co potrzebne do działania, dołącza się samo: z misją przychodzą jej miejsce, pojazdy, postacie i misje, które ją poprzedzają. W „Jeśli coś już jest w twoim modzie” wybierasz, czy zostawić swoje, zastąpić je, czy skopiować pod inną nazwą; przy innej nazwie zmienia się też wszystko, co kopiujesz i co na to wskazuje.</p>
 <p>Po naciśnięciu Pokaż, co zostanie skopiowane otwiera się pełna lista. Odznacz to, czego nie chcesz, i przeczytaj uwagi: które dźwięki i głosy zostaną skopiowane, a czego brakuje i trzeba będzie dodać samodzielnie. Klawiszem <kbd>Escape</kbd> wracasz do wyboru bez utraty zaznaczeń. Po naciśnięciu Skopiuj do mojego moda wszystko trafia do twojego moda, ale na dysk zapisuje się dopiero, gdy użyjesz Zapisz; wtedy kopiowane są też dźwięki i głosy. Jeśli efekt ci nie odpowiada, zamknij mod bez zapisywania.</p>
 <p>Edytor zapisuje w danych twojego moda, w polu Autorzy i źródła, czyje jest to, co zostało skopiowane. Nie usuwaj tego: czyta się to w karcie moda. Jeśli tamten mod nie podaje licencji, przed opublikowaniem swojego poproś jego autora o zgodę.</p>
+<h3>Dodawanie wielu miejsc naraz</h3>
+<p>Od wersji 1.8.11 w menu Mod, Dodaj wiele miejsc naraz, albo <kbd>Ctrl L</kbd>, możesz stworzyć całe miasto sklepów i domów, wpisując listę. Przycisk Dodaj, do tworzenia po jednym, działa tak samo. Wybierz miejscowość i wpisz albo wklej po jednym miejscu w każdym wierszu: nazwa, typ i położenie, rozdzielone średnikami. Działają też tabulator, pionowa kreska i przecinek. Na przykład:</p>
+<ul>
+<li><code>Panadería La Espiga; tienda; El Centro</code></li>
+<li><code>Hostal del Puerto; hotel; 2,1; Un hostal pequeño con vistas.; precio_noche=45</code></li>
+<li><code>Casa del Faro; casa; ; precio=90000; garaje=1</code></li>
+</ul>
+<ul>
+<li>Typ wpisuje się przez identyfikator albo nazwę, ze znakami diakrytycznymi lub bez.</li>
+<li>Położeniem może być dzielnica; kwartał, jak 2,1, czyli aleja i ulica liczone od zera; inne miejsce, żeby było blisko niego, albo inna miejscowość. Żeby podać jedno i drugie: miejscowość, dwukropek i dzielnica. Jeśli zostawisz puste, trafia tam, gdzie jest wolne.</li>
+<li>Pozycję znajduje edytor: wolną fasadę, nie wchodząc na żadne miejsce z gry, z twojego moda ani z samej listy. Jeśli chcesz ją podać samodzielnie, wpisz kwartał, <code>lado=S</code> i <code>pos=36</code>.</li>
+<li>Po położeniu może iść opis, dosłownie, oraz dowolne inne pole formularza zapisane jako pole=wartość.</li>
+<li>Puste wiersze i te zaczynające się od krzyżyka się nie liczą.</li>
+</ul>
+<p>Przycisk Importuj z pliku wczytuje listę z pliku tekstowego albo z arkusza zapisanego jako csv. Jeśli pierwszy wiersz to nazwy kolumn (nombre, tipo, barrio, localidad, descripción, precio...), mogą być w dowolnej kolejności. Przycisk Jak to się pisze daje przykłady, dzielnice wybranej miejscowości, wszystkie typy miejsc i wszystkie pola. Na każdej liście mieści się 500 miejsc.</p>
+<p>Po naciśnięciu Zobacz, co zostanie utworzone, nic jeszcze nie powstaje: otwiera się podgląd. Najpierw mówi o wierszach z błędami, z numerem i opisem problemu; potem o ostrzeżeniach, jak dom bez ceny, a na końcu o miejscach, z położeniem znalezionym dla każdego. Możesz stworzyć tylko te poprawne albo wrócić do listy, z kursorem w pierwszym błędnym wierszu.</p>
+<p>Jeśli zmienisz zdanie, <kbd>Ctrl Shift Z</kbd> usuwa wszystkie miejsca z ostatniej listy, a ponownie z poprzedniej, dopóki nie zamkniesz moda. Najpierw mówi, które to, które były potem zmieniane i z których korzysta inna część moda, na przykład misja.</p>
 
 <h3>Tworzenie własnego pojazdu</h3>
 <p>Nowy pojazd to kolejny element: nie trzeba niczego programować. W sekcji Pojazdy naciśnij Dodaj albo przenieś podobny przyciskiem Kopiuj z oryginalnej gry i zmień mu identyfikator. Wypełnij nazwę, prędkość maksymalną, przyspieszenie, hamowanie i wytrzymałość; wybierz dźwięk silnika i jego wysokość, która przy większej liczbie brzmi wyżej; a jeśli chcesz, klakson, syrenę, litry baku i pracę, którą można nim wykonywać. Zaznacz, czy to łódź, czy lata. Żeby pojawił się w grze: dodaj go do pojazdów dzielnicy, żeby tam jeździł i parkował, ustaw mu cenę, żeby sprzedawały go salony albo sklepy żeglarskie, albo użyj go w kroku misji. Bez ceny nie da się go nigdzie kupić, a sprawdzenie moda (<kbd>F5</kbd>) o tym ostrzega. Z ceną jest sprzedawany we wszystkich salonach, które nie ograniczają swoich modeli; żeby sprzedawał go tylko jeden, zaznacz go w Modelach na sprzedaż tego salonu.</p>
@@ -793,6 +830,16 @@ li { margin-bottom: .3em; }
 <li>Miejscowość ma pole Rok z innej epoki (od wersji 1.8.3). Puste oznacza, że miejscowość jest współczesna. Z rokiem, na przykład 1929, należy do innych czasów: nie ma jej na mapie okolicy, nie da się do niej dolecieć i wchodzi się do niej tylko jej wyjazdami, zwykle wyjazdem pieszym. Ustaw jej też, żeby nie dodawać brakującego transportu publicznego, i daj jej własny tramwaj, tak jak robi New Calder.</li>
 </ul>
 <p>Jeśli utworzysz nową miejscowość i nic nie ustawisz, działa tak samo: gra dodaje to, czego brakuje. Jeśli przystanki ustawisz sam, nie dodaje żadnego więcej. Przycisk Sprawdź ostrzega, jeśli skrzyżowanie torów nie istnieje, jeśli dwa przystanki mają tę samą kolejność albo jeśli przystanek jest dalej niż sześćdziesiąt metrów od torów.</p>
+<h3>Miejscowości do odkrycia i z którymi łączy się każda</h3>
+<p>Od wersji 1.8.11 formularz miejscowości ma kartę Odkrywanie i podróże. Jeśli nic nie ruszysz, wszystko jest jak zawsze: miejscowość widać od początku i jedzie się do niej z każdej innej tym, co mają obie.</p>
+<ul>
+<li>Ukryta do ukończenia tej misji: do tego czasu miejscowości nie ma w autobusach, pociągach, na lotniskach, nabrzeżach, mapie, w GPS ani na listach i nie są proponowane zaczynające się w niej misje. Po misji słychać, że została odkryta i jak się tam jedzie.</li>
+<li>Co słychać przy odkryciu: twoje własne zdanie. Bez niego mówi się nazwę.</li>
+<li>Z którymi miejscowościami się łączy: ze wszystkimi; tylko z tymi z tego moda i z listy; albo tylko z tymi z listy.</li>
+<li>Lista połączeń ze środkami transportu: każda miejscowość i jak się podróżuje: drogą, pieszo, autobusem, pociągiem, samolotem, śmigłowcem albo łodzią. Bez zaznaczenia żadnego działają wszystkie. Połączenie muszą dopuszczać obie miejscowości i musi być którędy: podróż autobusem wymaga na przykład dworca w obu.</li>
+</ul>
+<p><kbd>F5</kbd> ostrzega o miejscowościach, do których nigdy nie da się dotrzeć, mówiąc dlaczego, o połączeniach bez drogi i o misji, której nie da się ukończyć bez wejścia do miejscowości, którą ukrywa.</p>
+<p>Nikt nie zostaje uwięziony. Kto już był w jakiejś miejscowości albo skończył misję, ma ją odkrytą; a jeśli z miejsca, w którym jesteś, nie da się wrócić tam, skąd się zaczęło, gra otwiera wszystkie podróże, dopóki tam jesteś. Każdy gracz może też zobaczyć je wszystkie i otworzyć wszystkie połączenia w Opcje, Zapisane gry. Na serwerze online nie ukrywa się żadnej miejscowości i nie odcina żadnego połączenia. Zdania gry są w sekcji Miejscowości do odkrycia: zdania.</p>
 <h3>Prowadzenie pociągu i tramwaju</h3>
 <p>Miejscowość z moda, która ma stację kolejową albo tramwaj, ma swoje linie, nawet jeśli mod ich nie zapisuje. Żeby je zmienić albo dodać inne, są cztery sekcje:</p>
 <ul>

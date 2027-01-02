@@ -1,7 +1,7 @@
 {
  "idioma-en": {
-  "version": 21,
-  "huella": "a89f33e88788052d83c1afe8dad829a89d7ec4c8d43ba8ab43a0cdd6ac8f7676",
+  "version": 22,
+  "huella": "de45fbbff14f3bfc9eb27c1a1ad78040f4bad8e2fad3141ae3ef010f3fe9f9ae",
   "archivos": [
    "data/idiomas/en/mando_teclas.json",
    "data/idiomas/en/palabras.json",
@@ -14,6 +14,21 @@
    "data/docs/teclas_en.html"
   ],
   "novedades": [
+   {
+    "version": 22,
+    "juego": "1.8.10",
+    "texto": "Textos nuevos y corregidos, al día con la versión 1.8.10 del juego, y sus guías puestas al día.",
+    "textos": {
+     "es": "Textos nuevos y corregidos, al día con la versión 1.8.10 del juego, y sus guías puestas al día.",
+     "de": "Neue und verbesserte Texte, auf dem Stand von Version 1.8.10 des Spiels, und aktualisierte Anleitungen.",
+     "en": "New and corrected texts, up to date with version 1.8.10 of the game, and its guides brought up to date.",
+     "pl": "Nowe i poprawione teksty, zgodne z wersją gry 1.8.10, oraz zaktualizowane poradniki.",
+     "pt": "Textos novos e corrigidos, em dia com a versão 1.8.10 do jogo, e os seus guias atualizados.",
+     "ru": "Новые и исправленные тексты под версию игры 1.8.10 и обновлённые справки.",
+     "vi": "Văn bản mới và đã sửa, cập nhật theo phiên bản 1.8.10 của trò chơi, cùng các tài liệu hướng dẫn được cập nhật.",
+     "zh": "新增及修订文本，已同步至游戏1.8.10版本，附带最新指南。"
+    }
+   },
    {
     "version": 21,
     "juego": "1.8.9",
@@ -7682,8 +7697,8 @@
   ]
  },
  "docs-es": {
-  "version": 19,
-  "huella": "1ca2ecb6e324c30d993ac6ca5ed2cb5a75fa7d23cff610e9ec9282b0f77e8a07",
+  "version": 20,
+  "huella": "2206fd27c3c18a053660b17ef877bf09e218c55f044f59310d4776d80bcb5a71",
   "archivos": [
    "data/docs/cambiar_sonidos_es.html",
    "data/docs/editor_mods_es.html",
@@ -7693,6 +7708,21 @@
    "data/docs/teclas_es.html"
   ],
   "novedades": [
+   {
+    "version": 20,
+    "juego": "1.8.10",
+    "texto": "El manual y las guías, puestos al día con la versión 1.8.10 del juego.",
+    "textos": {
+     "es": "El manual y las guías, puestos al día con la versión 1.8.10 del juego.",
+     "de": "Das Handbuch und die Anleitungen, auf dem Stand von Version 1.8.10 des Spiels.",
+     "en": "The manual and the guides, brought up to date with version 1.8.10 of the game.",
+     "pl": "Instrukcja i poradniki zaktualizowane do wersji gry 1.8.10.",
+     "pt": "O manual e os guias, atualizados com a versão 1.8.10 do jogo.",
+     "ru": "Руководство и справки, обновлённые под версию игры 1.8.10.",
+     "vi": "Hướng dẫn sử dụng và các tài liệu hướng dẫn, cập nhật theo phiên bản 1.8.10 của trò chơi.",
+     "zh": "手册与指南已更新至游戏1.8.10版本。"
+    }
+   },
    {
     "version": 19,
     "juego": "1.8.9",
@@ -7860,8 +7890,8 @@
   ]
  },
  "sonidos-alternativo": {
-  "version": 17,
-  "huella": "dadc868a47d591f92c8d414549ad6fcd06c6c3a7f5a31d37da6b2b244470df40",
+  "version": 18,
+  "huella": "cbab950153c46608befcfacab01b30031523188c7fbcec17e464efaf91606e2e",
   "archivos": [
    "data/sonidos/alternativo/CREDITOS.txt",
    "data/sonidos/alternativo/a_tiro_entra.flac",
@@ -8043,6 +8073,7 @@
    "data/sonidos/alternativo/casa_pareja_enfado.flac",
    "data/sonidos/alternativo/casco_lijado.flac",
    "data/sonidos/alternativo/casco_moto.flac",
+   "data/sonidos/alternativo/casco_rebota.flac",
    "data/sonidos/alternativo/casquillos.flac",
    "data/sonidos/alternativo/caza_batida.flac",
    "data/sonidos/alternativo/caza_caracola.flac",
@@ -8115,6 +8146,7 @@
    "data/sonidos/alternativo/conspiracion_pista.flac",
    "data/sonidos/alternativo/control_policia.flac",
    "data/sonidos/alternativo/corcho_descorche.flac",
+   "data/sonidos/alternativo/cripta_gas.flac",
    "data/sonidos/alternativo/cripta_losa.flac",
    "data/sonidos/alternativo/cripta_losa_cae.flac",
    "data/sonidos/alternativo/cristal.flac",
@@ -8258,7 +8290,10 @@
    "data/sonidos/alternativo/ganso.flac",
    "data/sonidos/alternativo/ganzua.flac",
    "data/sonidos/alternativo/gastos_casa.flac",
+   "data/sonidos/alternativo/gato_bufa.flac",
    "data/sonidos/alternativo/gato_hidraulico.flac",
+   "data/sonidos/alternativo/gato_juega.flac",
+   "data/sonidos/alternativo/gato_ronronea.flac",
    "data/sonidos/alternativo/gaviota.flac",
    "data/sonidos/alternativo/go_abandonado.flac",
    "data/sonidos/alternativo/go_abuela.flac",
@@ -8313,6 +8348,7 @@
    "data/sonidos/alternativo/higrometro.flac",
    "data/sonidos/alternativo/hilar_rueca.flac",
    "data/sonidos/alternativo/hipodromo_salida.flac",
+   "data/sonidos/alternativo/historia_paso.flac",
    "data/sonidos/alternativo/hojas_rama.flac",
    "data/sonidos/alternativo/hormigonera.flac",
    "data/sonidos/alternativo/hospital_despertar.flac",
@@ -8593,6 +8629,8 @@
    "data/sonidos/alternativo/prot_cierre.flac",
    "data/sonidos/alternativo/prot_queja.flac",
    "data/sonidos/alternativo/prot_revuelta.flac",
+   "data/sonidos/alternativo/proteccion_poner.flac",
+   "data/sonidos/alternativo/proteccion_rota.flac",
    "data/sonidos/alternativo/proyector_cine.flac",
    "data/sonidos/alternativo/publico_sala.flac",
    "data/sonidos/alternativo/puente_agua.flac",
@@ -8834,6 +8872,21 @@
   ],
   "novedades": [
    {
+    "version": 18,
+    "juego": "1.8.10",
+    "texto": "Sonidos nuevos o cambiados, al día con la versión 1.8.10 del juego.",
+    "textos": {
+     "es": "Sonidos nuevos o cambiados, al día con la versión 1.8.10 del juego.",
+     "de": "Neue oder geänderte Geräusche, auf dem Stand von Version 1.8.10 des Spiels.",
+     "en": "New or changed sounds, up to date with version 1.8.10 of the game.",
+     "pl": "Nowe albo zmienione dźwięki, zgodne z wersją gry 1.8.10.",
+     "pt": "Sons novos ou alterados, em dia com a versão 1.8.10 do jogo.",
+     "ru": "Новые или изменённые звуки под версию игры 1.8.10.",
+     "vi": "Âm thanh mới hoặc đã thay đổi, cập nhật theo phiên bản 1.8.10 của trò chơi.",
+     "zh": "新增或调整的音效，已与游戏1.8.10版本同步。"
+    }
+   },
+   {
     "version": 17,
     "juego": "1.8.9",
     "texto": "Sonidos nuevos o cambiados, al día con la versión 1.8.9 del juego.",
@@ -8987,8 +9040,8 @@
   ]
  },
  "sonidos-envolvente": {
-  "version": 17,
-  "huella": "828ecab4f2993af850e9f5a55d6dc76b5cc8df5b999d016d5c2dea2805e3266c",
+  "version": 18,
+  "huella": "bd19151aad6bd9d2e8c4b4d804f9cab2501943e616019ed96dbbdd30061dd5e5",
   "archivos": [
    "data/sonidos/envolvente/CREDITOS.txt",
    "data/sonidos/envolvente/a_tiro_entra.flac",
@@ -9170,6 +9223,7 @@
    "data/sonidos/envolvente/casa_pareja_enfado.flac",
    "data/sonidos/envolvente/casco_lijado.flac",
    "data/sonidos/envolvente/casco_moto.flac",
+   "data/sonidos/envolvente/casco_rebota.flac",
    "data/sonidos/envolvente/casquillos.flac",
    "data/sonidos/envolvente/caza_batida.flac",
    "data/sonidos/envolvente/caza_caracola.flac",
@@ -9242,6 +9296,7 @@
    "data/sonidos/envolvente/conspiracion_pista.flac",
    "data/sonidos/envolvente/control_policia.flac",
    "data/sonidos/envolvente/corcho_descorche.flac",
+   "data/sonidos/envolvente/cripta_gas.flac",
    "data/sonidos/envolvente/cripta_losa.flac",
    "data/sonidos/envolvente/cripta_losa_cae.flac",
    "data/sonidos/envolvente/cristal.flac",
@@ -9385,7 +9440,10 @@
    "data/sonidos/envolvente/ganso.flac",
    "data/sonidos/envolvente/ganzua.flac",
    "data/sonidos/envolvente/gastos_casa.flac",
+   "data/sonidos/envolvente/gato_bufa.flac",
    "data/sonidos/envolvente/gato_hidraulico.flac",
+   "data/sonidos/envolvente/gato_juega.flac",
+   "data/sonidos/envolvente/gato_ronronea.flac",
    "data/sonidos/envolvente/gaviota.flac",
    "data/sonidos/envolvente/go_abandonado.flac",
    "data/sonidos/envolvente/go_abuela.flac",
@@ -9440,6 +9498,7 @@
    "data/sonidos/envolvente/higrometro.flac",
    "data/sonidos/envolvente/hilar_rueca.flac",
    "data/sonidos/envolvente/hipodromo_salida.flac",
+   "data/sonidos/envolvente/historia_paso.flac",
    "data/sonidos/envolvente/hojas_rama.flac",
    "data/sonidos/envolvente/hormigonera.flac",
    "data/sonidos/envolvente/hospital_despertar.flac",
@@ -9720,6 +9779,8 @@
    "data/sonidos/envolvente/prot_cierre.flac",
    "data/sonidos/envolvente/prot_queja.flac",
    "data/sonidos/envolvente/prot_revuelta.flac",
+   "data/sonidos/envolvente/proteccion_poner.flac",
+   "data/sonidos/envolvente/proteccion_rota.flac",
    "data/sonidos/envolvente/proyector_cine.flac",
    "data/sonidos/envolvente/publico_sala.flac",
    "data/sonidos/envolvente/puente_agua.flac",
@@ -9961,6 +10022,21 @@
   ],
   "novedades": [
    {
+    "version": 18,
+    "juego": "1.8.10",
+    "texto": "Sonidos nuevos o cambiados, al día con la versión 1.8.10 del juego.",
+    "textos": {
+     "es": "Sonidos nuevos o cambiados, al día con la versión 1.8.10 del juego.",
+     "de": "Neue oder geänderte Geräusche, auf dem Stand von Version 1.8.10 des Spiels.",
+     "en": "New or changed sounds, up to date with version 1.8.10 of the game.",
+     "pl": "Nowe albo zmienione dźwięki, zgodne z wersją gry 1.8.10.",
+     "pt": "Sons novos ou alterados, em dia com a versão 1.8.10 do jogo.",
+     "ru": "Новые или изменённые звуки под версию игры 1.8.10.",
+     "vi": "Âm thanh mới hoặc đã thay đổi, cập nhật theo phiên bản 1.8.10 của trò chơi.",
+     "zh": "新增或调整的音效，已与游戏1.8.10版本同步。"
+    }
+   },
+   {
     "version": 17,
     "juego": "1.8.9",
     "texto": "Sonidos nuevos o cambiados, al día con la versión 1.8.9 del juego.",
@@ -10114,8 +10190,8 @@
   ]
  },
  "sonidos-realista": {
-  "version": 17,
-  "huella": "83046f4c16899f6f168cba24b9d49cacf064f2f571b3049ebfc345c36742aa99",
+  "version": 18,
+  "huella": "bfa09c38ae45470c7a7ebd700b093878d6af4098cfaa964ff2ec2edbe38312df",
   "archivos": [
    "data/sonidos/realista/CREDITOS.txt",
    "data/sonidos/realista/a_tiro_entra.flac",
@@ -10297,6 +10373,7 @@
    "data/sonidos/realista/casa_pareja_enfado.flac",
    "data/sonidos/realista/casco_lijado.flac",
    "data/sonidos/realista/casco_moto.flac",
+   "data/sonidos/realista/casco_rebota.flac",
    "data/sonidos/realista/casquillos.flac",
    "data/sonidos/realista/caza_batida.flac",
    "data/sonidos/realista/caza_caracola.flac",
@@ -10369,6 +10446,7 @@
    "data/sonidos/realista/conspiracion_pista.flac",
    "data/sonidos/realista/control_policia.flac",
    "data/sonidos/realista/corcho_descorche.flac",
+   "data/sonidos/realista/cripta_gas.flac",
    "data/sonidos/realista/cripta_losa.flac",
    "data/sonidos/realista/cripta_losa_cae.flac",
    "data/sonidos/realista/cristal.flac",
@@ -10512,7 +10590,10 @@
    "data/sonidos/realista/ganso.flac",
    "data/sonidos/realista/ganzua.flac",
    "data/sonidos/realista/gastos_casa.flac",
+   "data/sonidos/realista/gato_bufa.flac",
    "data/sonidos/realista/gato_hidraulico.flac",
+   "data/sonidos/realista/gato_juega.flac",
+   "data/sonidos/realista/gato_ronronea.flac",
    "data/sonidos/realista/gaviota.flac",
    "data/sonidos/realista/go_abandonado.flac",
    "data/sonidos/realista/go_abuela.flac",
@@ -10567,6 +10648,7 @@
    "data/sonidos/realista/higrometro.flac",
    "data/sonidos/realista/hilar_rueca.flac",
    "data/sonidos/realista/hipodromo_salida.flac",
+   "data/sonidos/realista/historia_paso.flac",
    "data/sonidos/realista/hojas_rama.flac",
    "data/sonidos/realista/hormigonera.flac",
    "data/sonidos/realista/hospital_despertar.flac",
@@ -10847,6 +10929,8 @@
    "data/sonidos/realista/prot_cierre.flac",
    "data/sonidos/realista/prot_queja.flac",
    "data/sonidos/realista/prot_revuelta.flac",
+   "data/sonidos/realista/proteccion_poner.flac",
+   "data/sonidos/realista/proteccion_rota.flac",
    "data/sonidos/realista/proyector_cine.flac",
    "data/sonidos/realista/publico_sala.flac",
    "data/sonidos/realista/puente_agua.flac",
@@ -11088,6 +11172,21 @@
   ],
   "novedades": [
    {
+    "version": 18,
+    "juego": "1.8.10",
+    "texto": "Sonidos nuevos o cambiados, al día con la versión 1.8.10 del juego.",
+    "textos": {
+     "es": "Sonidos nuevos o cambiados, al día con la versión 1.8.10 del juego.",
+     "de": "Neue oder geänderte Geräusche, auf dem Stand von Version 1.8.10 des Spiels.",
+     "en": "New or changed sounds, up to date with version 1.8.10 of the game.",
+     "pl": "Nowe albo zmienione dźwięki, zgodne z wersją gry 1.8.10.",
+     "pt": "Sons novos ou alterados, em dia com a versão 1.8.10 do jogo.",
+     "ru": "Новые или изменённые звуки под версию игры 1.8.10.",
+     "vi": "Âm thanh mới hoặc đã thay đổi, cập nhật theo phiên bản 1.8.10 của trò chơi.",
+     "zh": "新增或调整的音效，已与游戏1.8.10版本同步。"
+    }
+   },
+   {
     "version": 17,
     "juego": "1.8.9",
     "texto": "Sonidos nuevos o cambiados, al día con la versión 1.8.9 del juego.",
@@ -11241,8 +11340,8 @@
   ]
  },
  "sonidos-retro": {
-  "version": 17,
-  "huella": "8836f4ba159f08004cf41620f7d3dc907bccef4ecdd3885bcee5bb207cbaf54c",
+  "version": 18,
+  "huella": "03f558fbab80bf0450b5adf6300a83fec2889406cdb997cdc37c1cdc85e36a25",
   "archivos": [
    "data/sonidos/retro/CREDITOS.txt",
    "data/sonidos/retro/a_tiro_entra.flac",
@@ -11424,6 +11523,7 @@
    "data/sonidos/retro/casa_pareja_enfado.flac",
    "data/sonidos/retro/casco_lijado.flac",
    "data/sonidos/retro/casco_moto.flac",
+   "data/sonidos/retro/casco_rebota.flac",
    "data/sonidos/retro/casquillos.flac",
    "data/sonidos/retro/caza_batida.flac",
    "data/sonidos/retro/caza_caracola.flac",
@@ -11496,6 +11596,7 @@
    "data/sonidos/retro/conspiracion_pista.flac",
    "data/sonidos/retro/control_policia.flac",
    "data/sonidos/retro/corcho_descorche.flac",
+   "data/sonidos/retro/cripta_gas.flac",
    "data/sonidos/retro/cripta_losa.flac",
    "data/sonidos/retro/cripta_losa_cae.flac",
    "data/sonidos/retro/cristal.flac",
@@ -11639,7 +11740,10 @@
    "data/sonidos/retro/ganso.flac",
    "data/sonidos/retro/ganzua.flac",
    "data/sonidos/retro/gastos_casa.flac",
+   "data/sonidos/retro/gato_bufa.flac",
    "data/sonidos/retro/gato_hidraulico.flac",
+   "data/sonidos/retro/gato_juega.flac",
+   "data/sonidos/retro/gato_ronronea.flac",
    "data/sonidos/retro/gaviota.flac",
    "data/sonidos/retro/go_abandonado.flac",
    "data/sonidos/retro/go_abuela.flac",
@@ -11694,6 +11798,7 @@
    "data/sonidos/retro/higrometro.flac",
    "data/sonidos/retro/hilar_rueca.flac",
    "data/sonidos/retro/hipodromo_salida.flac",
+   "data/sonidos/retro/historia_paso.flac",
    "data/sonidos/retro/hojas_rama.flac",
    "data/sonidos/retro/hormigonera.flac",
    "data/sonidos/retro/hospital_despertar.flac",
@@ -11974,6 +12079,8 @@
    "data/sonidos/retro/prot_cierre.flac",
    "data/sonidos/retro/prot_queja.flac",
    "data/sonidos/retro/prot_revuelta.flac",
+   "data/sonidos/retro/proteccion_poner.flac",
+   "data/sonidos/retro/proteccion_rota.flac",
    "data/sonidos/retro/proyector_cine.flac",
    "data/sonidos/retro/publico_sala.flac",
    "data/sonidos/retro/puente_agua.flac",
@@ -12215,6 +12322,21 @@
   ],
   "novedades": [
    {
+    "version": 18,
+    "juego": "1.8.10",
+    "texto": "Sonidos nuevos o cambiados, al día con la versión 1.8.10 del juego.",
+    "textos": {
+     "es": "Sonidos nuevos o cambiados, al día con la versión 1.8.10 del juego.",
+     "de": "Neue oder geänderte Geräusche, auf dem Stand von Version 1.8.10 des Spiels.",
+     "en": "New or changed sounds, up to date with version 1.8.10 of the game.",
+     "pl": "Nowe albo zmienione dźwięki, zgodne z wersją gry 1.8.10.",
+     "pt": "Sons novos ou alterados, em dia com a versão 1.8.10 do jogo.",
+     "ru": "Новые или изменённые звуки под версию игры 1.8.10.",
+     "vi": "Âm thanh mới hoặc đã thay đổi, cập nhật theo phiên bản 1.8.10 của trò chơi.",
+     "zh": "新增或调整的音效，已与游戏1.8.10版本同步。"
+    }
+   },
+   {
     "version": 17,
     "juego": "1.8.9",
     "texto": "Sonidos nuevos o cambiados, al día con la versión 1.8.9 del juego.",
@@ -12368,12 +12490,27 @@
   ]
  },
  "mod-bahia_del_ocaso": {
-  "version": 17,
-  "huella": "e2afd3337969432e06d831f7a45b272576496843b7c3a0d1f31a6ceb9fd973d4",
+  "version": 18,
+  "huella": "2453a503134128207e9d5792586edb48b15b706def2e54df4b67e770e5c901fa",
   "archivos": [
    "data/mods/bahia_del_ocaso.pbm"
   ],
   "novedades": [
+   {
+    "version": 18,
+    "juego": "1.8.10",
+    "texto": "Cambios en el mod, al día con la versión 1.8.10 del juego.",
+    "textos": {
+     "es": "Cambios en el mod, al día con la versión 1.8.10 del juego.",
+     "de": "Änderungen am Mod, auf dem Stand von Version 1.8.10 des Spiels.",
+     "en": "Changes to the mod, up to date with version 1.8.10 of the game.",
+     "pl": "Zmiany w modzie, zgodne z wersją gry 1.8.10.",
+     "pt": "Mudanças no mod, em dia com a versão 1.8.10 do jogo.",
+     "ru": "Изменения в моде под версию игры 1.8.10.",
+     "vi": "Thay đổi trong bản mod, cập nhật theo phiên bản 1.8.10 của trò chơi.",
+     "zh": "模组更新日志，与游戏1.8.10版本同步。"
+    }
+   },
    {
     "version": 17,
     "juego": "1.8.9",
@@ -12528,12 +12665,27 @@
   ]
  },
  "mod-costa_dorada": {
-  "version": 17,
-  "huella": "ecbad0c4ef1ceca1405a40dc94ccc659982f4bccfc5dab79ee27cd198fc3b3b5",
+  "version": 18,
+  "huella": "fe6328eff7cfd4af2ca2b33a48c746c5058c5cddb0d297f138a1aafcfcb3a4a3",
   "archivos": [
    "data/mods/costa_dorada.pbm"
   ],
   "novedades": [
+   {
+    "version": 18,
+    "juego": "1.8.10",
+    "texto": "Cambios en el mod, al día con la versión 1.8.10 del juego.",
+    "textos": {
+     "es": "Cambios en el mod, al día con la versión 1.8.10 del juego.",
+     "de": "Änderungen am Mod, auf dem Stand von Version 1.8.10 des Spiels.",
+     "en": "Changes to the mod, up to date with version 1.8.10 of the game.",
+     "pl": "Zmiany w modzie, zgodne z wersją gry 1.8.10.",
+     "pt": "Mudanças no mod, em dia com a versão 1.8.10 do jogo.",
+     "ru": "Изменения в моде под версию игры 1.8.10.",
+     "vi": "Thay đổi trong bản mod, cập nhật theo phiên bản 1.8.10 của trò chơi.",
+     "zh": "模组更新日志，与游戏1.8.10版本同步。"
+    }
+   },
    {
     "version": 17,
     "juego": "1.8.9",
@@ -12688,12 +12840,27 @@
   ]
  },
  "mod-isla_de_los_vientos": {
-  "version": 17,
-  "huella": "a9b9c6788ea42bc0d05ba0c71d40061d58f046835d2e39cf5042bf899cd5fb61",
+  "version": 18,
+  "huella": "0d8d05d34d4ad107786c1e1bc38e78c325e0abab012be391c08a2ef5a022da25",
   "archivos": [
    "data/mods/isla_de_los_vientos.pbm"
   ],
   "novedades": [
+   {
+    "version": 18,
+    "juego": "1.8.10",
+    "texto": "Cambios en el mod, al día con la versión 1.8.10 del juego.",
+    "textos": {
+     "es": "Cambios en el mod, al día con la versión 1.8.10 del juego.",
+     "de": "Änderungen am Mod, auf dem Stand von Version 1.8.10 des Spiels.",
+     "en": "Changes to the mod, up to date with version 1.8.10 of the game.",
+     "pl": "Zmiany w modzie, zgodne z wersją gry 1.8.10.",
+     "pt": "Mudanças no mod, em dia com a versão 1.8.10 do jogo.",
+     "ru": "Изменения в моде под версию игры 1.8.10.",
+     "vi": "Thay đổi trong bản mod, cập nhật theo phiên bản 1.8.10 của trò chơi.",
+     "zh": "模组更新日志，与游戏1.8.10版本同步。"
+    }
+   },
    {
     "version": 17,
     "juego": "1.8.9",
@@ -12848,12 +13015,27 @@
   ]
  },
  "mod-motor_y_asfalto": {
-  "version": 17,
-  "huella": "90952e65aa3a1d1cf9829e1340be44094fcd0b4b458903383e3c656073a8c133",
+  "version": 18,
+  "huella": "1bc6d129d50199e68e550290008e661cbc0ed7cfcec5a05b65792cb0a77ec827",
   "archivos": [
    "data/mods/motor_y_asfalto.pbm"
   ],
   "novedades": [
+   {
+    "version": 18,
+    "juego": "1.8.10",
+    "texto": "Cambios en el mod, al día con la versión 1.8.10 del juego.",
+    "textos": {
+     "es": "Cambios en el mod, al día con la versión 1.8.10 del juego.",
+     "de": "Änderungen am Mod, auf dem Stand von Version 1.8.10 des Spiels.",
+     "en": "Changes to the mod, up to date with version 1.8.10 of the game.",
+     "pl": "Zmiany w modzie, zgodne z wersją gry 1.8.10.",
+     "pt": "Mudanças no mod, em dia com a versão 1.8.10 do jogo.",
+     "ru": "Изменения в моде под версию игры 1.8.10.",
+     "vi": "Thay đổi trong bản mod, cập nhật theo phiên bản 1.8.10 của trò chơi.",
+     "zh": "模组更新日志，与游戏1.8.10版本同步。"
+    }
+   },
    {
     "version": 17,
     "juego": "1.8.9",
@@ -13008,12 +13190,27 @@
   ]
  },
  "mod-noches_de_neon": {
-  "version": 17,
-  "huella": "b5ba35e30e88449ff06681ed6c64e2b120a1c3efecb5b73f3ba94fd1f388c96f",
+  "version": 18,
+  "huella": "473e9aedf2e6227a366e4adc5965a5fd64ccd18bf14df53ebfa1cac73118f068",
   "archivos": [
    "data/mods/noches_de_neon.pbm"
   ],
   "novedades": [
+   {
+    "version": 18,
+    "juego": "1.8.10",
+    "texto": "Cambios en el mod, al día con la versión 1.8.10 del juego.",
+    "textos": {
+     "es": "Cambios en el mod, al día con la versión 1.8.10 del juego.",
+     "de": "Änderungen am Mod, auf dem Stand von Version 1.8.10 des Spiels.",
+     "en": "Changes to the mod, up to date with version 1.8.10 of the game.",
+     "pl": "Zmiany w modzie, zgodne z wersją gry 1.8.10.",
+     "pt": "Mudanças no mod, em dia com a versão 1.8.10 do jogo.",
+     "ru": "Изменения в моде под версию игры 1.8.10.",
+     "vi": "Thay đổi trong bản mod, cập nhật theo phiên bản 1.8.10 của trò chơi.",
+     "zh": "模组更新日志，与游戏1.8.10版本同步。"
+    }
+   },
    {
     "version": 17,
     "juego": "1.8.9",
@@ -13168,12 +13365,27 @@
   ]
  },
  "mod-oficios_y_recados": {
-  "version": 17,
-  "huella": "831cb473e94caea352a89eab3e5f5c2d56c498f76b9b4a4669dcc7e076d97a9f",
+  "version": 18,
+  "huella": "944786843fab8752f242420f02ed98f791ddeadf2d9dabec1f049acdd5bf5612",
   "archivos": [
    "data/mods/oficios_y_recados.pbm"
   ],
   "novedades": [
+   {
+    "version": 18,
+    "juego": "1.8.10",
+    "texto": "Cambios en el mod, al día con la versión 1.8.10 del juego.",
+    "textos": {
+     "es": "Cambios en el mod, al día con la versión 1.8.10 del juego.",
+     "de": "Änderungen am Mod, auf dem Stand von Version 1.8.10 des Spiels.",
+     "en": "Changes to the mod, up to date with version 1.8.10 of the game.",
+     "pl": "Zmiany w modzie, zgodne z wersją gry 1.8.10.",
+     "pt": "Mudanças no mod, em dia com a versão 1.8.10 do jogo.",
+     "ru": "Изменения в моде под версию игры 1.8.10.",
+     "vi": "Thay đổi trong bản mod, cập nhật theo phiên bản 1.8.10 của trò chơi.",
+     "zh": "模组更新日志，与游戏1.8.10版本同步。"
+    }
+   },
    {
     "version": 17,
     "juego": "1.8.9",
@@ -13328,12 +13540,27 @@
   ]
  },
  "mod-penas_altas": {
-  "version": 17,
-  "huella": "82dee63fe921c9768ef3ebe46956c9e16cb1f39063c83892717dc8be2260720a",
+  "version": 18,
+  "huella": "1cddac90ad94afe4e51d6fbe70e67a260e4518765893beab889aefd3b9f4d9d4",
   "archivos": [
    "data/mods/penas_altas.pbm"
   ],
   "novedades": [
+   {
+    "version": 18,
+    "juego": "1.8.10",
+    "texto": "Cambios en el mod, al día con la versión 1.8.10 del juego.",
+    "textos": {
+     "es": "Cambios en el mod, al día con la versión 1.8.10 del juego.",
+     "de": "Änderungen am Mod, auf dem Stand von Version 1.8.10 des Spiels.",
+     "en": "Changes to the mod, up to date with version 1.8.10 of the game.",
+     "pl": "Zmiany w modzie, zgodne z wersją gry 1.8.10.",
+     "pt": "Mudanças no mod, em dia com a versão 1.8.10 do jogo.",
+     "ru": "Изменения в моде под версию игры 1.8.10.",
+     "vi": "Thay đổi trong bản mod, cập nhật theo phiên bản 1.8.10 của trò chơi.",
+     "zh": "模组更新日志，与游戏1.8.10版本同步。"
+    }
+   },
    {
     "version": 17,
     "juego": "1.8.9",
@@ -13488,12 +13715,27 @@
   ]
  },
  "mod-valdeolmos": {
-  "version": 17,
-  "huella": "f1ce28857f2e68ea5517f8d1756fba6ea4e8b9fbacf5ad6ee1e57f3e584e4542",
+  "version": 18,
+  "huella": "06f8f6fa4780b561959f9feade02a6a3be3f3ea015a80a8b1922a240c68eb683",
   "archivos": [
    "data/mods/valdeolmos.pbm"
   ],
   "novedades": [
+   {
+    "version": 18,
+    "juego": "1.8.10",
+    "texto": "Cambios en el mod, al día con la versión 1.8.10 del juego.",
+    "textos": {
+     "es": "Cambios en el mod, al día con la versión 1.8.10 del juego.",
+     "de": "Änderungen am Mod, auf dem Stand von Version 1.8.10 des Spiels.",
+     "en": "Changes to the mod, up to date with version 1.8.10 of the game.",
+     "pl": "Zmiany w modzie, zgodne z wersją gry 1.8.10.",
+     "pt": "Mudanças no mod, em dia com a versão 1.8.10 do jogo.",
+     "ru": "Изменения в моде под версию игры 1.8.10.",
+     "vi": "Thay đổi trong bản mod, cập nhật theo phiên bản 1.8.10 của trò chơi.",
+     "zh": "模组更新日志，与游戏1.8.10版本同步。"
+    }
+   },
    {
     "version": 17,
     "juego": "1.8.9",
@@ -14121,8 +14363,8 @@
   ]
  },
  "idioma-vi": {
-  "version": 22,
-  "huella": "b89ab4b61d966c95530bf5045fc42fbec1917d9c5493469d63058c1a88098325",
+  "version": 23,
+  "huella": "54a58d92f4f64c42f73ce171fe1c599130276037c0cdc69fbbf8c3d5219a2a92",
   "archivos": [
    "data/idiomas/vi/idioma.json",
    "data/idiomas/vi/mando_teclas.json",
@@ -14136,6 +14378,21 @@
    "data/docs/teclas_vi.html"
   ],
   "novedades": [
+   {
+    "version": 23,
+    "juego": "1.8.10",
+    "texto": "Textos nuevos y corregidos, al día con la versión 1.8.10 del juego, y sus guías puestas al día.",
+    "textos": {
+     "es": "Textos nuevos y corregidos, al día con la versión 1.8.10 del juego, y sus guías puestas al día.",
+     "de": "Neue und verbesserte Texte, auf dem Stand von Version 1.8.10 des Spiels, und aktualisierte Anleitungen.",
+     "en": "New and corrected texts, up to date with version 1.8.10 of the game, and its guides brought up to date.",
+     "pl": "Nowe i poprawione teksty, zgodne z wersją gry 1.8.10, oraz zaktualizowane poradniki.",
+     "pt": "Textos novos e corrigidos, em dia com a versão 1.8.10 do jogo, e os seus guias atualizados.",
+     "ru": "Новые и исправленные тексты под версию игры 1.8.10 и обновлённые справки.",
+     "vi": "Văn bản mới và đã sửa, cập nhật theo phiên bản 1.8.10 của trò chơi, cùng các tài liệu hướng dẫn được cập nhật.",
+     "zh": "新增及修订文本，已同步至游戏1.8.10版本，附带最新指南。"
+    }
+   },
    {
     "version": 22,
     "juego": "1.8.9",
@@ -14316,8 +14573,8 @@
   ]
  },
  "sonidos-genny": {
-  "version": 12,
-  "huella": "450706c2954bfa6c0f425e7aa0f36c839cf2be3842497d9faeaeb5e1be8950de",
+  "version": 13,
+  "huella": "73fb6af2810b0e544b70bbe401c07da6764f2c405f12599bbac7be5dff2396cd",
   "archivos": [
    "data/sonidos/genny/CREDITOS.txt",
    "data/sonidos/genny/a_tiro_entra.flac",
@@ -14499,6 +14756,7 @@
    "data/sonidos/genny/casa_pareja_enfado.flac",
    "data/sonidos/genny/casco_lijado.flac",
    "data/sonidos/genny/casco_moto.flac",
+   "data/sonidos/genny/casco_rebota.flac",
    "data/sonidos/genny/casquillos.flac",
    "data/sonidos/genny/caza_batida.flac",
    "data/sonidos/genny/caza_caracola.flac",
@@ -14571,6 +14829,7 @@
    "data/sonidos/genny/conspiracion_pista.flac",
    "data/sonidos/genny/control_policia.flac",
    "data/sonidos/genny/corcho_descorche.flac",
+   "data/sonidos/genny/cripta_gas.flac",
    "data/sonidos/genny/cripta_losa.flac",
    "data/sonidos/genny/cripta_losa_cae.flac",
    "data/sonidos/genny/cristal.flac",
@@ -14714,7 +14973,10 @@
    "data/sonidos/genny/ganso.flac",
    "data/sonidos/genny/ganzua.flac",
    "data/sonidos/genny/gastos_casa.flac",
+   "data/sonidos/genny/gato_bufa.flac",
    "data/sonidos/genny/gato_hidraulico.flac",
+   "data/sonidos/genny/gato_juega.flac",
+   "data/sonidos/genny/gato_ronronea.flac",
    "data/sonidos/genny/gaviota.flac",
    "data/sonidos/genny/go_abandonado.flac",
    "data/sonidos/genny/go_abuela.flac",
@@ -14769,6 +15031,7 @@
    "data/sonidos/genny/higrometro.flac",
    "data/sonidos/genny/hilar_rueca.flac",
    "data/sonidos/genny/hipodromo_salida.flac",
+   "data/sonidos/genny/historia_paso.flac",
    "data/sonidos/genny/hojas_rama.flac",
    "data/sonidos/genny/hormigonera.flac",
    "data/sonidos/genny/hospital_despertar.flac",
@@ -15049,6 +15312,8 @@
    "data/sonidos/genny/prot_cierre.flac",
    "data/sonidos/genny/prot_queja.flac",
    "data/sonidos/genny/prot_revuelta.flac",
+   "data/sonidos/genny/proteccion_poner.flac",
+   "data/sonidos/genny/proteccion_rota.flac",
    "data/sonidos/genny/proyector_cine.flac",
    "data/sonidos/genny/publico_sala.flac",
    "data/sonidos/genny/puente_agua.flac",
@@ -15290,6 +15555,21 @@
   ],
   "novedades": [
    {
+    "version": 13,
+    "juego": "1.8.10",
+    "texto": "Sonidos nuevos o cambiados, al día con la versión 1.8.10 del juego.",
+    "textos": {
+     "es": "Sonidos nuevos o cambiados, al día con la versión 1.8.10 del juego.",
+     "de": "Neue oder geänderte Geräusche, auf dem Stand von Version 1.8.10 des Spiels.",
+     "en": "New or changed sounds, up to date with version 1.8.10 of the game.",
+     "pl": "Nowe albo zmienione dźwięki, zgodne z wersją gry 1.8.10.",
+     "pt": "Sons novos ou alterados, em dia com a versão 1.8.10 do jogo.",
+     "ru": "Новые или изменённые звуки под версию игры 1.8.10.",
+     "vi": "Âm thanh mới hoặc đã thay đổi, cập nhật theo phiên bản 1.8.10 của trò chơi.",
+     "zh": "新增或调整的音效，已与游戏1.8.10版本同步。"
+    }
+   },
+   {
     "version": 12,
     "juego": "1.8.9",
     "texto": "Sonidos nuevos o cambiados, al día con la versión 1.8.9 del juego.",
@@ -15429,8 +15709,8 @@
   ]
  },
  "idioma-pt": {
-  "version": 21,
-  "huella": "581bf10d86b4899c38a3a666ffd6b9f968cbbba0085174205377d5cc35d9e074",
+  "version": 22,
+  "huella": "f2b671a2418866b3df1b0a426c41544be70ee3c5ce0416cb338dcd9e07abdcfb",
   "archivos": [
    "data/idiomas/pt/idioma.json",
    "data/idiomas/pt/mando_teclas.json",
@@ -15443,6 +15723,21 @@
    "data/docs/teclas_pt.html"
   ],
   "novedades": [
+   {
+    "version": 22,
+    "juego": "1.8.10",
+    "texto": "Textos nuevos y corregidos, al día con la versión 1.8.10 del juego, y sus guías puestas al día.",
+    "textos": {
+     "es": "Textos nuevos y corregidos, al día con la versión 1.8.10 del juego, y sus guías puestas al día.",
+     "de": "Neue und verbesserte Texte, auf dem Stand von Version 1.8.10 des Spiels, und aktualisierte Anleitungen.",
+     "en": "New and corrected texts, up to date with version 1.8.10 of the game, and its guides brought up to date.",
+     "pl": "Nowe i poprawione teksty, zgodne z wersją gry 1.8.10, oraz zaktualizowane poradniki.",
+     "pt": "Textos novos e corrigidos, em dia com a versão 1.8.10 do jogo, e os seus guias atualizados.",
+     "ru": "Новые и исправленные тексты под версию игры 1.8.10 и обновлённые справки.",
+     "vi": "Văn bản mới và đã sửa, cập nhật theo phiên bản 1.8.10 của trò chơi, cùng các tài liệu hướng dẫn được cập nhật.",
+     "zh": "新增及修订文本，已同步至游戏1.8.10版本，附带最新指南。"
+    }
+   },
    {
     "version": 21,
     "juego": "1.8.9",
@@ -15623,12 +15918,27 @@
   ]
  },
  "mod-el_diablo": {
-  "version": 10,
-  "huella": "029fc330aad4591b1683664f7d9334ce6b82ff29dbd722126e40d2f9710ce2f0",
+  "version": 11,
+  "huella": "9bc2aac8585b92084242e44e885dc16c7d40a71631886dfdea1276d8f81dcf31",
   "archivos": [
    "data/mods/el_diablo.pbm"
   ],
   "novedades": [
+   {
+    "version": 11,
+    "juego": "1.8.10",
+    "texto": "Cambios en el mod, al día con la versión 1.8.10 del juego.",
+    "textos": {
+     "es": "Cambios en el mod, al día con la versión 1.8.10 del juego.",
+     "de": "Änderungen am Mod, auf dem Stand von Version 1.8.10 des Spiels.",
+     "en": "Changes to the mod, up to date with version 1.8.10 of the game.",
+     "pl": "Zmiany w modzie, zgodne z wersją gry 1.8.10.",
+     "pt": "Mudanças no mod, em dia com a versão 1.8.10 do jogo.",
+     "ru": "Изменения в моде под версию игры 1.8.10.",
+     "vi": "Thay đổi trong bản mod, cập nhật theo phiên bản 1.8.10 của trò chơi.",
+     "zh": "模组更新日志，与游戏1.8.10版本同步。"
+    }
+   },
    {
     "version": 10,
     "juego": "1.8.9",
@@ -15731,8 +16041,8 @@
   ]
  },
  "idioma-ru": {
-  "version": 21,
-  "huella": "abe6bcdc72c4d295b4e23d770e42a4b4170de26b610b7f6f8cb9474cd10975c1",
+  "version": 22,
+  "huella": "9dd73647cce6bf54d39a001ec37b30f48b7814d84a29bc050630359115625885",
   "archivos": [
    "data/idiomas/ru/idioma.json",
    "data/idiomas/ru/mando_teclas.json",
@@ -15742,6 +16052,21 @@
    "data/docs/teclas_ru.html"
   ],
   "novedades": [
+   {
+    "version": 22,
+    "juego": "1.8.10",
+    "texto": "Textos nuevos y corregidos, al día con la versión 1.8.10 del juego, y sus guías puestas al día.",
+    "textos": {
+     "es": "Textos nuevos y corregidos, al día con la versión 1.8.10 del juego, y sus guías puestas al día.",
+     "de": "Neue und verbesserte Texte, auf dem Stand von Version 1.8.10 des Spiels, und aktualisierte Anleitungen.",
+     "en": "New and corrected texts, up to date with version 1.8.10 of the game, and its guides brought up to date.",
+     "pl": "Nowe i poprawione teksty, zgodne z wersją gry 1.8.10, oraz zaktualizowane poradniki.",
+     "pt": "Textos novos e corrigidos, em dia com a versão 1.8.10 do jogo, e os seus guias atualizados.",
+     "ru": "Новые и исправленные тексты под версию игры 1.8.10 и обновлённые справки.",
+     "vi": "Văn bản mới và đã sửa, cập nhật theo phiên bản 1.8.10 của trò chơi, cùng các tài liệu hướng dẫn được cập nhật.",
+     "zh": "新增及修订文本，已同步至游戏1.8.10版本，附带最新指南。"
+    }
+   },
    {
     "version": 21,
     "juego": "1.8.9",
@@ -15909,8 +16234,8 @@
   ]
  },
  "idioma-pl": {
-  "version": 15,
-  "huella": "944d9373710d9ea37a9e7607f60fd10aa3ed4d785c4b78a065e5ec08cbc41ca1",
+  "version": 16,
+  "huella": "af115676a9b91e8aeff908ca62c3069366a5ec9926ded63ff909c06cba12d8b9",
   "archivos": [
    "data/idiomas/pl/idioma.json",
    "data/idiomas/pl/mando_teclas.json",
@@ -15923,6 +16248,21 @@
    "data/docs/teclas_pl.html"
   ],
   "novedades": [
+   {
+    "version": 16,
+    "juego": "1.8.10",
+    "texto": "Textos nuevos y corregidos, al día con la versión 1.8.10 del juego, y sus guías puestas al día.",
+    "textos": {
+     "es": "Textos nuevos y corregidos, al día con la versión 1.8.10 del juego, y sus guías puestas al día.",
+     "de": "Neue und verbesserte Texte, auf dem Stand von Version 1.8.10 des Spiels, und aktualisierte Anleitungen.",
+     "en": "New and corrected texts, up to date with version 1.8.10 of the game, and its guides brought up to date.",
+     "pl": "Nowe i poprawione teksty, zgodne z wersją gry 1.8.10, oraz zaktualizowane poradniki.",
+     "pt": "Textos novos e corrigidos, em dia com a versão 1.8.10 do jogo, e os seus guias atualizados.",
+     "ru": "Новые и исправленные тексты под версию игры 1.8.10 и обновлённые справки.",
+     "vi": "Văn bản mới và đã sửa, cập nhật theo phiên bản 1.8.10 của trò chơi, cùng các tài liệu hướng dẫn được cập nhật.",
+     "zh": "新增及修订文本，已同步至游戏1.8.10版本，附带最新指南。"
+    }
+   },
    {
     "version": 15,
     "juego": "1.8.9",
@@ -19385,12 +19725,27 @@
   ]
  },
  "mod-rocaviva": {
-  "version": 9,
-  "huella": "68e1c6b943b3246c3e32c61d627478b364f6674cfef7ac79fca8ecc51639fff4",
+  "version": 10,
+  "huella": "e76506ba2dc8dc9d8234ed46090f7d2087fadd83b232e36488bb78e44eb645ef",
   "archivos": [
    "data/mods/rocaviva.pbm"
   ],
   "novedades": [
+   {
+    "version": 10,
+    "juego": "1.8.10",
+    "texto": "Cambios en el mod, al día con la versión 1.8.10 del juego.",
+    "textos": {
+     "es": "Cambios en el mod, al día con la versión 1.8.10 del juego.",
+     "de": "Änderungen am Mod, auf dem Stand von Version 1.8.10 des Spiels.",
+     "en": "Changes to the mod, up to date with version 1.8.10 of the game.",
+     "pl": "Zmiany w modzie, zgodne z wersją gry 1.8.10.",
+     "pt": "Mudanças no mod, em dia com a versão 1.8.10 do jogo.",
+     "ru": "Изменения в моде под версию игры 1.8.10.",
+     "vi": "Thay đổi trong bản mod, cập nhật theo phiên bản 1.8.10 của trò chơi.",
+     "zh": "模组更新日志，与游戏1.8.10版本同步。"
+    }
+   },
    {
     "version": 9,
     "juego": "1.8.9",
@@ -19519,12 +19874,27 @@
   ]
  },
  "mod-new_calder": {
-  "version": 8,
-  "huella": "09c380ba5f48b755cd55d95c57d8f74036f9dc36e67820228799ae4ae0818b1c",
+  "version": 9,
+  "huella": "02ad3959187e00b06c0618438a4c63854be0bae8732dca50554ec4beef138bb7",
   "archivos": [
    "data/mods/new_calder.pbm"
   ],
   "novedades": [
+   {
+    "version": 9,
+    "juego": "1.8.10",
+    "texto": "Cambios en el mod, al día con la versión 1.8.10 del juego.",
+    "textos": {
+     "es": "Cambios en el mod, al día con la versión 1.8.10 del juego.",
+     "de": "Änderungen am Mod, auf dem Stand von Version 1.8.10 des Spiels.",
+     "en": "Changes to the mod, up to date with version 1.8.10 of the game.",
+     "pl": "Zmiany w modzie, zgodne z wersją gry 1.8.10.",
+     "pt": "Mudanças no mod, em dia com a versão 1.8.10 do jogo.",
+     "ru": "Изменения в моде под версию игры 1.8.10.",
+     "vi": "Thay đổi trong bản mod, cập nhật theo phiên bản 1.8.10 của trò chơi.",
+     "zh": "模组更新日志，与游戏1.8.10版本同步。"
+    }
+   },
    {
     "version": 8,
     "juego": "1.8.9",
@@ -21237,8 +21607,8 @@
   ]
  },
  "sonidos-modelado-fisico": {
-  "version": 7,
-  "huella": "c4edbb6c13d7ea97ce7c4cf13f66876e166749a826bafcaf41aa446c2721dbab",
+  "version": 8,
+  "huella": "50c805e6a7faf9ace3e76833ff6e0269a0d25639d241e3296f094b091c31077d",
   "archivos": [
    "data/sonidos/modelado_fisico/CREDITOS.txt",
    "data/sonidos/modelado_fisico/a_tiro_entra.flac",
@@ -21420,6 +21790,7 @@
    "data/sonidos/modelado_fisico/casa_pareja_enfado.flac",
    "data/sonidos/modelado_fisico/casco_lijado.flac",
    "data/sonidos/modelado_fisico/casco_moto.flac",
+   "data/sonidos/modelado_fisico/casco_rebota.flac",
    "data/sonidos/modelado_fisico/casquillos.flac",
    "data/sonidos/modelado_fisico/caza_batida.flac",
    "data/sonidos/modelado_fisico/caza_caracola.flac",
@@ -21492,6 +21863,7 @@
    "data/sonidos/modelado_fisico/conspiracion_pista.flac",
    "data/sonidos/modelado_fisico/control_policia.flac",
    "data/sonidos/modelado_fisico/corcho_descorche.flac",
+   "data/sonidos/modelado_fisico/cripta_gas.flac",
    "data/sonidos/modelado_fisico/cripta_losa.flac",
    "data/sonidos/modelado_fisico/cripta_losa_cae.flac",
    "data/sonidos/modelado_fisico/cristal.flac",
@@ -21661,7 +22033,10 @@
    "data/sonidos/modelado_fisico/ganso.flac",
    "data/sonidos/modelado_fisico/ganzua.flac",
    "data/sonidos/modelado_fisico/gastos_casa.flac",
+   "data/sonidos/modelado_fisico/gato_bufa.flac",
    "data/sonidos/modelado_fisico/gato_hidraulico.flac",
+   "data/sonidos/modelado_fisico/gato_juega.flac",
+   "data/sonidos/modelado_fisico/gato_ronronea.flac",
    "data/sonidos/modelado_fisico/gaviota.flac",
    "data/sonidos/modelado_fisico/go_abandonado.flac",
    "data/sonidos/modelado_fisico/go_abuela.flac",
@@ -21716,6 +22091,7 @@
    "data/sonidos/modelado_fisico/higrometro.flac",
    "data/sonidos/modelado_fisico/hilar_rueca.flac",
    "data/sonidos/modelado_fisico/hipodromo_salida.flac",
+   "data/sonidos/modelado_fisico/historia_paso.flac",
    "data/sonidos/modelado_fisico/hojas_rama.flac",
    "data/sonidos/modelado_fisico/hormigonera.flac",
    "data/sonidos/modelado_fisico/hospital_despertar.flac",
@@ -22002,6 +22378,8 @@
    "data/sonidos/modelado_fisico/prot_cierre.flac",
    "data/sonidos/modelado_fisico/prot_queja.flac",
    "data/sonidos/modelado_fisico/prot_revuelta.flac",
+   "data/sonidos/modelado_fisico/proteccion_poner.flac",
+   "data/sonidos/modelado_fisico/proteccion_rota.flac",
    "data/sonidos/modelado_fisico/proyector_cine.flac",
    "data/sonidos/modelado_fisico/publico_sala.flac",
    "data/sonidos/modelado_fisico/puente_agua.flac",
@@ -22435,6 +22813,21 @@
   ],
   "novedades": [
    {
+    "version": 8,
+    "juego": "1.8.10",
+    "texto": "Sonidos nuevos o cambiados, al día con la versión 1.8.10 del juego.",
+    "textos": {
+     "es": "Sonidos nuevos o cambiados, al día con la versión 1.8.10 del juego.",
+     "de": "Neue oder geänderte Geräusche, auf dem Stand von Version 1.8.10 des Spiels.",
+     "en": "New or changed sounds, up to date with version 1.8.10 of the game.",
+     "pl": "Nowe albo zmienione dźwięki, zgodne z wersją gry 1.8.10.",
+     "pt": "Sons novos ou alterados, em dia com a versão 1.8.10 do jogo.",
+     "ru": "Новые или изменённые звуки под версию игры 1.8.10.",
+     "vi": "Âm thanh mới hoặc đã thay đổi, cập nhật theo phiên bản 1.8.10 của trò chơi.",
+     "zh": "新增或调整的音效，已与游戏1.8.10版本同步。"
+    }
+   },
+   {
     "version": 7,
     "juego": "1.8.9",
     "texto": "Sonidos nuevos o cambiados, al día con la versión 1.8.9 del juego.",
@@ -22535,8 +22928,8 @@
   ]
  },
  "idioma-zh": {
-  "version": 10,
-  "huella": "0161875c64f471f525130c39c8e547f87a83b4db22bb47350b40caab84ad96e6",
+  "version": 11,
+  "huella": "c0a7012b728a0e2889a1090ee94d242ac1d74ba12b51468c868f877ce877ce6a",
   "archivos": [
    "data/idiomas/zh/idioma.json",
    "data/idiomas/zh/mando_teclas.json",
@@ -22550,6 +22943,21 @@
    "data/docs/teclas_zh.html"
   ],
   "novedades": [
+   {
+    "version": 11,
+    "juego": "1.8.10",
+    "texto": "Textos nuevos y corregidos, al día con la versión 1.8.10 del juego, y sus guías puestas al día.",
+    "textos": {
+     "es": "Textos nuevos y corregidos, al día con la versión 1.8.10 del juego, y sus guías puestas al día.",
+     "de": "Neue und verbesserte Texte, auf dem Stand von Version 1.8.10 des Spiels, und aktualisierte Anleitungen.",
+     "en": "New and corrected texts, up to date with version 1.8.10 of the game, and its guides brought up to date.",
+     "pl": "Nowe i poprawione teksty, zgodne z wersją gry 1.8.10, oraz zaktualizowane poradniki.",
+     "pt": "Textos novos e corrigidos, em dia com a versão 1.8.10 do jogo, e os seus guias atualizados.",
+     "ru": "Новые и исправленные тексты под версию игры 1.8.10 и обновлённые справки.",
+     "vi": "Văn bản mới và đã sửa, cập nhật theo phiên bản 1.8.10 của trò chơi, cùng các tài liệu hướng dẫn được cập nhật.",
+     "zh": "新增及修订文本，已同步至游戏1.8.10版本，附带最新指南。"
+    }
+   },
    {
     "version": 10,
     "juego": "1.8.9",
@@ -22694,8 +23102,8 @@
   ]
  },
  "sonidos-alquimia": {
-  "version": 4,
-  "huella": "c78cc0d3f34b82821fdeabab377f9d8fe697bf286a317ccdd923ea8dd29c6e63",
+  "version": 5,
+  "huella": "3c04d547b16f1f2283890ff87b2b217e0c9e870512d11160e4611f37da35fd52",
   "archivos": [
    "data/sonidos/alquimia/CREDITOS.txt",
    "data/sonidos/alquimia/a_tiro_entra.flac",
@@ -22877,6 +23285,7 @@
    "data/sonidos/alquimia/casa_pareja_enfado.flac",
    "data/sonidos/alquimia/casco_lijado.flac",
    "data/sonidos/alquimia/casco_moto.flac",
+   "data/sonidos/alquimia/casco_rebota.flac",
    "data/sonidos/alquimia/casquillos.flac",
    "data/sonidos/alquimia/caza_batida.flac",
    "data/sonidos/alquimia/caza_caracola.flac",
@@ -22967,6 +23376,7 @@
    "data/sonidos/alquimia/conspiracion_pista.flac",
    "data/sonidos/alquimia/control_policia.flac",
    "data/sonidos/alquimia/corcho_descorche.flac",
+   "data/sonidos/alquimia/cripta_gas.flac",
    "data/sonidos/alquimia/cripta_losa.flac",
    "data/sonidos/alquimia/cripta_losa_cae.flac",
    "data/sonidos/alquimia/cristal.flac",
@@ -23136,7 +23546,10 @@
    "data/sonidos/alquimia/ganso.flac",
    "data/sonidos/alquimia/ganzua.flac",
    "data/sonidos/alquimia/gastos_casa.flac",
+   "data/sonidos/alquimia/gato_bufa.flac",
    "data/sonidos/alquimia/gato_hidraulico.flac",
+   "data/sonidos/alquimia/gato_juega.flac",
+   "data/sonidos/alquimia/gato_ronronea.flac",
    "data/sonidos/alquimia/gaviota.flac",
    "data/sonidos/alquimia/go_abandonado.flac",
    "data/sonidos/alquimia/go_abuela.flac",
@@ -23191,6 +23604,7 @@
    "data/sonidos/alquimia/higrometro.flac",
    "data/sonidos/alquimia/hilar_rueca.flac",
    "data/sonidos/alquimia/hipodromo_salida.flac",
+   "data/sonidos/alquimia/historia_paso.flac",
    "data/sonidos/alquimia/hojas_rama.flac",
    "data/sonidos/alquimia/hormigonera.flac",
    "data/sonidos/alquimia/hospital_despertar.flac",
@@ -23479,6 +23893,8 @@
    "data/sonidos/alquimia/prot_cierre.flac",
    "data/sonidos/alquimia/prot_queja.flac",
    "data/sonidos/alquimia/prot_revuelta.flac",
+   "data/sonidos/alquimia/proteccion_poner.flac",
+   "data/sonidos/alquimia/proteccion_rota.flac",
    "data/sonidos/alquimia/proyector_cine.flac",
    "data/sonidos/alquimia/publico_sala.flac",
    "data/sonidos/alquimia/puente_agua.flac",
@@ -23963,6 +24379,21 @@
   ],
   "novedades": [
    {
+    "version": 5,
+    "juego": "1.8.10",
+    "texto": "Sonidos nuevos o cambiados, al día con la versión 1.8.10 del juego.",
+    "textos": {
+     "es": "Sonidos nuevos o cambiados, al día con la versión 1.8.10 del juego.",
+     "de": "Neue oder geänderte Geräusche, auf dem Stand von Version 1.8.10 des Spiels.",
+     "en": "New or changed sounds, up to date with version 1.8.10 of the game.",
+     "pl": "Nowe albo zmienione dźwięki, zgodne z wersją gry 1.8.10.",
+     "pt": "Sons novos ou alterados, em dia com a versão 1.8.10 do jogo.",
+     "ru": "Новые или изменённые звуки под версию игры 1.8.10.",
+     "vi": "Âm thanh mới hoặc đã thay đổi, cập nhật theo phiên bản 1.8.10 của trò chơi.",
+     "zh": "新增或调整的音效，已与游戏1.8.10版本同步。"
+    }
+   },
+   {
     "version": 4,
     "juego": "1.8.9",
     "texto": "Sonidos nuevos o cambiados, al día con la versión 1.8.9 del juego.",
@@ -24022,12 +24453,27 @@
   ]
  },
  "mod-tierra_mansa": {
-  "version": 4,
-  "huella": "692583596f723cfa1e1411a1101a436b2921973bcbe50e5fa4990af55e52a024",
+  "version": 5,
+  "huella": "70088922b6d999df62925ea1a6d851c361c791f730ac36c389e4197785e134bb",
   "archivos": [
    "data/mods/tierra_mansa.pbm"
   ],
   "novedades": [
+   {
+    "version": 5,
+    "juego": "1.8.10",
+    "texto": "Cambios en el mod, al día con la versión 1.8.10 del juego.",
+    "textos": {
+     "es": "Cambios en el mod, al día con la versión 1.8.10 del juego.",
+     "de": "Änderungen am Mod, auf dem Stand von Version 1.8.10 des Spiels.",
+     "en": "Changes to the mod, up to date with version 1.8.10 of the game.",
+     "pl": "Zmiany w modzie, zgodne z wersją gry 1.8.10.",
+     "pt": "Mudanças no mod, em dia com a versão 1.8.10 do jogo.",
+     "ru": "Изменения в моде под версию игры 1.8.10.",
+     "vi": "Thay đổi trong bản mod, cập nhật theo phiên bản 1.8.10 của trò chơi.",
+     "zh": "模组更新日志，与游戏1.8.10版本同步。"
+    }
+   },
    {
     "version": 4,
     "juego": "1.8.9",
@@ -24088,8 +24534,8 @@
   ]
  },
  "idioma-de": {
-  "version": 1,
-  "huella": "96a9291ca1322cfbef7ce64e4162bd9279680c1846855150dd295e29c5939f23",
+  "version": 2,
+  "huella": "16820ca643c55d09ba69d7c7ab964a5777ef6fc37308881c033b0e5e29341d65",
   "archivos": [
    "data/idiomas/de/idioma.json",
    "data/idiomas/de/mando_teclas.json",
@@ -24102,6 +24548,21 @@
    "data/docs/teclas_de.html"
   ],
   "novedades": [
+   {
+    "version": 2,
+    "juego": "1.8.10",
+    "texto": "Textos nuevos y corregidos, al día con la versión 1.8.10 del juego, y sus guías puestas al día.",
+    "textos": {
+     "es": "Textos nuevos y corregidos, al día con la versión 1.8.10 del juego, y sus guías puestas al día.",
+     "de": "Neue und verbesserte Texte, auf dem Stand von Version 1.8.10 des Spiels, und aktualisierte Anleitungen.",
+     "en": "New and corrected texts, up to date with version 1.8.10 of the game, and its guides brought up to date.",
+     "pl": "Nowe i poprawione teksty, zgodne z wersją gry 1.8.10, oraz zaktualizowane poradniki.",
+     "pt": "Textos novos e corrigidos, em dia com a versão 1.8.10 do jogo, e os seus guias atualizados.",
+     "ru": "Новые и исправленные тексты под версию игры 1.8.10 и обновлённые справки.",
+     "vi": "Văn bản mới và đã sửa, cập nhật theo phiên bản 1.8.10 của trò chơi, cùng các tài liệu hướng dẫn được cập nhật.",
+     "zh": "新增及修订文本，已同步至游戏1.8.10版本，附带最新指南。"
+    }
+   },
    {
     "version": 1,
     "juego": "1.8.9",
@@ -26911,12 +27372,27 @@
   ]
  },
  "mod-nadie_salio_del_muelle": {
-  "version": 1,
-  "huella": "b2f052799ea64aae42cca887d76f3b01db6e5f85fc7b0872962a2ee706a4c836",
+  "version": 2,
+  "huella": "2f1bba30c5e2ff720a313799f4893b02eee58bae3a66d14bfbca98294d3dbce5",
   "archivos": [
    "data/mods/nadie_salio_del_muelle.pbm"
   ],
   "novedades": [
+   {
+    "version": 2,
+    "juego": "1.8.10",
+    "texto": "1.4: se aclaran dieciséis momentos que el texto daba por hechos sin decirlos: qué se lleva uno del faro, los terceros que aparecían de la nada, quién deja la bolsa del espigón y quién manda a por ella, quién golpea a Nuria en el pesquero, cómo llegó el Bizco a la cárcel, cómo llega Tomás al muelle, qué es la Cofradía, por qué estaba Ledesma en la cárcel, qué lista es la del marinero, el nombre que promete el Bizco, cómo se llevaron a Nuria, la pena de Tomás, a dónde van las once personas y quién es el de la gabardina. El castigo con Los Cuervos de la misión 13 pasa de menos diez a menos treinta, que es donde la banda se lo toma en serio. 1.3: el armador pasa a llamarse Vilar, para no repetir el apellido de un personaje del juego. 1.2: en las seis misiones en las que te busca la policía, la búsqueda empieza unos segundos después de que se cierre el paso anterior, para que no se junten dos avisos. 1.1: las frases que se dirigen a ti están en neutro, para que se lean igual con un personaje masculino o femenino.",
+    "textos": {
+     "es": "1.4: se aclaran dieciséis momentos que el texto daba por hechos sin decirlos: qué se lleva uno del faro, los terceros que aparecían de la nada, quién deja la bolsa del espigón y quién manda a por ella, quién golpea a Nuria en el pesquero, cómo llegó el Bizco a la cárcel, cómo llega Tomás al muelle, qué es la Cofradía, por qué estaba Ledesma en la cárcel, qué lista es la del marinero, el nombre que promete el Bizco, cómo se llevaron a Nuria, la pena de Tomás, a dónde van las once personas y quién es el de la gabardina. El castigo con Los Cuervos de la misión 13 pasa de menos diez a menos treinta, que es donde la banda se lo toma en serio. 1.3: el armador pasa a llamarse Vilar, para no repetir el apellido de un personaje del juego. 1.2: en las seis misiones en las que te busca la policía, la búsqueda empieza unos segundos después de que se cierre el paso anterior, para que no se junten dos avisos. 1.1: las frases que se dirigen a ti están en neutro, para que se lean igual con un personaje masculino o femenino.",
+     "de": "1.4: Sechzehn Stellen werden geklärt, die der Text voraussetzte, ohne sie auszusprechen: was man vom Leuchtturm mitnimmt, die dritten Männer, die aus dem Nichts auftauchten, wer die Tasche an der Mole hinterlässt und wer sie holen lässt, wer Nuria auf dem Kutter schlägt, wie El Bizco ins Gefängnis kam, wie Tomás zum Kai kommt, was die Cofradía ist, warum Ledesma im Gefängnis war, welche Liste der Seemann meint, der Name, den El Bizco verspricht, wie Nuria verschleppt wurde, Tomás’ Strafe, wohin die elf Menschen gebracht werden und wer der Mann im Trenchcoat ist. Die Strafe bei Los Cuervos in Mission 13 steigt von minus zehn auf minus dreißig, denn erst ab da nimmt die Bande es ernst. 1.3: Der Reeder heißt jetzt Vilar, damit sich der Nachname einer Figur aus dem Spiel nicht wiederholt. 1.2: In den sechs Missionen, in denen dich die Polizei sucht, beginnt die Fahndung einige Sekunden nach dem Ende des vorherigen Schritts, damit nicht zwei Ansagen zusammenfallen. 1.1: Die Sätze, die sich an dich richten, sind neutral formuliert, damit sie bei einer männlichen wie bei einer weiblichen Figur gleich klingen.",
+     "en": "1.4: sixteen moments the text took for granted are now spelled out: what you take from the lighthouse, the extra men who appeared out of nowhere, who leaves the bag on the breakwater and who sends for it, who hits Nuria on the fishing boat, how El Bizco ended up in prison, how Tomás gets to the dock, what the Cofradía is, why Ledesma was at the prison, which list the sailor's is, the name El Bizco promises, how they took Nuria, Tomás's sentence, where the eleven people are going and who the man in the raincoat is. The punishment with Los Cuervos in mission 13 goes from minus ten to minus thirty, which is where the gang takes it seriously. 1.3: the shipowner is now called Vilar, so as not to repeat the surname of a character in the game. 1.2: in the six missions where the police are looking for you, the search starts a few seconds after the previous step is completed, so two warnings don't overlap. 1.1: the lines addressed to you are gender-neutral, so they read the same with a male or female character.",
+     "pl": "1.4: szesnaście momentów, które tekst uznawał za oczywiste, jest teraz powiedzianych: co zabiera się z latarni, dodatkowi ludzie, którzy pojawiali się znikąd, kto zostawia torbę na falochronie i kto po nią posyła, kto uderza Nurię na kutrze, jak El Bizco trafił do więzienia, jak Tomás dostaje się na nabrzeże, czym jest Cofradía, dlaczego Ledesma był w więzieniu, o jakiej liście mówi marynarz, jakie nazwisko obiecuje El Bizco, jak zabrano Nurię, wyrok Tomása, dokąd trafia jedenaście osób i kto to jest ten w prochowcu. Kara z Los Cuervos w misji 13 zmienia się z minus dziesięciu na minus trzydzieści, bo dopiero wtedy gang bierze to na poważnie. 1.3: armator nazywa się teraz Vilar, żeby nie powtarzać nazwiska postaci z gry. 1.2: w sześciu misjach, w których szuka cię policja, poszukiwania zaczynają się kilka sekund po zakończeniu poprzedniego kroku, żeby dwa ostrzeżenia się nie nakładały. 1.1: zdania skierowane do ciebie są w formie neutralnej, żeby czytały się tak samo przy postaci męskiej i żeńskiej.",
+     "pt": "1.4: dezesseis momentos que o texto dava por certos agora estão ditos: o que se leva do farol, os terceiros que apareciam do nada, quem deixa a bolsa no quebra-mar e quem manda buscá-la, quem bate na Nuria no barco de pesca, como o Bizco foi parar na prisão, como o Tomás chega ao cais, o que é a Cofradía, por que o Ledesma estava preso, que lista é a do marinheiro, o nome que o Bizco promete, como levaram a Nuria, a pena do Tomás, para onde vão as onze pessoas e quem é o de gabardine. O castigo com Los Cuervos da missão 13 passa de menos dez para menos trinta, que é onde a gangue leva a sério. 1.3: o armador passa a se chamar Vilar, para não repetir o sobrenome de um personagem do jogo. 1.2: nas seis missões em que a polícia te procura, a busca começa alguns segundos depois que o passo anterior termina, para que dois avisos não se juntem. 1.1: as frases dirigidas a você estão no neutro, para que se leiam igual com um personagem masculino ou feminino.",
+     "ru": "1.4: шестнадцать моментов, которые текст считал само собой разумеющимися, теперь названы: что забирают из маяка, третьи люди, появлявшиеся из ниоткуда, кто оставляет сумку на молу и кто посылает за ней, кто бьёт Нурию на рыболовном судне, как Косой попал в тюрьму, как Томас добирается до причала, что такое Кофрадия, почему Ледесма сидел в тюрьме, чей список у моряка, какое имя обещает Косой, как забрали Нурию, приговор Томаса, куда едут одиннадцать человек и кто этот человек в плаще. Наказание с «Воронами» в миссии 13 меняется с минус десяти на минус тридцать, потому что там банда воспринимает это всерьёз. 1.3: судовладелец теперь носит фамилию Вилар, чтобы не повторять фамилию персонажа игры. 1.2: в шести миссиях, где вас ищет полиция, поиск начинается через несколько секунд после закрытия предыдущего шага, чтобы два уведомления не накладывались. 1.1: фразы, обращённые к вам, написаны в нейтральном роде, чтобы одинаково читались и с мужским, и с женским персонажем.",
+     "vi": "1.4: mười sáu chỗ mà văn bản coi là đương nhiên giờ đã được nói rõ: lấy gì ở hải đăng, những kẻ thứ ba xuất hiện từ hư không, ai để lại cái túi trên đê chắn sóng và ai sai người đến lấy, ai đánh Nuria trên tàu cá, Bizco vào tù thế nào, Tomás ra tới cầu tàu thế nào, băng Cofradía là gì, vì sao Ledesma có mặt ở nhà tù, danh sách của người thủy thủ là danh sách nào, cái tên Bizco hứa, họ đã đưa Nuria đi thế nào, mức án của Tomás, mười một người đi đâu và kẻ mặc áo mưa là ai. Hình phạt với băng Quạ Đen ở nhiệm vụ 13 đổi từ âm mười thành âm ba mươi, vì đó mới là mức băng nhóm coi là nghiêm túc. 1.3: chủ tàu giờ mang họ Vilar, để không trùng họ với một nhân vật trong game. 1.2: trong sáu nhiệm vụ cảnh sát truy tìm bạn, cuộc truy tìm bắt đầu vài giây sau khi bước trước kết thúc, để hai thông báo không chồng lên nhau. 1.1: những câu nói với bạn đều ở dạng trung tính, để đọc giống nhau dù nhân vật là nam hay nữ.",
+     "zh": "1.4：把文本里当成理所当然的十六个地方讲清楚了：从灯塔里拿走的是什么，凭空出现的第三个人，谁把袋子留在防波堤上、谁派人去取，谁在渔船上打努里亚，斜眼龙是怎么进的监狱，托马斯怎么到码头，兄弟会是什么，莱德斯马为什么在监狱里，水手说的那张名单是哪张，斜眼龙答应的名字，他们怎么把努里亚带走，托马斯的刑期，那十一个人去哪儿，还有穿风衣的人是谁。第 13 关跟渡鸦帮的惩罚从负十改成负三十，因为那才是帮派会当真的程度。 1.3：船东改名叫维拉尔，免得跟游戏里另一个角色同姓。1.2：在警察追你的六个任务里，搜捕都在上一步完成几秒后才开始，好让两条提示不撞在一起。1.1：对你说的句子都用中性写法，不管主角是男是女都读得通。"
+    }
+   },
    {
     "version": 1,
     "juego": "1.8.9",
@@ -26935,12 +27411,27 @@
   ]
  },
  "mod-san_damian": {
-  "version": 1,
-  "huella": "2cbaad8a801ab0d77173ed7d0ccfd6c24ddb7a11ae93dcf02af7a84ba1256477",
+  "version": 2,
+  "huella": "65e7bd99dc09cbc5fb2785c072d9f075cc0b605a3009774c54f7256503cd9641",
   "archivos": [
    "data/mods/san_damian.pbm"
   ],
   "novedades": [
+   {
+    "version": 2,
+    "juego": "1.8.10",
+    "texto": "Cambios en el mod, al día con la versión 1.8.10 del juego.",
+    "textos": {
+     "es": "Cambios en el mod, al día con la versión 1.8.10 del juego.",
+     "de": "Änderungen am Mod, auf dem Stand von Version 1.8.10 des Spiels.",
+     "en": "Changes to the mod, up to date with version 1.8.10 of the game.",
+     "pl": "Zmiany w modzie, zgodne z wersją gry 1.8.10.",
+     "pt": "Mudanças no mod, em dia com a versão 1.8.10 do jogo.",
+     "ru": "Изменения в моде под версию игры 1.8.10.",
+     "vi": "Thay đổi trong bản mod, cập nhật theo phiên bản 1.8.10 của trò chơi.",
+     "zh": "模组更新日志，与游戏1.8.10版本同步。"
+    }
+   },
    {
     "version": 1,
     "juego": "1.8.9",

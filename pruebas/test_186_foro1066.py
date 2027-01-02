@@ -85,3 +85,31 @@ def test_una_averia_arreglada_no_se_cobra_otra_vez(robot):
     dinero = p.j.dinero
     arreglar()
     assert p.j.dinero == dinero and "Ya está arreglado" in robot.dicho()
+
+
+def _textos_menu(robot):
+    return [o.texto() if callable(o.texto) else str(o.texto) for o in robot.app.pila[-1].opciones]
+
+
+def test_el_movil_dice_que_casas_y_negocios_necesitan_atencion(robot):
+    """Una avería en una casa o un negocio se decía a medianoche y solo se veía entrando en el sitio: si te perdías el aviso,
+    no había otro sitio donde verla. Ahora sale en el móvil mientras esté por arreglar."""
+    from juego import menus_movil
+    p = robot.nueva_partida()
+    l = next(l for l in p.lugares.values() if l.tipo == "negocio")
+    p.j.propiedades.append(l.id)
+    menus_movil.movil(p)
+    assert not any(t.startswith("Necesitan atención") for t in _textos_menu(robot))      # sin averías, no sale
+    robot.app.cerrar(robot.app.pila[-1])
+    p.j.desgaste.locales[l.id] = "la caldera rota"
+    menus_movil.movil(p)
+    m = robot.app.pila[-1]
+    op = next(o for o in m.opciones if (o.texto() if callable(o.texto) else str(o.texto)) == "Necesitan atención: 1")
+    op.accion()
+    linea = next(o for o in robot.app.pila[-1].opciones if str(o.texto).startswith(p.nombre_lugar(l)))
+    assert "la caldera rota" in str(linea.texto) and "Arreglarlo" in str(linea.texto)
+    linea.accion()
+    assert p.gps and p.gps["nombre"] == l.nombre                  # Intro lo marca en el GPS
+    p.j.dinero = 5000
+    p.sis.desgaste.opciones_lugar(l)[0].accion()                   # se arregla allí, como siempre
+    assert not p.sis.desgaste.pendientes() and not p.sis.desgaste.opciones_movil(lambda *a, **k: a)

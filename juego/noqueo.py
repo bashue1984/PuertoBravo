@@ -313,14 +313,18 @@ class Noqueo(Subsistema):
             previo = AJ.frase("frases_112_aclaras") + " "
             r = p.pedir_auxilio(forzado=True)
         if r is None or isinstance(r, str):
-            clave = {"sin_policia": "frases_112_sin_policia", "buscado": "frases_112_buscado", "servidor": "frases_112_servidor"}.get(r, "frases_112_sin_unidades")
-            return quien_es(previo + AJ.frase(clave))
+            return quien_es(previo) + self.sin_patrulla(r)
         tiempo = self._tiempo(r.dist(*p.pos()) / max(1.0, AJ("vel_patrulla")))
         return quien_es(previo + AJ.frase("frases_112_ya" if r is antes else "frases_112_va", tiempo=tiempo))
 
-    def plazo_auxilio(self, v):
+    def sin_patrulla(self, r):
+        """Por qué no va nadie: lo que devuelve calle.pedir_auxilio, dicho."""
+        clave = {"sin_policia": "frases_112_sin_policia", "buscado": "frases_112_buscado", "servidor": "frases_112_servidor"}.get(r, "frases_112_sin_unidades")
+        return quien_es(AJ.frase(clave))
+
+    def plazo_auxilio(self, v, donde=None):
         """Los segundos que la patrulla sigue acudiendo antes de darlo por perdido: lo que tarda en llegar, con margen."""
-        return max(AJ("aviso_minimo"), v.dist(*self.p.pos()) / max(1.0, AJ("vel_patrulla")) + AJ("aviso_margen"))
+        return max(AJ("aviso_minimo"), v.dist(*(donde or self.p.pos())) / max(1.0, AJ("vel_patrulla")) + AJ("aviso_margen"))
 
 
 def opciones(lista_p, si_no, D):

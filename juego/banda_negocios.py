@@ -106,7 +106,7 @@ class BandaNegocios(Subsistema):
 
     def activo(self):
         p = self.p
-        return self.modo() != "no" and contenido.permite(p, "banda_negocios") and hasattr(p, "bp_activa") and p.bp_activa() and bool(p.j.banda)
+        return self.modo() != "no" and contenido.permite(p, "banda_negocios") and hasattr(p, "bp_activa") and p.bp_de_verdad()
 
     def negocios(self):
         """Los negocios tuyos que los tuyos pueden llevar."""

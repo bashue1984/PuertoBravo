@@ -36,6 +36,7 @@ import random
 
 from .i18n import tr
 from .ajustes import Ajustes, quien_es
+from . import constructor_carga as carga
 from .constructor_carga import parte_que_cabe
 
 AJ = Ajustes("constructor", {
@@ -47,7 +48,7 @@ AJ = Ajustes("constructor", {
     "soborno_inspector_pct": 50, "soborno_inspector_riesgo": 30,
     "obrero_jornal": 70, "obreros_max": 8, "obrero_calidad": 70, "vigilante_jornal": 50, "robo_obra_pct": 8, "robo_obra_parte": 30,
     "jornada_tu": 2, "jornada_horas": 6, "habilidad_jornada": 2, "compas_golpes": 8, "peon_paga": 75, "peon_horas": 6,
-    "portes_base": 60, "portes_unidad": 1, "entrega_dias": 1, "descarga_metros": 25, "descarga_minutos": 2,
+    "portes_base": 60, "portes_unidad": 1, "entrega_dias": 1, "descarga_metros": 25, "descarga_minutos": 2, "carga_kg_hueco": 50, "devolver_pct": 60, "dejar_ciudadania": 1,
     "robo_material_riesgo": 30, "robo_material_puntos": 40, "robo_material_max": 30, "noche_desde": 22, "noche_hasta": 6,
     "oficina_abre": 8, "oficina_cierra": 20,
     "defecto_pct": 40, "averias_max": 4, "incendio_pct": 0.3, "incendio_chapuza": 3, "incendio_dano": 30,
@@ -133,9 +134,9 @@ ESTANCIAS_SERIE = [
 FASES_SERIE = [{"id": "terreno", "nombre": tr("preparar el terreno"), "pct": 10, "sonido": "palada_mineral", "materiales": {}, "solo_suelo": True},
                {"id": "estructura", "nombre": tr("la estructura"), "pct": 50, "sonido": "hormigonera", "materiales": {"cemento": 3, "ladrillos": 2}},
                {"id": "acabados", "nombre": tr("los acabados"), "pct": 40, "sonido": "ladrillo_paleta", "materiales": {"pintura": 1}}]
-MATERIALES_SERIE = [{"id": "ladrillos", "nombre": tr("palés de ladrillos"), "un": tr("un palé de ladrillos"), "precio": 45},
-                    {"id": "cemento", "nombre": tr("sacos de cemento"), "un": tr("un saco de cemento"), "precio": 9},
-                    {"id": "pintura", "nombre": tr("botes de pintura"), "un": tr("un bote de pintura"), "precio": 12}]
+MATERIALES_SERIE = [{"id": "ladrillos", "nombre": tr("palés de ladrillos"), "un": tr("un palé de ladrillos"), "precio": 45, "kg": 90},
+                    {"id": "cemento", "nombre": tr("sacos de cemento"), "un": tr("un saco de cemento"), "precio": 9, "kg": 25},
+                    {"id": "pintura", "nombre": tr("botes de pintura"), "un": tr("un bote de pintura"), "precio": 12, "kg": 12}]
 CONSTRUCTORAS_SERIE = [{"id": "media", "nombre": tr("Obras Hermanos Pardo"), "tipo": "empresa", "precio_pct": 100, "dias_pct": 100, "calidad_min": 62, "calidad_max": 82,
                         "desc": tr("Ni caros ni baratos.")},
                        {"id": "tu", "nombre": tr("tú, con tus manos"), "tipo": "tu", "precio_pct": 0, "dias_pct": 100, "calidad_min": 30, "calidad_max": 90,
@@ -813,8 +814,7 @@ def _dict_lugar(p, par, pr):
         d["_plano"] = h.get("plano")                             # sus salas, para recorrerlo por dentro (sistemas.Local)
     else:
         d["garaje"] = garaje_de(h.get("plano") or {"plantas": []})
-    if ed.get("surtidor"):
-        d["surtidor"] = True
+    d.update({k: ed[k] for k in ("surtidor", "como", "surtido", "vende", "cajero") if ed.get(k)})      # una gasolinera: tienda con surtidor y stock
     return d
 
 
@@ -1116,7 +1116,7 @@ def sobornar_funcionario(p, pid, rng=random):
         p.decir(motivo, True)
         return False
     n = coste_soborno(p, pr)
-    if not p.pagar(n):
+    if not p.sis.pagos.pagar_soborno(n):
         return False
     if rng.random() * 100 < AJ("soborno_riesgo"):
         pr["licencia"] = "denegada"
@@ -1488,16 +1488,18 @@ def vehiculo_carga(p):
     v = maquinaria_obra.vehiculo(p)
     m = v.modelo if v else {}
     c = next((int(_num(x.get("carga"), 0)) for x in CARGA if x.get("id") == m.get("id")), m.get("carga_obra", 0))
+    if c > 0 and estado(p)["carga"]:
+        carga.heredar(estado(p), v)                              # de una partida en la que la carga no iba en el vehículo
     return v, max(0, c)
 
 
 def carga_total(p):
-    return sum(int(n) for n in estado(p)["carga"].values())
+    """Las unidades del vehículo en el que vas o del tuyo aparcado al lado: cada uno lleva las suyas (constructor_carga.py)."""
+    return carga.unidades(vehiculo_carga(p)[0])
 
 
 def carga_txt(p):
-    c = estado(p)["carga"]
-    return materiales_txt({m: n for m, n in c.items() if n > 0}) if c else tr("nada")
+    return materiales_txt(carga.lleva(vehiculo_carga(p)[0]))
 
 
 def comprar_material(p, pid, pedido, entrega):
@@ -1523,12 +1525,13 @@ def comprar_material(p, pid, pedido, entrega):
         pedido = parte
         if not p.pagar(coste_materiales(p, pedido)):
             return False
-        c = estado(p)["carga"]
         for m, n in pedido.items():
-            c[m] = int(c.get(m, 0)) + n
+            carga.poner(v, m, n)
         p.son("camion_descarga", cat="interfaz", vol=0.6)
+        de_mas = carga.kilos(v) - carga.tope_kilos(v.modelo)
         p.decir(tr("Cargas {m} en {v}. Lleva la carga a tu obra y descárgala allí.").format(m=materiales_txt(pedido), v=v.nombre)
-                + (" " + tr("No cabía todo: para otro viaje quedan {m}.").format(m=materiales_txt(resto)) if resto else ""), True)
+                + (" " + tr("No cabía todo: para otro viaje quedan {m}.").format(m=materiales_txt(resto)) if resto else "")
+                + (" " + tr("Vas con {k} kilos de más: en una báscula te multan.").format(k=int(math.ceil(de_mas))) if de_mas > 0 and p.sis.carretera.basculas() else ""), True)
         return True
     if pr is None or not pr.get("obra"):
         return False
@@ -1549,20 +1552,14 @@ def descargar(p, pid, texto=""):
     """Descargas en tu obra lo que llevas en el vehículo. `texto`: lo que se dice, si no es lo de siempre (descarga_obra.py)."""
     pr = proyecto(p, pid)
     o = (pr or {}).get("obra")
-    st = estado(p)
-    if not o or not st["carga"] or carga_total(p) <= 0:
+    v = vehiculo_carga(p)[0]
+    if not o or carga.unidades(v) <= 0:
         return False
-    v, cap = vehiculo_carga(p)
-    if v is None:
-        p.app.son("error")
-        p.decir(tr("Trae aquí el vehículo con la carga."), True)
-        return False
-    for m, n in st["carga"].items():
+    llevas, robadas = carga.vaciar(v)
+    for m, n in llevas.items():
         o["material"][m] = int(o["material"].get(m, 0)) + int(n)
-    o["robado"] = int(o.get("robado", 0)) + int(st.get("robado_carga", 0))
-    txt = carga_txt(p)
-    st["carga"] = {}
-    st["robado_carga"] = 0
+    o["robado"] = int(o.get("robado", 0)) + robadas
+    txt = materiales_txt(llevas)
     p.son("camion_descarga", cat="interfaz", vol=0.7)
     p.decir(texto or tr("Descargas en la obra: {m}.").format(m=txt), True)
     return True
@@ -1588,8 +1585,7 @@ def robar_material(p, rng=random):
         return False
     m = rng.choice(MATERIALES)
     n = rng.randint(max(1, hueco // 2), hueco)
-    st["carga"][m["id"]] = int(st["carga"].get(m["id"], 0)) + n
-    st["robado_carga"] = int(st.get("robado_carga", 0)) + n
+    carga.poner(v, m["id"], n, robado=True)
     p.son("camion_descarga", cat="interfaz", vol=0.5)
     p.decir(AJ.frase("frases_robar_material", n=n, material=m.get("nombre", m["id"])), True)
     return True
@@ -1711,7 +1707,7 @@ def sobornar_inspector(p, pid, rng=random):
     if pr is None or not (pr.get("precinto") or pr.get("derribo")):
         return False
     n = coste_soborno_inspector(p, pr)
-    if not p.pagar(n):
+    if not p.sis.pagos.pagar_soborno(n):
         return False
     nombre = (parcela(pid) or {}).get("nombre", pid)
     if rng.random() * 100 < AJ("soborno_inspector_riesgo"):

@@ -390,6 +390,7 @@ def test_donde_se_compra_cada_arma_y_se_dispara(robot):
         m.i = next(k for k, o in enumerate(m.opciones) if trozo in o.texto)
         robot.tecla(pygame.K_RETURN)
     armeria = next(l for l in p.mundo.lugares.values() if l.tipo == "armeria")
+    p.cfg["armas_categorias"] = False                      # todo seguido; por categorías, en test_armas_por_categorias.py
     menus_juego._armeria(p, armeria)
     t = textos()
     assert any(x.startswith("Pistola de ráfagas") for x in t) and any(x.startswith("Fusil semiautomático") for x in t) and any(x.startswith("Lanzagranadas") for x in t)
@@ -417,6 +418,7 @@ def test_donde_se_compra_cada_arma_y_se_dispara(robot):
     robot.tecla(pygame.K_ESCAPE)
     # su munición se compra también en la armería, y la de caza no admite silenciador
     armeria = next(l for l in p.mundo.lugares.values() if l.tipo == "armeria") if any(l.tipo == "armeria" for l in p.mundo.lugares.values()) else armeria
+    p.cfg["armas_categorias"] = False                      # todo seguido; por categorías, en test_armas_por_categorias.py
     menus_juego._armeria(p, armeria)
     t = textos()
     assert any(x.startswith("Munición para Escopeta de corredera") for x in t) and any(x.startswith("Munición para Rifle de palanca") for x in t)

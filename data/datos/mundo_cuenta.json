@@ -327,6 +327,29 @@
       ]
     },
     {
+      "id": "temblor",
+      "seccion": "sucesos",
+      "fuente": "registro",
+      "tipo": "temblor",
+      "minimo": 1,
+      "portada": true,
+      "frases": [
+        "La tierra tembló ayer en {barrio}: sustos, cristales rotos y toda la gente en la calle.",
+        "Un temblor sacude la ciudad. Las cuadrillas repasan las fachadas de {barrio}."
+      ]
+    },
+    {
+      "id": "incendio_calle",
+      "seccion": "sucesos",
+      "fuente": "registro",
+      "tipo": "incendio_calle",
+      "minimo": 1,
+      "frases": [
+        "Un incendio en {barrio} saltó de un sitio a otro antes de que lo apagaran los bomberos.",
+        "Los vecinos de {barrio}, tras el incendio: «Aquello corría más que nosotros»."
+      ]
+    },
+    {
       "id": "rescate_grave",
       "seccion": "sucesos",
       "fuente": "registro",

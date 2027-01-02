@@ -7,7 +7,8 @@
   siguiente). Con la práctica coges más olas; en verano y con levante hay más.
 - Caballo: clases en el hipódromo, comprar uno propio y montarlo por el campo, en los cotos de Villaseca y Fuentefría.
   Un lugar de los datos o de un mod también puede ser cuadra («cuadra_caballos») o camino para montar («montar_caballo»).
-  Hay que pagar su cuadra y su comida cada día; si lo descuidas, pierde forma y te quiere menos.
+  Hay que pagar su cuadra y su comida cada día; si lo descuidas, pierde forma y te quiere menos. Con un establo en una
+  casa tuya puedes tener más de uno, y los que viven allí no pagan cuadra (establo_casa.py).
 - Y lo de antes: el gimnasio, las pruebas deportivas (carreras, bici, travesía y triatlón) y el ring.
 
 Todo sube tu forma y tu ánimo. Opción «Deportes que juegas tú» (Opciones, Vida, reputación y consecuencias): sí o no.
@@ -229,7 +230,12 @@ class Deportes(Subsistema):
                   Opcion(tr("Esperar la siguiente"), hacer("esperar"), ayuda=tr("No cuenta, pero no te caes."))], escapable=False)
         p.app.abrir(m)
 
-    # ------------------------------------------------------------------ caballo
+    # ------------------------------------------------------------------ caballos
+    def caballos(self):
+        """Todos tus caballos: el primero, que es el de siempre, y los demás."""
+        st = self.st()
+        return [c for c in [st.caballo] + list(st.mas_caballos or []) if isinstance(c, dict) and c.get("n")]
+
     def clase_caballo(self):
         p, st = self.p, self.st()
         if not p.pagar(AJ.entero("clase_caballo")):
@@ -240,27 +246,41 @@ class Deportes(Subsistema):
 
     def comprar_caballo(self, nombre=None):
         p, st = self.p, self.st()
-        if st.caballo:
-            return tr("Ya tienes a {n}.").format(n=st.caballo["n"])
+        suyos = self.caballos()
+        if len(suyos) >= p.sis.establo_casa.max_caballos():
+            return tr("Ya tienes a {n}.").format(n=tr(" y a ").join(c["n"] for c in suyos)) + (
+                " " + tr("Para tener otro hace falta un establo en una casa tuya con terreno.") if len(suyos) == 1 and p.sis.establo_casa.activa() else "")
         if int(st.equitacion) < 3:
             return tr("Antes de tener un caballo, unas clases: llevas {n} de 3.").format(n=st.equitacion)
         if not p.pagar(AJ.entero("caballo_precio")):
             return ""
-        nombre = nombre or _AZAR.choice([tr("Lucero"), tr("Canela"), tr("Brisa"), tr("Tornado"), tr("Morena"), tr("Rayo")])
-        st.caballo = {"n": nombre, "forma": 80, "carino": 50, "ultimo": p.dia}
+        nombre = nombre or _AZAR.choice([n for n in (tr("Lucero"), tr("Canela"), tr("Brisa"), tr("Tornado"), tr("Morena"), tr("Rayo")) if n not in [c["n"] for c in suyos]])
+        nuevo = {"n": nombre, "forma": 80, "carino": 50, "ultimo": p.dia}
+        if suyos:
+            st.mas_caballos = list(st.mas_caballos or []) + [nuevo]
+        else:
+            st.caballo = nuevo
         p.son("aplausos", cat="interfaz", vol=0.6)
         return tr("Ya tienes caballo: {n}. Vive en la cuadra del hipódromo; se le monta por el campo. La cuadra y la comida, {e} al día.").format(n=nombre, e=euros(AJ.entero("cuadra_dia")))
 
-    def montar(self):
-        p, st = self.p, self.st()
-        c = st.caballo
+    def montar(self, c=None):
+        p = self.p
+        c = c or next(iter(self.caballos()), None)
         if not c:
             return tr("No tienes caballo.")
         c["forma"] = min(100, int(c["forma"]) + 10)
-        c["carino"] = min(100, int(c["carino"]) + 5)
+        c["carino"] = min(100, int(c.get("carino", 50)) + 5)
         c["ultimo"] = p.dia
         self._ganar(AJ.entero("paseo_animo"), AJ.entero("paseo_horas"))
         return AJ.frase("frases_paseo", n=c["n"])
+
+    def desatendido(self, c, dia):
+        """Un día más sin sacar a ese caballo: desde el cuarto pierde forma y cariño. Devuelve si hay que avisar."""
+        if dia - int(c.get("ultimo", dia)) <= 3:
+            return False
+        c["forma"] = max(0, int(c["forma"]) - AJ.entero("forma_caballo_baja"))
+        c["carino"] = max(0, int(c.get("carino", 50)) - 2)
+        return c["forma"] < 40 and dia % 3 == 0
 
     def _al_dia(self, dia):
         p, st = self.p, self.st()
@@ -278,10 +298,12 @@ class Deportes(Subsistema):
             elif jugados:
                 p.decir(AJ.frase("frases_liga_fin", p=puntos))
             st.liga = {"puntos": 0, "jugados": 0, "ultimo": -1, "estacion": ocio.estacion(p, dia)[0]}
-        c = st.caballo
-        if not c:
-            return
-        n = AJ.entero("cuadra_dia")
+        for c in self.caballos():
+            if not c.get("casa"):                                # los de un establo tuyo comen de allí (establo_casa.py)
+                self._dia_cuadra(c, dia)
+
+    def _dia_cuadra(self, c, dia):
+        p, n = self.p, AJ.entero("cuadra_dia")
         if p.j.dinero + p.j.banco >= n:
             quita = min(p.j.dinero, n)
             p.j.dinero -= quita
@@ -289,11 +311,8 @@ class Deportes(Subsistema):
         else:
             c["forma"] = max(0, int(c["forma"]) - 10)
             p.decir(AJ.frase("frases_caballo_impago", n=c["n"]))
-        if dia - int(c.get("ultimo", dia)) > 3:
-            c["forma"] = max(0, int(c["forma"]) - AJ.entero("forma_caballo_baja"))
-            c["carino"] = max(0, int(c["carino"]) - 2)
-            if c["forma"] < 40 and dia % 3 == 0:
-                p.decir(AJ.frase("frases_caballo_descuidado", n=c["n"]))
+        if self.desatendido(c, dia):
+            p.decir(AJ.frase("frases_caballo_descuidado", n=c["n"]))
 
     # ------------------------------------------------------------------ en cada sitio
     def opciones_lugar(self, l):
@@ -322,12 +341,11 @@ class Deportes(Subsistema):
         if l.id in CABALLO_COMPRA or l.get("cuadra_caballos"):           # el hipódromo, o una cuadra de los datos o de un mod
             ops.append(Opcion(tr("Una clase de equitación: {e}").format(e=euros(AJ.entero("clase_caballo"))), decir(self.clase_caballo),
                               ayuda=tr("Con tres clases ya puedes tener caballo propio.")))
-            if not self.st().caballo:
+            if len(self.caballos()) < p.sis.establo_casa.max_caballos():
                 ops.append(Opcion(tr("Comprar un caballo: {e}").format(e=euros(AJ.entero("caballo_precio"))), decir(self.comprar_caballo),
-                                  ayuda=tr("Vive en la cuadra de aquí, se le monta por el campo y hay que pagar su cuadra cada día.")))
-        if (l.id in CABALLO_MONTAR or l.get("montar_caballo")) and self.st().caballo:
-            c = self.st().caballo
-            ops.append(Opcion(tr("Montar a {n} por el campo. Forma {f}").format(n=c["n"], f=c["forma"]), decir(self.montar),
+                                  ayuda=tr("Vive en la cuadra de aquí, se le monta por el campo y hay que pagar su cuadra cada día. Si tienes un establo en una casa tuya, puedes llevártelo allí.")))
+        for c in self.caballos() if l.id in CABALLO_MONTAR or l.get("montar_caballo") else ():
+            ops.append(Opcion(tr("Montar a {n} por el campo. Forma {f}").format(n=c["n"], f=c["forma"]), decir(lambda c=c: self.montar(c)),
                               ayuda=tr("Un paseo a caballo: sube tu ánimo y su forma. Si lo dejas días sin salir, la pierde.")))
         return ops
 

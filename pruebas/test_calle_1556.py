@@ -343,7 +343,7 @@ def test_con_la_cara_tapada_el_vecino_no_sabe_quien_eres_y_sin_ella_a_veces_te_r
 
 
 def test_un_agente_sospecha_de_quien_va_tapado(robot):
-    p, m = _tapado(robot)
+    p, m = _tapado(robot, mascaras_agente="busca")               # lo de antes; que te lo pida, en test_1811_cara_y_112.py
     p.cfg["sin_policia"] = False
     m.j.mascaras.tienes, m.j.mascaras.puesta = {"media": 3}, "media"
     p.personas[:] = [Persona("policia", p.j.x + 4, p.j.y, "Agente")]

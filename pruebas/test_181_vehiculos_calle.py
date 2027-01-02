@@ -129,7 +129,9 @@ def test_un_camion_lanzado_te_mata(robot, monkeypatch):
 def test_una_moto_te_rompe_la_pierna_cojeas_y_no_corres(robot, monkeypatch):
     p = _partida(robot)
     _azar(monkeypatch, 0.0)
-    monkeypatch.setattr(VC.random, "choices", lambda ops, weights=None: [next(o for o in ops if o["id"] == "pierna")])
+    sortear = VC.random.choices
+    monkeypatch.setattr(VC.random, "choices", lambda ops, weights=None, **k: [next((o for o in ops if isinstance(o, dict) and o.get("id") == "pierna"), None)
+                                                                             or sortear(ops, weights=weights, **k)[0]])
     sonados = _oir(p)
     v = p.crear_vehiculo("moto", p.j.x, p.j.y, 0, "trafico")
     v.vel = 12.0

@@ -217,6 +217,7 @@ def test_la_academia_clases_pruebas_y_jura(robot, datos_de_serie, monkeypatch):
     assert j.policia_equipo.academia["hechas"] == 2 and any(f in _todo(robot) for f in AC.AJ.lista("frases_fin_clases"))
     # las pruebas: física y tiro aprueban con todo preparado; la teórica, contestando
     ops = _comisaria(p)
+    monkeypatch.setattr(AC.random, "random", lambda: 0.0)          # ni con todo preparado se pasa del 98 por ciento: sin esto, a veces suspendía
     _op(ops, "Prueba física").accion()
     p.reloj = (p.reloj // 1440) * 1440 + 10 * 60                   # cada prueba lleva sus horas: la siguiente, otra vez de mañana
     _op(_comisaria(p), "Prueba de tiro").accion()

@@ -11,6 +11,7 @@ from juego import atascos, encuentros, mundo as M, recogida
 
 
 def _en_su_coche(robot, p):
+    p.cfg["rodear_parados"] = "no"                               # aquí se prueba la salida del atasco; adelantar al parado, en test_1811_rodeos
     p.cfg["adultos"] = True
     pers = next(x for x in p.dato_adulto("personas") if x.get("genero") == "m")
     p.relacion(pers["id"])["afinidad"] = 70

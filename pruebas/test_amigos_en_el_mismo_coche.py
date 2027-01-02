@@ -51,6 +51,7 @@ def test_en_el_mismo_coche_ninguno_va_a_pie(dos):
     b.j.x, b.j.y = b.mundo.punto_libre(x + 2, y + 2)
     assert _hasta(lambda: de_a.veh == "taxi" and de_a.dist(b.j.x, b.j.y) < 8 and de_b.visto, ra, rb)
     assert "a pie" in a.donde_esta(de_b)                    # antes de subir, sí va a pie
+    b.cfg["asiento_en_linea"] = "primero"                   # sin preguntar el asiento: test_asientos_enlinea.py
     assert b.subir_con_amigo()
     assert _hasta(lambda: "sube a tu vehículo" in ra.dicho(), ra, rb)
     assert "de pasajero en tu vehículo" in a.donde_esta(de_b) and "a pie" not in a.donde_esta(de_b)

@@ -65,7 +65,7 @@ def opciones_ficha(p, pid, pers, refrescar):
         c = llevar_conocido.es_suyo(p)
         if c and c["conocido"] == pid:
             ops.append(Opcion(tr("Te está llevando en coche: pedirle que pare aquí"), lambda: decir(llevar_conocido.parar(p)),
-                              ayuda=tr("Para en cuanto puede y te bajas con la F. Al bajarte se despide. En el móvil, en Vida social, también le pides otro destino.")))
+                              ayuda=tr("Para en cuanto puede y te bajas con la F. Al bajarte te espera un rato, salvo que en Opciones digas que no. En el móvil, en Vida social, también le pides otro destino.")))
             ops.append(Opcion(tr("Pedirle que te lleve a otro sitio"), lambda: _elegir_destino(p, lambda l: (llevar_conocido.otro_destino(p, l), app.decir(tr("«Vale, vamos a {l}.»").format(l=l.nombre), True))),
                               ayuda=tr("Eliges el sitio de la lista de lugares, o de otra localidad.")))
             ops.append(Opcion(tr("Despedirte: que se vaya"), lambda: (p.despedir_chofer(), refrescar()),

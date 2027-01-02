@@ -144,7 +144,7 @@ def test_nadar_y_bucear(robot):
     p = robot.nueva_partida()
     app = robot.app
     j = p.j
-    mar = next(m for m in p.mapas.values() if m.tipo == "mar")
+    mar = next(m for m in p.mapas.values() if m.tipo == "mar" and not m.costero)
     muelle = next(l for l in mar.lugares.values() if l.get("a_mapa") in p.mapas and p.lug(l.get("a_lugar")))
     # en barco: F te tira al agua y el barco se queda
     p.cambiar_mapa(mar.id, muelle.x + 120, muelle.y + 120)

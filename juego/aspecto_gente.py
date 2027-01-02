@@ -13,8 +13,8 @@ la complexión, el pelo, los ojos, la cara y, a veces, algo que se le nota (unas
   su otra madre o su otro padre, y se dice.
 - Dónde se oye: en la ficha de cada persona de Vida social (también tu pareja), al hablar con alguien en la calle
   («Fijarte en cómo es»), en Brava Cita («Ver sus fotos») y en la ficha de cada hijo.
-- La opción «aspecto_gente» (Opciones, en lo de las relaciones): completo, breve (hombre o mujer, la estatura y el pelo)
-  o no.
+- La opción «aspecto_gente» (Opciones, en lo de las relaciones): detallado (además, la ropa, la voz, las manos, el olor y la
+  forma de andar de las personas adultas; detalle_gente.py), completo, breve (hombre o mujer, la estatura y el pelo) o no.
 
 Los números, las palabras y las frases están en data/datos/vida_cotidiana.json, sección aspecto_gente.
 """
@@ -23,7 +23,7 @@ import re
 
 from .ajustes import Ajustes
 from .i18n import tr
-from . import genero as G
+from . import detalle_gente, genero as G
 
 AJ = Ajustes("aspecto_gente", {
     "rasgo_pct": 60,                 # de cada cien, cuántos tienen algo que se les nota
@@ -66,13 +66,13 @@ AJ = Ajustes("aspecto_gente", {
     "rasgos_nino": [tr("pecas en la nariz"), tr("hoyuelos al sonreír"), tr("un diente menos"), tr("unas gafas redondas"), tr("las rodillas siempre con alguna costra")],
 }, cero=("rasgo_pct", "barba_pct", "canas_pct", "canoso_pct", "calvo_pct", "hereda_pct"))
 
-MODOS = ("completo", "breve", "no")
+MODOS = ("detallado", "completo", "breve", "no")
 
 
 def modo(p):
     cfg = getattr(p, "cfg", None)
-    v = cfg["aspecto_gente"] if cfg is not None else "completo"
-    return v if v in MODOS else "completo"
+    v = cfg["aspecto_gente"] if cfg is not None else "detallado"
+    return v if v in MODOS else "detallado"
 
 
 def activo(p):
@@ -192,9 +192,17 @@ def describir_hijo(h, anios, otro=None, breve=False):
 
 
 def texto(p, pers, edad=None):
-    """La descripción según la opción: completa, breve o nada."""
+    """La descripción según la opción: detallada, completa, breve o nada."""
     m = modo(p)
-    return "" if m == "no" else describir(pers, m == "breve", edad)
+    if m == "no":
+        return ""
+    t = describir(pers, m == "breve", edad)
+    return _con_detalle(p, t, pers, edad) if m == "detallado" and t else t
+
+
+def _con_detalle(p, t, pers, edad=None):
+    mas = detalle_gente.describir(p, semilla(pers), pers.get("genero"), _num(pers.get("edad"), 30) if edad is None else edad)
+    return t + " " + mas if mas else t
 
 
 def texto_hijo(p, h):
@@ -206,7 +214,8 @@ def texto_hijo(p, h):
     if pid:
         otro = (p.persona_social(pid) if hasattr(p, "persona_social") else None) or _contacto(p, pid)
     anios = p.fam_anios(h) if hasattr(p, "fam_anios") else _num(h.get("edad"), 0)
-    return describir_hijo(h, int(anios or 0), otro, m == "breve")
+    t = describir_hijo(h, int(anios or 0), otro, m == "breve")
+    return _con_detalle(p, t, {"id": "hijo_" + str(h.get("id")), "genero": h.get("genero")}, int(anios or 0)) if m == "detallado" and t else t
 
 
 def _contacto(p, pid):
@@ -216,15 +225,17 @@ def _contacto(p, pid):
 
 
 AYUDA = tr("Cómo es: si es hombre o mujer, su estatura, su complexión, su pelo, sus ojos, su cara y algo que se le nota. "
-           "Siempre es igual para la misma persona. En Opciones se elige completo, breve o nada.")
+           "Con detallado, también su ropa de hoy, su voz, sus manos, su olor y su forma de andar. En Opciones se elige detallado, completo, breve o nada.")
 
 
 def opciones(lista_p):
     """La opción en Opciones, junto a la red social y la aplicación de citas (menus_opciones.py)."""
     return [lista_p("aspecto_gente", tr("Cómo es la gente: su aspecto"),
-                    {"completo": tr("completo"), "breve": tr("breve"), "no": tr("no")},
+                    {"detallado": tr("detallado"), "completo": tr("completo"), "breve": tr("breve"), "no": tr("no")},
                     tr("Para quien no ve: en la ficha de cada persona de tu vida social (también tu pareja), al hablar con alguien en la calle, "
-                       "en los perfiles de Brava Cita y en la ficha de tus hijos hay una opción que dice cómo es. Con completo, que es lo de serie, "
+                       "en los perfiles de Brava Cita y en la ficha de tus hijos hay una opción que dice cómo es. Con completo, "
                        "si es hombre o mujer, la estatura, la complexión, el pelo, los ojos, la cara y algo que se le nota, como unas pecas o unas gafas; "
-                       "tus hijos, a su edad, y a veces con los ojos o el pelo de su otra madre o su otro padre. Con breve, solo si es hombre o mujer, "
+                       "tus hijos, a su edad, y a veces con los ojos o el pelo de su otra madre o su otro padre. Con detallado, que es lo de serie, de las personas "
+                       "adultas dice además la ropa que llevan hoy, la voz, las manos, a qué huelen y cómo andan; la ropa cambia cada pocos días y con la estación. "
+                       "Con breve, solo si es hombre o mujer, "
                        "la estatura y el pelo. Con no, no sale. Cada persona tiene siempre el mismo aspecto, y el pelo encanece con los años."))]

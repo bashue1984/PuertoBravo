@@ -324,7 +324,7 @@ class Biblioteca:
             return tr("Tu mano en la cocina mejora: {n} de 100.").format(n=int(self.j.cocina_practica))
         if que in HABILIDADES:
             self.ganar_xp(que, puntos * AJ("xp_por_punto"))
-            return tr("Has aprendido algo de {saber}: tu habilidad lo nota.").format(saber=SABERES[que])
+            return tr("Has aprendido algo de {saber}: tu habilidad lo nota.").format(saber=SABERES[que]) + " " + self.sis.habilidades.falta_txt(que)
         s = self.bib()["saber"]
         s[que] = round(min(100.0, _num(s.get(que), 0.0) + puntos), 1)
         return AJ.frase("frases_aprendes", saber=SABERES.get(que, que), nivel=int(s[que]))

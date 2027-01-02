@@ -69,7 +69,8 @@ def _campos(aj, numeros, frases):
     return campos
 
 
-_CON = [("vehiculo", tr("Al volante")), ("pie", tr("A pie")), ("vehiculo_danado", tr("Con tu vehículo dañado"))]
+_CON = [("vehiculo", tr("Al volante")), ("pie", tr("A pie")), ("vehiculo_danado", tr("Con tu vehículo dañado")),
+        ("alta_mar", tr("Si se puede salir a alta mar")), ("botin_pirata", tr("Con un botín de la tripulación pirata encima")), ("golpe_pirata", tr("En una tripulación pirata, con golpes que dar"))]
 _NECESIDAD = [("hambre", tr("Hambre")), ("sed", tr("Sed")), ("sueno", tr("Sueño")), ("higiene", tr("Higiene"))]
 _COLOR = tr("Un color como #rrggbb, por ejemplo #ffff00 para el amarillo.")
 

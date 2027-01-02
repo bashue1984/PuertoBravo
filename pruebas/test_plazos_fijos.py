@@ -6,7 +6,7 @@ import os
 
 import pygame
 
-from juego import config, menus_lugares, opciones_dep, plazos_fijos as PF, rutas
+from juego import banco_intereses as BI, config, menus_lugares, opciones_dep, plazos_fijos as PF, rutas
 from juego.ganaderia import dias_ano
 from ayudas import partida, elegir, al_juego, texto
 from ayudas.menus import cambiar_opcion
@@ -56,12 +56,16 @@ def test_se_firma_en_el_banco_con_el_teclado(robot):
     elegir(robot, "Plazos fijos: ninguno")
     elegir(robot, "Firmar un plazo fijo")
     _escribir(robot, "50000")
-    elegir(robot, "A 3 años: el 4 por ciento al año")
-    elegir(robot, "Intereses cada trimestre: el 3,9 por ciento al año")
+    elegir(robot, "A 3 años: unos 116 euros al día, el ", contiene=True)
+    elegir(robot, "Intereses cada trimestre", contiene=True)
+    m = robot.app.pila[-1]                                          # antes de firmar: cuánto da frente a la cuenta, y el riesgo
+    assert "Da unos 114 euros al día, ya quitada la retención; en la cuenta, ese mismo dinero daría 90 euros." in m.titulo
+    assert "fondo de garantía" in m.titulo and "50000 euros" in m.titulo and not p.j.plazos_fijos.lista
+    elegir(robot, "Firmar el plazo fijo")
     pf = p.j.plazos_fijos.lista
-    assert len(pf) == 1 and pf[0]["capital"] == 50000 and pf[0]["anos"] == 3 and pf[0]["pago"] == "trimestral" and pf[0]["tasa"] == 3.9
+    assert len(pf) == 1 and pf[0]["capital"] == 50000 and pf[0]["anos"] == 3 and pf[0]["pago"] == "trimestral" and pf[0]["riesgo"]
     assert p.j.banco == 10000
-    assert "Firmas un plazo fijo de 50000 euros a 3 años al 3,9 por ciento al año. Los intereses irán a tu cuenta cada trimestre" in robot.dicho()
+    assert "Firmas un plazo fijo de 50000 euros a 3 años al " in robot.dicho() and "Los intereses irán a tu cuenta cada trimestre" in robot.dicho()
     m = robot.app.pila[-1]
     assert m.titulo == "Plazos fijos" and any("vence dentro de 84 días" in texto(o) for o in m.opciones)
 
@@ -80,23 +84,81 @@ def test_no_se_firma_sin_dinero_en_la_cuenta_ni_por_encima_de_los_topes(robot):
     assert p.j.banco == 1000000 - 190000
 
 
+def test_no_firmar_deja_el_dinero_en_la_cuenta(robot):
+    p = _al_banco(robot, banco=5000)
+    elegir(robot, "Plazos fijos: ninguno")
+    elegir(robot, "Firmar un plazo fijo")
+    _escribir(robot, "5000")
+    elegir(robot, "A un año", contiene=True)
+    elegir(robot, "Intereses al cumplir cada año", contiene=True)
+    elegir(robot, "No firmar")
+    assert p.j.banco == 5000 and not p.j.plazos_fijos.lista
+
+
+# ====================================================================== compensa siempre frente a la cuenta (issue 337)
+def test_un_plazo_da_siempre_mas_que_ese_dinero_en_la_cuenta(robot):
+    p = partida(robot)
+    for cuenta in BI.MODOS:
+        for prestigio in (20, 90):
+            p.cfg["intereses_banco"], p.j.ciudadania = cuenta, prestigio
+            for capital in (1000, 5000, 20000, 30000, 100000, 200000):
+                for pago in PF.PAGOS:
+                    dan = [PF.al_dia(p, capital, a, pago) for a in range(1, 6)]
+                    assert dan[0] > BI.interes(p, capital, prestigio) * 1.05, (cuenta, prestigio, capital, pago)
+                    assert dan == sorted(dan) and dan[4] > dan[0]        # más cuanto más largo
+                    if cuenta != "no":
+                        assert dan[4] < BI.interes(p, capital, prestigio) * 1.6 or dan[4] == capital * PF.tasa_minima(p, 5, pago) / 100 * 0.85 / 28
+
+
+def test_compensa_partiendo_el_dinero_entre_la_cuenta_y_el_plazo(robot):
+    """Con lo mismo, quien firma a un año acaba con más, tenga o no más dinero en la cuenta."""
+    p = partida(robot, riesgo_banco="no")
+    for banco, capital in ((30000, 30000), (60000, 30000), (200000, 20000)):
+        finales = []
+        for firma in (False, True):
+            p.j.banco, p.j.ciudadania = banco, 50
+            p.j.plazos_fijos.lista.clear()
+            if firma:
+                assert p.sis.plazos_fijos.contratar(capital, 1, "anual")[0]
+            for dia in range(p.dia + 1, p.dia + 29):
+                p.j.banco += BI.interes(p, p.j.banco, 50)
+                p.sis.plazos_fijos._al_dia(dia)
+            finales.append(p.j.banco + p.sis.plazos_fijos.en_plazos())
+        assert finales[1] > finales[0], (banco, capital, finales)
+
+
+def test_los_plazos_ya_firmados_tambien_mejoran(robot):
+    p = partida(robot, riesgo_banco="no")
+    p.j.ciudadania = 50
+    viejo = {"capital": 30000, "anos": 1, "pago": "anual", "tasa": 3.0, "inicio": p.dia - 14, "cobrado": 0, "vencido": False}      # de la 1.8.10
+    p.j.plazos_fijos.lista.append(viejo)
+    s = p.sis.plazos_fijos
+    for dia in range(p.dia, p.dia + 15):
+        s._al_dia(dia)
+    # 13 días con su interés de entonces (unos 27 euros) y 15 con el de ahora, un 15 por ciento más que los 70 de la cuenta
+    assert viejo["vencido"] and viejo["cobrado"] == int(round(30000 * 0.03 * 0.85 * 13 / 28 + 70 * 1.15 * 15, 2))
+    assert not viejo.get("riesgo")
+
+
 # ====================================================================== los intereses, el vencimiento y cobrar
 def test_paga_cada_trimestre_con_la_retencion_y_al_vencer_se_cobra(robot):
-    p = _al_banco(robot, banco=40000)
+    p = _al_banco(robot, banco=40000, riesgo_banco="no")
+    p.j.ciudadania = 50
     s = p.sis.plazos_fijos
-    ok, _ = s.contratar(40000, 1, "trimestral")                    # 2,9 por ciento al año: 290 euros brutos por trimestre
+    ok, _ = s.contratar(40000, 1, "trimestral")                    # la cuenta daría 80 al día; el plazo, un 13 por ciento más: 90,4
     assert ok and dias_ano() == 28
     pf = p.j.plazos_fijos.lista[0]
     _dias(robot, p, 6)
     assert pf["cobrado"] == 0
     _dias(robot, p, 1)                                              # un trimestre es una estación: 7 días
-    assert pf["cobrado"] == 246                                     # 290 menos el 15 por ciento, sin céntimos
-    assert "Tu plazo fijo de 40000 euros te ha dado 246 euros de intereses, ya descontada la retención." in robot.dicho()
+    assert pf["cobrado"] == 632                                     # 90,4 por 7 días, sin céntimos
+    assert "Tu plazo fijo de 40000 euros te ha dado 632 euros de intereses, ya descontada la retención." in robot.dicho()
     _dias(robot, p, 21)
-    assert pf["cobrado"] == 986 and pf["vencido"]                 # los cuatro trimestres: 1160 menos la retención
+    total = pf["cobrado"]
+    assert total in (2531, 2532) and pf["vencido"]                  # los cuatro trimestres
     assert "Ha vencido tu plazo fijo de 40000 euros. Pasa por el banco a cobrarlo o a renovarlo." in " | ".join(robot.app.voz.registro)
     _dias(robot, p, 3)
-    assert pf["cobrado"] == 986                                     # vencido, ya no da nada
+    assert pf["cobrado"] == total                                   # vencido, ya no da nada
     al_juego(robot)
     antes = p.j.banco
     menus_lugares.banco(p, p.lug("banco"))
@@ -108,24 +170,27 @@ def test_paga_cada_trimestre_con_la_retencion_y_al_vencer_se_cobra(robot):
 
 
 def test_cada_mes_es_la_doceava_parte_del_ano(robot):
-    p = _al_banco(robot, banco=12000)
+    p = partida(robot, riesgo_banco="no")
+    p.j.banco, p.j.ciudadania = 20000, 50
     s = p.sis.plazos_fijos
-    s.contratar(12000, 2, "mensual")                                 # 3,5 - 0,2 = 3,3 por ciento: 33 euros brutos al mes
+    s.contratar(20000, 2, "mensual")                                 # 60 de la cuenta y un 18 por ciento más: 70,8 al día
     pf = p.j.plazos_fijos.lista[0]
-    assert pf["tasa"] == 3.3
-    _dias(robot, p, 28)                                             # un año del juego: doce meses
-    assert pf["cobrado"] == 336 and not pf["vencido"]              # 396 euros brutos al año, menos la retención
-    _dias(robot, p, 2)                                              # dos días después, el primer mes del segundo año aún no
-    assert pf["cobrado"] == 336
-    _dias(robot, p, 1)
-    assert pf["cobrado"] == 364                                     # trece meses: 429 brutos
+    dia, pagos = p.dia, []
+    for d in range(1, 31):
+        antes = pf["cobrado"]
+        s._al_dia(dia + d)
+        if pf["cobrado"] > antes:
+            pagos.append(d)
+    assert pagos == [3, 5, 7, 10, 12, 14, 17, 19, 21, 24, 26, 28]  # un año del juego: doce meses
+    assert abs(pf["cobrado"] - 70.8 * 28) <= 1 and not pf["vencido"]
 
 
 # ====================================================================== romperlo antes de tiempo
 def test_romperlo_antes_cuesta_la_penalizacion_y_pide_confirmacion(robot):
     p = _al_banco(robot, banco=20000)
     s = p.sis.plazos_fijos
-    s.contratar(20000, 5, "anual")                                   # 5 por ciento: seis meses de intereses son 500 euros
+    s.contratar(20000, 5, "anual")
+    p.j.plazos_fijos.lista[0]["tasa"] = 5.0                           # al 5 por ciento, seis meses de intereses son 500 euros
     assert p.j.banco == 0
     robot.app.cerrar(robot.app.pila[-1])
     menus_lugares.banco(p, p.lug("banco"))
@@ -146,7 +211,8 @@ def test_generosos_no_y_en_un_servidor(robot):
     s = p.sis.plazos_fijos
     s.contratar(10000, 1, "anual")
     pf = p.j.plazos_fijos.lista[0]
-    assert pf["tasa"] == 4.5 and PF.penalizacion(p, pf) == int(round(10000 * 0.045 * 0.5 * 0.5))
+    assert PF.prima(p, 1, "anual") == 22.5 and PF.tasa_minima(p, 1, "anual") == 4.5
+    assert PF.penalizacion(p, pf) == int(round(10000 * pf["tasa"] / 100 * 0.5 * 0.5))
     p.cfg["plazos_fijos"] = "no"
     assert PF.penalizacion(p, pf) == 0 and "no ofrece plazos fijos" in s.por_que_no(5000)
     _dias(robot, p, 1)

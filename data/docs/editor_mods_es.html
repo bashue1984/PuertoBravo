@@ -108,6 +108,17 @@ li { margin-bottom: .3em; }
 <li>Botones: Añadir, Editar, Duplicar, Borrar, Subir, Bajar, Copiar del juego original y Copiar de otro mod.</li>
 </ul>
 <p>Cada lista y cada botón tiene su letra de acceso: pulsa <kbd>Alt</kbd> y la letra que anuncia tu lector para saltar a él.</p>
+<h3>Las secciones, en lista o en árbol</h3>
+<p>Desde la 1.8.11, en el menú Ver eliges cómo se ven las secciones. Secciones en lista es lo de siempre: todas seguidas. Secciones en árbol las reparte en grupos que se abren y se cierran: Mapas, lugares y viajes; Misiones e historia; La gente y las frases; Vehículos; Armas, combate y heridas; Bandas y crimen; Policía y justicia; Trabajos y oficios; Negocios, casas y dinero; Tiendas, comida y ropa; El campo, la caza y el mar; Ocio, deportes y espectáculos; El tiempo, las fiestas y los sucesos; Móvil, sonido y accesibilidad; Contenido para adultos, y Jugar en línea. Dentro de cada uno hay grupos más pequeños, y dentro de ellos, las secciones.</p>
+<ul>
+<li><kbd>Flecha derecha</kbd> abre un grupo y <kbd>Flecha izquierda</kbd> lo cierra, o sube al grupo en el que estás. <kbd>Intro</kbd> también abre y cierra un grupo; en una sección, te lleva a sus elementos.</li>
+<li>El asterisco del teclado numérico abre un grupo con todo lo que tiene dentro. En el menú Ver están Abrir todos los grupos y Cerrar todos los grupos.</li>
+<li>Al pasar por un grupo, la lista de elementos sigue siendo la de la última sección en la que estuviste: su nombre lo dice.</li>
+<li>El editor recuerda la vista que elegiste y, en el árbol, los grupos abiertos y la sección en la que estabas al cerrarlo.</li>
+</ul>
+<h3>Buscar una sección</h3>
+<p>Con <kbd>Control F</kbd>, en las dos vistas, escribes una o varias palabras del nombre de una sección o de su grupo, con o sin tildes. El editor dice cuántas hay y cuál es la primera. Con <kbd>Intro</kbd> vas a ella; con <kbd>Flecha abajo</kbd> pasas a la lista para elegir otra, que también dice en qué grupo está cada una.</p>
+
 <h3>Secciones</h3>
 <ul>
 <li>Lugares: comercios, casas, negocios, bancos, oficinas de empleo, academias, comedores sociales y todos los demás tipos, con su posición, su sonido y sus opciones.</li>
@@ -207,7 +218,17 @@ li { margin-bottom: .3em; }
 <li><kbd>Control G</kbd>: escribir el guion de voces del mod, para grabar las frases de las misiones.</li>
 <li><kbd>Control Mayúsculas V</kbd>: abrir la carpeta de voces.</li>
 <li><kbd>Control Mayúsculas A</kbd>: añadir un sonido propio, para usarlo en armas, vehículos y lugares.</li>
+<li><kbd>Control L</kbd>: añadir muchos lugares de golpe.</li>
+<li><kbd>Control Mayúsculas Z</kbd>: deshacer los últimos lugares añadidos de golpe.</li>
 </ul>
+<h3>Menú Ver</h3>
+<ul>
+<li>Secciones en lista y Secciones en árbol: cómo se ven las secciones.</li>
+<li><kbd>Control F</kbd>: buscar una sección.</li>
+<li><kbd>Control Mayúsculas E</kbd>: en el árbol, abrir todos los grupos.</li>
+<li><kbd>Control Mayúsculas W</kbd>: en el árbol, cerrar todos los grupos.</li>
+</ul>
+
 <h3>En las listas de elementos</h3>
 <ul>
 <li><kbd>Flechas</kbd>: recorrer la lista.</li>
@@ -220,6 +241,7 @@ li { margin-bottom: .3em; }
 <li><kbd>Alt</kbd> más la letra del campo: saltar a ese campo.</li>
 <li><kbd>Control Tabulador</kbd>: en los formularios con pestañas, pasar a la pestaña siguiente.</li>
 <li><kbd>Intro</kbd>: aceptar. <kbd>Escape</kbd>: cancelar sin guardar los cambios del formulario.</li>
+<li><kbd>F1</kbd> o <kbd>Control H</kbd>: la explicación del campo en el que estás.</li>
 </ul>
 
 <h2>4. Crear un elemento</h2>
@@ -241,6 +263,23 @@ li { margin-bottom: .3em; }
 <p>Lo que haga falta para que funcione viene solo: con una misión vienen su lugar, sus vehículos, sus personajes y las misiones que van antes. En «Si algo ya existe en tu mod» eliges entre dejar el tuyo, sustituirlo o traerlo con otro nombre; con otro nombre, lo que venga y apunte a ello se cambia también.</p>
 <p>Al pulsar Ver lo que se va a traer se abre la lista completa. Desmarca lo que no quieras y lee los avisos: qué sonidos y voces se copian, y qué falta y tendrás que poner tú. Con <kbd>Escape</kbd> vuelves a la elección sin perder las marcas. Al pulsar Traerlo a mi mod, todo pasa a tu mod, pero no se guarda en el disco hasta que uses Guardar; los sonidos y las voces se copian en ese momento. Si no te convence, cierra el mod sin guardar.</p>
 <p>El editor apunta en los datos de tu mod, en Créditos, de quién es lo que has traído. No lo borres: se lee en la ficha del mod. Si el otro mod no dice su licencia, pide permiso a quien lo hizo antes de publicar el tuyo.</p>
+<h3>Añadir muchos lugares de golpe</h3>
+<p>Desde la 1.8.11, en el menú Mod, Añadir muchos lugares de golpe, o <kbd>Control L</kbd>, puedes crear una ciudad entera de tiendas y casas escribiendo una lista. El botón Añadir, para crearlos de uno en uno, sigue igual. Elige la localidad y escribe o pega un lugar en cada línea: nombre, tipo y sitio, separados por punto y coma. También valen el tabulador, la barra vertical y la coma. Por ejemplo:</p>
+<ul>
+<li><code>Panadería La Espiga; tienda; El Centro</code></li>
+<li><code>Hostal del Puerto; hotel; 2,1; Un hostal pequeño con vistas.; precio_noche=45</code></li>
+<li><code>Casa del Faro; casa; ; precio=90000; garaje=1</code></li>
+</ul>
+<ul>
+<li>El tipo se escribe por su identificador o por su nombre, con o sin tildes.</li>
+<li>El sitio puede ser un barrio; una manzana, como 2,1, que es la avenida y la calle contando desde cero; otro lugar, para que quede cerca de él, u otra localidad. Para decir las dos cosas, la localidad, dos puntos y el barrio. Si lo dejas vacío, se pone donde haya hueco.</li>
+<li>La posición la busca el editor: una fachada libre, sin pisar ningún lugar del juego, de tu mod ni de la propia lista. Si quieres decirla tú, escribe la manzana, <code>lado=S</code> y <code>pos=36</code>.</li>
+<li>Detrás del sitio puede ir la descripción, tal cual, y cualquier otro campo del formulario escrito campo=valor.</li>
+<li>Las líneas vacías y las que empiezan por almohadilla no cuentan.</li>
+</ul>
+<p>El botón Importar de un archivo trae la lista de un archivo de texto o de una hoja de cálculo guardada como csv. Si la primera línea son los nombres de las columnas (nombre, tipo, barrio, localidad, descripción, precio...), pueden ir en cualquier orden. El botón Cómo se escribe trae los ejemplos, los barrios de la localidad elegida, todos los tipos de lugar y todos los campos. Caben 500 lugares en cada lista.</p>
+<p>Al pulsar Ver lo que se va a crear todavía no se crea nada: se abre la vista previa. Primero dice las líneas con errores, con su número y lo que les pasa; después los avisos, como una casa sin precio, y al final los lugares, con el sitio que se ha encontrado para cada uno. Puedes crear solo los que están bien o volver a la lista, con el cursor en la primera línea que falla.</p>
+<p>Si te arrepientes, <kbd>Control Mayúsculas Z</kbd> quita todos los lugares de la última lista, y otra vez, los de la anterior, mientras no cierres el mod. Antes te dice cuáles son, cuáles habías cambiado después y cuáles usa otra parte del mod, como una misión.</p>
 
 <h3>Crear un vehículo propio</h3>
 <p>Un vehículo nuevo es un elemento más: no hace falta programar nada. En la sección Vehículos, pulsa Añadir, o trae uno parecido con Copiar del juego original y cámbiale el identificador. Rellena el nombre, la velocidad máxima, la aceleración, la frenada y la resistencia; elige el sonido del motor y su tono, que con un número mayor suena más agudo; y, si quieres, el claxon, la sirena, los litros del depósito y el trabajo que se puede hacer con él. Marca si es una embarcación o si vuela. Para que aparezca en el juego: añádelo a los vehículos de un barrio para que circule y aparque por allí, ponle precio para que lo vendan los concesionarios o las náuticas, o úsalo en un paso de misión. Sin precio no se puede comprar en ningún sitio, y la comprobación del mod (<kbd>F5</kbd>) lo avisa. Con precio se vende en todos los concesionarios que no limitan sus modelos; para que solo lo venda uno, márcalo en los Modelos a la venta de ese concesionario.</p>
@@ -805,6 +844,17 @@ li { margin-bottom: .3em; }
 <li>La localidad tiene el campo Año de otra época (desde la 1.8.3). Vacío, la localidad es de hoy. Con un año, por ejemplo 1929, es de otro tiempo: no aparece en el mapa de la comarca ni se llega volando, y solo se entra por sus salidas, normalmente una salida a pie. Ponle también que no se ponga el transporte público que falte y dale tú su tranvía, como hace New Calder.</li>
 </ul>
 <p>Si creas una localidad nueva y no pones nada, funciona igual: el juego le pone lo que falte. Si pones tú las paradas, no añade ninguna más. El botón Comprobar avisa si un cruce de las vías no existe, si dos paradas tienen el mismo orden o si una parada queda a más de sesenta metros de las vías.</p>
+<h3>Localidades que se descubren, y con cuáles conecta cada una</h3>
+<p>Desde la 1.8.11, el formulario de una localidad tiene la pestaña Descubrir y viajar. Si no tocas nada, todo sigue como siempre: la localidad está a la vista desde el principio y se viaja a ella desde cualquier otra por lo que tengan las dos.</p>
+<ul>
+<li>Oculta hasta acabar esta misión: hasta entonces la localidad no sale en los autobuses, los trenes, los aeropuertos, los muelles, el mapa, el GPS ni las listas, y no se ofrecen las misiones que empiezan en ella. Al acabar la misión, se oye que se ha descubierto y cómo se va.</li>
+<li>Lo que se oye al descubrirla: tu propia frase. Sin ella, se dice el nombre.</li>
+<li>Con qué localidades conecta: con todas; solo con las de este mod y las de la lista, o solo con las de la lista.</li>
+<li>Lista de conexiones, con sus medios: cada localidad y cómo se viaja: por carretera, a pie, en autobús, en tren, en avión, en helicóptero o en barco. Sin marcar ninguno, todos. Hace falta que la conexión la dejen las dos localidades y que haya por dónde: un viaje en autobús, por ejemplo, necesita estación en las dos.</li>
+</ul>
+<p><kbd>F5</kbd> avisa de las localidades a las que no se puede llegar nunca, diciendo por qué, de las conexiones que no tienen camino y de la misión que no se puede acabar sin entrar en la localidad que esconde.</p>
+<p>Nadie se queda encerrado. Quien ya había estado en una localidad, o ya había acabado la misión, la tiene descubierta; y si desde donde estás no hay forma de volver a donde empezaste, el juego abre todos los viajes mientras sigas allí. Cada jugador puede además verlas todas y abrir todas las conexiones en Opciones, Partidas guardadas. En un servidor en línea no se esconde ninguna localidad ni se corta ninguna conexión. Las frases del juego están en la sección Las localidades que se descubren: frases.</p>
+
 <h3>Conducir el tren y el tranvía</h3>
 <p>Una localidad de un mod con estación de tren o con tranvía tiene sus líneas aunque no las escriba. Para cambiarlas o añadir otras hay cuatro secciones:</p>
 <ul>

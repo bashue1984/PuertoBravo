@@ -188,7 +188,8 @@ def test_partida_completa_servidor_y_cliente(dos):
     a._subir(v, False, callar=True)
     b.j.x, b.j.y = b.mundo.punto_libre(x + 2, y + 2)
     assert _hasta(lambda: de_a.veh == "taxi" and de_a.dist(b.j.x, b.j.y) < 8, ra, rb), (de_a.veh, de_a.dist(b.j.x, b.j.y), de_a.mapa, b.mundo.id)
-    assert b.subir_con_amigo() and b.pasajero == de_a.id
+    b.cfg["asiento_en_linea"] = "primero"                        # sin preguntar el asiento: test_asientos_enlinea.py
+    assert b.subir_con_amigo() and _hasta(lambda: b.pasajero == de_a.id, ra, rb)
     assert _hasta(lambda: "sube a tu vehículo" in ra.dicho(), ra, rb)
     a.cfg["piloto_gps"] = True
     a.gps_a_lugar(a.lugares["hospital"])

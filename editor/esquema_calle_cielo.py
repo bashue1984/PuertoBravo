@@ -2,9 +2,10 @@
 quedan a medias (juego/aviso_pendientes.py), el helicóptero que dispara (juego/helicoptero_ataque.py), los aparatos que
 cruzan el cielo (juego/cielo_ambiente.py), el fondo de los barrios (juego/ambiente_barrios.py), los nombres de los peatones (juego/nombres_gente.py) y cruzarte por la calle con
 gente que conoces (juego/gente_conocida.py). También huir a nado (juego/huida_agua.py), los asaltos a casas y comercios
-(juego/asaltos.py), taparse la cara (juego/mascaras.py) y que te secuestre una banda (juego/captura.py)."""
+(juego/asaltos.py), llamar al 112 por uno de ellos (juego/aviso_112.py), taparse la cara (juego/mascaras.py), cómo lo ven
+los demás (juego/cara_tapada.py) y que te secuestre una banda (juego/captura.py)."""
 from juego.i18n import tr
-from juego import ambiente_barrios, asaltos, aviso_pendientes, captura, cielo_ambiente, gente_conocida, helicoptero_ataque, huida_agua, mascaras, nombres_gente
+from juego import ambiente_barrios, asaltos, aviso_112, aviso_pendientes, captura, cara_tapada, cielo_ambiente, gente_conocida, helicoptero_ataque, huida_agua, mascaras, nombres_gente
 from .esquema_policia_equipo import _campos_de, c
 
 _G_CIERRE = tr("El cierre de un aviso que no avanza")
@@ -86,6 +87,34 @@ _ASALTOS = {
     "opinion_barrio": (tr("Lo que sube la opinión del barrio"), _G_NUM, "", 0, 100),
     "prestigio": (tr("Prestigio que da"), _G_NUM, "", 0, 100),
 }
+_A112 = {
+    "cerca_metros": (tr("Metros a los que estás delante y lo ves pasar de verdad"), _G_NUM, tr("Más lejos, lo resuelve la patrulla al llegar."), 5, 200),
+    "llega_metros": (tr("Metros a los que la patrulla ya ha llegado"), _G_NUM, "", 5, 200),
+    "detienen_pct": (tr("Veces que los detienen"), _G_NUM, _PCT, 0, 100),
+    "prestigio": (tr("Prestigio por avisar"), _G_NUM, "", 0, 100),
+    "prestigio_nota": (tr("Prestigio por dar parte después"), _G_NUM, "", 0, 100),
+    "nota_segundos": (tr("Segundos después en que aún toman nota"), _G_NUM, _SEG, 0, 36000),
+    "margen_segundos": (tr("Segundos de más que dura el asalto si va una patrulla"), _G_NUM, _SEG, 0, 600),
+}
+_CARA = {
+    "comenta_metros": (tr("Metros a los que alguien lo comenta"), _G_NUM, "", 1, 60),
+    "comenta_min": (tr("Segundos entre comentarios, como poco"), _G_CADA, _SEG, 1, 3600),
+    "comenta_max": (tr("Y como mucho"), _G_CADA, _SEG, 1, 3600),
+    "se_aparta_pct": (tr("Veces que, en vez de comentarlo, se aleja de ti"), _G_NUM, _PCT, 0, 100),
+    "tregua_segundos": (tr("Segundos sin que te lo pida otro agente"), _G_NUM, _SEG, 0, 36000),
+    "excusa_pct": (tr("Veces que cuela la excusa"), _G_NUM, _PCT, 0, 100),
+    "excusa_frio_pct": (tr("Veces que cuela en invierno"), _G_NUM, _PCT, 0, 100),
+    "se_queda_pct": (tr("Veces que el agente se queda con tu cara"), _G_NUM, _PCT, 0, 100),
+    "se_queda_prestigio": (tr("Prestigio que pierdes entonces"), _G_NUM, "", 0, 100),
+    "control_busqueda": (tr("Nivel de búsqueda si te niegas en un control"), _G_NUM, "", 1, 5),
+}
+_ET_A112 = {"frases_llamas": tr("Llamas por un asalto a un sitio"), "frases_llamas_tuyo": tr("Llamas y el sitio es tuyo"), "frases_llamas_calle": tr("Llamas por algo en plena calle"), "frases_ya": tr("Llamas otra vez"),
+            "frases_detienen": tr("Los detienen"), "frases_escapan": tr("Se les escapan"), "frases_tuyo_bien": tr("Y era tuyo"), "frases_es_tuyo": tr("Detrás del aviso del asalto, si es tuyo"),
+            "frases_nota": tr("Das parte de un asalto que ya ha pasado"), "frases_nota_robo": tr("Das parte de un robo en tu casa")}
+_ET_CARA = {"frases_comenta": tr("La gente lo comenta"), "frases_comenta_frio": tr("Lo comenta, en invierno"), "frases_aparta": tr("Alguien se aleja"), "frases_conocido": tr("Un conocido no sabe quién eres"),
+            "frases_agente_pide": tr("El agente te lo pide"), "frases_descubierto": tr("Te descubres"), "frases_se_queda": tr("Te descubres y se queda con tu cara"), "frases_excusa_cuela": tr("La excusa cuela"),
+            "frases_excusa_no": tr("La excusa no cuela"), "frases_ni_caso": tr("No le haces caso"), "frases_control": tr("En un control"), "frases_control_bien": tr("En un control, te descubres"),
+            "frases_control_mal": tr("En un control, te niegas")}
 _MASCARAS = {
     "facil_tapa": (tr("Lo que tapan de más en fácil"), _G_NUM, _PCT, 0, 100),
     "facil_gasta": (tr("Lo que se gastan en fácil, frente a normal"), _G_NUM, "", 0.01, 1),
@@ -220,6 +249,13 @@ ESQUEMAS = {
     "ajuste_asaltos_locales": {"titulo": tr("Asaltos a casas y comercios: números y frases"),
                                "resumen": lambda d: tr("Hasta a {n} metros").format(n=d.get("metros_max", 170)),
                                "campos": _campos_de(asaltos.AJ, _ASALTOS, ("muchos",), etiquetas=_ET_ASALTOS)},
+    "ajuste_aviso_112": {"titulo": tr("Llamar al 112 por un atraco lejano"),
+                         "resumen": lambda d: tr("Los detienen {n} de cada cien veces").format(n=d.get("detienen_pct", 80)),
+                         "campos": _campos_de(aviso_112.AJ, _A112, ("prestigio", "prestigio_nota"), etiquetas=_ET_A112,
+                                              huecos={"frases_llamas": "{lugar}, {tiempo}", "frases_llamas_tuyo": "{lugar}, {tiempo}", "frases_llamas_calle": "{tiempo}", "frases_ya": "{tiempo}", "frases_nota_robo": "{lugar}"})},
+    "ajuste_cara_tapada": {"titulo": tr("Con la cara tapada: la gente, los agentes y los controles"),
+                           "resumen": lambda d: tr("La excusa cuela {n} de cada cien veces").format(n=d.get("excusa_pct", 25)),
+                           "campos": _campos_de(cara_tapada.AJ, _CARA, ("se_queda_prestigio",), etiquetas=_ET_CARA, huecos={"frases_conocido": "{nombre}"})},
     "ajuste_mascaras": {"titulo": tr("Pasamontañas y máscaras: números y frases"),
                         "resumen": lambda d: tr("A cara descubierta te reconocen {n} de cada cien veces").format(n=d.get("reconocen_pct", 25)),
                         "campos": _campos_de(mascaras.AJ, _MASCARAS, listas={"tipos_ropa": (tr("Tipos de sitio donde se compran a las claras"), tr("Uno por línea: ropa...")),
@@ -258,6 +294,8 @@ SECCIONES = [("aviso_pendientes", tr("De agente: los avisos que se quedan a medi
              ("asaltos_locales", tr("Asaltos a casas y comercios: números y frases"), "ajuste_asaltos_locales"),
              ("mascaras", tr("Pasamontañas y máscaras: números y frases"), "ajuste_mascaras"),
              ("mascaras_tipos", tr("Pasamontañas y máscaras: cuáles hay"), "mascara"),
+             ("aviso_112", tr("Llamar al 112 por un atraco lejano"), "ajuste_aviso_112"),
+             ("cara_tapada", tr("Con la cara tapada: la gente, los agentes y los controles"), "ajuste_cara_tapada"),
              ("captura_bandas", tr("Que una banda te secuestre a ti"), "ajuste_captura_bandas")]
 
 

@@ -1,0 +1,1282 @@
+{
+ "ajuste_armas_casa": [
+  {
+   "id": "general",
+   "aviso_dias": 30,
+   "despierto_desde": 8,
+   "despierto_hasta": 22,
+   "carino_susto": 2,
+   "frases_queja": [
+    "{n} mira lo que llevas en la mano: «Deja eso en la entrada, anda. Aquí no te va a hacer falta.»",
+    "«¿Vienes de un partido o de una pelea?», te pregunta {n}. «Guárdalo, por favor.»",
+    "{n} señala lo que llevas con la barbilla: «Eso, fuera de la vista. Me pone nervios{o}.»",
+    "{n} resopla: «Un día vas a romper un jarrón con eso. Déjalo en la puerta.»"
+   ],
+   "frases_aviso": [
+    "{n} se queda mirando el arma: «En mi casa, eso no. Hoy te lo digo por las buenas. La próxima vez no habrá aviso.»",
+    "«Guarda la pistola o lo que sea eso», te dice {n} muy despacio. «Esta te la paso. Otra, no.»",
+    "{n} da un paso atrás al ver el arma: «Aquí dentro no entra un arma de fuego. Te lo aviso una vez.»"
+   ]
+  }
+ ],
+ "reacciones_arma_hijos": [
+  {
+   "id": "nino_susto",
+   "etapas": [
+    "nino"
+   ],
+   "arma": "fuego",
+   "susto": true,
+   "efecto": {
+    "confianza": -2,
+    "valores": -1
+   },
+   "frases": [
+    "{n} deja de jugar en seco. Mira el arma, te mira a ti y se esconde detrás del sofá.",
+    "A {n} se le cae el vaso al verte con el arma. «¿Nos va a pasar algo?», pregunta en voz baja."
+   ]
+  },
+  {
+   "id": "nino_confia",
+   "etapas": [
+    "nino"
+   ],
+   "arma": "fuego",
+   "rasgo": "confianza",
+   "desde": 65,
+   "hasta": 100,
+   "efecto": {
+    "confianza": -1
+   },
+   "frases": [
+    "{n} viene corriendo a abrazarte y se para a medio camino. «¿Eso es de verdad?» Le dices que no lo toque, y asiente muy seri{o}.",
+    "«¿Lo llevas para que no nos hagan nada?», te pregunta {n}, y te coge la otra mano."
+   ]
+  },
+  {
+   "id": "nino_desconfia",
+   "etapas": [
+    "nino"
+   ],
+   "arma": "fuego",
+   "rasgo": "confianza",
+   "desde": 0,
+   "hasta": 30,
+   "susto": true,
+   "efecto": {
+    "confianza": -3
+   },
+   "frases": [
+    "{n} se encierra en su cuarto en cuanto ve el arma. Se oye cómo arrastra una silla contra la puerta."
+   ]
+  },
+  {
+   "id": "nino_imita",
+   "etapas": [
+    "nino"
+   ],
+   "arma": "fuego",
+   "rasgo": "valores",
+   "desde": 0,
+   "hasta": 30,
+   "efecto": {
+    "valores": -3
+   },
+   "frases": [
+    "{n} te apunta con dos dedos: «¡Pum! ¿Me la dejas?» Te hace menos gracia de la que esperabas.",
+    "«Yo de mayor quiero una igual», dice {n}, y alarga la mano. La apartas a tiempo."
+   ]
+  },
+  {
+   "id": "nino_blanca",
+   "etapas": [
+    "nino"
+   ],
+   "arma": "blanca",
+   "efecto": {
+    "confianza": -1
+   },
+   "frases": [
+    "«¿Para qué es eso?», pregunta {n} señalando lo que llevas. Le dices que es una herramienta. No te cree del todo.",
+    "{n} mira lo que traes en la mano: «¿Vamos a jugar fuera?»"
+   ]
+  },
+  {
+   "id": "joven_fuego",
+   "etapas": [
+    "adolescente"
+   ],
+   "arma": "fuego",
+   "efecto": {
+    "confianza": -2,
+    "valores": -1
+   },
+   "frases": [
+    "{n} se quita los auriculares al ver el arma. «Ya. Y luego quien no tiene cabeza soy yo.»",
+    "{n} te ve entrar armad[o|a] y niega con la cabeza: «En esta casa no se puede estar tranquil{o}.»"
+   ]
+  },
+  {
+   "id": "joven_valores",
+   "etapas": [
+    "adolescente"
+   ],
+   "arma": "fuego",
+   "rasgo": "valores",
+   "desde": 65,
+   "hasta": 100,
+   "efecto": {
+    "confianza": -2
+   },
+   "frases": [
+    "{n} se te planta delante: «O la guardas o me voy a casa de un amigo. Va en serio.»",
+    "«¿Tú te oyes cuando me hablas de hacer las cosas bien?», te dice {n}, sin apartar la vista del arma."
+   ]
+  },
+  {
+   "id": "joven_torcido",
+   "etapas": [
+    "adolescente"
+   ],
+   "arma": "fuego",
+   "rasgo": "valores",
+   "desde": 0,
+   "hasta": 30,
+   "efecto": {
+    "valores": -3
+   },
+   "frases": [
+    "A {n} se le iluminan los ojos: «Hala. ¿Me enseñas a usarla?» Le dices que ni lo sueñe.",
+    "{n} le hace una foto al arma antes de que puedas guardarla: «Mis amigos no se lo van a creer.»"
+   ]
+  },
+  {
+   "id": "joven_blanca",
+   "etapas": [
+    "adolescente"
+   ],
+   "arma": "blanca",
+   "efecto": {
+    "confianza": -1
+   },
+   "frases": [
+    "{n} levanta una ceja: «Bonito complemento. ¿Va con los zapatos?»",
+    "«Qué discret[o|a]», murmura {n} al ver lo que llevas en la mano."
+   ]
+  }
+ ],
+ "ajuste_pareja_dia": [
+  {
+   "id": "general",
+   "pct_normal": 65,
+   "pct_pocos": 30,
+   "pct_muchos": 100,
+   "minutos_contigo": 30,
+   "minutos_casa": 180,
+   "minutos_paseo": 90,
+   "minutos_fuera": 240,
+   "abatidos_tiroteo": 2,
+   "estrellas_persecucion": 2,
+   "sin_verte_dias": 2,
+   "recuerdos": 30,
+   "no_repetir": 40,
+   "pide_bien": 3,
+   "pide_mal": 4,
+   "charlas_dia": 3,
+   "charla_afinidad": 1,
+   "respuesta_bien": 2,
+   "respuesta_mal": 2,
+   "frases_contigo": [
+    "{n}, antes de acabar el día: «{dice}»",
+    "{n} te coge la mano un momento: «{dice}»",
+    "{n} te mira de lado: «{dice}»",
+    "Un rato en silencio, y {n} habla: «{dice}»"
+   ],
+   "frases_movil": [
+    "Mensaje de {n}: «{dice}»",
+    "{n} te escribe antes de dormir: «{dice}»",
+    "Te llega un mensaje de {n}: «{dice}»"
+   ],
+   "frases_pide_bien": [
+    "Hoy ha sido un día tranquilo, como te pedí. Gracias por hacerme caso.",
+    "¿Ves como sabemos pasar un día sin que nadie nos persiga? Me ha encantado.",
+    "Ni un susto en todo el día. Te has acordado de lo que te pedí."
+   ],
+   "frases_pide_mal": [
+    "Te pedí un día tranquilo, y mira cómo hemos acabado. Parece que te da igual.",
+    "Ayer te pedí algo menos peligroso. ¿Me escuchas cuando te hablo?",
+    "Otra vez con el corazón en la boca. Esto no es lo que habíamos hablado."
+   ],
+   "frases_charla_hoy": [
+    "Ya habéis hablado mucho hoy. {n} te da un beso y vuelve a lo suyo.",
+    "«Si hablamos más, me quedo sin voz», se ríe {n}. Mañana, otro rato."
+   ],
+   "frases_charla_nada": [
+    "{n} se encoge de hombros: de eso, hoy no tiene nada que contarte."
+   ]
+  }
+ ],
+ "mensajes_pareja_dia": [
+  {
+   "id": "mision_gusta",
+   "hecho": "mision_bien",
+   "caracteres": [
+    "atrevido",
+    "canalla"
+   ],
+   "chispa": 3,
+   "peso": 2,
+   "frases": [
+    "Me está gustando mucho participar en estas misiones contigo.",
+    "Hacemos buen equipo, tú y yo. ¿Te has dado cuenta?",
+    "Lo de hoy, {dato}, ha salido redondo. Repetiría mañana.",
+    "Cuando salió todo bien me dieron ganas de gritar. Contigo me siento capaz de cualquier cosa."
+   ]
+  },
+  {
+   "id": "mision_canalla",
+   "hecho": "mision_bien",
+   "caracteres": [
+    "canalla"
+   ],
+   "chispa": 3,
+   "peso": 2,
+   "frases": [
+    "Lo de {dato} ha sido de manual. Deberíamos cobrar más, te lo digo yo.",
+    "Te he visto trabajar hoy. Qué peligro tienes, y cómo me gusta."
+   ]
+  },
+  {
+   "id": "mision_prudente",
+   "hecho": "mision_bien",
+   "caracteres": [
+    "prudente"
+   ],
+   "chispa": 1,
+   "peso": 2,
+   "frases": [
+    "Ha salido bien, sí, pero he pasado un miedo que no te imaginas.",
+    "He ido contigo porque prefiero verte a estar esperando una llamada. Pero no me lo pongas tan difícil."
+   ]
+  },
+  {
+   "id": "mision_recto",
+   "hecho": "mision_bien",
+   "caracteres": [
+    "recto"
+   ],
+   "chispa": 0,
+   "peso": 2,
+   "frases": [
+    "Hoy te he ayudado, pero no me preguntes si estoy orgullos{o}.",
+    "Lo de {dato} ya está hecho. Ahora me gustaría que pensaras si era la única manera."
+   ]
+  },
+  {
+   "id": "mision_todos",
+   "hecho": "mision_bien",
+   "chispa": 2,
+   "frases": [
+    "Hoy hemos sacado adelante {dato}. Me alegro de haber estado ahí.",
+    "Gracias por contar conmigo hoy.",
+    "No sabía que se me daba bien esto. Será que tengo buena compañía."
+   ]
+  },
+  {
+   "id": "fallo_anima",
+   "hecho": "mision_mal",
+   "chispa": 1,
+   "frases": [
+    "Hoy no ha salido, y no pasa nada. Mañana lo hacemos mejor.",
+    "Por lo menos hemos vuelto. Lo demás se arregla.",
+    "Lo de {dato} ha sido un desastre, pero un desastre contigo."
+   ]
+  },
+  {
+   "id": "fallo_duda",
+   "hecho": "mision_mal",
+   "caracteres": [
+    "recto",
+    "prudente"
+   ],
+   "pide": true,
+   "chispa": -1,
+   "peso": 2,
+   "frases": [
+    "Hoy casi no lo contamos. ¿Podríamos hacer mañana algo menos peligroso?",
+    "No dejo de darle vueltas a lo que ha fallado. Necesito un día normal."
+   ]
+  },
+  {
+   "id": "fallo_canalla",
+   "hecho": "mision_mal",
+   "caracteres": [
+    "atrevido",
+    "canalla"
+   ],
+   "chispa": 0,
+   "peso": 2,
+   "frases": [
+    "Nos ha faltado un minuto. La próxima vez mando yo.",
+    "Lo de {dato} me debe una. Volvemos cuando quieras."
+   ]
+  },
+  {
+   "id": "tiroteo_poco",
+   "hecho": "tiroteo",
+   "chispa": -1,
+   "frases": [
+    "Por poco salimos malparados. Todavía me tiemblan las manos.",
+    "Cierro los ojos y sigo oyendo los disparos.",
+    "Hoy te he visto disparar. No sé qué pensar, la verdad."
+   ]
+  },
+  {
+   "id": "tiroteo_pide",
+   "hecho": "tiroteo",
+   "caracteres": [
+    "recto",
+    "prudente"
+   ],
+   "pide": true,
+   "chispa": -1,
+   "peso": 2.5,
+   "frases": [
+    "¿Podríamos hacer mañana algo menos peligroso? Un cine, un paseo, lo que sea.",
+    "Mañana quiero un día sin disparos. ¿Es mucho pedir?",
+    "Te quiero enter[o|a]. Mañana, algo tranquilo, por favor."
+   ]
+  },
+  {
+   "id": "tiroteo_valiente",
+   "hecho": "tiroteo",
+   "caracteres": [
+    "atrevido",
+    "canalla"
+   ],
+   "chispa": 2,
+   "peso": 2,
+   "frases": [
+    "Cuando empezaron los tiros, solo pensaba en cubrirte.",
+    "No te lo voy a negar: con la sangre caliente, estabas guapísim[o|a]."
+   ]
+  },
+  {
+   "id": "persecucion_risa",
+   "hecho": "persecucion",
+   "caracteres": [
+    "atrevido",
+    "canalla"
+   ],
+   "chispa": 2,
+   "peso": 2,
+   "frases": [
+    "¿Has visto la cara del policía cuando lo dejamos atrás? No puedo parar de reírme.",
+    "Con las sirenas detrás, he pensado: con nadie más haría esto."
+   ]
+  },
+  {
+   "id": "persecucion_susto",
+   "hecho": "persecucion",
+   "chispa": -1,
+   "frases": [
+    "No me gusta mirar por el espejo y ver luces azules.",
+    "Hoy he tenido que agacharme en un coche por primera vez en mi vida.",
+    "Un día de estos nos van a coger, y no sé qué le diría a mi familia."
+   ]
+  },
+  {
+   "id": "persecucion_pide",
+   "hecho": "persecucion",
+   "caracteres": [
+    "recto",
+    "prudente"
+   ],
+   "pide": true,
+   "chispa": -1,
+   "peso": 2,
+   "frases": [
+    "Mañana, si no te importa, un día sin sirenas.",
+    "Necesito un día en el que nadie nos persiga. ¿Me lo regalas?"
+   ]
+  },
+  {
+   "id": "herido",
+   "hecho": "herido",
+   "chispa": 1,
+   "frases": [
+    "Te he visto sangrar y se me ha parado el mundo.",
+    "Déjame ver esa herida otra vez. Y no me digas que no es nada.",
+    "Hoy he contado los segundos hasta que has vuelto a hablar."
+   ]
+  },
+  {
+   "id": "herido_pide",
+   "hecho": "herido",
+   "caracteres": [
+    "prudente",
+    "recto",
+    "atrevido"
+   ],
+   "afinidad_min": 50,
+   "pide": true,
+   "chispa": 0,
+   "peso": 1.5,
+   "frases": [
+    "Un poco más y te pierdo. Mañana nos quedamos tranquilos, y no es una pregunta.",
+    "No quiero volver a verte así. Mañana, nada de líos."
+   ]
+  },
+  {
+   "id": "hospital",
+   "hecho": "hospital",
+   "chispa": 1,
+   "pide": true,
+   "peso": 2,
+   "frases": [
+    "En la sala de espera he prometido muchas cosas. Una es regañarte cuando te cures.",
+    "Odio cómo huelen los hospitales. No me hagas volver.",
+    "Cuando has abierto los ojos he respirado yo también."
+   ]
+  },
+  {
+   "id": "detenido",
+   "hecho": "detenido",
+   "chispa": -1,
+   "frases": [
+    "Verte con las esposas puestas ha sido lo peor del día. Y mira que ha sido largo.",
+    "He estado a punto de ir a discutir con toda la comisaría."
+   ]
+  },
+  {
+   "id": "detenido_recto",
+   "hecho": "detenido",
+   "caracteres": [
+    "recto"
+   ],
+   "chispa": -4,
+   "peso": 2,
+   "frases": [
+    "Hoy te han detenido delante de mí. No sé cuántas veces más voy a poder mirar a otro lado."
+   ]
+  },
+  {
+   "id": "barrio_orgullo",
+   "hecho": "barrio",
+   "chispa": 2,
+   "frases": [
+    "Un barrio más. Cuando pasamos por la calle, la gente nos mira.",
+    "Hoy hemos hecho historia, aunque sea de la que no sale en los libros."
+   ]
+  },
+  {
+   "id": "dinero",
+   "hecho": "dinero",
+   "chispa": 1,
+   "frases": [
+    "Con lo de hoy podríamos hacer una locura. Una pequeña.",
+    "¿Y si guardamos una parte y con la otra nos vamos a cenar donde no miran los precios?"
+   ]
+  },
+  {
+   "id": "celos_suave",
+   "hecho": "celos",
+   "chispa": -2,
+   "peso": 2,
+   "frases": [
+    "Me dieron celos por cómo te hablaba {dato}. Ya está, ya lo he dicho.",
+    "{dato} te mira demasiado. ¿Te has dado cuenta o te haces [el tonto|la tonta]?",
+    "Con {dato} te ríes de una manera que yo me conozco."
+   ]
+  },
+  {
+   "id": "celos_duro",
+   "hecho": "celos",
+   "afinidad_max": 45,
+   "chispa": -4,
+   "peso": 3,
+   "frases": [
+    "Lo de hoy con {dato}, delante de mí, no me ha gustado nada.",
+    "Si tienes algo que contarme de {dato}, prefiero saberlo por ti."
+   ]
+  },
+  {
+   "id": "celos_segura",
+   "hecho": "celos",
+   "caracteres": [
+    "atrevido",
+    "canalla"
+   ],
+   "afinidad_min": 60,
+   "chispa": 1,
+   "peso": 2,
+   "frases": [
+    "He visto cómo te buscaba {dato} con la mirada. Mala suerte: te vienes conmigo.",
+    "A {dato} le gustas. Lo entiendo, tengo buen gusto."
+   ]
+  },
+  {
+   "id": "cita",
+   "hecho": "cita",
+   "chispa": 3,
+   "peso": 1.5,
+   "frases": [
+    "Lo he pasado muy bien hoy. De esas veces que no miras el reloj.",
+    "Me ha encantado nuestra cita. Me debes otra.",
+    "Hoy no cambiaría nada. Ni una coma."
+   ]
+  },
+  {
+   "id": "cita_carino",
+   "hecho": "cita",
+   "afinidad_min": 70,
+   "chispa": 3,
+   "peso": 2,
+   "frases": [
+    "A veces te miro cuando no te das cuenta. Hoy, en la cita, unas cuantas veces.",
+    "Con los años que llevamos en esto, y todavía me arreglo nervios{o} antes de verte."
+   ]
+  },
+  {
+   "id": "viaje",
+   "hecho": "viaje",
+   "chispa": 2,
+   "peso": 1.5,
+   "frases": [
+    "Me gusta viajar contigo. {dato} tiene otra luz cuando no voy sol{o}.",
+    "¿Y si un día nos quedamos en {dato} y no volvemos?",
+    "He hecho demasiadas fotos en {dato}. En casi todas sales tú."
+   ]
+  },
+  {
+   "id": "fiesta",
+   "hecho": "fiesta",
+   "chispa": 2,
+   "peso": 1.5,
+   "frases": [
+    "Me duelen los pies y me da igual. Qué fiesta.",
+    "Hoy te he visto bailar. No lo cuento, pero lo he visto."
+   ]
+  },
+  {
+   "id": "lluvia",
+   "hecho": "lluvia",
+   "chispa": 1,
+   "peso": 0.6,
+   "frases": [
+    "Me he calado hasta los huesos a tu lado y no me ha importado.",
+    "Lo de correr contigo bajo la lluvia ha sido lo mejor del día."
+   ]
+  },
+  {
+   "id": "paseo",
+   "hecho": "paseo",
+   "chispa": 2,
+   "frases": [
+    "Hoy no hemos hecho nada especial, y ha sido un día estupendo.",
+    "Me gusta ir contigo a todas partes, aunque sea a por el pan.",
+    "Un día tranquilo a tu lado. Firmo por mil iguales."
+   ]
+  },
+  {
+   "id": "paseo_atrevido",
+   "hecho": "paseo",
+   "caracteres": [
+    "atrevido",
+    "canalla"
+   ],
+   "chispa": 1,
+   "peso": 1.5,
+   "frases": [
+    "Muy bonito el paseo. Mañana, ¿un poco de acción?",
+    "Día tranquilo hoy. No te acostumbres, que me aburro."
+   ]
+  },
+  {
+   "id": "casa",
+   "hecho": "casa",
+   "convive": "si",
+   "chispa": 2,
+   "frases": [
+    "Hoy en casa, sin prisa. Estas son las cosas que echaré de menos de viej{o}.",
+    "Me ha gustado tenerte en casa. La casa es otra cuando estás.",
+    "Sofá, manta y tú. No pido más."
+   ]
+  },
+  {
+   "id": "casa_hijos",
+   "hecho": "casa",
+   "convive": "si",
+   "hijos": "si",
+   "chispa": 3,
+   "peso": 2,
+   "frases": [
+    "{nino} se ha dormido con una sonrisa hoy. Se nota cuando estás en casa.",
+    "Te he oído reírte con {nino} desde la cocina. He tardado en entrar para no cortaros."
+   ]
+  },
+  {
+   "id": "peligro_hijos",
+   "hecho": "tiroteo",
+   "hijos": "si",
+   "pide": true,
+   "chispa": -1,
+   "peso": 2,
+   "frases": [
+    "Hoy, entre tanto disparo, solo pensaba en {nino}. Tenemos que volver siempre, tú y yo.",
+    "¿Quién le explicaría a {nino} que no volvemos? Mañana, algo tranquilo."
+   ]
+  },
+  {
+   "id": "sin_verte",
+   "hecho": "sin_verte",
+   "convive": "no",
+   "afinidad_min": 45,
+   "chispa": 0,
+   "frases": [
+    "Hace días que no te veo. ¿Todo bien?",
+    "Te echo de menos. Más de lo que me gusta reconocer.",
+    "He pasado por el sitio de siempre y no estabas. Ya me dirás algo."
+   ]
+  },
+  {
+   "id": "sin_verte_frio",
+   "hecho": "sin_verte",
+   "convive": "no",
+   "afinidad_max": 44,
+   "chispa": -1,
+   "frases": [
+    "¿Sigues por ahí? Ya ni me acuerdo de tu voz.",
+    "Cuando tengas un hueco para mí, avisa."
+   ]
+  },
+  {
+   "id": "salida_hijos",
+   "hecho": "hijos",
+   "chispa": 3,
+   "peso": 2,
+   "frases": [
+    "Hoy, tú y yo con {nino}, parecíamos una familia de las de los anuncios. Me ha encantado.",
+    "{nino} me ha preguntado cuándo repetimos. Le he dicho que pronto. No me hagas quedar mal.",
+    "Te miraba con {nino} y pensaba: esto es lo que quiero proteger."
+   ],
+   "hijos": "si"
+  }
+ ],
+ "temas_charla_pareja": [
+  {
+   "id": "suenos",
+   "nombre": "Preguntarle con qué sueña",
+   "ayuda": "Lo que querría para su vida, y para la vuestra."
+  },
+  {
+   "id": "miedos",
+   "nombre": "Preguntarle qué le da miedo",
+   "ayuda": "Lo que no le cuenta a la banda."
+  },
+  {
+   "id": "planes",
+   "nombre": "Hablar de vuestros planes",
+   "ayuda": "Lo que os gustaría hacer, pronto o algún día."
+  },
+  {
+   "id": "recuerdos",
+   "nombre": "Recordar algo que habéis vivido",
+   "ayuda": "Cosas que os han pasado de verdad en esta partida, y los primeros tiempos."
+  },
+  {
+   "id": "hijos",
+   "nombre": "Hablar de los hijos",
+   "ayuda": "De los que tenéis, o de si os gustaría tenerlos."
+  },
+  {
+   "id": "banda",
+   "nombre": "Preguntarle cómo lleva estar en la banda",
+   "ayuda": "Trabajar con tu pareja no es fácil."
+  },
+  {
+   "id": "nosotros",
+   "nombre": "Preguntarle cómo os ve",
+   "ayuda": "Cómo cree que os va, con lo bueno y lo malo."
+  },
+  {
+   "id": "intimo",
+   "nombre": "Decirle algo al oído",
+   "ayuda": "Una conversación íntima.",
+   "adultos": true
+  }
+ ],
+ "charlas_pareja": [
+  {
+   "id": "sueno_todos",
+   "tema": "suenos",
+   "frases": [
+    "«Una casa con ventanas grandes, que entre el sol hasta la cocina. Y tú haciendo el café.»",
+    "«Me gustaría ver nevar desde una cama, sin tener que levantarme. Contigo al lado, claro.»",
+    "«De pequeñ{o} quería vivir en un barco. Ahora me conformo con que un día no suene el móvil.»",
+    "«Sueño que envejecemos discutiendo por quién ha perdido las gafas.»"
+   ]
+  },
+  {
+   "id": "sueno_recto",
+   "tema": "suenos",
+   "caracteres": [
+    "recto"
+   ],
+   "frases": [
+    "«Con salir un día a la calle y que nadie baje la voz cuando pasamos.»",
+    "«Sueño con que esto sea una historia que contamos, no la que vivimos.»"
+   ]
+  },
+  {
+   "id": "sueno_prudente",
+   "tema": "suenos",
+   "caracteres": [
+    "prudente"
+   ],
+   "frases": [
+    "«Con dormir una noche entera sin escuchar si suena la puerta.»",
+    "«Un negocio pequeño, con nuestro nombre en el cartel y las cuentas claras.»"
+   ]
+  },
+  {
+   "id": "sueno_atrevido",
+   "tema": "suenos",
+   "caracteres": [
+    "atrevido"
+   ],
+   "frases": [
+    "«Con cruzar el mar en moto. Ya sé que no se puede. Por eso es un sueño.»",
+    "«Quiero que dentro de veinte años alguien cuente nuestra historia y no se la crea nadie.»"
+   ]
+  },
+  {
+   "id": "sueno_canalla",
+   "tema": "suenos",
+   "caracteres": [
+    "canalla"
+   ],
+   "frases": [
+    "«Con que la ciudad entera nos deba un favor.»",
+    "«Un golpe, uno solo, tan bueno que no haga falta otro. Y luego, una hamaca.»"
+   ]
+  },
+  {
+   "id": "miedo_todos",
+   "tema": "miedos",
+   "frases": [
+    "«Que un día salgas por esa puerta y la última cosa que te haya dicho sea una tontería.»",
+    "«Olvidarme de la cara de la gente que quiero. A ti te miro mucho por eso.»",
+    "«Los perros grandes. Ríete, pero los perros grandes.»",
+    "«Quedarme sol{o} en una habitación donde antes había ruido.»"
+   ]
+  },
+  {
+   "id": "miedo_recto",
+   "tema": "miedos",
+   "caracteres": [
+    "recto"
+   ],
+   "frases": [
+    "«Acostumbrarme a esto. Que llegue un día en que no me parezca mal.»"
+   ]
+  },
+  {
+   "id": "miedo_prudente",
+   "tema": "miedos",
+   "caracteres": [
+    "prudente"
+   ],
+   "frases": [
+    "«Cada vez que tardas. Cada vez. No se me pasa.»",
+    "«Que suene el teléfono a las cuatro de la mañana.»"
+   ]
+  },
+  {
+   "id": "miedo_atrevido",
+   "tema": "miedos",
+   "caracteres": [
+    "atrevido"
+   ],
+   "frases": [
+    "«Aburrirme. Y que te aburras tú conmigo.»"
+   ]
+  },
+  {
+   "id": "miedo_canalla",
+   "tema": "miedos",
+   "caracteres": [
+    "canalla"
+   ],
+   "frases": [
+    "«La cárcel no. Que se rían de mí, sí.»",
+    "«Fiarme de alguien y equivocarme. Contigo ya me he arriesgado.»"
+   ]
+  },
+  {
+   "id": "miedo_hijos",
+   "tema": "miedos",
+   "hijos": "si",
+   "peso": 2,
+   "frases": [
+    "«Que {nino} pague por lo que hacemos tú y yo.»"
+   ]
+  },
+  {
+   "id": "plan_todos",
+   "tema": "planes",
+   "frases": [
+    "«Un fin de semana sin relojes. Tú eliges el sitio y yo la música.»",
+    "«Apuntarnos a algo, tú y yo. A cocina, o a baile. Algo que se nos dé igual de mal.»",
+    "«Un perro. O un gato. O los dos, y que manden ellos.»",
+    "«Cenar un día con toda nuestra gente en la misma mesa. Sin armas debajo.»"
+   ]
+  },
+  {
+   "id": "plan_separados",
+   "tema": "planes",
+   "convive": "no",
+   "afinidad_min": 60,
+   "peso": 1.5,
+   "frases": [
+    "«A veces cuento las noches que pasamos en camas distintas. No digo nada más.»",
+    "«Un día me tendrás que enseñar qué cajón sería el mío.»"
+   ]
+  },
+  {
+   "id": "plan_juntos",
+   "tema": "planes",
+   "convive": "si",
+   "peso": 1.5,
+   "frases": [
+    "«Pintar el salón. Llevo meses diciéndolo y tú llevas meses mirando a otro lado.»",
+    "«Cambiar el colchón. Es lo más romántico que se me ocurre ahora.»"
+   ]
+  },
+  {
+   "id": "plan_boda",
+   "tema": "planes",
+   "casados": "no",
+   "afinidad_min": 70,
+   "frases": [
+    "«¿Tú te imaginas una boda nuestra? Medio barrio llorando y el otro medio vigilando la puerta.»"
+   ]
+  },
+  {
+   "id": "plan_casados",
+   "tema": "planes",
+   "casados": "si",
+   "peso": 1.5,
+   "frases": [
+    "«Repetir la boda, pero sin invitados. Tú, yo y unos bocadillos.»"
+   ]
+  },
+  {
+   "id": "rec_inicio",
+   "tema": "recuerdos",
+   "frases": [
+    "«¿Te acuerdas de la primera vez que hablamos? Yo fingí que no me habías llamado la atención. Qué mal finjo.»",
+    "«La primera vez que me cogiste la mano estabas temblando. O era yo.»",
+    "«Me acuerdo de lo que pensé al conocerte: aquí hay problemas. Y me quedé.»"
+   ]
+  },
+  {
+   "id": "rec_mision",
+   "tema": "recuerdos",
+   "recuerdo": "mision_bien",
+   "peso": 2,
+   "frases": [
+    "«¿Te acuerdas de lo de {dato}, {hace}? Todavía se lo contaría a cualquiera, si se pudiera contar.»",
+    "«{dato}. Solo con decirlo me vuelve la sonrisa. Qué bien nos salió.»"
+   ]
+  },
+  {
+   "id": "rec_mal",
+   "tema": "recuerdos",
+   "recuerdo": "mision_mal",
+   "peso": 2,
+   "frases": [
+    "«Lo de {dato}, {hace}, fue un desastre. Y aun así, mira: aquí seguimos.»"
+   ]
+  },
+  {
+   "id": "rec_tiros",
+   "tema": "recuerdos",
+   "recuerdo": "tiroteo",
+   "peso": 1.5,
+   "frases": [
+    "«Sigo soñando con los disparos de {hace}. Me despierto y te busco con la mano.»"
+   ]
+  },
+  {
+   "id": "rec_fuga",
+   "tema": "recuerdos",
+   "recuerdo": "persecucion",
+   "peso": 1.5,
+   "frases": [
+    "«¿Te acuerdas de {hace}, con las sirenas detrás? Yo iba rezando, y no sé rezar.»"
+   ]
+  },
+  {
+   "id": "rec_herida",
+   "tema": "recuerdos",
+   "recuerdo": "herido",
+   "peso": 1.5,
+   "frases": [
+    "«Te vi sangrar {hace}. No te lo he dicho, pero guardé la camiseta.»"
+   ]
+  },
+  {
+   "id": "rec_hospital",
+   "tema": "recuerdos",
+   "recuerdo": "hospital",
+   "peso": 1.5,
+   "frases": [
+    "«De lo del hospital, {hace}, me acuerdo del techo. Conté las placas cien veces esperándote.»"
+   ]
+  },
+  {
+   "id": "rec_cita",
+   "tema": "recuerdos",
+   "recuerdo": "cita",
+   "peso": 2,
+   "frases": [
+    "«La cita de {hace} la tengo guardada para los días malos.»"
+   ]
+  },
+  {
+   "id": "rec_viaje",
+   "tema": "recuerdos",
+   "recuerdo": "viaje",
+   "peso": 2,
+   "frases": [
+    "«¿Volvemos a {dato}? Lo de {hace} me supo a poco.»"
+   ]
+  },
+  {
+   "id": "rec_fiesta",
+   "tema": "recuerdos",
+   "recuerdo": "fiesta",
+   "peso": 2,
+   "frases": [
+    "«En la fiesta de {hace} pisaste a medio barrio bailando. Fue maravilloso.»"
+   ]
+  },
+  {
+   "id": "rec_barrio",
+   "tema": "recuerdos",
+   "recuerdo": "barrio",
+   "peso": 1.5,
+   "frases": [
+    "«El día que ganamos aquel barrio, {hace}, me miraste como si fuera mío también.»"
+   ]
+  },
+  {
+   "id": "rec_celos",
+   "tema": "recuerdos",
+   "recuerdo": "celos",
+   "peso": 1,
+   "frases": [
+    "«Lo de {dato}, {hace}, ya se me ha pasado. Casi.»"
+   ]
+  },
+  {
+   "id": "hijos_si",
+   "tema": "hijos",
+   "hijos": "si",
+   "frases": [
+    "«{nino} ha sacado tu manera de mirar. La de cuando tramas algo.»",
+    "«¿Qué le vamos a contar a {nino} cuando pregunte en qué trabajamos?»",
+    "«Ayer {nino} me preguntó si te quería. Le dije que un poco. Se enfadó.»",
+    "«Me gustaría que {nino} no tuviera que aprender a distinguir una sirena de otra.»"
+   ]
+  },
+  {
+   "id": "hijos_no",
+   "tema": "hijos",
+   "hijos": "no",
+   "frases": [
+    "«A veces me imagino a alguien pequeño corriendo por el pasillo. Luego pienso en nuestro trabajo y se me pasa. Casi.»",
+    "«¿Tú querrías tener hijos? No tienes que contestar ahora.»"
+   ]
+  },
+  {
+   "id": "hijos_no_vale",
+   "tema": "hijos",
+   "hijos": "no",
+   "caracteres": [
+    "atrevido",
+    "canalla"
+   ],
+   "frases": [
+    "«¿Hijos? Primero aprendamos a cuidar una planta.»"
+   ]
+  },
+  {
+   "id": "banda_todos",
+   "tema": "banda",
+   "frases": [
+    "«Aquí te llaman de una manera y en casa te llamo de otra. A veces me lío.»",
+    "«Lo peor no es el peligro. Es verte dar órdenes y no poder reírme.»",
+    "«Los demás se callan cuando entro. Creen que te lo cuento todo.»"
+   ]
+  },
+  {
+   "id": "banda_prudente",
+   "tema": "banda",
+   "caracteres": [
+    "recto",
+    "prudente"
+   ],
+   "peso": 1.5,
+   "frases": [
+    "«Estoy porque estás tú. El día que tú salgas, salgo yo detrás.»",
+    "«Cuento cuántos salimos y cuántos volvemos. Siempre.»"
+   ]
+  },
+  {
+   "id": "banda_valiente",
+   "tema": "banda",
+   "caracteres": [
+    "atrevido",
+    "canalla"
+   ],
+   "peso": 1.5,
+   "frases": [
+    "«Nunca me había sentido tan viv{o}. Y eso debería preocuparme.»",
+    "«Dame algo difícil un día de estos. No soy de porcelana.»"
+   ]
+  },
+  {
+   "id": "nos_bien",
+   "tema": "nosotros",
+   "afinidad_min": 60,
+   "frases": [
+    "«Nos veo bien. De verdad. Toco madera.»",
+    "«Hay días en que te miro y pienso: qué suerte la mía. Otros te mataría, pero son menos.»"
+   ]
+  },
+  {
+   "id": "nos_medio",
+   "tema": "nosotros",
+   "afinidad_min": 35,
+   "afinidad_max": 75,
+   "frases": [
+    "«Nos falta tiempo. Tiempo de no hacer nada.»",
+    "«Creo que nos queremos mejor de lo que nos lo decimos.»"
+   ]
+  },
+  {
+   "id": "nos_mal",
+   "tema": "nosotros",
+   "afinidad_max": 45,
+   "peso": 2,
+   "frases": [
+    "«No lo sé. Hay noches en que hablo con la pared y me contesta más.»",
+    "«Te quiero, pero últimamente me cuesta acordarme de por qué.»"
+   ]
+  },
+  {
+   "id": "nos_casados",
+   "tema": "nosotros",
+   "casados": "si",
+   "afinidad_min": 55,
+   "frases": [
+    "«Cuando me preguntan si volvería a casarme contigo digo que sí, pero con mejor música.»"
+   ]
+  },
+  {
+   "id": "int_dulce",
+   "tema": "intimo",
+   "adultos": true,
+   "frases": [
+    "{n} se acerca hasta que notas su respiración: «Esta noche no quiero dormir. Tú verás qué hacemos.»",
+    "«Me gusta cuando te quedas dormid[o|a] encima de mi brazo», te susurra {n}. «Aunque lo deje de sentir.»",
+    "{n} te pasa un dedo por la nuca: «Aquí, justo aquí, sé que no te resistes.»"
+   ]
+  },
+  {
+   "id": "int_atrevido",
+   "tema": "intimo",
+   "caracteres": [
+    "atrevido",
+    "canalla"
+   ],
+   "adultos": true,
+   "peso": 1.5,
+   "frases": [
+    "«Llevo todo el día pensando en quitarte esa ropa», te dice {n} al oído, y se aparta como si nada.",
+    "«Si supieran lo que se me pasa por la cabeza cuando das órdenes...», murmura {n}."
+   ]
+  },
+  {
+   "id": "int_timido",
+   "tema": "intimo",
+   "caracteres": [
+    "recto",
+    "prudente"
+   ],
+   "adultos": true,
+   "peso": 1.5,
+   "frases": [
+    "{n} se pone colorad{o}: «No me hagas decirlo en voz alta. Ya sabes lo que me gusta.»"
+   ]
+  }
+ ],
+ "respuestas_charla_pareja": [
+  {
+   "id": "escuchar",
+   "nombre": "Cogerle la mano y escuchar",
+   "temas": [
+    "miedos",
+    "suenos",
+    "hijos",
+    "banda",
+    "nosotros"
+   ],
+   "caracteres": [
+    "recto",
+    "prudente"
+   ],
+   "ayuda": "Sin palabras. A quien es prudente le basta; quien tiene más marcha espera otra cosa.",
+   "frases_bien": [
+    "{n} te aprieta la mano. No hace falta decir nada más.",
+    "{n} apoya la cabeza en tu hombro un rato."
+   ],
+   "frases_mal": [
+    "{n} espera que digas algo. No lo dices, y se nota."
+   ]
+  },
+  {
+   "id": "prometer",
+   "nombre": "Prometerle que todo irá bien",
+   "temas": [
+    "miedos",
+    "banda",
+    "hijos"
+   ],
+   "caracteres": [
+    "prudente",
+    "atrevido"
+   ],
+   "ayuda": "Le das seguridad. Hay quien no se fía de las promesas.",
+   "frases_bien": [
+    "«Te tomo la palabra», dice {n}, y respira más tranquil{o}.",
+    "{n} te mira a los ojos buscando si es verdad. Decide que sí."
+   ],
+   "frases_mal": [
+    "«No prometas lo que no depende de ti», te corta {n}."
+   ]
+  },
+  {
+   "id": "broma",
+   "nombre": "Quitarle hierro con una broma",
+   "temas": [
+    "suenos",
+    "miedos",
+    "planes",
+    "recuerdos",
+    "nosotros",
+    "hijos",
+    "banda"
+   ],
+   "caracteres": [
+    "atrevido",
+    "canalla"
+   ],
+   "ayuda": "A quien le va la marcha le encanta. A quien te habla en serio, no.",
+   "frases_bien": [
+    "{n} se ríe y te da un empujón: «Eres imposible.»",
+    "{n} intenta ponerse seri{o} y no puede."
+   ],
+   "frases_mal": [
+    "{n} no se ríe: «Te estoy hablando en serio.»"
+   ]
+  },
+  {
+   "id": "plan",
+   "nombre": "Poner fecha: «Lo hacemos»",
+   "temas": [
+    "planes",
+    "suenos"
+   ],
+   "caracteres": [
+    "recto",
+    "prudente",
+    "atrevido"
+   ],
+   "ayuda": "Te comprometes. Quien ha oído muchas promesas no se lo cree.",
+   "frases_bien": [
+    "«¿De verdad?» {n} te da un beso antes de que te arrepientas.",
+    "{n} lo apunta en el móvil delante de ti: «Ya no te escapas.»"
+   ],
+   "frases_mal": [
+    "«Siempre dices eso», responde {n}, y cambia de tema."
+   ]
+  },
+  {
+   "id": "verdad",
+   "nombre": "Contarle cómo lo ves tú",
+   "temas": [
+    "nosotros",
+    "recuerdos",
+    "hijos",
+    "banda"
+   ],
+   "caracteres": [
+    "recto",
+    "prudente"
+   ],
+   "ayuda": "Le abres el corazón. A quien huye de lo solemne le incomoda.",
+   "frases_bien": [
+    "{n} te escucha hasta el final. «Gracias por decírmelo así.»",
+    "«Eso no me lo habías contado nunca», dice {n}, y se acerca más."
+   ],
+   "frases_mal": [
+    "«Prefería cuando no te ponías tan solemne», bromea {n}, pero aparta la vista."
+   ]
+  },
+  {
+   "id": "recordar",
+   "nombre": "Añadir un detalle que se le había olvidado",
+   "temas": [
+    "recuerdos"
+   ],
+   "ayuda": "Os quedáis un rato recordando.",
+   "frases_bien": [
+    "«¡Es verdad!» {n} se ríe a carcajadas. Os quedáis un buen rato recordando.",
+    "{n} te mira sorprendid{o}: «¿Te acuerdas de eso?» Le ha hecho ilusión."
+   ],
+   "frases_mal": []
+  },
+  {
+   "id": "susurrar",
+   "nombre": "Contestarle al oído",
+   "temas": [
+    "intimo"
+   ],
+   "adultos": true,
+   "ayuda": "Le sigues el juego.",
+   "frases_bien": [
+    "{n} cierra los ojos y sonríe: «Luego me lo repites. En casa.»",
+    "A {n} se le escapa una risa nerviosa. Te besa despacio."
+   ],
+   "frases_mal": []
+  },
+  {
+   "id": "besar",
+   "nombre": "Darle un beso",
+   "temas": [
+    "intimo",
+    "nosotros",
+    "recuerdos"
+   ],
+   "ayuda": "A veces es la mejor respuesta.",
+   "frases_bien": [
+    "{n} te devuelve el beso, y el tema se queda para otro día.",
+    "Un beso largo. Alguien de la banda tose al fondo."
+   ],
+   "frases_mal": []
+  }
+ ]
+}

@@ -448,7 +448,7 @@ class Imperio:
         if not e["coches"]:
             return False, tr("No hay ningún coche en la nave para embarcar.")
         coste = self.exp_soborno() if soborno else 0
-        if coste and not self.pagar(coste):
+        if coste and not self.sis.pagos.pagar_soborno(coste):
             return False, ""
         riesgo = self.exp_riesgo(soborno)
         total = self.exp_valor_carga()

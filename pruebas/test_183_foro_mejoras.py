@@ -464,3 +464,17 @@ def test_los_sonidos_nuevos_en_todos_los_packs(robot):
         assert set(NUEVOS) <= archivos and len(archivos) == SONIDOS, carpeta
     genny = os.path.join(rutas.base(), "componentes_extra", "sonidos_genny", "pack")
     assert set(NUEVOS) <= set(sintesis.archivos_de(genny))
+
+
+def test_mayusculas_w_en_tu_barco_dice_sus_mejoras_del_astillero(robot):
+    """Las mejoras del astillero van en v.mejoras_barco, y el resumen del vehículo (Mayúsculas W) solo miraba las del taller:
+    en un barco mejorado decía «Sin mejoras»."""
+    p = _partida(robot)
+    _, emb, b = _barco(p, astillero={"motor_barco": 2, "casco": 1})
+    v = p.crear_vehiculo(b["modelo"], emb.x, emb.y, 0, "aparcado")
+    AST.al_zarpar(p, v, b)
+    t = p.vehiculo_estado_txt(v)
+    motor, casco = AST.mejora("motor_barco")["nombre"].lower(), AST.mejora("casco")["nombre"].lower()
+    assert "Sin mejoras" not in t and f"{motor} nivel 2" in t and f"{casco} nivel 1" in t, t
+    v.mejoras_barco = {}
+    assert "Sin mejoras" in p.vehiculo_estado_txt(v)

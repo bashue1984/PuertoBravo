@@ -90,6 +90,7 @@ class Heridos(Subsistema):
                 self._muere(a)
             return
         NC.antes_dano(p, autor, a)
+        dano = p.sis.arsenal.parar_golpe(a, dano)                # la prenda que le has dado del armero (arsenal_banda.py)
         antes = float(a.salud)
         a.salud = antes - dano
         if a.salud <= 0:

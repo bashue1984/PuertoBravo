@@ -9,6 +9,10 @@ class CajaArticulos(CestaCompras):
 
     def __init__(self, p, menu):
         self.p, self.j, self.menu, self.mundo = p, p.j, menu, p.mundo
+        self.directa = menu is None
+        if self.directa:
+            actual = p.app.pila[-1] if p.app.pila else None
+            self.menu = lambda: actual
         self.fichas = {}
         self.mercado = {}
         super().__init__(p.app, self.cobrar, self.en_tienda)
@@ -18,6 +22,8 @@ class CajaArticulos(CestaCompras):
                 and self.app.pila and self.app.pila[-1] is self.menu() and self.j.salud > 0 and not self.p.transicion)
 
     def linea(self, opcion, clave, cotizar, entregar):
+        if self.directa:  # Opciones sueltas, sin menú de compra al que volver tras pagar.
+            return opcion
         precio, maximo = cotizar()
         if maximo <= 0 or precio < 0 or clave in self.fichas:
             return opcion

@@ -1,7 +1,7 @@
 """Monta un pack de sonidos entero generado con genny (https://github.com/ogomez92/genny): cada sonido del juego
 sale de una receta de genny, sin grabaciones ni sonidos del juego.
 
-    python herramientas\\pack_genny.py recetas CARPETA        escribe CARPETA\\genny_lote.json, las recetas de genny
+    python herramientas\\pack_genny.py recetas CARPETA [NOMBRES]   escribe CARPETA\\genny_lote.json, las recetas de genny (todas o esas)
     genny render CARPETA\\genny_lote.json                    (con genny instalado) las convierte en WAV
     .venv\\Scripts\\python.exe herramientas\\pack_genny.py montar CARPETA DESTINO
                                                             pasa los WAV a FLAC en DESTINO, con pack.json y CREDITOS.txt
@@ -1802,6 +1802,151 @@ r("gato_bufa", [sfx("noise", dur=0.45, color="white", gain=0.7, fx=[bp(2800, 0.6
 r("gato_juega", [sfx("knock", count=1, surface="wood", force=0.3, seed=560 + i, at=t, gain=0.5, fx=[lp(1100)]) for i, t in enumerate((0.03, 0.115, 0.2, 0.285, 0.37, 0.62))]
   + [nota("celesta", n, 0.15, at=t, vel=0.45, gain=g) for n, t, g in (("D7", 0.63, 0.5), ("G7", 0.75, 0.38), ("D7", 0.84, 0.4), ("F7", 0.98, 0.28), ("D7", 1.1, 0.2))], fx=[lp(5300)], dur=1.6)
 
+# ================================================================== 1.8.11: el tren de la calle y el ambiente de dentro de cada sitio
+def al(capa, lado, lejos=False):
+    """La capa en su lado de la sala (-1 izquierda, 1 derecha) y, si está lejos, con menos agudos."""
+    capa["fx"] = list(capa.get("fx", [])) + ([lp(2200)] if lejos else []) + [{"type": "pan", "pos": lado}]
+    return capa
+
+
+def gente(dur, seed, talla, gain):
+    """Dos corros distintos, uno a cada lado, para que la sala tenga anchura."""
+    return [al(sfx("crowd", mood="murmur", size=talla, dur=dur, lang="es", seed=seed + k, gain=gain), lado) for k, lado in enumerate((-0.6, 0.6))]
+
+
+def aviso(at, seed, dur=2.2, gain=0.3):
+    """Un aviso de megafonía que no se entiende, con sus dos campanadas."""
+    return [nota("vibraphone", "E5", 0.9, at=at, vel=0.5, gain=gain * 0.6, fx=[lp(2500)]), nota("vibraphone", "C5", 0.9, at=at + 0.45, vel=0.5, gain=gain * 0.6, fx=[lp(2500)]),
+            sfx("crowd", mood="murmur", size=0.0, dur=dur, lang="es", seed=seed, at=at + 1.3, gain=gain, fx=[TEL])]
+
+
+def dentro(nombre, dur, capas, mezcla=0.2, talla=0.5):
+    """El ambiente de un interior: en estéreo y en redondo. Las capas que suenan siempre duran la vuelta y lo que se funde."""
+    r("amb_dentro_" + nombre, capas, fx=[rev(mezcla, talla)], dur=dur - 0.3, loop=0.3, mono=False)
+
+
+dentro("tren", 14.0, gente(14.0, 700, 0.5, 0.45) + aviso(3.0, 702, 2.6) + [sfx("noise", dur=14.0, color="brown", gain=0.3, fx=[lp(300)]),
+       al(sfx("footfall", surface="concrete", steps=8, pace=0.55, weight=0.4, seed=703, at=0.6, gain=0.35), -0.6), al(sfx("ball_roll", speed=0.5, dur=2.8, seed=704, at=8.6, gain=0.3, fx=[fade(0.8, 0.8)]), 0.6),
+       al(sfx("car_engine", rpm=330, cylinders=8, load=0.6, pipe=0.02, dur=4.5, seed=705, at=8.8, gain=0.25, fx=[lp(500), fade(1.5, 1.5)]), -0.7), al(sfx("air_brake", dur=1.0, seed=706, at=12.2, gain=0.15), -0.7, True)], 0.35, 0.9)
+dentro("autobuses", 14.0, gente(14.0, 710, 0.4, 0.4) + aviso(10.0, 712, 1.8, 0.25) + [al(sfx("car_engine", rpm=620, cylinders=6, load=0.4, pipe=0.012, dur=14.0, seed=713, gain=0.35, fx=[lp(700)]), 0.7),
+       al(sfx("air_brake", dur=0.9, seed=714, at=2.0, gain=0.35), 0.7), al(sfx("air_brake", dur=0.7, seed=715, at=9.0, gain=0.25), 0.7, True), al(sfx("receipt_printer", dur=0.9, seed=716, at=4.8, gain=0.2), -0.6),
+       al(sfx("coins", count=5, seed=717, at=6.0, gain=0.2), -0.6), al(sfx("footfall", surface="concrete", steps=7, pace=0.5, weight=0.5, seed=718, at=6.8, gain=0.3), 0.2)], 0.25, 0.8)
+dentro("terminal", 16.0, gente(16.0, 720, 0.7, 0.4) + aviso(1.5, 722, 3.2) + [sfx("noise", dur=16.0, color="pink", gain=0.12, fx=[lp(900)]),
+       sfx("noise", dur=7.0, color="brown", at=7.0, gain=0.5, fx=[lp(600), fade(3.0, 3.0), {"type": "pan", "pos": -0.5}]), al(sfx("ball_roll", speed=0.6, dur=2.6, seed=723, at=5.0, gain=0.3, fx=[fade(0.7, 0.7)]), -0.6),
+       al(sfx("footfall", surface="wood", steps=8, pace=0.5, weight=0.3, seed=724, at=11.0, gain=0.25), 0.5)] + [al(sfx("beep", freq=1180, dur=0.08, at=t, gain=0.1), 0.7) for t in (10.2, 10.8)], 0.35, 0.95)
+dentro("comisaria", 14.0, gente(14.0, 730, 0.2, 0.35) + [sfx("noise", dur=14.0, color="brown", gain=0.2, fx=[lp(400)])] + [al(sfx("keyboard", seed=731 + i, at=0.4 + 0.17 * i + 0.05 * (i % 3), gain=0.2), -0.5) for i in range(17)]
+       + [al(sfx("phone_ring", dur=1.0, seed=732, at=t, gain=0.12), lado, True) for t, lado in ((1.2, 0.6), (9.6, -0.7))]
+       + [c for t in (4.6, 11.6) for c in (al(sfx("static", dur=0.15, at=t, gain=0.15, fx=[TEL]), 0.8), al(sfx("crowd", mood="murmur", size=0.0, dur=1.1, lang="es", seed=733, at=t + 0.18, gain=0.35, fx=[TEL]), 0.8), al(sfx("static", dur=0.15, at=t + 1.3, gain=0.15, fx=[TEL]), 0.8))]
+       + [al(sfx("cell_door", size=0.7, seed=734, at=8.0, gain=0.22), -0.8, True), al(sfx("footfall", surface="concrete", steps=6, pace=0.55, weight=0.6, seed=735, at=5.9, gain=0.3), -0.2)], 0.2, 0.5)
+dentro("armeria", 12.0, [sfx("noise", dur=12.0, color="brown", gain=0.25, fx=[lp(350)]), al(sfx("crowd", mood="murmur", size=0.0, dur=12.0, lang="es", seed=740, gain=0.18), 0.3),
+       al(sfx("reload", action="rack", seed=741, at=1.1, gain=0.5), -0.3), al(sfx("reload", action="mag", seed=742, at=7.4, gain=0.5), 0.4), al(sfx("knock", count=1, surface="wood", force=0.5, seed=743, at=3.0, gain=0.35), -0.5),
+       al(sfx("keys", seed=744, at=9.3, gain=0.2), -0.7), al(sfx("footfall", surface="wood", steps=4, pace=0.55, weight=0.5, seed=745, at=9.9, gain=0.3), 0.2)]
+       + [al(sfx("steel_ball", surface="metal", force=0.3, seed=746 + i, at=4.1 + 0.55 * i, gain=0.2), 0.5) for i in range(3)]
+       + [al(sfx("gunshot", at=t, gain=g, fx=[lp(260)]), 0.1) for t, g in ((6.2, 0.35), (11.0, 0.3))], 0.15, 0.35)
+dentro("bar", 16.0, gente(16.0, 750, 0.7, 0.6) + [al(nota("glockenspiel", n, 0.3, at=t, vel=0.4, gain=0.12), lado) for n, t, lado in (("C7", 0.9, -0.8), ("E7", 2.6, 0.7), ("D7", 2.75, 0.75), ("F7", 6.8, -0.3), ("C7", 9.1, 0.4), ("G6", 12.7, 0.9), ("E7", 12.9, 0.85))]
+       + [al(sfx("spray", dur=2.4, shake=0.0, seed=751, at=5.0, gain=0.2), -0.7), al(sfx("knock", count=1, surface="wood", force=0.7, seed=752, at=4.3, gain=0.3), -0.7), al(sfx("pour", dur=1.8, seed=753, at=9.5, gain=0.2), -0.5),
+          al(sfx("crowd", mood="cheer", size=0.1, dur=1.4, lang="es", seed=754, at=11.2, gain=0.25), 0.4, True)], 0.2, 0.45)
+dentro("comedor", 14.0, gente(14.0, 760, 0.5, 0.5) + [al(nota("celesta", n, 0.15, at=t, vel=0.4, gain=0.12), lado) for n, t, lado in (("A6", 0.5, -0.8), ("C7", 0.66, -0.75), ("E7", 2.3, 0.5), ("B6", 4.4, 0.8), ("D7", 6.1, -0.4), ("A6", 6.25, -0.4), ("F7", 8.9, 0.2), ("C7", 10.9, -0.7), ("E7", 12.6, 0.6))]
+       + [al(sfx("sizzle", dur=4.5, heat=0.8, seed=761, at=3.0, gain=0.25, fx=[fade(1.2, 1.5)]), 0.8, True), al(nota("glockenspiel", "G6", 0.8, at=8.4, vel=0.6, gain=0.18), 0.8), al(sfx("footfall", surface="wood", steps=6, pace=0.5, weight=0.3, seed=762, at=9.3, gain=0.25), 0.2)], 0.18, 0.45)
+dentro("tienda", 14.0, gente(14.0, 770, 0.2, 0.35) + [al(sfx("fridge", dur=14.0, door=0.0, seed=771, gain=0.2), -0.8), al(sfx("cash_register", seed=772, at=4.1, gain=0.25), 0.6), al(sfx("paper", action="crumple", dur=0.8, seed=773, at=5.6, gain=0.2), 0.5),
+       al(sfx("paper", action="crumple", dur=0.6, seed=774, at=11.0, gain=0.15), -0.5), al(sfx("doorbell", at=8.5, gain=0.15, fx=[lp(3000)]), -0.2), al(sfx("footfall", surface="concrete", steps=7, pace=0.5, weight=0.3, seed=775, at=9.0, gain=0.25), 0.2)]
+       + [al(sfx("beep", freq=1240, dur=0.08, at=t, gain=0.13), 0.6) for t in (1.0, 1.8, 2.4, 3.5)], 0.15, 0.4)
+dentro("clinica", 14.0, gente(14.0, 780, 0.15, 0.25) + aviso(9.4, 782, 1.5, 0.2) + [sfx("noise", dur=14.0, color="pink", gain=0.1, fx=[lp(700)]), al(sfx("ball_roll", speed=0.4, dur=3.0, seed=783, at=3.0, gain=0.3, fx=[fade(0.9, 0.9)]), -0.3, True),
+       al(sfx("footfall", surface="wood", steps=7, pace=0.5, weight=0.2, seed=784, at=7.0, gain=0.2), 0.1), al(sfx("door", at=12.4, gain=0.25), -0.7, True)] + [al(sfx("beep", freq=880, dur=0.08, at=0.5 + i, gain=0.08), 0.8) for i in range(13)], 0.22, 0.6)
+dentro("oficina", 14.0, gente(14.0, 790, 0.15, 0.25) + [sfx("noise", dur=14.0, color="pink", gain=0.1, fx=[lp(900)]), al(sfx("phone_ring", dur=1.0, seed=791, at=3.0, gain=0.09), 0.5, True), al(sfx("receipt_printer", dur=2.6, seed=792, at=6.6, gain=0.18), 0.85),
+       al(sfx("paper", action="turn", seed=793, at=2.0, gain=0.2), -0.4), al(sfx("paper", action="turn", seed=794, at=12.2, gain=0.2), -0.4), al(sfx("stamp", seed=795, at=12.9, gain=0.25), -0.4)]
+       + [al(sfx("keyboard", seed=796 + i, at=t0 + 0.16 * i + 0.06 * (i % 4 == 0), gain=0.2), lado) for t0, k, lado in ((0.2, 20, -0.6), (5.0, 14, 0.7), (10.0, 12, -0.2)) for i in range(k)], 0.12, 0.35)
+dentro("hotel", 16.0, gente(16.0, 800, 0.2, 0.28) + [al(sfx("stream", dur=16.0, flow=0.3, seed=801, gain=0.2), -0.75), al(nota("glockenspiel", "C7", 1.2, at=3.4, vel=0.6, gain=0.18), 0.1), al(nota("vibraphone", "B5", 1.0, at=10.4, vel=0.5, gain=0.18), -0.5),
+       al(sfx("noise", dur=1.0, color="pink", at=11.0, gain=0.2, fx=[bp(600, 0.8), fade(0.3, 0.3)]), -0.5), al(sfx("footfall", surface="concrete", steps=7, pace=0.5, weight=0.4, seed=802, at=11.9, gain=0.3), 0.0), al(sfx("ball_roll", speed=0.5, dur=2.0, seed=803, at=6.6, gain=0.25, fx=[fade(0.6, 0.6)]), 0.5)], 0.25, 0.7)
+dentro("casa", 12.0, [sfx("noise", dur=12.0, color="brown", gain=0.25, fx=[lp(250)]), al(sfx("fridge", dur=12.0, door=0.0, seed=810, gain=0.3), -0.6), al(sfx("car_engine", rpm=1900, cylinders=4, load=0.3, dur=4.5, seed=811, at=2.0, gain=0.2, fx=[lp(300), fade(2.0, 2.0)]), 0.3),
+       al(sfx("knock", count=1, surface="wood", force=0.2, seed=812, at=10.1, gain=0.2), 0.2, True)] + [al(sfx("click", tone=1900 if i % 2 else 1500, at=i + 0.1, gain=0.13), 0.6) for i in range(11)]
+       + [al(sfx("water_drip", seed=813 + i, at=t, gain=0.2), -0.7) for i, t in enumerate((7.3, 7.9))], 0.12, 0.3)
+dentro("gimnasio", 12.0, gente(12.0, 820, 0.15, 0.25) + [al(sfx("ball_roll", speed=0.8, dur=12.0, seed=821, gain=0.15), 0.7)] + [al(sfx("knock", count=1, surface="wood", force=0.6, seed=822 + i % 2, at=i / 3.0, gain=0.25, fx=[lp(500)]), 0.7) for i in range(35)]
+       + [al(sfx("steel_ball", surface="metal", force=0.9, seed=824, at=t, gain=0.4, fx=[lp(3200)]), -0.5) for t in (1.4, 1.55, 6.0, 9.2, 9.35)] + [al(sfx("punch", at=t, gain=0.35), -0.85) for t in (3.0, 3.35, 4.1, 4.4, 4.6, 7.7, 8.0, 8.5)]
+       + [al(sfx("breath", kind="out", dur=0.6, seed=825, at=t, gain=0.2), -0.4) for t in (2.3, 6.5, 10.5)], 0.25, 0.8)
+dentro("casino", 16.0, gente(16.0, 830, 0.6, 0.5) + [al(nota("celesta", n, 0.12, at=t0 + 0.13 * i, vel=0.4, gain=0.12), lado) for t0, lado in ((0.5, -0.8), (5.0, 0.8), (10.4, -0.5)) for i, n in enumerate(("C6", "E6", "G6", "A6", "E6", "C7", "G6", "D6", "E6", "A6", "C7", "G6"))]
+       + [al(sfx("spinner", spins=9, seed=831, at=6.3, gain=0.25), 0.3), al(sfx("coins", count=14, seed=832, at=14.0, gain=0.2), -0.8), al(sfx("card", action="shuffle", seed=833, at=9.0, gain=0.25), 0.2)] + [al(sfx("chips", action="stack", count=5, seed=834 + i, at=t, gain=0.25), 0.1) for i, t in enumerate((2.8, 12.6))], 0.18, 0.5)
+dentro("animales", 14.0, [sfx("noise", dur=14.0, color="brown", gain=0.2, fx=[lp(350)]), al(sfx("crowd", mood="murmur", size=0.0, dur=14.0, lang="es", seed=840, gain=0.15), 0.0), al(sfx("water_drip", seed=841, at=5.0, gain=0.15), 0.7), al(sfx("pour", dur=2.0, seed=842, at=10.2, gain=0.2), 0.7),
+       al(sfx("cell_door", size=0.3, seed=843, at=2.3, gain=0.15), -0.8, True)] + [al(sfx("bark", size=s, barks=b, seed=844 + i, at=t, gain=0.35), lado) for i, (t, s, b, lado) in enumerate(((0.7, 0.2, 3, -0.7), (3.4, 0.8, 2, 0.6), (6.0, 0.3, 4, 0.2), (9.0, 0.9, 2, -0.5), (12.3, 0.2, 2, 0.8)))]
+       + [al(sfx("steel_ball", surface="metal", force=0.3, seed=849, at=t, gain=0.2), 0.4) for t in (8.2, 8.5)], 0.2, 0.6)
+dentro("almacen", 14.0, [sfx("noise", dur=14.0, color="brown", gain=0.45, fx=[lp(280)]), al(sfx("creak", dur=1.1, pitch=0.6, seed=850, at=2.2, gain=0.3), -0.5), al(sfx("punch", dur=0.3, at=3.4, gain=0.4, fx=[lp(900)]), -0.4), al(sfx("tone", freq=190, dur=3.0, wave="triangle", at=6.2, gain=0.1, fx=[fade(1.0, 1.0)]), 0.4),
+       al(sfx("cell_door", size=0.9, seed=851, at=9.8, gain=0.2), 0.6, True), al(sfx("footfall", surface="concrete", steps=5, pace=0.55, weight=0.6, seed=852, at=11.0, gain=0.3), -0.3)]
+       + [al(sfx("water_drip", seed=853 + i, at=t, gain=0.25), 0.75) for i, t in enumerate((1.0, 4.9, 8.6, 12.7))], 0.35, 0.95)
+dentro("lonja", 12.0, gente(12.0, 860, 0.4, 0.5) + [al(sfx("fridge", dur=12.0, door=0.0, seed=861, gain=0.25), -0.2), al(sfx("knife_chop", chops=5, rate=2.2, seed=862, at=4.0, gain=0.3), 0.6), al(sfx("splash", size=0.3, seed=863, at=7.1, gain=0.25), -0.2), al(sfx("pour", dur=2.2, seed=864, at=9.3, gain=0.2), -0.7)]
+       + [al(sfx("dice", count=6, seed=865 + i, at=t, gain=0.25), lado) for i, (t, lado) in enumerate(((0.7, -0.6), (1.8, -0.6), (8.3, 0.3)))], 0.2, 0.6)
+dentro("cine", 14.0, gente(14.0, 870, 0.3, 0.42) + [al(sfx("fire", dur=8.0, crackle=1.0, seed=871, at=1.5, gain=0.3, fx=[hp(700), fade(0.8, 1.5)]), 0.75), al(sfx("footfall", surface="wood", steps=4, pace=0.55, weight=0.3, seed=872, at=11.4, gain=0.2), 0.0)]
+       + [al(sfx("explosion", dur=1.5, at=t, gain=g, fx=[lp(180)]), -0.7) for t, g in ((3.2, 0.5), (3.9, 0.4), (10.6, 0.5))] + [al(nota("strings", n, 3.0, at=0.5 + 3.2 * i, vel=0.5, gain=0.16, fx=[lp(450)]), -0.7) for i, n in enumerate(("D3 A3", "F3 C4", "A3 E4", "G3 D4"))], 0.18, 0.45)
+RAIL = [(t, g) for k in range(8) for t, g in ((k + 0.05, 1.0), (k + 0.19, 0.8), (k + 0.62, 0.9), (k + 0.76, 0.7))]      # dos carros por vagón, dos ejes por carro
+r("tren_pasa", [sfx("car_engine", rpm=640, cylinders=12, load=0.9, rough=0.3, pipe=0.02, dur=8.0, seed=880, gain=0.5, fx=[lp(1400)]), sfx("noise", dur=8.0, color="brown", gain=0.7, fx=[lp(420)]), sfx("noise", dur=8.0, color="pink", gain=0.25, fx=[bp(1300, 0.7), trem(1.0, 0.3)])]
+  + [sfx("knock", count=1, surface="metal", force=0.9, seed=881, at=t, gain=0.55 * g, fx=[lp(2400)]) for t, g in RAIL if t < 7.6] + [sfx("punch", at=t, gain=0.3 * g, fx=[lp(300)]) for t, g in RAIL if t < 7.6], fx=[lp(4800)], dur=7.7, loop=0.3)
+r("tren_ralenti", [sfx("car_engine", rpm=318, cylinders=12, load=0.5, rough=0.4, pipe=0.02, dur=8.0, seed=884, gain=0.9, fx=[lp(2000)]), sfx("tone", freq=53, dur=8.0, wave="triangle", gain=0.15), sfx("car_engine", rpm=900, cylinders=2, load=0.3, dur=2.6, seed=885, at=1.2, gain=0.15, fx=[fade(0.8, 0.8)]),
+                   sfx("air_brake", dur=1.1, seed=886, at=4.1, gain=0.3), sfx("air_brake", dur=0.5, seed=887, at=6.5, gain=0.2)], fx=[lp(4500)], dur=7.7, loop=0.3)
+
+# ------------------------------------------------------------------ los temblores, el tambor de la grada, los oficios de oído, el mar y los hijos (1.8.11)
+# El tambor se toca a ritmo: todo lo que da el golpe va en el instante 0 y con ataque de medio milisegundo.
+def tambor(at=0.0, gain=1.0, tune=72, decay=0.24):
+    return [drum("tom", tune=tune, decay=decay, at=at, gain=gain), sfx("noise", dur=0.006, color="white", attack=0.0003, at=at, gain=0.3 * gain, fx=[bp(2000, 0.8)])]
+
+
+def palmas(at=0.0, gain=1.0):
+    return [sfx("noise", dur=0.07, color="white", attack=0.0003, at=at + dt, gain=g * gain, fx=[bp(c, 1.0), lp(4000), fade(0.0, 0.06)])
+            for dt, g, c in ((0.0, 1.0, 1700), (0.004, 0.5, 1250), (0.009, 0.4, 2100))] + [drum("tom", tune=125, decay=0.1, at=at, gain=0.07 * gain)]
+
+
+r("tambor_grada", tambor(), fx=[lp(4000)], dur=0.35)
+r("tambor_guia", palmas(), dur=0.3)
+r("tambor_turno", [drum("woodblock", tune=1200), drum("woodblock", tune=1600, at=0.12)], dur=0.35)
+r("tambor_ronda", [c for i, x in enumerate("x.x.xxx." * 2) if x == "x" for c in tambor(i * 0.3) + palmas(i * 0.3, 1.0)], fx=[lp(4500)], dur=5.0)
+r("tambor_redoble", [c for i in range(25) for c in tambor(i * 0.06, 0.55 * (0.4 + 0.6 * i / 24), decay=0.1)] + tambor(1.5, 1.0, 52, 0.45), fx=[lp(4000)], dur=2.0)
+r("estadio_silencio", [sfx("noise", dur=8.4, color="pink", gain=0.5, fx=[hp(200), lp(1400), trem(0.25, 0.3)]), sfx("cloth", dur=2.2, weight=0.8, seed=900, at=0.9, gain=0.3, fx=[trem(7.0, 0.8)]),
+                       sfx("cloth", dur=1.7, weight=0.9, seed=901, at=5.4, gain=0.22, fx=[trem(8.0, 0.8)]), sfx("crowd", mood="murmur", size=0.0, dur=3.0, lang="es", seed=902, at=2.4, gain=0.09, fx=[lp(900), fade(0.8, 0.8)]),
+                       sfx("noise", dur=0.18, color="pink", attack=0.003, at=4.5, gain=0.35, fx=[bp(600, 0.9), fade(0.0, 0.14)]), sfx("noise", dur=0.16, color="pink", attack=0.003, at=4.74, gain=0.25, fx=[bp(560, 0.9), fade(0.0, 0.12)])],
+  fx=[hp(180), lp(1700)], dur=8.0, loop=0.4)
+r("temblor", [sfx("noise", dur=4.3, color="brown", gain=1.0, fx=[hp(25), lp(80), trem(4.3, 0.45), trem(3.1, 0.3)]), sfx("noise", dur=4.3, color="brown", gain=0.25, fx=[bp(170, 0.8), trem(5.2, 0.6)])]
+  + [sfx("steel_ball" if i % 3 == 0 else "click", at=(i * 0.0871 + 0.031 * (i * 7 % 5)) % 4.2, gain=0.03 + 0.01 * (i % 4), fx=[bp(900 + 170 * (i * 5 % 9), 1.5)], **({"surface": "metal", "force": 0.2, "seed": 905 + i} if i % 3 == 0 else {"tone": 900 + 180 * (i * 5 % 9)})) for i in range(48)],
+  dur=4.0, loop=0.3)
+r("temblor_aviso", [sfx("sweep_up", start=38, end=56, dur=2.9, fx=[fade(2.4, 0.4)]), sfx("sweep_up", start=76, end=112, dur=2.9, gain=0.3, fx=[fade(2.4, 0.4)]), sfx("sweep_up", start=114, end=168, dur=2.9, gain=0.2, fx=[fade(2.4, 0.4)])]
+  + [drum("finger_cymbals", tune=1500 + 130 * (i % 3), open=0.3, at=t, gain=0.05 + 0.01 * i, fx=[lp(4000)]) for i, t in enumerate((2.05, 2.19, 2.3, 2.4, 2.52, 2.63))], dur=3.0)
+r("circuito_zumbido", [sfx("tone", freq=f, dur=2.3, wave="sine", gain=g) for f, g in ((100, 0.5), (200, 0.3), (300, 0.24), (500, 0.13))] + [sfx("noise", dur=2.3, color="pink", gain=0.03, fx=[hp(300), lp(2200)])], dur=2.0, loop=0.1)
+r("interruptor_cuadro", [c for t, g in ((0.0, 0.5), (0.045, 1.0)) for c in (drum("log_drum", tune=200, decay=0.05, at=t, gain=g), drum("clave", tune=2500, at=t, gain=0.5 * g, fx=[fade(0.0, 0.03)]))], fx=[lp(4500)], dur=0.25)
+r("cerradura_pin", [drum("clave", tune=2800, gain=1.0), drum("log_drum", tune=310, decay=0.04, gain=0.25)], fx=[lp(5000)], dur=0.15)
+r("cerradura_abre", [drum("clave", tune=f, at=t, gain=0.7) for t, f in ((0.0, 2300), (0.17, 2450), (0.28, 2600))] + [sfx("zipper", direction="down", dur=0.28, seed=910, at=0.32, gain=0.3, fx=[lp(2200)]),
+                     sfx("solenoid", size=0.8, metal=0.5, thump=0.9, seed=911, at=0.62, gain=0.6), drum("log_drum", tune=150, decay=0.1, at=0.62, gain=0.5)], fx=[lp(4500)], dur=0.9)
+r("cerradura_rota", [sfx("pickaxe", hits=1, seed=912, gain=1.0, fx=[lp(3500), fade(0.0, 0.2)]), sfx("wood_crack", size=0.2, seed=913, gain=0.5)]
+  + [drum("clave", tune=f, at=t + dt, gain=g) for t, f in ((0.26, 1900), (0.33, 2650), (0.4, 1500), (0.47, 2250)) for dt, g in ((0.0, 0.35), (0.13, 0.2), (0.21, 0.12), (0.26, 0.07))], fx=[lp(5000)], dur=1.0)
+r("latido_soplo", [drum("kick", tune=50, decay=0.14, punch=0.3, fx=[lp(160)]), drum("kick", tune=50, decay=0.14, punch=0.3, at=0.28, vel=0.7, gain=0.7, fx=[lp(160)]),
+                   sfx("noise", dur=0.2, color="pink", attack=0.06, at=0.075, gain=7.0, fx=[hp(200), lp(600), fade(0.07, 0.08)])], dur=0.9)
+r("animal_respira", [sfx("breath", kind="in", dur=0.8, seed=915, gain=0.85), sfx("breath", kind="out", dur=1.0, seed=916, at=0.82)], fx=[lp(600), lp(800)], dur=1.9)
+r("animal_silbido", [sfx("breath", kind="in", dur=0.65, seed=917, gain=0.85, fx=[lp(700)]), sfx("breath", kind="out", dur=0.88, seed=918, at=0.66, fx=[lp(700)]),
+                     sfx("tone", freq=1000, dur=0.7, wave="sine", at=0.74, gain=0.2, fx=[{"type": "vibrato", "rate": 5.5, "depth": 0.9}, trem(9.0, 0.3), fade(0.15, 0.3)])]
+  + [sfx("bubble", freq=f, at=t, gain=0.25) for t, f in ((0.45, 240), (0.83, 300), (1.05, 220))], fx=[lp(1500)], dur=1.6)
+r("animal_tripas", [c for t, f in ((0.02, 105), (0.4, 145), (0.74, 115)) for c in (sfx("sweep_up", start=f, end=f * 1.9, dur=0.24, at=t, fx=[trem(20.0, 0.6), fade(0.05, 0.1)]), sfx("bubble", freq=f * 2.2, at=t + 0.08, gain=0.3), sfx("bubble", freq=f * 1.8, at=t + 0.17, gain=0.25))],
+  fx=[lp(900)], dur=1.1)
+r("caricia_animal", [sfx("cloth", dur=0.36, weight=0.5, seed=920, gain=0.5), sfx("cloth", dur=0.34, weight=0.6, seed=921, at=0.38, gain=0.5),
+                     sfx("noise", dur=0.32, color="pink", attack=0.03, at=0.74, gain=0.9, fx=[hp(200), lp(1400), trem(27.0, 0.4), fade(0.02, 0.24)])], fx=[lp(3000)], dur=1.1)
+r("luz_roja", [sfx("click", tone=1300, gain=0.7), nota("wurli", "A4", 0.2, at=0.07, vel=0.4, gain=0.6, tremolo=0.0)], fx=[lp(3000)], dur=0.35)
+r("radiobaliza_mar", [sfx("tone", freq=440, dur=0.15, wave="square", gain=0.7, fx=[lp(1800), fade(0.001, 0.012)]), sfx("tone", freq=660, dur=0.15, wave="square", at=0.23, gain=0.7, fx=[lp(2400), fade(0.001, 0.012)]),
+                      sfx("noise", dur=0.75, color="white", gain=0.04, fx=[hp(800), lp(3000), fade(0.0, 0.3)])], fx=[rev(0.1, 0.25)], dur=0.8)
+r("bulto_flota", [c for i, (t, g) in enumerate(((0.0, 1.0), (0.37, 0.7), (0.92, 0.9))) for c in (drum("log_drum", tune=140, decay=0.26, at=t, gain=g), drum("log_drum", tune=212, decay=0.2, at=t, gain=0.5 * g),
+                  sfx("splash", size=0.15, seed=925 + i, at=t + 0.04, gain=0.28 * g, fx=[hp(450), lp(2600)]))], fx=[lp(4000)], dur=1.4)
+r("manualidades", [c for i, t in enumerate((0.03, 0.4, 0.75)) for c in (sfx("paper", action="tear", dur=0.22, seed=930 + i, at=t, gain=0.3, fx=[lp(4000)]), sfx("click", tone=2100 + 90 * i, at=t + 0.2, gain=0.6))]
+  + [sfx("paper", action="turn", seed=934, at=1.15, gain=0.45)] + [sfx("knock", count=1, surface="wood", force=0.25, seed=935 + i, at=t, gain=g, fx=[lp(900)]) for i, (t, g) in enumerate(((1.8, 0.28), (2.12, 0.33)))], fx=[lp(5200)], dur=2.5)
+r("cabana_salon", [c for i, t in enumerate((0.03, 0.53, 1.03)) for c in (sfx("punch", dur=0.3, at=t, gain=0.9, fx=[lp(260)]), sfx("cloth", dur=0.3, weight=0.9, seed=940 + i, at=t, gain=0.4))]
+  + [sfx("cloth", dur=0.45, weight=0.8, seed=944, at=1.5, gain=0.9), sfx("punch", dur=0.25, at=1.82, gain=0.35, fx=[lp(500)]), sfx("cloth", dur=1.1, weight=1.0, seed=945, at=1.88, gain=0.7)], fx=[lp(3600)], dur=3.0)
+
+# Los animales de casa: los pollitos del patio y el establo.
+r("pollitos", [sfx("chirp", start=f * 1.12, end=f * 0.84, dur=0.085, wave="sine", at=t0 + i * 0.145, gain=g, fx=[fade(0.008, 0.03)])
+               for t0, f, g, veces in ((0.02, 3300, 0.8, 3), (0.27, 2900, 0.55, 2), (0.62, 4050, 0.5, 3), (0.78, 3450, 0.75, 2), (1.15, 2950, 0.6, 3), (1.3, 3700, 0.55, 2), (1.62, 3350, 0.7, 2))
+               for i in range(veces)], fx=[lp(8000)], dur=2.0)
+r("ordenar_vaca", [c for i in range(8) for c in (sfx("noise", dur=0.24, color="white", attack=0.02, at=0.08 + 0.37 * i, gain=0.55 - 0.02 * i, fx=[hp(900), lp(5200 - 330 * i), fade(0.01, 0.08)]),
+                  drum("finger_cymbals", tune=820, open=0.1, at=0.08 + 0.37 * i, gain=0.32 * (1 - i / 8) ** 1.5, fx=[lp(3000)]),
+                  sfx("pour", dur=0.26, kind="fuel", seed=950 + i, at=0.08 + 0.37 * i, gain=0.07 * i))], dur=3.2)
+r("cepillar_caballo", [sfx("noise", dur=0.46, color="pink", attack=0.12, at=t, gain=0.7, fx=[hp(700), lp(4200), trem(55.0, 0.35), fade(0.1, 0.16)]) for t in (0.05, 0.62, 1.2)]
+  + [sfx("noise", dur=0.8, color="brown", attack=0.03, at=1.9, gain=1.6, fx=[hp(120), lp(1900), trem(22.0, 0.8), fade(0.02, 0.5)])], dur=2.9)
+r("paja_comedero", [sfx("cloth", dur=0.7, weight=0.3, seed=960, at=0.02, gain=0.8), sfx("noise", dur=0.6, color="white", attack=0.15, gain=0.3, fx=[hp(1500), lp(6500), trem(37.0, 0.9), fade(0.1, 0.3)]),
+                    drum("log_drum", tune=130, decay=0.08, at=0.3, gain=0.5)]
+  + [sfx("noise", dur=0.2, color="pink", attack=0.05, at=t, gain=0.6, fx=[hp(350), lp(2600), trem(48.0, 0.8), fade(0.04, 0.08)]) for t in (1.15, 1.5, 1.87)], fx=[lp(7000)], dur=2.4)
+
 # ================================================================== colas recortadas
 # El eco y la reverberación alargan algunos sonidos mucho más que el original del juego: se cortan donde la cola baja
 # de este nivel (dB), para que duren lo que deben y no se pisen al repetirse.
@@ -1814,30 +1959,35 @@ for _n, _c in COLAS.items():
 
 
 # ------------------------------------------------------------------ las dos órdenes
-def recetas(carpeta):
-    from juego import sintesis
-    nombres = set(sintesis.generar())
+def recetas(carpeta, solo=()):
+    """El lote de genny con todas las recetas o, si se dan nombres, solo con esas: para añadir unos sonidos al pack ya hecho."""
+    from juego import rutas, sintesis
+    nombres = {os.path.splitext(f)[0] for f in os.listdir(os.path.join(rutas.PACKS, "por_defecto")) if f.endswith(sintesis.FORMATO)}
     falta = sorted(nombres - set(RECETAS))
     sobra = sorted(set(RECETAS) - nombres)
     if falta or sobra:
         raise SystemExit(f"Recetas que faltan: {falta}. Que sobran: {sobra}")
     os.makedirs(carpeta, exist_ok=True)
-    lote = {"out_dir": os.path.join(carpeta, "wav"), "sounds": [RECETAS[n] for n in sorted(RECETAS)]}
+    lote = {"out_dir": os.path.join(carpeta, "wav"), "sounds": [RECETAS[n] for n in sorted(solo or RECETAS)]}
     ruta = os.path.join(carpeta, "genny_lote.json")
     with open(ruta, "w", encoding="utf-8", newline="\n") as f:
         json.dump(lote, f, ensure_ascii=False, indent=1)
-    print(f"{len(RECETAS)} recetas en {ruta}")
+    print(f"{len(lote['sounds'])} recetas en {ruta}")
 
 
 def montar(carpeta, destino):
-    """Los WAV de genny pasan a FLAC con el nombre de cada sonido del juego, más pack.json y CREDITOS.txt."""
+    """Los WAV de genny pasan a FLAC con el nombre de cada sonido del juego, más pack.json y CREDITOS.txt. Los que no están
+    en la carpeta se dejan como estuvieran en el destino."""
     from juego import sintesis
     wav = os.path.join(carpeta, "wav")
     os.makedirs(destino, exist_ok=True)
     hechos = []
     for n in sorted(RECETAS):
-        d = sintesis.leer_audio(os.path.join(wav, n + ".wav"), mono=False)
-        sintesis.escribir_audio(os.path.join(destino, n), d)
+        ruta = os.path.join(wav, n + ".wav")
+        if os.path.exists(ruta):
+            sintesis.escribir_audio(os.path.join(destino, n), sintesis.leer_audio(ruta, mono=False))
+        elif not os.path.exists(os.path.join(destino, n + sintesis.FORMATO)):      # ni recién hecho ni de antes
+            raise SystemExit(f"Falta {ruta}")
         hechos.append(n)
     with open(os.path.join(destino, "pack.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump({"nombre": "Genny", "descripcion": "Todos los sonidos del juego hechos con genny, un generador de sonidos por síntesis: nada grabado, todo original.",
@@ -1855,7 +2005,7 @@ def montar(carpeta, destino):
 
 if __name__ == "__main__":
     if len(sys.argv) >= 3 and sys.argv[1] == "recetas":
-        recetas(sys.argv[2])
+        recetas(sys.argv[2], sys.argv[3:])
     elif len(sys.argv) >= 4 and sys.argv[1] == "montar":
         montar(sys.argv[2], sys.argv[3])
     else:

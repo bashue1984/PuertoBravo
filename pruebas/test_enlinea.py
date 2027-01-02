@@ -202,6 +202,7 @@ def test_el_coche_que_robas_te_lo_puede_quitar_otro_jugador(dos, banco):
     ambos(a, b, 8)
     time.sleep(0.2)
     ambos(a, b, 4)
+    pa.cfg["asiento_en_linea"] = "primero"  # al volante sin preguntar el asiento: test_asientos_enlinea.py
     pa.entrar_salir()
     assert hasta(lambda: pa.j.veh is copia, a, b)
     assert hasta(lambda: vb.muerto and "se ha llevado tu" in b.dicho(), a, b)

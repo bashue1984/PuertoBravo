@@ -219,7 +219,7 @@ def test_en_autobus_se_oye_pasar_un_tren_junto_a_la_carretera(robot):
     oido = False
     for _ in range(30 * 20):
         robot.frames(1)
-        oido = oido or (v.tren_paso is not None and v.tren_paso["canal"] is not None and v.tren_paso["canal"].nombre == "tren")
+        oido = oido or (v.tren_paso is not None and v.tren_paso["canal"] is not None and v.tren_paso["canal"].nombre == "tren_pasa")
     assert oido and any("Un tren alcanza al autobús" in t for t in app.voz.registro[-12:])
     assert v.tren_paso["canal"] is None                              # ya ha pasado
     for _ in range(30 * 14):

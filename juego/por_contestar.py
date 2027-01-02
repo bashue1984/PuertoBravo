@@ -11,8 +11,7 @@ Cuando aparece algo nuevo, se dice una vez dónde se contesta, salvo con la opci
 Un subsistema suma lo suyo con por_contestar(), que devuelve una lista de Peticion. Subsistema p.sis.por_contestar; lo
 contestado, en j.contestado (estado_avisos_movil.py).
 """
-from dataclasses import dataclass
-from typing import Callable, Optional
+from .peticion import Peticion
 
 from . import alcaldia, convivencia, decisiones_pendientes, domicilio, encuentros, inquilinos_trato, menus_alcaldia, menus_poder, policia_bandas, reserva_policia
 from .ajustes import Ajustes
@@ -29,19 +28,6 @@ AJ = Ajustes("ajuste_por_contestar", {"mirar_cada": 3, "fiesta_minutos": 60, "re
     "frases_cumple_no": [tr("Le dices que no puedes. {n} te lo agradece: mejor saberlo.")],
     "frases_pareja_no": [tr("Le dices que ahora no puede ser. {n} pone mala cara, pero prefiere que se lo digas.")],
 }, cero=("rechazar_cumple", "rechazar_pareja"))
-
-
-@dataclass(frozen=True)
-class Peticion:
-    """Algo que espera respuesta. Con `abrir`, ya tiene su menú para contestar; si no, lo que haya de aceptar, rechazar e ir:
-    cada uno, (texto, función que devuelve lo que se dice, ayuda)."""
-    clave: str
-    texto: str
-    ayuda: str = ""
-    abrir: Optional[Callable] = None
-    aceptar: Optional[tuple] = None
-    rechazar: Optional[tuple] = None
-    ir: Optional[tuple] = None
 
 
 @registrar

@@ -105,7 +105,7 @@ def baliza_radar(self):
             nom=nom, como=como, nombre=antes['nombre'])
         self.decir(aviso)
 
-def _volver_del_desvio(self, texto=""):
+def _volver_del_desvio(self, texto="", sigue=False):
     """Se acabó el desvío: el GPS vuelve al destino que esperaba debajo, y lo dice. False si no había ninguno."""
     antes = (self.gps or {}).get("anterior")
     if antes is None:
@@ -113,13 +113,14 @@ def _volver_del_desvio(self, texto=""):
     if self.piloto_completo() and self._llegado_a(self.gps):
         self.pausar_piloto(antes["nombre"])                   # llegado al desvío: el piloto no se va solo a lo de antes (issue 62)
     eleccion = seleccion_robo.ruta_elegida(self)
+    sigue = sigue or bool(self.gps.get("encadena"))
     self.gps = antes
     if eleccion:
         seleccion_robo.marcar_ruta(self, antes, eleccion)
     antes["clave"] = None
     self.t_gps = 0.0
     self.app.son("notificacion")
-    self.decir(tr('{texto} El GPS vuelve a {nombre}.').format(texto=(texto), nombre=(antes['nombre'])).strip(), canal="gps")
+    self.decir(f"{texto} {self.sis.rodeos.tras_desvio(antes, sigue)}".strip(), canal="gps")
     self._recalcular_gps()
     return True
 
@@ -268,6 +269,8 @@ def salida_teletransporte(p, destino):
 
 def viaje_actual(p):
     g = p.gps or {}
+    while g and not g.get("final"):
+        g = g.get("anterior") or {}
     return g.get("final"), g.get("final_marca"), g.get("auto", False), seleccion_robo.ruta_elegida(p)
 
 
@@ -280,23 +283,10 @@ def gps_a_lugar(self, lugar, auto=False, callar=False, desvio=False, elegido=Fal
         if not epocas.comprobar_destino(self, lugar):
             return
     if lugar.mapa != self.mundo.id:
-        con = self.conexion_hacia(lugar.mapa)
-        destino = self.mapas[lugar.mapa].nombre
-        if con is None:
-            self.decir(tr('{nombre} está en {destino}, pero no encuentro cómo llegar desde aquí.').format(nombre=(lugar.nombre), destino=(destino)))
-            return
-        como = {"salida": tr("Coge la carretera en un vehículo"), "estacion": tr("Toma el autobús"), "embarcadero": tr("Zarpa en barco"),
-                "muelle": tr("Atraca"), "helipuerto": tr("Vuela")}.get(con.tipo, tr("Ve"))
-        if con.tipo == "salida" and not self.j.veh and not self.en_servidor:
-            como = tr("Ve") if con.get("a_pie") else tr("Toma la carretera a pie")
-        g = self.fijar_gps(con.x, con.y, con.nombre, auto=auto, callar=True, radio=6 if con.tipo != "salida" else None, desvio=desvio)
-        g["final"] = lugar.id
-        if elegido or (not auto and not callar):
+        g = self.sis.viaje_gps.marcar(lugar, auto, callar, desvio)
+        if g and (elegido or (not auto and not callar)):
             g["consulta_lugar"] = ident
-            seleccion_robo.marcar_ruta(self, g, elegido or True)
-        if not callar:
-            self.app.son("notificacion")
-        self.decir(tr('{nombre} está en {destino}. {como}: te guío hasta {nombre2}.').format(nombre=(lugar.nombre), destino=(destino), como=(como), nombre2=(con.nombre)))
+            seleccion_robo.marcar_ruta(self, self.gps or g, elegido or True)
         return
     g = self.fijar_gps(lugar.x, lugar.y, lugar.nombre, auto=auto, callar=callar, desvio=desvio)
     if elegido or (not auto and not callar):
@@ -464,7 +454,7 @@ def _gps(self, dt):
     if equipo_especial.electronica(self):
         return
     g = self.gps
-    if not g:
+    if not g or (g.get("espera") and self.sis.rodeos.gps_callado(g)):
         return
     self.t_gps -= dt
     if self.t_gps <= 0:
@@ -555,6 +545,7 @@ def alternar_paseo(self):
         self.app.son("error")
         self.decir(tr("Para caminar solo, marca antes un destino en el GPS con la tecla L."), True)
     else:
+        self.sis.rodeos.reanudar(callar=True)
         self.paseo_auto = True
         self.t_paseo_atasco = 0.0
         self.app.son("menu_ok")
@@ -609,37 +600,9 @@ def paseo_espera_trafico(self, nx, ny):
     antes de cruzar, como haría cualquiera. Solo se espera en la acera, nunca en la calzada ni en la vía."""
     m = self.mundo
     if m.tipo == "mar" or m.superficie(nx, ny) != "calzada" or not self.paseo_puede_esperar():
-        self.paseo_vistos = {}
+        self.sis.rodeos.olvidar_trafico()
         return False
-    # Lo que de verdad viene llega en unos segundos y pasa. Se mira lo que el vehículo avanza de verdad, no solo la
-    # velocidad que dice llevar: uno atascado contra algo, parado con el motor en marcha o pegado a ti no viene, y el
-    # paseo no se queda en el bordillo para siempre esperándolo.
-    vistos, ahora = getattr(self, "paseo_vistos", None) or {}, self.t
-    self.paseo_vistos = nuevos = {}
-    for v in self.vehiculos:
-        if v is self.j.veh or abs(getattr(v, "vel", 0.0)) < 1.0:
-            continue
-        rx, ry = nx - v.x, ny - v.y
-        alcance = max(60.0, abs(v.vel) * 5.0)                  # uno muy rápido (una moto deportiva) llega desde más lejos
-        if rx * rx + ry * ry > alcance * alcance:
-            continue
-        x0, y0, t0, real = vistos.get(id(v)) or (v.x, v.y, ahora, abs(v.vel))
-        if ahora - t0 >= 0.5:                                # cada medio segundo, cuánto ha avanzado de verdad
-            x0, y0, t0, real = v.x, v.y, ahora, math.hypot(v.x - x0, v.y - y0) / (ahora - t0)
-        nuevos[id(v)] = (x0, y0, t0, real)
-        vel = min(abs(v.vel), real)
-        if vel < 0.5:
-            continue
-        r = math.radians(v.rumbo)
-        hx, hy = math.sin(r), math.cos(r)
-        if v.vel < 0:
-            hx, hy = -hx, -hy
-        delante = rx * hx + ry * hy                          # cuánto le falta para llegar a la altura del paso
-        lado = abs(rx * hy - ry * hx)                         # a qué distancia pasa del paso
-        if -3 < delante and lado < 5 and delante / vel < 4.5:
-            return True
-    return False
-
+    return self.sis.rodeos.bordillo(nx, ny)
 
 
 def _opis_radar(p):

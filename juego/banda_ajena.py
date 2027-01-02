@@ -19,12 +19,12 @@ from . import banda_ajena_encargos as encargos, banda_ajena_golpe as golpe, band
 from .banda_ajena_datos import AJ, APUROS, CARACTERES, PERFILES, RANGOS, de, num, y_lista
 from .formato import euros
 from .i18n import tr
-from .por_contestar import Peticion
+from .peticion import Peticion
 from .subsistemas import Subsistema, registrar
 
 _AZAR = random.Random()
 VALORES = ("robo", "disparo", "escape")
-MALOS = ("salida", "muelle", "embarcadero", "comisaria")
+MALOS = ("salida", "muelle", "embarcadero", "comisaria", "carrera")      # en la salida de una carrera no hay menú a pie: no se podría preguntar por la banda
 
 
 @registrar

@@ -308,6 +308,7 @@ def test_la_ficha_de_cada_arma_con_palabras_y_cifras(robot):
     assert combate.ficha_arma({"tipo": "fuego"})                  # un arma de mod a medio hacer no rompe el menú
     # en la armería, cada arma dice daño y alcance, y F1 da la ficha entera
     arm = next(l for l in p.lugares.values() if l.tipo == "armeria")
+    p.cfg["armas_categorias"] = False                      # todo seguido; por categorías, en test_armas_por_categorias.py
     menus_juego._armeria(p, arm)
     m = robot.app.pila[-1]
     o = next(o for o in m.opciones if o.texto.startswith("Revólver"))

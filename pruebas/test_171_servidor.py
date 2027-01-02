@@ -912,7 +912,8 @@ def test_el_copiloto_en_el_juego_va_dentro_y_nadie_le_atropella(dos, banco):
     v.cerrado = False
     pa._subir(v, True)
     assert hasta(lambda: ra.veh == "sedan" and ra.dist(*pb.pos()) < 8, a, b)
-    assert pb.subir_con_amigo() and pb.pasajero == pa.red.id
+    pb.cfg["asiento_en_linea"] = "primero"                       # sin preguntar el asiento: test_asientos_enlinea.py
+    assert pb.subir_con_amigo() and hasta(lambda: pb.pasajero == pa.red.id, a, b)
     js = banco.srv.jugadores
     assert hasta(lambda: js[pb.red.id].pasajero_de == pa.red.id and rb.id in pa.sv["pasajeros"] and getattr(rb, "pasajero_de", None) == pa.red.id, a, b)
     assert pb.sv_estado()["pj"] == pa.red.id

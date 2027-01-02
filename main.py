@@ -75,8 +75,9 @@ def main():
         return 3
     registro.info("arranque", "Biblioteca de cálculo elegida", **procesador.resumen())
     try:
-        from juego.app import App
+        from juego.app import App, apartar_lo_cargado
         app = App()
+        apartar_lo_cargado()
     except Exception:
         registro.excepcion("arranque", "El juego no ha podido arrancar")
         registro.cerrar()

@@ -84,6 +84,16 @@ li { margin-bottom: .3em; }
 <li>Các nút bấm: Thêm, Chỉnh sửa, Nhân bản, Xóa, Di chuyển lên, Di chuyển xuống, Sao chép từ trò chơi gốc và Sao chép từ mod khác.</li>
 </ul>
 <p>Mỗi danh sách và nút bấm đều có chữ cái phím tắt riêng: nhấn phím <kbd>Alt</kbd> cùng chữ cái mà trình đọc màn hình thông báo để nhảy nhanh tới điều khiển đó.</p>
+<h3>Các mục, dạng danh sách hoặc dạng cây</h3>
+<p>Từ bản 1.8.11, trong menu Xem bạn chọn cách hiện các mục. Các mục dạng danh sách là kiểu xưa nay: tất cả liền nhau. Các mục dạng cây chia chúng thành các nhóm mở ra và đóng lại được: Bản đồ, địa điểm và du lịch; Nhiệm vụ và cốt truyện; Con người và lời thoại; Xe cộ; Vũ khí, chiến đấu và thương tích; Băng đảng và tội phạm; Cảnh sát và tư pháp; Công việc và nghề nghiệp; Kinh doanh, nhà cửa và tiền bạc; Cửa hàng, thức ăn và quần áo; Đồng quê, săn bắn và biển; Giải trí, thể thao và biểu diễn; Thời tiết, lễ hội và sự kiện; Điện thoại, âm thanh và trợ năng; Nội dung người lớn, và Chơi trực tuyến. Trong mỗi nhóm có các nhóm nhỏ hơn, và bên trong đó là các mục.</p>
+<ul>
+<li><kbd>Mũi tên phải</kbd> mở một nhóm và <kbd>Mũi tên trái</kbd> đóng nó, hoặc đi lên nhóm chứa chỗ bạn đang đứng. <kbd>Enter</kbd> cũng mở và đóng nhóm; ở một mục thì đưa bạn đến các phần tử của mục.</li>
+<li>Dấu sao trên bàn phím số mở một nhóm cùng mọi thứ bên trong. Trong menu Xem có Mở tất cả các nhóm và Đóng tất cả các nhóm.</li>
+<li>Khi đi ngang qua một nhóm, danh sách phần tử vẫn là của mục cuối cùng bạn đã đứng: tên danh sách cho biết điều đó.</li>
+<li>Trình chỉnh sửa nhớ kiểu xem bạn chọn và, ở dạng cây, các nhóm đang mở cùng mục bạn đứng lúc đóng nó.</li>
+</ul>
+<h3>Tìm một mục</h3>
+<p>Bằng <kbd>Control F</kbd>, ở cả hai kiểu xem, bạn gõ một hoặc vài từ trong tên mục hoặc tên nhóm, có dấu hay không đều được. Trình chỉnh sửa cho biết có bao nhiêu mục và mục đầu tiên là gì. Nhấn <kbd>Enter</kbd> để đến mục đó; nhấn <kbd>Mũi tên xuống</kbd> để sang danh sách và chọn mục khác, mỗi mục cũng đọc nó thuộc nhóm nào.</p>
 <h3>Các mục</h3>
 <ul>
 <li>Địa điểm: cửa hàng, nhà ở, cơ sở kinh doanh, ngân hàng, trung tâm việc làm, học viện, bếp ăn từ thiện và tất cả các loại hình khác, đi kèm vị trí, âm thanh và các tùy chọn của chúng.</li>
@@ -183,6 +193,15 @@ li { margin-bottom: .3em; }
 <li><kbd>Control G</kbd>: ghi kịch bản lồng tiếng của bản mod, để thu âm các câu thoại cho nhiệm vụ.</li>
 <li><kbd>Control Shift V</kbd>: mở thư mục giọng nói.</li>
 <li><kbd>Control Shift A</kbd>: thêm âm thanh riêng của bạn, để sử dụng cho vũ khí, phương tiện và địa điểm.</li>
+<li><kbd>Control L</kbd>: thêm nhiều địa điểm một lượt.</li>
+<li><kbd>Control Shift Z</kbd>: hoàn tác các địa điểm vừa thêm một lượt.</li>
+</ul>
+<h3>Menu Xem</h3>
+<ul>
+<li>Các mục dạng danh sách và Các mục dạng cây: cách hiện các mục.</li>
+<li><kbd>Control F</kbd>: tìm một mục.</li>
+<li><kbd>Control Shift E</kbd>: ở dạng cây, mở tất cả các nhóm.</li>
+<li><kbd>Control Shift W</kbd>: ở dạng cây, đóng tất cả các nhóm.</li>
 </ul>
 <h3>Trong danh sách phần tử</h3>
 <ul>
@@ -196,6 +215,7 @@ li { margin-bottom: .3em; }
 <li><kbd>Alt</kbd> cùng chữ cái của trường: nhảy nhanh tới trường đó.</li>
 <li><kbd>Control Tab</kbd>: trong các biểu mẫu có nhiều thẻ, chuyển sang thẻ tiếp theo.</li>
 <li><kbd>Enter</kbd>: chấp nhận. <kbd>Escape</kbd>: hủy bỏ mà không lưu các thay đổi trên biểu mẫu.</li>
+<li><kbd>F1</kbd> hoặc <kbd>Control H</kbd>: giải thích trường bạn đang đứng.</li>
 </ul>
 
 <h2>4. Tạo một phần tử</h2>
@@ -217,6 +237,23 @@ li { margin-bottom: .3em; }
 <p>Những thứ cần có để chúng hoạt động sẽ tự đi kèm: một nhiệm vụ kéo theo địa điểm, phương tiện, nhân vật của nó và các nhiệm vụ đứng trước. Trong «Nếu có thứ gì đã tồn tại trong mod của bạn», bạn chọn giữ cái của mình, thay thế nó hoặc lấy về với tên khác; nếu dùng tên khác, những gì đi kèm và trỏ tới nó cũng được đổi theo.</p>
 <p>Khi nhấn Xem những gì sẽ được lấy về, danh sách đầy đủ mở ra. Hãy bỏ đánh dấu những gì bạn không muốn và đọc các lời báo: âm thanh và giọng nói nào được sao chép, còn thiếu gì mà bạn phải tự thêm vào. Nhấn <kbd>Escape</kbd> để quay lại phần chọn mà không mất các dấu. Khi nhấn Đưa vào mod của tôi, mọi thứ vào mod của bạn, nhưng chưa ghi ra đĩa cho đến khi bạn dùng Lưu; âm thanh và giọng nói được sao chép vào lúc đó. Nếu không ưng, hãy đóng mod mà không lưu.</p>
 <p>Trình biên tập ghi trong thông tin mod của bạn, ở mục Ghi công, những gì bạn lấy về là của ai. Đừng xóa: nội dung này được đọc trong hồ sơ của mod. Nếu mod kia không nói giấy phép của nó, hãy xin phép người làm ra nó trước khi công bố mod của bạn.</p>
+<h3>Thêm nhiều địa điểm một lúc</h3>
+<p>Từ bản 1.8.11, trong menu Mod, Thêm nhiều địa điểm một lúc, hoặc <kbd>Control L</kbd>, bạn có thể tạo cả một thành phố đầy cửa hàng và nhà ở bằng cách viết một danh sách. Nút Thêm, để tạo từng cái một, vẫn như cũ. Chọn địa phương rồi gõ hoặc dán mỗi địa điểm trên một dòng: tên, loại và vị trí, cách nhau bằng dấu chấm phẩy. Dấu tab, dấu gạch đứng và dấu phẩy cũng được. Ví dụ:</p>
+<ul>
+<li><code>Panadería La Espiga; tienda; El Centro</code></li>
+<li><code>Hostal del Puerto; hotel; 2,1; Un hostal pequeño con vistas.; precio_noche=45</code></li>
+<li><code>Casa del Faro; casa; ; precio=90000; garaje=1</code></li>
+</ul>
+<ul>
+<li>Loại được viết bằng mã định danh hoặc bằng tên, có dấu hay không đều được.</li>
+<li>Vị trí có thể là một khu phố; một ô phố, như 2,1, tức đại lộ và con đường đếm từ số không; một địa điểm khác, để nó nằm gần đó, hoặc một địa phương khác. Để nói cả hai, viết địa phương, dấu hai chấm rồi khu phố. Nếu để trống, nó được đặt ở chỗ còn trống.</li>
+<li>Trình chỉnh sửa tự tìm chỗ: một mặt tiền còn trống, không đè lên địa điểm nào của trò chơi, của mod của bạn hay của chính danh sách. Nếu bạn muốn tự định, hãy viết ô phố, <code>lado=S</code> và <code>pos=36</code>.</li>
+<li>Sau vị trí có thể thêm phần mô tả, viết nguyên văn, và bất kỳ trường nào khác của biểu mẫu theo kiểu trường=giá trị.</li>
+<li>Dòng trống và dòng bắt đầu bằng dấu thăng không được tính.</li>
+</ul>
+<p>Nút Nhập từ tệp lấy danh sách từ một tệp văn bản hoặc bảng tính lưu dưới dạng csv. Nếu dòng đầu là tên các cột (nombre, tipo, barrio, localidad, descripción, precio...), các cột có thể theo thứ tự bất kỳ. Nút Cách viết đưa ra ví dụ, các khu phố của địa phương đã chọn, mọi loại địa điểm và mọi trường. Mỗi danh sách chứa được 500 địa điểm.</p>
+<p>Khi nhấn Xem những gì sẽ được tạo, chưa có gì được tạo cả: cửa sổ xem trước mở ra. Đầu tiên nó đọc các dòng có lỗi, kèm số dòng và lỗi gì; sau đó là các cảnh báo, như một căn nhà không có giá, và cuối cùng là các địa điểm, kèm vị trí đã tìm được cho từng cái. Bạn có thể chỉ tạo những cái đúng hoặc quay lại danh sách, con trỏ ở dòng lỗi đầu tiên.</p>
+<p>Nếu đổi ý, <kbd>Control Shift Z</kbd> xóa mọi địa điểm của danh sách gần nhất, và nhấn lần nữa thì của danh sách trước đó, chừng nào bạn chưa đóng mod. Trước đó nó cho biết đó là những địa điểm nào, những cái nào bạn đã sửa sau đó và những cái nào đang được phần khác của mod dùng, như một nhiệm vụ.</p>
 
 <h3>Tạo phương tiện riêng của bạn</h3>
 <p>Một phương tiện mới chỉ đơn giản là thêm một phần tử: bạn không cần phải lập trình bất cứ điều gì. Trong mục Phương tiện, nhấn Thêm, hoặc đưa một phương tiện tương tự vào bằng nút Sao chép từ trò chơi gốc rồi đổi mã định danh của nó. Điền tên gọi, tốc độ tối đa, khả năng tăng tốc, phanh và độ bền; chọn âm thanh động cơ và cao độ âm thanh, con số càng lớn âm thanh phát ra càng cao; và nếu muốn, hãy chọn còi xe, còi báo động, dung tích bình xăng và công việc có thể thực hiện với phương tiện đó. Đánh dấu xem nó là thuyền hay máy bay. Để phương tiện xuất hiện trong trò chơi: hãy thêm nó vào danh sách phương tiện của một khu phố để nó lưu thông và đỗ tại đó, đặt giá bán để các đại lý xe hoặc đại lý thuyền bán nó, hoặc sử dụng nó trong một bước nhiệm vụ. Nếu không có giá bán, phương tiện không thể mua được ở bất cứ đâu và chức năng kiểm tra mod (<kbd>F5</kbd>) sẽ cảnh báo điều này. Khi có giá bán, nó sẽ được bán ở mọi đại lý không giới hạn mẫu xe; để chỉ một đại lý cụ thể bán nó, hãy đánh dấu phương tiện đó trong mục Mẫu xe bày bán của đại lý đó.</p>
@@ -780,6 +817,16 @@ li { margin-bottom: .3em; }
 <li>Thị trấn có trường Năm của thời đại khác (từ phiên bản 1.8.3). Để trống, thị trấn thuộc thời nay. Với một năm, ví dụ 1929, nó thuộc về thời khác: không xuất hiện trên bản đồ của vùng và không thể bay đến, chỉ vào được qua các lối ra của nó, thường là một lối ra đi bộ. Hãy đặt luôn để không Bổ sung phương tiện giao thông công cộng còn thiếu và tự tạo tuyến tàu điện cho nó, như New Calder đã làm.</li>
 </ul>
 <p>Nếu bạn tạo một thị trấn mới mà không thêm bất kỳ thứ gì, trò chơi vẫn hoạt động bình thường: trò chơi sẽ tự động bổ sung những gì còn thiếu. Nếu bạn tự thêm các trạm dừng, trò chơi sẽ không thêm trạm nào nữa. Nút Kiểm tra sẽ cảnh báo bạn nếu một giao lộ trên đường ray không tồn tại, nếu hai trạm dừng có cùng số thứ tự, hoặc nếu một trạm dừng nằm cách đường ray hơn sáu mươi mét.</p>
+<h3>Địa phương chờ khám phá, và mỗi nơi nối với đâu</h3>
+<p>Từ bản 1.8.11, biểu mẫu của địa phương có thẻ Khám phá và đi lại. Nếu bạn không đụng gì, mọi thứ vẫn như xưa: địa phương hiện ngay từ đầu và đi đến từ bất kỳ nơi nào khác tùy theo những gì cả hai có.</p>
+<ul>
+<li>Ẩn cho đến khi xong nhiệm vụ này: đến lúc đó địa phương không hiện trong xe buýt, tàu hỏa, sân bay, cầu cảng, bản đồ, GPS hay danh sách, và các nhiệm vụ bắt đầu ở đó không được đưa ra. Làm xong nhiệm vụ, bạn nghe mình đã khám phá ra nó và cách đến đó.</li>
+<li>Lời nghe khi khám phá ra: câu của riêng bạn. Không có câu thì đọc tên.</li>
+<li>Nối với những địa phương nào: với tất cả; chỉ với các địa phương của mod này và trong danh sách, hoặc chỉ với các địa phương trong danh sách.</li>
+<li>Danh sách kết nối, kèm phương tiện: từng địa phương và đi bằng gì: đường bộ, đi bộ, xe buýt, tàu hỏa, máy bay, trực thăng hoặc tàu thủy. Không đánh dấu cái nào tức là tất cả. Cần cả hai địa phương cho phép kết nối và phải có đường đi: ví dụ, đi xe buýt thì cả hai phải có bến.</li>
+</ul>
+<p><kbd>F5</kbd> cảnh báo những địa phương không bao giờ đến được, kèm lý do, những kết nối không có đường và nhiệm vụ không thể hoàn thành nếu không vào địa phương mà nó đang giấu.</p>
+<p>Không ai bị mắc kẹt. Ai đã từng đến một địa phương, hoặc đã làm xong nhiệm vụ, thì đã khám phá ra nó; và nếu từ chỗ bạn đứng không có cách trở về nơi xuất phát, trò chơi mở mọi chuyến đi chừng nào bạn còn ở đó. Mỗi người chơi còn có thể cho hiện hết và mở mọi kết nối trong Tùy chọn, Ván chơi đã lưu. Trên máy chủ trực tuyến không giấu địa phương nào và không cắt kết nối nào. Các câu của trò chơi nằm trong phần Các địa phương chờ khám phá: câu thoại.</p>
 <h3>Lái tàu hỏa và tàu điện</h3>
 <p>Một khu vực của bản mod có ga tàu hỏa hoặc tàu điện sẽ có các tuyến của nó dù bản mod không ghi ra. Để thay đổi chúng hoặc thêm tuyến khác, có bốn mục:</p>
 <ul>

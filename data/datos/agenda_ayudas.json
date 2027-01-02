@@ -211,6 +211,45 @@
       "dinero_min": 0,
       "propia": true,
       "prioridad": 1
+    },
+    {
+      "id": "alta_mar",
+      "texto": "Salir a alta mar desde el muelle",
+      "tipos": [
+        "embarcadero",
+        "muelle"
+      ],
+      "desde": 7,
+      "hasta": 18,
+      "dinero_min": 0,
+      "con": "alta_mar",
+      "prioridad": 0
+    },
+    {
+      "id": "botin",
+      "texto": "Repartir el botín en el patio de Isla Ceniza",
+      "tipos": [
+        "muelle",
+        "monumento"
+      ],
+      "desde": 0,
+      "hasta": 24,
+      "dinero_min": 0,
+      "con": "botin_pirata",
+      "prioridad": 3
+    },
+    {
+      "id": "golpe_mar",
+      "texto": "Un golpe en el mar: preguntar en el patio de Isla Ceniza",
+      "tipos": [
+        "muelle",
+        "monumento"
+      ],
+      "desde": 0,
+      "hasta": 24,
+      "dinero_min": 0,
+      "con": "golpe_pirata",
+      "prioridad": 1
     }
   ],
   "marcadores_personales": [

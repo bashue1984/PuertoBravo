@@ -383,8 +383,9 @@ def test_carrera_reparto_y_pasajero_con_un_amigo(robot):
         # de pasajero en el coche de un amigo
         amigo.enviar({"t": "estado", "e": {"m": p.mundo.id, "x": j.x + 4, "y": j.y, "r": 0, "v": "taxi", "s": 0}})
         assert _esperar(lambda: remoto.veh == "taxi" and remoto.dist(j.x, j.y) < 8, robot)
+        p.cfg["asiento_en_linea"] = "primero"                    # sin preguntar el asiento: test_asientos_enlinea.py
         robot.tecla(pygame.K_f)
-        assert p.pasajero == remoto.id and "Subes de pasajero con Marta" in robot.dicho() and _acto(amigo, "sube")["d"]["a"] == amigo.id
+        assert _esperar(lambda: p.pasajero == remoto.id, robot) and "Subes de pasajero con Marta" in robot.dicho() and _acto(amigo, "sube")["d"]["a"] == amigo.id
         amigo.enviar({"t": "estado", "e": {"m": p.mundo.id, "x": j.x + 120, "y": j.y + 90, "r": 0, "v": "taxi", "s": 14}})
         x0 = j.x
         assert _esperar(lambda: j.x > x0 + 80, robot)                  # me lleva

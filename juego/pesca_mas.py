@@ -89,11 +89,11 @@ class PescaMas(Subsistema):
             self.p.decir(AJ.frase("frases_marea_alta" if self.marea_sube() else "frases_bajamar"))
 
     def al_pescar(self, captura):
-        if not self.activo():
-            return
-        if self.en_veda(captura.get("nombre", "")):
-            captura["veda"] = True
-            self.p.decir(AJ.frase("frases_veda", pez=captura["nombre"]))
+        """Si está en veda, se apunta en la captura. Devuelve el aviso, que se dice con lo que has pescado: aparte, se cortaba."""
+        if not self.activo() or not self.en_veda(captura.get("nombre", "")):
+            return ""
+        captura["veda"] = True
+        return AJ.frase("frases_veda", pez=captura["nombre"])
 
     # ------------------------------------------------------------------ en la lonja
     def revisar_veda(self, azar=_AZAR):

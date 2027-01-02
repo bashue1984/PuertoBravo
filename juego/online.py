@@ -2,6 +2,7 @@
 from .i18n import tr, tr_servidor
 import math
 
+from . import asientos
 from . import mundo as M
 from . import red
 from . import registro
@@ -29,6 +30,10 @@ class Remoto:
         self.visto = False
         self.aspecto = ""          # lo que lleva puesto, como lo cuenta su juego
         self.pasajero_de = None    # id del jugador en cuyo vehículo va de pasajero (en un servidor y jugando con amigos)
+        self.asiento = None        # en qué asiento, si quien los reparte lo dice (asientos.py)
+        self.en_vid = None         # en un servidor: el número del vehículo en el que va sentado sin conducir
+        self.vid = None            # en un servidor: el del vehículo que conduce
+        self.gente = {}            # los de su propio mundo que lleva en su vehículo: asiento -> nombre
         self.radio = ""            # en un servidor: la emisora del juego que lleva puesta en su vehículo
         self.ficha = ""            # en un servidor: su frase de rol, cuando la has pedido
 
@@ -53,7 +58,7 @@ class Online:
         self.t_red = 0.0
         self.chat = []             # últimos mensajes, para repasarlos
         self.coop = None           # actividad conjunta propuesta o en marcha
-        self.pasajero = None       # id del amigo en cuyo vehículo vas
+        self.pasajero = None       # id del jugador en cuyo vehículo vas; 0, en uno que no conduce nadie (asientos.py)
 
     def online_activo(self):
         return getattr(self, "red", None) is not None and self.red.conectado
@@ -122,6 +127,7 @@ class Online:
         for j in r.get("jugadores", []):
             registro.ocultar(j["nombre"])
             self.remotos[j["id"]] = Remoto(j["id"], j["nombre"])
+            self.sis.asientos.del_estado(self.remotos[j["id"]], j)      # quién iba ya con quién
         self.cfg["red_ultima"] = red.direccion(d[0], d[1])
         self.son("amigo_entra", cat="interfaz")
         quienes = ", ".join(x.nombre for x in self.remotos.values())
@@ -296,7 +302,7 @@ class Online:
             self.sv_paso(dt)
             self._red_sonidos(dt)
             self._coop_paso()
-            self._pasajero_paso()
+            self.sis.asientos.paso(dt)                           # si vas en el vehículo de otro, vas donde va él (asientos.py)
 
     def _red_mensaje(self, m):
         if self.sv_mensaje(m):                 # en un servidor, casi todo lo atiende el modo en línea
@@ -341,13 +347,16 @@ class Online:
             linea = f"{m.get('nombre', tr('Alguien'))}: {m.get('texto', '')}"
             self.chat.append(linea)
             del self.chat[:-30]
-            self.son("chat", cat="interfaz")
+            self.sis.asientos.son_chat(m.get("de"))
+            desde = self.sis.asientos.desde(m.get("de"))         # si va en tu vehículo, desde su asiento
             with registro.privado():           # los mensajes del chat no se registran
-                self.decir(tr('{get} dice: {get2}').format(get=(m.get('nombre', tr('Alguien'))), get2=(m.get('texto', ''))))
+                self.decir(tr('{get} dice{canal}: {get2}').format(get=(m.get('nombre', tr('Alguien'))), canal=desde, get2=(m.get('texto', ''))))
                 self.voz.apuntar_mensaje(linea)
             registro.info("red", "Llega un mensaje de chat", letras=len(str(m.get("texto", ""))))
         elif t == "act" and (m.get("d") or {}).get("que") == "aspecto":
             self._aspecto_recibido(m.get("de"), (m.get("d") or {}).get("texto"))
+        elif t == "asiento":
+            self.sis.asientos.mensaje(m)
         elif t == "act":
             self._coop_mensaje(m.get("de"), str(m.get("nombre", tr("Alguien"))), m.get("d") or {})
         elif t == "evento":
@@ -403,7 +412,7 @@ class Online:
                 modelo = self.modelos[r.veh]
                 if r.canal is None:
                     r.canal = self.son(modelo.get("motor", "motor_coche"), bucle=True, xy=(r.x, r.y), ref=7, maxd=160, vol=0.6)
-                r.canal.mover(r.x, r.y)
+                self.sis.asientos.motor(r, r.canal)              # donde está, o donde lo lleva el vehículo si vas dentro
                 r.canal.tono(modelo.get("tono", 1.0) * (0.6 + 1.3 * min(1.0, r.vel / max(1.0, modelo.get("vel_max", 25)))))
             elif math.hypot(r.tx - r.x, r.ty - r.y) > 0.25 and getattr(r, "pasajero_de", None) is None:      # quien va de pasajero no da pasos
                 r.t_paso -= dt
@@ -617,13 +626,19 @@ class Online:
             self.decir(texto + tr(" Para aceptar, abre el móvil con M y entra en Jugar con amigos."))
         elif que in ("sube", "baja"):
             quien = self.remotos.get(de)                         # lo saben todos: quien sube va de pasajero, no a pie
+            antes = quien.asiento if quien is not None else None
+            self.sis.asientos.aviso(de, nombre, d)
             if quien is not None:
                 quien.pasajero_de = d.get("a") if que == "sube" and isinstance(d.get("a"), int) else None
             if d.get("a") == self.red.id and getattr(self, "en_servidor", False):      # quién va contigo: a tus pasajeros no los atropellas
                 (self.sv["pasajeros"].add if que == "sube" else self.sv["pasajeros"].discard)(de)
             if d.get("a") == self.red.id:
-                self.pas_remoto(de, que == "sube")               # su puerta, desde su lado y un momento después (pasajeros.py)
-                self.decir(f"{nombre} {tr('sube a tu vehículo') if que == 'sube' else tr('se baja de tu vehículo')}.")
+                asiento = quien.asiento or antes if quien is not None else None
+                self.pas_remoto(de, que == "sube", asiento)      # su puerta, desde su lado y un momento después (pasajeros.py)
+                self.decir(f"{nombre} {tr('sube a tu vehículo') if que == 'sube' else tr('se baja de tu vehículo')}"
+                           + (": " + asientos.nombre_asiento(asiento) if asiento and que == "sube" else "") + ".")
+        elif que in ("asiento", "gente"):                        # se cambia de sitio, o a quién más lleva (asientos.py)
+            self.sis.asientos.aviso(de, nombre, d)
         elif que == "regalo":
             if d.get("a") == self.red.id and d.get("cosa") == "botiquin":
                 self.j.objetos["botiquin"] = self.j.objetos.get("botiquin", 0) + 1
@@ -721,10 +736,13 @@ class Online:
         if not self.online_activo() or self.j.veh:
             return False
         x, y = self.pos()
-        cerca = [r for r in self.remotos.values() if r.veh and r.visto and r.mapa == self.mundo.id and r.dist(x, y) < 8 and r.vel < 3]
+        cerca = [r for r in self.remotos.values() if r.veh and r.visto and r.mapa == self.mundo.id and r.dist(x, y) < asientos.AJ("metros_subir") and r.vel < 3]
         if not cerca:
             return False
         r = min(cerca, key=lambda r: r.dist(x, y))
+        if self.sis.asientos.sabe():                             # se pide un asiento, y se sube cuando lo dan (asientos.py)
+            self.sis.asientos.subir(r)
+            return True
         self.pasajero = r.id
         self.parar_paseo()
         self.son_puerta_modelo(self.modelos.get(r.veh) or {}, xy=(r.x, r.y))      # la puerta de su vehículo: una moto no tiene
@@ -734,23 +752,13 @@ class Online:
 
     def bajar_de_amigo(self, motivo=None):
         r = self.remotos.get(self.pasajero)
+        self.j.x, self.j.y = self.sis.asientos.bajar()           # por el lado de tu asiento, y se lo cuenta a los demás
         self.pasajero = None
-        self.j.x, self.j.y = self.mundo.punto_libre(self.j.x + 2, self.j.y + 2)
         self.son_puerta_modelo(self.modelos.get(getattr(r, "veh", None)) or {}) if r is not None else self.son("puerta_coche", vol=0.8)
-        if r is not None:
-            self._act(que="baja", a=r.id)
         self.decir(motivo or tr("Te bajas."), True)
 
-    def _pasajero_paso(self):
-        if self.pasajero is None:
-            return
-        r = self.remotos.get(self.pasajero)
-        if r is None or not r.veh:
-            self.bajar_de_amigo(tr("Tu amigo ha dejado el vehículo y te bajas."))
-            return
-        if r.mapa != self.mundo.id and r.mapa in self.mapas:
-            self.cambiar_mapa(r.mapa, r.tx, r.ty)
-        self.j.x, self.j.y = r.x, r.y
+    def _svm_asiento(self, m):
+        self.sis.asientos.mensaje(m)                             # lo que contesta un servidor al pedir un asiento (asientos.py)
 
     def dar_botiquin_a(self, remoto):
         j = self.j

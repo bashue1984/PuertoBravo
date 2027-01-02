@@ -159,7 +159,7 @@ class BandaViva(Subsistema):
 
     def activo(self):
         p = self.p
-        return _cfg(p, "banda_viva", True) is not False and contenido.permite(p, "banda_viva") and hasattr(p, "bp_activa") and p.bp_activa() and bool(p.j.banda)
+        return _cfg(p, "banda_viva", True) is not False and contenido.permite(p, "banda_viva") and hasattr(p, "bp_activa") and p.bp_de_verdad()
 
     def fichas(self):
         return [f for f in self.p.banda_fichas()]
@@ -206,10 +206,11 @@ class BandaViva(Subsistema):
             return g
         ops = [Opcion(tr("Preguntarle cómo está"), decir(self.como_esta), ayuda=tr("Una charla al día le acerca a ti.")),
                Opcion(tr("Que te cuente su historia"), decir(self.historia), ayuda=tr("De dónde viene y cómo ha llegado hasta aquí.")),
-               Opcion(tr("Preguntarle por su familia"), decir(self.familia), ayuda=tr("Quién le espera en casa, si alguien le espera.")),
-               Opcion(tr("Preguntarle qué le da miedo"), decir(self.miedo), ayuda=tr("Lo que no le cuenta a nadie.")),
-               Opcion(tr("Preguntarle con qué sueña"), decir(self.sueno), ayuda=tr("Lo que haría si todo saliera bien.")),
-               Opcion(tr("Cómo se lleva con los demás"), lambda: hablar(self.relaciones_txt(f)), ayuda=tr("Sus amigos y sus roces dentro de la banda."))]
+               Opcion(tr("Preguntarle por su familia"), decir(self.familia), ayuda=tr("Quién le espera en casa, si alguien le espera."))]
+        if not self.p.sis.pareja_dia.es_pareja(f):               # con tu pareja, sus sueños y sus miedos son otra conversación (pareja_dia.py)
+            ops += [Opcion(tr("Preguntarle qué le da miedo"), decir(self.miedo), ayuda=tr("Lo que no le cuenta a nadie.")),
+                    Opcion(tr("Preguntarle con qué sueña"), decir(self.sueno), ayuda=tr("Lo que haría si todo saliera bien."))]
+        ops += [Opcion(tr("Cómo se lleva con los demás"), lambda: hablar(self.relaciones_txt(f)), ayuda=tr("Sus amigos y sus roces dentro de la banda."))]
         return ops
 
     # ------------------------------------------------------------------ entre ellos

@@ -1,6 +1,6 @@
 """Menús del juego: principal, pausa, opciones, móvil, lugares, tiendas, casino y guardado."""
 from .i18n import tr
-from . import ANIO, AUTOR, CAFE, FALLOS, MASTODON, VERSION, WEB, salidas
+from . import ANIO, AUTOR, CAFE, FALLOS, MASTODON, WEB, salidas
 from . import menus_armonia, menus_distrito
 from . import ciclo_vida, ediciones_frente, grimorio_marli, magia, maquinas_limpieza, materiales_inventario, menus_equipo_fs, pacifismo, pirotecnia
 import json
@@ -253,7 +253,7 @@ def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True, *, solo
     def otras_localidades():
         ops = [Opcion(f"{nombre_localidad(m)}. {p.desc_localidad(m)}", (lambda m=m: lista_lugares(p, al_elegir, None, m, False)),
                       ayuda=tr("Abre la lista de lugares de esa localidad. Al elegir uno, el GPS te lleva primero hasta la carretera, la estación o el embarcadero que va allí."))
-               for m in p.mapas.values() if m.id != p.mundo.id and m.tipo != "recinto"]
+               for m in p.mapas.values() if m.id != p.mundo.id and m.tipo != "recinto" and p.sis.mar_abierto.se_ve(m)]
         app.abrir(Menu(app, tr("Otras localidades"), ops, intro=tr("El GPS te guiará hasta la carretera, la estación o el embarcadero que lleva allí")))
 
     aqui = mundo is p.mundo                                      # en otra localidad la distancia no dice nada: siempre alfabético
@@ -568,7 +568,7 @@ def menu_armas(p, al_elegir=None):
                 t += tr(', {v} disparos').format(v=(j.armas[ident]['cargador'] + j.armas[ident]['reserva']))
             elif a["tipo"] == "defensa":
                 t += ", " + municion_txt(a, j.armas[ident])
-            texto = t + ", " + ficha_corta(a) + (tr(", en la mano") if ident == j.arma else "")
+            texto = t + p.sis.numeros_armas.txt(ident) + ", " + ficha_corta(a) + (tr(", en la mano") if ident == j.arma else "")
             opcion = Opcion(texto, lambda: empunar(ident, ficha), ayuda=ayuda_arma(a))
             opcion.arma_id, opcion.dano_base = ident, a.get("dano", 0)
             return opcion
@@ -609,6 +609,7 @@ def menu_armas(p, al_elegir=None):
         ops += ediciones_frente.opcion(p)
     ops += ediciones_frente.opcion_portatil(p, vigente, cerrar_menus)
     ops += p.sis.heridas.opciones_inventario(Opcion, lambda: m.refrescar(False))
+    ops.append(p.sis.numeros_armas.opcion())
     m = Menu(app, tr("Tus armas"), ops, intro=tr("Intro abre una categoría. F1 describe cada opción."))
     app.abrir(m)
 

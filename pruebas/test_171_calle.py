@@ -983,8 +983,9 @@ def test_las_opciones_estan_en_el_menu_con_su_ayuda(robot):
              "nombres_peatones": "no", "nombres_lista": [], "conocidos_calle": "normal",      # y los nombres de los peatones y cruzarte con quien conoces (issue 304)
              "cielo_ambiente": "normal", "cielo_avisos": "primera",      # y los aparatos que cruzan el cielo (foro)
              "policia_moto": True, "golpes_alarma": "como_ahora", "golpes_botin": "como_ahora",      # y la policía en moto (PR 314), la alarma y el botín
-             "persecucion_agua": "normal", "asaltos_locales": "normales", "mascaras": "normal", "captura_bandas": "normal", "captura_trato": "normal",
-             "animales_sueltos": "espaciado", "devolver_perdido": "en_persona"}      # y lo del foro 1556: el mar, los asaltos, la cara tapada, el secuestro y lo perdido
+             "persecucion_agua": "normal", "asaltos_locales": "normales", "mascaras": "normal", "mascaras_gente": "normal", "mascaras_agente": "pide", "captura_bandas": "normal", "captura_trato": "normal",
+             "animales_sueltos": "espaciado", "devolver_perdido": "en_persona",      # y lo del foro 1556: el mar, los asaltos, la cara tapada, el secuestro y lo perdido
+             "fuego_extiende": "normal"}                                 # y el fuego que pasa a lo de al lado, de la 1.8.11 (foro)
     for k, v in serie.items():
         assert config.POR_DEFECTO[k] == v, k
     menus_juego.opciones(robot.app)

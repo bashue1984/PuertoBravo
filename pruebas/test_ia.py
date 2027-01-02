@@ -402,3 +402,26 @@ def test_el_modelo_local_muere_con_el_juego(tmp_path):
             break
         time.sleep(0.1)
     assert not vivo(pid)
+
+
+def test_con_otro_servicio_elegido_dice_cual_y_ofrece_el_modelo_local(robot, monkeypatch):
+    """El modelo local instalado y otro servicio elegido: el aviso dice cuál, y se pasa al local sin salir de allí."""
+    from juego import menus_charla
+    cfg = robot.app.cfg
+    cfg["ia_servicio"], cfg["ia_activa"] = "openai", False
+    monkeypatch.setattr(ia, "clave", lambda s: "")
+    monkeypatch.setattr(ia, "local_instalado", lambda: False)
+    monkeypatch.setattr(ia, "_buscar_local", lambda espera=1.2: None)
+    assert ia.NOMBRES["openai"] in ia.por_que_no(cfg) and "cambia de servicio" in ia.por_que_no(cfg) and "instalado" not in ia.por_que_no(cfg)
+    monkeypatch.setattr(ia, "local_instalado", lambda: True)
+    monkeypatch.setattr(ia, "modelo_instalado", lambda: "pequeno")
+    monkeypatch.setattr(ia, "ajustar_local", lambda cfg: None)
+    assert "Tienes instalado el modelo local" in ia.por_que_no(cfg)
+    menus_charla.opciones_ia(robot.app)
+    m = robot.app.pila[-1]
+    m.opciones[0].ajuste(1)
+    pregunta = robot.app.pila[-1]
+    assert pregunta is not m and ia.NOMBRES["openai"] in pregunta.titulo
+    pregunta.opciones[0].accion()
+    assert robot.app.pila[-1] is m and cfg["ia_servicio"] == "local" and cfg["ia_activa"] is True
+    cfg["ia_servicio"], cfg["ia_activa"] = "auto", False

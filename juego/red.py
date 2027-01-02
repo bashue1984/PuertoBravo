@@ -13,6 +13,7 @@ leen en voz alta; el claxon; y el dinero que se envíen. Cada jugador conserva s
 Protocolo: TCP, una línea de JSON por mensaje. La conexión no va cifrada: no escribas por el chat nada que
 no dirías en voz alta. Usa solo la biblioteca estándar.
 """
+from .asientos_amigos import AsientosAmigos
 from .i18n import tr
 import hashlib
 import hmac
@@ -149,7 +150,7 @@ def _cerrar_suave(conn):
         pass
 
 
-class Servidor:
+class Servidor(AsientosAmigos):
     def __init__(self, puerto=PUERTO, clave="", max_jugadores=8):
         self.puerto = puerto
         self.huella = huella(clave) if clave else ""
@@ -231,9 +232,9 @@ class Servidor:
                     n += 1
                 ident = self._sig
                 self._sig += 1
-                otros = [{"id": i, "nombre": j["nombre"]} for i, j in self.jugadores.items()]
+                otros = [{"id": i, "nombre": j["nombre"], **self.asi_de(j)} for i, j in self.jugadores.items()]
                 self.jugadores[ident] = {"nombre": nombre, "sock": conn, "lock": lock, "estado": None, "ip": addr[0]}
-            _enviar(conn, lock, {"t": "ok", "id": ident, "nombre": nombre, "jugadores": otros, "protegido": self.protegido,
+            _enviar(conn, lock, {"t": "ok", "id": ident, "nombre": nombre, "jugadores": otros, "protegido": self.protegido, "sabe": ["asientos"],
                                  "trucos": bool(getattr(self, "trucos", False))})      # si quien abre la partida deja usar trucos (trucos.py)
             self._a_todos({"t": "entra", "id": ident, "nombre": nombre}, menos=ident)
             conn.settimeout(45)
@@ -242,12 +243,20 @@ class Servidor:
                 if m is None:
                     break
                 t = m.get("t")
-                if t == "estado":
+                asiento = self.asi_mensaje(ident, m)
+                if asiento is not None:                          # quién va en cada asiento: asientos_amigos.py
+                    respuesta, aviso = asiento
+                    if respuesta:
+                        _enviar(conn, lock, respuesta)
+                    if aviso:
+                        self._a_todos({"t": "act", "de": ident, "nombre": nombre, "d": aviso}, menos=ident)
+                elif t == "estado":
                     e = m.get("e")
                     if isinstance(e, dict):
                         with self._lock:
                             if ident in self.jugadores:
                                 self.jugadores[ident]["estado"] = {k: e.get(k) for k in ("m", "x", "y", "r", "v", "s")}
+                                self.asi_estado(ident, e)
                 elif t == "chat":
                     texto = "".join(c for c in str(m.get("texto", "")) if c.isprintable())[:300].strip()
                     if texto:
@@ -279,6 +288,8 @@ class Servidor:
         finally:
             if ident is not None:
                 with self._lock:
+                    if ident in self.jugadores:
+                        self.asi_estado(ident, {})               # quien iba con él se queda a pie
                     fuera = self.jugadores.pop(ident, None)
                 if fuera:
                     self._a_todos({"t": "sale", "id": ident, "nombre": fuera["nombre"]})
@@ -340,6 +351,7 @@ class Cliente:
         self.nombre = ""
         self.host = ""
         self.puerto = PUERTO
+        self.sabe = ()             # lo nuevo que sabe hacer el juego de quien abre la partida
 
     def conectar(self, host, puerto, nombre, clave="", timeout=6, intentos=3):
         """Devuelve (True, mensaje de bienvenida del servidor) o (False, motivo).
@@ -388,6 +400,7 @@ class Cliente:
         s.settimeout(None)
         self.sock, self.conectado, self.id, self.nombre = s, True, r.get("id"), r.get("nombre", nombre)
         self.host, self.puerto = host, puerto
+        self.sabe = tuple(x for x in r.get("sabe") or () if isinstance(x, str))
         threading.Thread(target=self._leer, args=(lineas,), daemon=True).start()
         return True, r
 

@@ -334,7 +334,7 @@ def test_crece_por_etapas_y_cumpleanos(robot):
     assert p.fam_etapa(h)["id"] == "nino" and h["etapa"] == "nino" and "ya no es un bebé" in robot.dicho()
     assert h.get("cumple_hoy") == p.dia and "cumpleaños" in robot.dicho()
     p.dia += int(dur["nino"]) + int(dur["adolescente"])
-    assert p.fam_es_adulto(h) and p.fam_edad_txt(h) == "adulto"
+    assert p.fam_es_adulto(h) and p.fam_edad_txt(h) == "adulto, de 18 años"
     # el ritmo: rápido, la mitad
     p.cfg["familia_ritmo"] = "rapido"
     h2 = _nacer(p, "Ana", "m")
@@ -641,4 +641,4 @@ def test_la_etapa_se_dice_en_femenino(robot):
     p = _partida(robot)
     _pareja(p)
     h = _nacer(p, "Ana", "m", dias=int(sum(e["dias"] for e in F.ETAPAS)) + 1)
-    assert p.fam_es_adulto(h) and p.fam_edad_txt(h) == "adulta"
+    assert p.fam_es_adulto(h) and p.fam_edad_txt(h) == "adulta, de 18 años"

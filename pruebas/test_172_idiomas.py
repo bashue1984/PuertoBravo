@@ -161,8 +161,7 @@ def test_la_opcion_de_idioma_es_la_primera_de_opciones(robot):
     antes = app.cfg["idioma"]
     m.i = 0
     robot.tecla(pygame.K_RIGHT)
-    assert app.cfg["idioma"] != antes and m.opciones[0].texto.startswith("Idioma: ")
-    assert "Se aplica al volver a abrir el juego" in m.opciones[0].texto or app.cfg["idioma"] == "es"
+    assert app.cfg["idioma"] == antes and "pulsa Intro para cambiarlo" in m.opciones[0].texto      # la flecha solo propone
     app.cfg["idioma"] = "auto"
 
 

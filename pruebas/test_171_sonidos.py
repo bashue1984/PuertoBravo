@@ -34,9 +34,11 @@ def _serie():
 
 
 def _igual_al_de_serie(carpeta, nombre):
-    """El sonido del pack es el de serie (se admite la diferencia de redondeo de haberlo guardado dos veces)."""
+    """El sonido del pack es el de serie (se admite la diferencia de redondeo de haberlo guardado dos veces). Los packs llevan en
+    estéreo el ambiente de dentro de cada sitio: el de serie es la media de sus dos canales."""
     a = sintesis.leer_audio(os.path.join(SERIE, dict(_audios(rutas.POR_DEFECTO))[nombre]))
-    b = sintesis.leer_audio(os.path.join(rutas.PACKS, carpeta, dict(_audios(carpeta))[nombre]))
+    b = sintesis.leer_audio(os.path.join(rutas.PACKS, carpeta, dict(_audios(carpeta))[nombre]), mono=False)
+    b = b.mean(axis=1) if b.ndim == 2 else b
     return len(a) == len(b) and float(np.max(np.abs(a - b))) < 3.0 / 32768
 
 
@@ -82,7 +84,7 @@ def test_las_cuentas_y_los_creditos_de_cada_pack_cuadran_con_sus_archivos():
             estereo = [n for n, a in _audios(carpeta) if sf.info(os.path.join(rutas.PACKS, carpeta, a)).channels == 2]
             assert meta["ambientes_en_estereo"] == len(estereo)
             for n in estereo:
-                assert re.search(rf"^{n}: .+ Licencia CC0 .*https://", texto, re.M), f"{carpeta}: {n} sin crédito"
+                assert re.search(rf"^{n}: (.+ Licencia CC0 .*https://|el sonido del juego en estéreo, hecho por síntesis)", texto, re.M), f"{carpeta}: {n} sin crédito"
             for n in GRABADOS_171:
                 assert re.search(rf"^{n}: .+Licencia CC0 \(dominio público\)\. https://bigsoundbank\.com/", texto, re.M), f"{carpeta}: {n} sin crédito"
             continue
@@ -548,7 +550,7 @@ def test_cambiados_y_restablecer_uno_un_grupo_o_todos(robot):
         assert app.pila[-1] is principal and app.cfg["vol_sonidos"] == {"claxon": 1.2, "sirena": 0.8, "esposas": 0.8}
         textos = [o.texto for o in principal.opciones]
         assert "Sonidos cambiados: 3" in textos and "Vehículos y conducción: 44 sonidos, cambiados: 1" in textos and "Policía y emergencias: 45 sonidos, cambiados: 2" in textos
-        assert "Ambientes y clima: 45 sonidos" in textos and "Restablecer todos. Tienes 3 sonidos ajustados" in textos
+        assert "Ambientes y clima: 37 sonidos" in textos and "Restablecer todos. Tienes 3 sonidos ajustados" in textos
         # restablecer un grupo entero no toca los demás
         _ir(app, "Policía y emergencias")
         robot.tecla(pygame.K_RETURN)
@@ -614,7 +616,7 @@ def test_una_configuracion_antigua_conserva_sus_volumenes(app, tmp_path):
         textos = [o.texto for o in principal.opciones]
         assert "Sonidos cambiados: 6" in textos
         for linea in ("Vehículos y conducción: 44 sonidos, cambiados: 1", "Sonidos de los lugares: 40 sonidos, cambiados: 1", "Menús, móvil y avisos del juego: 42 sonidos, cambiados: 2",
-                      "Misiones, trabajo, reputación y ánimo: 30 sonidos, cambiados: 1", "Ambientes y clima: 45 sonidos, cambiados: 1"):
+                      "Misiones, trabajo, reputación y ánimo: 30 sonidos, cambiados: 1", "Ambientes y clima: 37 sonidos, cambiados: 1"):
             assert linea in textos, linea
         _ir(app, "Sonidos de los lugares")
         principal.opciones[principal.i].accion()

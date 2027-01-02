@@ -1,0 +1,1150 @@
+{
+  "ajuste_ampliaciones": [
+    {
+      "id": "general",
+      "venta_pct": 50,
+      "revision_dias": 15,
+      "revision_pct": 4,
+      "averia_suma_pct": 1,
+      "averia_min_pct": 8,
+      "averia_max_pct": 25,
+      "frases_compra": [
+        "Encargado para {local}: {cosa}. Estará funcionando en {dias}."
+      ],
+      "frases_lista": [
+        "En {local} ya funciona {cosa}."
+      ],
+      "frases_averia": [
+        "En {local} se ha averiado {cosa}. Arreglarlo cuesta {euros}."
+      ],
+      "frases_encargo": [
+        "{local} ha sacado un encargo gracias a {cosa}: {euros} más."
+      ]
+    }
+  ],
+  "ampliaciones_negocio": [
+    {
+      "id": "placas_tejado",
+      "nombre": "Placas solares en el tejado",
+      "desc": "Parte de la luz la pones tú. No se estropean casi nunca.",
+      "negocios": [
+        "todos"
+      ],
+      "precio": 2400,
+      "precio_dias": 2,
+      "dias": 3,
+      "ingreso_pct": 0,
+      "ahorro": 22,
+      "mantenimiento": 2,
+      "averia_pct": 0.5
+    },
+    {
+      "id": "grupo_electrogeno",
+      "nombre": "Un grupo electrógeno",
+      "desc": "Si se va la luz, las neveras y las máquinas siguen.",
+      "negocios": [
+        "tienda",
+        "bar",
+        "restaurante",
+        "club",
+        "gasolinera",
+        "hotel",
+        "cine",
+        "heladeria"
+      ],
+      "precio": 1800,
+      "precio_dias": 2,
+      "dias": 2,
+      "ingreso_pct": 3,
+      "ahorro": 0,
+      "mantenimiento": 3,
+      "averia_pct": 1
+    },
+    {
+      "id": "camara_frigorifica",
+      "nombre": "Una cámara frigorífica",
+      "desc": "Cabe más producto fresco y se tira menos.",
+      "negocios": [
+        "tienda",
+        "restaurante",
+        "bar",
+        "heladeria"
+      ],
+      "precio": 2600,
+      "precio_dias": 3,
+      "dias": 2,
+      "ingreso_pct": 7,
+      "ahorro": 8,
+      "mantenimiento": 8,
+      "averia_pct": 2
+    },
+    {
+      "id": "horno_pan",
+      "nombre": "Un horno de pan",
+      "desc": "Pan y bollos recién hechos a la vista: la calle huele a tu tienda.",
+      "negocios": [
+        "tienda"
+      ],
+      "precio": 2200,
+      "precio_dias": 3,
+      "dias": 2,
+      "ingreso_pct": 8,
+      "ahorro": 0,
+      "mantenimiento": 7,
+      "averia_pct": 2,
+      "encargo_pct": 8,
+      "encargo_min": 60,
+      "encargo_max": 180,
+      "encargo": "{local} ha horneado una merienda entera para un colegio: {euros} más."
+    },
+    {
+      "id": "caja_autoservicio",
+      "nombre": "Dos cajas de autopago",
+      "desc": "Menos cola en las horas punta.",
+      "negocios": [
+        "tienda",
+        "ropa"
+      ],
+      "precio": 3200,
+      "precio_dias": 3,
+      "dias": 3,
+      "ingreso_pct": 8,
+      "ahorro": 0,
+      "mantenimiento": 5,
+      "averia_pct": 2.5
+    },
+    {
+      "id": "probadores",
+      "nombre": "Probadores nuevos, con buena luz",
+      "desc": "Quien se prueba la ropa a gusto, compra más.",
+      "negocios": [
+        "ropa"
+      ],
+      "precio": 1500,
+      "precio_dias": 2,
+      "dias": 3,
+      "ingreso_pct": 8,
+      "ahorro": 0,
+      "mantenimiento": 1,
+      "averia_pct": 0
+    },
+    {
+      "id": "maquina_arreglos",
+      "nombre": "Una máquina de coser para arreglos",
+      "desc": "Bajos, cremalleras y cinturas mientras esperan.",
+      "negocios": [
+        "ropa"
+      ],
+      "precio": 900,
+      "precio_dias": 1,
+      "dias": 1,
+      "ingreso_pct": 4,
+      "ahorro": 0,
+      "mantenimiento": 2,
+      "averia_pct": 1.5,
+      "encargo_pct": 12,
+      "encargo_min": 40,
+      "encargo_max": 160,
+      "encargo": "Han traído a {local} los trajes de una boda entera para arreglar: {euros} más."
+    },
+    {
+      "id": "cafetera_grande",
+      "nombre": "Una cafetera profesional de tres grupos",
+      "desc": "El café sale bueno y sin hacer esperar.",
+      "negocios": [
+        "bar",
+        "restaurante"
+      ],
+      "precio": 1900,
+      "precio_dias": 2,
+      "dias": 1,
+      "ingreso_pct": 7,
+      "ahorro": 0,
+      "mantenimiento": 4,
+      "averia_pct": 2
+    },
+    {
+      "id": "terraza",
+      "nombre": "Una terraza con estufas",
+      "desc": "Más mesas, también en invierno.",
+      "negocios": [
+        "bar",
+        "restaurante",
+        "heladeria"
+      ],
+      "precio": 2800,
+      "precio_dias": 3,
+      "dias": 4,
+      "ingreso_pct": 11,
+      "ahorro": 0,
+      "mantenimiento": 8,
+      "averia_pct": 1
+    },
+    {
+      "id": "cocina_industrial",
+      "nombre": "Una cocina industrial",
+      "desc": "Más fuegos, más horno y mejor extractor: salen más platos a la vez.",
+      "negocios": [
+        "restaurante",
+        "bar"
+      ],
+      "precio": 4200,
+      "precio_dias": 4,
+      "dias": 4,
+      "ingreso_pct": 12,
+      "ahorro": 0,
+      "mantenimiento": 10,
+      "averia_pct": 2,
+      "encargo_pct": 10,
+      "encargo_min": 150,
+      "encargo_max": 500,
+      "encargo": "{local} ha servido una comida de empresa: {euros} más."
+    },
+    {
+      "id": "equipo_sonido",
+      "nombre": "Un equipo de sonido nuevo",
+      "desc": "Se baila mejor y se oye en toda la sala.",
+      "negocios": [
+        "club",
+        "bar"
+      ],
+      "precio": 3000,
+      "precio_dias": 3,
+      "dias": 2,
+      "ingreso_pct": 8,
+      "ahorro": 0,
+      "mantenimiento": 5,
+      "averia_pct": 2,
+      "encargo_pct": 8,
+      "encargo_min": 120,
+      "encargo_max": 450,
+      "encargo": "Han alquilado {local} para una fiesta privada: {euros} más."
+    },
+    {
+      "id": "luces_pista",
+      "nombre": "Luces y humo para la pista",
+      "desc": "La noche parece otra.",
+      "negocios": [
+        "club"
+      ],
+      "precio": 2500,
+      "precio_dias": 2,
+      "dias": 2,
+      "ingreso_pct": 7,
+      "ahorro": 0,
+      "mantenimiento": 5,
+      "averia_pct": 2.5
+    },
+    {
+      "id": "reservado",
+      "nombre": "Un reservado con servicio propio",
+      "desc": "Mesas aparte para quien quiere gastar.",
+      "negocios": [
+        "club",
+        "casino",
+        "restaurante"
+      ],
+      "precio": 3800,
+      "precio_dias": 4,
+      "dias": 5,
+      "ingreso_pct": 10,
+      "ahorro": 0,
+      "mantenimiento": 9,
+      "averia_pct": 0
+    },
+    {
+      "id": "compresor_taller",
+      "nombre": "Un compresor grande y pistolas de impacto",
+      "desc": "Los mecánicos acaban antes cada coche.",
+      "negocios": [
+        "taller"
+      ],
+      "precio": 1600,
+      "precio_dias": 2,
+      "dias": 1,
+      "ingreso_pct": 7,
+      "ahorro": 0,
+      "mantenimiento": 3,
+      "averia_pct": 1.5
+    },
+    {
+      "id": "equilibradora",
+      "nombre": "Una equilibradora de ruedas",
+      "desc": "Ruedas montadas y equilibradas en el momento.",
+      "negocios": [
+        "taller"
+      ],
+      "precio": 2400,
+      "precio_dias": 2,
+      "dias": 2,
+      "ingreso_pct": 8,
+      "ahorro": 0,
+      "mantenimiento": 3,
+      "averia_pct": 1.5,
+      "encargo_pct": 10,
+      "encargo_min": 120,
+      "encargo_max": 400,
+      "encargo": "Una empresa de reparto ha cambiado las ruedas de toda su flota en {local}: {euros} más."
+    },
+    {
+      "id": "alineador",
+      "nombre": "Un alineador de dirección",
+      "desc": "Se cobra bien y pocos talleres lo tienen.",
+      "negocios": [
+        "taller"
+      ],
+      "precio": 3900,
+      "precio_dias": 3,
+      "dias": 2,
+      "ingreso_pct": 9,
+      "ahorro": 0,
+      "mantenimiento": 4,
+      "averia_pct": 2
+    },
+    {
+      "id": "sala_espera",
+      "nombre": "Una sala de espera con café",
+      "desc": "Esperar cuesta menos, y la gente vuelve.",
+      "negocios": [
+        "taller",
+        "gimnasio",
+        "lavado",
+        "funeraria"
+      ],
+      "precio": 900,
+      "precio_dias": 1,
+      "dias": 2,
+      "ingreso_pct": 4,
+      "ahorro": 0,
+      "mantenimiento": 3,
+      "averia_pct": 0
+    },
+    {
+      "id": "piscina",
+      "nombre": "Una piscina climatizada",
+      "desc": "Para los huéspedes, todo el año.",
+      "negocios": [
+        "hotel"
+      ],
+      "precio": 9000,
+      "precio_dias": 6,
+      "dias": 8,
+      "ingreso_pct": 14,
+      "ahorro": 0,
+      "mantenimiento": 22,
+      "averia_pct": 1.5
+    },
+    {
+      "id": "lavanderia_propia",
+      "nombre": "Una lavandería propia",
+      "desc": "Las sábanas y las toallas se lavan en casa.",
+      "negocios": [
+        "hotel"
+      ],
+      "precio": 2600,
+      "precio_dias": 2,
+      "dias": 2,
+      "ingreso_pct": 0,
+      "ahorro": 26,
+      "mantenimiento": 6,
+      "averia_pct": 2
+    },
+    {
+      "id": "salon_actos",
+      "nombre": "Un salón para celebraciones",
+      "desc": "Bodas, reuniones y comidas de empresa.",
+      "negocios": [
+        "hotel",
+        "golf",
+        "puerto_deportivo"
+      ],
+      "precio": 5200,
+      "precio_dias": 4,
+      "dias": 6,
+      "ingreso_pct": 5,
+      "ahorro": 0,
+      "mantenimiento": 8,
+      "averia_pct": 0,
+      "encargo_pct": 14,
+      "encargo_min": 250,
+      "encargo_max": 900,
+      "encargo": "Han celebrado una boda en el salón de {local}: {euros} más."
+    },
+    {
+      "id": "tunel_lavado",
+      "nombre": "Un túnel de lavado",
+      "desc": "Quien echa gasolina se lleva el coche limpio.",
+      "negocios": [
+        "gasolinera",
+        "lavado"
+      ],
+      "precio": 5200,
+      "precio_dias": 4,
+      "dias": 4,
+      "ingreso_pct": 13,
+      "ahorro": 0,
+      "mantenimiento": 10,
+      "averia_pct": 2.5
+    },
+    {
+      "id": "tienda_carretera",
+      "nombre": "Una tienda de carretera, con café",
+      "desc": "Lo que más margen deja en una gasolinera.",
+      "negocios": [
+        "gasolinera"
+      ],
+      "precio": 2800,
+      "precio_dias": 3,
+      "dias": 3,
+      "ingreso_pct": 12,
+      "ahorro": 0,
+      "mantenimiento": 6,
+      "averia_pct": 0
+    },
+    {
+      "id": "cargadores",
+      "nombre": "Cargadores rápidos para eléctricos",
+      "desc": "Mientras cargan, toman algo.",
+      "negocios": [
+        "gasolinera",
+        "hotel",
+        "golf"
+      ],
+      "precio": 4500,
+      "precio_dias": 3,
+      "dias": 4,
+      "ingreso_pct": 8,
+      "ahorro": 0,
+      "mantenimiento": 6,
+      "averia_pct": 2
+    },
+    {
+      "id": "maquinas_cardio",
+      "nombre": "Cintas y bicicletas nuevas",
+      "desc": "Nadie espera su turno.",
+      "negocios": [
+        "gimnasio"
+      ],
+      "precio": 2900,
+      "precio_dias": 3,
+      "dias": 1,
+      "ingreso_pct": 10,
+      "ahorro": 0,
+      "mantenimiento": 5,
+      "averia_pct": 2.5
+    },
+    {
+      "id": "sauna",
+      "nombre": "Una sauna",
+      "desc": "La cuota sube y nadie se queja.",
+      "negocios": [
+        "gimnasio",
+        "hotel"
+      ],
+      "precio": 3100,
+      "precio_dias": 3,
+      "dias": 4,
+      "ingreso_pct": 7,
+      "ahorro": 0,
+      "mantenimiento": 8,
+      "averia_pct": 1.5
+    },
+    {
+      "id": "carretilla",
+      "nombre": "Una carretilla elevadora",
+      "desc": "Se carga y se descarga en la mitad de tiempo.",
+      "negocios": [
+        "nave",
+        "gruas",
+        "desguace_robados"
+      ],
+      "precio": 3000,
+      "precio_dias": 3,
+      "dias": 1,
+      "ingreso_pct": 9,
+      "ahorro": 0,
+      "mantenimiento": 5,
+      "averia_pct": 2,
+      "encargo_pct": 10,
+      "encargo_min": 120,
+      "encargo_max": 420,
+      "encargo": "{local} ha descargado un camión para otra empresa: {euros} más."
+    },
+    {
+      "id": "ordenadora",
+      "nombre": "Una ordeñadora automática",
+      "desc": "Ordeña sola, dos veces al día.",
+      "negocios": [
+        "granja"
+      ],
+      "precio": 3400,
+      "precio_dias": 3,
+      "dias": 3,
+      "ingreso_pct": 11,
+      "ahorro": 0,
+      "mantenimiento": 6,
+      "averia_pct": 2
+    },
+    {
+      "id": "riego_goteo",
+      "nombre": "Riego por goteo",
+      "desc": "La misma cosecha con la mitad de agua.",
+      "negocios": [
+        "granja",
+        "golf"
+      ],
+      "precio": 1700,
+      "precio_dias": 2,
+      "dias": 3,
+      "ingreso_pct": 3,
+      "ahorro": 12,
+      "mantenimiento": 2,
+      "averia_pct": 1
+    },
+    {
+      "id": "centralita",
+      "nombre": "Una centralita de avisos",
+      "desc": "Ninguna llamada se pierde.",
+      "negocios": [
+        "taxis",
+        "gruas",
+        "seguridad"
+      ],
+      "precio": 1800,
+      "precio_dias": 2,
+      "dias": 2,
+      "ingreso_pct": 9,
+      "ahorro": 0,
+      "mantenimiento": 4,
+      "averia_pct": 1.5
+    },
+    {
+      "id": "taller_flota",
+      "nombre": "Un taller para la flota",
+      "desc": "Los vehículos se arreglan en casa.",
+      "negocios": [
+        "taxis",
+        "gruas"
+      ],
+      "precio": 3000,
+      "precio_dias": 2,
+      "dias": 3,
+      "ingreso_pct": 0,
+      "ahorro": 24,
+      "mantenimiento": 6,
+      "averia_pct": 1
+    },
+    {
+      "id": "pantalla_grande",
+      "nombre": "Una pantalla mucho más grande",
+      "desc": "Las películas que llenan, mejor en la tuya.",
+      "negocios": [
+        "cine"
+      ],
+      "precio": 6000,
+      "precio_dias": 5,
+      "dias": 4,
+      "ingreso_pct": 12,
+      "ahorro": 0,
+      "mantenimiento": 6,
+      "averia_pct": 1.5
+    },
+    {
+      "id": "palomitas",
+      "nombre": "Un puesto de palomitas",
+      "desc": "Deja más que la entrada.",
+      "negocios": [
+        "cine",
+        "recreativo"
+      ],
+      "precio": 1100,
+      "precio_dias": 1,
+      "dias": 1,
+      "ingreso_pct": 9,
+      "ahorro": 0,
+      "mantenimiento": 3,
+      "averia_pct": 1.5
+    },
+    {
+      "id": "maquinas_nuevas",
+      "nombre": "Recreativas de última hornada",
+      "desc": "La gente viene a probarlas.",
+      "negocios": [
+        "recreativo",
+        "casino"
+      ],
+      "precio": 3600,
+      "precio_dias": 3,
+      "dias": 2,
+      "ingreso_pct": 11,
+      "ahorro": 0,
+      "mantenimiento": 6,
+      "averia_pct": 3
+    },
+    {
+      "id": "grua_barcos",
+      "nombre": "Una grúa para barcos",
+      "desc": "Sacas del agua lo que otros no pueden.",
+      "negocios": [
+        "puerto_deportivo"
+      ],
+      "precio": 6800,
+      "precio_dias": 4,
+      "dias": 5,
+      "ingreso_pct": 9,
+      "ahorro": 0,
+      "mantenimiento": 9,
+      "averia_pct": 1.5,
+      "encargo_pct": 10,
+      "encargo_min": 200,
+      "encargo_max": 800,
+      "encargo": "Un armador ha sacado su yate del agua en {local}: {euros} más."
+    },
+    {
+      "id": "taller_aviones",
+      "nombre": "Un taller para avionetas",
+      "desc": "Revisiones sin salir del hangar.",
+      "negocios": [
+        "hangar"
+      ],
+      "precio": 6500,
+      "precio_dias": 4,
+      "dias": 5,
+      "ingreso_pct": 10,
+      "ahorro": 0,
+      "mantenimiento": 9,
+      "averia_pct": 1.5
+    },
+    {
+      "id": "vitrina_helados",
+      "nombre": "Una vitrina de dieciocho sabores",
+      "desc": "Se para a mirarla hasta quien no quería nada.",
+      "negocios": [
+        "heladeria"
+      ],
+      "precio": 1900,
+      "precio_dias": 2,
+      "dias": 1,
+      "ingreso_pct": 10,
+      "ahorro": 0,
+      "mantenimiento": 5,
+      "averia_pct": 2
+    },
+    {
+      "id": "antena_potente",
+      "nombre": "Una antena más potente",
+      "desc": "Se te oye en toda la comarca.",
+      "negocios": [
+        "emisora"
+      ],
+      "precio": 4800,
+      "precio_dias": 4,
+      "dias": 3,
+      "ingreso_pct": 13,
+      "ahorro": 0,
+      "mantenimiento": 8,
+      "averia_pct": 1.5
+    },
+    {
+      "id": "imprenta_color",
+      "nombre": "Una máquina de imprimir a color",
+      "desc": "Carteles, cartas de restaurante y folletos.",
+      "negocios": [
+        "imprenta",
+        "falsificador"
+      ],
+      "precio": 4200,
+      "precio_dias": 3,
+      "dias": 2,
+      "ingreso_pct": 11,
+      "ahorro": 0,
+      "mantenimiento": 7,
+      "averia_pct": 2.5,
+      "encargo_pct": 14,
+      "encargo_min": 90,
+      "encargo_max": 380,
+      "encargo": "{local} ha impreso los carteles de las fiestas: {euros} más."
+    },
+    {
+      "id": "camara_velatorio",
+      "nombre": "Una segunda sala de velatorio",
+      "desc": "Dos familias a la vez, sin esperas.",
+      "negocios": [
+        "funeraria"
+      ],
+      "precio": 4600,
+      "precio_dias": 4,
+      "dias": 6,
+      "ingreso_pct": 12,
+      "ahorro": 0,
+      "mantenimiento": 6,
+      "averia_pct": 0
+    },
+    {
+      "id": "jardin_recuerdo",
+      "nombre": "Un jardín del recuerdo",
+      "desc": "Un sitio tranquilo para despedirse, con sus árboles.",
+      "negocios": [
+        "funeraria"
+      ],
+      "precio": 2600,
+      "precio_dias": 2,
+      "dias": 5,
+      "ingreso_pct": 6,
+      "ahorro": 0,
+      "mantenimiento": 5,
+      "averia_pct": 0
+    },
+    {
+      "id": "escaparate",
+      "nombre": "Un escaparate nuevo, con luces",
+      "desc": "Se ve de lejos, sobre todo de noche.",
+      "negocios": [
+        "general",
+        "tienda",
+        "ropa",
+        "heladeria",
+        "imprenta"
+      ],
+      "precio": 1300,
+      "precio_dias": 2,
+      "dias": 2,
+      "ingreso_pct": 5,
+      "ahorro": 0,
+      "mantenimiento": 2,
+      "averia_pct": 0
+    },
+    {
+      "id": "climatizacion",
+      "nombre": "Aire acondicionado y calefacción",
+      "desc": "Ni frío ni calor: se quedan más rato.",
+      "negocios": [
+        "general",
+        "ropa",
+        "bar",
+        "restaurante",
+        "cine",
+        "recreativo",
+        "casino",
+        "gimnasio",
+        "hotel"
+      ],
+      "precio": 2100,
+      "precio_dias": 2,
+      "dias": 2,
+      "ingreso_pct": 5,
+      "ahorro": 0,
+      "mantenimiento": 6,
+      "averia_pct": 1.5
+    }
+  ],
+  "ajuste_cabina": [
+    {
+      "id": "general",
+      "encargos_dia": 2,
+      "encargos_lista": 3,
+      "filtros_gasto": 10,
+      "filtros_sucios": 30,
+      "filtros_resta": 15,
+      "filtros_precio": 90,
+      "mascarillas_caja": 10,
+      "mascarillas_precio": 25,
+      "sin_mascarilla_salud": 12,
+      "practica_bien": 4,
+      "practica_mal": 1,
+      "practica_ayuda": 10,
+      "nota_buena": 85,
+      "nota_mala": 50,
+      "fama_bien": 3,
+      "fama_mal": 4,
+      "propio_pintura_pct": 70,
+      "propio_minutos": 50,
+      "refuerzo_pct": 10,
+      "frases_perfecto": [
+        "Sale de la cabina liso y brillante, sin una mota. Así se pinta."
+      ],
+      "frases_normal": [
+        "Queda bien. De cerca se ve algún defecto, pero cumple."
+      ],
+      "frases_mal": [
+        "Ha quedado mal: se ven las marcas y la pintura no está pareja."
+      ],
+      "frases_polvo": [
+        "Con los filtros tan sucios, han caído motas de polvo en la pintura."
+      ],
+      "frases_sin_mascarilla": [
+        "Respiras los vapores de la pintura sin mascarilla: te mareas y te escuece la garganta."
+      ],
+      "frases_paga": [
+        "{cliente} te paga {euros}."
+      ]
+    }
+  ],
+  "pasos_cabina": [
+    {
+      "id": "preparar",
+      "nombre": "Limpiar la chapa",
+      "sonido": "manguera",
+      "ayuda": "La grasa y el polvo no dejan que agarre la pintura.",
+      "opciones": [
+        {
+          "texto": "Lavar con agua y jabón, secar y pasar desengrasante",
+          "resta": 0,
+          "dice": "La chapa queda limpia y seca, sin una huella."
+        },
+        {
+          "texto": "Pasar un trapo seco y seguir",
+          "resta": 18,
+          "dice": "Parece limpia, pero queda grasa."
+        },
+        {
+          "texto": "Lavar y ponerte a lijar sin secar",
+          "resta": 10,
+          "dice": "La lija se empasta con el agua."
+        }
+      ]
+    },
+    {
+      "id": "lijar",
+      "nombre": "Lijar",
+      "sonido": "casco_lijado",
+      "ayuda": "La imprimación necesita una superficie mate y pareja.",
+      "opciones": [
+        {
+          "texto": "Grano medio y terminar con uno fino, hasta que quede mate",
+          "resta": 0,
+          "dice": "Pasas la mano: lisa y sin brillo. Está lista."
+        },
+        {
+          "texto": "Solo grano basto, que se acaba antes",
+          "resta": 16,
+          "dice": "Quedan rayas que se verán debajo del color."
+        },
+        {
+          "texto": "Un grano finísimo, sin quitar el brillo",
+          "resta": 14,
+          "dice": "Sigue brillando: la pintura no va a agarrar bien."
+        }
+      ]
+    },
+    {
+      "id": "enmascarar",
+      "nombre": "Tapar lo que no se pinta",
+      "sonido": "cesta",
+      "ayuda": "Cristales, gomas, faros y ruedas.",
+      "opciones": [
+        {
+          "texto": "Cinta y papel en cristales, gomas, faros y ruedas",
+          "resta": 0,
+          "dice": "Todo tapado y con los bordes bien pegados."
+        },
+        {
+          "texto": "Solo los cristales",
+          "resta": 12,
+          "dice": "Las gomas y los faros se quedan a la vista."
+        },
+        {
+          "texto": "Nada: ya lo limpiarás después",
+          "resta": 25,
+          "dice": "Va a caer pintura donde no debe."
+        }
+      ]
+    },
+    {
+      "id": "mascarilla",
+      "nombre": "Protegerte",
+      "sonido": "cesta",
+      "ayuda": "Los vapores de la pintura hacen daño."
+    },
+    {
+      "id": "temperatura",
+      "nombre": "La temperatura de la cabina",
+      "sonido": "compresor",
+      "solo_completa": true,
+      "ayuda": "Ni frío ni calor: la pintura tiene que extenderse antes de secarse.",
+      "opciones": [
+        {
+          "texto": "Veintidós grados",
+          "resta": 0,
+          "dice": "El aire sale templado y parejo."
+        },
+        {
+          "texto": "Diez grados, para gastar menos",
+          "resta": 13,
+          "dice": "Con este frío la pintura se descuelga."
+        },
+        {
+          "texto": "Treinta y ocho grados, para que seque antes",
+          "resta": 13,
+          "dice": "Con este calor la pintura llega casi seca a la chapa."
+        }
+      ]
+    },
+    {
+      "id": "imprimacion",
+      "nombre": "La imprimación",
+      "sonido": "pistola_pintura",
+      "ayuda": "La capa que une la chapa con el color y evita el óxido.",
+      "opciones": [
+        {
+          "texto": "Una capa fina y pareja, dejarla secar y repasarla con lija fina",
+          "resta": 0,
+          "dice": "Queda una base gris, lisa y uniforme."
+        },
+        {
+          "texto": "Una capa gorda de una vez",
+          "resta": 12,
+          "dice": "Tarda en secar y deja bultos."
+        },
+        {
+          "texto": "Saltártela y dar el color",
+          "resta": 22,
+          "dice": "El color va directo a la chapa: se irá levantando."
+        }
+      ]
+    },
+    {
+      "id": "color",
+      "nombre": "El color",
+      "sonido": "pistola_pintura",
+      "ayuda": "La pistola siempre a la misma distancia y sin pararse.",
+      "opciones": [
+        {
+          "texto": "Tres manos finas, cruzadas, dejando que se evapore entre una y otra",
+          "resta": 0,
+          "dice": "El color va cubriendo, mano a mano, sin una sombra."
+        },
+        {
+          "texto": "Una mano cargada, para acabar de una vez",
+          "resta": 20,
+          "dice": "La pintura empieza a caer en gotas por la puerta."
+        },
+        {
+          "texto": "De lejos y deprisa",
+          "resta": 16,
+          "dice": "La superficie queda rugosa, como la piel de una naranja."
+        }
+      ]
+    },
+    {
+      "id": "barniz",
+      "nombre": "El barniz",
+      "sonido": "pistola_pintura",
+      "ayuda": "Da el brillo y protege el color del sol.",
+      "opciones": [
+        {
+          "texto": "Dos manos, la segunda cuando la primera aún pega un poco",
+          "resta": 0,
+          "dice": "El brillo sale como un espejo."
+        },
+        {
+          "texto": "Una mano sola",
+          "resta": 9,
+          "dice": "Brilla, pero con el sol durará poco."
+        },
+        {
+          "texto": "Sin barniz",
+          "resta": 20,
+          "dice": "El color queda mate y sin proteger."
+        }
+      ]
+    },
+    {
+      "id": "secado",
+      "nombre": "El secado",
+      "sonido": "compresor",
+      "ayuda": "La cabina se calienta para endurecer la pintura.",
+      "opciones": [
+        {
+          "texto": "Sesenta grados durante media hora, y dejar que se enfríe",
+          "resta": 0,
+          "dice": "Al tocarla, no deja marca."
+        },
+        {
+          "texto": "Noventa grados, para ir más rápido",
+          "resta": 16,
+          "dice": "Salen burbujas diminutas en el barniz."
+        },
+        {
+          "texto": "Sacarlo ya a la calle",
+          "resta": 18,
+          "dice": "Aún está tierna, y se le pega el polvo de la calle."
+        }
+      ]
+    }
+  ],
+  "encargos_cabina": [
+    {
+      "id": "puerta",
+      "nombre": "Una puerta nueva",
+      "cliente": "La dueña del coche",
+      "desc": "Le han cambiado la puerta y es de otro color.",
+      "precio": 260,
+      "minutos": 90,
+      "pintura": 1
+    },
+    {
+      "id": "paragolpes",
+      "nombre": "Un paragolpes",
+      "cliente": "El dueño del coche",
+      "desc": "Un roce al aparcar.",
+      "precio": 190,
+      "minutos": 75,
+      "pintura": 1
+    },
+    {
+      "id": "lateral",
+      "nombre": "Un lateral entero",
+      "cliente": "La clienta",
+      "desc": "Rayado de punta a punta.",
+      "precio": 390,
+      "minutos": 130,
+      "pintura": 1
+    },
+    {
+      "id": "capo",
+      "nombre": "El capó",
+      "cliente": "El cliente",
+      "desc": "El sol se ha comido el barniz.",
+      "precio": 280,
+      "minutos": 90,
+      "pintura": 1
+    },
+    {
+      "id": "moto",
+      "nombre": "Una moto entera",
+      "cliente": "La motera",
+      "desc": "El depósito, los guardabarros y el carenado.",
+      "precio": 420,
+      "minutos": 150,
+      "pintura": 1
+    },
+    {
+      "id": "coche_entero",
+      "nombre": "Un coche entero, de otro color",
+      "cliente": "El cliente",
+      "desc": "Está cansado del gris.",
+      "precio": 980,
+      "minutos": 300,
+      "pintura": 3
+    },
+    {
+      "id": "furgoneta",
+      "nombre": "La furgoneta de una floristería",
+      "cliente": "La florista",
+      "desc": "Verde claro, para que se vea de lejos.",
+      "precio": 860,
+      "minutos": 280,
+      "pintura": 3
+    },
+    {
+      "id": "taxi",
+      "nombre": "Un taxi recién comprado",
+      "cliente": "La taxista",
+      "desc": "Tiene que llevar el color de la parada.",
+      "precio": 740,
+      "minutos": 240,
+      "pintura": 2
+    },
+    {
+      "id": "clasico",
+      "nombre": "Un coche clásico",
+      "cliente": "El coleccionista",
+      "desc": "Quiere el color exacto del catálogo, y lo mira todo con lupa.",
+      "precio": 1350,
+      "minutos": 360,
+      "pintura": 3
+    },
+    {
+      "id": "camion",
+      "nombre": "La cabina de un camión",
+      "cliente": "El camionero",
+      "desc": "Con una franja a cada lado.",
+      "precio": 900,
+      "minutos": 300,
+      "pintura": 3
+    },
+    {
+      "id": "bicicleta",
+      "nombre": "El cuadro de una bicicleta",
+      "cliente": "La ciclista",
+      "desc": "Poca superficie y muchos rincones.",
+      "precio": 120,
+      "minutos": 60,
+      "pintura": 1
+    }
+  ],
+  "ajuste_cuenta_negocio": [
+    {
+      "id": "general",
+      "aviso_pct": 50,
+      "frases_nada": [
+        "{local} no ha dado nada esta noche. {motivo}"
+      ],
+      "frases_poco": [
+        "{local} ha dado {euros}, bastante menos de lo suyo. Lo que más le ha quitado: {motivo}."
+      ]
+    }
+  ],
+  "ajuste_pagos": [
+    {
+      "id": "general",
+      "soborno_rastro": 2,
+      "frases_de_los_dos": [
+        "Pagas {total}: {mano} de lo que llevas y {banco} del banco."
+      ],
+      "frases_del_banco": [
+        "Pagas {total} desde el banco."
+      ],
+      "frases_no_llega": [
+        "No te llega: cuesta {total}. Llevas {mano} y en el banco tienes {banco}."
+      ],
+      "frases_rastro": [
+        "Ese dinero ha salido del banco: queda un apunte que alguien puede mirar."
+      ]
+    }
+  ],
+  "ajuste_ataudes_distancia": [
+    {
+      "id": "general",
+      "plazo_horas": 24,
+      "urgente_horas": 4,
+      "urgente_pct": 25,
+      "porte": 40,
+      "tope": 20,
+      "flores_lote": 10,
+      "frases_pedido": [
+        "Encargado para {local}: {que}, {euros}. Llega en {horas} horas."
+      ],
+      "frases_llega": [
+        "Ha llegado a {local} lo que encargaste: {que}."
+      ],
+      "frases_devuelto": [
+        "Lo que encargaste para la funeraria ya no tiene dónde entregarse. Te devuelven {euros}."
+      ]
+    }
+  ],
+  "ajuste_encargos_taller": [
+    {
+      "id": "general",
+      "perdido_pct": 35,
+      "nivel_alto_pct": 30,
+      "nivel_mas_pct": 45,
+      "nivel_minutos_pct": 15,
+      "frases_perdido": [
+        "Antes ha preguntado alguien por otro trabajo: {trabajo}. Necesitas {maquina} y no lo tienes: se ha ido a otro taller, y eran {euros}."
+      ],
+      "frases_devuelto": [
+        "Le explicas que aquí no lo puedes hacer y le devuelves el coche. Lo entiende: no cuenta en tu contra."
+      ]
+    }
+  ],
+  "ajuste_gasolinera_propia": [
+    {
+      "id": "general",
+      "litro_pct": 60,
+      "kwh_pct": 60,
+      "bidon_pct": 60
+    }
+  ]
+}

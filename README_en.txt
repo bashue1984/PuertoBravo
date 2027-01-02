@@ -1,6 +1,14 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-An open-world audio game, in English, Spanish, Vietnamese, Brazilian Portuguese, German, Russian, Polish and Simplified Chinese. Community edition 1.8.10.18, based on official version 1.8.10.
+An open-world audio game, in English, Spanish, Vietnamese, Brazilian Portuguese, Russian, Polish, Simplified Chinese and German, and fully accessible. Community edition 1.8.11.1, based on official version 1.8.11.
 You play it by ear, with the keyboard or with an Xbox or PlayStation controller.
+
+Community development version 1.8.11.1
+
+Press L and choose Districts to find an entrance. At a door, press Shift+Enter to explore its district. In Monteferro, Enter also opens the shared menu for the police station, prison and impound lot.
+
+For future purchases, turn on Store purchased vehicles in inventory under Movement and driving. For earlier purchases, press I, choose Vehicles and select Store vehicles you already own at the top. Shops and Tab announce models you already have. Select a vehicle and press Enter to store it from a distance, or select a distant building to hear who owns it.
+
+The group invitation in the property cheats includes business owners and staff. It raises trust through shared meals and time together, then invites willing people into the core gang.
 
 1.8.10.18
 

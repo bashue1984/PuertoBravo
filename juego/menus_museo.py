@@ -12,7 +12,7 @@ from . import pacifismo
 from .i18n import tr
 import random
 
-from . import museos as MU
+from . import museos as MU, padre_vivo
 from .museos import AJ, CEM, hueco
 from .menus import Dialogo, Menu, Opcion
 from .menus_iglesia import Ceremonia, INTRO
@@ -912,7 +912,7 @@ def menu_cementerio(p, l):
     d = p.cem()
 
     def ops():
-        lista = [Opcion(tr("Ir a la tumba de tu padre"), lambda: tumba(p, l), callado=True,
+        lista = [Opcion(tr("Ir a la tumba de tu abuelo") if padre_vivo.vivo(p.j) else tr("Ir a la tumba de tu padre"), lambda: tumba(p, l), callado=True,
                         ayuda=tr("Le dejas flores, limpias la lápida, le hablas y escuchas sus recuerdos. Los recuerdos nuevos llegan según avanza la historia.")),
                  Opcion(tr("Sentarte en un banco"), lambda: banco(p), callado=True, ayuda=tr("Un rato en silencio. Te tranquiliza."))]
         from . import funeraria
@@ -978,10 +978,10 @@ def tumba(p, l):
         rec = p.cem_recuerdos()
         if rec:
             lista.append(Opcion(lambda: tr("Recordarle: {n} recuerdos").format(n=len(p.cem_recuerdos())) + (tr(", {n} nuevos").format(n=len(p.cem_nuevos())) if p.cem_nuevos() else ""),
-                                lambda: recuerdos(p), ayuda=tr("Los recuerdos de tu padre que tienes. Llegan más según avanza tu historia.")))
+                                lambda: recuerdos(p), ayuda=tr("Los recuerdos que tienes. Llegan más según avanza tu historia.")))
         lista.append(Opcion(tr("Despedirte"), lambda: app.cerrar(mt), ayuda=tr("Vuelves a la entrada del cementerio.")))
         return lista
-    intro = CEM.frase("frases_tumba", padre=p.cem_padre()) + " " + (CEM.frase("frases_recuerdo_nuevo") if nuevos else "")
+    intro = padre_vivo.frase(p.j, CEM, "frases_tumba", padre=p.cem_padre()) + " " + (padre_vivo.frase(p.j, CEM, "frases_recuerdo_nuevo") if nuevos else "")
     mt = Menu(app, tr("La tumba de {padre}").format(padre=p.cem_padre()), ops, intro=intro.strip())
     app.abrir(mt)
     return mt
@@ -995,11 +995,11 @@ def recuerdos(p):
             escuchar_recuerdo(p, r)
         return f
     oidos = set(p.cem()["oidos"])
-    ops = [Opcion(r["titulo"] + ("" if r["id"] in oidos else tr(", nuevo")), oir(r), callado=True,
+    ops = [Opcion(padre_vivo.texto(p.j, r["titulo"]) + ("" if r["id"] in oidos else tr(", nuevo")), oir(r), callado=True,
                   ayuda=tr("Intro pasa a la frase siguiente; Escape lo termina.")) for r in p.cem_recuerdos()]
     if not p.cem_nuevos():
         ops.append(Opcion(CEM.frase("frases_sin_recuerdo"), ayuda=tr("Los recuerdos llegan según avanza tu historia.")))
-    app.abrir(Menu(app, tr("Los recuerdos de tu padre"), ops))
+    app.abrir(Menu(app, tr("Los recuerdos de tu abuelo") if padre_vivo.vivo(p.j) else tr("Los recuerdos de tu padre"), ops))
 
 
 def escuchar_recuerdo(p, r):
@@ -1010,10 +1010,10 @@ def escuchar_recuerdo(p, r):
         d["oidos"].append(r["id"])
         p.j.stats["recuerdos_padre"] = len(d["oidos"])
     lineas = [(p.txt(q), hueco(p.txt(t), apellido=p.j.apellido or "")) for q, t in r["lineas"]]
-    grabadas = [MU.voz_de(r, n) for n in range(len(lineas))] if p.voces_activas() else []
+    grabadas = [None if padre_vivo.cambia(p.j, r["lineas"][n][1]) else MU.voz_de(r, n) for n in range(len(lineas))] if p.voces_activas() else []
 
     def fin():
         if nuevo and p.mus_una_vez("recuerdo", d):
             p.cambiar_animo(CEM("tumba_animo"))
     p.son("cementerio", cat="interfaz", vol=0.25)
-    p.app.abrir(Dialogo(p.app, [(tr("Narrador"), r["titulo"] + ".")] + lineas, fin, voces=([None] + grabadas) if any(grabadas) else None))
+    p.app.abrir(Dialogo(p.app, [(tr("Narrador"), padre_vivo.texto(p.j, r["titulo"]) + ".")] + lineas, fin, voces=([None] + grabadas) if any(grabadas) else None))

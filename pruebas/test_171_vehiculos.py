@@ -671,3 +671,75 @@ def test_el_servidor_sigue_valiendo_para_python_38():
         if nombre.endswith(".py"):
             with open(os.path.join(raiz, nombre), encoding="utf-8") as f:
                 ast.parse(f.read(), feature_version=(3, 8))
+
+
+def _al_volante_en_mitad_de_la_calle(robot, p, l, metros=20.0):
+    """Un coche tuyo, parado en el eje de la calle a unos metros del lugar, y tú dentro."""
+    (ax, ay), _ = p.mundo.ancla(l.x, l.y)
+    t, _, _ = p.mundo.via_cercana(ax, ay)
+    x, y = (ax + metros, ay) if t == "H" else (ax, ay + metros)
+    v = p.crear_vehiculo("sedan", x, y, 1 if t == "H" else 0, None)
+    p.hacer_mio(v, callar=True)
+    p.cfg["aparcar_acera"] = "momento"                             # sin la maniobra de unos segundos (test_1811_caminos.py)
+    p._subir(v, False, callar=True)
+    v.vel = 0.0
+    return v
+
+
+def test_mayusculas_f_aparca_pegado_a_la_acera_del_destino(robot):
+    """Al llegar con el GPS, el coche se queda en mitad de la calzada: Mayúsculas F lo deja en la acera del sitio."""
+    p = robot.nueva_partida()
+    l = p.lug("nave")
+    v = _al_volante_en_mitad_de_la_calle(robot, p, l)
+    p.gps_a_lugar(l, callar=True)
+    robot.tecla(pygame.K_f, pygame.KMOD_LSHIFT)
+    robot.frames(1)
+    x, y, d = p.mundo.plaza_junto_a(l)
+    assert p.j.veh is v and math.hypot(v.x - x, v.y - y) < 1.0 and v.dir == d and abs(v.vel) < 0.5     # sigues dentro, en su plaza
+    assert f"Aparcas pegado a la acera de {l.nombre}" in robot.dicho()
+    p.salir_vehiculo()
+    assert p.mundo.transitable(p.j.x, p.j.y)
+
+
+def test_sin_destino_cerca_aparca_en_el_bordillo_mas_cercano_y_en_marcha_no(robot):
+    p = robot.nueva_partida()
+    l = p.lug("nave")
+    v = _al_volante_en_mitad_de_la_calle(robot, p, l)
+    p.cancelar_gps()
+    v.vel = 8.0
+    robot.tecla(pygame.K_f, pygame.KMOD_LSHIFT)
+    robot.frames(1)
+    assert "en marcha no se aparca" in robot.dicho() and p.j.veh is v
+    v.vel = 0.0
+    x0, y0 = v.x, v.y
+    robot.tecla(pygame.K_f, pygame.KMOD_LSHIFT)
+    robot.frames(1)
+    x, y, d = p.mundo.plaza_en(x0, y0)
+    a_lo_largo, de_lado = (abs(v.x - x), abs(v.y - y)) if d in (1, 3) else (abs(v.y - y), abs(v.x - x))
+    assert de_lado < 1.0 and a_lo_largo <= 3 * 6 + 1 and robot.dicho().endswith("Aparcas pegado a la acera.")     # en su bordillo, o el siguiente hueco válido
+
+
+def test_si_la_plaza_esta_ocupada_aparca_en_el_siguiente_hueco(robot):
+    p = robot.nueva_partida()
+    l = p.lug("nave")
+    v = _al_volante_en_mitad_de_la_calle(robot, p, l)
+    x, y, d = p.mundo.plaza_junto_a(l)
+    otro = p.crear_vehiculo("utilitario", x, y, d, "aparcado")
+    p.gps_a_lugar(l, callar=True)
+    robot.tecla(pygame.K_f, pygame.KMOD_LSHIFT)
+    robot.frames(1)
+    assert v.dist(otro.x, otro.y) >= 4.0 and p.j.veh is v and "Aparcas pegado a la acera" in robot.dicho()
+
+
+def test_al_llegar_el_gps_quita_el_destino_y_aun_asi_aparca_en_su_acera(robot):
+    """Al llegar, el GPS dice «Has llegado» y quita el destino: Mayúsculas F tiene que seguir sabiendo adónde ibas."""
+    p = robot.nueva_partida()
+    l = p.lug("nave")
+    v = _al_volante_en_mitad_de_la_calle(robot, p, l)
+    p.gps_a_lugar(l, callar=True)
+    robot.frames(2)
+    p.gps = None                                                   # como al llegar
+    robot.tecla(pygame.K_f, pygame.KMOD_LSHIFT)
+    robot.frames(1)
+    x, y, d = p.mundo.plaza_junto_a(l)
+    assert math.hypot(v.x - x, v.y - y) < 1.0 and f"Aparcas pegado a la acera de {l.nombre}" in robot.dicho()

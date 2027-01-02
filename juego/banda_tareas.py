@@ -109,7 +109,7 @@ class BandaTareas(Subsistema):
 
     def activo(self):
         p = self.p
-        return _cfg(p, "banda_tareas_mas", True) is not False and contenido.permite(p, "banda_tareas") and hasattr(p, "bp_activa") and p.bp_activa() and bool(p.j.banda)
+        return _cfg(p, "banda_tareas_mas", True) is not False and contenido.permite(p, "banda_tareas") and hasattr(p, "bp_activa") and p.bp_de_verdad()
 
     @staticmethod
     def leer(f):

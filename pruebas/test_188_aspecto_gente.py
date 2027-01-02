@@ -66,7 +66,7 @@ def test_las_canas_llegan_con_los_anios():
 
 
 def test_la_opcion_completo_breve_o_no():
-    assert POR_DEFECTO["aspecto_gente"] == "completo" and OPCIONES["aspecto_gente"] == ["completo", "breve", "no"]
+    assert POR_DEFECTO["aspecto_gente"] == "detallado" and OPCIONES["aspecto_gente"] == ["detallado", "completo", "breve", "no"]
     pers = {"id": "noa_x", "nombre": "Noa", "genero": "m", "edad": 27}
     assert A.texto(_p("no"), pers) == "" and not A.activo(_p("no"))
     assert len(A.texto(_p("breve"), pers)) < len(A.texto(_p(), pers))

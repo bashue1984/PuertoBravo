@@ -88,6 +88,10 @@ AJT = Ajustes("tertulia_radio", {
 # "minimo", "frases" y "exagera" ({n}, {barrio}, {desc}, {delito}), "efecto" (patrullas o gente, en {barrio}), "tuyo"
 # (habla de ti: se tapa pagando), "portada" (va también en portada)}
 TITULARES_SERIE = [
+    {"id": "temblor", "seccion": "sucesos", "fuente": "registro", "tipo": "temblor", "minimo": 1, "portada": True,
+     "frases": [tr("La tierra tembló ayer en {barrio}: sustos, cristales rotos y toda la gente en la calle."), tr("Un temblor sacude la ciudad. Las cuadrillas repasan las fachadas de {barrio}.")]},
+    {"id": "incendio_calle", "seccion": "sucesos", "fuente": "registro", "tipo": "incendio_calle", "minimo": 1,
+     "frases": [tr("Un incendio en {barrio} saltó de un sitio a otro antes de que lo apagaran los bomberos."), tr("Los vecinos de {barrio}, tras el incendio: «Aquello corría más que nosotros».")]},
     {"id": "delito_visto", "seccion": "sucesos", "fuente": "registro", "tipo": "delito_visto", "minimo": 1, "tuyo": True, "portada": True, "efecto": "patrullas",
      "frases": [tr("Los vecinos de {barrio} denuncian {delito}. Los testigos describen a {desc}. La policía vigilará la zona."),
                 tr("{delito} en {barrio}: buscan a {desc}.")],

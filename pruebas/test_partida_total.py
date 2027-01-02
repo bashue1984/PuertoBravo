@@ -108,7 +108,7 @@ class Total:
 
 
 def _mapa_de_mar(p):
-    return next(m for m in p.mapas.values() if m.tipo == "mar")
+    return next(m for m in p.mapas.values() if m.tipo == "mar" and not m.costero)
 
 
 def test_reanudar_la_marcha_del_pzl_tras_un_aviso(robot):
@@ -296,6 +296,7 @@ def test_todas_las_armas_y_todos_los_objetos(robot):
     arm = p.lugares["armeria_centro"]
     t.ir("puerto_bravo", arm.x, arm.y)
     t.sano()
+    p.cfg["armas_categorias"] = False                      # todo seguido; por categorías, en test_armas_por_categorias.py
     menus_juego._armeria(p, arm)
     m = app.pila[-1]
     for _ in range(60):
@@ -734,6 +735,7 @@ def test_todo_el_transporte_publico(robot):
     t = Total(robot)
     app = robot.app
     p.cfg["sucesos"] = False
+    p.cfg["sociedad"] = False                # sin días de huelga de transporte, que salen al azar
     ayudas.camino_corto(app)                 # parada a parada, al momento; el viaje largo de cada ciudad enciende el trayecto
     viajes = {"tranvia": 0, "tren": 0, "avion": 0}
     # tranvía: en cada ciudad, la vuelta entera parada a parada, y un viaje largo con trayecto bajándose a mitad

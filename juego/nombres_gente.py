@@ -192,7 +192,7 @@ def opciones(si_no, lista_p, D):
     return [
         lista_p("nombres_peatones", tr("Peatones con los nombres de tu lista"),
                 {"no": tr("no"), "pocos": tr("unos pocos"), "mitad": tr("la mitad"), "todos": tr("todos los que se pueda")},
-                tr("Una parte de la gente que pasea lleva uno de los nombres que pongas tú en la opción de al lado, en vez de Peatón: el radar te dice, por ejemplo, que Kevin está a 50 metros. "
+                tr("Una parte de la gente que pasea lleva uno de los nombres que pongas tú en la opción siguiente, Tus nombres para los peatones, en vez de Peatón: el radar te dice, por ejemplo, que Kevin está a 50 metros. "
                    "Con no, que es lo de serie, nadie los lleva. Con unos pocos, {p} de cada cien; con la mitad, {m}, y con todos, tantos como nombres tengas, porque no salen dos a la vez con el mismo. "
                    "Si hablas con uno, se presenta con ese nombre. Solo jugando en solitario.").format(p=AJ.entero("pocos"), m=AJ.entero("mitad"))),
         serie.contiene(opciones_dep.marcar(Opcion(texto, lambda: menu(opciones_dep.la_app()),

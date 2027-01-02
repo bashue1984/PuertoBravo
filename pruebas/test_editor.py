@@ -206,10 +206,12 @@ def test_formulario_recoge_y_valida(wxapp, cat):
     marco.Destroy()
 
 
-def test_ventana_principal(wxapp, cat):
+def test_ventana_principal(wxapp, cat, monkeypatch, tmp_path):
     import wx
     from editor.accesibilidad.revision_teclado import informe, revisar_teclado
+    from editor import preferencias
     from editor.ventana import DialogoActivar, VentanaEditor
+    monkeypatch.setattr(preferencias, "_ruta", lambda: str(tmp_path / "editor.json"))      # sin las preferencias de quien pasa las pruebas
     v = VentanaEditor()
     problemas = [p for p in revisar_teclado(v) if not p.aviso]
     assert not problemas, informe(problemas)

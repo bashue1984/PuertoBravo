@@ -37,7 +37,7 @@ def opciones(lista_p, si_no):
         si_no("policia_refuerzos", tr("De servicio, pedir refuerzos por la emisora"),
               tr("Con sí, que es lo de serie, durante un aviso con sospechosos a pie puedes pedir refuerzos por la emisora: Mayúsculas J, a pie o al volante, y «Emisora: pedir refuerzos». "
                  "A los {s} segundos llega otra patrulla y sus {n} agentes van a por los que huyen o se resisten, los esposan y se los llevan; mientras están, quien huye no se te pierde tan pronto. "
-                 "Puedes pedirlos {m} veces por aviso, y cada vez el aviso se paga un {d} por ciento menos. Con no, la emisora no manda refuerzos y lo resuelves tú solo. "
+                 "Puedes pedirlos {m} veces por aviso, y cada vez el aviso se paga un {d} por ciento menos. Con no, la emisora no manda refuerzos y lo resuelves por tu cuenta. "
                  "Las cifras se cambian en el editor de mods. Solo jugando en solitario.").format(
                   s=AJ.entero("refuerzos_llegada"), n=AJ.entero("refuerzos_agentes"), m=AJ.entero("refuerzos_max"), d=AJ.entero("refuerzos_descuento")),
               depende="oficio_policia"),
@@ -45,7 +45,7 @@ def opciones(lista_p, si_no):
                 {"unidad": tr("se los lleva una unidad"), "tu": tr("los llevas tú a comisaría")},
                 tr("Qué pasa al esposar a alguien de servicio. Con «se los lleva una unidad», que es lo de serie, como siempre: una unidad se lo lleva a comisaría en el acto. "
                    "Con «los llevas tú», se queda esposado a tu lado y te sigue: Intro junto a tu coche patrulla le mete en el asiento de atrás, o súbete con él al lado. "
-                   "Caben {plazas}. El GPS te lleva a la comisaría más cercana; al parar junto a ella, o al llegar a pie con él, le entregas y cobras {extra} euros más por cada uno, "
+                   "Caben {plazas}. El GPS te lleva a la comisaría más cercana; al llegar le entregas, como digas en «De agente, al llegar a comisaría con detenidos», y cobras {extra} euros más por cada uno, "
                    "con el extra de tu rango. Tienes {plazo} segundos: si tardas más, quien va a pie se te escapa y a quien va en el coche se lo lleva otra unidad sin extra; "
                    "si te destrozan la patrulla, se pierden. Mientras llevas detenidos no entran avisos nuevos. Al acabar el turno, una unidad recoge a los que queden, sin extra. "
                    "Solo jugando en solitario.").format(plazas=AJ.entero("traslado_plazas"), extra=AJ.entero("traslado_extra"), plazo=AJ.entero("traslado_plazo")),
@@ -68,6 +68,8 @@ def opciones(lista_p, si_no):
 @registrar
 class PoliciaServicio(Subsistema):
     nombre = "policia_servicio"
+
+    _t_choque = -999.0                                           # la última vez que se dijo que un golpe entre patrullas no cuenta
 
     def conectar(self, eventos):
         eventos.escuchar("tiempo", self._al_tiempo)
@@ -287,6 +289,7 @@ class PoliciaServicio(Subsistema):
                               ayuda=tr("Llamas a la central para que mande otra patrulla. Llega a los pocos segundos y sus agentes detienen a los que huyen o se resisten. "
                                        "Sale cuando hay sospechosos a pie; hay un tope por aviso y cada petición rebaja un poco la paga del aviso. Sin sospechosos a los que "
                                        "detener, si tienes a alguien esposado lejos de tu patrulla, viene una unidad a recogerle.")))
+        ops += p.sis.calabozo.opciones_emisora(Opcion, cerrar_y)      # que alguien te espere en la puerta de la comisaría
         if self._esperan_unidad():
             ops.append(Opcion(lambda: tr("Emisora: pedir una unidad que recoja a {nombres}").format(nombres=", ".join(e["nombre"] for e in self._esperan_unidad())),
                               cerrar_y(self.pedir_recogida),
@@ -317,6 +320,28 @@ class PoliciaServicio(Subsistema):
                 s.aturdido_visto = False
 
     # ------------------------------------------------------------------ el traslado de los detenidos
+    def urgencia(self):
+        """¿Vas con prisa de verdad? Persigues a un vehículo, acudes o sigues a alguien con la sirena puesta o llevas detenidos."""
+        p = self.p
+        a = (p.trabajo or {}).get("aviso") if p.de_servicio() else None
+        if self.custodia():
+            return True
+        return bool(a) and (p.sirena_propia is not None or (a.get("fase") == "seguir" and (a["tipo"] == "persecucion" or bool(a.get("huyo")))))
+
+    def choque_perdonado(self, imp):
+        """Un golpe contra otra patrulla estando de servicio: los roces y los de una persecución, una urgencia o un traslado no
+        cuentan como falta (foro 1593); los fuertes, sin motivo, sí. Se dice de vez en cuando, para que se sepa."""
+        p = self.p
+        if not p.de_servicio():
+            return False
+        urge = self.urgencia()
+        if not urge and imp >= AJ("choque_leve_vel"):
+            return False
+        if p.t - self._t_choque >= AJ("choque_aviso_cada"):
+            self._t_choque = p.t
+            p.decir(AJ.frase("frases_choque_urgente" if urge and imp >= AJ("choque_leve_vel") else "frases_choque_leve"))
+        return True
+
     def custodia(self):
         t = self._t() or {}
         return t.setdefault("custodia", [])
@@ -352,8 +377,10 @@ class PoliciaServicio(Subsistema):
         p = self.p
         if not p.de_servicio() or p.j.veh:
             return False
+        if p.sis.calabozo.intro():                               # en la comisaría: sacarles del coche, entrar con ellos o agarrar a quien corre
+            return True
         x, y = p.pos()
-        cerca = [e for e in self.custodia() if not e["bordo"] and e["p"].dist(x, y) < AJ("custodia_metros")]
+        cerca = [e for e in self.custodia() if not e["bordo"] and not e.get("huye") and e["p"].dist(x, y) < AJ("custodia_metros")]
         if not cerca:
             return False
         v = self._patrulla()
@@ -397,8 +424,8 @@ class PoliciaServicio(Subsistema):
         if e in self.custodia():
             self.custodia().remove(e)
 
-    def entregar(self, lista, l):
-        """Entregas a esos detenidos en la comisaría l: cobras el extra del traslado y suma al turno."""
+    def entregar(self, lista, l, factor=1.0, mas=0):
+        """Entregas a esos detenidos en la comisaría l: cobras el extra del traslado, por el factor y con lo de más (calabozo.py), y suma al turno."""
         p = self.p
         t = self._t()
         if not lista or t is None:
@@ -409,7 +436,7 @@ class PoliciaServicio(Subsistema):
         pol = p.j.policia
         pol["traslados"] = int(pol.get("traslados", 0)) + n
         p.j.stats["traslados_policia"] = int(p.j.stats.get("traslados_policia", 0)) + n
-        extra = int(AJ("traslado_extra") * n * (1.0 + AJ("rango_extra") / 100.0 * p.rango_policia()))
+        extra = int((AJ("traslado_extra") * n * factor + mas) * (1.0 + AJ("rango_extra") / 100.0 * p.rango_policia()))
         p.son("calabozo_puerta", cat="interfaz")
         p.decir(AJ.frase("frases_entrega", lugar=l.nombre, nombres=", ".join(e["nombre"] for e in lista)))
         if extra > 0:
@@ -422,6 +449,7 @@ class PoliciaServicio(Subsistema):
         t = self._t()
         c = self.custodia()
         if not c:
+            p.sis.calabozo.al_vaciar(t)
             if t.get("gps_traslado"):
                 t["gps_traslado"] = None
                 if p.gps and p.gps.get("auto"):
@@ -440,6 +468,8 @@ class PoliciaServicio(Subsistema):
             bordo = []
         paso = accesibilidad.reloj(p, dt)
         for e in list(c):
+            if p.sis.calabozo.parado(e):                         # ya en la puerta, el plazo no corre
+                continue
             e["resta"] -= paso
             if e["resta"] <= 30 and not e["aviso30"]:
                 e["aviso30"] = True
@@ -456,6 +486,8 @@ class PoliciaServicio(Subsistema):
         for e in pie:
             s = e["p"]
             d = s.dist(x, y)
+            if e.get("huye") and not s.muerto and s in p.personas:      # corre esposado: lo lleva calabozo.py
+                continue
             if s.muerto or s not in p.personas or (d > AJ("abandono_metros") and not e.get("unidad")):      # quien espera a la unidad, no
                 self._quitar(e)
                 self._escapa(e)
@@ -463,20 +495,21 @@ class PoliciaServicio(Subsistema):
                 p._andar_hacia(s, x, y, min(6.0, 2.0 + d), dt)    # esposado, te sigue
         self._recogida_paso()
         if v is not None and j.veh is v:                         # te subes con él al lado: lo metes atrás
-            junto = [e for e in self.custodia() if not e["bordo"] and not e.get("unidad") and e["p"].dist(v.x, v.y) < AJ("custodia_metros")]
+            junto = [e for e in self.custodia() if not e["bordo"] and not e.get("unidad") and not e.get("huye") and e["p"].dist(v.x, v.y) < AJ("custodia_metros")]
             if junto:
                 self._subir(junto, v, solo=True)
         coms = self._comisarias()
         if not coms:
             return
-        bordo = [e for e in self.custodia() if e["bordo"]]
+        a_mano = p.sis.calabozo.paso(dt)                         # les llevas tú hasta dentro: aquí no se entregan solos
+        bordo = [e for e in self.custodia() if e["bordo"] and not a_mano]
         if bordo and v is not None and abs(v.vel) < 2.0:
             l = min(coms, key=lambda q: math.hypot(q.x - v.x, q.y - v.y))
             radio = AJ("entrega_metros")
             if (math.hypot(l.x - v.x, l.y - v.y) < radio
                     or (j.veh is v and p._cerca_lugar(l, v.x, v.y, radio))):
                 self.entregar(bordo, l)
-        pie = [e for e in self.custodia() if not e["bordo"]]
+        pie = [e for e in self.custodia() if not e["bordo"] and not a_mano]
         if pie and not j.veh:
             l = min(coms, key=lambda q: math.hypot(q.x - x, q.y - y))
             if math.hypot(l.x - x, l.y - y) < AJ("entrega_metros"):
@@ -488,6 +521,7 @@ class PoliciaServicio(Subsistema):
             resta = int(min(e["resta"] for e in self.custodia()))
             t["texto"] = tr("Detenidos a tu cargo: {nombres}. Entrégalos en {lugar}: {situar}. Te quedan {s} segundos.").format(
                 nombres=", ".join(e["nombre"] for e in self.custodia()), lugar=l.nombre, situar=p.situar(l.x, l.y, tr("está")), s=max(0, resta))
+            t["texto"] = p.sis.calabozo.texto() or t["texto"]
             if not t.get("gps_traslado"):
                 t["gps_traslado"] = l.id
                 p.gps_a_lugar(l, auto=True, callar=True)
@@ -618,8 +652,8 @@ class PoliciaServicio(Subsistema):
                 recargados.append(a["nombre"])
             else:
                 j.armas[i] = {"cargador": int(a.get("cargador", 0) or 0), "reserva": 0}
-                n = p.orden_armas.index(i) + 1 if i in p.orden_armas else 0
-                dados.append(a["nombre"] + (tr(", arma número {n}").format(n=n) if 0 < n <= 9 else ""))
+                n = p.sis.numeros_armas.numero(i)
+                dados.append(a["nombre"] + (tr(", arma número {n}").format(n=n) if n else ""))
                 t.setdefault("dotacion", []).append(i)
         t["dotacion_recogida"] = True
         j.policia["dotacion"] = list(t.get("dotacion", []))
@@ -686,7 +720,11 @@ class PoliciaServicio(Subsistema):
         ops = []
         bordo = [e for e in (self.custodia() if p.de_servicio() else []) if e["bordo"]]
         v = self._patrulla()
-        if bordo and v is not None and math.hypot(v.x - l.x, v.y - l.y) < AJ("entrega_metros") * 3:
+        if bordo and v is not None and math.hypot(v.x - l.x, v.y - l.y) < AJ("entrega_metros") * 3 and p.sis.calabozo.activo():
+            ops.append(Opcion(tr("Que otros agentes bajen del coche patrulla a {nombres}").format(nombres=", ".join(e["nombre"] for e in bordo)),
+                              lambda: (p.sis.calabozo.dejar_a_otros(l), refrescar and refrescar()),
+                              ayuda=tr("Se encargan ellos de sacarles y de la celda: no se escapa nadie, y cobras menos por el traslado. Para hacerlo tú, sal y pulsa Intro junto al coche patrulla.")))
+        elif bordo and v is not None and math.hypot(v.x - l.x, v.y - l.y) < AJ("entrega_metros") * 3:
             ops.append(Opcion(tr("Entregar a los detenidos que llevas en el coche patrulla: {nombres}").format(nombres=", ".join(e["nombre"] for e in bordo)),
                               lambda: (self.entregar([e for e in self.custodia() if e["bordo"]], l), refrescar and refrescar()),
                               ayuda=tr("Los bajas del coche y los dejas en el calabozo. Cada uno se paga aparte del aviso.")))

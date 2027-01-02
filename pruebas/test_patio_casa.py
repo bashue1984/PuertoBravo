@@ -193,3 +193,102 @@ def test_el_laboratorio_se_desmonta_y_se_vuelve_a_montar(robot):
     assert casa.id not in p.j.laboratorios and p.j.material == 3 and p.j.dinero > dinero
     assert any(t.startswith("Montar un laboratorio") for t in _textos(robot))
     assert p.j.dinero - dinero < laboratorio.PRECIO_LAB                       # quitarlo y ponerlo no da dinero
+
+
+# ---------------------------------------------------------------------- los gallos, los pollitos y el gallinero ampliado
+class _Azar:
+    """Un azar que siempre sale: la clueca se pone, nacen los más posibles y sale gallo una vez sí y otra no."""
+    def __init__(self, *tiradas):
+        self.tiradas = list(tiradas)
+
+    def random(self):
+        return self.tiradas.pop(0) if self.tiradas else 0.0
+
+    def randint(self, a, b):
+        return b
+
+
+def _gallinero(robot, **cfg):
+    p, casa, pt = _casa(robot, **cfg)
+    pt.preparar(casa)
+    pt.poner_gallinero(casa)
+    pt.patio(casa)["grano"] = 1000
+    return p, casa, pt
+
+
+def test_el_gallinero_se_amplia_dos_veces(robot):
+    p, casa, pt = _gallinero(robot)
+    for _ in range(8):
+        pt.comprar_gallina(casa)
+    assert pt.gallinas(casa) == 6 == pt.caben(casa)
+    menus_juego.lugar(p, casa)
+    elegir(robot, "El patio:")
+    dinero = p.j.dinero
+    elegir(robot, "Ampliar el gallinero")
+    assert pt.caben(casa) == 12 and p.j.dinero == dinero - PC.AJ.entero("ampliar_precio_1")
+    elegir(robot, "Comprar un gallo")
+    elegir(robot, "Ampliar el gallinero")
+    assert pt.caben(casa) == 20 and pt.gallos(casa) == 1 and pt.aves(casa) == 7
+    assert not [t for t in _textos(robot) if "Ampliar el gallinero" in t]
+    al_juego(robot)
+
+
+def test_con_gallo_nacen_pollitos_y_crecen(robot, monkeypatch):
+    p, casa, pt = _gallinero(robot)
+    monkeypatch.setattr(PC.TM, "estacion", lambda p: "primavera")
+    pt.patio(casa).update(gallinas=2, gallos=1)
+    pt._dia_cria(casa, True, _Azar())
+    dias = pt.patio(casa)["clueca"]
+    assert dias == PC.AJ.entero("incubar_dias") and "clueca" in robot.dicho()
+    pt._dia_cria(casa, False, _Azar())
+    assert pt.patio(casa)["clueca"] == dias                       # sin grano no avanza
+    for _ in range(dias):
+        pt._dia_cria(casa, True, _Azar())
+    assert len(pt.pollitos(casa)) == 3 and pt.aves(casa) == 6      # cuatro serían más de los que caben
+    pt.patio(casa)["pollitos"] = [1, 1, 5]
+    pt._dia_cria(casa, True, _Azar(0.1, 0.9))
+    assert (pt.gallinas(casa), pt.gallos(casa), pt.pollitos(casa)) == (3, 2, [4])
+
+
+@pytest.mark.parametrize("cria,estacion,nace", [("normal", "invierno", False), ("facil", "invierno", True), ("no", "primavera", False)])
+def test_la_cria_segun_la_opcion_y_la_estacion(robot, monkeypatch, cria, estacion, nace):
+    p, casa, pt = _gallinero(robot, patio_cria=cria)
+    monkeypatch.setattr(PC.TM, "estacion", lambda p: estacion)
+    pt.patio(casa).update(gallinas=2, gallos=1)
+    pt._dia_cria(casa, True, _Azar())
+    assert bool(pt.patio(casa).get("clueca")) is nace
+    pt.patio(casa).update(gallos=0, clueca=0)
+    pt._dia_cria(casa, True, _Azar())
+    assert not pt.patio(casa).get("clueca")                       # sin gallo, nunca
+
+
+@pytest.mark.parametrize("canto,canta,queja", [("normal", True, True), ("sin_quejas", True, False), ("no", False, False)])
+def test_el_canto_y_las_quejas(robot, monkeypatch, canto, canta, queja):
+    p, casa, pt = _gallinero(robot, patio_gallo=canto)
+    pt.patio(casa)["gallos"] = 1
+    sonidos = []
+    monkeypatch.setattr(p, "son", lambda n, *a, **k: sonidos.append(n))
+    p.eventos.emitir("hora", hora=5)
+    assert "gallo" not in sonidos
+    p.eventos.emitir("hora", hora=6)
+    assert ("gallo" in sonidos) is canta
+    sonidos.clear()
+    p.j.x += 5000
+    p.eventos.emitir("hora", hora=6)
+    assert "gallo" not in sonidos
+    monkeypatch.setattr(PC, "_AZAR", _Azar())
+    pt._dia_gallinas(casa)
+    dicho = robot.dicho()
+    assert ("se queja del gallo" in dicho or "Ese gallo" in dicho) is queja
+
+
+def test_un_patio_de_la_1_8_10_sigue_valiendo(robot):
+    p, casa, pt = _casa(robot)
+    viejo = {"bancales": [{"cultivo": None}], "gallinero": True, "gallinas": 4, "huevos": 3, "grano": 8, "flores": False}
+    p.j.patio_casa.de_dict({"patios_casas": {casa.id: viejo}, "patio_descanso": 0})
+    menus_juego.lugar(p, casa)
+    elegir(robot, "El patio:")
+    assert pt.aves(casa) == 4 and pt.caben(casa) == 6 and pt.dias_de_grano(casa) == 2
+    _dias(p, 1)
+    assert pt.patio(casa)["huevos"] == 7 and pt.patio(casa)["grano"] == 4
+    al_juego(robot)

@@ -2,7 +2,7 @@
 social (adicciones_pareja.py, en j.adicciones), lo que habéis hecho al margen de la ley (pareja_complice.py, en
 j.complices) y los padrinos y madrinas de tus ceremonias (padrinos.py, en j.padrinos). Y lo de tu pareja que cambia día a día: los
 altibajos y si te es infiel (pareja_altibajos.py), si está en tu banda y cómo vive tu oficio (pareja_banda.py), en
-j.pareja_viva.
+j.pareja_viva. Y lo que habéis vivido juntos cada día, con los recuerdos y las charlas (pareja_dia.py), en j.pareja_dia.
 
 Las claves van sueltas dentro de «jugador», como las de los demás estados: una partida de antes las lee como una partida
 nueva, sin nada de esto."""
@@ -31,3 +31,11 @@ class EstadoParejaViva(Estado):
               ("banda", "pav_banda", {}),               # tu pareja en tu banda: {pid: id de su ficha en la banda}
               ("banda_herida", "pav_banda_herida", {}),  # la última herida suya en la banda que ya ha pesado: {pid: día}
               ("oficio", "pav_oficio", {}))             # lo que te ha pedido por tu oficio arriesgado: {"exige": día}
+
+
+class EstadoParejaDia(Estado):
+    CAMPOS = (("dias", "pdd_dias", {}),                 # lo vivido hoy y ayer: {día: {"pid", "min", "casa", "hechos": {hecho: {"n", "dato"}}}}
+              ("recuerdos", "pdd_recuerdos", []),       # lo que da para recordar: [{"pid", "hecho", "dato", "dia"}]
+              ("dichas", "pdd_dichas", {}),             # lo último que te ha dicho, para no repetir: {pid: ["entrada:frase"]}
+              ("pide", "pdd_pide", {}),                 # te pidió un día tranquilo: {"pid", "dia"}
+              ("charla", "pdd_charla", {}))             # los temas de los que habéis hablado hoy: {"dia", "temas"}

@@ -2,7 +2,7 @@
 data/datos/aliento_motos.json; juego/aliento.py, juego/motos.py y juego/pasajeros.py): sus números y sus frases. Añade
 además a la ficha de los vehículos las marcas «de dos ruedas» y «de campo»."""
 from juego.i18n import tr
-from juego import aliento, motos, pasajeros, vehiculos_electricos
+from juego import aliento, asientos, motos, pasajeros, vehiculos_electricos
 
 
 def c(k, e, t="texto", ayuda="", **kw):
@@ -16,6 +16,7 @@ _G_OPC = tr("Según la opción")
 _G_RES = tr("La respiración")
 _G_CAI = tr("La caída")
 _G_CAS = tr("El casco")
+_G_CHO = tr("Los choques con otros vehículos")
 _G_PUE = tr("Las puertas")
 
 # clave: (etiqueta, grupo, ayuda, mínimo, máximo)
@@ -57,17 +58,32 @@ _NUM_CAIDA = {
     "realista_lesion": (tr("Lesiones con las caídas realistas"), _G_OPC, tr("Multiplica la probabilidad de lesionarte."), 0.1, 10),
     "casco_pct": (tr("Daño que quita el casco, por ciento"), _G_CAS, "", 0, 100),
     "casco_lesion_pct": (tr("Lesiones que evita el casco, por ciento"), _G_CAS, "", 0, 100),
+    "peso_min": (tr("Lo menos que se lleva del golpe el vehículo que pesa más"), _G_CHO,
+                 tr("Al chocar, el golpe se reparte según la masa de cada clase: 1 si pesan igual. Un camión contra un coche se lleva esto."), 0, 1),
+    "peso_max": (tr("Lo más que se lleva del golpe el vehículo que pesa menos"), _G_CHO, tr("Un coche contra un camión se lleva esto; 1 es como si pesaran igual."), 1, 5),
+    "otros_vel": (tr("Velocidad desde la que tiras a quien va en moto o en bici"), _G_CHO, tr("En metros por segundo, al darle con tu vehículo."), 0.5, 100),
+    "otros_dano_base": (tr("Daño a quien tiras de la moto"), _G_CHO, tr("Lo que le quita siempre; es un atropello."), 0, 200),
+    "otros_dano_ms": (tr("Daño de más a quien tiras, por cada metro por segundo"), _G_CHO, "", 0, 50),
+    "denuncia_pct": (tr("Probabilidad de que te denuncie quien tiras, por ciento"), _G_CHO, tr("Si sobrevive: la denuncia llega a la policía al rato, aunque nadie lo haya visto."), 0, 100),
+    "suave_dano": (tr("Daño a ti y a tu vehículo con los choques suaves"), _G_OPC, tr("Opciones, Choques entre vehículos: suave. 1 es el normal."), 0, 1),
+    "tranvia_dano": (tr("Cuántas veces el golpe se lleva tu vehículo contra el tranvía"), _G_CHO, tr("Solo con los choques realistas; con los demás, como mucho 16 de daño."), 0, 20),
+    "tren_dano": (tr("Vida que quita el tren por cada vez que pesa más que tu vehículo"), _G_CHO,
+                  tr("Solo con los choques realistas. En partes de su vida: con 0,075, a un camión, que pesa diez veces menos, le quita tres cuartos."), 0, 1),
+    "tren_dano_max": (tr("Lo más que quita el tren, en vidas de tu vehículo"), _G_CHO, tr("Más de 1 lo destroza aunque lleve blindaje."), 0, 5),
+    "tren_cuerpo": (tr("Daño que te hace el tren dentro de tu vehículo"), _G_CHO, tr("Lo más; en un camión, algo menos. En moto o en bici te arrolla como a pie."), 0, 200),
 }
 _FRASES_CAIDA = {
     "frases_caida": (tr("Te caes"), "{vehiculo} o {Vehiculo}"), "frases_casco": (tr("Con casco"), ""), "frases_sin_casco": (tr("Sin casco"), ""),
     "frases_tumbada": (tr("El vehículo queda en el suelo"), "{vehiculo} o {Vehiculo}"), "frases_levantar": (tr("Lo levantas"), "{vehiculo}"),
     "frases_ponerse_casco": (tr("Te pones el casco"), ""), "frases_aviso_casco": (tr("Vas sin casco"), ""),
+    "frases_tiras": (tr("Tiras a alguien de la moto"), "{vehiculo}, {quien} y {o}"), "frases_chatarra": (tr("La bici queda en chatarra"), "{vehiculo}"),
 }
 _LISTAS_CAIDA = {
     "clases": (tr("Clases de masa que te tiran al suelo"), tr("Las de Clases de masa de los vehículos: moto y bici.")),
     "excluidos": (tr("Vehículos que no te tiran"), tr("Identificadores de vehículos, uno por línea: el buggy tiene jaula.")),
     "modelos_nuevos": (tr("Motos que solo salen por la calle con su opción"), tr("Identificadores, uno por línea: Opciones, Las motos nuevas también por la calle.")),
     "objeto_casco": (tr("Objeto que hace de casco"), tr("El identificador del objeto: casco_moto.")),
+    "sin_fuego": (tr("Clases de masa que no arden al destrozarse"), tr("Quedan hechas chatarra en vez de arder y explotar: la bici.")),
 }
 _NUM_PUERTAS = {
     "retraso_primero": (tr("Segundos hasta la primera puerta"), _G_PUE, tr("Después de la tuya."), 0, 10),
@@ -76,7 +92,22 @@ _NUM_PUERTAS = {
     "maximo_dos_ruedas": (tr("Pasajeros como mucho en una moto"), _G_PUE, "", 1, 5),
     "pasajeros_autobus": (tr("Viajeros que bajan o suben en cada parada del autobús"), _G_PUE, "", 1, 20),
 }
-_ENTEROS = ("maximo", "maximo_dos_ruedas", "pasajeros_autobus")
+_G_ASI = tr("Los asientos en línea")
+_PLAZAS = tr("Contando la de quien conduce. Solo para los vehículos que no dicen sus plazas en su ficha.")
+_NUM_ASIENTOS = {
+    "plazas_coche": (tr("Plazas de un coche"), _G_ASI, _PLAZAS, 1, 60), "plazas_moto": (tr("Plazas de una moto"), _G_ASI, _PLAZAS, 1, 5),
+    "plazas_camion": (tr("Plazas de un camión"), _G_ASI, _PLAZAS, 1, 60), "plazas_barco": (tr("Plazas de un barco"), _G_ASI, _PLAZAS, 1, 60),
+    "plazas_aereo": (tr("Plazas de un helicóptero o una avioneta"), _G_ASI, _PLAZAS, 1, 60),
+    "metros_subir": (tr("Metros desde los que la F te sube al vehículo de otra persona"), _G_ASI, tr("El servidor no deja desde más de catorce."), 2, 14),
+    "motor_delante": (tr("Volumen del motor en los asientos de delante, por ciento"), _G_ASI, tr("100 es como se oye desde la calle, al lado."), 0, 150),
+    "motor_detras": (tr("Volumen del motor en los asientos de detrás, por ciento"), _G_ASI, tr("100 es como se oye desde la calle, al lado."), 0, 150),
+}
+_FRASES_ASIENTOS = {
+    "frases_cambio": (tr("Te cambias de sitio"), "{asiento}"), "frases_cambia_otro": (tr("Otro jugador se cambia de sitio"), "{nombre} y {asiento}"),
+    "frases_sube_otro": (tr("Otro jugador sube donde vas tú"), "{nombre} y {asiento}"), "frases_baja_otro": (tr("Otro jugador se baja de donde vas tú"), "{nombre}"),
+    "frases_sin_conductor": (tr("Quien conducía deja el volante"), "{nombre} y {asiento}"), "frases_nuevo_conductor": (tr("Conduce otra persona"), "{nombre}"),
+}
+_ENTEROS = ("plazas_coche", "plazas_moto", "plazas_camion", "plazas_barco", "plazas_aereo", "maximo", "maximo_dos_ruedas", "pasajeros_autobus")
 _G_ELE = tr("Los eléctricos")
 _NUM_ELECTRICOS = {
     "precio_kwh": (tr("Precio del kilovatio hora en los puntos de carga"), _G_ELE, tr("En euros. Una gasolinera puede poner el suyo, con precio_kwh en el mapa."), 0, 100),
@@ -123,6 +154,9 @@ ESQUEMAS = {
     "ajuste_puertas_pasajeros": {"titulo": tr("Las puertas de los pasajeros: números"),
                                  "resumen": lambda d: tr('Una puerta cada {a} segundos').format(a=d.get("retraso_entre", 0.55)),
                                  "campos": _campos(pasajeros.AJ, _NUM_PUERTAS)},
+    "ajuste_asientos_linea": {"titulo": tr("Los asientos al jugar en línea: números y frases"),
+                              "resumen": lambda d: tr('Un coche, {a} plazas').format(a=d.get("plazas_coche", 5)),
+                              "campos": _campos(asientos.AJ, _NUM_ASIENTOS, _FRASES_ASIENTOS)},
     "ajuste_vehiculos_electricos": {"titulo": tr("Los eléctricos y la puerta del autobús: números, frases y sonidos"),
                                     "resumen": lambda d: tr('El kilovatio hora a {a}').format(a=d.get("precio_kwh", 0.45)),
                                     "campos": _campos(vehiculos_electricos.AJ, _NUM_ELECTRICOS, _FRASES_ELECTRICOS, _LISTAS_ELECTRICOS)},
@@ -130,9 +164,12 @@ ESQUEMAS = {
 SECCIONES = [("aliento", tr("Cansarse al correr: números y frases"), "ajuste_aliento"),
              ("caidas_moto", tr("Caerse de la moto y el casco: números y frases"), "ajuste_caidas_moto"),
              ("puertas_pasajeros", tr("Las puertas de los pasajeros: números"), "ajuste_puertas_pasajeros"),
+             ("asientos_linea", tr("Los asientos al jugar en línea: números y frases"), "ajuste_asientos_linea"),
              ("vehiculos_electricos", tr("Los eléctricos y la puerta del autobús: números, frases y sonidos"), "ajuste_vehiculos_electricos")]
 
 _CAMPOS_VEHICULO = [
+    c("plazas", tr("Plazas, contando la de quien conduce"), "entero", tr("Cuántos asientos tiene al jugar en línea: otras personas eligen en cuál suben. Vacío, las de su clase: cinco un coche, dos una moto."), minimo=1, maximo=60),
+    c("plazas_delante", tr("Cuántas de esas plazas van delante"), "entero", tr("Una, dos o tres. Vacío, dos, y las demás en filas de tres por detrás. En una moto, déjalo vacío: los demás van detrás de quien conduce."), minimo=1, maximo=3),
     c("dos_ruedas", tr("Es de dos ruedas, como una moto"), "si_no", tr("Sin puerta ni cinturón; si te caes al chocar, sales despedido. Las motos con motor de moto, custom, eléctrico o de bici ya lo son.")),
     c("campo", tr("Va igual por tierra, hierba y arena"), "si_no", tr("Como la trail o un todoterreno: fuera del asfalto no se frena.")),
     c("electrico", tr("Es eléctrico: lleva batería en vez de depósito"), "si_no", tr("Con el combustible activado, se carga en los puntos de carga de las gasolineras, "

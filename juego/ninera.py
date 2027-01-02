@@ -120,12 +120,15 @@ class Ninera(Subsistema):
         p = self.p
         dia = p.dia if dia is None else dia
         c = h.get("cuida") or {}
-        if c.get("dia") == dia and c.get("tipo") in ("ninera", "guarderia"):
+        if c.get("dia") == dia and c.get("tipo") in ("ninera", "guarderia", "abuelos"):
             return c["tipo"]
+        fija = self.p.sis.ninera_fija.cubre(h, dia)              # quien viene cada día (ninera_fija.py)
+        if fija == "entera":
+            return "fija"
         if not self.pareja_trabaja(h, dia):
             return "pareja"
         hechos = sum(1 for k, v in (h.get("hoy") or {}).items() if v == dia and k not in _NO_CUENTAN)
-        if AJ("momentos_cubren") and hechos >= AJ.entero("momentos_cubren"):
+        if AJ("momentos_cubren") and hechos >= AJ.entero("momentos_cubren") - (1 if fija else 0):      # con media jornada, basta con un rato
             return "tu"
         return ""
 
@@ -183,7 +186,7 @@ class Ninera(Subsistema):
             return
         quien = self.cuida_hoy(h, dia)
         if quien:
-            if int(h.get("racha_solo") or 0) > 0 and quien in ("ninera", "guarderia"):
+            if int(h.get("racha_solo") or 0) > 0 and quien in ("ninera", "guarderia", "abuelos", "fija"):
                 p.decir(_h("frases_racha_corta", h))
             h["racha_solo"] = 0
             return
@@ -272,7 +275,7 @@ class Ninera(Subsistema):
         n = h.get("nombre") or tr("el bebé")
         if self.lectivo():
             quien = self.cuida_hoy(h)
-            txt = {"ninera": tr("hoy está con la niñera"), "guarderia": tr("hoy está en la guardería"), "pareja": tr("hoy se queda con tu pareja"),
+            txt = {"ninera": tr("hoy está con la niñera"), "guarderia": tr("hoy está en la guardería"), "pareja": tr("hoy se queda con tu pareja"), "abuelos": tr("hoy está con los abuelos"), "fija": tr("hoy está con su niñera de siempre"),
                    "tu": tr("hoy estás pendiente de {n}").format(n=n)}.get(quien, tr("hoy no tiene a nadie de día") if self.necesita(h) else "")
             if txt:
                 out.append(Opcion(tr("Quién cuida de {n}: {txt}").format(n=n, txt=txt),

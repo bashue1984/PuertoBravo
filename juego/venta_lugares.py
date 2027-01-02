@@ -86,6 +86,15 @@ def es_tuyo(p, l):
     return p.imp_tuyo(l)
 
 
+def lo_tuyo(p, l):
+    """¿Es tuyo, o de los tuyos? Lo de es_tuyo, la casa donde vives con tu pareja y la casa que le diste a un hijo. Ni el
+    objetivo de un encargo ni su escondite pueden estar ahí."""
+    if es_tuyo(p, l):
+        return True
+    from .mudanza import es_hogar                                # mudanza importa este módulo
+    return es_hogar(p, l) or p.sis.casa_hijos.ficha(l) is not None
+
+
 def se_compra(l, reglas=None):
     """Si es de los tipos de lugar que se compran."""
     return _tipo(l) in (REGLAS if reglas is None else reglas)

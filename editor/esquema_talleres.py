@@ -188,6 +188,9 @@ ESQUEMAS = {
           sub="nivel_tuneo", grupo=_G_REPARAR)]},
     "nivel_tuneo": {"titulo": tr("Un nivel de una mejora de tuneo"), "resumen": lambda d: str(d.get("pieza") or "?"), "campos": [
         c("pieza", tr("Pieza nueva"), "ref", ref="pieza_taller"), c("herramienta", tr("Herramienta buena"), "ref", tr("Sin valor, la del trabajo."), ref="herramienta_taller"),
+        c("trabajo", tr("Cómo se llama el trabajo de este nivel"), ayuda=tr("Cuando lo pide un cliente. Sin valor, el del trabajo.")),
+        c("sintomas", tr("Lo que dice el cliente que lo pide"), "textos", tr("Sin valor, lo del trabajo.")),
+        c("precio", tr("Precio para el cliente"), "entero", tr("Con cero, el del trabajo y un tanto más por nivel."), minimo=0, maximo=1000000, defecto=0),
         c("desmontar", tr("Pasos para desmontar, en orden"), "lista", tr("Sin pasos, los del trabajo."), sub="paso_taller"),
         c("montar", tr("Pasos para montar, en orden"), "lista", tr("Sin pasos, los del trabajo."), sub="paso_taller")]},
     "paso_taller": {"titulo": tr("Paso de una reparación"), "resumen": lambda d: str(d.get("texto", "?")), "campos": [

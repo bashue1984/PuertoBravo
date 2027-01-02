@@ -31,7 +31,7 @@ def jug(banco, c):
 
 def saldo_tras(banco, c, di, **mas):
     c.estado(di=di, **mas)
-    time.sleep(0.25)
+    c.al_dia()
     return banco.hacer(lambda: jug(banco, c).saldo)
 
 

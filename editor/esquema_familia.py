@@ -105,7 +105,7 @@ _FRASES = {
     "frases_colegio_falta_pareja": (tr("Tu pareja le lleva al colegio"), _H + ", {pareja}"), "frases_colegio_falta": (tr("No va al colegio"), _H),
     "frases_recoger_falta_pareja": (tr("Tu pareja le recoge"), _H + ", {pareja}"), "frases_recoger_falta": (tr("Nadie le recoge"), _H),
     "frases_recordar_colegio": (tr("Hora del colegio"), _H + ", {hora}"), "frases_recordar_recoger": (tr("Hora de recogerle"), _H + ", {hora}"),
-    "frases_cumple": (tr("Su cumpleaños"), _H + ", {anios}"), "frases_cumple_olvido": (tr("Se te pasó su cumpleaños"), _H),
+    "frases_cumple": (tr("Su cumpleaños"), _H + ", {anios}"), "frases_mudanza_hijos": (tr("Os mudáis a otra casa tuya"), _H + ", {casa}"), "frases_cumple_olvido": (tr("Se te pasó su cumpleaños"), _H),
     "frases_etapa_nino": (tr("Deja de ser un bebé"), _H), "frases_etapa_adolescente": (tr("Llega a la adolescencia"), _H),
     "frases_etapa_adulto": (tr("Se hace adulto"), _H),
     "frases_gasto": (tr("Los gastos de la semana"), "{euros}"), "frases_pension": (tr("La pensión de alimentos"), "{euros}"),
@@ -176,6 +176,7 @@ ESQUEMAS = {
                             c("opciones", tr("Lo que se elige antes"), "textos", tr("Uno por línea: a qué jugáis, qué cuento o qué regalo. Va en {opcion}. Vacío, no se elige nada.")),
                             c("frases", tr("Cómo empieza"), "textos", tr("Una por línea; se dice una al azar. Huecos: ") + _H.replace("{y}", tr("y")) + tr(" y {opcion}.")),
                             c("finales", tr("Cómo acaba"), "textos", tr("Una por línea; se dice una al azar. Huecos: ") + _H.replace("{y}", tr("y")) + tr(" y {opcion}.")),
+                            c("extra", tr("De los que se pueden quitar"), "si_no", tr("Con la opción «Cosas que hacer con tus hijos» en solo las de cada día, no sale en el menú.")),
                         ]},
 }
 SECCIONES = [("familia", tr("Los hijos: números, frases y nombres"), "ajuste_familia"),

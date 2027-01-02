@@ -17,6 +17,9 @@ Puerto Bravo; el nombre y el sitio están en los datos, y un mod puede ponerle o
 - El fondo común para la policía: pones dinero y, mientras dura, la primera patrulla tarda más en salir, la policía
   registra menos tus sedes y tus propuestas salen mejor. Pero cada día puede salir a la luz: te buscan, te multan y
   pierdes prestigio.
+- Si te quedas sin banda (la disuelves, pierdes los barrios o os quedáis en grupo) se te pregunta si sales también de la
+  asociación. Si no, conservas tu silla: sigues pagando la cuota y puedes ir a escuchar, pero sin banda no propones nada,
+  y el reparto de zonas se acaba. La banda que fundes después ya está inscrita.
 - Los estilos de juego (estilos.py) lo cambian con sus efectos: asociacion_cuota (lo que pagas), asociacion_acuerdos (los
   puntos de tus propuestas) y asociacion_escandalo (lo fácil que sale a la luz el fondo).
 
@@ -28,7 +31,7 @@ registros) y coaliciones (la no agresión). Solo sin conexión.
 """
 import random
 
-from . import gente as G, hacienda_local as HL
+from . import gente as G, hacienda_local as HL, grupo_datos
 from .ajustes import Ajustes
 from .formato import euros
 from .i18n import tr
@@ -57,6 +60,9 @@ AJ = Ajustes("asociacion_bandas", {
     "frases_impago": [tr("{asociacion} te reclama la cuota, {euros}, y no hay con qué pagarla. Si no la pagas antes del {dia}, te echan.")],
     "frases_expulsion": [tr("{asociacion} te ha echado por no pagar. Las demás bandas te respetan menos, y no te dejarán volver hasta el {dia}.")],
     "frases_baja": [tr("Te das de baja de {asociacion}. Te despiden sin una palabra; los acuerdos que tenías se acaban.")],
+    "frases_sin_banda": [tr("Te has quedado sin banda, pero tu silla en {asociacion} sigue a tu nombre y la cuota también. ¿Sales de ella? Contesta en el móvil, en Notificaciones."),],
+    "frases_silla": [tr("Conservas tu silla en {asociacion}. Sigues pagando la cuota, puedes ir a los congresos a escuchar, y si fundas otra banda ya estará inscrita.")],
+    "frases_silla_ocupada": [tr("En {asociacion} te esperaban: {banda} ocupa la silla que guardabas, sin pagar otra inscripción.")],
     "frases_congreso_hoy": [tr("Hoy a las {hora} hay congreso de {asociacion} en {lugar}.")],
     "frases_congreso": [tr("Empieza el congreso. Los jefes de cada banda se sientan alrededor de la mesa y alguien cierra la puerta con llave. "
                            "Se lee el acta del último y se abre el turno de propuestas."),
@@ -100,7 +106,9 @@ class Asociacion(Subsistema):
         eventos.escuchar("dia_nuevo", self._al_dia)
         eventos.escuchar("sube_busqueda", self._al_subir_busqueda)
         eventos.escuchar("pierde_busqueda", self._al_perder_busqueda)
+        eventos.escuchar("tiempo", self._al_tiempo)
         self._ayudado = False                                    # en esta persecución ya ha ayudado el fondo
+        self._t = 0.0
 
     # ------------------------------------------------------------------ lo que preguntan los demás
     @property
@@ -215,6 +223,7 @@ class Asociacion(Subsistema):
             p.app.son("error")
             return tr("La inscripción y la primera cuota son {euros}, entre la caja de la banda, el bolsillo y el banco, y no llega.").format(euros=euros(total))
         st.miembro, st.desde, st.pagado, st.avisado, st.faltas, st.acuerdos = True, p.dia, p.dia + self.dias_de() - 1, -1, 0, []
+        st.sin_banda = ""
         if AJ("fama_inscripcion"):
             p.cambiar_reputacion(AJ("fama_inscripcion"))
         for b in self._bandas():
@@ -226,8 +235,74 @@ class Asociacion(Subsistema):
     def baja(self):
         st = self.st
         st.miembro, st.acuerdos, st.fondo = False, [], -1
+        self._contestada(tr("has salido de la asociación"))
+        st.sin_banda = ""
         self.p.son("sede_puerta", cat="interfaz")
         return AJ.frase("frases_baja", rng=_AZAR, asociacion=nombre())
+
+    # ------------------------------------------------------------------ sin banda
+    def _sin_banda(self):
+        """¿Ya no tienes banda? Un grupo sin barrios no cuenta. En la cárcel, con los tuyos esperándote, sí la tienes."""
+        return not self.j.territorios and (not self.j.banda or grupo_datos.es_grupo(self.j))
+
+    def _contestada(self, como):
+        movil = getattr(getattr(self.p, "sis", None), "movil", None)
+        if self.st.sin_banda == "pregunta" and movil is not None:
+            movil.resuelta("asociacion", "silla", como)
+
+    def conservar(self):
+        """Te quedas la silla sin banda: el reparto de zonas se acaba, lo demás sigue. Devuelve la frase."""
+        st = self.st
+        self._contestada(tr("conservas la silla"))
+        st.sin_banda = "silla"
+        st.acuerdos = [a for a in st.acuerdos if a.get("tipo") != "reparto"]
+        return AJ.frase("frases_silla", rng=_AZAR, asociacion=nombre())
+
+    def _al_tiempo(self, minutos=0, dt=0.0):
+        """Te has quedado sin banda de la forma que sea (también en una partida de antes): se te pregunta una vez. Y cuando vuelves
+        a tenerla, ocupa la silla que guardabas."""
+        self._t -= dt
+        if self._t > 0:
+            return
+        self._t = 2.0
+        if not self.miembro():
+            return
+        p, st = self.p, self.st
+        if self._sin_banda():
+            if not st.sin_banda and p.app.pila and p.app.pila[-1] is p:
+                texto = AJ.frase("frases_sin_banda", rng=_AZAR, asociacion=nombre())
+                st.sin_banda = "pregunta"
+                st.acuerdos = [a for a in st.acuerdos if a.get("tipo") != "reparto"]
+                p.sis.movil.peticion(texto, "asociacion", "silla")
+                p.son("notificacion", cat="interfaz", vol=0.7)
+                p.decir(texto)
+        elif st.sin_banda:
+            antes = st.sin_banda
+            self._contestada(tr("vuelves a tener banda"))
+            st.sin_banda = ""
+            if antes == "silla":
+                p.decir(AJ.frase("frases_silla_ocupada", rng=_AZAR, asociacion=nombre(), banda=self.j.banda_nombre or tr("tu banda")))
+
+    def abrir_peticion(self, ref, al_resolver=None):
+        """Desde Notificaciones, en el móvil: salir de la asociación o quedarse la silla."""
+        self.preguntar(lambda salir: (self.p.app.decir(self.baja() if salir else self.conservar(), True), al_resolver and al_resolver()))
+
+    def preguntar(self, hacer, volver=None):
+        """«¿Sales también de la asociación?». hacer(salir) recibe lo elegido; con `volver`, su texto es la opción de dejarlo todo como está."""
+        app = self.p.app
+
+        def elegir(salir):
+            return lambda: (app.cerrar(m), hacer(salir))
+        ops = [Opcion(tr("No: conservo mi silla y sigo pagando la cuota, {euros}").format(euros=euros(self.cuota())), elegir(False), callado=True,
+                      ayuda=tr("Sigues en la asociación por tu cuenta. Puedes ir a los congresos a escuchar, pero sin banda no propones nada. Las treguas siguen; el "
+                               "reparto de zonas se acaba. Si fundas otra banda, ya está inscrita y no pagas la inscripción otra vez.")),
+               Opcion(tr("Sí, salgo también de la asociación"), elegir(True), callado=True,
+                      ayuda=tr("Dejas de pagar la cuota y se acaban tus acuerdos y lo del fondo. La cuota que ya pagaste no se devuelve, y para volver se paga la inscripción de nuevo."))]
+        if volver:
+            ops.append(Opcion(volver, lambda: app.cerrar(m), ayuda=tr("No cambia nada.")))
+        m = Menu(app, tr("Estás en {asociacion}. ¿Sales también de ella?").format(asociacion=nombre()), ops)
+        app.abrir(m)
+        return m
 
     def _expulsar(self):
         p, st = self.p, self.st
@@ -400,7 +475,8 @@ class Asociacion(Subsistema):
         p, st = self.p, self.st
         if not st.miembro:
             return tr("{asociacion}: tu banda no está inscrita.").format(asociacion=nombre())
-        partes = [tr("{asociacion}: inscrita, con cuota {modalidad} de {euros}, pagada hasta el {dia}.").format(
+        partes = [(tr("{asociacion}: tienes tu silla, pero no tienes banda. Cuota {modalidad} de {euros}, pagada hasta el {dia}.") if self._sin_banda() else
+                   tr("{asociacion}: inscrita, con cuota {modalidad} de {euros}, pagada hasta el {dia}.")).format(
             asociacion=nombre(), modalidad=tr("anual") if st.modalidad == "anual" else tr("mensual"), euros=euros(self.cuota()), dia=p.fecha_txt(int(st.pagado)))]
         vigentes = [a for a in st.acuerdos if int(a.get("hasta", -1)) >= p.dia]
         if vigentes:
@@ -509,14 +585,17 @@ class Asociacion(Subsistema):
             st.congreso, st.faltas = p.dia, 0
             hecho(AJ.frase("frases_escuchar", rng=_AZAR))
         ops = []
-        for tipo in ("no_agresion", "reparto"):
+        sin = self._sin_banda()
+        if sin:
+            ops.append(Opcion(tr("Sin banda no puedes proponer nada"), ayuda=tr("Las propuestas son de las bandas. Con tu silla puedes escuchar, y cuenta como que has ido.")))
+        for tipo in () if sin else ("no_agresion", "reparto"):
             ops.append(Opcion(tr("Proponer {acuerdo}. Posibilidades: {pct} por ciento").format(acuerdo=self.nombre_acuerdo(tipo), pct=int(self.posibilidades(tipo))),
                               proponer(tipo), callado=True,
                               ayuda=(tr("Durante unos días ninguna banda se alía contra ti ni asalta tus sedes, y la reconquista se calma. A cambio, tú no puedes "
                                         "quitarle un barrio a nadie: si lo haces, rompes el acuerdo.") if tipo == "no_agresion" else
                                      tr("Durante unos días cada banda se queda en lo suyo y tus barrios pagan más por la protección. A cambio, tú no puedes "
                                         "quitarle un barrio a nadie: si lo haces, rompes el acuerdo."))))
-        for b in self._bandas():
+        for b in () if sin else self._bandas():
             if self._vigente("tregua", b) is None:
                 ops.append(Opcion(tr("Proponer una tregua con {banda}. Posibilidades: {pct} por ciento").format(banda=b, pct=int(self.posibilidades("tregua", b))),
                                   proponer("tregua", b), callado=True,

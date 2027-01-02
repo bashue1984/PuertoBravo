@@ -1,5 +1,5 @@
 """Lo que se guarda del calzado que se gasta (ropa_usada.py) y de lo sucia que está cada casa tuya (casa_limpia.py), y de los
-patios (patio_casa.py)."""
+patios (patio_casa.py) y los establos (establo_casa.py)."""
 from .subsistemas import Estado
 
 
@@ -15,6 +15,11 @@ class EstadoTiendasCasa(Estado):
 
 class EstadoPatioCasa(Estado):
     CAMPOS = (
-        ("casas", "patios_casas", {}),            # {id de la casa: {"bancales", "gallinero", "gallinas", "huevos", "grano", "flores"}}
+        ("casas", "patios_casas", {}),            # {id de la casa: {"bancales", "gallinero", "gallinas", "huevos", "grano", "flores",
+                                                  # "ampliado", "gallos", "clueca" y "pollitos": [días que le faltan a cada uno]}}
         ("descanso", "patio_descanso", 0),        # el último día que te subió el ánimo sentarte en uno
     )
+
+
+class EstadoEstabloCasa(Estado):
+    CAMPOS = (("casas", "establos_casas", {}),)   # {id de la casa: {"vacas", "leche", "comida", "cuidado", "costo"}}; los caballos, en j.deportes

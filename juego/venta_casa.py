@@ -182,6 +182,8 @@ def mudarse(p, l, otra):
         p.mudar_convivencia(otra)
         if pers is not None:
             partes.append(AJ.frase("frases_mudanza_pareja", n=pers["nombre"], otra=p.nombre_lugar(otra)))
+    if otra is not None and p.fam().get("casa") == l.id:
+        p.fam()["casa"] = otra.id                                # y tus hijos, a esa misma
     partes += p.sis.mascotas.al_dejar_casa(l, otra)            # tu gato, tu perro y los que la guardan se van a la otra (mascotas_hogar.py)
     return partes
 

@@ -27,7 +27,7 @@ from . import trucos_trabajos
 from . import guerras_persistentes
 from . import epocas, recogida_automatica, recogida_nucleo, recoleccion_cuerpos
 from . import espiritu_estado as espiritu
-from . import piloto_vehiculos, vehiculo_ajustado, venta_lugares
+from . import piloto_vehiculos, ruta_mar, vehiculo_ajustado, venta_lugares
 
 
 # ====================================================================== noticias
@@ -247,29 +247,46 @@ def _aliados(p, dt):
 
 
 # ====================================================================== pilotos del GPS para barcos y aviones
+DIAGONAL = math.sqrt(2.0)
+TIRON = 1.2                          # cuánto más pesa lo que falta que lo andado al buscar una ruta por el agua: más, menos puntos que mirar
+
+
 def _ruta_agua(mundo, desde, hasta, paso=6.0, tope=4000, margen=0.0):
     """Una ruta por el agua (o por donde se pueda pasar en el mar) de desde a hasta, por una rejilla. [] si no hay. Con
-    margen, cada punto deja esos metros de agua a su alrededor (el piloto, para no rozar la costa)."""
+    margen, cada punto deja esos metros de agua a su alrededor (el piloto, para no rozar la costa).
+
+    Es una búsqueda A* que tira hacia el destino (TIRON): en mar abierto mira poco más que los puntos por los que pasa, y
+    llega de una punta a otra del mapa sin gastar el tope. La ruta puede salir algo más larga que la mejor; el piloto la
+    endereza después (piloto_vehiculos._alisar)."""
     import heapq
+    if mundo.tipo == "mar":                                      # en el mar, sin rejilla: no da tirones y llega a cualquier distancia (ruta_mar.py)
+        return ruta_mar.buscar(mundo, desde, hasta, margen)
 
     def agua(x, y):
-        if mundo.tipo == "mar":
-            return mundo.transitable(x, y)
         return mundo.superficie(x, y) == "agua"
+    libres = {}
 
-    def libre(x, y):
-        return agua(x, y) and (not margen or all(agua(x + a, y + b) for a, b in ((margen, 0), (-margen, 0), (0, margen), (0, -margen))))
-    sx, sy = desde
+    def libre(c):
+        if c not in libres:
+            x, y = c[0] * paso, c[1] * paso
+            libres[c] = agua(x, y) and (not margen or all(agua(x + a, y + b) for a, b in ((margen, 0), (-margen, 0), (0, margen), (0, -margen))))
+        return libres[c]
     gx, gy = hasta
-    ini = (round(sx / paso), round(sy / paso))
+    ini = (round(desde[0] / paso), round(desde[1] / paso))
     fin = (round(gx / paso), round(gy / paso))
+
+    def falta(c):                                                # lo que queda por la rejilla, también en diagonal
+        dx, dy = abs(c[0] - fin[0]), abs(c[1] - fin[1])
+        return max(dx, dy) + (DIAGONAL - 1.0) * min(dx, dy)
     abiertos = [(0.0, ini)]
     de = {ini: None}
     coste = {ini: 0.0}
-    n = 0
-    while abiertos and n < tope:
-        n += 1
+    vistos = set()
+    while abiertos and len(vistos) < tope:
         _, c = heapq.heappop(abiertos)
+        if c in vistos:
+            continue
+        vistos.add(c)
         if abs(c[0] - fin[0]) <= 1 and abs(c[1] - fin[1]) <= 1:
             camino = [(gx, gy)]
             while c is not None and c != ini:
@@ -278,11 +295,12 @@ def _ruta_agua(mundo, desde, hasta, paso=6.0, tope=4000, margen=0.0):
             return list(reversed(camino))
         for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
             s = (c[0] + dx, c[1] + dy)
-            if s in coste or not libre(s[0] * paso, s[1] * paso):
+            n = coste[c] + (DIAGONAL if dx and dy else 1.0)
+            if n >= coste.get(s, math.inf) or not libre(s):
                 continue
-            coste[s] = coste[c] + math.hypot(dx, dy)
+            coste[s] = n
             de[s] = c
-            heapq.heappush(abiertos, (coste[s] + math.hypot(s[0] - fin[0], s[1] - fin[1]), s))
+            heapq.heappush(abiertos, (n + TIRON * falta(s), s))
     return []
 
 
@@ -322,13 +340,17 @@ def pilotar(p, v, dt, teclas):
 
 
 # ====================================================================== las armas de los trucos
+def _arma_habilitada(p, tipo):
+    truco = {"mina": "minas", "lanzallamas": "armas_incendio", "extintor": "armas_incendio"}.get(tipo)
+    return p.truco(truco) or (tipo == "extintor" and p.sis.fuego_vecino.activo())
+
+
 def usar_arma(p, a):
     j = p.j
     tipo = a.get("truco")
     if tipo in ("mina", "lanzallamas") and pacifismo.avisar(p):
         return True
-    truco = {"mina": "minas", "lanzallamas": "armas_incendio", "extintor": "armas_incendio"}.get(tipo)
-    if not p.truco(truco):
+    if not _arma_habilitada(p, tipo):
         p.app.son("error")
         p.decir(tr("{nombre} solo funciona con su truco puesto.").format(nombre=a["nombre"]), True)
         j.t_ataque = 0.5
@@ -401,23 +423,25 @@ def _extintor(p, a):
     return herramienta(p, a, extintor=True)
 
 
-def armeria(p, Opcion, comprar, factor, refrescar, caja=None, cotizar=None):
-    """Lo que se vende en la armería con los trucos de las minas y de las armas de fuego."""
+def armeria(p, Opcion, comprar, factor, refrescar, caja=None, cotizar=None, municion=False):
+    """Lo que se vende en la armería con los trucos de las minas y de las armas de fuego: las armas o, con `municion`, sus cargas.
+    El extintor, también con el fuego que se extiende."""
     from .combate import ayuda_arma, ficha_corta
     from .combate import unidad
     j = p.j
     ops = []
     for a in ARMAS:
         a = p.armas_d.get(a["id"], a)
-        truco = "minas" if a["truco"] == "mina" else "armas_incendio"
-        if not p.truco(truco):
+        if not _arma_habilitada(p, a["truco"]):
+            continue
+        if municion != (a["id"] in j.armas):
             continue
         if a["id"] not in j.armas:
             ops.append(Opcion(tr('{nombre}: {int} euros. {capitalize}').format(nombre=a['nombre'], int=int(a['precio'] * factor), capitalize=ficha_corta(a).capitalize()),
                               comprar(a), ayuda=ayuda_arma(a)))
         elif a["tipo"] == "defensa":
             def nuevo(a=a):
-                if p.pagar(int(a["precio"] * factor)):
+                if _arma_habilitada(p, a["truco"]) and p.pagar(int(a["precio"] * factor)):
                     j.armas[a["id"]]["cargador"] = int(a.get("cargador", 20))
                     p.son("recarga", cat="interfaz")
                     p.decir(tr("{nombre} nuevo, con su carga completa.").format(nombre=a["nombre"]), True)
@@ -429,7 +453,7 @@ def armeria(p, Opcion, comprar, factor, refrescar, caja=None, cotizar=None):
                 nombre=a['nombre'], balas=a['balas'], unidad=unidad(a, a['balas']), int=int(a['precio_balas'] * factor), reserva=j.armas[a['id']]['reserva']),
                 comprar(a), ayuda=ayuda_arma(a)))
         if caja:
-            ops[-1] = caja.arma(ops[-1], a, factor, cotizar, permiso=lambda clave=truco: p.truco(clave))
+            ops[-1] = caja.arma(ops[-1], a, factor, cotizar, permiso=lambda tipo=a["truco"]: _arma_habilitada(p, tipo))
     return ops
 
 
@@ -467,9 +491,11 @@ def prender(p, x, y, nombre, proteccion=None, *, responsable=True, autor=None):
 
 
 def explosion(p, x, y):
-    """Una explosión, con el truco de los incendios: prende fuego donde estalla."""
+    """Una explosión: con el truco de los incendios, prende fuego donde estalla; sin él, lo que diga la opción."""
     if p.truco("fuego_propagable"):
         prender(p, x, y, tr("el fuego de una explosión"))
+    else:
+        p.sis.fuego_vecino.explosion(x, y, responsable=True)      # con la opción «fuego_extiende», a veces (fuego_vecino.py)
 
 
 def _fuego(p, dt):

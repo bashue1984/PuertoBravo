@@ -138,6 +138,7 @@ def test_lo_venden_la_ferreteria_y_no_la_armeria(robot, partida):
     menus_juego._tienda(p, p.lugares["tienda_paco"])                     # una tienda que dice lo que vende, y no lo tiene
     assert not any(o.texto.startswith("Espray de defensa") for o in robot.app.pila[-1].opciones)
     robot.tecla(pygame.K_ESCAPE)
+    p.cfg["armas_categorias"] = False                      # todo seguido; por categorías, en test_armas_por_categorias.py
     menus_juego._armeria(p, p.lugares["armeria_centro"])
     assert not any("gas pimienta" in o.texto for o in robot.app.pila[-1].opciones)
 

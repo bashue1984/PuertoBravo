@@ -1,12 +1,12 @@
-"""Las pantallas de la grada del Estadio Municipal (grada.py): el partido visto desde la grada, con la vuvuzela (V) y el menú
-de la grada (G) para lanzar algo al campo o montar un altercado, y la vuvuzela en la puerta del estadio.
+"""Las pantallas de la grada del Estadio Municipal (grada.py): el partido visto desde la grada, con la vuvuzela (V), el tambor
+(T para empezar un ritmo y Espacio para cada golpe; tambor_grada.py) y el menú de la grada (G) para lanzar algo al campo o montar un altercado, y la vuvuzela en la puerta del estadio.
 
 La escena del partido es la de siempre (ciudad_viva.Escena), con dos teclas más; con el mando, el gatillo izquierdo y el
 botón superior derecho (mando.GRADA). Si seguridad te echa, la escena se acaba ahí, como si te fueras antes.
 """
 import pygame
 
-from . import ayuda as A, grada as G, mando
+from . import ayuda as A, grada as G, mando, tambor_grada as TG
 from .ciudad_viva import Escena
 from .ajustes import quien_es
 from .i18n import tr
@@ -27,18 +27,31 @@ class Grada(Escena):
         self.comp_molesto = False                # quien va contigo ya se ha cansado de la vuvuzela
         self.ultimo_momento = ("", "")           # (tipo, lado) de lo último que ha pasado en el campo
         self.expulsado = False
+        self.tambor = False                      # el tambor ha pasado por la puerta (tambor_grada.entrarlo)
+        self.tambor_bien = False                 # ya has clavado un ritmo en este partido
+        self.redoble = False                     # ya has redoblado en este gol
+        self.silencio = False                    # la grada está callada por una lesión (partido_parado.py)
+        self.mandado_callar = False
+        self.extra_horas = 0.0                   # lo que se alarga el partido por la lluvia
 
     def actualizar(self, dt):
-        antes = self.hechos
+        antes, momento = self.hechos, self.ultimo_momento
         super().actualizar(dt)
         if self.hechos > antes:
             G.pasa_momento(self)
+            if self.ultimo_momento is not momento:
+                self.redoble = False
 
     def tecla(self, ev):
         if not self.acabado and ev.key == pygame.K_v:
             return self.vuvuzela()
         if not self.acabado and ev.key == pygame.K_g:
             return self.menu_grada()
+        if not self.acabado and ev.key == pygame.K_t:
+            return self.ritmo()
+        if not self.acabado and ev.key == pygame.K_SPACE and self.tambor:
+            dicho = TG.golpe(self.p, self)
+            return self.decir(quien_es(dicho), True) if dicho else None
         return super().tecla(ev)
 
     def ayuda(self):
@@ -56,8 +69,17 @@ class Grada(Escena):
         if not G.tiene_vuvuzela(p):
             self.app.son("error")
             return self.app.decir(tr("No llevas vuvuzela. La venden en la puerta del estadio, antes de entrar."), True)
+        if self.silencio:
+            return self.decir(quien_es(TG.callar(p, self)), True)
         self.son("vuvuzela", vol=0.9)
         self.decir(G.tocar(p, self), True)
+
+    # ------------------------------------------------------------------ el tambor
+    def ritmo(self):
+        if not self.tambor:
+            self.app.son("error")
+            return self.app.decir(tr("No llevas un tambor. Lo venden en la puerta del estadio, antes de entrar."), True)
+        TG.empezar(self.p, self)
 
     # ------------------------------------------------------------------ el menú de la grada
     def menu_grada(self):
@@ -66,6 +88,9 @@ class Grada(Escena):
         if G.tiene_vuvuzela(p):
             ops.append(Opcion(tr("Tocar la vuvuzela"), lambda: (app.cerrar(m), self.vuvuzela()),
                               ayuda=tr("Un bocinazo. Cada toque molesta un poco a los de al lado; en un gol del Atlético no molesta a nadie. También con la V.")))
+        if self.tambor:
+            ops.append(Opcion(tr("Tocar el tambor con la grada"), lambda: (app.cerrar(m), self.ritmo()),
+                              ayuda=tr("La grada marca un ritmo y tú lo repites con Espacio. También con la T.")))
         if G.broncas(p) != "no":
             ops.append(Opcion(tr("Lanzar algo al campo"), lambda: self._menu_bronca("lanzar", m),
                               ayuda=tr("Si te ve seguridad, te echan del estadio, y según Opciones te prohíben volver, te multan o te queda un antecedente.")))

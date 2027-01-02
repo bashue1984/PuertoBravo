@@ -240,7 +240,10 @@ class Avisos(Subsistema):
 
         def apagon():
             return p.sis.apagones.idea()
-        for fn in (pedido, cita, ascenso, joyas, barrio, apagon, retos):
+
+        def temblor():
+            return p.sis.temblores.idea()
+        for fn in (pedido, cita, ascenso, joyas, barrio, p.sis.ampliaciones.idea, p.sis.cabina.idea, apagon, temblor, retos):
             probar(fn)
         return out[:max(1, AJ.entero("ideas") + (1 if self.j.avisos.retos else 0))]
 

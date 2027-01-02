@@ -1459,7 +1459,7 @@ class Alcaldia:
         if n <= 0:
             return tr("Ya no quedan concejales dispuestos a venderse.")
         euros = n * AJ.entero("sobornar_euros")
-        if not self.pagar(euros):
+        if not self.sis.pagos.pagar_soborno(euros):
             return ""
         pl["comprados"] = int(pl.get("comprados", 0)) + n
         if rng.random() * 100 < AJ("sobornar_pillado") * riesgo(self):
@@ -1806,7 +1806,7 @@ class Alcaldia:
             return ""
         yo["periodista"] = False
         if que == "pagar":
-            if not self.pagar(AJ.entero("periodista_soborno")):
+            if not self.sis.pagos.pagar_soborno(AJ.entero("periodista_soborno")):
                 yo["periodista"] = True
                 return ""
             if rng.random() * 100 < AJ("periodista_pillado") * riesgo(self):

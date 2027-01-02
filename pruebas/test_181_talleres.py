@@ -437,8 +437,10 @@ def test_tu_taller_en_persona_cobra_tu_y_gana_fama(robot, monkeypatch):
     t.n = 1
     fama = p.tal_fama(l)
     dinero = p.j.dinero
-    while t.coche and t.coche["averia"]["requiere"]:
-        t.coche = None
+    t.cliente_fijo = next(c for c in T.CLIENTES if c["clase"] == "normal")      # un pandillero o quien va con prisa se pueden ir sin arreglarlo, y la fama no se mueve
+    t.coche = None
+    while t.coche is None or t.coche["averia"]["requiere"]:
+        t.coche = t.tarea = None
         t.atendidos = 0
         t.nuevo_coche()
     assert _reparar_entero(robot, t, pant)
@@ -673,3 +675,80 @@ def test_los_sonidos_nuevos_estan_en_todos_los_packs_con_su_grupo():
     for h in T.HERRAMIENTAS:
         assert h["sonido"] in S, h["id"]
     assert {"radio_taller", "taller_ambiente"} <= sintesis.BUCLES
+
+
+def test_en_tu_taller_pasas_tu_la_revision_de_tu_vehiculo(robot):
+    """Neumáticos Hierro y los talleres que llevas tú no ofrecían «Pasar la revisión»: solo los talleres del mapa."""
+    from juego import realismo as R
+    p = _partida(robot, averias=True)
+    l, v = _coche_en_mi_taller(robot, p)
+    v.km, v.revision_debida, v.motor_roto = 80.0, True, True
+    ops = [o for o in MT.opciones_vehiculo(p, l, v) if str(o.texto).startswith("Pasar tú la revisión")]
+    coste = int(R.aj("precio_revision") * T.AJ("propio_piezas_pct") / 100.0)
+    assert ops and f"{coste} euros de piezas" in ops[0].texto.replace("\xa0", " ") and "Le toca" in ops[0].texto
+    dinero = p.j.dinero
+    ops[0].accion()
+    assert p.j.dinero == dinero - coste
+    a = _montar_lo_abierto(robot)
+    assert a["id"] == "revision_propia"
+    assert not v.revision_debida and not getattr(v, "motor_roto", False) and v.km_revision == 80.0
+
+
+def test_sin_averias_no_hay_revision_que_pasar(robot):
+    p = _partida(robot, averias=False)
+    l, v = _coche_en_mi_taller(robot, p)
+    assert not any(str(o.texto).startswith("Pasar tú la revisión") for o in MT.opciones_vehiculo(p, l, v))
+    assert any(str(o.texto).startswith("Montar tú una mejora: las mismas que en cualquier taller") for o in MT.opciones_vehiculo(p, l, v))
+
+
+def test_en_tu_taller_recargas_tu_el_nitro(robot):
+    """Las mejoras ya se montaban en tu taller, pero el nitro gastado solo se recargaba en un taller ajeno."""
+    from juego import sistemas, tuneo
+    p = _partida(robot)
+    l, v = _coche_en_mi_taller(robot, p)
+    MT.menu_montar_mejora(p, l, v)
+    assert not any(_txt_op(o).startswith("Recargar tú el nitro") for o in robot.app.pila[-1].opciones)       # sin nitro, nada que recargar
+    robot.app.cerrar(robot.app.pila[-1])
+    sistemas.poner(v, {"nitro": 2, "nitro_usado": 3})
+    total = tuneo.cargas_totales(v)
+    assert tuneo.cargas(v) == total - 3
+    m = MT.menu_montar_mejora(p, l, v)
+    textos = [_txt_op(o) for o in m.opciones]
+    i = next(k for k, t in enumerate(textos) if t.startswith("Recargar tú el nitro"))
+    assert textos[i - 1].startswith("Nitro") and f"{total - 3} de {total} cargas" in textos[i]
+    dinero = p.j.dinero
+    m.opciones[i].accion()
+    precio = int(tuneo.AJ.entero("nitro_recarga") * T.AJ("mejora_piezas_pct") / 100.0)
+    assert tuneo.cargas(v) == total and p.j.dinero == dinero - 3 * precio and "Nitro recargado" in robot.dicho()
+    m.opciones[i].accion()
+    assert p.j.dinero == dinero - 3 * precio and "lleno" in robot.dicho()
+
+
+def _txt_op(o):
+    return o.texto() if callable(o.texto) else str(o.texto)
+
+
+def test_en_tu_taller_lo_pintas_tu_y_le_cambias_las_matriculas(robot):
+    p = _partida(robot)
+    l, v = _coche_en_mi_taller(robot, p)
+    v.color = "rojo"
+    p.j.estrellas, p.j.puntos_busqueda = 2, 2.0
+    op = next(o for o in MT.opciones_vehiculo(p, l, v) if o.texto.startswith("Pintarlo tú y cambiarle las matrículas"))
+    coste = int(p.precio("pintura", 300) * T.AJ("propio_piezas_pct") / 100.0)
+    assert str(coste) in op.texto
+    dinero = p.j.dinero
+    op.accion()
+    a = _montar_lo_abierto(robot)
+    assert a["id"] == "pintura_propia" and p.j.dinero == dinero - coste
+    assert v.color is None and p.j.estrellas == 0 and "matrículas nuevas" in robot.dicho()
+
+
+def test_con_la_policia_cerca_no_lo_pintas_ni_pagas(robot):
+    from juego.entidades import Persona
+    p = _partida(robot)
+    l, v = _coche_en_mi_taller(robot, p)
+    x, y = p.pos()
+    p.personas.append(Persona("policia", x + 3, y))
+    dinero = p.j.dinero
+    MT.pintar_tu_vehiculo(p, l, v, 100)
+    assert p.j.dinero == dinero and not isinstance(robot.app.pila[-1], MT.PantallaTaller) and "policía encima" in robot.dicho()

@@ -33,7 +33,7 @@ TECLAS = {
         (tr("Mayúsculas F6"), tr("cambia el filtro del radar hacia atrás, al anterior")),
         ("L", tr("lista de lugares de la ciudad para marcar un destino. Dentro de un grupo, Tabulador cambia el orden: alfabético, o de más cerca a más lejos. "
               "Con los horarios de los locales, F2 dice el horario del lugar y si ahora está abierto; F1 lo dice también, tras la descripción")),
-        ("G", tr("repite la indicación del GPS. En una misión, sin destino marcado, vuelve a marcar lo que pide la misión; sin misión, recupera el último destino que quitaste")),
+        ("G", tr("repite la indicación del GPS. En una misión, sin destino marcado, vuelve a marcar lo que pide la misión; sin misión, recupera el último destino que quitaste. Si el GPS espera al acabar un desvío, sigue")),
         (tr("Mayúsculas G"), tr("quita el destino del GPS. Si estabas en un desvío, el GPS vuelve a lo que llevabas; otra pulsación quita también eso")),
         (tr("Control G"), tr("recupera el último destino o desvío que quitaste con Mayúsculas G, sin tener que buscarlo otra vez. Si ahora vas a otro sitio, entra como desvío")),
         ("M", tr("abre el móvil: misiones, lugares, explorador de mapa, marcadores, servicios, habilidades, logros, propiedades y estadísticas. En Vida, reputación y consecuencias "
@@ -43,11 +43,12 @@ TECLAS = {
                              "Gasta batería y se carga en casa o en un sitio con enchufe. Al volante con el vehículo en marcha o corriendo, no; andando, te paras. Se compra en algunas tiendas y bazares")),
         (tr("Intro"), tr("interactuar: entrar en un lugar, empezar una misión, recoger un objeto o hablar. Junto a quien te ha atacado y está KO, cegado o rendido, le reduces contra el suelo y llamas al 112; otra vez, le sueltas")),
         ("F", tr("subir a un vehículo o bajarte. También a un tranvía parado en su parada o al tren parado en la estación, para llevártelo")),
-        (tr("Mayúsculas F"), tr("en un servidor, sacar a otro jugador de su vehículo y quedártelo: tiene que ir despacio y estar a tu lado")),
+        (tr("Mayúsculas F"), tr("en un servidor, sacar a otro jugador de su vehículo y quedártelo: tiene que ir despacio y estar a tu lado. Sentado en el vehículo de otro jugador, los asientos: quién va en cada uno y cambiarte de sitio con el vehículo parado")),
         ("Q", tr("recorre los objetivos; los de la misión o el trabajo activo siguen disponibles aunque estén lejos, sin aumentar el alcance de las armas. Mayúsculas Q fija a cualquiera cuando no está activo el truco local de categorías; con él activo abre su menú")),
         (tr("Alt Q"), tr("cambia a quién fija la Q: a todos los enemigos, solo a las bandas, solo a la policía o solo a los peatones. Mayúsculas Q sigue fijando a cualquiera")),
+        (tr("Alt B"), tr("tu banda o tu grupo: abre sus opciones sin pasar por el móvil. Si estás en la banda de otro, abre las de esa; si no tienes ninguna, te dice cómo tener gente")),
         (tr("Inicio"), tr("cómo va el enemigo fijado: entero, tocado, malherido, a punto de caer o huyendo, y a cuántos metros está")),
-        (tr("Números del 1 al 9"), tr("eligen arma. La coma pasa a la siguiente y Mayúsculas coma a la anterior")),
+        (tr("Números del 1 al 9"), tr("eligen arma: qué arma va en cada uno se cambia en la lista de armas, con la I. La coma pasa a la siguiente y Mayúsculas coma a la anterior")),
         ("0", tr("guarda el arma que llevas en la mano y te quedas con los puños, sin perderla: así nadie te pregunta por ella al hablar. Otra pulsación la vuelve a sacar")),
         ("I", tr("abre el inventario: Armas para elegir qué empuñar, Tienda de campaña y las demás categorías de objetos")),
         ("P", tr("a pie, gritar o dar el alto. En el mar o con una pesca activa, lanza o recoge la caña; cuando oigas que pican, pulsa Espacio. En vehículos de emergencias, y en tu coche durante un encargo especial de la reserva, enciende la sirena")),
@@ -101,7 +102,7 @@ TECLAS = {
                                  "De servicio como policía, también la emisora: pedir refuerzos durante un aviso")),
         (tr("En caída libre"), tr("con el paracaídas, tras saltar de un aparato o desde lo alto de un sitio de salto: la S, Intro o Espacio lo abren; si no, se abre solo, más abajo, con una toma dura. "
                            "Abierto, izquierda y derecha giran, flecha arriba avanza más y flecha abajo frena: frenar al llegar al suelo es tomar tierra con suavidad. La W dice la altura y dónde está la diana, que marca el GPS")),
-        ("U", tr("caminar solo: con un destino marcado en el GPS, el personaje sigue la ruta él solo hasta llegar. Mantén Mayúsculas para que corra. Cualquier flecha, o la U otra vez, lo detiene")),
+        ("U", tr("caminar solo: con un destino marcado en el GPS, el personaje sigue la ruta él solo hasta llegar, rodea los edificios que corten el paso y espera en el bordillo si viene alguien. Mantén Mayúsculas para que corra. Cualquier flecha, o la U otra vez, lo detiene")),
         (tr("Mayúsculas I"), tr("junto a un coche aparcado, mirar por la ventanilla: el modelo, el color, cómo está, si tiene alarma, si la puerta tiene el seguro puesto y si se ve algo de valor dentro. "
                              "Lo que se ve te lo llevas si robas el coche; pulsándola otra vez enseguida, rompes la ventanilla y coges solo eso. Si no hay nada que coger, la segunda vez oyes cómo es por fuera; y junto a una moto, una bicicleta, un barco o una aeronave, a la primera")),
     ],
@@ -113,6 +114,8 @@ TECLAS = {
         (tr("Flechas izquierda y derecha"), tr("con Movimiento en vehículos en giros, en conducción asistida ponen el intermitente y el coche gira en el próximo cruce; en conducción libre giran el volante. Con brújula, izquierda conduce al oeste y derecha al este")),
         (tr("A y D"), tr("en un vehículo terrestre sin capacidad de vuelo, en conducción asistida y modo giros, mantenlas para cambiar de carril: A invade el carril contrario para adelantar y D te arrima a la acera. "
                   "En un vehículo capaz de volar, D inicia el despegue tanto con el vuelo real activado como desactivado. Ya en el aire, D sube y A baja solo con el vuelo real activado")),
+        (tr("Mayúsculas F"), tr("con el vehículo parado, aparca pegado a la acera, en la del destino del GPS si está cerca, y sigues dentro. Tarda unos segundos; con cualquier flecha lo dejas. "
+                              "Con la policía detrás o con remolque, no. Se cambia en Opciones, Movimiento y conducción")),
         (tr("Frenada automática"), tr("en conducción asistida el coche frena solo si hay un vehículo delante en tu carril. Se desactiva en Opciones")),
         ("U", tr("media vuelta, con el coche casi parado. Con el piloto del GPS, la da él solo cuando el destino queda a tu espalda")),
         ("Y", tr("piloto del GPS: el coche va solo hasta el destino marcado; acelera, frena, gira, espera en los semáforos y se detiene al llegar")),
@@ -364,8 +367,10 @@ TECLAS_ESCENA = [
 ]
 # En un partido desde la grada del Estadio Municipal (menus_grada.py): las de la escena y, además, las de la grada.
 TECLAS_GRADA = TECLAS_ESCENA + [
+    (tr("Espacio"), tr("un golpe de tambor, si lo llevas: en un gol del Atlético, un redoble. Sin tambor, pasa al momento siguiente, como Intro")),
+    ("T", tr("empezar un ritmo de tambor con la grada, si lo llevas: escúchalo y repítelo con Espacio. También en el menú de la grada")),
     ("V", tr("tocar la vuvuzela, si la has comprado en la puerta del estadio")),
-    ("G", tr("el menú de la grada: tocar la vuvuzela, lanzar algo al campo o montar un altercado")),
+    ("G", tr("el menú de la grada: tocar la vuvuzela o el tambor, lanzar algo al campo o montar un altercado")),
 ]
 # Las teclas de los trabajos de la mina, el campo y el ferry (issue 68, faenas.py), y de la travesía en el ferry. Dentro, F1
 # dice las de ese trabajo.

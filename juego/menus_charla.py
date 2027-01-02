@@ -362,10 +362,29 @@ def opciones_ia(app):
     from .config import OPCIONES
     cfg = app.cfg
 
+    def no_disponible(seguir):
+        """Por qué el servicio elegido no puede contestar. Si es por una clave y el modelo local está instalado, ofrece usarlo."""
+        app.son("error")
+        motivo = ia.por_que_no(cfg)
+        if cfg["ia_servicio"] in ("auto", "local") or not ia.local_instalado():
+            app.decir(motivo, True)
+            return
+
+        def usar_local():
+            cfg["ia_servicio"] = "local"
+            cfg.guardar()
+            ia.ajustar_local(cfg)
+            app.cerrar(pregunta)
+            seguir()
+            m.leer()
+        pregunta = Menu(app, motivo, [
+            Opcion(tr("Usar el modelo local"), usar_local, ayuda=tr("Cambia el servicio a Modelo local, en tu ordenador, y sigue con lo que ibas a hacer.")),
+            Opcion(tr("Dejar el servicio como está"), lambda: app.cerrar(pregunta), ayuda=tr("Sigue elegido {v}. Para que funcione, escribe su clave en esta misma sección.").format(v=ia.NOMBRES[cfg["ia_servicio"]]))])
+        app.abrir(pregunta)
+
     def alternar(d):
         if not cfg["ia_activa"] and not ia.disponible(cfg):
-            app.son("error")
-            app.decir(ia.por_que_no(cfg), True)
+            no_disponible(lambda: alternar(d) if ia.disponible(cfg) else None)
             return
         cfg["ia_activa"] = not cfg["ia_activa"]
         ia.ajustar_local(cfg)                 # el modelo local solo está en marcha mientras se va a usar
@@ -431,8 +450,7 @@ def opciones_ia(app):
 
     def probar():
         if not ia.disponible(cfg):
-            app.son("error")
-            app.decir(ia.por_que_no(cfg), True)
+            no_disponible(lambda: probar() if ia.disponible(cfg) else None)
             return
         # En una pantalla de espera: si el modelo local tiene que arrancar, la prueba espera a que cargue (hasta minuto y medio)
         # sin congelar el juego, y va diciendo cómo va. Escape la cancela.

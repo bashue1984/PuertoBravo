@@ -140,6 +140,7 @@ ACCIONES = {
     "velocidad": (tr("decir la velocidad, y volando, la altura"), K.K_w, 0, False),
     "motor": (tr("arrancar o apagar el motor"), K.K_e, S, False),
     "estado_vehiculo": (tr("estado del vehículo: cómo está, sus mejoras, el combustible y las averías"), K.K_w, S, False),
+    "aparcar": (tr("aparcar pegado a la acera, en la del destino del GPS si está cerca"), K.K_f, S, False),
     "cruce": (tr("siguiente cruce: qué calle viene y a cuántos metros"), K.K_n, S, False),
     "necesidades": (tr("hambre, sed, sueño e higiene"), K.K_v, S, False),
     "mi_vehiculo": (tr("dónde está mi vehículo, y marcarlo en el GPS"), K.K_l, S, False),
@@ -154,13 +155,14 @@ ACCIONES = {
     "ventanillas": (tr("subir o bajar las ventanillas del vehículo"), K.K_p, S, False),
     "menu_acciones": (tr("menú de acciones: todo lo que no tiene botón propio, como dar el alto, gritar, atracar, cubrirte, el tiempo lento, los canales de rol o tu perro"), None, 0, False),
 }
+ACCIONES.update({f"arma_{n}": (tr("empuñar el arma del número {n}").format(n=n), K.K_0 + n, 0, False) for n in range(1, 10)})      # qué arma es cada una se elige en la lista de armas
 # Las acciones por bloques (1.8.5, foro 976): al elegir qué hace un botón, primero el bloque y luego la acción, con su F1.
 CATEGORIAS = (
     (tr("Moverse y vehículos"), tr("Subir y bajar, acelerar, frenar, el motor, el nitro, las ventanillas, la radio y el piloto del GPS."),
      ("vehiculo", "acelerar", "frenar", "freno_mano", "motor", "nitro", "ventanillas", "media_vuelta", "agacharse", "crucero", "claxon", "radio", "radio_off",
       "walkman", "piloto", "piloto_estilo", "paseo", "velocidad", "estado_vehiculo", "paracaidas", "trabajo", "especial")),
     (tr("Armas y combate"), tr("Atacar, fijar, recargar, cambiar de arma, curarte, desarmar, atracar, gritar y rendirte."),
-     ("atacar", "fijar", "estado_fijado", "recargar", "arma_sig", "arma_ant", "armas", "botiquin", "atracar", "gritar", "disparar_veh", "rendirse")),
+     ("atacar", "fijar", "estado_fijado", "recargar", "arma_sig", "arma_ant", "armas", "botiquin", "atracar", "gritar", "disparar_veh", "rendirse", *(f"arma_{n}" for n in range(1, 10)))),
     (tr("Saber dónde estás y qué hay"), tr("Dónde estás, tu estado, el radar, la hora, el rumbo, el cruce y tus necesidades."),
      ("donde", "estado", "radar_sig", "radar_ant", "describir", "rumbo", "hora", "cruce", "necesidades")),
     (tr("Destinos y GPS"), tr("El GPS, el objetivo, la lista de lugares, el explorador de mapa y dónde está tu vehículo."),
@@ -286,7 +288,9 @@ MENU_ACCIONES = [
     (tr("Hablar y dar órdenes a quien va contigo a pie, o cómo va vestido el jugador de al lado"), K.K_j, S, "pie", None,
      tr("Con tu banda y tus guardaespaldas, órdenes: cubrirte, disparar, no disparar, esperar o venir contigo, o la policía; con quien te acompaña, la conversación de siempre. "
         "Jugando con amigos o en un servidor y sin nadie tuyo cerca, dice la ropa del jugador más cercano y su ficha si la ha escrito."), False),
-    (tr("Sacar a otro jugador de su vehículo"), K.K_f, S, "pie", "servidor", tr("En un servidor: tiene que ir despacio y estar a tu lado."), False),
+    (tr("Asientos del vehículo en el que vas: quién va en cada uno y cambiarte de sitio"), K.K_f, S, "pie", "en_asiento",
+     tr("Dentro del vehículo de otro jugador, con amigos o en un servidor. Para cambiarte, tiene que estar parado."), False),
+    (tr("Sacar a otro jugador de su vehículo"), K.K_f, S, "pie", "servidor_a_pie", tr("En un servidor: tiene que ir despacio y estar a tu lado."), False),
     (tr("Atracar al peatón que tienes al lado, o desarmar a quien te ataca"), K.K_e, 0, "pie", None,
      tr("Con un arma en la mano, atracas al peatón de al lado. Con los puños, intentas quitarle el arma a quien te ataca, si está cerca."), False),
     (tr("Tumbarte o levantarte"), K.K_x, S, "pie", None, tr("Cuerpo a tierra avanzas más despacio, haces menos ruido y cuesta más verte y acertarte."), False),
@@ -313,6 +317,7 @@ MENU_ACCIONES = [
     (tr("Hablar y dar órdenes a quien va contigo en el vehículo"), K.K_j, S, "coche", None,
      tr("Con tu pareja o quien te acompaña, la conversación de siempre; con tu banda y tus guardaespaldas, órdenes: cubrirte, disparar por la ventanilla, no disparar, agacharse, bajarse a esperar o la policía."), False),
     (tr("Estado del vehículo"), K.K_w, S, "coche", None, tr("Cómo está el vehículo en el que vas: su estado, sus mejoras, el combustible y las averías."), False),
+    (tr("Aparcar pegado a la acera"), K.K_f, S, "coche", None, tr("Parado o casi: con un destino del GPS cerca, en la acera de ese sitio, delante; si no, en el bordillo más cercano. Sigues dentro: bajas con la F."), False),
     (tr("Subir o bajar las ventanillas"), K.K_p, S, "coche", "ventanillas",
      tr("Cerradas, oyes menos la calle y, con los cristales tintados, cuesta más reconocerte. Bajadas, puedes hablar con quien está junto al coche."), False),
     (tr("Pescar en el mar, o sirena en vehículos de emergencias"), K.K_p, 0, "ambos", "mar_o_sirena", tr("Cuando oigas que pican, tira del sedal con el botón de atacar o el de interactuar."), False),
@@ -360,11 +365,12 @@ MENU_ACCIONES = [
     (tr("Mi música: canción siguiente"), K.K_PERIOD, pygame.KMOD_ALT, "ambos", "radio", tr("Cuando suena Mi música en la radio del vehículo o en los auriculares. El menú no se cierra."), True),
     (tr("Mi música: canción anterior"), K.K_COMMA, pygame.KMOD_ALT, "ambos", "radio", None, True),
     (tr("Cambiar a quién se fija: todos, bandas, policía o peatones"), K.K_q, pygame.KMOD_ALT, "ambos", None, tr("Cada pulsación pasa al siguiente y lo dice. El menú no se cierra."), True),
+    (tr("Tu banda o tu grupo"), K.K_b, pygame.KMOD_ALT, "ambos", None, tr("Abre las opciones de tu banda, de tu grupo o de la banda en la que estés. Si no tienes, te dice cómo tener gente."), False),
 ]
 # Lo que sale en la ayuda de teclas y no necesita botón, con el porqué. Lo vigila una prueba: una tecla nueva tiene que
 # tener botón, combinación o sitio en el menú de acciones, o estar aquí con su razón.
 SIN_BOTON = {
-    "Números del 1 al 9": tr("las armas se eligen con arma siguiente y arma anterior, o en Inventario, Armas"),
+    "Números del 1 al 9": tr("las armas se eligen con arma siguiente y arma anterior, o en la lista de armas; y si quieres, cada número se puede poner en un botón, en Opciones, Teclas y mando"),
     "Re Pág y Av Pág": tr("los mensajes anteriores se repasan con LB y RB, o L1 y R1, dentro de cualquier menú, también en el de acciones"),
     "Frenada automática": tr("no es una tecla: es una ayuda de la conducción asistida"),
     "Movimiento en vehículos": tr("no es una tecla: explica la opción de giros o brújula para conducir; se cambia en Opciones, Movimiento y conducción"),
@@ -375,7 +381,7 @@ SIN_BOTON = {
     "En caída libre": tr("no es una tecla: explica el paracaídas, que se abre con el botón de interactuar y se dirige con la palanca izquierda"),
 }
 # Teclas de la ayuda general que solo valen a pie, con el porqué: no hace falta que estén en el mando al volante.
-SOLO_A_PIE = {"Mayúsculas F": tr("al volante esa tecla te baja del vehículo; sacar a otro jugador del suyo se hace a pie")}
+SOLO_A_PIE = {"Mayúsculas F": tr("al volante esa tecla aparca junto a la acera; sacar a otro jugador del suyo se hace a pie")}
 # En las pantallas que se recorren, teclas que con el mando llegan como otra: la C de la cesta es X o Cuadrado, que allí es Tabulador.
 ALIAS_PANTALLA = {K.K_c: K.K_TAB}
 
@@ -398,6 +404,10 @@ def _condicion(p, cual):
         return not p.de_servicio() and not getattr(p, 'pesca', None) and p.mundo.tipo != 'mar'
     if cual == "servidor":
         return bool(getattr(p, "en_servidor", False))
+    if cual == "servidor_a_pie":
+        return bool(getattr(p, "en_servidor", False)) and getattr(p, "pasajero", None) is None
+    if cual == "en_asiento":
+        return getattr(p, "pasajero", None) is not None
     if cual == "online":
         return bool(p.online_activo())
     if cual == "adultos":

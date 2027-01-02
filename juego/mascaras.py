@@ -5,7 +5,7 @@ Encargos y oficios, Disfraces y uniformes. Con la cara tapada:
 
 - quien ve un delito no sabe decir quién ha sido: muchas veces no hay denuncia que valga, y tu nombre no va de boca en boca;
 - las pruebas (huellas, casquillos, cámaras, el coche) se quedan donde estaban: la máscara no las borra;
-- un agente que se te acerque sospecha de quien va tapado por la calle;
+- un agente que se te acerque sospecha de quien va tapado por la calle, y te pide que te descubras (cara_tapada.py);
 - cada delito la desgasta, y al final se rompe.
 
 A cara descubierta, a veces un vecino te reconoce y se lo cuenta al barrio, que te mira peor. Si los tuyos van contigo a
@@ -150,6 +150,8 @@ class Mascaras(Subsistema):
         if not self.puesta() or p.j.veh is not None or p.j.estrellas > 0 or p.cfg["sin_policia"] or p.transicion or retransmisiones.fuera_de_vista(p):
             self.t_agente = 0.0
             return
+        if p.sis.cara_tapada.en_tregua() or p.app.pila[-1] is not p:      # ya has hablado con uno, o estás en un menú (cara_tapada.py)
+            return
         x, y = p.pos()
         if not any(policia_personal.en_servicio(p, q) and q.dist(x, y) <= AJ("agente_metros") for q in p.personas):
             self.t_agente = 0.0
@@ -157,10 +159,16 @@ class Mascaras(Subsistema):
         if self.t_agente == 0.0:
             p.decir(quien_es(AJ.frase("frases_agente")), prioridad="urgente")
         self.t_agente += dt
-        if self.t_agente >= AJ("agente_segundos") and AJ.entero("agente_busqueda"):
+        if self.t_agente >= AJ("agente_segundos"):
             self.t_agente = 0.0
-            p.decir(quien_es(AJ.frase("frases_agente_busca")), True)
-            p.poner_busqueda(AJ.entero("agente_busqueda"))
+            if not p.sis.cara_tapada.agente_pide():              # por las buenas, con un menú (cara_tapada.py)
+                p.decir(quien_es(AJ.frase("frases_agente_busca")), True)
+                self.te_busca()
+
+    def te_busca(self):
+        """No te has descubierto: la policía va a por ti."""
+        if AJ.entero("agente_busqueda"):
+            self.p.poner_busqueda(AJ.entero("agente_busqueda"))
 
     # ------------------------------------------------------------------ ponérsela y quitársela
     def poner(self, ident):

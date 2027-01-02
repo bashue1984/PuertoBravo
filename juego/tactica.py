@@ -208,8 +208,8 @@ def _dias(n):
 
 
 def segundos_cambio(m, t):
-    """Los segundos que le faltan a los semáforos para cambiar: todos van con el mismo reloj, de 14 en 14 segundos."""
-    return 14.0 - ((t + getattr(m, "desfase_luces", 0.0)) % 14.0)
+    """Los segundos que le faltan a los semáforos para cambiar: todos van con el mismo reloj (semaforos.py)."""
+    return m.falta_luz(t)
 
 
 def radios_policia(p):

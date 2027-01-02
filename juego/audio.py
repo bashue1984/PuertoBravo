@@ -9,6 +9,7 @@ La salida (1.7.4): la de Windows por defecto, siguiéndola si cambia, o la que e
 vuelve a abrir sola donde toque (salidas.py). Y, si se pide, una segunda salida con lo mismo, para grabar o retransmitir.
 """
 import collections
+import functools
 import math
 import random
 import threading
@@ -17,23 +18,37 @@ import time
 import numpy as np
 from . import registro
 from .catalogo_sonidos import SIN_SITIO
+from .disparos_estereo import copia as copia_estereo, es_disparo
 
 SR = 44100
 ITD_MAX = 28.0      # muestras de retardo máximo entre oídos
 PAD = 32
 
 
+# Cuántas muestras a cada lado pesan en el filtro de apagar: más allá no llega ni a una millonésima.
+LADO_APAGAR = 128
+
+
+@functools.lru_cache(maxsize=None)
+def _filtro_apagar(corte):
+    """El pasa bajos 1 / (1 + (f / corte)²) como lista corta de pesos, con el centro en medio."""
+    n = 2048
+    g = 1.0 / (1.0 + (np.fft.rfftfreq(n, 1.0 / SR) / corte) ** 2)
+    return np.roll(np.fft.irfft(g, n), LADO_APAGAR)[:2 * LADO_APAGAR + 1].astype(np.float32)
+
+
 def apagar(x, corte=900.0):
-    """Versión apagada de un sonido (pasa bajos por FFT)."""
-    n = len(x)
-    if n < 8:
+    """Versión apagada de un sonido (pasa bajos). El final enlaza con el principio, para que los bucles no den un chasquido.
+
+    Se hace la primera vez que suena cada sonido, con el juego en marcha: por eso se suman unas pocas muestras vecinas en vez
+    de transformar el sonido entero, que da lo mismo y tardaría muchas veces más."""
+    if len(x) < 8:
         return x.copy()
-    X = np.fft.rfft(x, axis=0)
-    f = np.fft.rfftfreq(n, 1.0 / SR)
-    g = 1.0 / (1.0 + (f / corte) ** 2)
-    if x.ndim == 2:
-        g = g[:, None]
-    return np.fft.irfft(X * g, n, axis=0).astype(np.float32)
+    pesos = _filtro_apagar(corte)
+    con_bordes = np.pad(x.astype(np.float32, copy=False), [(LADO_APAGAR, LADO_APAGAR)] + [(0, 0)] * (x.ndim - 1), mode="wrap")
+    if x.ndim == 1:
+        return np.convolve(con_bordes, pesos, "valid")
+    return np.stack([np.convolve(con_bordes[:, i], pesos, "valid") for i in range(x.shape[1])], axis=1)
 
 
 # Los sonidos que son señales de ayuda para orientarse: llevan su propio volumen, aparte del de su categoría.
@@ -78,6 +93,7 @@ class Canal:
         self.parando = False
         self.fin = False
         self.estereo = False
+        self.toma = None
         self.nuevo = True
         self.senal = False      # es una señal de ayuda (baliza, radar, tono de puntería): tiene su propio volumen
         self.protegido = False  # señal de orientación: sin oclusión, ni oído amortiguado, ni bajadas de la mezcla
@@ -176,6 +192,7 @@ class Mezclador:
         self.oyente = (0.0, 0.0, 0.0)
         self.vols = {"maestro": 0.8, "efectos": 1.0, "ambiente": 0.6, "musica": 0.5, "interfaz": 0.8, "senales": 1.0}
         self._lock_cadena = threading.Lock()
+        self.disparos_estereo = False      # lo que disparas tú, en estéreo (disparos_estereo.py)
         self.diferidos = {}         # sonidos largos que se cargan cuando hacen falta: nombre -> función que los lee
         self._provisional = {}      # lo que suena mientras tanto: el sonido de serie
         self._dif_estado = {}       # nombre -> "cargando" o "listo"
@@ -293,6 +310,11 @@ class Mezclador:
             threading.Thread(target=self._cargar_diferido, args=(nombre,), daemon=True).start()
         return False
 
+    def pedir_ya(self, nombre):
+        """Como pedir, pero espera a que esté: para un sonido que empieza ahora y no se volverá a pedir (un interior)."""
+        if nombre in self.diferidos and self._dif_estado.get(nombre) != "listo":
+            self._cargar_diferido(nombre)
+
     def _cargar_diferido(self, nombre):
         try:
             d = self.diferidos[nombre]()
@@ -362,8 +384,12 @@ class Mezclador:
             opciones = self.tomas[nombre]
             muestra = self._azar_tomas.choice([k for k in opciones if k != self.ultima_toma.get(nombre)])
             self.ultima_toma[nombre] = muestra
+        c.toma = muestra                                         # la de verdad, en mono: la que repite el eco de un disparo
         if xy is None and not pan and isinstance(muestra, str) and (cat == "interfaz" or muestra in SIN_SITIO) and muestra + "@estereo" in self.sonidos:
             muestra += "@estereo"                                # un aviso sin sitio, en estéreo como su archivo (issue 207, packs.py)
+        elif self.disparos_estereo and xy is None and not pan and es_disparo(nombre):      # lo que disparas tú, en estéreo si se ha pedido
+            otra = copia_estereo(muestra)
+            muestra = otra if otra in (self.datos_tomas if isinstance(otra, tuple) else self.sonidos) else muestra
         c.muestra = muestra
         d = self.datos_tomas[muestra] if isinstance(muestra, tuple) else self.sonidos.get(muestra)
         if d is None:
@@ -494,15 +520,18 @@ class Mezclador:
         if not c.protegido and c.cat != "interfaz" and c.grupo != "dialogo":
             ahora = time.monotonic()
             oido = min(1., max(0., self.oido_hasta - ahora) / 2.) if self.tinnitus else 0.
+            # El motor y la rodadura del vehículo que llevas: van contigo, así que ni la voz, ni una baliza, ni un tiro los
+            # bajan. Cada indicación del GPS o del autobús los bajaba un poco y volvían a subir, y parecía un fallo del motor.
+            tu_motor = c.bucle and xy is None and c.grupo == "vehiculos"
             if c.propio:
                 oido *= .5                                   # con el pitido de oídos, lo tuyo se oye menos, pero se oye
             c.filtro = max(c.filtro, oido * .88)
             g *= 1. - .28 * oido
-            if c.grupo in ("ambiente", "vehiculos", "musica"):
+            if c.grupo in ("ambiente", "vehiculos", "musica") and not tu_motor:
                 g *= 1. - min(1., max(0., self.combate_hasta - ahora)) * (.45 if c.grupo == "ambiente" else .23)
-            if c.grupo in ("vehiculos", "combate", "ambiente") and not c.propio:
+            if c.grupo in ("vehiculos", "combate", "ambiente") and not c.propio and not tu_motor:
                 g *= 1. - .3 * min(1., max(0., self.aviso_hasta - ahora) / .25)
-            if c.grupo == "vehiculos":
+            if c.grupo == "vehiculos" and not tu_motor:
                 g *= .7 + .3 * self.duck
         if self.cabina and xy and not c.protegido and c.cat != "interfaz" and c.grupo not in ("dialogo", "musica")                 and math.dist(self.oyente[:2], xy) > 4.:           # la calle, desde dentro del coche con las ventanillas subidas
             c.filtro = max(c.filtro, .8 * self.cabina)

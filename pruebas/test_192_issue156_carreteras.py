@@ -586,7 +586,7 @@ def test_a_pie_te_dejan_un_buggy_y_sin_la_opcion_esta_cerrado(robot):
 
 # ====================================================================== el piloto en todos los vehículos
 def _en_el_mar(p):
-    mar = next(m for m in p.mapas.values() if m.tipo == "mar")
+    mar = next(m for m in p.mapas.values() if m.tipo == "mar" and not m.costero)
     p.cambiar_mapa(mar.id, *mar.punto_libre(mar.ancho / 2, mar.alto / 2))
     barco = next(mo for mo in p.datos["vehiculos"] if mo.get("barco"))
     v = p.crear_vehiculo(barco["id"], p.j.x, p.j.y, 0, None)

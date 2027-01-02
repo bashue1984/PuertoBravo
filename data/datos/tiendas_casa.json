@@ -172,6 +172,21 @@
       "huevos_dia": 1,
       "huevos_max": 36,
       "huevos_unidad": 6,
+      "aves_max_1": 12,
+      "aves_max_2": 20,
+      "ampliar_precio_1": 150,
+      "ampliar_precio_2": 300,
+      "gallo_precio": 20,
+      "clueca_pct": 20,
+      "incubar_dias": 3,
+      "pollitos_min": 2,
+      "pollitos_max": 4,
+      "crecer_dias": 8,
+      "gallo_pct": 40,
+      "canto_hora": 6,
+      "canto_metros": 80,
+      "queja_pct": 6,
+      "queja_animo": 1,
       "saco_precio": 12,
       "saco_raciones": 40,
       "flores_precio": 25,
@@ -181,6 +196,12 @@
       "desmontar_pct": 40,
       "sonidos_gallinas": [
         "gallina"
+      ],
+      "sonidos_gallo": [
+        "gallo"
+      ],
+      "sonidos_pollitos": [
+        "pollitos"
       ],
       "frases_preparar": [
         "Limpias el patio, pones tierra buena y levantas {n} bancales con tablas. Ya tienes dónde plantar."
@@ -211,6 +232,34 @@
       ],
       "frases_gallina": [
         "Sueltas una gallina en el patio y se pone a escarbar. Ya son {n}."
+      ],
+      "frases_ampliar": [
+        "Alargas el gallinero con más palos y más nidos. Ahora caben {n} aves."
+      ],
+      "frases_gallo": [
+        "Sueltas un gallo en el patio. Estira el cuello, mira a las gallinas y se sube a lo más alto."
+      ],
+      "frases_clueca": [
+        "En el patio de {casa}, una gallina se ha puesto clueca. Los pollitos saldrán en {dias} días."
+      ],
+      "frases_nacen": [
+        "Han roto el cascarón en el patio de {casa}. Pollitos nuevos: {n}."
+      ],
+      "frases_crecen": [
+        "Los pollitos del patio de {casa} ya han crecido. Gallinas nuevas: {gallinas}. Gallos nuevos: {gallos}."
+      ],
+      "frases_canto": [
+        "Tu gallo canta. Todavía no ha salido el sol."
+      ],
+      "frases_queja": [
+        "Un vecino de {casa} se queja del gallo: dice que no hay quien duerma.",
+        "Te dejan una nota en la puerta de {casa}: «Ese gallo, a las seis de la mañana, no»."
+      ],
+      "frases_dar_gallo": [
+        "Un vecino con corral se lleva un gallo. Te da {euros}."
+      ],
+      "frases_dar_pollitos": [
+        "Una vecina se lleva los pollitos en una caja con paja. Te da {euros}."
       ],
       "frases_saco": [
         "Llenas el comedero. Hay grano para unos {dias} días."
@@ -302,6 +351,95 @@
     {"id": "pollo_mango", "nombre": "Pollo asado con glaseado de mango y arroz especiado", "ingredientes": ["pollo", "mangos", "jengibre", "naranjas", "arroz", "cebollas", "pimientos", "ajos", "aceite", "miel"], "aparatos": ["fregadero", "exprimidor", "batidora", "menaje", "cocina", "horno"], "minutos": 80, "raciones": 6, "hambre": 95, "sed": 20, "salud": 40, "animo": 7, "caduca": 3, "fuego": "freir", "desc": "Exprime las naranjas, tritura el mango y glasea el pollo. Ásalo mientras salteas las verduras para el arroz."},
     {"id": "pastel_mar", "nombre": "Pastel de merluza y gambas con salsa de limón", "ingredientes": ["merluza", "gambas", "nata", "huevos", "limones", "mantequilla", "cebollas", "pan"], "aparatos": ["fregadero", "menaje", "batidora", "horno"], "minutos": 60, "raciones": 5, "hambre": 85, "sed": 15, "salud": 42, "animo": 5, "caduca": 2, "fuego": "hervir", "desc": "Tritura la merluza con nata y huevo. Incorpora las gambas, hornea al baño maría y sirve con la salsa."},
     {"id": "pan_cacao", "nombre": "Trenza de cacao, almendras y naranja", "ingredientes": ["levadura", "harina", "leche", "mantequilla", "cacao", "almendras", "naranjas", "azucar", "huevos"], "aparatos": ["menaje", "exprimidor", "horno"], "minutos": 110, "raciones": 8, "hambre": 56, "sed": 4, "salud": 18, "animo": 7, "caduca": 4, "fuego": "hervir", "desc": "Amasa, deja levar y trenza la masa con el relleno de cacao. Hornea y termina con un glaseado de naranja."}
+  ],
+  "establo_casa": [
+    {
+      "id": "general",
+      "precio": 2500,
+      "precio_cuadra": 300,
+      "desmontar_pct": 40,
+      "vacas_max": 2,
+      "vaca_precio": 1400,
+      "vaca_pct": 60,
+      "caballos_max": 2,
+      "saco_precio": 14,
+      "saco_raciones": 20,
+      "leche_dia": 3,
+      "leche_max": 9,
+      "descuido": 15,
+      "mejora": 5,
+      "ordenar_horas": 0.5,
+      "cepillar_horas": 0.5,
+      "cepillar_forma": 3,
+      "cepillar_carino": 4,
+      "hambre_forma": 5,
+      "casas_terreno": [
+        "vs_granja",
+        "ff_cabana",
+        "mf_casa",
+        "mf_chale"
+      ],
+      "sonidos_vaca": [
+        "vaca"
+      ],
+      "sonidos_caballo": [
+        "caballo_relincho"
+      ],
+      "sonidos_ordenar": [
+        "ordenar_vaca"
+      ],
+      "sonidos_cepillar": [
+        "cepillar_caballo"
+      ],
+      "sonidos_paja": [
+        "paja_comedero"
+      ],
+      "sonidos_montar": [
+        "caballos_galope"
+      ],
+      "frases_construir": [
+        "Levantan el establo detrás de la casa: vigas, tejado, comederos y suelo de paja. Ya puedes traer animales."
+      ],
+      "frases_cuadra": [
+        "Arreglas la cuadra de la casa: comederos nuevos y paja limpia. Ya puedes traer animales."
+      ],
+      "frases_vaca": [
+        "Baja una vaca del camión, olfatea el establo y se pone a comer. Ya son {n}."
+      ],
+      "frases_vender_vaca": [
+        "Un vecino se lleva una vaca. Te da {euros} por ella."
+      ],
+      "frases_paja": [
+        "Llenas los comederos. Hay comida para unos {dias} días."
+      ],
+      "frases_sin_comida": [
+        "En el establo de {casa} se han quedado sin comida."
+      ],
+      "frases_ordenar": [
+        "Ordeñas a mano, con el cubo entre las rodillas. Litros para la nevera: {n}."
+      ],
+      "frases_queda_leche": [
+        "En la nevera no cabe más: quedan litros por guardar, {n}."
+      ],
+      "frases_traer": [
+        "Traes a {n} a casa. Da una vuelta por el establo y mete el morro en la paja."
+      ],
+      "frases_devolver": [
+        "Llevas a {n} a la cuadra del hipódromo."
+      ],
+      "frases_cepillar": [
+        "Cepillas a {n} despacio, del cuello a la grupa. Resopla, a gusto."
+      ],
+      "frases_descuidado": [
+        "{n} lleva días sin salir del establo: pierde forma. Sácale a pasear."
+      ],
+      "frases_casa_perdida": [
+        "Ya no tienes el establo. {n} vuelve a la cuadra del hipódromo."
+      ],
+      "frases_desmontar": [
+        "Desmontas el establo. Por las vacas y los materiales te dan {euros}."
+      ]
+    }
   ],
   "tareas_casa": [
     {

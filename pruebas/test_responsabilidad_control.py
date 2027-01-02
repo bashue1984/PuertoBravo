@@ -94,6 +94,15 @@ def test_relevo_de_conductor_responde_al_final_del_control(robot, monkeypatch, a
     assert (VP.nivel(p, v) > 0) == (al_final == "chofer")
 
 
+def test_control_solo_con_tiempo_se_vincula_y_responde_el_chofer(robot, monkeypatch):
+    p, v, _, s = _control(robot, monkeypatch)
+    s.control = {"t": 2.}
+    s._control_paso(v, .1)
+    assert s.control["vehiculo"] is v and s.control["evento"].startswith("control:")
+    s._control_paso(v, 2.)
+    assert s.control is None and p.j.puntos_busqueda == 0 and VP.nivel(p, v) > 0
+
+
 def test_cambiar_de_coche_no_transfiere_el_control_pendiente(robot, monkeypatch):
     p, v, _, s = _control(robot, monkeypatch)
     p.salir_vehiculo(forzado=True)

@@ -189,25 +189,12 @@ class Convivencia:
         return texto
 
     def pareja_en_casa(self):
-        """¿Está ahora en casa quien vive contigo? De noche, siempre; de día, a ratos: tiene su vida.
-        Con los horarios de la gente, en sus horas de trabajo está en su sitio y no en casa, y si ha salido a veros
-        en otro sitio, tampoco (issue 44): así la casa, la ficha del móvil y la nota de la cocina dicen lo mismo."""
+        """¿Está ahora en casa quien vive contigo? De noche casi siempre; de día, a ratos: tiene su vida. Lo decide
+        encuentros.donde_esta, como lo de su trabajo y su ficha: así todos dicen lo mismo y nunca está en dos sitios."""
         pers = self.conviviente()
         if not pers:
             return False
-        if getattr(self, "fp_fuera", None) and self.fp_fuera():   # se fue fuera unos días (familia_peligro.py)
-            return False
-        if self.fp_retenido("pareja", pers["id"]):               # se la han llevado: sigue secuestrada (familia_peligro.py)
-            return False
-        q = encuentros.quedada_en_curso(self, pers["id"])
-        if q is not None:
-            return q.get("lugar") == self.j.convive_casa
-        if encuentros.modo(self) != "apagado" and encuentros.base(self, pers) is not None and not encuentros.sin_otro_sitio(self, pers)                 and encuentros.presente(self, pers):
-            return False                                         # en su sitio; si su sitio es vuestra casa, está en casa (foro 907)
-        h = int(self.reloj // 60) % 24
-        if h >= 19 or h < 9:
-            return True
-        return random.Random(f"encasa:{self.j.semilla}:{self.dia}:{h // 3}").random() < 0.35
+        return encuentros.donde_esta(self, pers)[1] == self.j.convive_casa
 
     def saludo_de_casa(self, casa):
         """Al entrar en la casa donde vivís: lo que te encuentras. Cadena vacía si allí no vive nadie contigo."""
@@ -439,6 +426,7 @@ class Convivencia:
         r.setdefault("hoy", {})["plan"] = self.dia
         r["planes"] = r.get("planes", 0) + 1
         r["citas"] = r.get("citas", 0) + 1
+        self.sis.pareja_dia.cita(pid, pl.get("horas", 0))
         escenas = [str(e) for e in pl.get("escenas", []) if str(e).strip()] or [tr("Pasáis un buen rato juntos.")]
         vistas = list(r.setdefault("escenas", {}).get(pl["id"], []))
         frescas = [e for e in escenas if e not in vistas]                     # no se repite una escena hasta haberlas oído todas
@@ -483,7 +471,7 @@ class Convivencia:
             j.convive_casa = otra.id
             self.decir(tr('{n} se muda contigo a {nombre_lugar}.').format(n=(n), nombre_lugar=(self.nombre_lugar(otra))))
         r = self.relacion(j.convive)
-        visto = j.convive_hoy.get("visto", j.convive_desde)
+        visto = self.dia - 1 if self.sis.pareja_dia.juntos_ayer(j.convive) else j.convive_hoy.get("visto", j.convive_desde)
         if self.dia - 1 - int(visto) >= AJ("ausencia_dias"):
             r["afinidad"] = max(0, r["afinidad"] - 2)
             if (self.dia - 1 - int(visto)) % max(1, AJ.entero("ausencia_dias")) == 0:

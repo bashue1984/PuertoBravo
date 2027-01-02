@@ -20,7 +20,7 @@ import pygame
 from . import talleres as T, taller_cliente as TC
 from . import taller_red as TR
 from . import mecanico_mas as MM, taller_pistas as TP
-from . import gestion_locales, sistemas, tuneo
+from . import encargos_taller as ET, genero_piezas, gestion_locales, realismo as R, sistemas, tuneo
 from .talleres import AJ, euros, paso_txt
 from .menus import Menu, Opcion
 from . import locales
@@ -98,6 +98,8 @@ class Turno:
         self.banco = []                                          # lo que has dejado en el banco o el carrito (o en el suelo)
         self.olvidada = None                                     # lo que se ha quedado dentro del vano del motor
         self.perdidas = []
+        self.perdido_dicho = False                               # lo que se pierde por no tener una máquina, una vez por turno (encargos_taller.py)
+        self.devueltos = 0
         self.aviso_suelo = False                                 # a domicilio, el aviso de lo que se queda en el suelo, una vez
 
     # ------------------------------------------------------------------ utilidades
@@ -141,14 +143,19 @@ class Turno:
             a = T.averia(self.fijas.pop(0))
             if a:
                 return a, False
-        while self.cola:                                         # lo que te ha traído tu grúa entra el primero
-            a = T.averia(self.cola.pop(0))
-            if self.propio is not None and self.propio.get("cola"):
-                self.propio["cola"].pop(0)
+        for aid in list(self.cola):                              # lo que te ha traído tu grúa entra el primero; lo que no puedes hacer, espera
+            a = T.averia(aid)
+            if a and not ET.se_puede(self, a):
+                continue
+            self.cola.remove(aid)
+            if self.propio is not None and aid in self.propio.get("cola", ()):
+                self.propio["cola"].remove(aid)
             if a:
                 return a, True
         clases = [c for c in self.clases if c not in ("propia", "restauracion") and (c != "tuneo" or self.propio is not None)]
         lista = T.averias_de(clases, self.vehiculo)
+        if self.propio is not None:                              # en tu taller no entra lo que no puedes hacer con tus máquinas
+            lista = [a for a in lista if ET.se_puede(self, a)]
         if self.vehiculo == "tractor" and self.rng.random() < 0.6:
             lista = [a for a in lista if a["clase"] == "tractor"] or lista
         elif self.vehiculo != "tractor":
@@ -158,8 +165,7 @@ class Turno:
             lista = tuneo_ if self.rng.random() * 100 < AJ("tuneo_pct") else [a for a in lista if a["clase"] != "tuneo"]
         if not lista:
             return T.AVERIAS[0], False
-        a = self.rng.choice(lista)
-        return (T.averia_nivel(a, self.rng.randint(1, len(a["niveles"]))) if a.get("niveles") else a), False
+        return ET.elegir(self, lista), False
 
     def nuevo_coche(self):
         """Entra el siguiente coche y su dueño cuenta lo que le pasa. Devuelve la frase, o la de que no entra nadie más."""
@@ -200,6 +206,7 @@ class Turno:
             partes.append(tr("Sabe lo que quiere: Intro para el presupuesto."))
         else:
             partes.append(tr("Encuentra tú la avería: 1, 2, 3 y 4 para las pruebas, y D para decir qué tiene."))
+        partes.append(ET.perdido(self))
         return " ".join(x for x in partes if x)
 
     def _coche(self, a, cl, modelo, remolcado):
@@ -351,7 +358,7 @@ class Turno:
             texto = tr("Es {averia}, pero aquí no se puede hacer: hace falta {maquina}. Le mandas a otro taller.").format(
                 averia=a["nombre"].lower(), maquina=(m["nombre"].lower() if m else a["requiere"]))
             self.son("cliente_contento", vol=0.4)
-            return texto + " " + self._fin_coche()
+            return texto + " " + self._fin_coche(contar=True if self.propio is None else None)
         if self.precio_fijo is not None:                         # a domicilio o en una chapuza el precio ya está hablado
             c["fase"] = "desmontar"
             c["precio"] = int(self.precio_fijo)
@@ -582,6 +589,9 @@ class Turno:
                 return _frase(TR.AJ.lista("frases_le_toca"), self.rng, companero=red["dueno"].get(g) or tr("tu compañero"))
             if red.get("pend") is not None:
                 return tr("Estás en ello.")
+        if ET.falta(self):                                       # en tu taller, sin la máquina: se devuelve sin castigo
+            self.p.app.son("error")
+            return tr("Para esto hace falta {m} y no lo tienes. Con Escape puedes devolver el coche, sin que cuente en tu contra.").format(m=ET.falta(self))
         if a["requiere"] == "elevador" and not self.elevado and (self.tiene("elevador") or red is None):
             self.p.app.son("error")
             return AJ.frase("frases_elevar_antes", self.rng)
@@ -742,7 +752,9 @@ class Turno:
     def _fin_coche(self, contar=True, avisar=True):
         if self.coche and self.coche.get("red") and avisar:
             self.p.tlr_enviar("dejar", trabajo=self.coche["red"]["trabajo"])
-        if self.coche:
+        if self.coche and contar is None:                        # devuelto: ni suma ni resta
+            self.devueltos += 1
+        elif self.coche:
             self.notas.append(max(0.0, min(100.0, self.coche["nota"] if contar else 30.0)))
         self.atendidos += 1
         self.coche = None
@@ -995,7 +1007,7 @@ class Turno:
     # ------------------------------------------------------------------ la nota
     def nota(self):
         if not self.notas:
-            base = 40.0
+            base = 40.0 if not self.devueltos else AJ("nota_buena")
         else:
             base = sum(self.notas) / len(self.notas)
         n = base + AJ("nota_tarea") * self.tareas_hechas - AJ("nota_tarea") / 2.0 * self.tareas_mal
@@ -1276,6 +1288,9 @@ class PantallaTaller:
                Opcion(tr("Subir o bajar el elevador"), hacer(lambda: self.decir(t.elevar())), callado=True, ayuda=tr("Como la tecla E."))]
         if TC.posible(t):
             mas.append(Opcion(tr("Entrar en el vehículo del cliente, F"), hacer(lambda: TC.entrar(self)), ayuda=tr("Pulsa F o Intro para revisar el vehículo sin salir del turno.")))
+        if ET.falta(t):
+            mas.insert(0, Opcion(tr("Devolver el coche: no tienes {m}").format(m=ET.falta(t)), hacer(lambda: self.decir(ET.devolver(t))), callado=True,
+                                 ayuda=tr("Se lo lleva su dueño a otro taller. No cuenta en tu nota ni en la fama de tu taller.")))
         if MM.puede_extra(t):
             mas.append(Opcion(tr("Pedir horas extra: un coche más"), hacer(lambda: MM.horas_extra(self)), callado=True,
                               ayuda=tr("Como la tecla O, al acabar los coches del turno: uno más, pagado aparte, si no estás demasiado cansad[o|a].")))
@@ -1526,8 +1541,8 @@ def _coste_reparar(p, v):
 
 
 def opciones_vehiculo(p, l, v):
-    """Lo que añade tu taller al menú cuando vienes con un vehículo: repararlo tú, montarle tú una mejora y, de noche, el
-    desguace clandestino."""
+    """Lo que añade tu taller al menú cuando vienes con un vehículo: repararlo tú, pasarle tú la revisión, montarle tú una
+    mejora y, de noche, el desguace clandestino."""
     if not T.activo(p) or not T.es_mio(p, l) or v is None:
         return []
     ops = []
@@ -1538,9 +1553,24 @@ def opciones_vehiculo(p, l, v):
         coste = int(_coste_reparar(p, v) * AJ("propio_piezas_pct") / 100.0)
         ops.append(Opcion(tr("Repararlo tú mismo en tu taller: {euros} de piezas").format(euros=euros(coste)), lambda: reparar_tu_vehiculo(p, l, v, coste), callado=True,
                           ayuda=tr("Lo pones a punto tú, paso a paso: solo pagas las piezas, mucho menos que en un taller ajeno.")))
+    if p.averias_activas() and not v.modelo.get("vuela"):           # la de los talleres del mapa (menus_lugar), hecha por ti
+        coste_rev = int(R.aj("precio_revision") * AJ("propio_piezas_pct") / 100.0)
+        ops.append(Opcion(tr("Pasar tú la revisión: {euros} de piezas. Lleva {km} kilómetros").format(euros=euros(coste_rev), km=int(getattr(v, "km", 0)))
+                          + (tr(". Le toca") if getattr(v, "revision_debida", False) else ""), lambda: revision_tu_vehiculo(p, l, v, coste_rev), callado=True,
+                          ayuda=tr("Aceite, frenos y ruedas, paso a paso: solo pagas las piezas. Arregla también un pinchazo y el motor que hace ruidos raros o falla.")))
     if not v.tag and not v.modelo.get("vuela"):
-        ops.append(Opcion(tr("Montar tú una mejora: nitro, turbo, escape, ruedas antibalas o doble fondo"), lambda: menu_montar_mejora(p, l, v),
+        ops.append(Opcion(tr("Montar tú una mejora: las mismas que en cualquier taller"), lambda: menu_montar_mejora(p, l, v),
                           ayuda=tr("Las mejoras del taller de tuneo, montadas por ti: pagas solo las piezas.")))
+    if p.sis.cabina.hay(l) and not v.tag and not v.modelo.get("vuela"):
+        coste_cab = p.sis.cabina.coste_propio(p.precio("pintura", 300) * AJ("propio_piezas_pct") / 100.0)
+        ops.append(Opcion(tr("Pintarlo en tu cabina y cambiarle las matrículas: {euros} de pintura").format(euros=euros(coste_cab)), lambda: pintar_en_cabina(p, l, v, coste_cab), callado=True,
+                          ayuda=tr("Paso a paso, con la pistola y la cabina: gastas menos pintura, tardas menos que a mano y, si queda perfecto, la chapa mejora. "
+                                   "La policía deja de buscar este vehículo. No se puede con agentes cerca.")))
+    if not v.tag and not v.modelo.get("vuela"):                  # la de los talleres del mapa (menus_lugar), hecha por ti
+        coste_pin = int(p.precio("pintura", 300) * AJ("propio_piezas_pct") / 100.0)
+        ops.append(Opcion(tr("Pintarlo tú y cambiarle las matrículas: {euros} de piezas").format(euros=euros(coste_pin)), lambda: pintar_tu_vehiculo(p, l, v, coste_pin), callado=True,
+                          ayuda=tr("De otro color y con matrículas nuevas, paso a paso: solo pagas la pintura. Como en cualquier taller, la policía deja de buscarte y de buscar este "
+                                   "vehículo. No se puede con agentes o una patrulla cerca.")))
     if p.tal_es_noche() and not v.tag and not p.es_mio(v) and not getattr(v, "alquilado", False) and not getattr(v, "vehiculo_inventario", None) and not getattr(v, "_prestamo_nucleo", None):
         ops += opciones_clandestino(p, l, v)
     return ops
@@ -1559,6 +1589,61 @@ def reparar_tu_vehiculo(p, l, v, coste):
             p.tal_practicar(AJ("practica_buena") / 2)
             return tr("{coche} queda como nuevo, reparado por ti.").format(coche=v.nombre)
         return tr("Lo dejas a medias. Las piezas ya las habías pagado.")
+    return trabajo_suelto(p, l, a, fin, coche=v.nombre.lower())
+
+
+def revision_tu_vehiculo(p, l, v, coste):
+    """La revisión de los talleres (realismo.pasar_revision), pasada por ti en tu taller: el trabajo «revision_propia»."""
+    a = T.averia("revision_propia") or T.averia("puesta_punto") or T.AVERIAS[0]
+    if not p.pagar_sin_fiar(coste):
+        return None
+
+    def fin(t):
+        if t.hechos:
+            p.pasar_revision(v)
+            p.tal_practicar(AJ("practica_buena") / 2)
+            return tr("Revisión pasada por ti: aceite, frenos y ruedas. {coche} queda como debe.").format(coche=v.nombre)
+        return tr("Lo dejas a medias. Las piezas ya las habías pagado.")
+    return trabajo_suelto(p, l, a, fin, coche=v.nombre.lower())
+
+
+def _policia_encima(p):
+    """Con agentes o una patrulla cerca no se puede pintar: lo dice."""
+    x, y = p.pos()
+    if any(e.tipo == "policia" and not e.muerto and e.dist(x, y) < 45 for e in p.personas) or any(p.es_patrulla(o) and o.dist(x, y) < 45 for o in p.vehiculos):
+        p.son("error", cat="interfaz")
+        p.decir(tr("¡Tienes a la policía encima! Despístalos un poco antes de pintar."), True)
+        return True
+    return False
+
+
+def pintar_en_cabina(p, l, v, coste):
+    """Lo mismo que a mano, en tu cabina (cabina_pintura.py)."""
+    if _policia_encima(p):
+        return None
+
+    def hecho():
+        p._fin_persecucion()
+        v.color = None
+        p.tal_practicar(AJ("practica_buena") / 2)
+    return p.sis.cabina.pintar_vehiculo(l, v, coste, hecho)
+
+
+def pintar_tu_vehiculo(p, l, v, coste):
+    """La pintura y las matrículas de los talleres (menus_lugar), hechas por ti en tu taller: el trabajo «pintura_propia»."""
+    if _policia_encima(p):
+        return None
+    a = T.averia("pintura_propia") or T.averia("puesta_punto") or T.AVERIAS[0]
+    if not p.pagar_sin_fiar(coste):
+        return None
+
+    def fin(t):
+        if t.hechos:
+            p._fin_persecucion()
+            v.color = None                                       # de otro color: la radio de la policía ya no lo describe igual
+            p.tal_practicar(AJ("practica_buena") / 2)
+            return tr("{coche}, pintado por ti y con matrículas nuevas. La policía ya no busca este vehículo.").format(coche=v.nombre)
+        return tr("Lo dejas a medias. La pintura ya la habías pagado.")
     return trabajo_suelto(p, l, a, fin, coche=v.nombre.lower())
 
 
@@ -1608,8 +1693,25 @@ def menu_montar_mejora(p, l, v):
             app.abrir(m2)
         return f
 
+    def recargar():
+        faltan = tuneo.cargas_totales(v) - tuneo.cargas(v)
+        if faltan <= 0:
+            app.son("menu_borde")
+            return app.decir(tr("El nitro está lleno."), True)
+        if not p.pagar_sin_fiar(faltan * precio_carga):
+            return None
+        mej = dict(getattr(v, "mejoras", {}))
+        mej.pop("nitro_usado", None)
+        sistemas.poner(v, mej)
+        p.son("nitro", cat="interfaz", vol=0.5)
+        app.decir(tr("Nitro recargado: {n} cargas.").format(n=tuneo.cargas(v)), True)
+        m.refrescar(False)
+
+    precio_carga = int(tuneo.AJ.entero("nitro_recarga") * AJ("mejora_piezas_pct") / 100.0)   # como en un taller, a precio de piezas
+
     def ops():
         lista = []
+        tras_nitro = None
         valen = set(tuneo.ofrecidas(p, v.modelo))                # a lo que vuela, solo lo que vale para aeronaves; sin robos, ni alarma
         for a in T.AVERIAS:
             mejora = a["mejora"]
@@ -1617,6 +1719,8 @@ def menu_montar_mejora(p, l, v):
                 continue
             n, tope = sistemas.nivel(v, mejora), sistemas.niveles(mejora)
             nombre = tr(sistemas.MEJORAS[mejora]["nombre"])
+            if sistemas.MEJORAS[mejora]["efecto"] == "nitro":
+                tras_nitro = len(lista) + 1                      # la recarga va justo debajo de su línea
             if sistemas.MEJORAS[mejora]["efecto"] == "claxon":
                 c = tuneo.claxon_elegido(v)
                 lista.append(Opcion(tr("{m}: elegirlo de oído. Llevas: {c}").format(m=nombre, c=c["nombre"] if c else tr("el de serie")), claxon(a, mejora),
@@ -1628,6 +1732,11 @@ def menu_montar_mejora(p, l, v):
             coste = int(sistemas.precio(v, mejora) * AJ("mejora_piezas_pct") / 100.0)
             lista.append(Opcion(tr("{m}, nivel {n} de {tope}: {euros} de piezas").format(m=nombre, n=n + 1, tope=tope, euros=euros(coste)), montar(a, mejora), callado=True,
                                 ayuda=tr(sistemas.MEJORAS[mejora].get("desc", "")) + " " + tr("La montas tú, paso a paso.")))
+        if tras_nitro is not None and tuneo.cargas_totales(v) > 0:
+            faltan = tuneo.cargas_totales(v) - tuneo.cargas(v)
+            lista.insert(tras_nitro, Opcion(tr("Recargar tú el nitro: {c} de {t} cargas, {euros} de piezas").format(
+                c=tuneo.cargas(v), t=tuneo.cargas_totales(v), euros=euros(faltan * precio_carga)), recargar, callado=True,
+                ayuda=tr("Llenas tú las botellas: solo pagas las cargas que faltan, a precio de piezas.")))
         return lista or [Opcion(tr("No hay mejoras que montar"), ayuda=tr("En estos datos no hay trabajos de tuneo."))]
     m = Menu(app, tr("Montar tú una mejora en {coche}").format(coche=v.nombre), ops)
     app.abrir(m)
@@ -1741,6 +1850,7 @@ def menu_negocio(p, l):
                   Opcion(lambda: tr("Precios: {pre}").format(pre=PRECIOS_TXT.get(p.tal_mio(l)["precios"], "")), h(precios), callado=True,
                          ayuda=tr("Intro cambia entre bajos, normales y altos. Con precios altos ganas más por coche; con bajos, los clientes se van más contentos.")),
                   Opcion(tr("Restaurar coches del desguace"), lambda: menu_restaurar(p, l), ayuda=tr("Compras chatarra, la restauras fase a fase y la vendes, te la quedas o la llevas a tu concesionario."))]
+        lista += p.sis.cabina.opciones_negocio(l) + genero_piezas.opciones_taller(p, l)
         if maq:
             lista.append(Opcion(tr("Tus máquinas: {lista}").format(lista=", ".join(maq)), ayuda=tr("Las que ya tienes.")))
         return lista
@@ -1782,7 +1892,7 @@ def comprar_maquina(p, l, ident):
     e = p.tal_mio(l)
     if mq is None or ident in e["maquinas"]:
         return None
-    if not p.pagar_sin_fiar(mq["precio"]):
+    if not p.sis.pagos.pagar(mq["precio"]):
         return None
     e["maquinas"].append(ident)
     p.son({"elevador": "elevador_taller", "diagnosis": "diagnosis_pitido", "cabina": "compresor", "grua": "grua_cabrestante"}.get(ident, "mision_ok"), cat="interfaz", vol=0.8)

@@ -57,7 +57,7 @@ _NUMEROS = {
     "caza_puntos": (tr("Peso del delito en la causa, si te juzgan"), _G_CAZA, "", 0, 100),
 }
 _HUECOS = {
-    "frases_placa_cuerpo": "{h:él|ella}, {o}", "frases_placa_coger": "{agente}, {h:él|ella}, {o}", "frases_descubierta": "{agente}, {h:él|ella}, {o}",
+    "frases_placa_cuerpo": "{h:él|ella}, {o}", "frases_placa_coger": "{agente}, {min}, {max}, {h:él|ella}, {o}", "frases_placa_coger_otra": "{agente}, {h:él|ella}, {o}", "frases_placa_coger_tarde": "{agente}, {h:él|ella}, {o}", "frases_descubierta": "{agente}, {h:él|ella}, {o}",
     "frases_requisa": "{h:él|ella}, {o}", "frases_requisa_duda": "{h:él|ella}, {o}", "frases_paso": "{quien}, {Quien}", "frases_paso_duda": "{quien}, {Quien}",
     "frases_info": "{quien}, {Quien}, {rumor}", "frases_info_duda": "{quien}, {Quien}", "frases_policia_reconoce": "{agente}, {h:él|ella}, {o}",
 }
