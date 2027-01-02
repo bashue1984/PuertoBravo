@@ -28,7 +28,7 @@ import random
 from . import dependiente
 from .ajustes import Ajustes
 from .formato import euros
-from .menus import Menu, Opcion, SALIDAS
+from .menus import Menu, Opcion, _fin_actividades
 from .suenos import limpiar_regalados, regalado_a
 from . import talleres
 from . import gente
@@ -1626,7 +1626,7 @@ def opciones_lugar(p, l, menu):
         lista = list(fuente() if callable(fuente) else fuente)
         textos = {o.texto for o in lista}
         nuevas = [o for o in extra if o.texto not in textos]
-        pos = len(lista) - 1 if lista and lista[-1].texto.startswith(SALIDAS) else len(lista)
+        pos = _fin_actividades(lista)
         return lista[:pos] + nuevas + lista[pos:]
     menu._fuente = ops
     menu.refrescar(False)

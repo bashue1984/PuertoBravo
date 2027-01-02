@@ -342,6 +342,8 @@ def lugar(p, l, *, ampliar_sin_menu=None, pasajero=False):
         return
     if app.pila and app.pila[-1] is p:
         p.salir_interior(silencio=True)
+        if f in (mi.exportacion, mi.contrabando, mi.taller_armas) and (p.imp_motivo() or p.imp_tuyo(l) and p.imp_precintado(l)):
+            return  # Un precinto o una prohibición no es una fachada sin menú.
         if (arriba is p and not p.transicion and app.partida is p and p.j is j
                 and p.mundo.lugares.get(l.id) is l and combate_interiores.permitido(p, l)
                 and not combate_interiores.motivo_puerta(p, l) and not IU.cierre(p, l)
