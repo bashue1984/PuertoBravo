@@ -300,6 +300,7 @@ def castigo(p, gravedad, que, rng=random):
     grado = broncas(p)
     st = estado(p)
     st.expulsiones = int(st.expulsiones) + 1
+    st.ultima_expulsion = int(p.dia)
     p.j.stats["expulsiones_estadio"] = p.j.stats.get("expulsiones_estadio", 0) + 1
     partes = [AJ.frase("frases_pillado", rng=rng)]
     if grado in ("normales", "duras"):

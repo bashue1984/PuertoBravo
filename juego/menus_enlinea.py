@@ -733,7 +733,7 @@ def actividades(p):
         menus_juego.lista_lugares(p, al_elegir=lambda l: hecho(p.proponer_carrera(l)), titulo=tr("Destino de la carrera"), otras=False)
 
     def ops():
-        out = [Opcion(lambda: p.coop_txt(), ayuda=tr("Además, a pie junto al vehículo parado de otro jugador, Intro te sube de pasajero."))]
+        out = [Opcion(lambda: p.coop_txt(), ayuda=tr("Además, a pie junto al vehículo parado de otro jugador, la F te sube: eliges asiento, o vas al primero libre, según Opciones, Movimiento y conducción.")), *p.sis.asientos.opciones()]
         c = p.coop
         if c is None:
             out += [Opcion(tr("Proponer una carrera hasta un lugar: 100 euros de apuesta"), carrera, ayuda=tr("Eliges el destino. Quien llega primero se lleva las apuestas.")),

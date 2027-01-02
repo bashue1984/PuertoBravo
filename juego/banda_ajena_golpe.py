@@ -10,6 +10,7 @@ Si sale, la banda y sus barrios son tuyos. La regla, que se dice en voz alta ant
 a serlo con su nombre; si ya tienes una, se une a la tuya, que conserva nombre, sede y caja. Si no sale, estás fuera, te
 buscan unos días y la vida sigue: nunca se bloquea nada."""
 from . import pacifismo
+import math
 import random
 
 from . import banda_ajena_encargos as encargos, gente as G, sistemas
@@ -47,7 +48,8 @@ def probabilidad(s):
     n = AJ("golpe_base") + s.st.respeto * AJ("golpe_por_respeto")
     n += sum(AJ("golpe_por_leal") * num(s.caracter(c), "golpe", 1.0) for c in s.leales())
     n += sum(num(x, "suma") for x in PREPARATIVOS if x["id"] in hechos)
-    return int(round(max(AJ("golpe_min"), min(AJ("golpe_max"), n))))
+    n = max(AJ("golpe_min"), min(AJ("golpe_max"), n))
+    return math.floor(round(n, 6) + 0.5)         # las mitades, siempre hacia arriba: una preparación de 25 sube 25 también desde 59,5 (round() da el par)
 
 
 def palabras(pct):

@@ -15,6 +15,9 @@ daño, sin gastar balas. Ahora:
   vuelve al armero.
 - Con J, con uno de los tuyos al lado, su menú: su equipo, cambiarle el arma, que te espere ahí o que vuelva contigo, y su
   ficha. Con Mayúsculas J, «Elegir a uno de los tuyos» da órdenes solo a esa persona.
+- El armero va por categorías (armas_categorias.py): armas, munición, protecciones y accesorios; en cada una, lo que hay, lo
+  que puedes dejar tú y lo que se encarga. Cada uno de los tuyos puede llevar una prenda de protección, que le para parte de
+  los golpes hasta que se rompe, y usa solo el cargador ampliado que haya para su arma.
 - Si alguien deja la banda, muere o lo detienen, su equipo se pierde.
 
 Con «sin gastar munición», las armas cuentan pero las balas no se acaban; con «como antes», todo como antes de la 1.8.5.
@@ -30,10 +33,12 @@ from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
 from .golpes import menu_miembro
+from .proteccion_piezas import REFUERZOS
+from . import armas_categorias
 
 AJ = Ajustes("arsenal_banda", {
     "balas_por_arma": 24, "espera_min": 0.35, "espera_mult": 2.5, "dano_pct": 85, "cuerpo_cerca": 8, "aviso_cada": 6, "historial": 30,
-    "cargadores_lleva": 3, "recarga_seg": 1.8,
+    "cargadores_lleva": 3, "recarga_seg": 1.8, "comprar_pct": 110, "prot_para_pct": 60,
 }, {
     "tipos": ["fuego", "cuerpo"],
     "frases_sin_balas": [tr("{n}: «¡Me he quedado sin balas!»"), tr("{n}: «¡Sin munición! Saco la otra.»")],
@@ -46,9 +51,11 @@ AJ = Ajustes("arsenal_banda", {
     "frases_dar_balas": [tr("Se lleva del armero {b} balas de {arma}.")],
     "frases_recarga_armero": [tr("{n} recarga del armero de la banda: {b} balas de {arma}. En el armero quedan {q}."),
                               tr("{n}: «¡Me quedo sin balas, tiro del armero!». Coge {b} de {arma}; quedan {q}.")],
-}, cero=("aviso_cada", "cargadores_lleva", "recarga_seg"))
+    "frases_prot_rota": [tr("A {n} se le ha roto la protección: {pieza}.")],
+}, cero=("aviso_cada", "cargadores_lleva", "recarga_seg", "prot_para_pct"))
 
 MODOS = ("municion", "sin_municion", "no")
+ACCESORIOS = (("silenciador", tr("silenciador")), ("ampliado", tr("cargador ampliado")))      # como en las armas del jugador
 RECARGA = ("armero", "callado", "no")
 
 
@@ -118,13 +125,17 @@ class Arsenal(Subsistema):
 
     def resumen(self):
         st = self.j.arsenal
-        if not st.armas and not any(st.municion.values()):
+        if not st.armas and not any(st.municion.values()) and not st.protecciones and not self._cuantos_accesorios():
             return tr("El armero de la banda está vacío.")
         partes = [tr("{n} de {arma}").format(n=n, arma=self.nombre_arma(i)) for i, n in sorted(st.armas.items()) if n]
         balas = [tr("{n} balas de {arma}").format(n=n, arma=self.nombre_arma(i)) for i, n in sorted(st.municion.items()) if n]
         llevan = sum(1 for e in st.equipo.values() if e.get("pri") or e.get("sec"))
         t = tr("En el armero: ") + (", ".join(partes) if partes else tr("ninguna arma")) + ". "
         t += (tr("Munición: ") + ", ".join(balas) + ". ") if balas else tr("Sin munición. ")
+        if st.protecciones:
+            t += tr("Protecciones: ") + ", ".join(self.p.sis.proteccion.nombre_de(x["id"]).lower() for x in st.protecciones) + ". "
+        if self._cuantos_accesorios():
+            t += tr("Accesorios: {n}. ").format(n=self._cuantos_accesorios())
         return t + (tr("{n} de los tuyos llevan armas del armero.").format(n=llevan) if llevan else "")
 
     # ------------------------------------------------------------------ el equipo de cada uno
@@ -139,6 +150,8 @@ class Arsenal(Subsistema):
         eq = self.j.arsenal.equipo.setdefault(str(f["id"]), {})
         antes = eq.get(cual)
         eq[cual] = ident
+        if ident not in eq.get("amp", []) and self._sacar_accesorio("ampliado", ident) is not None:
+            eq.setdefault("amp", []).append(ident)               # el cargador ampliado que haya para esa arma va con ella
         if antes:
             self.meter(antes, 1, balas=self._soltar_balas(eq, antes), quien=f["n"])
         self._armar_presente(f)
@@ -160,8 +173,9 @@ class Arsenal(Subsistema):
         return AJ.frase("frases_quitar", n=f["n"], arma=self.nombre_arma(ident))
 
     # ------------------------------------------------------------------ las balas que lleva cada uno
-    def _cap(self, ident):
-        return max(1, int(self._arma(ident).get("cargador", 0) or 0))
+    def _cap(self, ident, eq=None):
+        n = int(self._arma(ident).get("cargador", 0) or 0)
+        return max(1, int(n * 1.5) if eq and ident in eq.get("amp", []) else n)
 
     def balas_de(self, eq, ident):
         """Las balas que lleva de esa arma: {"c": en el cargador, "r": de reserva}. Sin apuntar, ninguna (las partidas de
@@ -182,7 +196,7 @@ class Arsenal(Subsistema):
             return 0
         st = self.j.arsenal
         b = self.balas_de(eq, ident)
-        cap = self._cap(ident)
+        cap = self._cap(ident, eq)
         quiere = cap * (1 + AJ.entero("cargadores_lleva")) - b["c"] - b["r"] if tope is None else tope
         n = max(0, min(int(st.municion.get(ident, 0)), quiere))
         if n <= 0:
@@ -197,6 +211,9 @@ class Arsenal(Subsistema):
         """Lo que lleva de esa arma vuelve con ella al armero, si ya no la lleva ni de principal ni de secundaria."""
         if ident in (eq.get("pri"), eq.get("sec")):
             return 0
+        if ident in eq.get("amp", []):
+            eq["amp"].remove(ident)
+            self._meter_accesorio("ampliado", ident)
         b = (eq.get("municion") or {}).pop(ident, None) or {}
         return int(b.get("c", 0) or 0) + int(b.get("r", 0) or 0)
 
@@ -221,7 +238,84 @@ class Arsenal(Subsistema):
             for i in dict.fromkeys(x for x in (eq.get("pri"), eq.get("sec")) if x and self._arma(x).get("tipo") == "fuego"):
                 t += " " + tr("Lleva {b} balas de {arma}; en el armero, {n}.").format(b=self.lleva(eq, i), arma=self.nombre_arma(i),
                                                                                     n=int(self.j.arsenal.municion.get(i, 0)))
+        if eq.get("amp"):
+            t += " " + tr("Con cargador ampliado: {lista}.").format(lista=", ".join(self.nombre_arma(i) for i in eq["amp"]))
+        if eq.get("prot"):
+            t += " " + tr("Protección: {pieza}.").format(pieza=self._prenda_txt(eq["prot"]))
         return t
+
+    # ------------------------------------------------------------------ las protecciones
+    def _prenda_txt(self, x):
+        pr = self.p.sis.proteccion
+        return tr("{pieza}, {estado}").format(pieza=pr.nombre_de(x["id"]).lower(), estado=pr.estado_de(x))
+
+    def proteger(self, f, x):
+        """Le pones una prenda del armero; la que llevaba vuelve."""
+        st = self.j.arsenal
+        if not any(y is x for y in st.protecciones):
+            return ""
+        self.desproteger(f)
+        st.protecciones = [y for y in st.protecciones if y is not x]
+        st.equipo.setdefault(str(f["id"]), {})["prot"] = x
+        self.p.son("proteccion_poner", cat="interfaz")
+        self.apuntar(tr("{n} lleva {arma}").format(n=f["n"], arma=self.p.sis.proteccion.nombre_de(x["id"]).lower()))
+        return tr("{n} se pone: {pieza}.").format(n=f["n"], pieza=self._prenda_txt(x))
+
+    def desproteger(self, f):
+        x = self.j.arsenal.equipo.get(str(f["id"]), {}).pop("prot", None)
+        if x is None:
+            return ""
+        self.j.arsenal.protecciones.append(x)
+        return tr("{n} se quita {pieza}, que vuelve al armero.").format(n=f["n"], pieza=self.p.sis.proteccion.nombre_de(x["id"]).lower())
+
+    def parar_golpe(self, a, dano):
+        """banda_heridos.herir: lo que queda del golpe tras lo que para la prenda de uno de los tuyos."""
+        fid = getattr(a, "bid", None)
+        x = self.equipo(fid).get("prot") if fid is not None and activo(self.p) else None
+        if not x or x["estado"] <= 0:
+            return dano
+        para = min(x["estado"], dano * AJ("prot_para_pct") / 100.0)
+        x["estado"] -= para
+        if x["estado"] <= 1e-6:
+            x["estado"] = 0.0
+            self.p.sis.avisos_voz.corto(AJ.frase("frases_prot_rota", n=self._nombre(a), pieza=self.p.sis.proteccion.nombre_de(x["id"]).lower()), prioridad="secundario")
+        return dano - para
+
+    # ------------------------------------------------------------------ los accesorios
+    def _accesorios(self, cual, ident):
+        return self.j.arsenal.accesorios.setdefault(cual, {}).setdefault(ident, [])
+
+    def _cuantos_accesorios(self):
+        return sum(len(l) for d in self.j.arsenal.accesorios.values() for l in d.values())
+
+    def _meter_accesorio(self, cual, ident, usos=-1):
+        self._accesorios(cual, ident).append(int(usos))
+
+    def _sacar_accesorio(self, cual, ident):
+        """El que menos gastado esté: los disparos que le quedan, o -1 si está nuevo; None si no hay."""
+        lista = self._accesorios(cual, ident)
+        return lista.pop(lista.index(-1 if -1 in lista else max(lista))) if lista else None
+
+    def _desmontar(self, mia, ident):
+        """Lo que llevaba montado un arma que dejas en el armero, que se queda allí para esa misma arma. Devuelve la frase."""
+        cosas = [(c, n) for c, n in ACCESORIOS if mia.get(c)]
+        for c, _n in cosas:
+            self._meter_accesorio(c, ident, mia.get("silenciador_usos", -1) if c == "silenciador" else -1)
+        return " " + tr("Lo que llevaba montado se queda en Accesorios: {lista}.").format(lista=", ".join(n for _c, n in cosas)) if cosas else ""
+
+    def _montar(self, cual, ident):
+        """Del armero a tu arma."""
+        mia, usos = self.j.armas.get(ident), None
+        if mia is not None and not mia.get(cual):
+            usos = self._sacar_accesorio(cual, ident)
+        if usos is None:
+            return False
+        mia[cual] = True
+        if cual == "silenciador":
+            mia.pop("silenciador_usos", None)
+            if usos >= 0:
+                mia["silenciador_usos"] = usos
+        return True
 
     # ------------------------------------------------------------------ en la pelea
     def asignacion(self, a):
@@ -273,7 +367,7 @@ class Arsenal(Subsistema):
             if recarga(self.p) == "armero":
                 self.p.decir(AJ.frase("frases_recarga_armero", n=self._nombre(a), b=n, arma=self.nombre_arma(ident), q=int(st.municion.get(ident, 0))))
         else:
-            mete = min(b["r"], self._cap(ident) - b["c"])
+            mete = min(b["r"], self._cap(ident, eq) - b["c"])
             b["c"] += mete
             b["r"] -= mete
         return 0, "recarga", max(AJ("espera_min"), AJ("recarga_seg")) * random.uniform(0.9, 1.2)
@@ -305,6 +399,8 @@ class Arsenal(Subsistema):
             if f is None or f.get("detenido"):
                 eq = st.equipo.pop(fid)
                 cosas = [self.nombre_arma(x) for x in (eq.get("pri"), eq.get("sec")) if x]
+                if eq.get("prot"):
+                    cosas.append(p.sis.proteccion.nombre_de(eq["prot"]["id"]).lower())
                 if cosas and f is not None:
                     p.decir(AJ.frase("frases_perdida", n=f["n"], cosas=", ".join(cosas)))
 
@@ -322,8 +418,8 @@ class Arsenal(Subsistema):
                     j.arma = "punos"
                 self.meter(ident, 1, int(m_.get("cargador", 0)) + int(m_.get("reserva", 0)), quien=tr("ti"))
                 p.son("recarga", cat="interfaz", vol=0.7)
-                app.decir(tr("Dejas en el armero {arma}, con sus balas.").format(arma=self.nombre_arma(ident)), True)
-                m.refrescar(False)
+                app.decir(tr("Dejas en el armero {arma}, con sus balas.").format(arma=self.nombre_arma(ident)) + self._desmontar(m_, ident), True)
+                grupos.refrescar()
             return f
 
         def coger(ident):
@@ -341,7 +437,7 @@ class Arsenal(Subsistema):
                 self.apuntar(tr("sacas {arma}").format(arma=self.nombre_arma(ident)))
                 p.son("recarga", cat="interfaz", vol=0.7)
                 app.decir(tr("Te llevas del armero {arma}, con {b} balas.").format(arma=self.nombre_arma(ident), b=balas), True)
-                m.refrescar(False)
+                grupos.refrescar()
             return f
 
         def dejar_balas(ident):
@@ -356,7 +452,7 @@ class Arsenal(Subsistema):
                 self.apuntar(tr("dejas {n} balas de {arma}").format(n=n, arma=self.nombre_arma(ident)))
                 p.son("recarga", cat="interfaz", vol=0.7)
                 app.decir(tr("Dejas en el armero {n} balas de {arma}. Te quedas con las del cargador.").format(n=n, arma=self.nombre_arma(ident)), True)
-                m.refrescar(False)
+                grupos.refrescar()
             return f
 
         def comprar_balas(ident, veces=1):
@@ -369,7 +465,7 @@ class Arsenal(Subsistema):
                 self.apuntar(tr("compras {n} balas de {arma}").format(n=n, arma=self.nombre_arma(ident)))
                 p.son("dinero", cat="interfaz")
                 app.decir(tr("Te traen al armero {n} balas de {arma}.").format(n=n, arma=self.nombre_arma(ident)), True)
-                m.refrescar(False)
+                grupos.refrescar()
             return f
 
         def de_fuego():
@@ -378,33 +474,134 @@ class Arsenal(Subsistema):
             ids |= set(i for i in j.armas if i != "punos")
             return [i for i in sorted(ids) if self._arma(i).get("tipo") == "fuego" and int(self._arma(i).get("precio_balas", 0) or 0) > 0]
 
+        def encargar(ident):
+            def f():
+                n = self._precio(self._arma(ident).get("precio", 0))
+                if p.pagar(n):
+                    self.meter(ident, 1, quien=tr("un encargo"))
+                    p.son("dinero", cat="interfaz")
+                    app.decir(tr("Te traen al armero {arma}, sin balas.").format(arma=self.nombre_arma(ident)), True)
+                    grupos.refrescar()
+            return f
+
+        def armas():
+            hay = [Opcion(tr("Coger para ti {arma}: hay {n}").format(arma=self.nombre_arma(ident), n=n), coger(ident),
+                          ayuda=tr("Te la llevas con hasta {b} balas del armero.").format(b=AJ.entero("balas_por_arma"))) for ident, n in sorted(self.j.arsenal.armas.items()) if n]
+            mias = [Opcion(tr("Dejar en el armero tu {arma}").format(arma=self.nombre_arma(ident)), dejar(ident), ayuda=tr("Con todas sus balas. Si la llevabas en la mano, te quedas con los puños."))
+                    for ident in p.orden_armas if ident in j.armas and ident != "punos" and self.usable(ident)]
+            return hay + mias + [Opcion(tr("Encargar {arma} para el armero: {e} euros").format(arma=self.nombre_arma(a["id"]), e=self._precio(a["precio"])), encargar(a["id"]),
+                                        ayuda=tr("Te la traen al armero, sin balas, algo más cara que en la armería.")) for a in p.datos["armas"] if self.usable(a["id"]) and armas_categorias.en_venta(p, a)]
+
+        def municion():
+            lista = []
+            for ident in de_fuego() if modo(p) == "municion" else ():
+                d, n = self._arma(ident), int(self.j.arsenal.municion.get(ident, 0))
+                if ident in j.armas:
+                    lista.append(Opcion(tr("Dejar tus balas de reserva de {arma}: llevas {n}").format(arma=self.nombre_arma(ident), n=int(j.armas[ident].get("reserva", 0))),
+                                        dejar_balas(ident), ayuda=tr("Pasan al armero para los tuyos. Te quedas el arma con lo que tenga el cargador.")))
+                lista.append(Opcion(tr("Comprar {b} balas de {arma} para el armero: {e} euros. Hay {n}").format(b=d.get("balas", 0), arma=self.nombre_arma(ident), e=d.get("precio_balas", 0), n=n),
+                                    comprar_balas(ident), ayuda=tr("Te las traen al armero, para que las gasten los tuyos. Mayúsculas Intro compra varias cajas de una vez."),
+                                    varios=lambda n, ident=ident: comprar_balas(ident, n)()))
+            return lista
+
         def ops():
-            lista = [Opcion(lambda: self.resumen(), ayuda=tr("Las armas y la munición de tu banda. Lo que das a cada uno se elige en su ficha, en Tu banda."))]
-            if modo(p) == "municion":
-                for ident in de_fuego():
-                    d = self._arma(ident)
-                    if ident in j.armas:
-                        lista.append(Opcion(lambda ident=ident: tr("Dejar tus balas de reserva de {arma}: llevas {n}").format(arma=self.nombre_arma(ident), n=int(j.armas[ident].get("reserva", 0))),
-                                            dejar_balas(ident), ayuda=tr("Pasan al armero para los tuyos. Te quedas el arma con lo que tenga el cargador.")))
-                    lista.append(Opcion(tr("Comprar {b} balas de {arma} para el armero: {e} euros").format(b=d.get("balas", 0), arma=self.nombre_arma(ident), e=d.get("precio_balas", 0)),
-                                        comprar_balas(ident), ayuda=tr("Te las traen al armero, para que las gasten los tuyos. Mayúsculas Intro compra varias cajas de una vez."),
-                                        varios=lambda n, ident=ident: comprar_balas(ident, n)()))
-            for ident in getattr(p, "orden_armas", list(j.armas)):
-                if ident in j.armas and ident != "punos" and self.usable(ident):
-                    lista.append(Opcion(tr("Dejar en el armero tu {arma}").format(arma=self.nombre_arma(ident)), dejar(ident),
-                                        ayuda=tr("Con todas sus balas. Si la llevabas en la mano, te quedas con los puños.")))
-            for ident, n in sorted(self.j.arsenal.armas.items()):
-                if n:
-                    lista.append(Opcion(tr("Coger para ti {arma}: hay {n}").format(arma=self.nombre_arma(ident), n=n), coger(ident),
-                                        ayuda=tr("Te la llevas con hasta {b} balas del armero.").format(b=AJ.entero("balas_por_arma"))))
+            lista = [Opcion(lambda: self.resumen(), ayuda=tr("Todo lo que tiene tu banda. Lo que das a cada uno se elige en su ficha, en Tu banda."))] + grupos.opciones()
             if self.j.arsenal.historial:
                 lista.append(Opcion(tr("Los últimos movimientos"), lambda: app.decir(". ".join(reversed(self.j.arsenal.historial[-8:])) + ".", True),
                                     ayuda=tr("Qué ha entrado y salido del armero, lo último primero.")))
             lista.append(Opcion(tr("Volver"), lambda: app.cerrar(m), ayuda=tr("Vuelve atrás. También sirve Escape.")))
             return lista
-        m = Menu(app, tr("El armero de la banda"), ops, intro=tr("Armas y munición de tu banda"))
+        grupos = armas_categorias.Grupos(p, lambda: [
+            (armas_categorias.ARMAS, tr("Coger una, dejar las tuyas y encargar más."), armas()),
+            (armas_categorias.MUNICION, tr("Dejar tus balas y comprar más para los tuyos. Con «sin gastar munición», no hace falta."), municion()),
+            (armas_categorias.PROTECCIONES, tr("Chalecos, cascos y otras protecciones: coger una, dejar las tuyas y encargar más. A cada uno de los tuyos se la pones en su ficha."), self._ops_protecciones(grupos)),
+            (armas_categorias.ACCESORIOS, tr("Silenciadores y cargadores ampliados, cada uno para un arma. El cargador ampliado lo usan también los tuyos."), self._ops_accesorios(grupos, de_fuego()))])
+        m = Menu(app, tr("El armero de la banda"), ops, intro=tr("Armas, munición, protecciones y accesorios de tu banda"))
+        grupos.menus.append(m)
         p.son("recarga", cat="interfaz", vol=0.5)
         app.abrir(m)
+
+    def _precio(self, n):
+        """Lo que cuesta encargarlo para el armero: el precio de la armería de hoy y algo más por traerlo."""
+        return max(1, int(float(n or 0) * self.p.mercado("armas") * AJ("comprar_pct") / 100.0))
+
+    def _ops_protecciones(self, grupos):
+        p, app, st, pr = self.p, self.p.app, self.j.arsenal, self.p.sis.proteccion
+
+        def hecho(texto, sonido="proteccion_poner"):
+            p.son(sonido, cat="interfaz")
+            grupos.refrescar()
+            app.decir(texto, True)
+
+        def coger(x):
+            def f():
+                st.protecciones = [y for y in st.protecciones if y is not x]
+                self.j.proteccion.encima.append(x)
+                hecho(tr("Te llevas del armero {pieza}. La tienes sin poner: te la pones en el inventario.").format(pieza=self._prenda_txt(x)))
+            return f
+
+        def dejar(x):
+            def f():
+                mia = self.j.proteccion
+                mia.encima = [y for y in mia.encima if y is not x]
+                for zona in [z for z, y in mia.puesta.items() if y is x]:
+                    del mia.puesta[zona]
+                st.protecciones.append(x)
+                self.apuntar(tr("dejas {pieza}").format(pieza=pr.nombre_de(x["id"]).lower()))
+                hecho(tr("Dejas en el armero {pieza}.").format(pieza=self._prenda_txt(x)))
+            return f
+
+        def encargar(ficha):
+            def f():
+                if p.pagar(self._precio(ficha.get("precio", 0))):
+                    nuevas = pr.nuevas(ficha["id"])
+                    st.protecciones += nuevas
+                    self.apuntar(tr("encargas {pieza}").format(pieza=pr.nombre_de(ficha["id"]).lower()))
+                    hecho(tr("Te traen al armero: {pieza}.").format(pieza=pr.nombre_de(ficha["id"])), "dinero")
+            return f
+        mias = [x for x in [*self.j.proteccion.puesta.values(), *self.j.proteccion.encima] if x["id"] != REFUERZOS]
+        return [Opcion(tr("Coger para ti {pieza}").format(pieza=self._prenda_txt(x)), coger(x), ayuda=tr("Pasa a lo que llevas, sin poner.")) for x in st.protecciones] \
+            + [Opcion(tr("Dejar en el armero {pieza}").format(pieza=self._prenda_txt(x)), dejar(x), ayuda=tr("La tuya, puesta o quitada, pasa al armero para los tuyos.")) for x in mias] \
+            + [Opcion(tr("Encargar para el armero {pieza}: {e} euros").format(pieza=pr.nombre_de(f["id"]).lower(), e=self._precio(f.get("precio", 0))), encargar(f), ayuda=f.get("desc") or None)
+               for f in pr.catalogo() if f.get("precio")]
+
+    def _ops_accesorios(self, grupos, de_fuego):
+        p, app = self.p, self.p.app
+        from .menus_lugar import SIN_SILENCIADOR
+
+        def montar(cual, ident, nombre):
+            def f():
+                if self._montar(cual, ident):
+                    p.son("recarga", cat="interfaz")
+                    grupos.refrescar()
+                    app.decir(tr("Montas en tu {arma}: {que}.").format(arma=self.nombre_arma(ident), que=nombre), True)
+            return f
+
+        def encargar(cual, ident, nombre, precio):
+            def f():
+                if p.pagar(precio):
+                    self._meter_accesorio(cual, ident)
+                    self.apuntar(tr("encargas {que} para {arma}").format(que=nombre, arma=self.nombre_arma(ident)))
+                    p.son("dinero", cat="interfaz")
+                    grupos.refrescar()
+                    app.decir(tr("Te traen al armero: {que} para {arma}.").format(que=nombre, arma=self.nombre_arma(ident)), True)
+            return f
+        hay, comprar = [], []
+        for cual, nombre in ACCESORIOS:
+            for ident, usos in sorted(self.j.arsenal.accesorios.get(cual, {}).items()):
+                if usos:
+                    puede = ident in self.j.armas and not self.j.armas[ident].get(cual)
+                    texto = tr("{que} para {arma}: hay {n}").format(que=nombre[:1].upper() + nombre[1:], arma=self.nombre_arma(ident), n=len(usos))
+                    hay.append(Opcion(texto + (tr(". Intro lo monta en la tuya") if puede else ""), montar(cual, ident, nombre) if puede else None,
+                                      ayuda=tr("Se monta en tu arma si la llevas y no tiene uno.") + (" " + tr("Al dar esa arma a uno de los tuyos, se lleva también el cargador.") if cual == "ampliado" else "")))
+            for ident in de_fuego:
+                d = self._arma(ident)
+                if cual == "silenciador" and (d.get("ruido", 2) <= 0 or ident in SIN_SILENCIADOR or d.get("sin_silenciador")) or cual == "ampliado" and int(d.get("cargador", 0) or 0) <= 1:
+                    continue
+                n = self._precio(p.precio("silenciador", 900) if cual == "silenciador" else p.precio("cargador_ampliado", 600))
+                comprar.append(Opcion(tr("Encargar {que} para {arma}: {e} euros").format(que=nombre, arma=self.nombre_arma(ident), e=n), encargar(cual, ident, nombre, n),
+                                      ayuda=tr("Te lo traen al armero. Solo sirve para esa arma.")))
+        return hay + comprar
 
     def opciones_armario(self, casa_id, Opcion, refrescar=None):
         """En el armario de una casa (mochila.py): llevar sus armas al armero de la banda, y traerlas."""
@@ -419,7 +616,7 @@ class Arsenal(Subsistema):
                 if m_ is None:
                     return
                 self.meter(ident, 1, int(m_.get("cargador", 0)) + int(m_.get("reserva", 0)), quien=tr("tu armario"))
-                p.app.decir(tr("Llevas {arma} al armero de la banda, con sus balas.").format(arma=self.nombre_arma(ident)), True)
+                p.app.decir(tr("Llevas {arma} al armero de la banda, con sus balas.").format(arma=self.nombre_arma(ident)) + self._desmontar(m_, ident), True)
                 if refrescar:
                     refrescar()
             return g
@@ -446,14 +643,14 @@ class Arsenal(Subsistema):
         if not activo(self.p):
             return []
         return [Opcion(lambda: tr("El armero de la banda: {n} armas").format(n=self.total()), self.menu_armero,
-                       ayuda=tr("Las armas y la munición de tu banda: dejar las tuyas, coger una y ver lo que hay. Lo que lleva cada uno se elige en su ficha."))]
+                       ayuda=tr("Las armas, la munición, las protecciones y los accesorios de tu banda: dejar lo tuyo, coger lo que quieras, encargar más y ver lo que hay. Lo que lleva cada uno se elige en su ficha."))]
 
     def opciones_miembro(self, f, Opcion, hecho):
         """En su ficha (golpes.menu_miembro): su equipo y darle armas del armero."""
         if not activo(self.p):
             return []
         return [Opcion(lambda: self.equipo_txt(f) + tr(" Intro para cambiarlo"), lambda: self.menu_equipo(f, hecho),
-                       ayuda=tr("Su arma principal y su secundaria, del armero de la banda. Sin ninguna, sale con la de siempre."))]
+                       ayuda=tr("Su arma principal, su secundaria y su protección, del armero de la banda. Sin ningún arma, sale con la de siempre."))]
 
     def menu_equipo(self, f, hecho=None):
         p, app = self.p, self.p.app
@@ -483,6 +680,17 @@ class Arsenal(Subsistema):
                                       ayuda=tr("La saca del armero. Si ya llevaba una ahí, vuelve al armero.")))
             if self.equipo(f["id"]).get(cual):
                 ops.append(Opcion(tr("Quitarle la {que}").format(que=que), retirar(cual), ayuda=tr("Vuelve al armero.")))
+        def con_prenda(g):
+            def h():
+                t = g()
+                app.cerrar(m)
+                app.decir(t, True)
+            return h
+        for x in self.j.arsenal.protecciones:
+            ops.append(Opcion(tr("Ponerle {pieza}").format(pieza=self._prenda_txt(x)), con_prenda(lambda x=x: self.proteger(f, x)),
+                              ayuda=tr("Le para parte de cada golpe hasta que se rompe. Lleva una prenda como mucho: la que llevara vuelve al armero.")))
+        if self.equipo(f["id"]).get("prot"):
+            ops.append(Opcion(tr("Quitarle la protección"), con_prenda(lambda: self.desproteger(f)), ayuda=tr("Vuelve al armero.")))
         if len(ops) == 1:
             ops.append(Opcion(tr("No hay armas en el armero"), ayuda=tr("Deja las tuyas desde el móvil, en Tu banda, El armero, o tráelas de tu taller de armas.")))
         ops.append(Opcion(tr("Volver"), lambda: app.cerrar(m), ayuda=tr("Vuelve atrás. También sirve Escape.")))

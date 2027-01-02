@@ -8,6 +8,7 @@ from .i18n import tr
 from .ajustes import quien_es
 from .menus import Menu, Opcion, EntradaTexto, _es_salida
 from . import constructor as C, implementos_obra, maquinaria_obra
+from .mundo import metros
 
 
 def _elegir(p, titulo, opciones, al_elegir, intro=None):
@@ -274,6 +275,9 @@ def menu_materiales(p, l):
         v, cap = C.vehiculo_carga(p)
         lista.append(Opcion(tr("Llevas en el vehículo: {c}").format(c=C.carga_txt(p)) + (tr(". En {v} caben {n}").format(v=v.nombre, n=cap) if v is not None and cap else ""),
                             ayuda=tr("Lo cargado se descarga en tu obra, desde el menú de la parcela. Cargan una furgoneta, una pick-up, un camión, un tractor y otros vehículos de trabajo.")))
+        if C.carga_total(p) > 0:
+            lista.append(Opcion(tr("Devolver lo que llevas: te dan {e}").format(e=C.euros(int(round(C.coste_materiales(p, C.carga.lleva(v)) * C.AJ("devolver_pct") / 100.0)))),
+                                lambda: (C.carga.devolver_material(p), m.refrescar(False)), callado=True, ayuda=tr("El almacén se queda con toda la carga por menos de lo que cuesta nueva. Lo robado no lo quiere.")))
         obras = [(pid, pr) for pid, pr in sorted(C.proyectos(p).items()) if pr.get("obra") and C.es_propia(pr)]
         for pid, pr in obras:
             lista.append(Opcion(lambda pr=pr: tr("Material para {n}. Falta para esta fase: {f}").format(n=C.nombre_obra(pr), f=C.materiales_txt(C.falta_fase(pr, p=p))),
@@ -285,7 +289,7 @@ def menu_materiales(p, l):
                             callado=True, ayuda=tr("Lo que cuesta cada unidad.")))
         lista.extend(implementos_obra.opciones(p))
         return lista
-    _menu_lugar(p, l, ops, intro=C.AJ.frase("frases_entrar_materiales"))
+    m = _menu_lugar(p, l, ops, intro=C.AJ.frase("frases_entrar_materiales"))
 
 
 def menu_compra(p, l, pid):
@@ -641,6 +645,20 @@ def opciones_movil(p, Opcion_=Opcion):
                              "Y dónde se compran las parcelas y el material."))]
 
 
+def cargados(p):
+    """Tus vehículos con materiales de obra: [(nombre, lo que lleva, dónde está)], estén aquí, en un garaje o en otra localidad."""
+    v = C.vehiculo_carga(p)[0]                                   # y de paso, la carga de una partida antigua pasa al suyo
+    out = []
+    for o in p.vehiculos:
+        if C.carga.lleva(o) and not o.muerto and (o is v or p.es_mio(o)):
+            out.append((o.nombre, C.materiales_txt(C.carga.lleva(o)), tr("aquí mismo") if o is p.j.veh else tr("a {d}").format(d=metros(o.dist(*p.pos())))))
+    fuera = [(d, tr("en el garaje")) for ds in p.j.garajes.values() for d in ds] + [(d, tr("en {m}").format(m=p.mapas[d["mapa"]].nombre if d.get("mapa") in p.mapas else tr("otra localidad"))) for d in p.mis_lejos]
+    for d, donde in fuera:
+        if isinstance(d.get("materiales"), dict):
+            out.append((str(d.get("nombre") or d.get("modelo") or ""), C.materiales_txt(d["materiales"]), donde))
+    return out
+
+
 def menu_obras(p):
     app = p.app
 
@@ -653,7 +671,9 @@ def menu_obras(p):
                             ayuda=tr("Las oficinas de urbanismo, las inmobiliarias, los almacenes de materiales y las obras de otros, para marcarlos en el GPS.")))
         lista.append(Opcion(lambda: tr("Tu mano en la obra: {n} de 100").format(n=int(C.estado(p).get("habilidad", 0))),
                             ayuda=tr("Sube con cada jornada en tu obra o de peón en la de otros.")))
-        lista.append(Opcion(lambda: tr("Llevas cargado: {c}").format(c=C.carga_txt(p)), ayuda=tr("Se descarga en tu obra.")))
+        for nombre, llevas, donde in cargados(p):
+            lista.append(Opcion(tr("{v} lleva {c}, {d}").format(v=nombre, c=llevas, d=donde),
+                                ayuda=tr("Cada vehículo tuyo lleva su carga. Se descarga en tu obra, se devuelve en un almacén de materiales o se deja desde Tu vehículo ahora.")))
         return lista
     m = Menu(app, tr("Tus obras y parcelas"), ops)
     app.abrir(m)

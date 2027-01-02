@@ -23,7 +23,7 @@ import json
 import os
 import re
 
-from . import genero, registro, rutas, voces_revision
+from . import genero, padre_vivo, registro, rutas, voces_revision
 from . import i18n
 
 EXT = (".ogg", ".wav", ".flac", ".mp3")
@@ -324,6 +324,9 @@ def de_dialogo(mision, paso, lineas, j, escena=None, *, p=None):
     for n, linea in enumerate(lineas):
         quien, texto = (linea.get("quien"), linea.get("texto")) if isinstance(linea, dict) else (linea[0], linea[1])
         original = texto
+        if padre_vivo.cambia(j, texto):                      # se le dice de otra manera: la grabación no vale
+            lista.append(None)
+            continue
         base = buscar(mision, paso, n)                       # la grabación de serie dice en qué idioma suena esta historia
         texto = texto_grabado(texto, idioma_de_ruta(base) if base else None)
         mira = (quien, texto) if escena is None else escena.para_forma(quien, texto)

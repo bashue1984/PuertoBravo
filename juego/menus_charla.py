@@ -4,7 +4,7 @@ import math
 from . import entrenamiento_nucleo as EN, telepatia_nucleo
 from .i18n import tr
 from . import bodas_nucleo, modo_banda
-from . import identidad_hablada as IH
+from . import afinidad_nucleo as AN
 from . import bromas_contactos, cartelera_artes, listin_papel as LP, listin_nucleo
 from .charla import SITIOS, ficha, HOSTILES, sin_agresion
 from . import nucleo_estado, necesidades_npc, posesion_estado, seleccion_robo, romance_penal
@@ -18,12 +18,15 @@ def llamar_nucleo(p, q):
     """Hablar con la persona elegida sin trasladarla ni simular que está al lado."""
     app, jugador, mundo = p.app, p.j, p.mundo
     ident = nucleo_estado.identidad(p, q)
+    miembro = nucleo_estado.ficha(p, q)
 
     def disponible():
-        if (p.j is not jugador or p.mundo is not mundo or not ident or not nucleo_estado.miembro(p, q)
+        if (p.j is not jugador or p.mundo is not mundo or not ident
+                or not CV.disponible_nucleo(p, miembro) or nucleo_estado.ficha(p, q) is not miembro
                 or nucleo_estado.identidad(p, q) != ident or not seleccion_robo.registrada(p, q)
                 or not necesidades_npc.humano(q) or getattr(q, "prision_id", None)
-                or q.hostil or q.estado in ("ataca", "huye") or familia_cuidados.protegido(p, q)
+                or q.hostil or q.estado == "ataca" or (q.estado == "huye" and not nucleo_estado.mantiene_calma(p, q))
+                or familia_cuidados.protegido(p, q)
                 or posesion_estado.controlado(p, q) or equipo_especial.incapacitado(p, q)
                 or equipo_especial.incapacitado(p, jugador) or espiritu_estado.observador(p)):
             return tr("Esa persona ya no está disponible para hablar.")
@@ -61,7 +64,7 @@ def llamar_nucleo(p, q):
         return ops + [Opcion(tr("Colgar"), lambda: app.cerrar(menu))]
 
     menu = Menu(app, lambda: tr("Llamada del núcleo leal con {nombre}").format(nombre=q.nombre), opciones,
-                intro=IH.presentacion(q, tr("Acércate para compartir una comida o pasar tiempo juntos.")))
+                intro=AN.presentacion(p, q, tr("Acércate para compartir una comida o pasar tiempo juntos.")))
     app.abrir(menu)
 
 
@@ -71,6 +74,7 @@ def conversar(p, q):
     if familia_cuidados.protegido(p, q):
         return familia_cuidados.menu_persona(p, q)
     app = p.app
+    AN.recuperar(p, q)
     f = ficha(q)
     primera = not f["presentado"]
     intro = p.presentacion(q)
@@ -167,7 +171,7 @@ def conversar(p, q):
         return presente_en_charla() and adultos()
 
     def interes(adulto):
-        if vigente() and p.modo_adulto() == adulto and (adulto or p.vida_sentimental()):
+        if vigente() and AN.compatible(p, q) and p.modo_adulto() == adulto and (adulto or p.vida_sentimental()):
             respuesta = p.ligar(q) if adulto else p.mostrar_interes(q)
             listin_nucleo.recordar_pasaje(p, q)
             if vigente():
@@ -199,8 +203,11 @@ def conversar(p, q):
     def ops():
         contacto = bromas_contactos.numero(p, q)
         papel = CV.de_persona(p, q) if LP.historica(p) else None
-        lista = [Opcion(lambda: tr('{nombre}, {edad} años, {oficio}. {capitalize}').format(nombre=(f['nombre']), edad=(f['edad']), oficio=(f['oficio']), capitalize=(p.confianza_txt(f).capitalize())),
-                        ayuda=tr("Con 100 de confianza puedes invitar a esta persona al núcleo.") if modo_banda.nucleo(p)
+        leal = nucleo_estado.interlocutor(p, q)
+        lista = [Opcion(lambda: tr('{nombre}, {edad} años, {oficio}. {capitalize}').format(
+                        nombre=f['nombre'], edad=f['edad'], oficio=f['oficio'],
+                        capitalize=AN.amistad() if leal else p.confianza_txt(f).capitalize()),
+                        ayuda=AN.ayuda() if leal else tr("Con 100 de confianza puedes invitar a esta persona al núcleo.") if modo_banda.nucleo(p)
                         else tr("Quién es y cuánta confianza te tiene. Con más confianza acepta más cosas: ser amigos, hacerte un favor o unirse a tu banda.")),
                  *([Opcion(tr("Fijarte en cómo es"), lambda: app.decir(aspecto_gente.texto(p, f), True), ayuda=aspecto_gente.AYUDA)]     # issue 213
                    if aspecto_gente.activo(p) else []),
@@ -243,14 +250,15 @@ def conversar(p, q):
         disponibles = espiritu_estado.local(p) and adultos()
         if disponibles and q.tipo == "aliado":
             lista += romance_penal.boda_fuera(p, q, vigente)
-        if disponibles and p.modo_adulto() and p.me_atrae(f["genero"]):
-            lista.append(Opcion(tr("Coquetear"), lambda: interes(True), ayuda=tr("Puede salir bien o mal, según la confianza, tu ánimo y lo que busque la otra persona. Un no es un no.")))
-        elif disponibles and p.vida_sentimental() and p.me_atrae(f["genero"]):     # la vida sentimental apta para todos
+        interes_posible = disponibles and p.me_atrae(f["genero"]) and AN.compatible(p, q)
+        if interes_posible and p.modo_adulto():
+            lista.append(Opcion(tr("Coquetear"), lambda: interes(True), ayuda=AN.ayuda() if leal else tr("Puede salir bien o mal, según la confianza, tu ánimo y lo que busque la otra persona. Un no es un no.")))
+        elif interes_posible and p.vida_sentimental():     # la vida sentimental apta para todos
             lista.append(Opcion(tr("Mostrar interés en una cita"), lambda: interes(False),
-                                ayuda=tr("Le dices que te gustaría quedar algún día. Puede salir bien o mal, según la confianza, tu ánimo y lo que busque la otra persona. Un no es un no.")))
+                                ayuda=AN.ayuda() if leal else tr("Le dices que te gustaría quedar algún día. Puede salir bien o mal, según la confianza, tu ánimo y lo que busque la otra persona. Un no es un no.")))
         if disponibles:
             lista.extend(bodas_nucleo.tras_coqueteo(p, q, lambda: menu, vigente))
-        if disponibles and p.vida_sentimental() and p._interes_mutuo(f) and f.get("contacto_id") not in p.j.relaciones:
+        if interes_posible and p.vida_sentimental() and p._interes_mutuo(f) and f.get("contacto_id") not in p.j.relaciones:
             lista.append(Opcion(tr("Organizar citas en Vida social") if nucleo_estado.interlocutor(p, q)
                                 else tr("Intercambiar números para una cita"), numero,
                                 ayuda=tr("Si le interesas y te tiene algo de confianza, pasa a tu Vida social: desde ahí podéis quedar, y a veces te llamará para proponerte un plan.")))
@@ -300,7 +308,7 @@ def conversar(p, q):
         titulo = tr("Visita en prisión: {nombre}").format(nombre=policia_personal.nombre(q, f["nombre"]))
         visita = tr("{nombre} viene a visitarte mientras cumples condena.").format(nombre=f["nombre"])
         intro = " ".join(filter(None, (visita, intro)))
-    menu = Menu(app, titulo, ops, intro=IH.presentacion(q, intro))
+    menu = Menu(app, titulo, ops, intro=AN.presentacion(p, q, intro))
     app.abrir(menu)
 
 
@@ -354,10 +362,29 @@ def opciones_ia(app):
     from .config import OPCIONES
     cfg = app.cfg
 
+    def no_disponible(seguir):
+        """Por qué el servicio elegido no puede contestar. Si es por una clave y el modelo local está instalado, ofrece usarlo."""
+        app.son("error")
+        motivo = ia.por_que_no(cfg)
+        if cfg["ia_servicio"] in ("auto", "local") or not ia.local_instalado():
+            app.decir(motivo, True)
+            return
+
+        def usar_local():
+            cfg["ia_servicio"] = "local"
+            cfg.guardar()
+            ia.ajustar_local(cfg)
+            app.cerrar(pregunta)
+            seguir()
+            m.leer()
+        pregunta = Menu(app, motivo, [
+            Opcion(tr("Usar el modelo local"), usar_local, ayuda=tr("Cambia el servicio a Modelo local, en tu ordenador, y sigue con lo que ibas a hacer.")),
+            Opcion(tr("Dejar el servicio como está"), lambda: app.cerrar(pregunta), ayuda=tr("Sigue elegido {v}. Para que funcione, escribe su clave en esta misma sección.").format(v=ia.NOMBRES[cfg["ia_servicio"]]))])
+        app.abrir(pregunta)
+
     def alternar(d):
         if not cfg["ia_activa"] and not ia.disponible(cfg):
-            app.son("error")
-            app.decir(ia.por_que_no(cfg), True)
+            no_disponible(lambda: alternar(d) if ia.disponible(cfg) else None)
             return
         cfg["ia_activa"] = not cfg["ia_activa"]
         ia.ajustar_local(cfg)                 # el modelo local solo está en marcha mientras se va a usar
@@ -423,8 +450,7 @@ def opciones_ia(app):
 
     def probar():
         if not ia.disponible(cfg):
-            app.son("error")
-            app.decir(ia.por_que_no(cfg), True)
+            no_disponible(lambda: probar() if ia.disponible(cfg) else None)
             return
         # En una pantalla de espera: si el modelo local tiene que arrancar, la prueba espera a que cargue (hasta minuto y medio)
         # sin congelar el juego, y va diciendo cómo va. Escape la cancela.

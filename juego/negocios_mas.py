@@ -45,7 +45,7 @@ from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
 from .formato import euros
 from .licitaciones import cobrar_multa
-from . import desguace, menus_extra, menus_lugar, ocio, ocio_poquer, taxi_alquilado, tragaperras
+from . import desguace, menus_extra, ocio, ocio_poquer, taxi_alquilado, tragaperras
 
 AJ = Ajustes("negocios_mas", {"suceso_pct": 6, "redada_multa_pct": 100, "redada_sospecha": 12, "venta_flota_pct": 50,
                               "grua_tasa_deposito": 150, "grua_despiece_pct": 50, "grua_despiece_min": 200, "grua_denuncia_pct": 20,
@@ -509,6 +509,7 @@ class NegociosMas(Subsistema):
 
         def f():
             if s.get("menu") == "desguace":
+                from . import menus_lugar
                 return menus_lugar._desguace(p, l)
             v = p.sis.vehiculos_mas.a_mano() if s.get("lava") else None      # lava de verdad el que llevas o el tuyo de al lado
             if s.get("lava") and v is None:
@@ -564,6 +565,7 @@ class NegociosMas(Subsistema):
         if g == "ruleta":
             return Opcion(tr("Ruleta"), lambda: menus_extra.ruleta(p), ayuda=tr("Al rojo o al negro, par o impar, una docena o un número."))
         if g == "blackjack":
+            from . import menus_lugar
             return Opcion(tr("Mesa de blackjack"), lambda: menus_lugar._blackjack(p), ayuda=tr("Contra la banca, a acercarte a 21 sin pasarte."))
         if g == "poquer":
             return Opcion(tr("Mesas de póquer"), lambda: ocio_poquer.menu_mesas(p, l, None), ayuda=tr("Texas hold'em contra los jugadores del casino."))

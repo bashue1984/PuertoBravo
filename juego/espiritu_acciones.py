@@ -10,7 +10,7 @@ from .menus import Menu, Opcion
 from .subsistemas import Subsistema, registrar
 from . import espiritu_estado as espiritu, espiritu_guardas as G, posesion_estado as PE
 from . import ciclo_vida as C, estres_personas as E, necesidades_npc as N, nucleo_estado as NE
-from . import iglesias, sucesion_laboral, movimiento_modos as MM, pacifismo, ultratumba
+from . import iglesias, sucesion_laboral, movimiento_modos as MM, pacifismo, ultratumba, visitantes_cielo
 from . import menus_juego as MJ, combate_interiores as CI
 
 AJ = Ajustes("espiritu_acciones", {
@@ -44,6 +44,7 @@ class EspirituAcciones(Subsistema):
         eventos.escuchar("espiritu_entrando", self.entrando)
         eventos.escuchar("espiritu_cambia", self.cambia)
         eventos.escuchar("jugador", self.actualizar)
+        eventos.escuchar("tiempo", lambda minutos, dt=0.: visitantes_cielo.tiempo(self.p, minutos))
 
     def entrando(self, motivo):
         p, j = self.p, self.j

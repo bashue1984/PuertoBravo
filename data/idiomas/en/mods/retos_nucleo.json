@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Proponer un combate amistoso a {nombre}": "Invite {nombre} to spar",
+    "Entrenar por turnos con todos los presentes": "Take turns sparring with everyone nearby",
+    "Solo participan adultos cercanos que acepten. Espacio o Intro para marcar un toque sin armas. Escape para terminar.": "Only nearby adults who agree take part. Press Space or Enter to score an unarmed touch. Escape to finish.",
+    "{nombre} prefiere no entrenar ahora.": "{nombre} would rather not spar right now.",
+    "{nombre} acepta. Asalto {i} de {total}.": "{nombre} agrees. Round {i} of {total}.",
+    "Marcar un toque": "Score a touch",
+    "Siguiente rival": "Next opponent",
+    "Si acepta, puede acercarse a pie o teletransportarse. El combate empieza al reuniros.": "If they accept, they can walk over or teleport. Sparring starts when you meet.",
+    "{n} acepta y viene a pie para entrenar.": "{n} accepts and is walking over to spar.",
+    "{n} no puede llegar. Se cancela el entrenamiento.": "{n} cannot reach you. Sparring cancelled.",
+    "Ya hay un entrenamiento pendiente o en curso.": "A sparring session is already arranged or in progress."
+  }
+}

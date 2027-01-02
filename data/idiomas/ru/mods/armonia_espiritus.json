@@ -1,0 +1,22 @@
+{
+  "textos": {
+    "Invocar y armonizar espíritus": "Призыв духов и восстановление их гармонии",
+    "Establecer un vínculo con {n}": "Установить связь с духом {n}",
+    "Puedes rezar antes de dejar entrar al espíritu. Si rechaza las oraciones, el Poder Soberano Oscuro se hará cargo de él.": "Прежде чем впустить духа, вы можете помолиться. Если дух отвергнет молитвы, его заберёт Верховная Сила Тьмы.",
+    "Armonizar a {n} con las oraciones de la Estrella": "Помочь духу {n} обрести гармонию с помощью молитв Звезды",
+    "Dejar que {n} entre en el mundo mortal": "Впустить духа {n} в мир смертных",
+    "{n} es hostil y puede atacarte. Puedes volver a este menú para cortar el vínculo.": "Дух {n} настроен враждебно и может напасть на вас. Чтобы разорвать связь, вернитесь в это меню.",
+    "Dejar que {n} posea a {persona}": "Позволить духу {n} вселиться в тело человека по имени {persona}",
+    "Devolver a {n} y cortar el vínculo": "Отправить духа {n} обратно и разорвать связь",
+    "{n} acepta las oraciones de la Estrella y entra en el Cielo.": "Дух {n} принимает молитвы Звезды и возносится на Небеса.",
+    "{n} rechaza las oraciones. El Poder Soberano Oscuro se hace cargo del espíritu. Cesan sus ataques y mejora tu karma.": "Дух {n} отвергает молитвы. Верховная Сила Тьмы забирает духа. Нападения прекращаются, а ваша карма улучшается.",
+    "Se ha cortado el vínculo con {n}.": "Связь с духом {n} разорвана.",
+    "{n} se acerca. Todavía puedes rezar antes de que entre.": "Дух {n} приближается. Вы ещё можете помолиться, прежде чем он войдёт.",
+    "{n} ha entrado en el mundo mortal.": "Дух {n} вошёл в мир смертных.",
+    "{n} ha tomado el control de {persona}.": "Дух {n} взял под контроль человека по имени {persona}.",
+    "Este vínculo ya no está disponible.": "Эта связь больше недоступна.",
+    "No quedan espíritus disponibles para invocar.": "Больше нет духов, которых можно призвать.",
+    "{n} ya está en el mundo mortal.": "Дух {n} уже в мире смертных.",
+    "Invocar espíritus": "Призвать духов"
+  }
+}

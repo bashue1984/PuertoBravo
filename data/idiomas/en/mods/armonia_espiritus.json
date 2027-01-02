@@ -1,0 +1,22 @@
+{
+  "textos": {
+    "Invocar y armonizar espíritus": "Summon and harmonise spirits",
+    "Establecer un vínculo con {n}": "Link with {n}",
+    "Puedes rezar antes de dejar entrar al espíritu. Si rechaza las oraciones, el Poder Soberano Oscuro se hará cargo de él.": "You can pray before letting the spirit through. If the spirit refuses, the Dark Sovereign Power will take custody.",
+    "Armonizar a {n} con las oraciones de la Estrella": "Harmonise {n} with the Star Prayers",
+    "Dejar que {n} entre en el mundo mortal": "Let {n} enter the mortal world",
+    "{n} es hostil y puede atacarte. Puedes volver a este menú para cortar el vínculo.": "{n} is hostile and may attack you. Return to this menu to break the link.",
+    "Dejar que {n} posea a {persona}": "Let {n} possess {persona}",
+    "Devolver a {n} y cortar el vínculo": "Send {n} back and break the link",
+    "{n} acepta las oraciones de la Estrella y entra en el Cielo.": "{n} accepts the Star Prayers and enters Heaven.",
+    "{n} rechaza las oraciones. El Poder Soberano Oscuro se hace cargo del espíritu. Cesan sus ataques y mejora tu karma.": "{n} refuses the prayers. The Dark Sovereign Power takes custody of the spirit. Its attacks end and your karma improves.",
+    "Se ha cortado el vínculo con {n}.": "The link with {n} has been broken.",
+    "{n} se acerca. Todavía puedes rezar antes de que entre.": "{n} approaches. You can still pray before the spirit enters.",
+    "{n} ha entrado en el mundo mortal.": "{n} has entered the mortal world.",
+    "{n} ha tomado el control de {persona}.": "{n} has taken control of {persona}.",
+    "Este vínculo ya no está disponible.": "This link is no longer available.",
+    "No quedan espíritus disponibles para invocar.": "There are no spirits left to summon.",
+    "{n} ya está en el mundo mortal.": "{n} is already in the mortal world.",
+    "Invocar espíritus": "Summon spirits"
+  }
+}

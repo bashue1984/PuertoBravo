@@ -184,6 +184,7 @@
    "tono": 1.3,
    "valor": 9000,
    "precio": 78000,
+   "plazas": 2,
    "desc": "El coche más rápido de la comarca. Frena tarde y acelera pronto.",
    "aspecto": "Un dos plazas bajísimo, con el morro en punta, un alerón ancho atrás y aletas que casi rozan el suelo. Es verde oscuro de carreras, con una franja blanca de punta a punta."
   },
@@ -198,6 +199,7 @@
    "tono": 1.35,
    "valor": 2500,
    "precio": 16500,
+   "plazas": 5,
    "desc": "Un utilitario preparado: no corre tanto, pero sale de las curvas como un tiro.",
    "aspecto": "Un coche pequeño de tres puertas con aletas ensanchadas, cuatro faros redondos en el morro y una toma de aire en el techo. Es blanco con franjas rojas y negras, un número en la puerta y barro hasta los cristales."
   },
@@ -212,6 +214,7 @@
    "tono": 1.5,
    "valor": 3000,
    "precio": 9000,
+   "plazas": 5,
    "desc": "Pequeño, ruidoso y con más encanto que caballos.",
    "aspecto": "Un cochecito redondo de los de antes, de tres metros, con dos puertas, faros saltones y parachoques cromado. Es rojo cereza con el techo a cuadros blancos y negros, y el motor va detrás."
   },
@@ -227,6 +230,7 @@
    "valor": 2200,
    "precio": 14000,
    "trabajo": "paqueteria",
+   "plazas": 2,
    "desc": "Una moto ligera y rapidísima. Un golpe y al suelo.",
    "aspecto": "Una moto estilizada de las antiguas, con el manillar bajo, el depósito alargado y un asiento de una plaza que acaba en colín. Es verde botella con el metal pulido y cinta marrón en los escapes."
   }

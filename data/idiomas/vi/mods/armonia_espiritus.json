@@ -1,0 +1,22 @@
+{
+  "textos": {
+    "Invocar y armonizar espíritus": "Triệu hồi linh hồn và giúp họ tìm lại sự hài hòa",
+    "Establecer un vínculo con {n}": "Thiết lập liên kết với {n}",
+    "Puedes rezar antes de dejar entrar al espíritu. Si rechaza las oraciones, el Poder Soberano Oscuro se hará cargo de él.": "Bạn có thể cầu nguyện trước khi cho linh hồn đi qua. Nếu linh hồn từ chối những lời cầu nguyện, Quyền Năng Tối Cao của Bóng Tối sẽ tiếp quản linh hồn ấy.",
+    "Armonizar a {n} con las oraciones de la Estrella": "Giúp {n} tìm lại sự hài hòa bằng những lời cầu nguyện của Ngôi Sao",
+    "Dejar que {n} entre en el mundo mortal": "Cho phép {n} bước vào cõi trần",
+    "{n} es hostil y puede atacarte. Puedes volver a este menú para cortar el vínculo.": "{n} có thái độ thù địch và có thể tấn công bạn. Bạn có thể quay lại trình đơn này để cắt đứt liên kết.",
+    "Dejar que {n} posea a {persona}": "Cho phép {n} nhập vào {persona}",
+    "Devolver a {n} y cortar el vínculo": "Đưa {n} trở về và cắt đứt liên kết",
+    "{n} acepta las oraciones de la Estrella y entra en el Cielo.": "{n} đón nhận những lời cầu nguyện của Ngôi Sao và bước vào Thiên Đàng.",
+    "{n} rechaza las oraciones. El Poder Soberano Oscuro se hace cargo del espíritu. Cesan sus ataques y mejora tu karma.": "{n} từ chối những lời cầu nguyện. Quyền Năng Tối Cao của Bóng Tối tiếp quản linh hồn ấy. Các cuộc tấn công chấm dứt và nghiệp của bạn được cải thiện.",
+    "Se ha cortado el vínculo con {n}.": "Liên kết với {n} đã bị cắt đứt.",
+    "{n} se acerca. Todavía puedes rezar antes de que entre.": "{n} đang đến gần. Bạn vẫn còn thời gian cầu nguyện trước khi linh hồn đi qua.",
+    "{n} ha entrado en el mundo mortal.": "{n} đã bước vào cõi trần.",
+    "{n} ha tomado el control de {persona}.": "{n} đã giành quyền kiểm soát {persona}.",
+    "Este vínculo ya no está disponible.": "Liên kết này không còn khả dụng.",
+    "No quedan espíritus disponibles para invocar.": "Không còn linh hồn nào để triệu hồi.",
+    "{n} ya está en el mundo mortal.": "{n} đã ở cõi trần rồi.",
+    "Invocar espíritus": "Triệu hồi linh hồn"
+  }
+}

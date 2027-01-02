@@ -33,7 +33,7 @@ Solo sin conexión, como los sistemas que modula.
 """
 import random
 
-from . import banda_encargos as BE, genero, proteccion_barrios as PBR, proteccion_vecinos as PVE
+from . import banda_encargos as BE, genero, grupo_datos, proteccion_barrios as PBR, proteccion_vecinos as PVE
 from .agente import AJ as AG
 from .ajustes import Ajustes
 from .combate import UMBRAL
@@ -259,7 +259,7 @@ class Estilos(Subsistema):
         """¿Cuenta ahora ese camino? La banda, si tienes banda o barrios; la policía, si eres agente; la vida honrada, siempre."""
         j = self.j
         if camino == "banda":
-            return bool(j.banda or j.territorios)
+            return bool(j.banda or j.territorios) and not grupo_datos.es_grupo(j)
         if camino == "policia":
             return self.p.es_agente()
         return True
@@ -351,7 +351,7 @@ class Estilos(Subsistema):
             return tr("Los estilos de juego están apagados en Opciones, o juegas en un servidor.")
         if self.espera(camino) >= 0:
             return AJ.frase("frases_espera", dia=self.espera(camino))
-        if camino == "banda" and not (j.banda or j.territorios):
+        if camino == "banda" and not self.vigente("banda"):
             return tr("Para darle un estilo a tu banda, primero hace falta tener banda.")
         if camino == "honrada" and j.estrellas:
             return tr("Para asentarte en una vida honrada, que no te busque la policía.")
@@ -1022,7 +1022,7 @@ class Estilos(Subsistema):
         p, st, j = self.p, self.st, self.j
         if not self.activo():
             return
-        if not st.avisado and j.banda and self.elegido("banda") is None and p.app.pila and p.app.pila[-1] is p:
+        if not st.avisado and self.j.banda and self.vigente("banda") and self.elegido("banda") is None and p.app.pila and p.app.pila[-1] is p:
             st.avisado = True
             p.son("notificacion", cat="interfaz", vol=0.5)
             p.decir(_may(AJ.frase("frases_aviso_banda")))
@@ -1032,7 +1032,7 @@ class Estilos(Subsistema):
             b = p.mundo.barrio(*p.pos())
             if b and b.get("id") == st.barrio.get("id"):
                 st.visita = p.dia
-                if not st.fuente:
+                if not st.fuente and not p.sis.cara_tapada.no_te_conocen():
                     st.fuente = True
                     p.son("murmullo", cat="ambiente", vol=0.5)
                     p.decir(_may(AJ.frase("frases_fuente_vuelve", barrio=st.barrio.get("nombre", ""))))

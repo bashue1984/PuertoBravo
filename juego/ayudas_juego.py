@@ -18,7 +18,7 @@ import pygame
 
 from .i18n import tr
 from .ajustes import Ajustes
-from . import mundo as M
+from . import mundo as M, policia_personal
 
 AJ = Ajustes("ayudas_juego", {
     "crucero_paso_kmh": 10, "crucero_min_kmh": 10, "crucero_freno": 0.45,
@@ -206,7 +206,6 @@ class AyudasJuego:
         x, y = self.pos()
         partes.append(tr("a {m}").format(m=M.metros(o.dist(x, y))))
         t = ", ".join(partes)
-        from . import policia_personal
         return t if corto else f"{policia_personal.nombre(o, o.nombre)}: {t}."
 
     def fijado_extra(self, o):

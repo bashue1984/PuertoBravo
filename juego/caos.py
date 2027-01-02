@@ -35,6 +35,7 @@ data/datos/caos.json, editables con el editor de mods.
 """
 import random
 
+from . import nucleo_estado as NE
 from . import estres_personas as EP
 from . import contenido, policia_personal, nucleo_combate
 from .ajustes import Ajustes
@@ -230,6 +231,8 @@ def _atacar_tu(q, arma=None):
 
 def _huir(p, q, segundos=12, grito=True):
     q.hostil = False
+    if NE.mantiene_calma(p, q):
+        return
     q.estado, q.t_estado = "huye", segundos
     q.bloque = None
     if grito:
@@ -645,7 +648,7 @@ def _valiente(q):
 def peaton_herido(p, q, dano, atropello=False):
     """Has herido a alguien de la calle que sigue vivo (combate.danar_persona). True si este módulo ya ha decidido qué
     hace (y no hay que asustarle sin más)."""
-    if atropello or en_red(p) or getattr(q, "pe_id", None) is not None or q.tag is not None or q.tipo != "civil":
+    if atropello or en_red(p) or getattr(q, "pe_id", None) is not None or q.tag is not None or q.tipo != "civil" or NE.mantiene_calma(p, q):
         return False
     if getattr(q, "agresor", False) and not getattr(q, "provocado", False):
         return False                                             # te atacó primero: es defensa propia, lo de siempre
@@ -764,7 +767,7 @@ def actualizar(p, dt):
 
 def _rencor_paso(p):
     """Quien te la tiene jurada se cruza contigo en su barrio."""
-    if en_red(p) or p.mision or p.j.veh or p.mundo.tipo in ("mar", "recinto") or getattr(p, "transicion", False):
+    if en_red(p) or p.mision or p.j.veh or p.mundo.tipo in ("mar", "recinto") or getattr(p, "transicion", False) or p.sis.cara_tapada.no_te_conocen():
         return
     c = estado(p)
     c["rencores"] = [r for r in c["rencores"] if isinstance(r, dict) and p.dia - int(r.get("dia", 0)) <= AJ("rencor_dias")]

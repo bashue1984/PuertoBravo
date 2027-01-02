@@ -183,7 +183,8 @@ def _cerca(p, q, radio):
     previo = getattr(q, "_vd_pol_objetivo", None)
     if previo is not None and previo not in candidatos:
         candidatos.append(previo)
-    return [v for v in candidatos if _valido(p, v)
+    # Un aviso contra el coche patrulla corresponde a otra dotación.
+    return [v for v in candidatos if v is not q and v is not getattr(q, "coche", None) and _valido(p, v)
             and A.distancia_area(p, A.posicion(p, q), A.posicion(p, v)) < radio
             and E.vision(p, q, v) and J.linea_visible(p, q, v)]
 

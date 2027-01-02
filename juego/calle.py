@@ -5,7 +5,7 @@ Casi todo se enciende y se apaga en Opciones, La calle. Los números y las frase
 (data/datos/vida.json, sección calle), que un mod puede cambiar. En un servidor con policía común, la policía la lleva
 el servidor: aquí no se ponen patrullas, ni helicóptero, ni rendición.
 """
-from . import placas_recuperadas, hacienda_local as HL
+from . import placas_recuperadas, hacienda_local as HL, cupo_vecinos
 from .i18n import tr
 from . import inventario_npc as IN
 import math
@@ -164,10 +164,14 @@ class Calle:
                            + ("" if self.sv_policia_comun() else tr(" Si llegan agentes, irán también a por él.")))
         self.pedir_auxilio()
 
-    def pedir_auxilio(self, forzado=False):
+    def auxilio_destino(self, v):
+        """A dónde acude una patrulla: al sitio del que avisaste al 112 (aviso_112.py) o, lo normal, a donde estás tú."""
+        return getattr(v, "auxilio_xy", None) or self.pos()
+
+    def pedir_auxilio(self, forzado=False, donde=None):
         """Alguien avisa a la policía de la pelea: acude la patrulla que ande cerca o, a veces, sale una.
         Con forzado (tu llamada al 112, o al reducir a alguien), sin esperas ni sorteo: la patrulla libre más cercana de todo
-        el mapa o, si no hay, una nueva (noqueo.py dice lo que contestan). Devuelve la patrulla que va, o por qué no va
+        el mapa o, si no hay, una nueva (noqueo.py dice lo que contestan). Con donde, va a ese punto y no a ti. Devuelve la patrulla que va, o por qué no va
         ninguna: "sin_policia", "servidor", "buscado" o "sin_unidades"; None si nadie ha avisado."""
         j = self.j
         if self.cfg["sin_policia"] or not self.mundo.policia or self.mundo.tipo == "mar":
@@ -183,9 +187,11 @@ class Calle:
         ya = next((v for v in self.vehiculos if getattr(v, "auxilio", None) and not v.muerto), None)
         if ya is not None:                                       # ya hay una en camino, o con los agentes fuera
             if forzado:
-                ya.auxilio = max(ya.auxilio, self.t + self.sis.noqueo.plazo_auxilio(ya))
+                if not ya.desplegado:
+                    ya.auxilio_xy = donde                        # la última llamada manda: a ti, si ahora te atacan a ti
+                ya.auxilio = max(ya.auxilio, self.t + self.sis.noqueo.plazo_auxilio(ya, donde))
             return ya
-        x, y = self.pos()
+        x, y = donde or self.pos()
         libres = [v for v in self.vehiculos if v.ia == "policia" and not v.muerto and not v.desplegado and (forzado or v.dist(x, y) < 220)]
         if libres:
             v = min(libres, key=lambda v: v.dist(x, y))
@@ -200,7 +206,8 @@ class Calle:
         else:
             return None
         self.t_auxilio = self.t
-        v.auxilio = self.t + (self.sis.noqueo.plazo_auxilio(v) if forzado else 60.0)
+        v.auxilio = self.t + (self.sis.noqueo.plazo_auxilio(v, donde) if forzado else 60.0)
+        v.auxilio_xy = donde
         v.t_calma = 0.0
         if not forzado:
             self.decir(tr("Alguien ha avisado a la policía: una patrulla viene hacia la pelea."))
@@ -249,7 +256,8 @@ class Calle:
         e = min(cand, key=lambda q: q.dist(p.x, p.y))
         de = e.dist(p.x, p.y)
         px, py = self.pos()
-        if self.j.estrellas > 0 and p.dist(px, py) < de and not retransmisiones.fuera_de_vista(self):
+        if (self.j.estrellas > 0 and p.dist(px, py) < de and not NE.miembro(self, p)
+                and not retransmisiones.fuera_de_vista(self)):
             return False
         if equipo_especial.incapacitado(self,p) or not equipo_especial.vision(self,p,e) or equipo_especial.turno_npc(self,p,dt,e):
             return True
@@ -303,6 +311,8 @@ class Calle:
         if not NE.miembro(self, autor) and trucos_robo.activo(self, "robar_agresores") and trucos_robo.atacante(self, e):
             trucos_robo.antes_de_dano(self, e, dano)
         e.salud -= dano
+        if getattr(e, "postura_ronda", None):
+            posturas_calle.herida(self, e, autor)
         if not legal:
             justicia_npc.registrar(self, autor, e, puntos=3 if e.salud <= 0 else 1,
                                   tipo="agresion", testigo=visto, justificable=False)
@@ -346,7 +356,8 @@ class Calle:
             if self._obstaculo(v) or self._semaforo_rojo(v):     # sin ronda ni aviso, también para en rojo y tras el de delante:
                 return 0.0, self._decidir_trafico               # antes cruzaba en rojo y se llevaba al piloto del GPS por delante
             return 11.0, self._decidir_trafico
-        px, py = self.pos()
+        px, py = self.auxilio_destino(v)
+        d = v.dist(px, py)
         hay = bool(self._agresores(v.x, v.y, 70) or self._agresores(px, py, 60))
         if v.desplegado:
             v.t_calma = 0.0 if hay else getattr(v, "t_calma", 0.0) + dt
@@ -354,7 +365,7 @@ class Calle:
                 self._recoger_agentes(v)
             return 0.0, self._decidir_policia
         if self.t > aux or (not hay and d < 70):                 # ya no hay pelea a la que ir
-            v.auxilio = None
+            v.auxilio = v.auxilio_xy = None
             v.ronda = True
             return v.vel_obj, self._decidir_trafico
         if v.sirena is None:
@@ -383,14 +394,16 @@ class Calle:
         return d < cerca and self.t - v.t_mejor > 5.0
 
     def _desplegar_auxilio(self, v, vehiculo_denunciado=False):
+        if v.desplegado:
+            return
         v.desplegado = True
         v.ocupado = False
         v.t_calma = 0.0
         e = getattr(v, "agentes", None) or G.agentes_nivel(1)
+        e, vuelven = policia_personal.dotacion(self, v, e)
         for k in range(e["ocupantes"]):
             x, y = self.mundo.punto_libre(v.x + random.uniform(-3, 3), v.y + random.uniform(-3, 3))
-            f = G.enemigo({"clase": e["clase"]}) if k and e["clase"] else e
-            p = G.vestir(Persona("policia", x, y, f["nombre"]), f)
+            p = policia_personal.agente(e, vuelven, k, x, y)
             p.hostil = False
             p.estado = "quieto"
             p.coche = v
@@ -405,7 +418,8 @@ class Calle:
             self.decir(tr('Llega una patrulla y se bajan {ocupantes} agentes. {situar}. Van a por quien te ha atacado, no a por ti.').format(ocupantes=(e['ocupantes']), situar=(self.situar(v.x, v.y, tr('Está')))))
 
     def _recoger_agentes(self, v):
-        for p in [p for p in self.personas if p.tipo == "policia" and getattr(p, "coche", None) is v]:
+        grupo = [p for p in self.personas if p.tipo == "policia" and getattr(p, "coche", None) is v]
+        for p in grupo:
             if policia_personal.leal(self, p):
                 policia_personal.desligar(self, p)
                 continue
@@ -414,6 +428,7 @@ class Calle:
                 self.objetivo = None
         if v.ia != "policia":
             return
+        policia_personal.reembarcar(self, v, grupo)
         v.desplegado = False
         v.ocupado = True
         v.auxilio = None
@@ -447,7 +462,7 @@ class Calle:
     def asustar(self, p, segundos, que="huye", grito=None, callar=False):
         """Un peatón se asusta y huye (o se aparta): se le oye gritar, y el lector lo dice, sin saturar.
         Con «callar», solo se le oye: quien llama ya cuenta lo que pasa."""
-        if p.muerto or p.tipo != "civil":
+        if p.muerto or p.tipo != "civil" or NE.mantiene_calma(self, p):
             return
         ya = p.estado == "huye"
         p.t_estado = max(p.t_estado, segundos) if ya else segundos
@@ -494,11 +509,15 @@ class Calle:
         """A veces la gente pasea de dos en dos: quien acaba de salir a la calle lleva a alguien al lado."""
         if self.sis.gente_conocida.al_salir(p):                  # es alguien que conoces (gente_conocida.py): va a lo suyo
             return None
+        if not cupo_vecinos.disponibles(self, "peatones"):
+            self.personas.remove(p)
+            return None
         self.sis.nombres_gente.al_salir(p)                       # o lleva uno de los nombres de tu lista (nombres_gente.py)
+        cupo_vecinos.registrar(self, p, "peatones")
         # Cada caminante llega de otro lugar. Una pareja puede venir de la misma parada.
         if not hasattr(p, "ganas_bano") and servicios_calle.activo_npc(self, p):
             p.ganas_bano = random.Random(f"bano-{self.j.semilla}-{self.dia}-{p.bloque}-{p.u}").uniform(5, 69)
-        if random.random() >= aj("parejas") / 100.0:
+        if random.random() >= aj("parejas") / 100.0 or not cupo_vecinos.disponibles(self, "peatones"):
             return None
         q = Persona("civil", 0, 0)
         q.bloque, q.sentido, q.vel = p.bloque, p.sentido, p.vel
@@ -506,6 +525,7 @@ class Calle:
         self._pos_perimetro(q)
         self.personas.append(q)
         self.sis.nombres_gente.al_salir(q)
+        cupo_vecinos.registrar(self, q, "peatones")
         if hasattr(p, "ganas_bano") and servicios_calle.activo_npc(self, q):
             q.ganas_bano = min(69., max(0., p.ganas_bano + q.tono * 8 - 8))
         return q
@@ -591,9 +611,9 @@ class Calle:
                 return
             cap = int(a.get("cargador", 0) or 0)
             j.armas[a["id"]] = {"cargador": min(cap, n), "reserva": max(0, n - cap)}
-            num = self.orden_armas.index(a["id"]) + 1
+            num = self.sis.numeros_armas.numero(a["id"])
             self.decir(tr('Recoges del suelo: {nombre}').format(nombre=(a['nombre'])) + (tr(", con una bala") if n == 1 else tr(', con {n} balas').format(n=(n)) if n else "") + "."
-                       + (tr(' Es el arma número {num}.').format(num=(num)) if num <= 9 else tr(" Elígela con la coma o con la tecla I.")))
+                       + (tr(' Es el arma número {num}.').format(num=(num)) if num else tr(" Elígela con la coma o con la tecla I.")))
         elif n and self.truco_botin(a, n):                       # con la munición infinita, se cobra en dinero (trucos.py)
             return
         elif n:
@@ -681,6 +701,27 @@ class Calle:
                 self.quitar_vehiculo(v)
                 self.ambulancia = None
                 self.t_ambulancia = self.t + 40
+
+    def auxilios_pasar_horas(self):
+        """Han pasado horas sin ti (el calabozo, dormir, un turno): la ambulancia y los bomberos que iban a venir ya vinieron
+        y se fueron, sin decir nada, con los caídos y los fuegos. Antes la cuenta se quedaba parada, y la ambulancia del
+        atracador que mataste aparecía horas después de salir de comisaría (calle_ausencia.py)."""
+        a, self.ambulancia = self.ambulancia, None
+        if a:
+            self.personas = [q for q in self.personas if not (q.muerto and not q.tag and q.dist(a["x"], a["y"]) < 30)]
+            self.t_ambulancia = self.t + 60
+            if a["veh"] is not None and a["veh"] is not self.j.veh:
+                self.quitar_vehiculo(a["veh"])
+        b, self.vc_bomberos = self.vc_bomberos, None
+        for f in [f for f in self.vc_fuegos if not f.get("tuyo")]:      # a estas horas ya no arde nada: sin el siseo de apagarlo
+            if f.get("canal") is not None:
+                f["canal"].parar()
+            self.vc_fuegos.remove(f)
+        if b:
+            if b.get("canal") is not None:
+                b["canal"].parar()
+            if b["veh"] is not None and b["veh"] is not self.j.veh:
+                self.quitar_vehiculo(b["veh"])
 
     def _decidir_destino(self, v, i, j):
         tx, ty = v.destino
@@ -1040,30 +1081,34 @@ class Calle:
         self.decir(tr('¡Has derribado el helicóptero de la policía! Cae envuelto en llamas, {metros}, {direccion_txt}: apártate. Toda la policía de la comarca se vuelca en buscarte: durante dos minutos tardarás el doble en despistarla, y si te cogen pagarás {int} euros más por el helicóptero.').format(metros=(M.metros(math.hypot(x - self.pos()[0], y - self.pos()[1]))), direccion_txt=(self.direccion_txt(x, y)), int=(int(aj('helicoptero_multa')))), True)
 
     def _heli_se_estrella(self, h):
-        v = h["veh"]
-        if getattr(self, "_tr_area_vehiculo", None) is not v:
+        v = h.get("veh")  # También llegan restos sin vehículo asociado, solo con coordenadas.
+        if v is not None and getattr(self, "_tr_area_vehiculo", None) is not v:
             return A.con_vehiculo(self, v, self._heli_se_estrella, h)
         if getattr(v, "_world_fire_blame", True) is False and not getattr(self, "_riesgo_sin_testigo", False):
             from .riesgos_persistentes import con_causa
             return con_causa(self, False, self._heli_se_estrella, h)
         x, y = h["x"], h["y"]
-        owner = getattr(v, "_world_fire_owner", "player" if A.area_vehiculo(self, v)[0] else getattr(v, "_rn_autor", None))
-        F.vehicle_explosion(self, v, x, y, owner=owner,
-                            culpable=getattr(v, "_world_fire_blame", True))
+        jugador, alcance = A.area_vehiculo(self, v)
+        autor = A.autor_vehiculo(self, v) if v is not None and not jugador else None
+        if v is not None:
+            owner = getattr(v, "_world_fire_owner", "player" if jugador else autor)
+            F.vehicle_explosion(self, v, x, y, owner=owner,
+                                culpable=getattr(v, "_world_fire_blame", True))
         self.heli = None
         self.t_heli = self.t + aj("helicoptero_vuelve")
         self.son("explosion", xy=(x, y), ref=30, maxd=400)
         self.son("cristal", xy=(x, y), ref=20, maxd=200)
+        if v is None or not F.enabled(self):
+            self.sis.fuego_vecino.prender(x, y, tr("los restos del helicóptero"), responsable=jugador, autor=autor)
         self.app.vibrar(1.0, 1.0, 600)
         j = self.j
         px, py = self.pos()
         riesgo = A.local(self) or getattr(v, "_world_fire_owner", None) is not None
-        jugador, alcance = A.area_vehiculo(self, v)
         d = A.distancia_area(self, (x, y, 0.), A.posicion(self), jugador=jugador, alcance=alcance) if riesgo else math.hypot(px - x, py - y)
         for o in list(self.vehiculos):
             distancia = A.distancia_area(self, (x, y, 0.), A.posicion(self, o), jugador=jugador, alcance=alcance) if riesgo else o.dist(x, y)
             if not o.muerto and (not getattr(o, "volando", False) or A.altura_libre(self, jugador=jugador, alcance=alcance)) and distancia < 10:
-                self.danar_vehiculo(o, 90 * (1 - distancia / 10.0), responsable=jugador, autor=getattr(v, "_rn_autor", None))
+                self.danar_vehiculo(o, 90 * (1 - distancia / 10.0), responsable=jugador, autor=autor)
         if d < 10 and not j.veh:
             self.danar_jugador(15 + 50 * (1 - d / 10.0), (x, y), causa=getattr(v, "_gp_causa", None))
         for p in self.personas:
@@ -1083,7 +1128,7 @@ from . import trucos_policia
 from . import trucos_armas as A
 from . import denuncias_npc
 from . import causas_combate
-from . import trucos_conflictos
+from . import trucos_conflictos, posturas_calle
 from . import charla, respuestas
 from . import vigilancia_bugs
 from . import justicia_entrega

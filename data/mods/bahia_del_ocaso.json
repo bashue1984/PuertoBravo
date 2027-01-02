@@ -2371,6 +2371,8 @@
    "valor": 900,
    "claxon": "claxon_camion",
    "trabajo": "camion",
+   "plazas": 3,
+   "plazas_delante": 3,
    "desc": "Diez mil litros de agua sobre ruedas. Lento, pesado y casi imposible de parar. Con la tecla J haces transportes entre localidades.",
    "aspecto": "Un camión de tres ejes con un tanque ovalado de acero detrás, brillante como un espejo abollado, y una escalerilla para subir a las bocas. La cabina es azul cielo, con una gota de agua pintada en la puerta."
   },
@@ -2385,6 +2387,7 @@
    "tono": 0.8,
    "valor": 1400,
    "precio": 11000,
+   "plazas": 5,
    "desc": "Un cupé largo, bajo y pintado a mano. No corre mucho, pero aguanta y suena grave.",
    "aspecto": "Un cupé largo, casi pegado al suelo, con el techo recortado y llantas de radios dorados. Está pintado a mano, de naranja a violeta, como una puesta de sol, con una palmera en el capó."
   },
@@ -2399,6 +2402,8 @@
    "tono": 1.1,
    "valor": 1100,
    "precio": 8200,
+   "plazas": 3,
+   "plazas_delante": 3,
    "desc": "Una ranchera reforzada con chapa de barco. La usan en los muelles para cargar chatarra.",
    "aspecto": "Una ranchera ancha, forrada con planchas de barco remachadas que aún conservan pintura gris. El resto es cobre viejo, entre marrón y verde, con una caja abierta llena de cadenas."
   },
@@ -2414,6 +2419,7 @@
    "valor": 800,
    "precio": 7400,
    "trabajo": "paqueteria",
+   "plazas": 2,
    "desc": "Una moto de monte aligerada. Sube las cuestas de Los Miradores como si fueran llanas, y se rompe con poco.",
    "aspecto": "Una moto de monte alta y desnuda, sin nada que sobre, con ruedas de tacos y un faro atado con correas. Es negra con polvo rojizo, y lleva unos prismáticos pintados en el depósito."
   },
@@ -2430,6 +2436,8 @@
    "precio": 17000,
    "trabajo": "mensajeria",
    "barco": true,
+   "plazas": 5,
+   "plazas_delante": 1,
    "desc": "Un lanchón de hierro con una grúa en popa. Lento y duro como un yunque.",
    "aspecto": "Un lanchón plano de hierro, de quince metros, con la borda baja, óxido por todas partes y una grúa con pinza a popa. Lo que queda de pintura es verde. La caseta es apenas un armario con ventanas."
   }

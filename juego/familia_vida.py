@@ -26,6 +26,7 @@ en data/datos/familia_vida.json, editable con el editor de mods.
 """
 import random
 
+from . import encuentros
 from .i18n import tr
 from . import nucleo_estado
 from . import alivio_actividades as AA
@@ -244,8 +245,9 @@ def vida(p, h):
         v.setdefault("problema", "")
         v.setdefault("noticias", [])
         return v
+    p.sis.cursos_hijos.al_ser_mayor(h)                           # el título de instituto, que hace falta para algunas (cursos_hijos.py)
     c = crianza(h)
-    cand = [o for o in OCUPACIONES if o.get("inicio") and not o.get("tuyo") and _cumple(o, c)] or [o for o in OCUPACIONES if o.get("inicio") and not o.get("tuyo")] \
+    cand = [o for o in OCUPACIONES if o.get("inicio") and not o.get("tuyo") and _cumple(o, c) and p.sis.cursos_hijos.permite(h, o)] or [o for o in OCUPACIONES if o.get("inicio") and not o.get("tuyo")] \
         or [o for o in OCUPACIONES if not o.get("tuyo")] or OCUPACIONES
     o = _elegir(p, h, cand)
     pa = next((x for x in PAREJAS if x.get("inicio")), PAREJAS[0] if PAREJAS else {"id": "sin_pareja"})
@@ -345,7 +347,7 @@ def avanzar(p, h, avisar=True):
         o = ocupacion(v["ocupacion"])
     elif o and o.get("siguientes") and random.random() * 100 < AJ("avanza_pct"):
         sig = [ocupacion(i) for i in o["siguientes"]]
-        sig = [x for x in sig if x and not x.get("tuyo") and _cumple(x, c)]
+        sig = [x for x in sig if x and not x.get("tuyo") and _cumple(x, c) and p.sis.cursos_hijos.permite(h, x)]
         nuevo = _elegir(p, h, sig)
         if nuevo:
             _poner_ocupacion(p, h, nuevo, avisar)
@@ -488,7 +490,7 @@ def motivo_salida(p, h):
         return p.sis.instituto.motivo_salida(h)                 # en el instituto o con sus amigos; sin instituto, nada (instituto.py)
     if _etapa(p, h) == "nino" and dia_semana(p) < 5 and hora < AJ("salida_lectivo_desde"):
         return tr("entre semana tiene clase: después de las {h}").format(h=AJ.entero("salida_lectivo_desde"))
-    return ""
+    return p.sis.instituto.no_esta(h)                            # aún sin recoger del colegio o de la guardería
 
 
 def hijos_para_salir(p):
@@ -501,6 +503,9 @@ def _pareja_puede(p, hijos):
     pers = p.conviviente()
     if not pers or not hijos or any(p.fam_es_adulto(h) for h in hijos):
         return None
+    donde = encuentros.donde_esta(p, pers)[0]
+    if donde in ("retenida", "fuera") or donde == "trabajo" and encuentros.modo(p) != "apagado":
+        return None                                              # no está en la ciudad, o a esta hora trabaja
     return pers if all(h.get("pareja") == pers["id"] or p.fam_custodia(h) == "comun" for h in hijos) else None
 
 
@@ -596,6 +601,7 @@ def salir(p, plan, hijos, con_pareja=False, cerca=None, al_acabar=None):
 def salida_hecha(p, plan, hijos, pers=None, extra=(), recibo=AA._NUEVO):
     """Las consecuencias de una salida ya vivida y pagada. Devuelve la frase de la vuelta."""
     h = hijos[0]
+    horas = _n(plan.get("horas"), 1.5) + 2 * AJ("camino_horas")
     for x in hijos:
         x.setdefault("hoy", {})["salida"] = p.dia
         carino = _n(plan.get("carino"), 0) + (AJ("carino_hermanos") if len(hijos) > 1 else 0)
@@ -613,7 +619,8 @@ def salida_hecha(p, plan, hijos, pers=None, extra=(), recibo=AA._NUEVO):
         p.sumar_afinidad(pers["id"], AJ.entero("pareja_afinidad"))
         if hasattr(p, "visto_con_pareja"):
             p.visto_con_pareja(pers["id"])
-    alivio = AA.pasar(p, _n(plan.get("horas"), 1.5) + 2 * AJ("camino_horas"), recibo)
+        p.sis.pareja_dia.cita(pers["id"], horas, "hijos", h.get("nombre"))
+    alivio = AA.pasar(p, horas, recibo)
     AA.terminar(p, alivio)
     p.cambiar_animo(AJ("animo_salida"))
     p.j.stats["salidas_familia"] = p.j.stats.get("salidas_familia", 0) + 1

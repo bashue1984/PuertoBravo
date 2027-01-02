@@ -108,7 +108,7 @@ def _heredar(p, opcion):
     lineas = p.vs_hacer_relevo(ident, difunto)
     if not lineas:
         return False
-    p.app.abrir(Dialogo(p.app, lineas))
+    p.app.abrir(Dialogo(p.app, lineas, lambda: p.sis.herencia.preguntar(difunto)))
     return True
 
 

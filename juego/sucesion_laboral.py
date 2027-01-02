@@ -363,14 +363,18 @@ def comprar(p, l, oferta):
     if not _puede_comprar(p, l, oferta):
         return False
     e = estados(p)[l.id]
+    vendedor = p.sis.patrimonio_epocas.titular_nucleo(l)
     precio = e["oferta"]["precio"]
     if not p.pagar(precio):
         return False
     nuevo = locales._estado_nuevo(p, l, "sin_dueno")
     nuevo.update(modo="propio", como="compraventa", dueno=e["nombre"], sucesion=e["id"], rencor=0., barrio_tuyo=False,
                  sucesion_clase={"ingresos": e["ingresos"], "precio": e["valor"]})
-    e.update(resuelto="compra", saldo=_numero(e.get("saldo")) + precio, precio_pagado=precio)
     p.j.locales[l.id] = nuevo
+    if vendedor and vendedor[1] is e:
+        p.sis.patrimonio_epocas.venta_nucleo(l, vendedor, precio)
+    else:
+        e.update(resuelto="compra", saldo=_numero(e.get("saldo")) + precio, precio_pagado=precio)
     if p.j.contrato.get("sucesion_jefe") == e["id"]:
         cerrar_turnos(p, p.j.contrato)
         p.j.contrato = {}

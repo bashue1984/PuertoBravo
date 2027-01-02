@@ -3,7 +3,7 @@ import math
 from types import MappingProxyType
 import webbrowser
 
-from . import acceso_vehiculo, ciclo_vida as C, comunidades_datos as CD, encuentros, epocas
+from . import acceso_vehiculo, ciclo_vida as C, comunidades_datos as CD, discernimiento as D, encuentros, epocas
 from . import espiritu_estado as E, estado_infancia, estres_personas as EP, iglesias, posesion_estado, reloj_epocas
 from . import refugios_epocas, programa_diario as PD, llamadas_comunidad as LC
 from .permiso_comunidades import activo as _activo, vigencia as _vigencia
@@ -113,7 +113,7 @@ def _transcurrir(p, minutos, menu, permiso):
     return valido and permiso(menu) and completados >= minutos - 1e-7
 
 
-def _participar(p, grupo, fiesta, menu, permiso):
+def _participar(p, grupo, l, fiesta, menu, permiso):
     if not permiso(menu) or getattr(menu, "_en_actividad", False):
         return False
     clave, dia = ("fiesta" if fiesta else "visita"), p.dia
@@ -131,7 +131,7 @@ def _participar(p, grupo, fiesta, menu, permiso):
     p.cambiar_animo(grupo["animo"])
     EP.aliviar_actividad(p, alivio)
     menu.refrescar(False)
-    p.decir(grupo["celebracion" if fiesta else "texto"], True)
+    _relatar(p, grupo, l, grupo["celebracion" if fiesta else "texto"])
     return True
 
 
@@ -160,7 +160,7 @@ def _programa(p, grupo, l, presencial):
                                         ayuda=tr("Puedes volver en la próxima convocatoria.")))
                 else:
                     filas.append(Opcion(tr("{nombre}, {n} minutos").format(nombre=nombre, n=minutos),
-                        lambda f=fiesta: _participar(p, grupo, f, m, permiso),
+                        lambda f=fiesta: _participar(p, grupo, l, f, m, permiso),
                         ayuda=tr("Compartes tiempo con el barrio. Al terminar mejora tu ánimo y se reduce el estrés. No hay cuota ni afiliación.")))
         else:
             filas.append(Opcion(tr("Marcar {lugar} en el GPS").format(lugar=l.nombre), ruta,
@@ -288,10 +288,33 @@ def anunciar(sistema, l, menu=None):
     p.decir(" ".join(filter(None, (aviso, anuncio))))
 
 
-def _asistentes(p, l):
+def _presentes(p, l):
     rutas = p.sis.interiores_fisicos.visitas.rutas
-    return [q.nombre for q, r in rutas.items() if r["lugar"] is l and not r["persigue"] and q in p.personas
-            and q.activo and not q.hostil and getattr(q, "_visita_local", None) == "dentro"]
+    return ((q, r) for q, r in rutas.items() if r["lugar"] is l and not r["persigue"] and q in p.personas
+            and q.activo and not q.hostil and getattr(q, "_visita_local", None) == "dentro")
+
+
+def _asistentes(p, l):
+    return [q.nombre for q, _ in _presentes(p, l)]
+
+
+def _relatar(p, grupo, l, escena):
+    """Solo al concluir el acto presencial puede un asistente pedir que le enseñen."""
+    ident = grupo["id"]
+    if ident in CD.CULTOS or ident == "humanista":
+        visitas = p.sis.interiores_fisicos.visitas
+        for q, ruta in _presentes(p, l):
+            if (ruta.get("oficio") or ruta.get("salir") or ruta.get("cita") or not visitas._libre(q)
+                    or getattr(q, "inconsciente", False) or D.AZAR.random() >= .35):
+                continue
+            postura = D.iniciativa()
+            guia = next((a for a, turnos in _presentes(p, l) if a is not q and D.doctrina(a) == ident
+                         and not turnos.get("salir") and visitas._libre(a) and not getattr(a, "inconsciente", False)), None)
+            if D.transmitir(p, q, ident, postura, guia=guia):
+                escena += " " + tr("Al terminar, {persona} pide aprender esta costumbre y la practica con integrantes de la {grupo}.").format(
+                    persona=q.nombre, grupo=grupo["nombre"])
+                break
+    p.decir(escena, True)
 
 
 def _opcion_diaria(p, grupo, l, presencial, permiso, origen):
@@ -344,7 +367,7 @@ def _programa_diario(p, grupo, l, presencial, permiso):
             p.cambiar_animo(2)
             EP.aliviar_actividad(p, alivio)
             m.refrescar(False)
-            p.decir(escena, True)
+            _relatar(p, grupo, l, escena)
 
     def opciones():
         filas = []

@@ -3,7 +3,7 @@ import math
 
 from . import nucleo_estado as NE, contactos_vivos as CV, nucleo_espiritu as NS, identidad_prision as IP
 from . import posesion_estado, necesidades_npc as N, vigia
-from . import ciclo_vida as C
+from . import ciclo_vida as C, cita_nucleo, avisos_mision
 from .entidades import Persona
 from .i18n import tr
 from .menus import Menu, Opcion, pedir_numero
@@ -167,7 +167,7 @@ def paso(p):
             if q.tipo == "aliado" and p.sis.heridos.noqueado(q):
                 p.sis.heridos.paso(q, 0.)
             continue
-        if q.salud <= 15 or getattr(q, "inconsciente", False) or getattr(q, "noqueado", 0):
+        if NE.herida_grave(q):
             graves.add(m["cuerpo"])
             if m["cuerpo"] not in getattr(sis, "_graves", ()):
                 _avisar(p, ("herida", m["cuerpo"]), tr("Necesito ayuda en {sitio}.").format(
@@ -243,6 +243,8 @@ def _reunir(p, m):
             or p.mundo.tipo not in ("ciudad", "pueblo") or not p.mundo.transitable(*p.pos())):
         return tr("Para reuniros, sal a pie a una calle de la misma época.")
     pid = m["social"]
+    if cita_nucleo._valido(p, m) and (aviso := cita_nucleo.aviso_social(p, m)):
+        return aviso
     pers = p.persona_social(pid) or {}
     q = Persona("civil", *p.pos(), m["nombre"])
     q.estado, q.bloque = "quieto", None
@@ -280,7 +282,7 @@ def opcion(p, padre):
         if vigente(padre()) and _voces(p):
             _menu(p, vigente)
 
-    return [Opcion(tr("Telepatía del núcleo"), abrir, ayuda=tr("Localiza a tus compañeros, pide ayuda o acude en su ayuda. Funciona sin batería ni cobertura."))]
+    return [Opcion(tr("Telepatía del núcleo"), abrir, ayuda=tr("Localiza a tus compañeros, pide ayuda o acude en su ayuda. Funciona sin batería ni cobertura."))] + avisos_mision.opciones(p, lambda: vigente(padre()))
 
 
 def _conmutador(p, actual, k, titulo, ayuda):

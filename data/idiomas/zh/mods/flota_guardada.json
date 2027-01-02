@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "En inventario, {vehiculo}": "物品栏中已有，{vehiculo}",
+    "Este tipo de vehículo ya está en tu inventario.": "物品栏中已有这种载具。",
+    "No se puede guardar este vehículo ahora.": "现在无法存放这辆载具。",
+    "Guardar las compras de vehículos en el inventario": "将购买的载具存入物品栏",
+    "Guarda el primer vehículo de cada modelo al comprarlo, también barcos y aviones. Los repetidos se entregan como siempre. Para los anteriores, abre Vehículos en el inventario.": "首次购买某一型号的载具时自动将其存入物品栏，船舶和飞机也适用。重复购买的载具照常交付。要存放之前购买的载具，请打开物品栏中的“载具”。",
+    "Vehículos añadidos al inventario: {n}.": "已存入物品栏的载具数量：{n}。",
+    "No hay modelos nuevos disponibles para guardar.": "没有可存放的新型号。",
+    "Guardar los vehículos que ya tienes": "存放已拥有的载具",
+    "Traslada al inventario un vehículo disponible de cada modelo desde muelles, garajes, hangares y la calle. Los repetidos se quedan donde están.": "将码头、车库、机库和街道上的可用载具存入物品栏，每种型号只存一台。其余同型号载具留在原处。"
+  }
+}

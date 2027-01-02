@@ -381,7 +381,8 @@ final class Gestos {
         int tipo = e.getActionMasked();
         int dedos = e.getPointerCount();
         if (tipo == MotionEvent.ACTION_DOWN) recogiendo = false;
-        boolean combate = moviendo() && juego.puedeCaminar() && juego.enHistoria() && juego.admiteRadar();
+        boolean combate = moviendo() && juego.puedeCaminar() && juego.enHistoria() && juego.admiteRadar()
+                && !juego.enOrbita();
         if (!combate || tipo == MotionEvent.ACTION_CANCEL || dedos > 3
                 || (!recogiendo && tipo == MotionEvent.ACTION_UP)) recarga.cancelar();
         if (tipo == MotionEvent.ACTION_POINTER_DOWN && dedos >= 3) {

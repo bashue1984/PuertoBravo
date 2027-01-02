@@ -12,16 +12,14 @@ from .i18n import tr
 from . import ediciones_frente, puesto_fijo, retransmisiones
 from . import reliquias, karma_vidas, telepatia_nucleo
 from .estado_infancia import activa as infancia_activa
-import math
-import random
+import math, random
 
 import pygame
 
 from . import caos, combate_sin_armas, infancia_pertenencias, custodia_prision
 from . import gente as G, mundo as M
 from . import necesidades_npc as NN, nucleo_estado as NE, nucleo_combate as NC
-from . import ventanillas, seleccion_robo
-from . import policia_mapa as PM, policia_personal as PP, expulsion_vehiculos as EV
+from . import ventanillas, seleccion_robo, policia_mapa as PM, policia_personal as PP, expulsion_vehiculos as EV
 from .entidades import Objeto, Persona, Vehiculo
 from .menus import Dialogo
 
@@ -153,8 +151,8 @@ class Combate:
         j = self.j
         if ident not in j.armas:
             j.armas[ident] = {"cargador": a.get("cargador", 0), "reserva": 0}
-            n = self.orden_armas.index(ident) + 1
-            self.decir(tr('Consigues: {nombre}.').format(nombre=(a['nombre'])) + (tr(' Es el arma número {n}.').format(n=(n)) if n <= 9 else tr(" Elígela con la coma o con la tecla I.")))
+            n = self.sis.numeros_armas.numero(ident)
+            self.decir(tr('Consigues: {nombre}.').format(nombre=(a['nombre'])) + (tr(' Es el arma número {n}.').format(n=(n)) if n else tr(" Elígela con la coma o con la tecla I.")))
             if infancia_pertenencias.permitido(self, "armas", ident):
                 j.arma = ident
         if a["tipo"] in ("fuego", "explosivo"):
@@ -179,9 +177,9 @@ class Combate:
             mias = [a for a in self.orden_armas if a in j.armas] + magia.disponibles(self) + maquinas_limpieza.productos(self)
             j.arma = mias[(mias.index(j.arma) + paso) % len(mias)] if j.arma in mias else "punos"
         else:
-            if idx >= len(self.orden_armas):
+            ident = self.sis.numeros_armas.arma_de(idx)          # de serie, el orden de siempre (numeros_armas.py)
+            if ident is None:
                 return
-            ident = self.orden_armas[idx]
             if ident not in j.armas:
                 self.decir(tr('No tienes {nombre}.').format(nombre=(self.armas_d[ident]['nombre'])), True)
                 return
@@ -651,6 +649,8 @@ class Combate:
                 self.delito(3, tr("uso de explosivos"), siempre=self.mundo.policia and random.random() < 0.5)
         elif self.truco("fuego_propagable"):
             trucos_mundo.prender(self, x, y, tr("el fuego de una explosión"), responsable=False, autor=autor)
+        else:
+            self.sis.fuego_vecino.explosion(x, y, autor=autor)
         for p in list(self.personas):
             if self._va_contigo(p):                              # va de copiloto: el vehículo le protege, como a ti
                 continue
@@ -696,11 +696,11 @@ class Combate:
             fuera(tr('Pagas {multa} euros de multa. El agente te deja ir y ya no te buscan. Conservas tus armas.').format(multa=(multa)))
 
         def sobornar():
-            if j.dinero < soborno:                               # nunca deja el dinero en negativo (issue 122, B8a)
+            if not self.sis.pagos.hay(soborno):                  # nunca deja el dinero en negativo (issue 122, B8a)
                 app.son("error")
                 self.decir(tr('No llevas {soborno} euros para el soborno.').format(soborno=soborno), True)
                 return
-            j.dinero -= soborno
+            self.sis.pagos.pagar_soborno(soborno)
             if random.random() < prob:
                 self.son("dinero", cat="interfaz")
                 self.cambiar_reputacion(1)
@@ -732,7 +732,7 @@ class Combate:
             soborno = int(self.coste_multa(para_soborno=True) * 1.5)
             prob = max(0.15, prob - 0.2)
             self.decir(mochila.AJ.frase("frases_cacheo", que=lleva))
-        puede_sobornar = j.dinero >= soborno                     # con lo que llevas encima sube: si no te llega, no se ofrece (B8a)
+        puede_sobornar = self.sis.pagos.hay(soborno)             # con lo que llevas encima sube: si no te llega, no se ofrece (B8a)
         if not puede_sobornar:
             self.decir(tr('Con lo que llevas encima, un soborno costaría {soborno} euros, y no los tienes.').format(soborno=soborno))
         menu = Menu(app, tr('Un agente te ha cogido. Búsqueda de nivel {estrellas}. Tienes {dinero} euros').format(estrellas=(j.estrellas), dinero=(j.dinero)),
@@ -848,6 +848,8 @@ class Combate:
             self.sis.guerra_mundial.golpe(p)
         karma_vidas.dano(self, p, dano)
         p.salud -= dano
+        if getattr(p, "postura_ronda", None) and not getattr(self, "_riesgo_sin_testigo", False):
+            posturas_calle.herida(self, p, autor_nucleo)
         if p.salud <= 0:
             p.muerto = True
             causas_combate.baja(self, p, True)
@@ -1024,7 +1026,7 @@ class Combate:
             for u in (0.75, 0.5, 0.25):
                 if antes > u >= ahora > 0:
                     self.decir(tr('{nombre} al {int} por ciento.').format(nombre=(v.nombre), int=(int(u * 100))), canal="combate", prioridad="secundario")
-        if v.salud <= 0:
+        if v.salud <= 0 and not self.mt_chatarra(v):            # una bici no arde: queda hecha chatarra (motos.py)
             v._tr_alcance_area = A.alcance_impacto(self, jugador)
             v._rn_causa_jugador = jugador
             v._gp_causa = guerras_persistentes.causa(self, None if arma_jugador or responsable else autor)
@@ -1962,17 +1964,13 @@ from .i18n import polaco as _pl  # noqa: E402  una sola copia para todo el juego
 from . import registro
 from . import trucos_armas
 from . import trucos_armas as A
-from . import defensa_propia
-from . import trucos_contacto
-from . import equipo_especial
-from . import trucos_robo
+from . import defensa_propia, trucos_contacto, equipo_especial, trucos_robo
 from . import misiones_seguimiento
-from . import trucos_policia, trucos_conflictos
+from . import trucos_policia, trucos_conflictos, posturas_calle
 from . import guerras_persistentes
 from . import trucos_obstaculos
 from . import objetivos_mision
-from . import justicia_npc
-from . import vigilancia_armas
+from . import justicia_npc, vigilancia_armas
 from . import calle
 from . import causas_combate, botin_caidos
 from . import vehiculos_delincuentes

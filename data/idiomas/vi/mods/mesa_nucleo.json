@@ -1,0 +1,9 @@
+{
+  "textos": {
+    "Comer y pasar tiempo con todos e invitar al núcleo": "Ăn và dành thời gian với mọi người rồi mời vào nhóm nòng cốt",
+    "Comparte comidas y tiempo con titulares, empleados y otras personas disponibles hasta 100 de confianza. Invita a quienes acepten. Si se llena el cupo, usa plazas extra propias. No compra propiedades.": "Ăn và dành thời gian với chủ sở hữu, nhân viên và những người sẵn sàng khác đến khi độ tin cậy đạt 100. Mời những người muốn tham gia. Nếu đã đủ người thì dùng chỗ bổ sung riêng. Không mua bất động sản.",
+    "Comida y tiempo compartidos con {total} personas. Nuevos miembros: {n}. Plazas extra utilizadas: {extra}.": "Đã ăn và dành thời gian với {total} người. Thành viên mới: {n}. Chỗ bổ sung đã dùng: {extra}.",
+    "Plazas extra de la mesa compartida: {n}": "Chỗ bổ sung cho lời mời nhóm: {n}",
+    "Solo el truco de propiedades puede añadir estas plazas. No gastan plazas de la infancia.": "Chỉ mã gian lận bất động sản mới có thể thêm những chỗ này. Các chỗ thời thơ ấu được giữ nguyên."
+  }
+}

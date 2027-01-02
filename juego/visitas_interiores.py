@@ -379,7 +379,10 @@ class Visitas:
             if r is None or q not in p.personas:
                 continue
             if r.get("cita"):
-                continue
+                NE.calmar(p, q)
+                if q.estado != "huye" or not NE.miembro(p, q) or not NE.herida_grave(q):
+                    continue
+                r.pop("cita")
             if r.pop("entrada", False):
                 p.son("puerta_entrar", xy=self._puerta(s), vol=.4, maxd=32)
             if (not self._autonomo(q) or q.hostil or q.estado == "sigue"

@@ -1,0 +1,10 @@
+{
+  "textos": {
+    "la guarnición militar": "the military garrison",
+    "tu núcleo leal": "your core gang",
+    "tú ({nombre})": "you ({nombre})",
+    "{lugar}. No consta quién es el titular.": "{lugar}. The owner is unknown.",
+    "{lugar}. Titular: {nombre}.": "{lugar}. Owner: {nombre}.",
+    "{lugar}. No tiene dueño.": "{lugar}. No one owns this building."
+  }
+}

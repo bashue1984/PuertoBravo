@@ -1,0 +1,9 @@
+{
+  "textos": {
+    "Comer y pasar tiempo con todos e invitar al núcleo": "Zjedz posiłek i spędź czas ze wszystkimi, a potem zaproś ich do rdzenia gangu",
+    "Comparte comidas y tiempo con titulares, empleados y otras personas disponibles hasta 100 de confianza. Invita a quienes acepten. Si se llena el cupo, usa plazas extra propias. No compra propiedades.": "Jedz posiłki i spędzaj czas z właścicielami, pracownikami i innymi dostępnymi osobami, aż zaufanie osiągnie 100. Zaproś chętnych. Po osiągnięciu limitu używa osobnych dodatkowych miejsc. Nie kupuje nieruchomości.",
+    "Comida y tiempo compartidos con {total} personas. Nuevos miembros: {n}. Plazas extra utilizadas: {extra}.": "Wspólne posiłki i czas. Liczba osób: {total}. Nowi członkowie: {n}. Wykorzystane miejsca dodatkowe: {extra}.",
+    "Plazas extra de la mesa compartida: {n}": "Dodatkowe miejsca dla zaproszeń grupowych: {n}",
+    "Solo el truco de propiedades puede añadir estas plazas. No gastan plazas de la infancia.": "Tylko kod nieruchomości dodaje te miejsca. Miejsca z dzieciństwa pozostają dostępne."
+  }
+}

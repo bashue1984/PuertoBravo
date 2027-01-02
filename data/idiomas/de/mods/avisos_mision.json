@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Mayúsculas N permite avisar al núcleo durante un diálogo de misión sin saltar la frase.": "Mit Umschalt N kannst du deine Kerngang während eines Missionsdialogs warnen, ohne den aktuellen Satz zu überspringen.",
+    "Perdón por lo que voy a hacer. Si parece que os traiciono o que acabo con alguien del núcleo, será una actuación para cumplir la misión.": "Verzeiht mir, was ich gleich tun werde. Wenn es so aussieht, als würde ich euch verraten oder jemanden aus unserer Kerngang umbringen, ist das alles nur gespielt, damit ich die Mission erfüllen kann.",
+    "Cuando termine, os devolveré todo. Nadie del núcleo va a perder nada.": "Sobald ich fertig bin, gebe ich euch alles zurück. Niemand aus unserer Kerngang wird etwas verlieren.",
+    "Mensaje recibido. Sabemos que es un montaje. Cuenta con nosotros.": "Verstanden. Wir wissen, dass das alles nur gespielt ist. Du kannst auf uns zählen.",
+    "Avisar a todo el núcleo": "Die ganze Kerngang warnen",
+    "Pide perdón por adelantado y promete devolver todas sus pertenencias.": "Entschuldige dich im Voraus und versprich, alle persönlichen Sachen zurückzugeben.",
+    "Todos han recibido el aviso.": "Alle haben die Warnung erhalten.",
+    "Avisar al núcleo antes de actuar. {titulo}": "Deine Kerngang warnen, bevor du handelst. {titulo}"
+  }
+}

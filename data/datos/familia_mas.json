@@ -1,0 +1,708 @@
+{
+ "ninera_fija": [
+  {
+   "id": "general",
+   "pago_dias": 7,
+   "buscan": 3,
+   "media_hasta": 14,
+   "completa_hasta": 18,
+   "media_pct": 60,
+   "finde_pct": 110,
+   "trato_inicial": 60,
+   "trato_pago": 4,
+   "trato_debe": 8,
+   "trato_detalle": 8,
+   "detalle_precio": 30,
+   "detalle_dias": 7,
+   "falla_menos": 50,
+   "pareja_reproche": 2,
+   "echa_carino": 6,
+   "echa_dias": 7,
+   "reclama_dias": 5,
+   "recargo_pct": 20,
+   "reclama_prestigio": 3,
+   "subida_dias": 21,
+   "subida_pct": 15,
+   "subida_probabilidad": 20,
+   "subida_trato": 12,
+   "se_va_trato": 15,
+   "frases_contratas": [
+    "Le das la mano a {quien}. Empieza mañana: {horario}, a {euros} al día. Cobra cada {dias} días."
+   ],
+   "frases_llega": [
+    "Llaman a la puerta: es {quien}, que viene a estar con los niños."
+   ],
+   "frases_falla": [
+    "{quien} te avisa: hoy no puede venir. Se ha puesto mal{o}.",
+    "{quien} te escribe a primera hora: hoy no llega, ha perdido el autobús."
+   ],
+   "frases_pagas": [
+    "Le pagas a {quien} la semana: {euros}."
+   ],
+   "frases_no_llega": [
+    "Hoy tocaba pagar a {quien}: {euros}. No te llega, y mañana no vendrá hasta que cobre."
+   ],
+   "frases_a_mano": [
+    "Hoy tocaba pagar a {quien}: {euros}. Págale en Tu familia; si no, mañana no vendrá."
+   ],
+   "frases_no_viene": [
+    "{quien} no viene: le debes {euros}. Los niños se quedan sin {el}.",
+    "Hoy no llama nadie a la puerta. A {quien} le debes {euros}."
+   ],
+   "frases_pareja": [
+    "{pareja} te lo echa en cara: «Teníamos a quien cuidara de los niños y no le has pagado».",
+    "{pareja} ha tenido que pedir el día en el trabajo porque {quien} no ha venido. No te habla en toda la tarde."
+   ],
+   "frases_ultimo_aviso": [
+    "{quien} te escribe: «Me gustan los niños, pero yo también pago un alquiler. Si mañana no cobro, lo dejo»."
+   ],
+   "frases_se_despide": [
+    "{quien} se despide: «Trabajar gratis, no». Los niños {h:lo|la} echan de menos.",
+    "{quien} deja las llaves en el buzón y no vuelve. Le sigues debiendo {euros}."
+   ],
+   "frases_reclama": [
+    "{quien} ha reclamado lo que le debías. Pagas {euros}, con el recargo, y el barrio se entera."
+   ],
+   "frases_saldada": [
+    "Le pagas a {quien} lo que le debías: {euros}. Ya puedes buscar a otra persona."
+   ],
+   "frases_vuelve": [
+    "Le pagas a {quien} lo que le debías: {euros}. Vuelve al trabajo el próximo día que le toque."
+   ],
+   "frases_detalle": [
+    "Le das a {quien} un detalle y las gracias. Se le nota la alegría."
+   ],
+   "frases_despides": [
+    "Le dices a {quien} que ya no hace falta. Cobra lo suyo, {euros}, y se despide de los niños."
+   ],
+   "frases_ya_mayores": [
+    "Ya no hay niños pequeños en casa. {quien} cobra lo suyo, {euros}, y se despide con un abrazo."
+   ],
+   "frases_subida": [
+    "{quien} te pide una subida: {euros} más al día. Contéstale en Tu familia."
+   ],
+   "frases_subida_si": [
+    "Le subes el sueldo. {quien} te da las gracias: trabajará con más ganas."
+   ],
+   "frases_subida_mitad": [
+    "Lo dejáis en la mitad: {euros} más al día. {quien} lo acepta."
+   ],
+   "frases_subida_no": [
+    "Le dices que ahora no puede ser. {quien} asiente, pero no le ha gustado."
+   ],
+   "frases_se_va_mal": [
+    "{quien} ha encontrado otra casa donde {h:lo|la} tratan mejor y se marcha."
+   ],
+   "frases_mala_fama": [
+    "Se ha corrido la voz: le debes {euros} a {quien}, y nadie quiere trabajar para ti hasta que pagues."
+   ]
+  }
+ ],
+ "nineras_fijas": [
+  {
+   "id": "marta",
+   "nombre": "Marta",
+   "genero": "m",
+   "caracter": "cariñosa y habladora",
+   "sueldo": 45,
+   "carino": 2,
+   "cuidado": 10,
+   "estudios": 0,
+   "falla_pct": 6,
+   "paciencia": 3,
+   "desc": "Abraza, canta y se sabe todos los cuentos. Los deberes se le olvidan.",
+   "cuentos": [
+    "Hoy hemos cantado toda la tarde.",
+    "Hemos hecho un fuerte con las sábanas. Ya lo recogeré mañana."
+   ]
+  },
+  {
+   "id": "elvira",
+   "nombre": "Elvira",
+   "genero": "m",
+   "caracter": "estricta y puntual",
+   "sueldo": 55,
+   "carino": 0,
+   "cuidado": 14,
+   "estudios": 1,
+   "falla_pct": 1,
+   "paciencia": 1,
+   "desc": "Treinta años en el oficio. No falta nunca, los deberes se hacen y la cuenta se paga el día que toca.",
+   "cuentos": [
+    "Deberes hechos, dientes limpios y ni una protesta.",
+    "Hoy han aprendido a hacerse la cama."
+   ]
+  },
+  {
+   "id": "tomas",
+   "nombre": "Tomás",
+   "genero": "h",
+   "caracter": "tranquilo y paciente",
+   "sueldo": 50,
+   "carino": 1,
+   "cuidado": 12,
+   "estudios": 1,
+   "falla_pct": 4,
+   "paciencia": 4,
+   "desc": "Fue maestro y no levanta la voz. Entiende que un mes venga malo.",
+   "cuentos": [
+    "Hemos contado barcos desde la ventana: catorce.",
+    "Me han hecho cien preguntas. He sabido contestar sesenta."
+   ]
+  },
+  {
+   "id": "yoli",
+   "nombre": "Yoli",
+   "genero": "m",
+   "caracter": "divertida y despistada",
+   "sueldo": 32,
+   "carino": 3,
+   "cuidado": 6,
+   "estudios": 0,
+   "falla_pct": 16,
+   "paciencia": 3,
+   "desc": "Barata y divertidísima. Algún día se duerme y no llega.",
+   "cuentos": [
+    "Hemos merendado dos veces. ¿O eran tres?",
+    "Nos hemos reído tanto que ha venido el vecino."
+   ]
+  },
+  {
+   "id": "bruno",
+   "nombre": "Bruno",
+   "genero": "h",
+   "caracter": "deportista e incansable",
+   "sueldo": 48,
+   "carino": 2,
+   "cuidado": 9,
+   "estudios": 0,
+   "falla_pct": 5,
+   "paciencia": 2,
+   "desc": "Les saca al parque llueva o no. Vuelven molidos y con barro.",
+   "cuentos": [
+    "Hemos corrido hasta el puerto y vuelta.",
+    "Hoy han aprendido a botar el balón sin mirar."
+   ]
+  },
+  {
+   "id": "amparo",
+   "nombre": "Amparo",
+   "genero": "m",
+   "caracter": "de otra época, con mano de santa",
+   "sueldo": 60,
+   "carino": 2,
+   "cuidado": 15,
+   "estudios": 1,
+   "falla_pct": 3,
+   "paciencia": 2,
+   "desc": "La mejor del barrio, y cobra como tal. Cocina, cose y cura rodillas.",
+   "cuentos": [
+    "Han comido lentejas. Sí, las tres cucharadas del final también.",
+    "He cosido el botón del abrigo y he curado una rodilla."
+   ]
+  }
+ ],
+ "nietos": [
+  {
+   "id": "general",
+   "nace_pct": 7,
+   "pocos": 0.4,
+   "muchos": 2.5,
+   "por_hijo": 3,
+   "separacion_dias": 6,
+   "espera_dias": 6,
+   "carino_inicial": 50,
+   "hijo_animo": 8,
+   "conocer_minutos": 90,
+   "conocer_carino": 8,
+   "conocer_dias": 4,
+   "conocer_olvido": 6,
+   "pide_pct": 12,
+   "menudo": 2.5,
+   "pide_carino": 25,
+   "no_carino": 4,
+   "no_seguido": 2,
+   "sin_respuesta": 6,
+   "se_cansa": 3,
+   "se_cansa_dias": 8,
+   "menos_carino": 1,
+   "menos_acepta_pct": 75,
+   "bien_hijo": 5,
+   "mal_hijo": 8,
+   "mal_nieto": 5,
+   "mal_dias": 10,
+   "policia_estrellas": 2,
+   "policia_hijo": 15,
+   "pedir_carino": 30,
+   "salir_carino": 25,
+   "llamar_carino": 2,
+   "cumple_minutos": 120,
+   "cumple_carino": 8,
+   "cumple_llamada": 3,
+   "cumple_olvido": 5,
+   "cumple_dias": 5,
+   "ayuda_pareja": 1,
+   "ayuda_ninera": 1,
+   "motivos": [
+    "tiene turno doble",
+    "celebran su aniversario",
+    "se les casa una amiga",
+    "están de mudanza",
+    "necesitan dormir una noche entera",
+    "tienen que ir al médico",
+    "les ha salido un viaje"
+   ],
+   "regalos_nacer": [
+    "un peluche|25|3",
+    "una manta bordada con su nombre|60|5",
+    "una cuna|250|9"
+   ],
+   "regalos_cumple": [
+    "un cuento|20|3",
+    "un juego de construcción|45|5",
+    "una bicicleta|180|9"
+   ],
+   "frases_espera": [
+    "{n} te llama con la voz temblando: {pareja} y {el} van a tener un bebé. Vas a ser [abuelo|abuela].",
+    "«¿Estás sentad[o|a]?», te pregunta {n}. {pareja} y {el} esperan un bebé."
+   ],
+   "frases_espera_otro": [
+    "{n} te llama riéndose: viene otro bebé en camino."
+   ],
+   "frases_nace": [
+    "¡Ya está aquí! {n} te llama: ha nacido {nieto}. Te esperan en su casa: ve desde Tu familia, en Tus nietos."
+   ],
+   "frases_conocer": [
+    "{padre} te abre con ojeras y una sonrisa enorme. «Pasa, pasa. Mira quién está aquí»."
+   ],
+   "frases_conocer_mayor": [
+    "{padre} te abre la puerta. Detrás de sus piernas asoma {n}, que te mira de arriba abajo."
+   ],
+   "frases_brazos": [
+    "Te ponen a {n} en los brazos. No pesa nada. Te agarra un dedo y no lo suelta.",
+    "{n} abre un ojo, te mira y bosteza. «Le caes bien», dice {padre}."
+   ],
+   "frases_conocer_fin": [
+    "Te vas despacio, sin hacer ruido. Desde hoy, en esa casa te llaman [abuelo|abuela]."
+   ],
+   "frases_conocer_olvido": [
+    "{padre} te escribe: «{n} ya sonríe. Cuando quieras venir a conocerl{lo}, aquí estamos»."
+   ],
+   "frases_pide": [
+    "{n} te pide que cuides de {ninos} {tiempo}: {motivo}. Contéstale en Tu familia."
+   ],
+   "frases_acepta": [
+    "{n} te trae a {ninos} con una mochila enorme. «Mil gracias. Vuelvo {cuando}»."
+   ],
+   "frases_menos": [
+    "Le dices que {antes} es mucho, pero que {tiempo} sí. «Me salvas igual», dice {n}."
+   ],
+   "frases_menos_no": [
+    "«Para eso ya me apaño», dice {n}. No se enfada, pero cuelga pronto."
+   ],
+   "frases_no": [
+    "Le dices que esta vez no puedes. {n} dice que no pasa nada. Algo pasa.",
+    "«Vale, ya buscaré a alguien», dice {n}."
+   ],
+   "frases_no_seguido": [
+    "«Siempre tienes algo», dice {n}. Y esta vez no lo disimula."
+   ],
+   "frases_sin_respuesta": [
+    "{n} ha tenido que buscar a otra persona: no le contestaste."
+   ],
+   "frases_se_cansa": [
+    "{n} deja de pedírtelo por un tiempo. Si quieres verlos, pídeselo tú."
+   ],
+   "frases_bien": [
+    "Vuelve {n}. {ninos}: «¿Podemos quedarnos otro rato?». No hay mejor nota.",
+    "{n} recoge a {ninos}. Vienen dormidos, con los bolsillos llenos de piedras. «Gracias, de verdad»."
+   ],
+   "frases_regular": [
+    "{n} recoge a {ninos}. Han estado bien, aunque un poco aburridos."
+   ],
+   "frases_mal": [
+    "{n} recoge a {ninos}. Nadie les ha hecho caso en todo el rato, y se lo cuentan. «No me lo esperaba de ti», te dice."
+   ],
+   "frases_policia": [
+    "{n} ve las noticias y viene corriendo a por {ninos}. «¿Con la policía detrás? ¿Con ellos en casa?» Se van sin despedirse."
+   ],
+   "frases_quedan": [
+    "Dentro de una hora {n} viene a por {ninos}."
+   ],
+   "frases_pedir_si": [
+    "«Les va a encantar», dice {n}, y te trae a {ninos}. Vuelve {cuando}."
+   ],
+   "frases_pedir_no": [
+    "«Hoy no nos viene bien», dice {n}. «Otro día».",
+    "{n} dice que tienen un cumpleaños. «Prueba la semana que viene»."
+   ],
+   "frases_pedir_mal": [
+    "«La última vez me contaron que se pasaron el rato solos», dice {n}. «Deja que pase un tiempo»."
+   ],
+   "frases_ayuda": [
+    "{quien} también ha echado una mano con {ninos}."
+   ],
+   "frases_cumple": [
+    "Hoy {n}, {que}, cumple {anios}. En Tu familia, Tus nietos, puedes ir a su fiesta, mandarle un regalo o llamar."
+   ],
+   "frases_cumple_ir": [
+    "Entras con el regalo detrás de la espalda. {n} ya lo ha visto."
+   ],
+   "frases_cumple_velas": [
+    "Apagan la luz, cantáis todos y {n} sopla. Una vela se resiste."
+   ],
+   "frases_cumple_fin": [
+    "{n} abre {regalo} y no lo suelta en toda la tarde."
+   ],
+   "frases_cumple_regalo": [
+    "Le mandas {regalo}. Por la tarde te llama {n}, hablando tan deprisa que no se entiende nada."
+   ],
+   "frases_cumple_llamada": [
+    "Le cantas el cumpleaños por teléfono. {n} te escucha entero, hasta el final."
+   ],
+   "frases_cumple_olvido": [
+    "Ayer fue el cumpleaños de {n} y no dijiste nada. Preguntó por ti."
+   ],
+   "frases_llamada_bebe": [
+    "{padre} le pone el teléfono a {n}, que balbucea algo muy importante."
+   ],
+   "frases_llamada": [
+    "{n} te cuenta su día entero, con todos los detalles.",
+    "{n} te pide que le cuentes otra vez cómo era la ciudad cuando eras joven.",
+    "{n} te enseña un dibujo por teléfono. «¿Lo ves?» Le dices que sí."
+   ],
+   "frases_llamada_mayor": [
+    "{n} te contesta con monosílabos, pero no cuelga.",
+    "{n} te pide un consejo y te hace prometer que no se lo dirás a nadie."
+   ],
+   "frases_mayor": [
+    "{n}, {que}, ya es mayor de edad. Parece que fue ayer."
+   ],
+   "frases_relevo_hijos": [
+    "{n} es ahora {h:tu hijo|tu hija}, y vive contigo."
+   ],
+   "frases_relevo_hijos_varios": [
+    "{ninos} son ahora tus hijos, y viven contigo."
+   ],
+   "frases_relevo_ex": [
+    "{pareja} y tú os separasteis por las malas fechas, pero los niños se quedan contigo."
+   ],
+   "frases_relevo_sobrinos": [
+    "{ninos}, de tu familia: siguen con sus padres. Les llamas desde el móvil, en Tu familia."
+   ]
+  }
+ ],
+ "tiempos_nietos": [
+  {
+   "id": "horas",
+   "nombre": "unas horas",
+   "horas": 4,
+   "momentos": 1,
+   "carino": 4,
+   "peso": 5
+  },
+  {
+   "id": "noche",
+   "nombre": "una noche",
+   "horas": 14,
+   "momentos": 1,
+   "carino": 5,
+   "peso": 3
+  },
+  {
+   "id": "dia",
+   "nombre": "un día entero",
+   "horas": 24,
+   "momentos": 2,
+   "carino": 6,
+   "peso": 3
+  },
+  {
+   "id": "finde",
+   "nombre": "un fin de semana",
+   "horas": 48,
+   "momentos": 4,
+   "carino": 9,
+   "peso": 2
+  },
+  {
+   "id": "dias",
+   "nombre": "unos días",
+   "horas": 96,
+   "momentos": 6,
+   "carino": 12,
+   "peso": 1
+  }
+ ],
+ "ratos_nietos": [
+  {
+   "id": "biberon",
+   "nombre": "Darle el biberón a {n}",
+   "etapas": [
+    "bebe"
+   ],
+   "minutos": 25,
+   "carino": 3,
+   "sonido": "bebe_balbuceo",
+   "ayuda": "Cuenta como un rato con {el}.",
+   "frases": [
+    "{n} se lo bebe entero, con los ojos cerrados y la mano en tu dedo."
+   ]
+  },
+  {
+   "id": "nana",
+   "nombre": "Dormir a {n}",
+   "etapas": [
+    "bebe"
+   ],
+   "minutos": 30,
+   "carino": 3,
+   "sonido": "sonajero",
+   "ayuda": "Una nana de las de antes.",
+   "frases": [
+    "Le cantas la misma nana que te cantaban a ti. A la tercera vuelta, {n} se duerme."
+   ]
+  },
+  {
+   "id": "batallas",
+   "nombre": "Contarle historias de antes a {n}",
+   "etapas": [
+    "nino",
+    "adolescente"
+   ],
+   "minutos": 40,
+   "carino": 4,
+   "sonido": "",
+   "ayuda": "Las que te sabes, con algún adorno.",
+   "frases": [
+    "Le cuentas cómo era la ciudad antes. {n} solo se cree la mitad: la mitad que es mentira.",
+    "«¿Y era verdad lo del barco?», pregunta {n}. Le dices que sí. Era casi verdad."
+   ]
+  },
+  {
+   "id": "merienda",
+   "nombre": "Hacer la merienda con {n}",
+   "etapas": [
+    "nino"
+   ],
+   "minutos": 30,
+   "carino": 3,
+   "sonido": "cocina_cortar",
+   "ayuda": "Pan, chocolate y la cocina perdida.",
+   "frases": [
+    "Pan con chocolate. {n} le pone también queso. Dice que está bueno; lo pruebas, y lo está."
+   ]
+  },
+  {
+   "id": "jugar",
+   "nombre": "Jugar con {n}",
+   "etapas": [
+    "bebe",
+    "nino"
+   ],
+   "minutos": 40,
+   "carino": 4,
+   "sonido": "nino_risa",
+   "ayuda": "A lo que mande.",
+   "frases": [
+    "{n} manda y tú obedeces. Acabas en el suelo, y te cuesta levantarte.",
+    "Jugáis al escondite. Haces como que no le oyes reírse detrás de la cortina."
+   ]
+  },
+  {
+   "id": "cartas",
+   "nombre": "Enseñarle a jugar a las cartas a {n}",
+   "etapas": [
+    "nino",
+    "adolescente"
+   ],
+   "minutos": 45,
+   "carino": 4,
+   "sonido": "",
+   "ayuda": "Y a no hacer trampas. O a hacerlas bien.",
+   "frases": [
+    "Le enseñas a jugar. A la cuarta partida, {n} te gana. A la quinta, también."
+   ]
+  },
+  {
+   "id": "charla",
+   "nombre": "Hablar con {n}, sin prisa",
+   "etapas": [
+    "adolescente"
+   ],
+   "minutos": 30,
+   "carino": 5,
+   "sonido": "",
+   "ayuda": "A veces os cuenta lo que no cuenta en casa.",
+   "frases": [
+    "{n} te cuenta algo que en su casa no sabe nadie. Le escuchas, y con eso basta."
+   ]
+  }
+ ],
+ "abuelos_cuidan": [
+  {
+   "id": "general",
+   "carino_min": 30,
+   "base_pct": 70,
+   "seguido_dias": 7,
+   "seguido_pct": 20,
+   "largo_pct": 8,
+   "menos_pct": 60,
+   "cansa_carino": 2,
+   "gusto_carino": 3,
+   "hijo_carino": 3,
+   "hijo_cuidado": 20,
+   "pareja_afinidad": 2,
+   "oferta_pct": 18,
+   "oferta_no_carino": 3,
+   "oferta_si_carino": 5,
+   "frases_si": [
+    "«¡Pues claro!», dice {quien}. «Tráemelos ya». Vuelven {cuando}.",
+    "{quien} ya está sacando las galletas. Los niños vuelven {cuando}."
+   ],
+   "frases_menos": [
+    "«Tanto no puedo», dice {quien}, «pero {tiempo}, encantad{o}». Vuelven {cuando}."
+   ],
+   "frases_no": [
+    "«Hoy no puedo», dice {quien}. «Tengo médico».",
+    "{quien} suspira: «Hoy estoy para el sofá. Otro día».",
+    "{quien} tiene partida de cartas y no la perdona por nadie."
+   ],
+   "frases_no_seguido": [
+    "«Los quiero con locura», dice {quien}, «pero esta semana ya van unas cuantas»."
+   ],
+   "frases_no_mal": [
+    "{quien} te contesta seco: para pedir favores sí llamas."
+   ],
+   "frases_policia": [
+    "«Arregla antes lo tuyo con la policía», dice {quien}. «A los niños no los metas»."
+   ],
+   "frases_vuelven": [
+    "Vuelven {ninos}, con un táper de croquetas y un jersey que no era suyo.",
+    "{quien} te trae a {ninos}. «Han comido de todo», jura."
+   ],
+   "frases_pareja": [
+    "{pareja} y tú os miráis: la casa en silencio. No os acordabais de cómo sonaba."
+   ],
+   "frases_oferta": [
+    "{quien} te llama: le apetece quedarse con {ninos} {tiempo}. Contéstale en Tu familia."
+   ],
+   "frases_oferta_si": [
+    "«¡Qué alegría!», dice {quien}. Los niños vuelven {cuando}."
+   ],
+   "frases_oferta_no": [
+    "{quien} dice que otra vez será, y cambia de tema."
+   ]
+  }
+ ],
+ "herencia_eleccion": [
+  {
+   "id": "general",
+   "banda_bien_pct": 60,
+   "banda_parte": 150,
+   "banda_horas": 30,
+   "banda_gente": 3,
+   "guardan_pct": 40,
+   "guardan_parte": 50,
+   "sin_banda_prestigio": 3,
+   "frases_banda_bien": [
+    "{segundo} se queda con la banda. Os dais la mano y te da un sobre: {euros}. «Por los viejos tiempos»."
+   ],
+   "frases_banda_mal": [
+    "{segundo} se queda con la banda, pero no le ha gustado. «De aquí no se sale así», dice. Ten cuidado estos días."
+   ],
+   "frases_fama": [
+    "Nadie tiene por qué saber de quién eres familia. En la calle y en el barrio empiezas de cero."
+   ],
+   "frases_enemigos": [
+    "Haces correr la voz: lo de {d} se fue con {d}. Las bandas que le odiaban te dejan en paz."
+   ],
+   "frases_enemigos_dudan": [
+    "Haces correr la voz: lo de {d} se fue con {d}. Pero sigues con su banda, y no todos se lo creen: {lista}."
+   ],
+   "frases_contactos": [
+    "Cambias de número. La gente que conocía a {d} deja de llamar."
+   ],
+   "frases_nada": [
+    "Te quedas con todo, lo bueno y lo malo."
+   ]
+  }
+ ],
+ "textos_padre_vivo": [
+  {
+   "id": "padre_01",
+   "texto": "El piso sigue igual: el hule de la mesa, el reloj de cuco, la foto de tu padre junto a su taxi. Dejas el petate en el suelo. Estás en casa.",
+   "vivo": "El piso sigue igual: el hule de la mesa, el reloj de cuco, la foto de tu abuelo junto a su taxi. Dejas el petate en el suelo. Estás en casa."
+  },
+  {
+   "id": "padre_02",
+   "texto": "Ayer fui a ver a tu padre. Le llevé flores y le conté lo que has hecho. Ve tú también, que hace mucho que no le hablas.",
+   "vivo": "Ayer fui a ver a tu abuelo. Le llevé flores y le conté lo que has hecho. Ve tú también, que hace mucho que no le hablas."
+  },
+  {
+   "id": "padre_03",
+   "texto": "Ve al Cementerio de la Alameda, a la tumba de tu padre.",
+   "vivo": "Ve al Cementerio de la Alameda, a la tumba de tu abuelo."
+  },
+  {
+   "id": "padre_04",
+   "texto": "Las flores de Encarna siguen frescas. En la lápida, el nombre de tu padre y una fecha que todavía duele.",
+   "vivo": "Las flores de Encarna siguen frescas. En la lápida, el nombre de tu abuelo y una fecha que todavía duele."
+  },
+  {
+   "id": "padre_05",
+   "texto": "Lo he hecho, papá. No como tú querías, pero lo he hecho.",
+   "vivo": "Lo he hecho, abuelo. No como tú querías, pero lo he hecho."
+  },
+  {
+   "id": "padre_06",
+   "texto": "Cipreses, silencio y la tumba de tu padre, que fue taxista en esta ciudad durante treinta años.",
+   "vivo": "Cipreses, silencio y la tumba de tu abuelo, que fue taxista en esta ciudad durante treinta años."
+  },
+  {
+   "id": "padre_07",
+   "texto": "Llegas a la tumba de tu padre. En la lápida: {padre}, taxista. «Treinta años llevando a esta ciudad a casa».",
+   "vivo": "Llegas a la tumba de tu abuelo. En la lápida: {padre}, taxista. «Treinta años llevando a esta ciudad a casa»."
+  },
+  {
+   "id": "padre_08",
+   "texto": "Hoy, delante de su tumba, te viene a la cabeza algo de tu padre que tenías olvidado.",
+   "vivo": "Hoy, delante de su tumba, te viene a la cabeza algo de tu abuelo que tenías olvidado."
+  },
+  {
+   "id": "padre_09",
+   "texto": "El taxi de tu padre",
+   "vivo": "El taxi de tu abuelo"
+  },
+  {
+   "id": "padre_10",
+   "texto": "Tu padre",
+   "vivo": "Tu abuelo"
+  },
+  {
+   "id": "padre_11",
+   "texto": "Hueles otra vez el taxi de tu padre: el ambientador de pino, el cuero de los asientos y la radio siempre puesta, bajita, con las noticias.",
+   "vivo": "Hueles otra vez el taxi de tu abuelo: el ambientador de pino, el cuero de los asientos y la radio siempre puesta, bajita, con las noticias."
+  },
+  {
+   "id": "padre_12",
+   "texto": "Una noche alguien se dejó una cartera en el asiento de atrás, con más dinero del que tu padre ganaba en un mes.",
+   "vivo": "Una noche alguien se dejó una cartera en el asiento de atrás, con más dinero del que tu abuelo ganaba en un mes."
+  },
+  {
+   "id": "padre_13",
+   "texto": "Los domingos de verano tu padre te llevaba al Museo del Mar, y luego a comer sardinas al puerto.",
+   "vivo": "Los domingos de verano tu abuelo te llevaba al Museo del Mar, y luego a comer sardinas al puerto."
+  },
+  {
+   "id": "padre_14",
+   "texto": "Te viene a la cabeza La Gaviota, hace muchos años: tu padre en la barra, con el café de siempre, y Encarna riéndose de algo que él había dicho.",
+   "vivo": "Te viene a la cabeza La Gaviota, hace muchos años: tu abuelo en la barra, con el café de siempre, y Encarna riéndose de algo que él había dicho."
+  },
+  {
+   "id": "padre_flores",
+   "texto": "Dejas unas flores en la tumba de tu padre y te quedas un rato. Le cuentas cómo te va.",
+   "vivo": "Dejas unas flores en la tumba de tu abuelo y te quedas un rato. Le cuentas cómo te va."
+  }
+ ]
+}

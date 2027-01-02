@@ -261,7 +261,7 @@ class Informante(Subsistema):
         if self._min < 25:
             return
         self._min = 0.0
-        if st.calle_dia == p.dia or p.j.veh is not None or p.mision or not (p.app.pila and p.app.pila[-1] is p) or p.mundo.tipo in ("mar", "recinto"):
+        if st.calle_dia == p.dia or p.j.veh is not None or p.sis.cara_tapada.no_te_conocen() or p.mision or not (p.app.pila and p.app.pila[-1] is p) or p.mundo.tipo in ("mar", "recinto"):
             return
         if random.uniform(0, 100) >= AJ("calle_pct"):
             return

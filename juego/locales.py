@@ -19,7 +19,7 @@ tomar_locales, concesionario_propio y compradores_coches).
 from . import conservacion_urbana as CU, hacienda_local as HL
 from . import premisas_identidad as PI, menus_operacion_negocio as MON
 from . import negocio_legalidad as NL, sucesion_laboral
-from . import direccion_negocios as DN
+from . import direccion_negocios as DN, nombres_titular
 from .i18n import tr
 from . import pacifismo
 from .comercio_catalogo import gestionado
@@ -145,7 +145,7 @@ def clase_de(p, l):
         if l.id in (c.get("lugares") or []):
             return c
     for c in clases(p):
-        if l.id not in (c.get("excepto") or []) and l.tipo in (c.get("tipos_lugar") or []):
+        if l.id not in (c.get("excepto") or []) and (l.get("como") or l.tipo) in (c.get("tipos_lugar") or []):      # «como»: una gasolinera construida
             return c
     return sucesion_laboral.clase_generica(p, l)
 
@@ -170,7 +170,7 @@ def mostrador_local(p, l):
         return None
     if c.get("mostrador"):
         return dependiente.mostrador(p, c["mostrador"])
-    return dependiente.mostrador_de(p, l)
+    return dependiente.mostrador_de(p, l) or p.sis.cocina_negocios.mostrador(l)      # un restaurante tuyo: su carta (cocina_negocios.py)
 
 
 def estado(p, l):
@@ -242,8 +242,7 @@ def dueno_de(p, l):
     suyo = regalado_a(p, l)                  # se lo regalaste a alguien para su sueño: es suyo (foro 1047)
     if suyo:
         return suyo
-    nombres = AJ.lista("duenos") or [tr("el dueño")]
-    return random.Random(f"{p.j.semilla}-dueno-{l.id}").choice(nombres)
+    return nombres_titular.nombre(p, l)
 
 
 def sin_dueno(p, l):
@@ -284,7 +283,7 @@ def _estado_nuevo(p, l, como):
 
 def tomar(p, l, como, elegir=True):
     """El local pasa a ser tuyo. Trae sus consecuencias y te pregunta qué haces con él. Devuelve el estado."""
-    if como != "sin_dueno" and pacifismo.avisar(p):
+    if p.sis.patrimonio_epocas.titular_nucleo(l) or (como != "sin_dueno" and pacifismo.avisar(p)):
         return None
     e = _estado_nuevo(p, l, como)
     p.j.locales[l.id] = e
@@ -368,7 +367,8 @@ def perder(p, l, e, clave, **kw):
     p.j.locales.pop(l.id, None)
     p.j.stats["locales_perdidos"] = p.j.stats.get("locales_perdidos", 0) + 1
     p.son("barrio_perdido", cat="interfaz")
-    p.decir(_frase(AJ, clave, dueno=e.get("dueno", ""), local=l.nombre, **kw))
+    como = p.sis.locales_perdidos.apuntar(l, e, clave, kw.get("banda", ""))      # cómo recuperarlo (locales_perdidos.py)
+    p.decir(_frase(AJ, clave, dueno=e.get("dueno", ""), local=l.nombre, **kw) + (" " + como if como else ""))
 
 
 # ====================================================================== presionar al dueño
@@ -380,7 +380,7 @@ def prob_amenaza(p):
 
 def amenazar(p, l, rng=random):
     """Le explicas al dueño cómo van a ser las cosas. Si sale mal, llama a la policía y no te deja volver en unos días."""
-    if pacifismo.avisar(p):
+    if p.sis.patrimonio_epocas.titular_nucleo(l) or pacifismo.avisar(p):
         return None
     if rng.random() * 100 < prob_amenaza(p):
         return tomar(p, l, "amenaza")
@@ -402,7 +402,7 @@ def coste_deuda(p, l):
 
 def comprar_deuda(p, l):
     """Compras sus deudas y le pones los papeles delante: no puede pagarte. Es lo más limpio."""
-    if pacifismo.avisar(p):
+    if p.sis.patrimonio_epocas.titular_nucleo(l) or pacifismo.avisar(p):
         return None
     if not p.pagar_sin_fiar(coste_deuda(p, l)):
         return None
@@ -411,7 +411,7 @@ def comprar_deuda(p, l):
 
 def investigar(p, l, rng=random):
     """Pagas a alguien para que averigüe qué esconde el dueño. Lleva unas horas."""
-    if pacifismo.avisar(p):
+    if p.sis.patrimonio_epocas.titular_nucleo(l) or pacifismo.avisar(p):
         return
     e = p.j.locales.setdefault(l.id, {"modo": ""})
     if e.get("secreto"):
@@ -435,7 +435,7 @@ def investigar(p, l, rng=random):
 
 
 def chantajear(p, l, rng=random):
-    if pacifismo.avisar(p):
+    if p.sis.patrimonio_epocas.titular_nucleo(l) or pacifismo.avisar(p):
         return None
     e = p.j.locales.get(l.id) or {}
     if not e.get("secreto"):
@@ -483,16 +483,23 @@ def ingreso(p, l, e=None):
         return max(0, int(bruto))
     if e.get("modo") != "propio":
         return 0
-    bruto = b * (1.0 + (int(e.get("nivel", 1)) - 1) * AJ("mejora_ingreso") / 100.0)
-    bruto *= 1.0 + int(e.get("emp", 0)) * AJ("empleado_rinde") / 100.0
-    bruto *= 1.0 + {"bajos": -AJ("precios_bajos"), "altos": AJ("precios_altos")}.get(e.get("precios"), 0.0) / 100.0
-    if e.get("horario") == "ampliado" and DN.ampliar(e):
-        bruto *= 1.0 + AJ("horario_ampliado") / 100.0
-    if not e.get("encargado") and p.dia - int(e.get("visto", p.dia)) > AJ("abandono_dias"):
-        bruto *= 1.0 - AJ("abandono_pct") / 100.0
-    if int(e.get("dano", 0)) > 0:
-        bruto *= 1.0 - AJ("sabotaje_pct") / 100.0
+    bruto = b
+    for _, f in factores_ingreso(p, e):
+        bruto *= f
     return max(0, int(bruto) - sueldos(p, l, e))
+
+
+def factores_ingreso(p, e):
+    """[(clave, lo que multiplica)] de lo que da un local tomado que llevas tú (también para su cuenta, cuenta_negocio.py)."""
+    partes = [("nivel", 1.0 + (int(e.get("nivel", 1)) - 1) * AJ("mejora_ingreso") / 100.0), ("empleados", 1.0 + int(e.get("emp", 0)) * AJ("empleado_rinde") / 100.0),
+              ("precios", 1.0 + {"bajos": -AJ("precios_bajos"), "altos": AJ("precios_altos")}.get(e.get("precios"), 0.0) / 100.0)]
+    if e.get("horario") == "ampliado" and DN.ampliar(e):
+        partes.append(("horario", 1.0 + AJ("horario_ampliado") / 100.0))
+    if not e.get("encargado") and p.dia - int(e.get("visto", p.dia)) > AJ("abandono_dias"):
+        partes.append(("abandono", 1.0 - AJ("abandono_pct") / 100.0))
+    if int(e.get("dano", 0)) > 0:
+        partes.append(("dano", 1.0 - AJ("sabotaje_pct") / 100.0))
+    return partes
 
 
 def rencor_txt(e):
@@ -554,7 +561,7 @@ def dia(p, rng=random):
             continue
         n = ingreso(p, l, e)
         if e["modo"] == "propio":
-            n = int(n * p.sis.clientela.factor(l))               # lo que se ha vendido de verdad hoy (clientela.py, 1.8.6)
+            n = p.sis.cuenta_negocio.noche(l)                    # lo que se ha vendido de verdad hoy y sus ampliaciones
         if e["modo"] == "tributo":
             tributo += n
         else:
@@ -613,7 +620,7 @@ def _blanquear(p, l, e, rng):
 
 def _represalia(p, l, e, rng):
     kw = {"dueno": e.get("dueno", ""), "local": l.nombre}
-    opciones = [("policia", AJ("peso_policia") if e.get("como") in A_LA_FUERZA else 0.0), ("banda", AJ("peso_banda")), ("recuperar", AJ("peso_recuperar"))]
+    opciones = [("policia", AJ("peso_policia") if e.get("como") in A_LA_FUERZA else 0.0), ("banda", 0.0 if p.sis.locales_perdidos.bandas() == "no" else AJ("peso_banda")), ("recuperar", AJ("peso_recuperar"))]
     opciones = [(k, w) for k, w in opciones if w > 0]
     if not opciones:
         return
@@ -636,9 +643,12 @@ def _represalia(p, l, e, rng):
         mapa = p.mapas.get(l.mapa)                               # las de la época del local (1.8.4)
         bandas = [b for b in gente.nombres_bandas(getattr(mapa, "epoca", None) or None, getattr(mapa, "id", None)) if b != p.j.banda_nombre] or [tr("una banda")]
         banda = rng.choice(bandas)
-        e["amenaza"] = {"banda": banda, "dia": p.dia + AJ.entero("banda_dias")}
+        dias = p.sis.locales_perdidos.plazo(AJ.entero("banda_dias"))      # con la opción, más días para defenderlo (locales_perdidos.py)
+        e["amenaza"] = {"banda": banda, "dia": p.dia + dias}
         p.son("amenaza_barrio", cat="interfaz")
         if e.get("modo") != "propio" or not p.sis.clientela.llamada_banda(l, banda):      # si lo llevas tú, te llama tu plantilla (1.8.6)
+            if dias > AJ.entero("banda_dias"):
+                return p.decir(p.sis.locales_perdidos.plazo_txt(l, banda, dias))
             p.decir(_frase(AJ, "frases_banda", rng, banda=banda, **kw))
     else:
         euros = int(valor(p, l) * AJ("recuperar_pct") / 100.0)
@@ -766,7 +776,7 @@ def mejorar(p, l):
     if int(e.get("nivel", 1)) >= AJ.entero("niveles"):
         p.app.son("menu_borde")
         return p.decir(tr("Ya no se puede mejorar más."), True)
-    if not p.pagar_sin_fiar(coste_mejora(p, l, e)):
+    if not p.sis.pagos.pagar(coste_mejora(p, l, e)):
         return None
     e["nivel"] = int(e.get("nivel", 1)) + 1
     p.son("mision_ok", cat="interfaz")
@@ -853,7 +863,8 @@ def secciones_genero(p, l, e=None):
     mo = mostrador_local(p, l)
     if not mo:
         return []
-    return [(s, arts) for s, arts in dependiente.catalogo(p, l, mo) if e is None or e.get("vendes") is None or s["id"] in e["vendes"]]
+    secs = p.sis.cocina_negocios.con_coste(l, dependiente.catalogo(p, l, mo))      # la cocina cuesta lo que sus ingredientes
+    return [(s, arts) for s, arts in secs if e is None or e.get("vendes") is None or s["id"] in e["vendes"]]
 
 
 def _positivo(x, k):
@@ -1500,6 +1511,7 @@ def menu_local(p, l):
                           Opcion(lambda: tr("Encargar género: {euros} euros. Tienes {g}").format(euros=coste_genero(p, l, estado(p, l)), g=genero_txt(p, l, estado(p, l))), h(encargar_genero), callado=True,
                                  ayuda=tr("Llena los estantes de lo que vendes. Sin género no hay qué vender.")),
                           Opcion(tr("Elegir qué vendes"), lambda: menu_vendes(p, l), ayuda=tr("Las secciones que tiene abiertas tu local."))]
+            lista += p.sis.cuenta_negocio.opciones_negocio(l) + p.sis.ampliaciones.opciones_negocio(l)
             lista += [Opcion(lambda: tr("Encargado: sí") if estado(p, l).get("encargado") else tr("Encargado: no"), h(encargado), callado=True,
                              ayuda=tr("Lleva el local por ti cuando no estás: cobra un sueldo al día, pero el local no se descuida.")),
                       Opcion(lambda: tr("Contratar a un empleado. Tienes {n}").format(n=estado(p, l).get("emp", 0)), h(empleado, 1), callado=True,
@@ -1540,7 +1552,7 @@ def menu_local(p, l):
 
 def menu_presionar(p, l):
     """Presionar al dueño: amenazarle, comprar sus deudas, o averiguar algo y chantajearle."""
-    if pacifismo.avisar(p):
+    if p.sis.patrimonio_epocas.titular_nucleo(l) or pacifismo.avisar(p):
         return
     app = p.app
     dueno = dueno_de(p, l)
@@ -1595,7 +1607,7 @@ def opciones_lugar(p, l, menu):
                 extra += recuperar_regalo.opciones_local(p, l)
         elif p.en_servidor:
             extra.append(Opcion(tr("Quedarte con el local: no se puede en un servidor"), lambda: p.app.decir(motivo_no(p, l), True), ayuda=motivo_no(p, l)))
-        else:
+        elif not p.sis.patrimonio_epocas.titular_nucleo(l):
             bid = barrio_de(p, l)
             if bid and bid in j.territorios and not pacifismo.activo(p):
                 extra.append(Opcion(tr("El barrio es de tu banda: quedarte con el local"), lambda: (_a_la_calle(p), tomar(p, l, "conquista")), callado=True,
@@ -1605,6 +1617,7 @@ def opciones_lugar(p, l, menu):
                                     ayuda=tr("Nadie lo reclama: es tuyo sin rencores ni represalias.")))
             extra.append(Opcion(tr("Presionar al dueño para quedarte con el local"), lambda: menu_presionar(p, l),
                                 ayuda=tr("Amenazarle, comprar sus deudas o averiguar algo para chantajearle. Si sale bien, es tuyo sin pagar lo que vale.")))
+            extra[:0] = p.sis.locales_perdidos.opciones_local(l)     # si te lo quitaron, cómo recuperarlo (locales_perdidos.py)
     if not extra:
         return
     fuente = menu._fuente
@@ -1625,7 +1638,7 @@ def opciones_negocio(p, l, refrescar):
     if not p.en_servidor and (clase_de(p, l) or {}).get("concesionario"):
         return [Opcion(tr("La exposición: comprar coches, traer robados, el margen y atender"), lambda: menu_concesionario(p, l),
                        ayuda=tr("Todo lo del concesionario, y atenderlo en persona."))]
-    if p.en_servidor or clase_de(p, l) is None or mostrador_local(p, l) is None:
+    if p.en_servidor or (clase_de(p, l) is None and not p.sis.cocina_negocios.lleva(l)) or mostrador_local(p, l) is None:
         return []
     if (clase_de(p, l) or {}).get("id") == "taller" and talleres.activo(p):     # un taller comprado (issue 72, menus_taller.py)
         from . import menus_taller

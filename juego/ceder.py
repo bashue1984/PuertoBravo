@@ -470,7 +470,7 @@ class Ceder:
     # ------------------------------------------------------------------ después
     def ced_saludo(self, l):
         """Al entrar en un local que cediste: su gente te saluda, una vez al día. Cadena vacía si no toca."""
-        if l is None or not activo(self) or self.en_servidor:
+        if l is None or not activo(self) or self.en_servidor or self.sis.cara_tapada.no_te_conocen():
             return ""
         d = self.ced()
         x = d["cedidos"].get(l.id)

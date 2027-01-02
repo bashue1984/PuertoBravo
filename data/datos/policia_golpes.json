@@ -305,7 +305,13 @@
         "{h:El agente|La agente} lleva la placa en el cinturón. Pulsa Intro junto al cuerpo para cogerla."
       ],
       "frases_placa_coger": [
-        "Coges la placa de {h:el agente|la agente} {agente}. Con ella, Intro junto a alguien de la calle o a un coche parado con su conductor. Cuando se descubra que {h:su dueño|su dueña} está muert{o}, la policía irá a por ti en serio: arriba del móvil puedes tirarla."
+        "Coges la placa de {h:el agente|la agente} {agente}. Con ella, Intro junto a alguien de la calle o a un coche parado con su conductor. Ojo, no dura: entre {min} y {max} minutos del juego después encontrarán el cuerpo; entonces dejará de servir y la policía irá a por ti en serio. Arriba del móvil puedes tirarla."
+      ],
+      "frases_placa_coger_otra": [
+        "Coges la placa de {h:el agente|la agente} {agente}, pero no te da más tiempo: cuando encuentren el primer cuerpo, ninguna servirá y la policía irá a por ti en serio. Arriba del móvil puedes tirarla."
+      ],
+      "frases_placa_coger_tarde": [
+        "Coges la placa de {h:el agente|la agente} {agente}, pero ya saben que llevas placas robadas: no te la va a creer nadie."
       ],
       "frases_descubierta": [
         "La emisora no para: han encontrado a {h:el agente|la agente} {agente}, y su placa no estaba. Saben que la llevas tú. Búsqueda especial: unidades de intervención y controles, y no se dejan despistar."

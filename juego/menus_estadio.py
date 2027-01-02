@@ -10,7 +10,7 @@ from .i18n import tr
 from . import alivio_actividades as AA, contactos_vivos as CV
 import random
 
-from . import estadio as E, grada as G, menus_grada as MG
+from . import encuentros, estadio as E, grada as G, menus_grada as MG, partido_parado as PP, tambor_grada as TG
 from .ciudad_viva import Escena
 from .estadio import AJ, euros, cuota_txt, puesto_txt, hora_txt
 from .menus import Menu, Opcion
@@ -40,7 +40,10 @@ def partido(p, l, k, a, b, compania=None, radio=False, cita=None, tele=False):
     local, visitante = eq[a]["nombre"], eq[b]["nombre"]
     rival = visitante if a == 0 else local
     arbitro = random.choice(AJ.lista("arbitros")) if AJ.lista("arbitros") else tr("el árbitro")
-    jugadores = AJ.lista("jugadores") or [tr("el nueve")]
+    jugadores = PP.disponibles(p, AJ.lista("jugadores") or [tr("el nueve")])
+    lejos = radio or tele
+    lesion = PP.lesion(p, k, jugadores)                          # alguien que se queda en el suelo, y lo que hace la lluvia (partido_parado.py)
+    tiempo = None if lejos else PP.por_el_tiempo(p, k)
     cron, rng = _cronologia(p, k, a, b)
     marcador = {"p": 0, "r": 0}
     estado = {"celebrado": False, "salido": False}
@@ -59,7 +62,7 @@ def partido(p, l, k, a, b, compania=None, radio=False, cita=None, tele=False):
 
     def fin():
         j = p.j
-        AA.terminar(p, AA.pasar(p, AJ("partido_horas"), recibo))
+        AA.terminar(p, AA.pasar(p, AJ("partido_horas") + (0.0 if lejos else c.extra_horas), recibo))
         clave_st = "partidos_tele" if tele else "partidos_vistos" if not radio else "partidos_radio"
         j.stats[clave_st] = j.stats.get(clave_st, 0) + 1
         st = p.est()
@@ -90,17 +93,34 @@ def partido(p, l, k, a, b, compania=None, radio=False, cita=None, tele=False):
         if compania and CV.invitado(p, compania[0]) and (not radio or tele):
             partes.insert(0, AJ.frase("frases_comp_final", n=n_comp))
         c.final = " ".join(x for x in partes if x)
-        if cita is not None and CV.social(p, cita[0]["id"]):                                     # el plan de ir al fútbol: cuenta como una cita, con lo que pasa al final
-            from . import encuentros
-            pers, act = cita
-            texto, c.final = c.final, None
-            encuentros.vivir_cita(p, pers, dict(act, precio=0, horas=0), l, cobrar=False, solo_despedida=True, previo=[texto])
+        acabar_cita()
+
+    def acabar_cita():
+        """El plan de ir al fútbol: cuenta como una cita, con lo que pasa al final."""
+        if cita is None or not CV.social(p, cita[0]["id"]):
+            return
+        pers, act = cita
+        texto, c.final = c.final, None
+        encuentros.vivir_cita(p, pers, dict(act, precio=0, horas=0), l, cobrar=False, solo_despedida=True, previo=[texto])
+
+    def fin_a_medias(horas):
+        """Suspendido o aplazado: se sale antes, con la entrada para otro día. Si era una cita, cuenta igual."""
+        AA.terminar(p, AA.pasar(p, horas + c.extra_horas, recibo))
+        st = p.est()
+        clave = f"{st['temporada']}:{k}"
+        if clave not in st["vistos"]:
+            st["vistos"].append(clave)
+        G.afecto(p, compania, AJ.entero("afinidad_partido") // 2)
+        c.final = tr("Sales del estadio bajo la lluvia. El resultado lo sabrás por la radio o en el móvil.")
+        acabar_cita()
 
     def antes():
         p.pasar_horas(AJ("partido_horas") * max(0.1, c.hechos / max(1, c.total)))
     c = Escena(p, titulo, al_acabar=fin) if radio or tele else MG.Grada(p, titulo, compania, rival, al_acabar=fin)
     c.al_salir = lambda: (antes(), setattr(c, "final", tr("Te vas antes de que acabe. El resultado lo sabrás por la radio o en el móvil.")))
-    c.bucle("estadio_publico", 0.12 if radio else 0.3)
+    c.publico = c.bucle("estadio_publico", 0.12 if radio else 0.3)
+    puerta = "" if lejos else TG.entrarlo(p, c)                  # el tambor, si lo llevas
+    tambor = not lejos and c.tambor
 
     if tele:
         c.paso(0.5, tr("la previa"), lambda: (c.son("tele_encender", vol=0.5), c.decir(tr("La tele conecta con el estadio: {local} contra {visitante}. Se oye a la grada desde el sofá.").format(local=local, visitante=visitante))))
@@ -108,6 +128,9 @@ def partido(p, l, k, a, b, compania=None, radio=False, cita=None, tele=False):
         c.paso(0.5, tr("la previa"), lambda: (c.son("megafonia_estadio", vol=0.4), c.decir(AJ.frase("frases_radio_inicio", local=local, visitante=visitante))))
     else:
         c.paso(0.5, tr("la previa"), lambda: (c.son("megafonia_estadio", vol=0.8), c.decir(AJ.frase("frases_megafonia", local=local, visitante=visitante, rival=rival))))
+
+        if puerta:
+            c.paso(AJ("seg_corto"), tr("la puerta"), lambda: c.decir(puerta))
 
         def salida():
             c.son("estadio_canticos", vol=0.8)
@@ -123,21 +146,27 @@ def partido(p, l, k, a, b, compania=None, radio=False, cita=None, tele=False):
         c.paso(AJ("seg_medio"), tr("la salida de los equipos"), salida)
         if cita is not None:
             c.paso(AJ("seg_corto"), tr("en la grada con {n}").format(n=n_comp), lambda: c.decir(AJ.frase("frases_cita_grada", n=n_comp)))
+    if not lejos and PP.al_empezar(c, p, tiempo, fin_a_medias):   # aplazado: no hay partido que ver
+        p.app.abrir(c)
+        return c
     c.paso(AJ("seg_corto"), tr("el pitido inicial"), lambda: (c.son("silbato_arbitro", vol=0.8), c.decir(AJ.frase("frases_inicio", arbitro=arbitro))))
 
     def evento(minuto, tipo, lado):
         def f():
             jugador = rng.choice(jugadores)
+            if lesion and jugador == lesion["jugador"] and minuto >= lesion["minuto"]:      # ya no está en el campo
+                jugador = next((x for x in jugadores if x != jugador), jugador)
             c.ultimo_momento = (tipo, lado)                      # para la vuvuzela: en un gol del Atlético no molesta a nadie
             if tipo == "gol" and lado == "p":
                 marcador["p"] += 1
                 c.son("estadio_gol", vol=0.4 if radio else 0.9)
                 c.decir(AJ.frase("frases_gol_propio", minuto=minuto, jugador=jugador) + " " + marcador_txt() + ".")
                 comp("frases_comp_gol")
-                if not radio and not estado["celebrado"] and compania:
+                if not radio and not estado["celebrado"] and (compania or tambor):
                     estado["celebrado"] = True
                     c.elegir(c.ultimo + " " + tr("¿Cómo lo celebras?"), [
-                        (tr("Abrazarte a {n}").format(n=n_comp), tr("Os abrazáis saltando: os acerca."), lambda: c.decir(tr("Os abrazáis saltando entre la gente."))),
+                        *([(tr("Abrazarte a {n}").format(n=n_comp), tr("Os abrazáis saltando: os acerca."), lambda: c.decir(tr("Os abrazáis saltando entre la gente.")))] if compania else []),
+                        *([(tr("Redoblar el tambor"), tr("Con todas tus fuerzas, sin ritmo que seguir."), lambda: c.decir(TG.golpe(p, c)))] if tambor else []),
                         (tr("Seguir celebrándolo con toda la grada"), tr("Saltas y gritas con todos."), lambda: c.decir(tr("Saltas con toda la grada hasta quedarte sin aire."))),
                     ])
             elif tipo == "gol":
@@ -159,8 +188,20 @@ def partido(p, l, k, a, b, compania=None, radio=False, cita=None, tele=False):
                 c.son("estadio_canticos", vol=0.25 if radio else 0.5)
                 c.decir(AJ.frase("frases_relleno"))
         return f
-    for minuto, tipo, lado in [e for e in cron if e[0] <= 45]:
-        c.paso(AJ("seg_medio"), tr("la primera parte, minuto {m}").format(m=minuto), evento(minuto, tipo, lado))
+
+    parones = [(x["minuto"], f) for x, f in ((lesion, lambda: PP.montar_lesion(c, p, lesion, rival, lejos)),
+                                             (tiempo if tiempo and tiempo["que"] in ("parada", "suspende") else None, lambda: PP.montar_parada(c, p, tiempo, fin_a_medias))) if x]
+    parones.sort(key=lambda x: x[0])
+
+    def jugar(desde, hasta, parte):
+        """Los momentos entre dos minutos, con lo que para el partido en su sitio."""
+        for minuto, tipo, lado in [e for e in cron if desde < e[0] <= hasta]:
+            while parones and parones[0][0] <= minuto:
+                parones.pop(0)[1]()
+            c.paso(AJ("seg_medio"), parte.format(m=minuto), evento(minuto, tipo, lado))
+        while parones and parones[0][0] <= hasta:
+            parones.pop(0)[1]()
+    jugar(-1, 45, tr("la primera parte, minuto {m}"))
 
     def descanso():
         c.son("silbato_arbitro", vol=0.7)
@@ -184,8 +225,7 @@ def partido(p, l, k, a, b, compania=None, radio=False, cita=None, tele=False):
         c.elegir(texto + " " + tr("¿Qué haces en el descanso?"), ops)
     c.paso(AJ("seg_medio"), tr("el descanso"), descanso)
     c.paso(AJ("seg_largo"), tr("la segunda parte"), lambda: (c.son("silbato_arbitro", vol=0.7), c.decir(AJ.frase("frases_segunda"))))
-    for minuto, tipo, lado in [e for e in cron if e[0] > 45]:
-        c.paso(AJ("seg_medio"), tr("la segunda parte, minuto {m}").format(m=minuto), evento(minuto, tipo, lado))
+    jugar(45, 1000, tr("la segunda parte, minuto {m}"))
 
     def final():
         c.son("silbato_arbitro", vol=0.9)
@@ -227,7 +267,6 @@ def entrar_al_partido(p, l, k, a, b, previo=None):
 
     def ir(cand):
         def f():
-            from . import encuentros
             if app.partida is not p or not app.pila or app.pila[-1] is not m:
                 return
             if cand is not None:
@@ -243,8 +282,9 @@ def entrar_al_partido(p, l, k, a, b, previo=None):
                         app.son("error")
                         return app.decir(AJ.frase("frases_comp_no", n=cand["nombre"]), True)
             n = 1 + (1 if cand is not None else 0)
-            if precio and not p.pagar(precio * n):
+            if PP.a_pagar(p, precio, n) and not p.pagar(PP.a_pagar(p, precio, n)):
                 return
+            PP.gastar_vales(p, n if precio else 0)
             app.cerrar(m)
             if previo is not None and previo in app.pila:
                 app.cerrar(previo)
@@ -258,12 +298,13 @@ def entrar_al_partido(p, l, k, a, b, previo=None):
                 p.decir(AJ.frase("frases_comp_viene", n=cand["nombre"]))
             partido(p, l, k, a, b, invitados)
         return f
-    ops = [Opcion(tr("Ir sol[o|a]: una entrada, {euros}").format(euros=euros(precio)) if precio else tr("Ir sol[o|a]"), ir(None), callado=True,
-                  ayuda=tr("Una entrada de grada. Si falta un rato para el partido, esperas sentad[o|a] en tu asiento."))]
+    vale = tr("Tienes entradas de un partido que no se acabó: se usan antes de cobrarte.") + " " if precio and int(p.j.grada.vales) else ""
+    ops = [Opcion(tr("Ir sol[o|a]: una entrada, {euros}").format(euros=euros(PP.a_pagar(p, precio, 1))) if precio else tr("Ir sol[o|a]"), ir(None), callado=True,
+                  ayuda=vale + tr("Una entrada de grada. Si falta un rato para el partido, esperas sentad[o|a] en tu asiento."))]
     for cand in _candidatos(p):
         texto = {"pareja": tr("Con tu pareja, {n}: dos entradas, {euros}"), "acompanante": tr("Con {n}, que va contigo: dos entradas, {euros}"),
                  "amigo": tr("Llamar a {n} para que venga: dos entradas, {euros}")}[cand["tipo"]]
-        ops.append(Opcion(texto.format(n=cand["nombre"], euros=euros(precio * 2)), ir(cand), callado=True,
+        ops.append(Opcion(texto.format(n=cand["nombre"], euros=euros(PP.a_pagar(p, precio, 2))), ir(cand), callado=True,
                           ayuda=tr("Ir juntos al fútbol os acerca, y lo vivís a tu lado: los goles, el descanso y la vuelta. Un amigo puede estar ocupado; tu pareja viene si no está dolida contigo.")))
     m = Menu(app, tr("Taquilla: {partido}. ¿Con quién vas?").format(partido=p.est_partido_txt(k, a, b)), ops)
     app.abrir(m)
@@ -294,7 +335,8 @@ def cita(p, pers, act, lugar=None, al_confirmar=None):
         return True
     k, a, b = hoy
     from .iglesias import hora_dicha
-    precio = 0 if p.en_servidor else int(p.est_liga()["precio"]) * 2
+    entrada = 0 if p.en_servidor else int(p.est_liga()["precio"])
+    precio = PP.a_pagar(p, entrada, 2)                           # con los vales de un partido que no se acabó
     nombre = pers["nombre"]
 
     def entrar():
@@ -305,6 +347,7 @@ def cita(p, pers, act, lugar=None, al_confirmar=None):
             return
         if precio and not p.pagar(precio):
             return
+        PP.gastar_vales(p, 2 if entrada else 0)
         app.cerrar(m)
         if al_confirmar:
             al_confirmar()
@@ -356,7 +399,9 @@ def menu_lugar(p, l):
         st = p.est()
         ahora = p.est_en_casa_ahora()
         hoy = p.est_hoy()
-        if ahora:
+        if PP.a_medias_hoy(p):
+            ops.insert(0, Opcion(tr("El partido de hoy se ha parado por la tormenta"), ayuda=tr("Lo que falta se juega a puerta cerrada. Tu entrada vale para el siguiente partido en casa.")))
+        elif ahora:
             k, a, b = ahora
             visto = f"{st['temporada']}:{k}" in st["vistos"]
             if visto:
@@ -391,7 +436,7 @@ def menu_lugar(p, l):
         ops.append(Opcion(tr("Los partidos del Atlético: resultados y calendario"), lambda: menu_calendario(p),
                           ayuda=tr("Cada jornada, con el resultado si ya se ha jugado o el día y la hora si no.")))
         ops += opciones_apostar(p)
-        ops += MG.opciones_estadio(p, lambda: m.refrescar(False))
+        ops += MG.opciones_estadio(p, lambda: m.refrescar(False)) + TG.opciones_estadio(p, lambda: m.refrescar(False)) + PP.opciones_estadio(p)
         ops.append(Opcion(tr("Hablar con los aficionados"), lambda: app.decir(AJ.frase("frases_aficion") + G.charla(p), True), ayuda=tr("Lo que se dice en la grada del equipo.")))
         if st["historial"]:
             ops.append(Opcion(tr("La historia reciente del club"), lambda: menu_historial(p), ayuda=tr("Cómo acabó cada temporada que has vivido.")))

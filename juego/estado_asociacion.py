@@ -18,4 +18,5 @@ class EstadoAsociacion(Estado):
               ("faltas", "ab_faltas", 0),                   # congresos seguidos sin ir
               ("fondo", "ab_fondo", -1),                    # hasta qué día cubre lo que has puesto en el fondo para la policía
               ("fondo_total", "ab_fondo_total", 0),         # lo que llevas puesto en el fondo
+              ("sin_banda", "ab_sin_banda", ""),            # te has quedado sin banda: "" no, «pregunta» hasta que contestes, «silla» si te quedas la silla
               ("vetado", "ab_vetado", -1))                  # hasta qué día no te dejan volver tras echarte

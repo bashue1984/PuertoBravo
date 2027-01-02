@@ -101,7 +101,7 @@ class Desarme(Subsistema):
             p.son("desarme", xy=(q.x, q.y), vol=0.8)
             self.j.stats["desarmes"] = self.j.stats.get("desarmes", 0) + 1
             t = AJ.frase("frases_ok", arma=datos["nombre"].lower(), nombre=q.nombre)
-            if random.random() * 100 < AJ("huye_pct"):
+            if not NE.mantiene_calma(p, q) and random.random() * 100 < AJ("huye_pct"):
                 q.estado, q.hostil = "huye", False
                 t += " " + AJ.frase("frases_huye", nombre=q.nombre)
             prueba = p.sis.policia_pruebas.al_desarmar(arma)      # de agente, a la bolsa de pruebas (policia_pruebas.py)

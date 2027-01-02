@@ -1,0 +1,24 @@
+{
+  "textos": {
+    "Policía, prisión y depósito": "Polizei, Gefängnis und Abschleppplatz",
+    "Viviendas": "Wohnhäuser",
+    "Servicios de salud": "Gesundheitswesen",
+    "Restaurantes y bares": "Restaurants und Bars",
+    "Vehículos y talleres": "Fahrzeuge und Werkstätten",
+    "Industria y construcción": "Industrie und Bauwesen",
+    "Ocio": "Freizeit",
+    "Educación, cultura y comunidad": "Bildung, Kultur und Gemeinschaft",
+    "Servicios públicos y privados": "Öffentliche und private Dienstleistungen",
+    "Distrito de justicia": "Justizbezirk",
+    "Abrir el menú del distrito": "Bezirksmenü öffnen",
+    "Mayúsculas Intro abre el distrito de la puerta más cercana. Intro sobre un vehículo seleccionado lo guarda si falta ese modelo. Sobre un edificio lejano, anuncia quién es el dueño.": "Umschalt+Eingabe öffnet das Bezirksmenü der nächsten Tür. Drücke die Eingabetaste bei einem ausgewählten Fahrzeug, um es ins Inventar aufzunehmen, wenn dir dieses Modell noch fehlt. Bei einem entfernten Gebäude erfährst du so, wem es gehört.",
+    "Distritos": "Bezirke",
+    "Distrito de {nombre}": "Bezirk {nombre}",
+    "Entrar en {nombre}": "{nombre} betreten",
+    "Ir a pie a {nombre} y entrar": "Zu Fuß zu {nombre} gehen und eintreten",
+    "Marcar {nombre} en el GPS": "{nombre} im GPS markieren",
+    "Desde la calle, Mayúsculas Intro abre las puertas del distrito. Las entradas de la misma fila se pueden visitar a pie. Para las demás, marca el GPS.": "Drücke auf der Straße Umschalt+Eingabe, um die Eingänge des Bezirks aufzulisten. Eingänge in derselben Reihe erreichst du zu Fuß. Markiere die übrigen im GPS.",
+    "Elige un distrito y una entrada para marcarla en el GPS.": "Wähle einen Bezirk und dann einen Eingang, um ihn im GPS zu markieren.",
+    "Policía y depósito": "Polizei und Abschleppplatz"
+  }
+}

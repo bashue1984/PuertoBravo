@@ -68,8 +68,8 @@ def opciones(lista_p, D):
                     {"normal": tr("desde los {n} años").format(n=AJ.entero("edad_min")), "adulto": tr("en cuanto son mayores de edad"), "no": tr("no")},
                     tr("Desde el menú de una hija o un hijo mayor, en Tu familia, le regaláis una de tus casas o le compráis una; también desde la puerta de una casa en venta. "
                        "La casa pasa a ser suya: ya no la puedes vender ni alquilar. Vive allí, y en su puerta se le visita, se habla, se le aconseja y se le ayuda. "
-                       "Con normal, que es lo de serie, desde los {n} años; si en la opción Envejecer has puesto que nadie cumpla años, basta con que sea mayor de edad. "
-                       "Con en cuanto son mayores de edad, sin esperar más. Con no, no se dan casas; las que ya les diste siguen siendo suyas. "
+                       "Con «desde los {n} años», que es lo de serie, hay que esperar a que los cumpla; si en la opción Envejecer has puesto que nadie cumpla años, basta con que sea mayor de edad. "
+                       "Con «en cuanto son mayores de edad», sin esperar más. Con no, no se dan casas; las que ya les diste siguen siendo suyas. "
                        "Cámbialo con las flechas izquierda y derecha.").format(n=AJ.entero("edad_min")),
                     depende=D("tener_hijos")),
             lista_p("casa_hijos_enfado", tr("Si tu hija o tu hijo se enfada contigo, en su casa"),

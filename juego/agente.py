@@ -25,7 +25,7 @@ from .entidades import Persona
 
 AJ = Ajustes("policia_oficio", {
     "ciudadania_minima": 30, "curso_horas": 8, "ascenso_cada": 6, "rango_extra": 15, "espera_min": 12, "espera_max": 35,
-    "llegada_base": 70, "llegada_por_metro": 0.25, "rendicion_salud": 45, "alto_prob": 45, "alto_arma": 20, "pelea_alto_prob": 60,
+    "llegada_base": 70, "llegada_por_metro": 0.25, "rendicion_salud": 45, "alto_prob": 45, "alto_arma": 20, "pelea_alto_prob": 60, "pelea_queda_entrega": 45, "pelea_queda_huye": 35,
     "temerario_obedece": 70, "temerario_segundos": 3, "persecucion_salud": 55, "multa_importe": 120, "multa_comision": 25,
     "apercibimientos": 3, "expulsion_dias": 7, "bono_rapidez": 40, "radio_fuerza": 120, "radio_fuerza_vehiculo": 300, "abandono_metros": 170,
     "temerario_metros": 35, "alto_pie_metros": 18, "alto_pie_vel": 6, "guia_segundos": 8,
@@ -36,7 +36,7 @@ AJ = Ajustes("policia_oficio", {
     # 1.8.4, foro: defenderte de quien te ataca no es falta; un lance cuenta una vez; lo que te expulsa sin más, según el rigor
     "expulsion_puntos": 4, "falta_cada": 30, "peligro_metros": 60,
     # refuerzos, traslado de los detenidos y la taquilla (agente_servicio.py)
-    "refuerzos_max": 2, "refuerzos_llegada": 10, "refuerzos_agentes": 2, "refuerzos_vel": 6.2, "refuerzos_alcance": 1.8, "refuerzos_descuento": 10,
+    "choque_leve_vel": 8, "choque_aviso_cada": 30, "refuerzos_max": 2, "refuerzos_llegada": 10, "refuerzos_agentes": 2, "refuerzos_vel": 6.2, "refuerzos_alcance": 1.8, "refuerzos_descuento": 10,
     "refuerzos_perder_mult": 2.5, "traslado_plazas": 3, "traslado_plazo": 300, "traslado_extra": 50, "entrega_metros": 30, "custodia_metros": 8,
     "uniforme_paga": 5, "uniforme_alto": 10, "aturdido_rinde": 90,
 }, {
@@ -58,6 +58,9 @@ AJ = Ajustes("policia_oficio", {
     "frases_escapa": [tr("Central: el sospechoso se ha perdido. Vuelva a la ronda."), tr("Se te ha escapado. La central anota la descripción y sigue.")],
     "frases_pelea_calma": [tr("Se separan refunfuñando y cada uno se va por su lado."), tr("Uno pide perdón, el otro se sacude la ropa. Aquí no ha pasado nada."),
                            tr("Bajan los puños. Les tomas el nombre y los mandas a casa.")],
+    "frases_pelea_calma_uno": [tr("Baja los puños y pide perdón. Le tomas el nombre y lo mandas a casa."), tr("Se sacude la ropa, refunfuña y se va por donde vino.")],
+    "frases_pelea_bronca_uno": [tr("No le ha gustado nada que te metas: ahora la pelea es contigo."), tr("Te mira, escupe al suelo y viene a por ti.")],
+    "frases_pelea_separados": [tr("Con uno ya con las esposas puestas, se acabó la pelea."), tr("La pelea se deshace: queda uno de los dos.")],
     "frases_pelea_bronca": [tr("Uno de ellos se revuelve contra ti: «¡Tú no te metas!»."), tr("El más grande decide que ahora la pelea es contigo.")],
     "frases_para": [tr("El conductor ve las luces, pone el intermitente y se arrima a la acera. Acércate y pulsa Intro."),
                     tr("Frena y para a la derecha. Te espera con las manos en el volante: acércate y pulsa Intro.")],
@@ -113,6 +116,8 @@ AJ = Ajustes("policia_oficio", {
     "frases_refuerzos_no": [tr("Central: no hay más unidades libres para este aviso. Ya ha pedido refuerzos {n} veces.")],
     "frases_refuerzos_llegan": [tr("Se oye la sirena: llega la patrulla de refuerzo y se bajan {n} agentes. {situar}. Van a por los que huyen."),
                                 tr("Llegan los refuerzos con la sirena puesta: {n} agentes salen a la carrera. {situar}.")],
+    "frases_choque_leve": [tr("Un roce entre patrullas: te hacen una seña y cada cual a lo suyo."), tr("Solo ha sido un toque. Desde la otra patrulla te levantan la mano: sin parte.")],
+    "frases_choque_urgente": [tr("Central: golpe entre patrullas en plena urgencia, anotado. No cuenta como falta."), tr("Los de la otra patrulla lo entienden: con esas prisas, pasa.")],
     "frases_refuerzos_detienen": [tr("{agente} alcanza a {nombre}, le reduce y le esposa. La patrulla de refuerzo se lo lleva."),
                                   tr("{agente}, por la emisora: tenemos a {nombre}, esposado. Nos lo llevamos.")],
     "frases_aturdido_rinde": [tr("{nombre} se queda en el suelo sin fuerzas para seguir: se rinde. Acércate y pulsa Intro para detenerle."),
@@ -622,6 +627,7 @@ class Agente:
              "limite": AJ("llegada_base") + dist * AJ("llegada_por_metro"), "plazo": AJ("llegada_base") + dist * AJ("llegada_por_metro"), "t0": self.t, "detenidos": 0, "abatidos": 0, "escapados": 0, "excesos": 0, "extra": 0, "pacifico": False}
         t["aviso"] = a
         self.pol_progreso(a)                                    # los avisos suben de dificultad y de paga (reserva_policia.py, 1.8.3)
+        self.sis.turno_comisaria.al_aviso(a)                    # lo que decidiste en el mostrador: un soplo, o alguien que te la guarda
         frases = [str(f) for f in (d.get("frases") or []) if str(f).strip()] or [tr("Central a patrulla: aviso en {lugar}.")]
         texto = random.choice(frases).replace("{lugar}", l.nombre).replace("{modelo}", self.modelos[modelo]["nombre"])
         t["texto"] = f"{d.get('nombre', tr('Aviso'))}: {l.nombre}."
@@ -631,6 +637,8 @@ class Agente:
         else:
             self.gps_a_lugar(l, auto=True, callar=True)
         self.decir(texto + tr(' {situar}. Tienes {int} segundos para llegar.').format(situar=(self.situar(l.x, l.y, tr('Está'))), int=(int(a['limite']))), canal="policia")
+        if a.get("nota_comisaria"):
+            self.decir(a["nota_comisaria"], canal="policia")
         if d["tipo"] == "temerario":
             self.agente_como_temerario()
         if self.gps:
@@ -921,6 +929,8 @@ class Agente:
             self.son("alarma", xy=(l.x, l.y), ref=10, maxd=120, vol=0.5)
             self.decir((tr("Sale un tipo") if n == 1 else tr('Salen {n} tipos').format(n=(n))) + tr(' de {nombre} con la caja. Bájate del coche: da el alto con la H, y si no obedecen, redúcelos. Q para fijar.').format(nombre=(l.nombre)))
             return
+        if a["tipo"] == "pelea" and a["fase"] == "pelea" and self._pelea_deshecha(a):
+            self._pelea_queda(a)                                 # y sigue ya como los demás avisos: si no queda nadie, se cierra
         if a["tipo"] == "pelea" and a["fase"] == "pelea":
             a["t_golpe"] -= dt
             if a["t_golpe"] <= 0:
@@ -1001,21 +1011,50 @@ class Agente:
         elif d > AJ("alcance_metros") * 4:
             s.dicho_alcance = False
 
+    def _pelea_deshecha(self, a):
+        """Ya no hay dos pegándose: quien patrulla contigo ha detenido a alguno (patrulla_ordenes.py) o se le ha soltado y corre
+        (issue 345: el juego se cerraba al buscar a quién le tocaba pegar)."""
+        return bool(a["detenidos"]) or len(a["sospechosos"]) < 2 or any(s.estado == "huye" for s in a["sospechosos"])
+
+    def _pelea_queda(self, a):
+        """Se acabó la pelea porque a uno se lo han llevado o ha echado a correr: quien queda se entrega, huye o te planta cara."""
+        a["fase"] = "actuar"
+        quedan = [s for s in a["sospechosos"] if not s.muerto and not getattr(s, "rendido", False)]
+        if quedan:
+            self.decir(AJ.frase("frases_pelea_separados"))
+        for s in quedan:
+            if s.estado == "huye":
+                s.plan = "huye"
+                continue
+            r = random.random() * 100
+            if r < AJ("pelea_queda_entrega"):
+                s.plan, s.estado, s.t_estado = "entrega", "quieto", 60.0
+            elif r < AJ("pelea_queda_entrega") + AJ("pelea_queda_huye"):
+                s.plan, s.estado, s.t_estado = "huye", "huye", 60.0
+            else:
+                s.plan, s.hostil, s.estado, s.ha_resistido, s.arma = "pelea", True, "ataca", True, None
+
     def _pelea_alto(self, a):
+        if self._pelea_deshecha(a) and not any(not s.muerto for s in a["sospechosos"]):
+            self._pelea_queda(a)                                 # no queda nadie a quien dar el alto: el aviso se cierra solo
+            return
+        solo = len(a["sospechosos"]) == 1
         if random.random() * 100 < AJ("pelea_alto_prob"):
             for s in a["sospechosos"]:
                 s.estado, s.t_estado, s.tag = "huye", 10.0, None
                 s.sospechoso = False
             a["sospechosos"] = []
             a["pacifico"] = True
-            self._aviso_fin(AJ.frase("frases_pelea_calma"))
+            self._aviso_fin(AJ.frase("frases_pelea_calma_uno" if solo else "frases_pelea_calma"))
             return
-        bronca, otro = random.sample(a["sospechosos"], 2)
-        otro.estado, otro.t_estado, otro.tag, otro.sospechoso = "huye", 10.0, None, False
+        bronca = random.choice([s for s in a["sospechosos"] if not s.muerto])      # con uno solo también vale (issue 345)
+        for otro in a["sospechosos"]:
+            if otro is not bronca:
+                otro.estado, otro.t_estado, otro.tag, otro.sospechoso = "huye", 10.0, None, False
         a["sospechosos"] = [bronca]
         bronca.hostil, bronca.estado, bronca.ha_resistido, bronca.arma = True, "ataca", True, None
         a["fase"] = "actuar"
-        self.decir(AJ.frase("frases_pelea_bronca") + tr(" Redúcele: Q para fijarle. Cuando se rinda, Intro."))
+        self.decir(AJ.frase("frases_pelea_bronca_uno" if solo else "frases_pelea_bronca") + tr(" Redúcele: Q para fijarle. Cuando se rinda, Intro."))
 
     def _aviso_rodado(self, a, x, y, dt):
         v = a.get("veh")
@@ -1245,6 +1284,7 @@ def opciones_comisaria(p, l, Menu, Opcion, refrescar=None):
                           ayuda=tr("Te dan un coche patrulla, que te espera en la puerta. La emisora te pasa avisos: acude antes de que se acabe el tiempo. A pie, la H da el alto; "
                                 "a quien se resista, redúcele sin matarle, y cuando se rinda, Intro para detenerle. Al conductor temerario se le para poniéndose detrás con la sirena, que es la P, "
                                 "unos segundos y sin embestirle; cuando para, Intro a su lado para multarle. La O dice en todo momento cómo vas.")))
+    ops += p.sis.turno_comisaria.opciones_comisaria(l)           # un turno en el mostrador, con sus casos (turno_comisaria.py)
     ops += p.sis.policia_servicio.opciones_comisaria(l, Menu, Opcion, refrescar)      # tu taquilla y entregar a los detenidos
     ops += p.sis.policia_equipo.opciones_comisaria()             # tus informes de bajas y la cámara corporal
     ops += p.sis.policia_pruebas.opciones_comisaria(Opcion, refrescar)      # entregar lo que soltaron los caídos (policia_pruebas.py)

@@ -523,7 +523,7 @@ class Emergencias(Subsistema):
         if self._min < 20:
             return
         self._min = 0.0
-        if p.j.veh is not None or p.mision or not (p.app.pila and p.app.pila[-1] is p):
+        if p.j.veh is not None or p.mision or not (p.app.pila and p.app.pila[-1] is p) or p.sis.cara_tapada.no_te_conocen():
             return
         c, r = self.confianza_aqui()
         if r is None or c < AJ("confianza_saludo") or r.get("saludo") == p.dia or random.uniform(0, 100) >= AJ("saludo_pct"):

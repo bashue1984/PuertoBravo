@@ -28,7 +28,7 @@ import random
 from . import contenido, espiritu_estado, frente_instalar, frente_sonoro, hacienda_local as HL
 from .i18n import tr
 from . import puesto_fijo, modo_banda, nucleo_estado as NE, contactos_vivos as CV
-from . import ediciones_frente
+from . import ediciones_frente, bases_fijas as BF
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from . import banda_propia as BP, coaliciones, epocas, gente as G, menus_banda, mudanza
@@ -214,26 +214,47 @@ class Sedes(Subsistema):
         """La misma titularidad y el mismo barrio para el directorio y la calle."""
         p, out = self.p, {}
         if getattr(m, "tipo", "") == "ciudad":
-            libres = [x for x in getattr(m, "barrios", []) if x["id"] not in p.j.territorios]
-            ocupadas = {x.get("base_rival") for x in self.lista() if x.get("mapa") == m.id}
-            for b in BANDAS:
-                if not G.activa_en(b, m.id):
-                    continue                                     # una banda de la ciudad de un mod no tiene base aquí
-                lid = PREFIJO_BASE + str(b["id"]).lower().replace(" ", "_")
+            ocupadas = {x.get("base_rival") or str(x.get("solar", "")).split("__solar_", 1)[0]
+                        for x in self.lista() if x.get("mapa") == m.id}
+            barrios = getattr(m, "barrios", [])
+            edificios = {PREFIJO_BASE + str(b["id"]).lower().replace(" ", "_"): b["nombre"]
+                         for b in BANDAS if G.activa_en(b, m.id)}
+            for sitio in BF.direcciones(self, m.id, PREFIJO_BASE):
+                edificios.setdefault(sitio, None)
+            for lid, banda in edificios.items():
                 if lid in ocupadas:
                     continue
-                ganada = self._pendientes().get(self._clave(m.id, lid))
+                clave = self._clave(m.id, lid)
+                ganada = self._pendientes().get(clave)
+                xy = self.j.sedes.xy.get(clave)
+                militar = False
                 if ganada:
                     barrio = ganada["barrio"]
-                elif libres:
-                    suyos = [x for x in libres if (p.banda_de_barrio(x) if hasattr(p, "banda_de_barrio") else x.get("banda")) == b["nombre"]]
+                    banda = ganada.get("banda", banda)
+                elif xy:
+                    # La puerta pertenece al barrio, aunque su banda se marche a otro.
+                    zona = m.barrio(*xy)
+                    if not zona:
+                        zona = dict(id="", nombre=m.nombre)
+                    barrio = zona["id"]
+                    banda, militar = BF.titular(self, m.id, lid, zona)
+                else:
+                    suyos = [x for x in barrios if x["id"] not in p.j.territorios
+                             and (p.banda_de_barrio(x) if hasattr(p, "banda_de_barrio") else x.get("banda")) == banda]
                     if not suyos:
                         continue
-                    barrio = random.Random(f"base:{getattr(p.j, 'semilla', 0)}:{b['nombre']}").choice(suyos)["id"]
+                    barrio = random.Random(f"base:{getattr(p.j, 'semilla', 0)}:{banda}").choice(suyos)["id"]
+                datos = dict(id=lid, tipo="base_rival", sonido="lugar_generico")
+                if banda:
+                    datos.update(banda=banda, nombre=tr("La base de {banda}").format(banda=banda),
+                                 desc=tr("Una banda rival se reúne aquí."))
+                elif militar:
+                    datos.update(ejercito=True, nombre=tr("Base del ejército en {barrio}").format(barrio=zona["nombre"]),
+                                 desc=tr("La guarnición se hace cargo de las reparaciones."))
                 else:
-                    continue
-                out[lid] = (m.id, {"id": lid, "nombre": tr("La base de {banda}").format(banda=b["nombre"]), "tipo": "base_rival", "desc": tr("Una banda rival se reúne aquí."),
-                                   "sonido": "lugar_generico", "banda": b["nombre"]}, barrio)
+                    datos.update(solar_de=lid, solar_xy=list(xy), desc=BF.historia(m.id, lid),
+                                 nombre=tr("Base sin dueño en {barrio}").format(barrio=zona["nombre"]))
+                out[lid] = m.id, datos, barrio
         return out
 
     def colocar(self, forzar=False):
@@ -260,10 +281,11 @@ class Sedes(Subsistema):
                 continue
             clave = self._clave(mid, lid) if lid.startswith(PREFIJO_BASE) else lid
             ganada = self._pendientes().get(clave)
-            xy = ganada["xy"] if ganada else xy_guardado.get(clave)
+            xy = dl.get("solar_xy") or (ganada["xy"] if ganada else xy_guardado.get(clave))
             if lid in m.lugares:
                 lugar = m.lugares[lid]
-                if (not xy or [lugar.x, lugar.y] == xy) and (ganada or not barrio or _barrio(m, lugar) == barrio):
+                if ((not xy or [lugar.x, lugar.y] == xy) and (ganada or not barrio or _barrio(m, lugar) == barrio)
+                        and all(lugar.d.get(k) == dl.get(k) for k in ("banda", "solar_de", "ejercito"))):
                     lugar.nombre = lugar.d["nombre"] = dl["nombre"]
                     p.lugares[lid] = lugar
                     continue
@@ -276,6 +298,8 @@ class Sedes(Subsistema):
             if hasattr(m, "lugares_todos"):
                 m.lugares_todos[lid] = lugar
             p.lugares[lid] = lugar
+            if getattr(getattr(p, "lugar_act", None), "id", None) == lid and p.mundo is m:
+                p.lugar_act = lugar
 
     @staticmethod
     def _puerta(m, dl, barrio, xy, ganada):
@@ -302,7 +326,7 @@ class Sedes(Subsistema):
     def _lejana(self, m, dl, barrio):
         clave = self._clave(m.id, dl["id"])
         ganada = self._pendientes().get(clave)
-        xy = ganada["xy"] if ganada else self.j.sedes.xy.get(clave)
+        xy = dl.get("solar_xy") or (ganada["xy"] if ganada else self.j.sedes.xy.get(clave))
         return self._puerta(m, dl, barrio, xy, ganada)
 
     def _accesible(self, m):
@@ -366,12 +390,17 @@ class Sedes(Subsistema):
         pendientes = self.p.bp().get("bases_por_tomar")
         return pendientes if isinstance(pendientes, dict) else {}
 
+    def reservada(self, l):
+        return self._clave(l.mapa, l.id) in self._pendientes()
+
     def ficha_base(self, l):
         p = self.p
         if (not self.activo() or not espiritu_estado.local(p) or not l or l.tipo != "base_rival"
                 or not l.id.startswith(PREFIJO_BASE) or p.mundo.lugares.get(l.id) is not l or p.lugares.get(l.id) is not l):
             return None
-        return {"id": l.id, "mapa": l.mapa, "barrio": _barrio(p.mundo, l) or "", "xy": [l.x, l.y]}
+        if not l.d.get("banda"):
+            return None
+        return {"id": l.id, "mapa": l.mapa, "banda": l.d["banda"], "barrio": _barrio(p.mundo, l) or "", "xy": [l.x, l.y]}
 
     def ganar_base(self, ficha):
         """La victoria reserva la puerta original, aun cuando el último paso se haga en otra calle."""
@@ -397,6 +426,7 @@ class Sedes(Subsistema):
                 continue
             x.pop("militar", None)
             if x.get("base_rival"):
+                BF.desocupar(self, x, PREFIJO + str(x["uid"]), libre=False)
                 self.lista().remove(x)
                 self.j.sedes.xy.pop(PREFIJO + str(x["uid"]), None)
                 if self.j.sedes.asalto.get("uid") == x["uid"]:
@@ -452,6 +482,7 @@ class Sedes(Subsistema):
         pendiente = self._pendientes().get(clave)
         ficha = pendiente or (self.ficha_base(l) if anterior is not None else None)
         jugador, banda = self.j, l.d.get("banda")
+        coste = BF.precio(self.p, l)
 
         def disponible():
             return (self.j is jugador and self._aqui(l, ocupacion=True) and self.ficha_base(l) == ficha
@@ -470,7 +501,13 @@ class Sedes(Subsistema):
                 return
             if anterior is not None and (len(app.pila) < 2 or app.pila[-2] is not anterior):
                 return
-            if not disponible() or (pendiente is None and not self.ganar_base(ficha)):
+            if not disponible():
+                if anterior is not None:
+                    app.cerrar(menu())
+                return app.decir(tr("Esta base ya no está disponible."), True)
+            if not BF.reparar(self.p, l, coste):
+                return
+            if pendiente is None and not self.ganar_base(ficha):
                 if anterior is not None:
                     app.cerrar(menu())
                 return app.decir(tr("Esta base ya no está disponible."), True)
@@ -487,16 +524,60 @@ class Sedes(Subsistema):
                 app.cerrar(anterior)
             self.menu_lugar(self.p, self.p.lugares[lid])
 
+        obras = " " + BF.presupuesto(self.p, l, coste) if coste else ""
         if modo_banda.nucleo(self.p):
             titulo = (tr("Ocupar esta base sin combatir para el núcleo leal. {e} euros cada medianoche") if anterior is not None
                       else tr("Convertir esta base en sede del núcleo leal. {e} euros cada medianoche"))
-            return [Opcion(titulo.format(e=d["mantenimiento"]), tomar,
+            return [Opcion(titulo.format(e=d["mantenimiento"]) + obras, tomar,
                            ayuda=tr("El núcleo conserva esta sede al cambiar de banda. Puedes designarla como base militar. El mantenimiento del edificio se paga aparte."))]
         if anterior is not None:
-            return [Opcion(tr("Ocupar esta base sin combatir. {n} plazas, {e} euros cada medianoche").format(n=d["plazas"], e=d["mantenimiento"]),
+            return [Opcion(tr("Ocupar esta base sin combatir. {n} plazas, {e} euros cada medianoche").format(n=d["plazas"], e=d["mantenimiento"]) + obras,
                            tomar, ayuda=tr("Te quedas con el edificio, sin conquistar el barrio ni cobrar por un asalto. Dentro puedes convertirlo en base militar."))]
-        return [Opcion(tr("Convertir esta base en sede de tu banda. {n} plazas, {e} euros cada medianoche").format(n=d["plazas"], e=d["mantenimiento"]),
+        return [Opcion(tr("Convertir esta base en sede de tu banda. {n} plazas, {e} euros cada medianoche").format(n=d["plazas"], e=d["mantenimiento"]) + obras,
                        tomar, ayuda=tr("Ocupa este edificio como piso franco sin pagar la compra. Puedes convertirlo en base militar desde dentro."))]
+
+    def _solar(self, l):
+        p, j, app = self.p, self.j, self.p.app
+        puerta, nucleo = (l.x, l.y), modo_banda.nucleo(p)
+        mejor = (max(BP.SEDES, key=lambda s: (s["plazas"], s["precio"]), default=None)
+                 if nucleo else self.def_tipo("piso_franco"))
+        if not mejor or not self._aqui(l, ocupacion=True):
+            return p.decir(tr("Esta base ya no está disponible."), True)
+        coste = BF.precio(p, l)
+
+        def vigente():
+            if not app.pila or app.pila[-1] is not menu or app.partida is not p or j is not self.j:
+                return False
+            actual = self._rivales(p.mundo).get(l.id)
+            return (self._aqui(l, ocupacion=True) and modo_banda.nucleo(p) == nucleo and actual
+                    and actual[1].get("solar_xy") == list(puerta) and (l.x, l.y) == puerta
+                    and self._accesible(p.mundo) and not epocas.motivo_destino(p, l))
+
+        def tomar():
+            if not vigente():
+                return p.decir(tr("Esta base ya no está disponible."), True)
+            if not BF.reparar(p, l, coste):
+                return
+            self._migrar()
+            uid = max((int(x["uid"]) for x in self.lista()), default=0) + 1
+            lid = PREFIJO + str(uid)
+            self.j.sedes.xy[lid] = list(puerta)
+            self._alta(dict(uid=uid, tipo=mejor["id"], mapa=l.mapa, barrio=_barrio(p.mundo, l),
+                            solar=l.id, base_rival=l.id, militar=nucleo, nucleo_leal=nucleo,
+                            resistencia=AJ.entero("resistencia_max" if nucleo else "resistencia")))
+            self.colocar(forzar=True)
+            app.cerrar(menu)
+            p.lugar_act = p.lugares[lid]
+            self.menu_lugar(p, p.lugar_act)
+
+        rotulo = (tr("Construir una base militar del núcleo al máximo. Mantenimiento: {e} euros cada medianoche.") if nucleo
+                  else tr("Reclamar para tu banda. Mantenimiento: {e} euros cada medianoche."))
+        ops = [Opcion((rotulo.format(e=mejor["mantenimiento"]) + " " + BF.presupuesto(p, l, coste)).strip(),
+                      tomar, ayuda=tr("La base es permanente. Cambia de dueño, pero no de sitio."))]
+        ops.extend(BF.ceder(self, l, lambda: menu, vigente))
+        ops.append(Opcion(tr("Volver"), lambda: app.cerrar(menu)))
+        menu = Menu(app, l.nombre, ops, intro=BF.historia(l.mapa, l.id))
+        app.abrir(menu)
 
     def _opciones_militares(self, x, l, menu):
         app = self.p.app
@@ -512,7 +593,8 @@ class Sedes(Subsistema):
             if not app.pila or app.pila[-1] is not menu() or not presente() or bool(x.get("militar")) != militar:
                 return
             for sede in self.lista():
-                sede.pop("militar", None)
+                if sede is x or (not militar and not x.get("solar") and not sede.get("solar")):
+                    sede.pop("militar", None)
             if not militar:
                 x["militar"] = True
             self.colocar(forzar=True)
@@ -521,7 +603,8 @@ class Sedes(Subsistema):
             app.decir(tr("Esta es tu base militar.") if not militar else tr("La sede vuelve a su uso normal."), True)
 
         ops = [Opcion(tr("Quitar la designación de base militar") if militar else tr("Designar esta sede como base militar"),
-                      cambiar, ayuda=tr("Solo una sede puede ser base militar. Elegir otra traslada la designación y conserva ambas sedes."))]
+                      cambiar, ayuda=tr("Las bases militares construidas en solares conservan su designación por separado.") if x.get("solar")
+                      else tr("Solo una sede puede ser base militar. Elegir otra traslada la designación y conserva ambas sedes."))]
         if self.p.j.veh is None:
             ops.append(puesto_fijo.opcion(self.p, x, menu, presente))
         if militar:
@@ -593,6 +676,8 @@ class Sedes(Subsistema):
     def motivo_traslado(self, x):
         """Por qué no se puede trasladar esa sede ahora, o vacío si se puede."""
         p = self.p
+        if x.get("base_rival") or x.get("solar"):
+            return tr("La base es permanente. Cambia de dueño, pero no de sitio.")
         if self.modo_barrio() == "auto":
             return tr("Con la opción de las sedes en el barrio que elige el juego, no se trasladan.")
         if x.get("lugar"):
@@ -604,11 +689,15 @@ class Sedes(Subsistema):
             return tr("La trasladasteis hace poco: los tuyos no quieren otra mudanza hasta el {dia}.").format(dia=p.fecha_txt(hasta))
         return ""
 
-    def mover(self, x, m, b):
-        """La sede pasa a ese barrio: se quita del mapa y se vuelve a poner allí, junto a algún sitio del barrio."""
+    def mover(self, x, m, b, *, primera=False):
+        """La primera elección solo fija la dirección. Una mudanza deja la anterior libre."""
         p = self.p
-        x["mapa"], x["barrio"] = m.id, b["id"]
+        if x.get("base_rival") or x.get("solar"):
+            return
         lid = PREFIJO + str(x["uid"])
+        if not primera:
+            BF.desocupar(self, x, lid)
+        x["mapa"], x["barrio"] = m.id, b["id"]
         self.j.sedes.xy.pop(lid, None)
         for mm in (getattr(p, "mapas", None) or {}).values():
             for dic in (mm.lugares, getattr(mm, "lugares_todos", {})):
@@ -628,7 +717,7 @@ class Sedes(Subsistema):
                 if precio:
                     x["resistencia"] = int(int(x.get("resistencia", 0)) * AJ("traslado_resistencia_pct") / 100)
                     x["trasladada"] = p.dia
-                self.mover(x, m, b)
+                self.mover(x, m, b, primera=not precio)
                 app.cerrar(mm)
                 p.son("sede_puerta", cat="interfaz")
                 nombre = self.nombre_barrio(x) + (tr(", en {ciudad}").format(ciudad=m.nombre) if m.id != getattr(p.mundo, "id", None) else "")
@@ -725,7 +814,10 @@ class Sedes(Subsistema):
 
     def _al_dia(self, dia):
         p, st = self.p, self.j.sedes
-        if not self.activo() or not self.lista():
+        if not self.activo():
+            return
+        BF.obras(self)
+        if not self.lista():
             return
         for x in [x for x in self.lista() if x.get("lugar") and x["lugar"] not in p.j.propiedades]:
             self.lista().remove(x)                               # el local ya no es tuyo: deja de ser sede
@@ -901,6 +993,11 @@ class Sedes(Subsistema):
     def menu_lugar(self, p, l):
         app = p.app
         if l.tipo == "base_rival":
+            if l.d.get("solar_de"):
+                return self._solar(l)
+            if l.d.get("ejercito"):
+                return app.decir(l.nombre + ". " + (tr("El edificio necesita obras. El nuevo dueño lo está reparando.")
+                                 if BF.precio(p, l) else tr("La base es permanente. Cambia de dueño, pero no de sitio.")), True)
             banda = l.d.get("banda", "")
             ops = [Opcion(AJ.frase("frases_base", banda=banda), ayuda=tr("La base de esta banda rival. Asaltarla es un golpe de reconquista."))]
             ops += self._opcion_tomar(l, lambda: mm)
@@ -1016,6 +1113,7 @@ class Sedes(Subsistema):
             lista.append(Opcion(lambda: tr("Lo que traen los que venden: {d}. Intro lo cambia").format(d=tr("a la caja") if st.droga_caja else tr("a tu bolsillo")),
                                 lambda: (setattr(st, "droga_caja", not st.droga_caja), hablar(tr("A la caja de la banda.") if st.droga_caja else tr("A tu bolsillo, como siempre."))), ayuda=tr("Lo que traen a la sede los que venden para la banda. Intro para elegir a qué se dedican.")))
             lista += self._opciones_militares(x, l, lambda: mm)
+            lista += BF.dejar(self, x, l, lambda: mm)
             lista += p.sis.arsenal.opciones_banda(Opcion)
             lista.append(Opcion(tr("Reforzar la puerta: {e} euros").format(e=AJ.entero("refuerzo_precio")), reforzar, ayuda=tr("Pagas para reforzar la puerta de la sede: los asaltos lo tienen más difícil.")))
             if self.modo_barrio() != "auto" and not x.get("lugar"):

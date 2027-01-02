@@ -871,8 +871,11 @@ def por_que_no(cfg=None):
     if cfg is not None and cfg["ia_servicio"] not in ("auto",):
         s = cfg["ia_servicio"]
         if s == "local":
-            return tr("No hay ningún modelo local en marcha. Mira en esta misma sección cómo instalar uno, o abre Ollama o LM Studio.")
-        return tr('Falta la clave de {v}. Escríbela en esta misma sección.').format(v=(NOMBRES[s]))
+            return tr("El servicio elegido es {v}, y no hay ninguno en marcha. Mira en esta misma sección cómo instalar uno, abre Ollama o LM Studio, o cambia de servicio en Servicio.").format(v=NOMBRES[s])
+        t = tr("El servicio elegido es {v}, y le falta la clave. Escríbela en esta misma sección o cambia de servicio en Servicio, con las flechas izquierda y derecha.").format(v=NOMBRES[s])
+        if local_instalado():
+            t += " " + tr("Tienes instalado el modelo local, que no necesita clave ni internet: para usarlo, elige Modelo local o Automático.")
+        return t
     return tr("No hay ningún servicio preparado. Escribe la clave de alguno en esta misma sección, o instala el modelo local.")
 
 

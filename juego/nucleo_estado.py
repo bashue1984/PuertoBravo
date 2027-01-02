@@ -1,8 +1,11 @@
 """Consultas del núcleo leal, sin importar controladores ni crear identidades."""
 import math
+from contextvars import ContextVar
+from functools import wraps
 
 from .i18n import tr
 
+SALUD_GRAVE = 15
 COMPARTIDOS = frozenset((
     "invencible", "inmortal", "inmunidad_enfermedades", "inmunidad_equipo_especial", "traje_sigilo_inagotable",
     "sin_necesidades", "sin_suciedad", "reservas_fisicas", "municion_infinita",
@@ -47,12 +50,75 @@ def ficha(p, q):
     return por_cuerpo(p, identidad(p, q))
 
 
-def por_cuerpo(p, ident):
+_INDICE = ContextVar("indice_cuerpos_nucleo", default=None)
+
+
+class _Indice:
+    """Solo claves, nunca fichas ni vidas. Las dos consultas validan cada resultado."""
+    def __init__(self, p):
+        self.partida = p
+        self.origen = None
+
+    def claves(self, filas, ident, *, historicas=False):
+        if self.origen is not filas or self.cantidad != len(filas):
+            cuerpos, vidas = {}, {}
+            for k, r in filas.items():
+                if isinstance(r, dict) and isinstance(cuerpo := r.get("cuerpo", k), str):
+                    # Una partida antigua puede tener duplicados. Conserva el orden original.
+                    cuerpos.setdefault(cuerpo, []).append(k)
+                    for previo in r.get("cuerpos") or ():
+                        if isinstance(previo, str):
+                            vidas.setdefault(previo, set()).add(k)
+            self.origen, self.cantidad = filas, len(filas)
+            self.cuerpos, self.vidas = cuerpos, vidas
+        return (self.vidas if historicas else self.cuerpos).get(ident, ())
+
+
+def anteriores(p, ident):
+    """Las vidas anteriores sirven para validar recibos, nunca para buscar al actor actual."""
+    filas, indice = miembros(p), _INDICE.get()
+    if indice is not None and indice.partida is p and isinstance(ident, str):
+        return (filas.get(k) for k in indice.claves(filas, ident, historicas=True))
+    return filas.values()
+
+
+def indexar_fotograma(actualizar):
+    """Comparte un índice perezoso durante la actualización, incluso si termina antes."""
+    @wraps(actualizar)
+    def paso(self, dt):
+        anterior = _INDICE.get()
+        if anterior is not None and anterior.partida is self:
+            return actualizar(self, dt)
+        token = _INDICE.set(_Indice(self))
+        try:
+            return actualizar(self, dt)
+        finally:
+            _INDICE.reset(token)
+    return paso
+
+
+def invalidar_indice(p):
+    indice = _INDICE.get()
+    if indice is not None and indice.partida is p:
+        indice.origen = None
+
+
+def por_cuerpo(p, ident, *, validar=None):
     """Consulta por clave también durante la reconstrucción del teléfono al cargar."""
     if not ident:
         return None
-    return next((r for k, r in miembros(p).items() if isinstance(r, dict) and r.get("id") == k
-                 and r.get("cuerpo", k) == ident), None)
+    filas = miembros(p)
+    if not filas:
+        return None
+    indice = _INDICE.get()
+    claves = (indice.claves(filas, ident) if indice is not None and indice.partida is p
+              and isinstance(ident, str) else filas)
+    for k in claves:
+        r = filas.get(k)
+        if (isinstance(r, dict) and r.get("cuerpo", k) == ident and r.get("id") == k
+                and (validar is None or validar(r))):
+            return r
+    return None
 
 
 def miembro(p, q):
@@ -88,6 +154,12 @@ def reconocer(p, q, m=None):
     if m is None:
         m = ficha(p, q) or contacto(p, getattr(q, "_vida_social_id", None) or f.get("contacto_id"))
     if m is not None:
+        if m.get("alta_infancia") and not anonimo(m.get("nombre")):
+            if m.get("nombre_elegido") or anonimo(q.nombre):
+                q.nombre = m["nombre"]
+            if m.get("nombre_elegido") or anonimo(f.get("nombre")):
+                f["nombre"] = m["nombre"]
+            return
         nombre = next((n for n in (f.get("nombre"), q.nombre, m.get("nombre")) if not anonimo(n)), None)
         if not nombre:
             return
@@ -138,6 +210,25 @@ def compartido(p, q, ident):
         return True
     fuente = getattr(p, "truco_fuente", None)
     return bool(callable(fuente) and fuente(ident))
+
+
+def herida_grave(q):
+    """Mismo criterio para pedir ayuda por telepatía y para retirarse por una herida."""
+    return bool(q.salud <= SALUD_GRAVE or getattr(q, "inconsciente", False) or getattr(q, "noqueado", 0))
+
+
+def mantiene_calma(p, q):
+    """La pertenencia es personal. Ni una buena relación ni el nombre protegen a otro peatón."""
+    return (bool(getattr(q, "ciclo_vida", None)) and miembro(p, q)
+            and not q.muerto and q.salud > 0 and (not herida_grave(q) or compartido(p, q, "invencible")))
+
+
+def calmar(p, q):
+    """Corrige el pánico antiguo sin mover a nadie ni interrumpir una salida de misión."""
+    if (getattr(q, "estado", None) == "huye" and not q.hostil and not getattr(q, "acecha", False)
+            and getattr(q, "plan", None) != "huye" and q.tag != "captura_mision" and mantiene_calma(p, q)):
+        q.estado = "pasea" if q.bloque is not None else "quieto"
+        q.t_estado = 0.
 
 
 def pareja_penal(p, q):

@@ -319,8 +319,9 @@ def atender_hora(cl, l, e, hora_reloj, secs):
         if random.random() * 100 >= _n(t, "compra_pct", 75):
             continue
         s = random.choice(secs)
-        if int(g.get(s["id"], 0)) > 0:
-            fr[s["id"]] = float(fr.get(s["id"], 0.0)) + unidad
+        falta = p.sis.cocina_negocios.vender(l, e, s, d, unidad=unidad)         # un plato de la cocina gasta sus ingredientes (cocina_negocios.py)
+        if falta == "" or (falta is None and int(g.get(s["id"], 0)) > 0):
+            fr[s["id"]] = float(fr.get(s["id"], 0.0)) + (unidad if falta is None else 0.0)
             if fr[s["id"]] >= 1.0:
                 fr[s["id"]] -= 1.0
                 g[s["id"]] = int(g[s["id"]]) - 1
@@ -332,8 +333,8 @@ def atender_hora(cl, l, e, hora_reloj, secs):
                 d["e"] += 1
         else:
             d["p"] += 1
-            if s["nombre"] not in d["agot"]:
-                d["agot"].append(s["nombre"])
+            if (falta or s["nombre"]) not in d["agot"]:
+                d["agot"].append(falta or s["nombre"])
             if random.random() * 100 < clientela.AJ("queja_pct"):
                 d["q"] += 1
     if ev is not None:

@@ -206,7 +206,7 @@ class Mascotas(Subsistema):
         if not activo(p):
             return ops
         if p.j.perro:
-            precio = AJ.entero("veterinario_precio") if st.enfermo else AJ.entero("vacuna_precio")
+            precio = 0 if p.sis.oficios_oido.cura_propia() else AJ.entero("veterinario_precio") if st.enfermo else AJ.entero("vacuna_precio")      # si eres veterinario, lo haces tú
             consulta = (p.j.perro, st.enfermo, st.vacuna)
 
             def vet():
@@ -219,7 +219,7 @@ class Mascotas(Subsistema):
                 if refrescar:
                     refrescar()
             vacunado = st.vacuna >= p.dia
-            ops.append(Opcion(tr("Veterinario para {perro}: {e} euros").format(perro=p.j.perro, e=precio) + (tr(". Vacunado hasta el día {d}").format(d=st.vacuna) if vacunado else ""), vet,
+            ops.append(Opcion((tr("Veterinario para {perro}: {e} euros").format(perro=p.j.perro, e=precio) if precio else tr("Curar y vacunar tú a {perro}, gratis").format(perro=p.j.perro)) + (tr(". Vacunado hasta el día {d}").format(d=st.vacuna) if vacunado else ""), vet,
                               ayuda=tr("Cura a tu perro si está enfermo y le pone la vacuna, que le protege unos días.")))
         if not st.gato and not ME.fuera(p, "gato"):              # si se te ha escapado, primero se hacen las paces con él
             if ofertas is None:

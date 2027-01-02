@@ -7,7 +7,7 @@ quieras, desde el móvil, en Inventario, y caduca al día siguiente. En un servi
 """
 from .i18n import tr
 from .ajustes import Ajustes, quien_es
-from .compra import AJ as AJ_COCINA, MenuCesta
+from .compra import MenuCesta
 from .formato import euros
 from .cesta_compras import CestaCompras, MAXIMO_UNIDADES, repartir
 from .menus import Menu, Opcion
@@ -74,7 +74,7 @@ class VentanillaComida(Subsistema):
                 nombre = carta[i]["nombre"]
                 if d > 0 and cuantas() >= p.encima_cabe():
                     app.son("error")
-                    app.decir(tr("No puedes llevar más cosas encima: caben {n}.").format(n=AJ_COCINA.entero("capacidad_encima")), True)
+                    app.decir(tr("No puedes llevar más cosas encima: caben {n}.").format(n=p.encima_max()), True)
                     return
                 if d < 0 and not pedido.get(i):
                     app.son("menu_borde")

@@ -28,6 +28,7 @@ from . import empresa_temporal as ET, produccion_catalogo as PC
 import math
 import random
 
+from . import grupo_datos
 from .ajustes import Ajustes
 
 AJ = Ajustes("capo", {
@@ -360,6 +361,7 @@ class Capo:
         if not partes and not portatil and not baul:
             return ""
         j.stats["robos_en_casa"] = j.stats.get("robos_en_casa", 0) + 1
+        self.sis.aviso_112.robado(self.nombre_lugar(self.lug(casa_id)))      # el 112 toma nota si llamas
         if not partes and portatil:
             return (AJ.frase("frases_robo_casa", casa=self.nombre_lugar(self.lug(casa_id)), que=tr("tu portátil")) + (" " + baul if baul else "")).strip()
         if not partes:
@@ -372,7 +374,7 @@ class Capo:
             return
         j = self.j
         avisos = []
-        if j.banda:
+        if j.banda and not grupo_datos.es_grupo(j):             # un grupo pequeño no pide nada entre trabajo y trabajo (grupo_golpes.py)
             self._lealtad_del_dia()
             traido = 0
             for f in list(self.banda_fichas()):

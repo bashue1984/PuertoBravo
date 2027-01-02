@@ -97,6 +97,12 @@
       "frases_bascula_saltada": [
         "Te has saltado la báscula abierta con el tráiler cargado. Si te para un control, te multan."
       ],
+      "frases_bascula_saltada_carga": [
+        "Te has saltado la báscula abierta con el vehículo cargado de material. Si te para un control, te multan."
+      ],
+      "frases_pesaje_kilos": [
+        "La plataforma cruje bajo las ruedas. El visor marca {peso} kilos, {carga} de ellos de carga, con un máximo de {maximo}."
+      ],
       "frases_pesaje": [
         "La plataforma cruje bajo las ruedas. El visor marca {peso} toneladas, con un máximo de {maximo}."
       ],
@@ -410,6 +416,7 @@
       "multa_bascula": 400,
       "puntos_bascula": 2,
       "bascula_abierta_pct": 60,
+      "bascula_kg_min": 500,
       "control_pct": 40,
       "frio_horas_extra": 2,
       "frio_pct_hora": 15,

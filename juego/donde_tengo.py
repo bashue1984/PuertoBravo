@@ -146,7 +146,8 @@ class DondeTengo(Subsistema):
         st = self.j.arsenal
         armas = [_cuantos(self.p.armas_d[i]["nombre"], int(n)) for i, n in st.armas.items() if i in self.p.armas_d and int(n) > 0]
         balas = [_cuantos(tr("munición de {arma}").format(arma=self.p.armas_d[i]["nombre"]), int(n)) for i, n in st.municion.items() if i in self.p.armas_d and int(n) > 0]
-        return [Sitio(tr("El armero de tu banda"), armas + balas)]
+        prendas = [_may(self.p.sis.proteccion.nombre_de(x["id"])) for x in st.protecciones]
+        return [Sitio(tr("El armero de tu banda"), armas + balas + prendas)]
 
     def _almacenes(self):
         p, out = self.p, []

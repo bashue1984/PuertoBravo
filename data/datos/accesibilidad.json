@@ -12,7 +12,7 @@
       "margen_fallo_largo": 1.5,
       "velocidades": [100, 90, 80, 70, 60],
       "tiempos_extra": [100, 125, 150, 200, 300],
-      "minijuegos_solos": ["marinero", "laboratorio", "pulsos"],
+      "minijuegos_solos": ["marinero", "laboratorio", "pulsos", "tambor"],
       "frases_resuelto": [
         "Lo haces sin pensarlo mucho: sale normal, ni bien ni mal.",
         "Te dejas llevar y sale como sale: un resultado normal."

@@ -1,5 +1,6 @@
 """Aplicación: ventana, bucle principal y pila de pantallas."""
 from .i18n import tr
+import gc
 import os
 import sys
 
@@ -88,6 +89,14 @@ class EventoFalso:
         self.key = key
         self.mod = mod
         self.unicode = unicode
+
+
+def apartar_lo_cargado():
+    """Lo que se carga al abrir el juego (datos, mapas, módulos) dura hasta que se cierra: se saca de lo que Python repasa de
+    vez en cuando buscando memoria que soltar. Cada repaso entero pararía el juego más de cien milisegundos, y mucho más en
+    un equipo antiguo."""
+    gc.collect()
+    gc.freeze()
 
 
 class App:
@@ -366,6 +375,8 @@ class App:
         enlace, self.enlace = getattr(self, "enlace", None), None
         if enlace is not None:                               # la partida es de un servidor en línea
             self.partida.sv_entrar(enlace)
+        if guardado and enlace is None:
+            self.partida.sis.nucleo.al_cargar()
         self.partida.sis.tiempo_real.al_abrir()             # con el tiempo real, la hora del ordenador antes de decirla (tiempo_real.py)
         if guardado and avisar:
             self.son("guardado")
@@ -515,8 +526,9 @@ class App:
                     or getattr(self, "fuentes_pendientes", False)):
                 from . import menus_actualizar
                 menus_actualizar.paso(self)
-        from . import reacciones_derrota
+        from . import invitados_nucleo, reacciones_derrota
         reacciones_derrota.paso(self)
+        invitados_nucleo.paso(self)
         self.mez.actualizar(dt)
 
     def inyectar(self, key, mod=0, unicode="", soltar=True):

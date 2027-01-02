@@ -19,7 +19,7 @@ Los números y las frases están en la sección ajustes_noches; lo de aquí es s
 import random
 import math
 
-from . import contenido, servicios_calle
+from . import afinidad_nucleo, contenido, servicios_calle
 from .ajustes import Ajustes, hueco
 from .i18n import tr
 from . import encuentros, guardar_escaso, pareja_se_entera as PSE, sistemas
@@ -119,7 +119,7 @@ def activo(p):
 def atraccion_contacto(p, pers):
     """La pareja, la confianza y la lealtad no sustituyen las preferencias de ninguno."""
     pid = pers.get("id")
-    if not pid or p.sis.amistades.solo_amigos(pid):
+    if not pid or p.sis.amistades.solo_amigos(pid) or not afinidad_nucleo.compatible(p, pid=pid, perfil=pers):
         return False
     actual = p.persona_social(pid)
     if not actual:

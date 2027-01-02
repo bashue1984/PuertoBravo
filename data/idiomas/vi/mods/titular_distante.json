@@ -1,0 +1,10 @@
+{
+  "textos": {
+    "la guarnición militar": "đơn vị đồn trú",
+    "tu núcleo leal": "nhóm nòng cốt của bạn",
+    "tú ({nombre})": "bạn ({nombre})",
+    "{lugar}. No consta quién es el titular.": "{lugar}. Không rõ ai sở hữu tòa nhà này.",
+    "{lugar}. Titular: {nombre}.": "{lugar}. Chủ sở hữu: {nombre}.",
+    "{lugar}. No tiene dueño.": "{lugar}. Tòa nhà này không có chủ."
+  }
+}

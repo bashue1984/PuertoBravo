@@ -231,17 +231,17 @@ def opciones_protectora(p, refrescar=None):
                               n=PG.total(p), m=PG.max_perros(p))))
     malos = PG.necesitan_veterinario(p)
     if malos:
-        precio = AJ.entero("veterinario_precio") * len(malos)
+        precio = 0 if p.sis.oficios_oido.cura_propia() else AJ.entero("veterinario_precio") * len(malos)      # si eres veterinario, los curas tú
 
         def vet():
             if PG.necesitan_veterinario(p) != malos or not p.pagar(precio):
                 return
             PG.curar(p)
             p.son("ladrido", cat="interfaz", vol=0.6)
-            app.decir(tr("El veterinario cura a {n} y les pone la vacuna.").format(n=H.nombres_y([f["nombre"] for f in malos])), True)
+            app.decir((tr("El veterinario cura a {n} y les pone la vacuna.") if precio else tr("Curas a {n} y les pones la vacuna.")).format(n=H.nombres_y([f["nombre"] for f in malos])), True)
             if refrescar:
                 refrescar()
-        ops.append(Opcion(tr("Veterinario para tus perros guardianes enfermos o heridos: {e} euros").format(e=precio), vet,
+        ops.append(Opcion(tr("Veterinario para tus perros guardianes enfermos o heridos: {e} euros").format(e=precio) if precio else tr("Curar tú a tus perros guardianes enfermos o heridos, gratis"), vet,
                           ayuda=tr("Los cura del todo y los vacuna. Te los traen y los devuelven a su sitio.")))
     return ops
 

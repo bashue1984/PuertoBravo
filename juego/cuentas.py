@@ -19,7 +19,7 @@ def oyente(jugador):
     return r() if r is not None else None
 
 
-DE_PASO = ("pagar", "dar_dinero", "pagar_sin_fiar")            # cobran por cuenta de quien las llama: el origen es él
+DE_PASO = ("pagar", "dar_dinero", "pagar_sin_fiar", "pagar_soborno", "pagar_noche", "cobrar_noche")            # cobran por cuenta de quien las llama: el origen es él
 
 
 def origen(marco, de_paso=DE_PASO, tope=12):

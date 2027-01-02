@@ -1,0 +1,19 @@
+{
+  "textos": {
+    "Base sin dueño en {barrio}": "Base sem dono em {barrio}",
+    "La construyó una banda de la antigüedad.": "Uma gangue construiu esta base na Antiguidade.",
+    "La construyó el ejército hace mucho tiempo.": "O exército construiu esta base há muito tempo.",
+    "La base es permanente. Cambia de dueño, pero no de sitio.": "A base é permanente. Muda de dono, mas fica sempre no mesmo lugar.",
+    "Reparar y reclamar por {e} euros": "Consertar e assumir o controle por {e} euros",
+    "Estado del edificio: {n} por ciento. El nuevo propietario debe reparar todos los daños.": "O estado de conservação do prédio é de {n} por cento. O novo dono deve reparar todos os danos.",
+    "Reclamar para tu banda. Mantenimiento: {e} euros cada medianoche.": "Assumir o controle para sua gangue. A manutenção custa {e} euros toda noite à meia-noite.",
+    "Ceder la base al ejército actual": "Entregar a base ao exército atual",
+    "Base del ejército en {barrio}": "Base militar em {barrio}",
+    "La guarnición se hace cargo de las reparaciones.": "A guarnição vai cuidar dos reparos.",
+    "La banda se hace cargo de las reparaciones.": "A gangue vai cuidar dos reparos.",
+    "El edificio necesita obras. El nuevo dueño lo está reparando.": "O prédio precisa de obras. O novo dono já está fazendo os reparos.",
+    "Los daños han cambiado. Vuelve a consultar el presupuesto.": "Os danos mudaram. Consulte o orçamento novamente.",
+    "No tienes dinero para las reparaciones.": "Você não tem dinheiro suficiente para os reparos.",
+    "Dejar la base sin dueño": "Deixar a base sem dono"
+  }
+}

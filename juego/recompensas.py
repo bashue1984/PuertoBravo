@@ -17,7 +17,7 @@ from .i18n import tr
 import math
 import random
 
-from . import gente as G
+from . import gente as G, nucleo_estado as NE, recambios_lozano as RL, pacto_recompensa as PR, ciclo_vida as CV
 from .ajustes import Ajustes
 from .entidades import Persona
 
@@ -72,6 +72,23 @@ def buscados(datos):
     return lista or BUSCADOS
 
 
+def _motivo(p, b, *, al_caer=False):
+    if not NE.local(p):
+        return None
+    m = PR.miembro(p, b)
+    if m:
+        if NE.espiritual(p, m.get("vida")) or any(m.get("vida", {}).get(k) for k in ("muerto", "desaparecido", "pendiente")):
+            return tr("Esa persona no está disponible.")
+        return None
+    if b.get("id") != RL.BUSCADO:
+        return None
+    if NE.historica(p, RL.VIDA):
+        return tr("Esa persona no está disponible.")
+    r = RL.consultar(p)
+    if r and not al_caer and any(x.get(k) for x in (r, r["cuerpo"]) for k in ("muerto", "desaparecido", "pendiente")):
+        return tr("Esa persona no está disponible.")
+
+
 def _redondo(n):
     return int(round(n / 10.0)) * 10
 
@@ -90,7 +107,8 @@ class Recompensas:
         m = self.mapas.get(mapa) if mapa else self.mundo
         j = self.j
         hechos = dict(getattr(j, "caza_hechos", None) or {})
-        lista = [b for b in buscados(self.datos) if (not b.get("mapas") or m.id in b.get("mapas")) and self.dia - int(hechos.get(b["id"], -999)) >= AJ("vuelve_dias")]
+        lista = [b for b in buscados(self.datos) if (not b.get("mapas") or m.id in b.get("mapas"))
+                 and self.dia - int(hechos.get(b["id"], -999)) >= AJ("vuelve_dias") and not _motivo(self, b)]
         rng = random.Random(f"{j.semilla}:{self.dia}:{m.id}:tablon")
         rng.shuffle(lista)
         barrios = [b for b in m.barrios if b.get("i") and b.get("j")]
@@ -117,6 +135,11 @@ class Recompensas:
         if getattr(j, "caza", None):
             self.app.son("error")
             self.decir(tr('Ya vas detrás de {alias}. Termina con eso, o deja el encargo en el tablón.').format(alias=j.caza["alias"]), True)
+            return False
+        motivo = _motivo(self, b)
+        if motivo:
+            self.app.son("error")
+            self.decir(motivo, True)
             return False
         m = self.mapas.get(b["mapa"]) or self.mundo
         barrio = next((x for x in m.barrios if x["id"] == b["barrio"]), None) or m.barrios[0]
@@ -265,7 +288,9 @@ class Recompensas:
 
     def _caza_quitar(self):
         for p in [self.caza_obj] + list(self.caza_escolta):
-            if p is not None and p in self.personas and not p.muerto:
+            if PR.aliado(self, p):
+                PR.restaurar(self, p, self.j.caza)
+            elif p is not None and p in self.personas and not p.muerto:
                 self.personas.remove(p)
         if self.objetivo in [self.caza_obj] + list(self.caza_escolta):
             self.objetivo = None
@@ -290,10 +315,27 @@ class Recompensas:
         return t
 
     # ------------------------------------------------------------------ en la calle
+    def _caza_incompatible(self, c, *, al_caer=False):
+        """Un encargo antiguo no permite entregar a un aliado ni recrear al difunto."""
+        motivo = _motivo(self, c, al_caer=al_caer)
+        if not motivo:
+            return False
+        o = self.caza_obj
+        if o is not None and not o.muerto:
+            o.caza = o.sospechoso = o.hostil = o.agresor = o.rendido = False
+            o.tipo, o.estado, o.tag = "civil", "quieto", None
+            self.caza_obj = None
+        if self.gps and ((o is not None and self.gps.get("cosa") is o) or self.gps.get("nombre") == self._caza_nombre_zona(c)):
+            self.cancelar_gps()
+        self._caza_quitar()
+        self.j.caza = None
+        self.decir(motivo, True)
+        return True
+
     def actualizar_caza(self, dt):
         j = self.j
         c = getattr(j, "caza", None)
-        if not c:
+        if not c or self._caza_incompatible(c):
             return
         if self.dia > c["dia_fin"] and (self.caza_obj is None or self.caza_obj.muerto):
             self._caza_quitar()
@@ -301,6 +343,8 @@ class Recompensas:
             self.decir(AJ.frase("frases_caduca", alias=c["alias"]))
             return
         if c["mapa"] != self.mundo.id:
+            if PR.aliado(self, self.caza_obj):
+                PR.restaurar(self, self.caza_obj, c)
             self.caza_obj = None
             self.caza_escolta = []
             self.caza_en_zona = False
@@ -319,6 +363,11 @@ class Recompensas:
                 self._caza_aparece(c)
             else:
                 self._caza_buscar(c, x, y, dt)
+            return
+        if PR.aliado(self, o):
+            if not getattr(o, "_papel_caza", None):
+                PR.preparar(self, o)
+                PR.avisar(self)
             return
         if o.muerto or getattr(o, "rendido", False):
             return
@@ -342,12 +391,37 @@ class Recompensas:
 
     def _caza_aparece(self, c):
         """Llegas cerca de donde está: aparece en la calle, y con él su gente si es peligroso."""
+        cuerpo = None
+        aliado = PR.miembro(self, c)
+        if NE.local(self):
+            if self.j.caza is not c or self._caza_incompatible(c):
+                return
+            if aliado:
+                cuerpo = aliado["vida"]
+            elif c["id"] == RL.BUSCADO:
+                cuerpo = RL.registro(self)["cuerpo"]
+            else:
+                cuerpo = CV.nuevo_cuerpo(self, 30, PR.clave(c))
+            previo = next((q for q in self.personas if not q.muerto and NE.identidad(self, q) == cuerpo["id"]), None)
+            if previo:
+                previo.ciclo_vida = cuerpo
+                previo.caza_alias = c["alias"]
+                self.caza_obj = previo
+                if aliado:
+                    PR.preparar(self, previo)
+                    self.caza_gps(callar=True)
+                    PR.avisar(self)
+                else:
+                    previo.caza = previo.sospechoso = True
+                return
         x, y = c["x"], c["y"]
         f = G.enemigo({"clase": c["clase"]} if G.tipo_enemigo(c["clase"]) else {"tipo": c["alias"], "arma": c["arma"] or "navaja", "salud": c["salud"]})
         if c["arma"]:
             f["arma"] = c["arma"]
         f["salud"] = c["salud"]
         p = G.vestir(Persona("enemigo", *self.mundo.punto_libre(x, y), tr('{nombre}, {alias}').format(nombre=c["nombre"], alias=c["alias"]) if c["nombre"] else c["alias"]), f)
+        if cuerpo is not None:
+            p.ciclo_vida = cuerpo
         if c["genero"] == "m" and p.tono < 1.1:                  # la voz, de mujer si es una mujer
             p.tono = random.uniform(1.22, 1.42)
         elif c["genero"] != "m" and p.tono > 1.1:
@@ -363,6 +437,11 @@ class Recompensas:
         self.personas.append(p)
         self.caza_obj = p
         self.caza_escolta = []
+        if aliado:
+            PR.preparar(self, p)
+            self.caza_gps(callar=True)
+            PR.avisar(self)
+            return
         for k in range(max(0, int(c["peligro"]) - 1) * AJ.entero("escoltas_por_peligro")):
             e = G.vestir(Persona("enemigo", *self.mundo.punto_libre(x + random.uniform(-4, 4), y + random.uniform(-4, 4)), tr('Compinche de {alias}').format(alias=c["alias"])),
                          G.enemigo(G.grupo("maton", tipo=tr("Compinche"), arma="pistola", salud=70)))
@@ -384,11 +463,14 @@ class Recompensas:
         """La H junto a quien buscas: le das el alto. A veces basta."""
         o = self.caza_obj
         c = getattr(self.j, "caza", None)
-        if o is None or not c or o.muerto or getattr(o, "rendido", False) or self.j.veh:
+        if o is None or not c or self._caza_incompatible(c) or o.muerto or getattr(o, "rendido", False) or self.j.veh:
             return False
         x, y = self.pos()
         if o.dist(x, y) > 18:
             return False
+        if PR.aliado(self, o):
+            PR.rendir(self, o)
+            return True
         if self.t - getattr(self, "t_caza_alto", -99.0) < 4.0:
             return True
         self.t_caza_alto = self.t
@@ -409,12 +491,18 @@ class Recompensas:
         """Intro junto a quien buscas, rendido: le esposas y cobras la recompensa entera."""
         o = self.caza_obj
         c = getattr(self.j, "caza", None)
-        if o is None or not c or o.muerto or not getattr(o, "rendido", False) or self.j.veh:
+        aliado = PR.aliado(self, o)
+        if (o is None or not c or self._caza_incompatible(c) or o.muerto or self.j.veh
+                or not (getattr(o, "rendido", False) or aliado and getattr(o, "_entrega_pactada", False))):
             return False
         if o.dist(*self.pos()) > 6.0:
             return False
         j = self.j
-        if o in self.personas:
+        if aliado:
+            if o not in self.personas:
+                return False
+            PR.restaurar(self, o, c, cumplido=True)
+        elif o in self.personas:
             self.personas.remove(o)
         self.caza_obj = None
         for e in self.caza_escolta:                              # su gente se dispersa
@@ -428,12 +516,18 @@ class Recompensas:
         self.decir(AJ.frase("frases_esposas", alias=c["alias"], euros=c["vivo"]), True)
         self.dar_dinero(int(c["vivo"]))
         self.cambiar_ciudadania(AJ("ciudadania_vivo"))
+        if aliado:
+            self.decir(tr("Todo devuelto. Puedes pedir disculpas en el menú del núcleo."))
         return True
 
     def caza_muerto(self, p):
         """Ha caído quien buscabas: se cobra lo de como sea, que es menos, y los vecinos lo ven peor."""
         c = getattr(self.j, "caza", None)
-        if p is not self.caza_obj or not c:
+        if p is not self.caza_obj or not c or self._caza_incompatible(c, al_caer=True):
+            return
+        if PR.aliado(self, p):
+            p.muerto, p.salud = False, max(1, getattr(p, "salud_entera", 100))
+            PR.rendir(self, p)
             return
         j = self.j
         self.caza_obj = None

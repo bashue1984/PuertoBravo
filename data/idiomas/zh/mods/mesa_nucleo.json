@@ -1,0 +1,9 @@
+{
+  "textos": {
+    "Comer y pasar tiempo con todos e invitar al núcleo": "与所有人共餐、相处并邀请他们加入核心帮派",
+    "Comparte comidas y tiempo con titulares, empleados y otras personas disponibles hasta 100 de confianza. Invita a quienes acepten. Si se llena el cupo, usa plazas extra propias. No compra propiedades.": "与业主、员工和其他有空的人共餐并相处，直到信任度达到100。邀请愿意加入的人。达到上限后使用独立的额外名额。不会购买房产。",
+    "Comida y tiempo compartidos con {total} personas. Nuevos miembros: {n}. Plazas extra utilizadas: {extra}.": "一起吃饭并相处的人数：{total}。新成员：{n}。使用的额外名额：{extra}。",
+    "Plazas extra de la mesa compartida: {n}": "集体邀请额外名额：{n}",
+    "Solo el truco de propiedades puede añadir estas plazas. No gastan plazas de la infancia.": "只有房产作弊功能可以增加这些名额，不占用童年名额。"
+  }
+}

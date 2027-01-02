@@ -7,6 +7,7 @@ import random
 
 from . import mundo as M
 from . import acompanantes_comunidad
+from . import venta_lugares
 from . import vehiculos_electricos as EL
 
 NOMBRE_TRABAJO = {"taxi": tr("taxista"), "ambulancia": tr("conductor[|a] de ambulancia"), "autobus": tr("conductor[|a] de autobús"),
@@ -38,17 +39,21 @@ MIN_DESTINO = 60.0          # metros, como poco, entre donde estás y el sitio d
 class Trabajos:
     def _destino_azar(self, minimo=150, maximo=650, excluir=None, sin_tipos=()):
         x, y = self.pos()
-        mias = set(self.j.propiedades)                           # nadie pide una pizza desde una casa tuya donde no vive nadie
+        mias = self._lo_tuyo_aqui()                              # nadie pide una pizza desde una casa tuya donde no vive nadie
         todos = [l for l in self.mundo.lugares.values() if l.tipo not in ("salida", "muelle", "embarcadero") + tuple(sin_tipos) and "xy" not in l.d and l.id not in mias]
         ops = [l for l in todos if minimo <= math.hypot(l.x - x, l.y - y) <= maximo and l is not excluir]
         lejos = [l for l in todos or list(self.mundo.lugares.values()) if math.hypot(l.x - x, l.y - y) >= MIN_DESTINO and l is not excluir]
         return random.choice(ops or lejos or todos or list(self.mundo.lugares.values()))
 
+    def _lo_tuyo_aqui(self):
+        """Tus casas y tus negocios de este mapa, también los que has tomado: no son el destino de ningún encargo."""
+        return {l.id for l in self.mundo.lugares.values() if venta_lugares.lo_tuyo(self, l)}
+
     def hay_destinos(self):
         """Si en este mapa hay algún sitio lo bastante lejos para un encargo (issue 112: en un mirador con un solo lugar,
         el cliente subía y bajaba en el mismo sitio cada fotograma y se cobraban cientos de carreras en segundos)."""
         x, y = self.pos()
-        mias = set(self.j.propiedades)
+        mias = self._lo_tuyo_aqui()
         return any(math.hypot(l.x - x, l.y - y) >= MIN_DESTINO for l in self.mundo.lugares.values()
                    if l.tipo not in ("salida", "muelle", "embarcadero") and "xy" not in l.d and l.id not in mias)
 

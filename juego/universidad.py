@@ -198,7 +198,7 @@ def sirve_en(p, empleo):
 
 
 def plus_nomina(p, empleo):
-    return AJ("plus_nomina") if empleo and sirve_en(p, empleo) else 0.0
+    return (AJ("plus_nomina") if empleo and sirve_en(p, empleo) else 0.0) + p.sis.cursos.plus_nomina()
 
 
 def atajo_ascenso(p, empleo):
@@ -401,7 +401,7 @@ class Universidad:
         return True
 
     def uni_precio(self, c):
-        return 0 if self.uni_prog(c["id"])["beca"] else c["precio"]
+        return 0 if self.uni_prog(c["id"])["beca"] else self.sis.cursos.precio_uni(c["precio"])      # con el título de instituto, más barata
 
     def uni_pagar(self, c, *, pagar=None):
         pr = self.uni_prog(c["id"])

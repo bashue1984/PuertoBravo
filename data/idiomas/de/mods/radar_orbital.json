@@ -1,0 +1,23 @@
+{
+  "textos": {
+    "Tabulador recorre paradas, personas y enemigos. F6 cambia el filtro. Q fija enemigo. Con Mayúsculas recorres las listas al revés. Inicio repite el enemigo. B marca la selección. U camina o se detiene. Mayúsculas U o acento grave saltan a la selección con el truco. W, A, S y D exploran. V da el estado. M abre el móvil local. Retroceso controla el tiempo con el truco.": "Mit Tab wählst du Haltestellen, Personen und Gegner aus. F6 wechselt den Filter. Q nimmt einen Gegner ins Visier. Halte Umschalt gedrückt, um die Listen rückwärts durchzugehen. Pos 1 sagt den Gegner erneut an. B markiert die Auswahl. Mit U gehst du los oder bleibst stehen. Mit dem Teleportationscheat bringen dich Umschalt plus U oder die Taste für den Gravis direkt zur Auswahl. Mit W, A, S und D erkundest du die Umgebung. V meldet deinen Status. M öffnet das örtliche Handymenü. Mit dem Zeitcheat stellst du das Tempo über die Rücktaste ein.",
+    "El contacto ya no está en este sector.": "Der Kontakt ist nicht mehr in diesem Sektor.",
+    "Activar un truco marca la partida y desactiva los logros. Retroceso ajusta la velocidad cuando el truco está activo.": "Wenn du einen Cheat aktivierst, wird der Spielstand markiert und Erfolge werden deaktiviert. Solange der Zeitcheat aktiv ist, kannst du das Tempo mit der Rücktaste einstellen.",
+    "solo enemigos": "nur Gegner",
+    "No hay contactos en esta categoría del radar.": "In dieser Radarkategorie gibt es keine Kontakte.",
+    "Pulsa M y activa Velocidad del mundo en Trucos.": "Drücke M und aktiviere unter Cheats die Option Tempo der Welt.",
+    "Informe de Control de Misión": "Bericht der Missionsleitung",
+    "Estado del traje": "Zustand des Anzugs",
+    "Poderes orbitales": "Orbitale Kräfte",
+    "Pared a {n} pasos.": "Wand in {n} Schritten.",
+    "No hay un enemigo fijado. Pulsa Q.": "Du hast keinen Gegner im Visier. Drücke Q.",
+    "F1 repite las instrucciones de Control de Misión. M abre el móvil local.": "F1 wiederholt die Anweisungen der Missionsleitung. M öffnet das örtliche Handymenü.",
+    "Control de Misión. Estás en {sector}. Ahora te protege un traje de expedición. La salud del traje y la energía son independientes de las de tu cuerpo. V para comprobarlas. Si el traje falla, te rescatamos en la entrada.": "Hier ist die Missionsleitung. Du bist in {sector}. Ein Expeditionsanzug schützt dich jetzt. Der Anzug hat eigene Gesundheits- und Energiewerte. Mit V kannst du sie abrufen. Fällt der Anzug aus, bringen wir dich zum Eingang zurück.",
+    "La nave se queda atrás. Avanza a pie. Tu emisor sustituye al arma de la calle. El segundo punto recarga el traje una vez. El traje de potencia para la calle se desbloquea al liberar Aurora.": "Das Schiff bleibt zurück. Geh zu Fuß weiter. Dein Emitter ersetzt die Waffe, die du auf der Straße benutzt. An der zweiten Haltestelle kannst du den Anzug einmal aufladen. Sobald du Aurora befreit hast, kannst du auf der Straße den Kraftanzug tragen.",
+    "Control de Misión. Ya puedes llevar el traje de potencia en la calle. Pulsa I y entra en Armas, Hechizos, Biónica y traje de potencia.": "Hier ist die Missionsleitung. Du kannst den Kraftanzug jetzt auf der Straße tragen. Drücke I und wähle nacheinander Waffen, dann Zaubersprüche und schließlich Bionik und Kraftanzug.",
+    "Control de Misión. {sector} está en paz. N localiza a los habitantes. Sal por la cuarta parada.": "Hier ist die Missionsleitung. In {sector} herrscht Frieden. Mit N findest du die Bewohner. Verlasse das Gebiet an der vierten Haltestelle.",
+    "J o H para hablar de cerca. N localiza a los vecinos. I abre los poderes. O abre los oficios. La cuarta parada comunica los barrios.": "Mit J oder H sprichst du mit jemandem in deiner Nähe. N ortet die Bewohner. I öffnet die Kräfte, O die Aufträge. Die vierte Haltestelle verbindet die Viertel.",
+    "Control de Misión. Traje retirado e implantes en espera. Al equiparlo recuperarás la misma configuración.": "Hier ist die Missionsleitung. Du hast den Anzug abgelegt. Die Implantate sind in Bereitschaft. Wenn du ihn wieder anziehst, bleiben deine Einstellungen erhalten.",
+    "Control de Misión. Traje de potencia equipado. El traje absorbe {n} de daño por golpe. Conservas tus armas. Aquí puedes activar los implantes o quitarte el traje.": "Hier ist die Missionsleitung. Du trägst den Kraftanzug. Er fängt bei jedem Treffer {n} Schadenspunkte ab. Du behältst deine Waffen. Hier kannst du die Implantate aktivieren oder den Anzug ablegen."
+  }
+}

@@ -93,8 +93,11 @@ class Combustible:
 
     def gasta(self, v):
         from . import realismo_vehiculos
-        if v is not None and v.modelo.get("barco") and self.ast_gasta(v):
-            return self.combustible_activo()
+        if v is not None and v.modelo.get("barco"):
+            if self.sis.mar_abierto.gasta(v):
+                return True
+            if self.ast_gasta(v):
+                return self.combustible_activo()
         ampliado = realismo_vehiculos.local(self)
         return (self.combustible_activo() and v is not None and deposito(v.modelo) > 0
                 and (ampliado or not v.tag and not v.modelo.get("barco")))

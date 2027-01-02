@@ -1,5 +1,5 @@
 """Cuidados por telepatía sobre los registros del núcleo, sin trasladar a nadie."""
-from . import auxilio_nucleo, ayuda_bano, ayuda_cotidiana, crisis_cotidianas, familia_cuidados
+from . import auxilio_nucleo, ayuda_bano, ayuda_cotidiana, crisis_cotidianas, familia_cuidados, karma_vidas
 from . import necesidades_npc as N, nucleo_estado as NE, telepatia_nucleo
 from .i18n import tr
 from .menus import Opcion
@@ -37,10 +37,17 @@ def sanar(p, q):
     return _apoyar(p, m, q, None, solo_salud=True)
 
 
-def _apoyar(p, m, q, fila, *, solo_salud=False):
+def _apoyar(p, m, q, fila, *, solo_salud=False, autor=None):
+    if not _atender(p, m, q, fila, solo_salud):
+        return False
+    karma_vidas.socorro(p, autor)
+    return True
+
+
+def _atender(p, m, q, fila, solo_salud):
     vida = m["vida"]
     ficha = (fila or {}).get("cuerpo") or {}
-    atendido = crisis_cotidianas.apoyar_a_distancia(q, ficha)
+    atendido = crisis_cotidianas.apoyar_a_distancia(q, ficha, p=p)
     d = vida.get("estres_social")
     if isinstance(d, dict) and N._num(d.get("estres")) > 0:
         d["estres"] = 0.
@@ -57,7 +64,7 @@ def _apoyar(p, m, q, fila, *, solo_salud=False):
         motivos = tuple(motivo for motivo in motivos if motivo[0] in ("caida", "salud", "apoyo", "movilidad"))
     if motivos:
         peticion = ayuda_bano.Peticion(m["nombre"], 0, 0, q, vida, False, motivos)
-        if ayuda_cotidiana.atender(p, peticion, motivos):
+        if ayuda_cotidiana.atender(p, peticion, motivos, acreditar=False):
             atendido = True
     if solo_salud:
         return atendido

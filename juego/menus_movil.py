@@ -4,7 +4,6 @@ Sale de juego/menus_juego.py (issue 102, 1.8.5). menus_juego lo vuelve a importa
 from .i18n import tr
 from . import acceso_transporte, estacionamiento, alianza_alienigena
 import math
-from .combate import ayuda_arma, ficha_corta
 from .menus import Menu, Opcion
 from . import epocas as _ep, otras_epocas, seleccion_robo, mision_al_entrar
 from . import portatil as _pt
@@ -15,7 +14,7 @@ from . import menus_extra as mx
 from . import encuentros
 from . import menus_infancia_diario as expediente
 from . import enlace_personaje, menus_civicos, menus_espiritu, espiritu_estado, visitas_amistad
-from . import antiguo_dueno, decisiones_pendientes, gato_casa, menus_campo, menus_clasificaciones, menus_gestion_locales, perfil_juego, vida_honrada
+from . import antiguo_dueno, decisiones_pendientes, menus_campo, menus_clasificaciones, menus_cocina_negocios, menus_gestion_locales, menus_grupo, movil_apartados, perfil_juego, vida_honrada
 
 
 GRUPOS_MOVIL = ("ahora", "moverse", "tu", "gente", "calle", "ciudad", "final")
@@ -120,7 +119,7 @@ def _por_localidad(p, obtener, fila, destacar=None):
     return lista, otras
 
 
-MODOS_CATEGORIAS = ("lista", "categorias", "categorias_ahora")
+MODOS_CATEGORIAS = ("lista", "categorias", "categorias_ahora", "dos_partes")
 
 
 def _nombres_categorias():
@@ -143,18 +142,22 @@ def por_categorias(p, construir, menu_de):
     """El móvil o el portátil por categorías (opción «El móvil, por categorías», issue 254). `construir` da la lista de
     siempre, con las aplicaciones ya en su tema (ordenar_movil); lo que no es una aplicación (las llamadas y avisos de
     arriba, «Aplicaciones de tus aparatos» al final) se queda suelto donde estaba. Con «categorias_ahora», lo de ahora
-    (objetivo, misiones, el 112, la agenda) va suelto arriba. Cada categoría es un submenú; Escape vuelve a las categorías."""
+    (objetivo, misiones, el 112, la agenda) va suelto arriba. Con «dos_partes» solo hay dos: lo tuyo y lo demás (movil_apartados.py). Cada categoría es un submenú; Escape vuelve a las categorías."""
     modo = modo_categorias(p)
     lista = construir()
     if modo == "lista":
         return lista
     app = p.app
-    nombres = _nombres_categorias()
+    nombres, grupos = _nombres_categorias(), GRUPOS_MOVIL
+    if modo == "dos_partes":
+        nombres, grupos = movil_apartados.nombres(), movil_apartados.PARTES
 
     def partir(lista):
-        arriba, abajo, temas = [], [], {g: [] for g in GRUPOS_MOVIL}
+        arriba, abajo, temas = [], [], {g: [] for g in grupos}
         for o in lista:
             g = getattr(o, "tema_movil", None)
+            if g in GRUPOS_MOVIL and modo == "dos_partes":
+                g = movil_apartados.parte(p, o)
             if g not in temas:
                 (abajo if any(temas.values()) else arriba).append(o)
             elif modo == "categorias_ahora" and g == "ahora":
@@ -191,7 +194,7 @@ def por_categorias(p, construir, menu_de):
         return (tr("{categoria}. 1 aplicación") if n == 1 else tr("{categoria}. {n} aplicaciones")).format(categoria=nombres[g], n=n)
     cats = [Opcion(nombre(g), lambda g=g: abrir(g),
                    ayuda=tr("Una categoría del móvil: Intro la abre, con sus aplicaciones. Escape vuelve a las categorías. Cómo se ordena el móvil, en Opciones, El móvil y el portátil."))
-            for g in GRUPOS_MOVIL if temas[g]]
+            for g in grupos if temas[g]]
     return arriba + cats + abajo
 
 
@@ -404,6 +407,7 @@ def movil(p, aparato="movil", enchufe=None):
                                   lambda l=l: antiguo_dueno.ir_con_gps(p, l),
                                   ayuda=tr("Una casa tuya y cuántos vehículos tienes en su garaje. Allí puedes guardar la partida, descansar y meter o sacar vehículos. Intro la marca en el GPS.")))
         ops += antiguo_dueno.opciones_movil(p, tr("Un local que has tomado sin comprarlo. Para llevarlo, ve a él."))      # los locales que has tomado (issue 55) y su antiguo dueño (1.8.3)
+        ops += p.sis.locales_perdidos.opciones_movil()           # los que te han quitado, y cómo recuperarlos (locales_perdidos.py)
         for b in j.barcos:
             e = p.lug(b.get("en"))
             ops.append(Opcion(tr('Barco {get}, amarrado en {v}').format(get=(b.get('nombre', b['modelo'])), v=(p.nombre_lugar(e) if e else tr('puerto'))), lambda b=b: p.sis.aspecto_vehiculos.menu_barco(b), ayuda=tr("Uno de tus barcos y el sitio donde está amarrado. Intro dice cómo es por fuera, y ahí puedes escribir tu propia descripción.")))
@@ -500,12 +504,15 @@ def movil(p, aparato="movil", enchufe=None):
                  *p.sis.avisos.opciones_movil(Opcion),                  # qué puedo hacer ahora, el parte de la noche y buscar en lo dicho (avisos_juego.py, 1.8.5)
                  Opcion(tr("Policía: denuncias y entrega voluntaria"), lambda: justicia_entrega.menu(p, cerrar_origen=lambda: app.cerrar(menu)),
                         ayuda=tr("Consulta o presenta denuncias y, si te buscan, solicita confesar y rehabilitarte ante un agente disponible. Las sospechas no son condenas y entregarte no borra las multas, la custodia ni los antecedentes. Solo en partidas locales.")),
-                 *menus_gestion_locales.opciones_movil(p),              # la gestión de stock: políticas, caja común y almacenes (gestion_locales.py)
-                 *p.sis.clientela.opciones_movil(Opcion),               # los avisos de tu plantilla y cómo fue ayer en tus negocios (clientela.py, 1.8.6)
-                 *p.sis.llamar_encargado.opciones_movil(Opcion),        # llamar a tus encargados y mandarles cosas (llamar_encargado.py)
+                 *movil_apartados.negocios(p, menus_gestion_locales.opciones_movil(p)),              # la gestión de stock: políticas, caja común y almacenes (gestion_locales.py)
+                 *movil_apartados.negocios(p, menus_cocina_negocios.opciones_movil(p)), *movil_apartados.mias(p.sis.encargos_comida.opciones_movil(Opcion)),      # las cocinas de tus negocios y los encargos de comida
+                 *movil_apartados.negocios(p, p.sis.clientela.opciones_movil(Opcion)),               # los avisos de tu plantilla y cómo fue ayer en tus negocios (clientela.py, 1.8.6)
+                 *movil_apartados.mias(p.sis.desgaste.opciones_movil(Opcion)),                # las casas y negocios con una avería por arreglar (desgaste.py)
+                 *movil_apartados.negocios(p, p.sis.llamar_encargado.opciones_movil(Opcion)),        # llamar a tus encargados y mandarles cosas (llamar_encargado.py)
+                 *movil_apartados.negocios(p, p.sis.ataudes_distancia.opciones_movil(Opcion)),       # encargar ataúdes y flores para tu funeraria (ataudes_distancia.py)
                  *p.sis.mercado_precios.opciones_movil(Opcion),         # el mercado: precios, lo que da cada cosa y seguirlos (mercado_precios.py)
-                 *p.sis.banda_negocios.opciones_movil(Opcion),
-                 *p.sis.banda_viva.opciones_movil(Opcion),
+                 *movil_apartados.negocios(p, p.sis.banda_negocios.opciones_movil(Opcion)),
+                 *movil_apartados.mias(p.sis.banda_viva.opciones_movil(Opcion)),
                  *p.sis.nucleo.opciones_movil(Opcion),
                  *p.sis.socorro.opciones_movil(),
                  *_grupo_movil(visitas_amistad.opciones(p), "gente"),
@@ -514,24 +521,25 @@ def movil(p, aparato="movil", enchufe=None):
                  *_grupo_movil(menus_fauna.opciones(p), "ciudad"),
                  *_grupo_movil(festival.opciones(p), "ciudad"),
                  *_grupo_movil(cartelera_artes.opciones(p), "ciudad"),
-                 *p.sis.metas.opciones_movil(Opcion),                   # tus metas de vida y los resúmenes (metas.py, issue 141)
-                 *p.sis.familia_prota.opciones_movil(Opcion),           # tu madre, tus hermanos y tus primos (familia_prota.py, issue 141)
+                 *movil_apartados.mias(p.sis.metas.opciones_movil(Opcion)),                   # tus metas de vida y los resúmenes (metas.py, issue 141)
+                 *movil_apartados.mias(p.sis.familia_prota.opciones_movil(Opcion)),           # tu madre, tus hermanos y tus primos (familia_prota.py, issue 141)
+                 *p.sis.oficios_oido.opciones_movil(Opcion),            # los oficios de oído y tu empresa (oficios_oido.py)
                  *p.sis.oficios.opciones_movil(Opcion),                 # trabajos turbios sin sitio fijo (oficios_jugados.py, issue 143)
-                 *p.sis.historia_mas.opciones_movil(Opcion),            # tu origen, tus relaciones, casos e historias (historia_mas.py, issue 145)
+                 *movil_apartados.mias(p.sis.historia_mas.opciones_movil(Opcion)),            # tu origen, tus relaciones, casos e historias (historia_mas.py, issue 145)
                  *p.sis.sonido_mas.opciones_movil(Opcion),              # enciclopedia de sonidos, grabadora y silbar (sonido_mas.py, issue 144)
                  *p.sis.mundo_vida.opciones_movil(Opcion),              # viajes, granja, salidas, sociedad y catástrofes (mundo_vida.py)
                  *p.sis.vida_mas.opciones_movil(Opcion),                # emitir en directo y tus aficiones (vida_mas.py, issue 144)
                  *p.sis.ciudad_mas.opciones_movil(Opcion),              # comprar por internet (ciudad_mas.py, issue 141)
-                 *p.sis.negocios_vivos.opciones_movil(Opcion),          # las reseñas de tus negocios (negocios_vivos.py, issue 144)
+                 *movil_apartados.negocios(p, p.sis.negocios_vivos.opciones_movil(Opcion)),          # las reseñas de tus negocios (negocios_vivos.py, issue 144)
                  *p.sis.vehiculos_mas.opciones_movil(Opcion),           # la marcha, el localizador, el ancla (vehiculos_mas.py, issue 143)
                  *p.sis.furgon.opciones_movil(Opcion),                  # el furgón blindado robado: abrirlo y la baliza (furgon_blindado.py)
                  *p.sis.bajos_fondos.opciones_movil(Opcion, lambda: lista_lugares(p, solo_bases=True)),  # la clínica clandestina, condenas por otro e infiltrados (bajos_fondos.py, issue 143)
                  *_grupo_movil(p.sis.tratos_hampa.opciones_movil(Opcion), "calle"),      # el infiltrado en la comisaría, el abogado, el casino y los golpes (tratos_hampa.py)
-                 *p.sis.suenos_noche.opciones_movil(Opcion),            # tu diario de sueños (suenos_noche.py)
+                 *movil_apartados.mias(p.sis.suenos_noche.opciones_movil(Opcion)),            # tu diario de sueños (suenos_noche.py)
                  *p.sis.marli.opciones_movil(Opcion),                   # Marli, la curandera (marli.py)
-                 *vida_honrada.opciones_movil(p, Opcion),               # tu gente de la oficina, licitaciones, lo que oyes y tu puesto (vida_honrada.py)
+                 *movil_apartados.mias(vida_honrada.opciones_movil(p, Opcion)),               # tu gente de la oficina, licitaciones, lo que oyes y tu puesto (vida_honrada.py)
                  *p.sis.civica.opciones_movil(Opcion),                  # rescates, juicios y la verdad (vida_civica.py)
-                 *p.sis.estilos.opciones_movil(Opcion),                 # tu estilo en cada camino: qué te da y qué te cuesta (estilos.py)
+                 *movil_apartados.mias(p.sis.estilos.opciones_movil(Opcion)),                 # tu estilo en cada camino: qué te da y qué te cuesta (estilos.py)
                  *p.sis.robo_casas.opciones_movil(Opcion),              # robar en una casa (robo_casas.py, issue 143)              # lo que te piden los tuyos (banda_viva.py, issue 139)          # las sisas de los tuyos en tus negocios (banda_negocios.py, issue 140)
                  Opcion(tr("Misiones disponibles"), misiones, ayuda=tr("Primero las invitaciones y después las ciudades, empezando por la tuya. Pulsa Intro para abrir un grupo.")),
                  Opcion(tr("Diario: lo que ha pasado y repetir misiones"), diario,
@@ -587,6 +595,7 @@ def movil(p, aparato="movil", enchufe=None):
                          ayuda=tr("Cómo te ve la ciudad y cómo te ve la calle, y qué ganas o pierdes por ello. Aquí están también tus antecedentes, tu contrato, tus estudios, tus negocios, "
                                "los créditos, las facturas y los impuestos que vienen, los asuntos que esperan una decisión tuya y por dónde vas en el buen camino.")),
                   Opcion(tr("Habilidades y logros"), lambda: mx.progreso(p), ayuda=tr("Tu nivel en cada habilidad, que sube al practicarla, y los logros que llevas conseguidos.")),
+                  menus_grupo.entrada(p),                        # directo a tu banda, a tu grupo o a la banda en la que estás
                   Opcion(tr("Territorios: guerras de barrio"), lambda: mx.territorios(p),
                          ayuda=tr("Los barrios de las bandas: conquistarlos, defender los tuyos, reclutar gente y hacer tratos. Cada barrio tuyo te paga cada medianoche.")),
                   Opcion(lambda: tr("Lotería. ") + __import__("juego.loteria", fromlist=["x"]).estado_txt(p), lambda: __import__("juego.loteria", fromlist=["x"]).menu_movil(p),
@@ -609,7 +618,7 @@ def movil(p, aparato="movil", enchufe=None):
                   ] + ([Opcion(lambda: p.limpieza_txt(), lambda: menu_agua(p),
                                ayuda=tr("Cómo está el agua de cada zona, lo que has sacado de cada una y lo que llevas en la bolsa de basura."))] if p.cfg["limpieza_agua"] else []) + \
                   _grupo_movil(__import__("juego.ciudad_viva", fromlist=["x"]).opciones_movil(p, Opcion), "ciudad") +                   _grupo_movil(__import__("juego.tactica", fromlist=["x"]).opciones_movil(p, Opcion), "calle") + _grupo_movil(__import__("juego.menus_crimen", fromlist=["x"]).opciones_movil(p, Opcion), "calle") + _grupo_movil(__import__("juego.mecanico_mas", fromlist=["x"]).opciones_movil(p, Opcion), "calle") +_grupo_movil(__import__("juego.menus_mundo_cuenta", fromlist=["x"]).opciones_movil(p, Opcion), "ciudad") + _grupo_movil(__import__("juego.menus_poder", fromlist=["x"]).opciones_movil(p, Opcion), "gente") +                   _grupo_movil(__import__("juego.menus_vida_prot", fromlist=["x"]).opciones_movil(p, Opcion), "tu") + _grupo_movil(__import__("juego.menus_mente_vida", fromlist=["x"]).opciones_movil(p, Opcion), "tu") + _grupo_movil(__import__("juego.social_foro", fromlist=["x"]).opciones_movil(p, Opcion), "gente") + _grupo_movil(__import__("juego.menus_constructor", fromlist=["x"]).opciones_movil(p, Opcion), "tu") + _grupo_movil(__import__("juego.menus_trucos", fromlist=["x"]).opciones_movil(p, Opcion), "final") + [
-                  ] + _grupo_movil(p.sis.esquiva.opciones_movil(p, Opcion), "gente") + _grupo_movil(p.sis.negocios.opciones_movil(Opcion), "tu") + [      # la persona que no se deja conquistar (esquiva.py)
+                  ] + _grupo_movil(p.sis.esquiva.opciones_movil(p, Opcion), "gente") + movil_apartados.negocios(p, _grupo_movil(p.sis.negocios.opciones_movil(Opcion), "tu")) + [      # la persona que no se deja conquistar (esquiva.py)
                   Opcion(tr("Estadísticas"), estadisticas, ayuda=tr("Las cifras de tu partida: misiones, dinero, tiempo jugado, lugares visitados, distancias y más.")),
                   Opcion(tr("Clasificaciones"), lambda: menus_clasificaciones.en_partida(p),
                          ayuda=tr("Sin conexión, la clasificación de las partidas de este ordenador, con la de ahora; en un servidor, la del servidor, con tu sitio en ella. "

@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "Escape abre la pausa. Mayúsculas Escape vuelve al menú de la entrada. L enumera los puntos. Con I, Vehículos, puedes sacar un vehículo aquí si se permite conducir. F lo devuelve al inventario.": "Escape abre o menu de pausa. Shift+Escape volta ao menu da entrada. L lista os pontos de interesse. Onde for permitido dirigir, pressione I e escolha Veículos para retirar um veículo. F o devolve ao inventário.",
+    "Volver a la entrada de {lugar}": "Voltar à entrada de {lugar}",
+    "Vehículo guardado. Sigues a pie dentro del edificio.": "Veículo guardado. Você continua a pé dentro do prédio.",
+    "Vuelve a la entrada con Mayúsculas Escape para bajar del vehículo.": "Volte à entrada com Shift+Escape para sair do veículo.",
+    "Pista de prácticas. Puedes ver a los pilotos o elegir un vehículo con I.": "Pista de treino. Você pode assistir aos pilotos ou pressionar I para escolher um veículo.",
+    "Práctica libre. {punto}, {d} metros, rumbo {r}.": "Treino livre. {punto}, {d} metros, rumo {r}.",
+    "Vuelta {n} en {t} segundos. ": "Volta {n} em {t} segundos. ",
+    "{nombre} completa otra vuelta de exhibición.": "{nombre} completa mais uma volta de exibição.",
+    "Flechas para moverte. Q apunta, J conversa, Espacio ataca a pie y Control desde un vehículo. Los daños son reales.": "Use as setas para se mover. Q para mirar, J para conversar, Espaço para atacar a pé e Control para atacar de dentro de um veículo. Os danos são reais."
+  }
+}

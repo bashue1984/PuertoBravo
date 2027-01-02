@@ -108,7 +108,7 @@ def entornos_de(s, buena=False):
 
 
 def de_mar(s):
-    return "mar" in entornos_de(s)
+    return bool({"mar", "alta_mar"} & set(entornos_de(s)))
 
 
 def familia(s):
@@ -129,6 +129,9 @@ def entorno_en(mundo, x, y):
             if l.id in _lista(e.get("lugares")) or (l.get("naturaleza") and l.get("naturaleza") in _lista(e.get("naturaleza"))) \
                     or l.tipo in _lista(e.get("tipos_lugar")):
                 return e["id"]
+    for e in ENTORNOS:                                           # una localidad concreta, como alta mar
+        if getattr(mundo, "id", "") in _lista(e.get("localidades")):
+            return e["id"]
     b = mundo.barrio(x, y) if hasattr(mundo, "barrio") else {}
     nat = (b or {}).get("naturaleza")
     if nat:
@@ -438,7 +441,7 @@ class SucesosEntorno(Subsistema):
         p = self.p
         x, y = p.pos()
         tipos = AJ.l.get("tipos_" + llevar) or []
-        sitios = [l for l in p.mundo.lugares.values() if l.tipo in tipos]
+        sitios = [l for l in p.mundo.lugares.values() if l.tipo in tipos and not l.get("refugio") or llevar == "puerto" and l.get("mar_abierto") == "faro"]      # en alta mar, al barco faro
         if not sitios:
             return None, None
         if llevar.startswith("dueno"):

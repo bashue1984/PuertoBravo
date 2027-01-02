@@ -86,6 +86,8 @@ def excursion(s):
     for k, n in pedido.items():
         tienda[k] = I.disponibles(p, fichas[k]) - n
         bolsa[k] = bolsa.get(k, 0) + n
+    if not any(_cantidades(p, fichas).values()):
+        p.sis.infancia_compras.registrar_agotada(ID)
     p.son("caja", cat="interfaz", vol=.5)
     texto = tr("Juguetería. Recoges {n} artículos por {importe}.").format(
         n=sum(pedido.values()), importe=euros(total))

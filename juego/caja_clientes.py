@@ -16,7 +16,7 @@ class CajaClientes:
     def admitir(self, q, l):
         """Solo aplaza una admisión nueva, ya validada por necesidades_npc."""
         s, p = self._escena(), self.p
-        if (s is None or s.plano is None or s.l is not l or not self.sistema.vigente(s)
+        if (s is None or s.plano is None or s.plano.datos.get("fachada") or s.l is not l or not self.sistema.vigente(s)
                 or p.mundo is not s.mundo.origen or s._contexto is not None
                 or q in self.pendientes or getattr(q, "necesidades_lugar", None)
                 or not N.humano(q) or not N._libre(p, q) or NE.espiritual(p, q)):

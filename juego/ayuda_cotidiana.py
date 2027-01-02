@@ -2,7 +2,7 @@
 from . import bano, caidas_cotidianas as caidas, contactos_vivos, crisis_cotidianas as CC, discapacidad
 from . import estres_personas as EP, mente, necesidades_npc as N, nucleo_estado as NE, realismo
 from .i18n import tr
-from . import hechiceros_npc, karma_vidas
+from . import aprender_estrella, hechiceros_npc, karma_vidas
 
 
 def _ritmos(p):
@@ -65,7 +65,7 @@ def texto(necesidades):
 def motivos(p, q, c, umbral):
     """Consultar una lista no crea cuerpos, diagnósticos ni perfiles de estrés."""
     condiciones = []
-    if hechiceros_npc.maldad_voluntaria(p, q, c):
+    if aprender_estrella.decision(p, c) == "ninguna" or hechiceros_npc.maldad_voluntaria(p, q, c):
         return ()
     if c.get("muerto") or c.get("desaparecido") or c.get("pendiente") or (c.get("agonia") or {}).get("causa") == "vejez":
         return ()
@@ -99,18 +99,21 @@ def motivos(p, q, c, umbral):
     return tuple(condiciones)
 
 
-def atender(p, r, originales):
+def atender(p, r, originales, *, autor=None, acreditar=True):
     """Actuar solo sobre las necesidades ofrecidas que siguen vigentes."""
     q = r.persona
     c = r.cuerpo if q is None else getattr(q, "ciclo_vida", None) or {}
+    if aprender_estrella.decision(p, c) == "ninguna":
+        return False
     persona = q if q is not None else c
     claves = {k for k, _ in r.motivos}.intersection(k for k, _ in originales)
-    if claves.intersection(("espiritu", "grito", "fragmentos", "revision")):
-        CC.resolver(p, q, aliviar="estres" not in claves)
+    casos = claves.intersection(("espiritu", "grito", "fragmentos", "revision"))
+    if casos and not CC.resolver(p, q, aliviar="estres" not in claves):
+        claves.difference_update(casos)
     if "caida" in claves and not caidas.ayudar(p, q):
         claves.remove("caida")
-    if "salud" in claves:
-        p.sis.salud_social.atender_afecciones(persona)
+    if "salud" in claves and not p.sis.salud_social.atender_afecciones(persona):
+        claves.remove("salud")
     if "estres" in claves:
         d = EP.estado(p, persona)
         d["estres"] = max(0., d["estres"] - mente.AJE("terapia_alivio"))
@@ -124,8 +127,11 @@ def atender(p, r, originales):
                 N.interrumpir(p, q)
         if q is None or k in c:
             c[k] = 0.
-    if claves:
-        karma_vidas.registrar(p)
+    if claves and acreditar:
+        if NE.miembro(p, persona) or NE.miembro(p, autor):
+            karma_vidas.socorro(p, autor)
+        else:
+            karma_vidas.registrar(p, autor)
     return claves
 
 

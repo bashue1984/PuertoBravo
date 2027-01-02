@@ -1,5 +1,5 @@
 """Conflictos entre rondas. Solo reaccionan a hechos del caso y de la calle actual."""
-from . import justicia_npc as J, nucleo_estado as N, pacifismo
+from . import justicia_npc as J, nucleo_estado as N, pacifismo, posturas_calle, predicacion
 from . import trucos_conflictos as T, posesion_estado as PE, espiritu_estado as EE
 from .i18n import tr
 import random
@@ -13,6 +13,7 @@ def activo(p):
 
 
 def _terminar(p):
+    posturas_calle.detener(p)
     viejo = getattr(p, "_choques_cabildo", None)
     if viejo:
         q = viejo.get("atacante")
@@ -32,7 +33,8 @@ def opcion(p):
             cuerpo.comunidad.nucleo["guerra_religiosa"] = not activo(p)
             _terminar(p)
             p.app.decir(texto(), True)
-    return Opcion(texto, cambiar, ayuda=tr("Solo en esta partida. En un conflicto, las rondas pueden enfrentarse entre sí, con bandas, infractores y manifestantes. Algunos policías toman partido. Pueden atacarte o detenerte sin pruebas."))
+    return Opcion(texto, cambiar, ayuda=tr("Solo en esta partida. En un conflicto, las rondas pueden enfrentarse entre sí, con bandas, infractores y manifestantes. Algunos policías toman partido. Pueden atacarte o detenerte sin pruebas.") + " " +
+                  tr("En la calle, los extremistas pueden atacar incluso por guardar silencio. Los moderados defienden a sus compañeros caídos. Los más pacíficos solo se defienden, y los pacifistas nunca atacan. Una asamblea en paz suspende estos enfrentamientos."))
 
 
 def _alianza(q, d):
@@ -143,7 +145,11 @@ def _motivo(p, estado, q, e, guerra):
 
 def paso(p, d, agentes, dt):
     """Dos advertencias antes de un altercado verbal. Cada participante actúa una sola vez por turno."""
-    if (not activo(p) or dt <= 0 or not d or not d.get("activa") or d.get("tregua") or d.get("mapa") != p.mundo.id
+    if (d and d.get("predicacion") and not d.get("activa") and not d.get("tregua") and d["mapa"] == p.mundo.id
+            and activo(p) and not pacifismo.activo(p) and predicacion.permitida(p)):
+        return posturas_calle.paso(p, agentes, dt, _libre)
+    if (not activo(p) or dt <= 0 or not d or not d.get("activa") or not d.get("guerra")
+            or d.get("tregua") or d.get("mapa") != p.mundo.id
             or not N.local(p) or pacifismo.activo(p) or p.transicion or p.interior
             or EE.observador(p) or PE.activa(p) or p.cfg["politica_municipal"] != "efectos"):
         _terminar(p)

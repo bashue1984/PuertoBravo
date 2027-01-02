@@ -6,6 +6,7 @@ a la salud, a la reputación en la calle y a las relaciones.
 
 El ánimo y la reputación existen siempre, con o sin esta opción, y también dependen del resto del juego.
 """
+from . import nucleo_estado as NE
 from . import consumibles, pacifismo
 from . import calidad_laboratorio as CL
 from .i18n import tr
@@ -646,6 +647,9 @@ class Adultos:
             return
         p.ofrecido = True
         azar = random.random()
+        if azar < 0.2 and NE.miembro(self, p):
+            self.son("rechazo", xy=(p.x, p.y))
+            return self.decir(tr("No le interesa."), True)
         if azar < 0.08:
             self.son("paisano", xy=(p.x, p.y))
             self.app.vibrar(0.8, 0.8, 300)

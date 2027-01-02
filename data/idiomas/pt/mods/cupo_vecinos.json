@@ -1,0 +1,16 @@
+{
+  "textos": {
+    "Población pacífica": "População pacífica",
+    "Agentes pacíficos": "Policiais pacíficos",
+    "Peatones pacíficos": "Pedestres pacíficos",
+    "{grupo}: {usados} de {tope}": "{grupo}: {usados} de {tope}",
+    "El límite cuenta personas distintas en toda la partida, también las de la historia. Al alcanzarlo dejan de aparecer nuevos voluntarios en la calle. Nadie pierde su lugar y la historia continúa.": "O limite conta cada pessoa uma única vez em toda a partida, inclusive os personagens da história. Ao atingir o limite, novos voluntários deixam de aparecer nas ruas. Ninguém perde seu lugar e a história continua.",
+    "Elige cuántas personas diferentes pueden aparecer. Los agentes ordinarios siguen de servicio.": "Escolha quantas pessoas diferentes podem aparecer. Os policiais comuns continuam em serviço.",
+    "Reclutas del núcleo en {mapa}": "Recrutas do núcleo leal em {mapa}",
+    "Núcleo en todo el mundo": "Núcleo leal no mundo todo",
+    "Plazas extra de la infancia": "Vagas extras da infância",
+    "Elige el límite de reclutas por mapa. Cada persona cuenta en el mapa donde se unió, aunque se mude.": "Escolha o limite de recrutas por mapa. Cada pessoa continua contando no mapa em que entrou no núcleo, mesmo que se mude.",
+    "El núcleo está lleno aquí. Solo pueden incorporarse personajes de la historia y, antes de que cumplas dieciocho años, quienes quepan en las plazas extra de la infancia.": "O núcleo leal está cheio aqui. Os personagens da história ainda podem entrar. Antes de você completar 18 anos, outros recrutas podem ocupar as vagas extras da infância.",
+    "Los personajes de la historia pueden superar los límites sin gastar plazas extra. Los miembros actuales conservan su lugar. Las plazas extra se comparten entre todos los mapas y se conservan al crecer.": "Os personagens da história podem ultrapassar os limites sem ocupar vagas extras. Os membros atuais mantêm suas vagas. As vagas extras são compartilhadas entre todos os mapas. Quem ocupa uma delas continua com a vaga quando você chega à idade adulta."
+  }
+}

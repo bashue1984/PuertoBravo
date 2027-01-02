@@ -5,11 +5,12 @@ from . import acceso_propietarios, acceso_transporte, identidad_prision as IP
 import math
 import random
 
-from . import contenido, mascotas_escapan
+from . import contenido, mascotas_escapan, vuelo
 from . import combustible as C
 from . import mundo as M
 from .extras2 import HABILIDADES, LOGROS
 from .menus import Menu, Opcion
+from .rutas_localidades import permite
 from . import opciones_serie as serie      # si cada opción es nueva, está cambiada o de serie
 from . import ayuda_teclas, mando_funciones          # Teclas y mando: el mando por categorías y por funciones (1.8.5)
 from . import vuelo_pantalla
@@ -49,7 +50,9 @@ def helipuerto(p, l, *, pasajero=False):
         app.son("error")
         app.decir(tr("El piloto no despega con la policía buscándote."), True)
         return
-    destinos = [h for h in p.lugares.values() if h.tipo in ("helipuerto", "aeropuerto") and h.id != l.id and h.mapa != p.mundo.id and epocas.de_aqui(p, h)]
+    medio = vuelo.medio_aereo(vuelo.aeronave(j.veh.modelo)) if volando else "helicoptero"
+    destinos = [h for h in p.lugares.values() if h.tipo in ("helipuerto", "aeropuerto") and h.id != l.id and h.mapa != p.mundo.id and epocas.de_aqui(p, h)
+                and permite(p, p.mundo.id, h.mapa, medio)]
     if not volando:
         con_heli = {h.mapa for h in destinos if h.tipo == "helipuerto"}
         # de pasajero, el helicóptero va a los helipuertos y, donde no hay, a la pista del aeródromo del pueblo
@@ -285,7 +288,7 @@ def progreso(p):
     def habilidades():
         ops = []
         for h, (nombre, desc) in HABILIDADES.items():
-            ops.append(Opcion(tr('{nombre}: nivel {nivel} de 10').format(nombre=(nombre), nivel=(p.nivel(h))) + ", " + p.sis.habilidades.nombre_nivel(p.nivel(h)), ayuda=desc))
+            ops.append(Opcion(tr('{nombre}: nivel {nivel} de 10').format(nombre=(nombre), nivel=(p.nivel(h))) + ", " + p.sis.habilidades.nombre_nivel(p.nivel(h)) + ". " + p.sis.habilidades.falta_txt(h), ayuda=desc))
         ops += p.sis.habilidades.opciones_habilidades(Opcion, lambda: app.cerrar(app.pila[-1]))      # talentos y las que iban sueltas (habilidades_mas.py)
         ops.append(Opcion(tr('Salud máxima: {int} de 150. Se sube entrenando en un gimnasio').format(int=(int(j.salud_max))),
                           ayuda=tr("Es lo más que llega a tener tu salud: cuanta más, más golpes y disparos aguantas. Cada entrenamiento en el gimnasio la sube cinco puntos, uno al día.")))
@@ -802,9 +805,10 @@ def territorios(p):
                           lambda: __import__("juego.pactos", fromlist=["x"]).menu_pactos(p),
                           ayuda=tr("Tres tratos que propones tú: devolverles un barrio tuyo a cambio de dinero, comprarles uno sin pegar un tiro, o cobrarles un tributo diario por dejarles estar. "
                                 "Lo que contestan depende de tu fuerza y de cómo te lleves con ellos, y no es igual cada día.")))
-    ops.append(Opcion(lambda: modo_banda.resumen(p) if modo_banda.nucleo(p) else tr('Tu banda: {v}, {banda} de {cupo}').format(v=(j.banda_nombre or tr('sin nombre')), banda=(j.banda), cupo=(sistemas.cupo(j))) if j.territorios else tr("Tu banda: necesitas un territorio para tenerla"),
-                      lambda: sistemas.menu_banda(p, Menu, Opcion, EntradaTexto),
-                      ayuda=modo_banda.ayuda() if modo_banda.nucleo(p) else tr("Con un territorio puedes reclutar gente. Te siguen, suben a tu vehículo y pelean a tu lado. Cada territorio te deja mantener a uno más.")))
+    ops.append(Opcion(lambda: modo_banda.resumen(p) if modo_banda.nucleo(p) else tr('Tu banda: {v}, {banda} de {cupo}').format(v=(j.banda_nombre or tr('sin nombre')), banda=(j.banda), cupo=(sistemas.cupo(j))) if j.territorios else p.sis.grupo.entrada().texto,
+                      lambda: sistemas.menu_banda(p, Menu, Opcion, EntradaTexto) if modo_banda.nucleo(p) or j.territorios or p.en_servidor else p.sis.grupo.abrir(),
+                      ayuda=modo_banda.ayuda() if modo_banda.nucleo(p) else tr("Con un territorio puedes reclutar gente. Te siguen, suben a tu vehículo y pelean a tu lado. Cada territorio te deja mantener a uno más. "
+                               "Sin territorios puedes formar un grupo pequeño para dar golpes.")))
     if contenido.juega(p, "guerra_calle", "guerra"):           # en un servidor, si tiene las heridas encendidas y la arbitra él
         ops.append(Opcion(tr("Buscar pelea con una banda, sin conquistar nada"), lambda: buscar_pelea(p),
                           ayuda=tr("Para pelear por pelear: eliges una banda y vienen a por ti donde estés. No hay barrio en juego ni premio, y esa banda te cogerá más manía.")

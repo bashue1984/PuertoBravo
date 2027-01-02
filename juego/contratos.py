@@ -12,7 +12,7 @@ qué tablones cuelga (tablones: identificadores de lugar o tipos de lugar); sin 
 from .i18n import tr
 import random
 
-from . import gente as G
+from . import gente as G, venta_lugares
 from .menus import Menu, Opcion
 
 SITUACIONES = ("eliminar", "escolta_vehiculo", "huye", "local", "seguir", "intimidar", "recuperar", "proteger", "distraer")
@@ -92,12 +92,13 @@ class Contratos:
         hechos = self.j.stats.get("contratos", 0)
         n = min(5, 1 + hechos // 2)
         sit = c["situacion"]
-        lugares = [x for x in self.mundo.lugares.values() if x.tipo not in ("salida", "muelle", "embarcadero") and "xy" not in x.d and x is not l]
+        lugares = [x for x in self.mundo.lugares.values() if x.tipo not in ("salida", "muelle", "embarcadero") and "xy" not in x.d and x is not l
+                   and not venta_lugares.lo_tuyo(self, x)]      # a nadie se le busca en tu casa ni en tus negocios
         if sit == "local":
             de_tipo = [x for x in lugares if x.tipo in _lista(c, "locales", ["bar", "taberna", "comida"])]
             lugares = de_tipo or lugares
         fijo = self.mundo.lugares.get(str(c.get("lugar") or "").strip())
-        if fijo is not None:
+        if fijo is not None and (sit == "distraer" or not venta_lugares.lo_tuyo(self, fijo)):      # de un local tuyo sí se saca a alguien
             dest = fijo
         else:
             cerca = [x for x in lugares if 150 <= self._dist(x) <= 900] or lugares

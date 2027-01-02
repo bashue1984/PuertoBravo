@@ -1,6 +1,7 @@
 """Flota de viaje. El catálogo recupera las aeronaves por modelo sin ponerlas en el tráfico."""
 from . import equitacion, espiritu_estado, estado_infancia, nave_alienigena
 from .formato import euros
+from . import compras_flota as CF
 from .i18n import tr
 from .menus import Menu, Opcion
 from .modelos_viajeros import AERONAVES
@@ -39,11 +40,14 @@ def _entregar(p, ficha):
     if not p.puede_ser_mio(v) or not p.pagar(ficha["precio"]):
         p.quitar_vehiculo(v)
         return False, tr("No puedes recibir la nave aquí.")
+    p.vuelo_prep(v)
+    if mensaje := CF.guardar(p, v):
+        p.son("trato", cat="interfaz")
+        return True, mensaje
     if not p.hacer_mio(v, callar=True):
         p.dar_dinero(ficha["precio"])
         p.quitar_vehiculo(v)
         return False, tr("No puedes recibir la nave aquí.")
-    p.vuelo_prep(v)
     p.ultimo_veh = v
     p.son("trato", cat="interfaz")
     return True, tr("Recibes {nombre}. {sitio}. Pulsa F para subir y D con el motor en marcha para despegar.").format(

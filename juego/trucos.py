@@ -51,7 +51,7 @@ from . import vehicle_conversion, seleccion_robo, epocas, movilidad_personal, se
 from .partida_local import local as partida_local
 from . import espiritu_estado as espiritu, espiritu_guardas, posesion_estado
 from . import pacifismo, acompanantes_comunidad, magia
-from . import trucos_servicios as TSU
+from . import trucos_servicios as TSU, trucos_tiempo
 
 # El código que hay en el juego para cada truco: (clase, hasta dónde puede llegar). La clase la decide el código y no los
 # datos. «donde» va de menos a más: solo (sin conexión), amigos (también en una partida con amigos si quien la abre lo
@@ -164,7 +164,7 @@ TIPOS = {
     "pasar_horas": (M, "solo"), "cambiar_lluvia": (A, "solo"), "tipo_de_dia": (M, "solo"), "velocidad_mundo": (I, "solo"),
     "ajustar_velocidad": (M, "solo"), "provocar_suceso": (M, "solo"),
     # propiedades, negocios y bandas
-    "reparar_todos_los_mapas": (A, "solo"),
+    "reparar_todos_los_mapas": (A, "solo"), "mesa_nucleo": (A, "solo"),
     "todas_las_propiedades": (A, "solo"), "conquistar_barrio": (A, "solo"), "conquistar_todos": (A, "solo"), "llamar_banda": (A, "amigos"),
     "reputacion_bandas": (M, "solo"), "guerras_persistentes": (I, "solo"), "territorios_protegidos": (I, "solo"),
     "negocios_sin_prestigio": (I, "amigos"), "negocios_a_plazos": (I, "solo"), "personal_automatico": (I, "amigos"),
@@ -697,8 +697,7 @@ class Trucos:
         if self.truco("concentracion_infinita"):
             self.j.foco = 100.0
         if self.truco("velocidad_mundo"):
-            from .trucos_tiempo import porcentaje
-            return dt * porcentaje(self) / 100.0
+            return dt * trucos_tiempo.porcentaje(self) / 100.0
         # la velocidad del juego como ayuda (1.8.3, accesibilidad.py): el mismo cálculo, pero solo hacia abajo y sin marcar la partida
         from .accesibilidad import factor_mundo
         return dt * factor_mundo(self)
@@ -1009,8 +1008,11 @@ def _destino_gps(p, g):
     if g.get("mapa", p.mundo.id) != p.mundo.id:
         raise _NoSePuede(tr("Ese destino no está disponible."))
     marca = g.get("final_marca")
-    if marca and marca.get("base_rival") and not p.sis.sedes.marca_vigente(marca):
-        raise _NoSePuede(tr("Ese destino no está disponible."))
+    if marca and marca.get("base_rival"):
+        if not p.sis.sedes.marca_vigente(marca):
+            raise _NoSePuede(tr("Ese destino no está disponible."))
+        if marca.get("mapa") == p.mundo.id:
+            p.sis.sedes.colocar(forzar=True)
     final = g.get("final")
     lugar = p.lug(final) if final else p._lugar_del_gps()
     if final and lugar is None:
@@ -1639,6 +1641,12 @@ def _a_reparar_todos_los_mapas(p, t):
     return tr("Reparaciones realizadas en todos los mapas y épocas. Total: {n}.").format(n=total)
 
 
+def _a_mesa_nucleo(p, t):
+    # Los titulares dependen del comercio, que se inicia después de los trucos.
+    from . import mesa_nucleo
+    return mesa_nucleo.compartir(p)
+
+
 def _a_todas_las_propiedades(p, t):
     nuevas = titulos_comerciales.completar(p, todas=True)
     if not nuevas:
@@ -1713,7 +1721,7 @@ ACCIONES = {
     "mejoras_al_maximo": _a_mejoras_al_maximo, "mejoras_al_maximo_todos": _a_mejoras_al_maximo_todos,
     "hacer_mio": _a_hacer_mio, "explotar_fijado": _a_explotar_fijado, "limpiar_trafico": _a_limpiar_trafico,
     "vender_vehiculo": _a_vender_vehiculo, "ir_al_gps": _a_ir_al_gps, "cambiar_lluvia": _a_cambiar_lluvia,
-    "reparar_todos_los_mapas": _a_reparar_todos_los_mapas,
+    "reparar_todos_los_mapas": _a_reparar_todos_los_mapas, "mesa_nucleo": _a_mesa_nucleo,
     "todas_las_propiedades": _a_todas_las_propiedades, "conquistar_barrio": _a_conquistar_barrio, "conquistar_todos": _a_conquistar_todos,
     "llamar_banda": _a_llamar_banda,
 }

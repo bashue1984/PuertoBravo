@@ -57,6 +57,8 @@ class DescargaObra(Subsistema):
         if not obras or obras[0][0] > C.AJ("descarga_metros"):
             p.app.son("error")
             texto = tr("Llevas {m}. Para descargar con la X, para junto a tu obra.").format(m=C.carga_txt(p))
+            if not obras:
+                texto += " " + tr("Sin obra, devuélvelo en un almacén de materiales o déjalo desde el móvil, en Tu vehículo ahora.")
             if obras:
                 texto += " " + tr("La más cercana, {n}, está a {d}.").format(n=C.nombre_obra(obras[0][2]), d=metros(obras[0][0]))
             p.decir(texto, True)

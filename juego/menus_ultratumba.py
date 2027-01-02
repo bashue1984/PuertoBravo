@@ -1,6 +1,6 @@
 """Opciones del alma y encuentros de los dos mapas. No se modifica el lugar de partida."""
-from . import ciclo_vida as C, espiritu_estado as E, karma_vidas as K
-from . import mapas_ultratumba as Mapas, ultratumba as U
+from . import armonia_espiritus, ciclo_vida as C, espiritu_estado as E, karma_vidas as K
+from . import mapas_ultratumba as Mapas, menus_armonia, ultratumba as U
 from . import combate_espiritus as B, pacifismo, visiones_ultratumba
 from . import fuego_creacion, relatos_jardin, relatos_oriente, relatos_patio
 from .i18n import tr
@@ -81,14 +81,22 @@ def acciones(s):
         else:
             p.decir(tr("Ayuda a un espíritu a reparar el daño antes de cruzar al Cielo."), True)
 
-    titulo = tr("Opciones del más allá")
-    menu = Menu(p.app, titulo, [
+    boletin = tr("Noticias de rescates entre espíritus")
+
+    def noticias():
+        if valida() and (lista := U.consultar(p).get("noticias_rescate")):
+            p.app.abrir(Menu(p.app, boletin, [Opcion(t) for t in reversed(lista[-10:])], espiritu=True))
+
+    ops = [
         Opcion(_estado(p)), Opcion(K.descripcion(p)), Opcion(B.resumen(p)),
         Opcion(tr("Viajar al Cielo") if otro == "cielo" else tr("Viajar al Infierno"), cruzar),
         Opcion(tr("Regresar al mundo mortal"), regresar,
                ayuda=tr("Conservas tu forma y vuelves al mismo lugar sin reencarnarte.")),
         Opcion(tr("Reencarnar desde aquí"), lambda: valida() and _confirmar(s)),
-        Opcion(_aviso())], espiritu=True)
+        Opcion(_aviso())]
+    if U.consultar(p).get("noticias_rescate"):
+        ops.append(Opcion(boletin, noticias, ayuda=tr("Escucha hasta diez noticias, empezando por la más reciente. Pulsa Intro para repetir una.")))
+    menu = Menu(p.app, tr("Opciones del más allá"), ops, espiritu=True)
     p.app.abrir(menu)
 
 
@@ -164,6 +172,36 @@ def visitar(s, zona):
                 return respuesta(B.atacar(p, clave))
             respuesta(U.ofrecer_vida(p, clave) if opcion == "vida" else U.auxilio(p, clave, opcion))
 
+    def reproche(clave, a, guia):
+        if not valida():
+            return
+        if (e["almas"].get(clave) is not a or a["zona"] != zona
+                or U.guia_en_infierno(p, clave) is not guia):
+            menu.refrescar(False)
+            return
+        p.decir(tr("El eco lleva la voz de {persona} hasta {guia}. «Te creí. ¡Míranos, los dos en el Infierno! ¿Por qué difundiste esas mentiras?»").format(
+            persona=a["nombre"], guia=guia["nombre"]), True)
+
+    def oferta(clave, guia, objetivo):
+        destino = e["almas"][objetivo]
+
+        def presenciar():
+            if not valida():
+                return
+            if (e["almas"].get(clave) is not guia or e["almas"].get(objetivo) is not destino
+                    or guia["zona"] != zona or guia["reino"] != reino or destino["reino"] != reino
+                    or U.siguiente_rescate(p, clave) != objetivo):
+                menu.refrescar(False)
+                return
+            texto = U.rescatar_en_cadena(p, clave, objetivo)
+            menu.refrescar(False)
+            if texto:
+                p.decir(texto, True)
+
+        return Opcion(tr("Presenciar cómo {guia} ofrece ayuda a {objetivo}").format(
+            guia=guia["nombre"], objetivo=destino["nombre"]), presenciar,
+            ayuda=tr("El otro espíritu decide si acepta. El mérito del rescate corresponde a quien ayuda."))
+
     def descansar():
         if valida() and zona not in e.get("visitadas", []):
             e.setdefault("visitadas", []).append(zona)
@@ -174,6 +212,7 @@ def visitar(s, zona):
         ops = [Opcion(_relato(reino, zona))]
         if reino == "cielo" and zona not in e.get("visitadas", []):
             ops.append(Opcion(tr("Compartir un momento de paz"), descansar))
+        rescates = U.oportunidades(p) if reino == "infierno" else {}
         for clave, a in e["almas"].items():
             if a["reino"] != reino or a["zona"] != zona:
                 continue
@@ -191,6 +230,11 @@ def visitar(s, zona):
                 ops.append(fila(tr("Acompañar a {n} al Cielo"), "guiar"))
             else:
                 ops.append(fila(tr("Escuchar a {n} y aliviar su castigo"), "escuchar"))
+            if reino == "infierno" and (guia := U.guia_en_infierno(p, clave)):
+                ops.append(Opcion(tr("Oír el reproche de {persona} a {guia}").format(
+                    persona=a["nombre"], guia=guia["nombre"]), lambda k=clave, f=a, g=guia: reproche(k, f, g)))
+            if objetivo := rescates.get(clave):
+                ops.append(oferta(clave, a, objetivo))
             if reino == "infierno" and not pacifismo.activo(p):
                 ops.append(fila(tr("Combatir con {n}"), "combatir"))
         if len(ops) == 1 and reino == "infierno":
@@ -214,8 +258,10 @@ def opciones(p, valida):
         Mapas.abrir(p, reino, lambda: U.puede(p), visitar, acciones, teletransporte=lambda: U.con_trucos(p))
 
     ops = [Opcion(lambda: K.descripcion(p), ayuda=tr("Importan los actos de muchos años. Hacer daño, incluso en respuesta, pesa en el karma. La ayuda y la misericordia también cuentan."))]
-    if caso := U.consultar(p).get("influencia"):
+    e = U.consultar(p)
+    if (caso := e.get("influencia")) and e.get("influencia_origen") not in dict(armonia_espiritus.atacantes(p)):
         ops.append(Opcion(U.aviso(caso) + " " + tr("Rezar las oraciones de la Estrella"), lambda: valida() and U.resistir(p)))
+    ops.extend(menus_armonia.opciones(p, valida))
     if U.puede(p):
         if U.entrada(p, "cielo"):
             ops.append(Opcion(tr("Viajar al Cielo"), lambda: entrar("cielo"), ayuda=_aviso()))

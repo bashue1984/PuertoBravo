@@ -424,7 +424,7 @@ def opciones(si_no, lista_p, D):
             lista_p("criptas_equipo", tr("Las criptas: el equipo de bajada"),
                     {"normal": tr("normal"), "suave": tr("suave"), "no": tr("no")},
                     tr("En las criptas la linterna alumbra unas cuantas salas y luego se apaga: si llevas pilas, las cambias a tientas; si no, sigues sin luz, encuentras menos "
-                       "y las trampas hacen más daño, pero nunca te quedas atrapado. El aire viciado avisa con un sonido antes de dañar: una mascarilla te protege una vez. "
+                       "y las trampas hacen más daño, pero siempre puedes salir. El aire viciado avisa con un sonido antes de dañar: una mascarilla te protege una vez. "
                        "Una cuerda de seguridad te saca de un derrumbe con lo que llevas y se gasta. Con normal, todo eso; con suave, la linterna dura más, hay menos aire "
                        "viciado y hace la mitad de daño; con no, la linterna no se apaga, no hay aire viciado y no se gastan pilas, mascarillas ni cuerdas. Se compran en la ferretería."),
                     depende=con),

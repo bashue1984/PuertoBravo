@@ -10,7 +10,7 @@ import random
 
 import pygame
 
-from . import gente as G
+from . import gente as G, avisos_mision
 from . import mundo as M
 from . import destinos as D
 from .entidades import Objeto, Persona
@@ -264,7 +264,7 @@ class Misiones:
         self.decir(tr('Para este tutorial te llevo a {nombre}, en {describir}.').format(nombre=(l.nombre), describir=(self.mundo.describir(self.j.x, self.j.y))))
 
     def _lugar_paso(self, p):
-        l = self.lugares.get(p.get("lugar", ""))
+        l = self.sis.localidades.lugar(p.get("lugar", ""))
         m = (self.mision or {}).get("def") or {}
         dentro = self.recinto_tutorial(m)
         if dentro is not None and l is not None and l.id == m.get("lugar"):
@@ -298,7 +298,7 @@ class Misiones:
         def fin():
             if m["id"] in self.completadas:
                 return
-            self.completadas.append(m["id"])
+            self.sis.localidades.completar(m["id"])
             paga = int((m.get("recompensa") or {}).get("dinero", 0))
             if paga:
                 self.dar_dinero(paga, tr("Por leerla entera"))
@@ -472,7 +472,7 @@ class Misiones:
         ms["reanudando"] = False
         if tipo == "dialogo":
             dichas, grabadas = reparto.dialogo(self, ms["def"], ms["paso"], p)
-            ms["pantalla"] = Dialogo(self.app, dichas, self._seguir_si(ms), voces=grabadas, escena=True)
+            ms["pantalla"] = avisos_mision.DialogoMision(self.app, dichas, self._seguir_si(ms), voces=grabadas, escena=True)
             self.app.abrir(ms["pantalla"])
             return
         if tipo == "decision":
@@ -1692,6 +1692,7 @@ class Misiones:
         ms = self.mision
         if not ms:
             return
+        avisos_mision.terminar(self, ms)
         if (ms.get("abriendo") or {}).get("canal") is not None:
             ms["abriendo"]["canal"].parar()
         if getattr(self, "golpe", None):                         # el golpe preparado se deshace con la misión
@@ -1732,6 +1733,7 @@ class Misiones:
         ms = self.mision
         m = ms["def"]
         antes = {x["id"] for x in self.misiones_disponibles()}
+        avisos_mision.terminar(self, ms)
         self.mision = None
         self.salir_arena(m)
         if self.gps and not self.trabajo:      # si sigues trabajando (el tutorial de los trabajos), el destino es el del trabajo
@@ -1782,7 +1784,7 @@ class Misiones:
                 if m["contador"] in ("contratos", "atracos", "conquistas", "encargos"):
                     self.hon_negro(int((m.get("recompensa") or {}).get("dinero", 0)))      # dinero que no podrías justificar
         else:
-            self.completadas.append(m["id"])
+            self.sis.localidades.completar(m["id"])
             self.j.stats["misiones"] += 1
         r = m.get("recompensa", {})
         self.app.son("mision_ok")
@@ -1925,7 +1927,7 @@ class Misiones:
         def saltar_ya():
             self.app.cerrar(menu)
             antes = {x["id"] for x in self.misiones_disponibles()}
-            self.completadas.append(m["id"])
+            self.sis.localidades.completar(m["id"])
             self.saltadas.append(m["id"])
             self.fallos.pop(m["id"], None)
             self.app.son("notificacion")

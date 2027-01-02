@@ -8,7 +8,7 @@ es no hacer nada, y Escape en ese menú también. Las teclas son las de las dem�
 su botón: Escape sale de la ceremonia antes de que acabe, Intro pasa al momento siguiente, N repite lo último, Tabulador
 dice en qué momento estás y F1 las teclas (ayuda.TECLAS_CEREMONIA). El contenido sale de iglesias.py, de los datos.
 """
-from . import pacifismo
+from . import afinidad_nucleo, pacifismo
 from .i18n import tr
 from . import alivio_actividades as AA
 import random
@@ -85,7 +85,7 @@ class Ceremonia:
             self.bucles.append(c)
         return c
 
-    def elegir(self, texto, ops):
+    def elegir(self, texto, ops, *, tipo_menu=Menu):
         """Un momento para participar: `ops` son (texto, ayuda, función); la última es no hacer nada, y es lo que pasa con
         Escape. El texto del momento va en el título del menú, para que no lo tape."""
         texto = I.hueco(texto)
@@ -108,7 +108,7 @@ class Ceremonia:
                 hecho[0] = True
                 self.esperando = False
                 ops[-1][2]()
-        menu = Menu(self.app, texto, [Opcion(I.hueco(t), tomar(fn), ayuda=I.hueco(a) if a else None) for t, a, fn in ops], al_cerrar=al_cerrar)
+        menu = tipo_menu(self.app, texto, [Opcion(I.hueco(t), tomar(fn), ayuda=I.hueco(a) if a else None) for t, a, fn in ops], al_cerrar=al_cerrar)
         self.app.abrir(menu)
 
     def pedir_texto(self, ent, al_nada):
@@ -504,8 +504,7 @@ def religiosa(p, r):
 
 
 def _motivo(p, pers, pronto=True):
-    """Por qué no os podéis casar por la iglesia ahora, o vacío. Ya casados por lo civil, solo pesan la policía y estar
-    separados; si no, lo de siempre (hon_boda_motivo)."""
+    """Incluso después de la boda civil, ambos tienen que querer los votos religiosos."""
     r = p.relacion(pers["id"])
     if r.get("boda_iglesia"):
         return tr("Ya os casasteis por la iglesia.")
@@ -516,6 +515,8 @@ def _motivo(p, pers, pronto=True):
             return tr("Estáis separados: primero tendríais que reconciliaros.")
         if p.j.pareja != pers["id"]:
             return tr("Antes tenéis que volver a estar juntos.")
+        if not afinidad_nucleo.compatible(p, pid=pers["id"], perfil=pers, boda=True):
+            return tr("Esa persona no está disponible.")
         # La pantalla del museo importa Ceremonia mientras sistemas.Local aún se está definiendo.
         from . import amistades
         if p.j.estrellas and not amistades.miembro_nucleo(p, pers["id"]):
@@ -532,6 +533,7 @@ def boda(p, ig, l, pers):
     cura = _nombre_cura(ig)
     nombre = pers["nombre"]
     precio = int(ig["boda_precio"])
+    j = p.j
     r = p.relacion(pers["id"])
     ya_casados = religiosa(p, r)
     motivo = _motivo(p, pers)
@@ -543,6 +545,9 @@ def boda(p, ig, l, pers):
         return None
 
     def fin():
+        if (p.j is not j or j.relaciones.get(pers["id"]) is not r
+                or religiosa(p, r) != ya_casados or _motivo(p, pers)):
+            return salir()
         p.igl().pop("boda", None)
         p.j.stats["bodas_iglesia"] = p.j.stats.get("bodas_iglesia", 0) + 1
         r["boda_iglesia"] = p.dia
@@ -557,7 +562,7 @@ def boda(p, ig, l, pers):
         p.hon_boda_celebrar(pers, frase=AJ.frase("frases_boda_hecha", iglesia=l.nombre, pareja=nombre), horas=AJ("boda_horas"), prestigio=AJ("boda_prestigio"))
 
     def salir():
-        p.j.dinero += precio                                     # la boda queda a medias: no se cobra
+        j.dinero += precio                                       # la boda queda a medias: no se cobra
         c.final = tr("La boda queda a medias. Podéis empezarla otra vez mientras dure la hora.")
     c = Ceremonia(p, tr("Vuestra boda por la iglesia en {iglesia}").format(iglesia=l.nombre) if ya_casados else tr("Vuestra boda en {iglesia}").format(iglesia=l.nombre),
                   al_acabar=fin, al_salir=salir)
@@ -833,7 +838,7 @@ def _ops_boda(p, ig, l, refrescar):
     if r.get("compromiso") != "prometidos" and not ya_casados:
         return []
     pers = p.persona_social(j.pareja)
-    if not pers:
+    if not pers or not afinidad_nucleo.compatible(p, pid=pers["id"], perfil=pers, boda=True):
         return []
     if p.igl_motivo():
         return [Opcion(tr("La boda por la iglesia: ") + p.igl_motivo(), ayuda=tr("En un servidor en línea no hay bodas."))]
@@ -866,6 +871,14 @@ def fijar_boda(p, ig, l, pers, refrescar):
     hora = int(AJ("boda_hora") * 60)
 
     def fijar(dia):
+        if not app.pila or app.pila[-1] is not mf or p.j.relaciones.get(pers["id"]) is not r:
+            return
+        motivo = _motivo(p, pers, pronto=False)
+        if motivo:
+            app.cerrar(mf)
+            app.decir(motivo, True)
+            refrescar()
+            return
         p.igl()["boda"] = {"iglesia": ig["id"], "dia": dia, "hora": hora, "pareja": pers["id"]}
         app.cerrar(mf)
         p.son("pareja", cat="interfaz", vol=0.5)
@@ -880,7 +893,7 @@ def fijar_boda(p, ig, l, pers, refrescar):
 
 def opcion_boda_pareja(p, pers):
     """En la ficha de tu pareja (menus_adultos), si estáis prometidos: la boda por la iglesia, si está fijada, o cómo fijarla."""
-    if not I.activo(p) or not I.IGLESIAS:
+    if not I.activo(p) or not I.IGLESIAS or not afinidad_nucleo.compatible(p, pid=pers["id"], perfil=pers, boda=True):
         return []
     b = p.igl_boda()
     if b and b.get("pareja") == pers["id"]:

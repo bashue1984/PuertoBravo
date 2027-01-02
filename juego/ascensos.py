@@ -23,6 +23,7 @@ from . import modo_banda, nucleo_lealtad as NL
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .gente import BANDAS
+from . import grupo_datos
 from .menus import Menu, Opcion
 
 AJ = Ajustes("ascensos_banda", {
@@ -66,7 +67,7 @@ class Ascensos(Subsistema):
         eventos.escuchar("dia_nuevo", self._al_dia)
 
     def _activo(self):
-        return hasattr(self.p, "banda_fichas") and hasattr(self.p, "bp_ascenso") and self.p.bp_activa()
+        return hasattr(self.p, "banda_fichas") and hasattr(self.p, "bp_ascenso") and self.p.bp_activa() and not grupo_datos.es_grupo(self.p.j)
 
     # ------------------------------------------------------------------ quién espera
     def sin_hueco(self, f):

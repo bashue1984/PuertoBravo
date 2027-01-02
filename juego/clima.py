@@ -398,7 +398,7 @@ class Clima:
 
     def _cl_ola(self):
         v = self.j.veh
-        if v is None or not v.modelo.get("barco") or self.mundo.tipo != "mar":
+        if v is None or not v.modelo.get("barco") or self.mundo.tipo != "mar" or self.sis.mar_abierto.fuera():      # alta mar tiene sus olas (mar_abierto.py)
             return
         self.son("temporal_ola", cat="efectos", vol=0.9)
         if not getattr(v, "vehiculo_inventario", None):

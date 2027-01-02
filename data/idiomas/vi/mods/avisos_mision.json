@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Mayúsculas N permite avisar al núcleo durante un diálogo de misión sin saltar la frase.": "Nhấn Shift N trong lúc đối thoại khi làm nhiệm vụ để báo trước cho nhóm nòng cốt mà không bỏ qua câu thoại hiện tại.",
+    "Perdón por lo que voy a hacer. Si parece que os traiciono o que acabo con alguien del núcleo, será una actuación para cumplir la misión.": "Xin lỗi mọi người vì những gì tôi sắp làm. Nếu có vẻ như tôi phản bội mọi người hoặc giết ai đó trong nhóm nòng cốt, thì đó chỉ là màn kịch để hoàn thành nhiệm vụ.",
+    "Cuando termine, os devolveré todo. Nadie del núcleo va a perder nada.": "Khi xong việc, tôi sẽ trả lại mọi thứ cho mọi người. Không ai trong nhóm nòng cốt sẽ mất gì cả.",
+    "Mensaje recibido. Sabemos que es un montaje. Cuenta con nosotros.": "Đã nhận được tin. Chúng tôi biết đây chỉ là màn kịch. Cứ tin ở chúng tôi.",
+    "Avisar a todo el núcleo": "Báo trước cho cả nhóm nòng cốt",
+    "Pide perdón por adelantado y promete devolver todas sus pertenencias.": "Xin lỗi trước và hứa trả lại toàn bộ đồ đạc của người đó.",
+    "Todos han recibido el aviso.": "Mọi người đều đã nhận được thông báo.",
+    "Avisar al núcleo antes de actuar. {titulo}": "Báo cho nhóm nòng cốt trước khi hành động. {titulo}"
+  }
+}

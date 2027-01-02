@@ -1,0 +1,24 @@
+{
+  "textos": {
+    "Policía, prisión y depósito": "警察局、监狱和扣车场",
+    "Viviendas": "住宅",
+    "Servicios de salud": "医疗服务",
+    "Restaurantes y bares": "餐厅和酒吧",
+    "Vehículos y talleres": "载具和维修厂",
+    "Industria y construcción": "工业和建筑业",
+    "Ocio": "休闲娱乐",
+    "Educación, cultura y comunidad": "教育、文化和社区",
+    "Servicios públicos y privados": "公共和私人服务",
+    "Distrito de justicia": "司法区",
+    "Abrir el menú del distrito": "打开城区菜单",
+    "Mayúsculas Intro abre el distrito de la puerta más cercana. Intro sobre un vehículo seleccionado lo guarda si falta ese modelo. Sobre un edificio lejano, anuncia quién es el dueño.": "按Shift+回车键打开最近的门所在的城区菜单。选中载具后按回车键，如果物品栏里还没有该型号，就会将其存入物品栏。选中远处的建筑后按回车键，可听到它的主人是谁。",
+    "Distritos": "城区",
+    "Distrito de {nombre}": "{nombre}区",
+    "Entrar en {nombre}": "进入{nombre}",
+    "Ir a pie a {nombre} y entrar": "步行前往{nombre}并进入",
+    "Marcar {nombre} en el GPS": "在GPS上标记{nombre}",
+    "Desde la calle, Mayúsculas Intro abre las puertas del distrito. Las entradas de la misma fila se pueden visitar a pie. Para las demás, marca el GPS.": "在街上按Shift+回车键可查看本区的入口列表。同一排的入口可以步行前往，其他入口请在GPS上标记。",
+    "Elige un distrito y una entrada para marcarla en el GPS.": "选择城区，再选择要在GPS上标记的入口。",
+    "Policía y depósito": "警察局和扣车场"
+  }
+}

@@ -301,6 +301,8 @@ class Destinos:
             self.recuperar_gps()
         elif mayus:
             self.quitar_gps_jugador()
+        elif self.sis.rodeos.reanudar():
+            pass
         elif not self.gps and self.mision and self.gps_mision(hablar=False):
             self.app.son("notificacion")
             self.repetir_gps()
@@ -350,7 +352,7 @@ class Destinos:
         self._recordar_cancelado(g)
         if g.get("anterior") is not None:
             self.app.son("menu_atras")
-            self._volver_del_desvio(tr('Dejas el desvío a {nombre}.').format(nombre=(g['nombre'])))
+            self._volver_del_desvio(tr('Dejas el desvío a {nombre}.').format(nombre=(g['nombre'])), sigue=True)
             self.decir(tr("Con Control G lo recuperas."))
             return "desvio"
         self.gps = None

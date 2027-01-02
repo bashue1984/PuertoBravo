@@ -1,0 +1,9 @@
+{
+  "textos": {
+    "Base abandonada de {banda} en {barrio}": "Verlassener Stützpunkt von {banda} in {barrio}",
+    "Puedes convertir este solar en base militar del núcleo.": "Du kannst hier einen Militärstützpunkt der Kerngang errichten.",
+    "Construir una base militar del núcleo al máximo. Mantenimiento: {e} euros cada medianoche.": "Voll ausgebauten Militärstützpunkt der Kerngang errichten. Unterhalt um Mitternacht täglich {e} Euro.",
+    "Conservas las demás bases. Solo pagas el mantenimiento.": "Du behältst deine anderen Stützpunkte und zahlst nur den Unterhalt.",
+    "Las bases militares construidas en solares conservan su designación por separado.": "Militärstützpunkte auf zurückgewonnenen Grundstücken behalten ihre Bezeichnung unabhängig voneinander."
+  }
+}

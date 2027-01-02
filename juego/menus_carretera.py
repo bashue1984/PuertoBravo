@@ -1,4 +1,5 @@
 """Los menús de los sitios del issue 156: la central de cargas (encargos y tráileres) y el parque de rampas."""
+from . import compras_flota as CF
 from .i18n import tr
 from . import carretera as C, contenido, ficha_vehiculo, menus_contrabando, parque_rampas
 from .formato import euros
@@ -57,7 +58,8 @@ def central(p, l):
                 out.append(Opcion(car.oferta_txt(o), lambda o=o: aceptar(o), ayuda=car.oferta_ayuda(o)))
         mo = C.modelo_trailer(p.datos)
         if mo is not None:
-            out.append(Opcion(tr("Comprar un {nombre}: {e}").format(nombre=mo["nombre"], e=euros(C.AJT.entero("trailer_precio"))), comprar,
+            texto = tr("Comprar un {nombre}: {e}").format(nombre=mo["nombre"], e=euros(C.AJT.entero("trailer_precio")))
+            out.append(Opcion(CF.rotular(p, mo, texto), comprar,
                               ayuda=ficha_vehiculo.ayuda_compra(p, mo)))
             out += p.sis.aspecto_vehiculos.opcion_tienda([mo])
         out += menus_contrabando.opciones_central(p, l, lambda: m.refrescar(False))      # la mercancía de las bandas, escondida en el tráiler

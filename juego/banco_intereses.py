@@ -90,8 +90,8 @@ def opciones(lista_p, si_no):
     return [lista_p("intereses_banco", tr("Intereses del banco"),
                     {"realistas": tr("realistas, por tramos y con tope"), "generosos": tr("generosos, como antes"), "no": tr("sin intereses")},
                     tr("Lo que te da el banco cada medianoche por el dinero que tienes en él. Con realistas, que es lo de serie, el {t1} por ciento hasta {e1} euros, "
-                       "el {t2} por ciento de ahí hasta {e2} y nada más allá, con un tope de {tope} euros al día; con mucho prestigio, la mitad más. Con generosos, como antes "
-                       "de esta versión: el medio por ciento de todo, o el uno con mucho prestigio, sin tope, y el dinero se dobla solo en unos meses de juego. Con sin "
+                       "el {t2} por ciento de ahí hasta {e2} y nada más allá, con un tope de {tope} euros al día; con mucho prestigio, la mitad más. Con generosos, como antes: "
+                       "el medio por ciento de todo, o el uno con mucho prestigio, sin tope, y el dinero se dobla solo en unos meses de juego. Con sin "
                        "intereses, el banco solo guarda.").format(t1=("%g" % AJ("tasa_1")).replace(".", ","), e1=AJ.entero("tramo_1"),
                                                                   t2=("%g" % AJ("tasa_2")).replace(".", ","), e2=AJ.entero("tramo_2"), tope=AJ.entero("tope_dia"))),
             si_no("aviso_intereses", tr("Decir los intereses del banco"),

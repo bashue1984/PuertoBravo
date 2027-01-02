@@ -51,6 +51,21 @@ def _radar_interior(m):
         yield "u", "Start or stop walking"
 
 
+def _gesto_orbital(m, accion):
+    """El sector es independiente del vehículo, del perro y del GPS de la calle."""
+    if accion in ("mirar:w", "mirar:d", "mirar:s", "mirar:a", "pie:i", "pie:c"):
+        return accion.split(":")[1]
+    if accion == "comma":
+        return "shift+q" if m.patrulla else None
+    if accion == "o":
+        return "home" if m.patrulla else "o"
+    if accion == "backspace" and not m.p.truco("velocidad_mundo"):
+        return None
+    if accion in ("x", "f", "pie:r", "pie:y", "pie:shift+y"):
+        return None
+    return accion
+
+
 def _interior(m):
     """Ofrecer las acciones de la sala sin salir al mapa ni abrir un teclado."""
     yield "return", "Interact"
@@ -246,6 +261,8 @@ class Original:
     def _en_vehiculo(self, m):
         if m is self.app.partida:
             return bool(m.j.veh)
+        if isinstance(m, self.orbita):
+            return False
         if isinstance(m, (self.prision, self.interior)):
             return m.control.vehiculo() is not None
         return None
@@ -255,7 +272,8 @@ class Original:
                 and getattr(m, "pasajero", None) is None and not m.chofer_conduce())
 
     def _radar(self, m):
-        return m is self.app.partida or (isinstance(m, (self.prision, self.interior)) and _paseo_interior(m))
+        return (m is self.app.partida or isinstance(m, self.orbita)
+                or (isinstance(m, (self.prision, self.interior)) and _paseo_interior(m)))
 
     def _avanzar(self, m, toque=False):
         # El reloj conserva la fracción de fotograma entre llamadas. Un retraso
@@ -313,7 +331,7 @@ class Original:
                 p = a.partida
                 if m is p:
                     p.mirar((p.frente() + grados) % 360)
-                elif not m.terminada and m.control_valido():
+                elif isinstance(m, (self.prision, self.interior)) and not m.terminada and m.control_valido():
                     with m.contexto():
                         p.mirar((p.frente() + grados) % 360)
             return
@@ -406,27 +424,41 @@ class Original:
         orbita = isinstance(m, self.orbita)
         yield "return", "Interact"
         yield "l", "Choose a stop"
+        if orbita:
+            yield "shift+tab", "Previous radar target"
+            yield "tab", "Next radar target"
+            yield "shift+f6", "Previous radar category"
+            yield "f6", "Next radar category"
+            yield "b", "Set radar beacon"
         yield "u", "Start or stop walking"
         if m.p.truco("teletransporte_u"):
             yield "backquote", "Teleport to target"
         yield "c", "Where am I?"
         viajeros = m.p.cfg["viajeros_epocas"] and (m.tripulacion.personal if orbita else m.viajeros)
         if viajeros:
-            yield "j", "Locate travellers"
+            yield "n" if orbita else "j", "Locate travellers"
         if m.p.cfg["prisiones_epocas"] and (frente or orbita or m.prision) and not getattr(m, "sin_prision", False):
             yield "p", "Visit prison"
         if orbita:
             from juego import cenit, laboratorio_orbital, poderes_orbita
+            yield "m", "Orbital actions"
+            yield "v", "Status"
             yield "i", "Orbital powers"
             if isinstance(m, cenit.Distrito):
                 if viajeros:
-                    yield "h", "Talk to a nearby resident"
+                    yield "j", "Talk to a nearby resident"
                 yield "o", "Jobs in Zenith"
-            elif laboratorio_orbital.activo(m):
-                yield "x", "Orbital laboratory"
+            else:
+                yield "o", "Current objective"
+                if laboratorio_orbital.activo(m):
+                    yield "x", "Orbital laboratory"
+            if m.p.truco("velocidad_mundo"):
+                yield "backspace", "World speed"
             yield "period", "Wait one turn"
             if m.patrulla:
                 yield "q", "Select target"
+                yield "shift+q", "Previous enemy"
+                yield "home", "Read selected enemy"
                 yield "space", "Attack"
                 yield "t", "Negotiate a truce"
             if poderes_orbita.paso(m.p, m.d):
@@ -530,6 +562,11 @@ class Original:
             if clave in ("tecla:y", "tecla:shift+y", "tecla:turno", "tecla:radio",
                          "tecla:velocidad", "tecla:ventanillas") and not self._conduciendo(antes):
                 return {}
+            if isinstance(antes, self.orbita) and clave.startswith("tecla:"):
+                accion = _gesto_orbital(antes, clave.removeprefix("tecla:"))
+                if accion is None:
+                    return {}
+                clave = "tecla:" + accion
             if clave.startswith("tecla:pie:"):
                 # Un gesto encolado a pie nunca cambia el piloto al subir a un vehículo.
                 tecla = clave.removeprefix("tecla:pie:")
@@ -662,6 +699,8 @@ class Original:
         if en_vehiculo is not None:
             datos["enVehiculo"] = en_vehiculo
             datos["radar"] = self._radar(m)
+            if isinstance(m, self.orbita):
+                datos["orbital"] = True
             datos["accesoVehiculo"] = m is self.app.partida
             datos["conduciendo"] = conduciendo
         datos.update(entorno)

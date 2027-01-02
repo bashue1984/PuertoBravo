@@ -159,6 +159,10 @@
       "frases_cumple": [
         "¡Hoy es el cumpleaños de {n}: cumple {anios}! Celébralo con {el} antes de que acabe el día."
       ],
+      "frases_mudanza_hijos": [
+        "Cajas, juguetes y unas cuantas vueltas después, ya estáis instalados en {casa}. {n} elige cuarto antes que nadie.",
+        "{n} recorre {casa} de punta a punta: «¿Y este es mi cuarto?» Desde hoy vivís aquí."
+      ],
       "frases_cumple_olvido": [
         "Se te pasó el cumpleaños de {n}. No dice nada, pero lo nota."
       ],
@@ -552,6 +556,186 @@
       "finales": [
         "{n} sopla las velas con todas sus fuerzas y abre tu regalo: {opcion}. Aplausos."
       ]
+    },
+    {
+      "id": "cocinar",
+      "nombre": "Cocinar con {n}",
+      "etapas": [
+        "nino",
+        "adolescente"
+      ],
+      "minutos": 60,
+      "cuidado": 12,
+      "carino": 6,
+      "coste": 8,
+      "sonido": "cocina_cortar",
+      "ayuda": "Una receta entre los dos. Acaba en la mesa y, un poco, en el suelo.",
+      "opciones": [
+        "unas croquetas",
+        "una tortilla",
+        "unas galletas",
+        "una pizza"
+      ],
+      "frases": [
+        "Le pones un delantal a {n}, que le queda enorme, y os ponéis con {opcion}."
+      ],
+      "finales": [
+        "Habéis hecho {opcion}. No tienen el mejor aspecto del mundo, pero no queda nada en el plato.",
+        "Hay harina hasta en la lámpara. {n} dice que es lo mejor que ha comido nunca."
+      ],
+      "extra": true
+    },
+    {
+      "id": "manualidades",
+      "nombre": "Hacer manualidades con {n}",
+      "etapas": [
+        "nino"
+      ],
+      "minutos": 50,
+      "cuidado": 8,
+      "carino": 6,
+      "coste": 5,
+      "sonido": "manualidades",
+      "ayuda": "Cartulina, tijeras y pegamento.",
+      "opciones": [
+        "un barco de cartón",
+        "una máscara",
+        "un móvil de conchas",
+        "un dibujo enorme"
+      ],
+      "frases": [
+        "Despejáis la mesa. {n} ya tiene pegamento en el pelo."
+      ],
+      "finales": [
+        "{n} te regala {opcion}. Va derecho a la nevera, al mejor sitio."
+      ],
+      "extra": true
+    },
+    {
+      "id": "cabana",
+      "nombre": "Montar una cabaña con cojines",
+      "etapas": [
+        "nino"
+      ],
+      "minutos": 45,
+      "cuidado": 6,
+      "carino": 8,
+      "sonido": "cabana_salon",
+      "ayuda": "En mitad del salón, con sábanas y todos los cojines.",
+      "frases": [
+        "Quitáis los cojines del sofá y colgáis una sábana de dos sillas. {n} dirige la obra."
+      ],
+      "finales": [
+        "Os quedáis dentro, a oscuras, hablando bajito. {n} te cuenta un secreto y te hace jurar que no lo dirás."
+      ],
+      "extra": true
+    },
+    {
+      "id": "pelicula",
+      "nombre": "Ver una película con {n}",
+      "etapas": [
+        "nino",
+        "adolescente"
+      ],
+      "minutos": 120,
+      "cuidado": 6,
+      "carino": 5,
+      "coste": 5,
+      "sonido": "",
+      "ayuda": "En el sofá, con palomitas.",
+      "opciones": [
+        "una de aventuras",
+        "una de risa",
+        "una de miedo",
+        "la de siempre"
+      ],
+      "frases": [
+        "Os tapáis con la misma manta y ponéis {opcion}."
+      ],
+      "finales": [
+        "{n} se queda sin dormirse hasta el final. Casi.",
+        "Habéis visto {opcion}. {n} se sabe ya la mitad de las frases."
+      ],
+      "extra": true
+    },
+    {
+      "id": "bici",
+      "nombre": "Enseñarle a ir en bicicleta a {n}",
+      "etapas": [
+        "nino"
+      ],
+      "minutos": 50,
+      "cuidado": 6,
+      "carino": 8,
+      "sonido": "claxon_bici",
+      "ayuda": "En la calle de al lado, sin coches. Alguna caída habrá.",
+      "frases": [
+        "Corres detrás agarrando el sillín. {n} te grita que no le sueltes."
+      ],
+      "finales": [
+        "Hace rato que le has soltado y {n} no lo sabe. Cuando se da cuenta, grita. De alegría.",
+        "Una rodilla pelada y diez metros sin ayuda. {n} solo habla de los diez metros."
+      ],
+      "extra": true
+    },
+    {
+      "id": "masaje_bebe",
+      "nombre": "Bañar a {n}, con juegos",
+      "etapas": [
+        "bebe"
+      ],
+      "minutos": 30,
+      "cuidado": 14,
+      "carino": 5,
+      "sonido": "bebe_balbuceo",
+      "ayuda": "Agua templada, un pato de goma y el suelo empapado.",
+      "frases": [
+        "Metes a {n} en la bañera. Descubre que el agua salpica."
+      ],
+      "finales": [
+        "{n} está limpi{o} y huele a jabón. Tú estás para cambiarte de arriba abajo."
+      ],
+      "extra": true
+    },
+    {
+      "id": "practicas",
+      "nombre": "Enseñarle a conducir a {n}",
+      "etapas": [
+        "adolescente"
+      ],
+      "minutos": 60,
+      "cuidado": 5,
+      "carino": 8,
+      "coste": 10,
+      "sonido": "llaves_local",
+      "ayuda": "Por una explanada vacía y muy despacio. Hay que tener paciencia.",
+      "frases": [
+        "{n} se sienta al volante, ajusta el espejo cuatro veces y te mira. «¿Cuál era el embrague?»"
+      ],
+      "finales": [
+        "Se cala seis veces. A la séptima arranca, da la vuelta entera y frena donde le dices.",
+        "Vais a diez por hora y {n} siente que vuela. Tú, también, pero de otra manera."
+      ],
+      "extra": true
+    },
+    {
+      "id": "musica",
+      "nombre": "Escuchar música con {n}",
+      "etapas": [
+        "adolescente"
+      ],
+      "minutos": 30,
+      "cuidado": 4,
+      "carino": 6,
+      "sonido": "",
+      "ayuda": "Una canción suya y una tuya.",
+      "frases": [
+        "{n} te pone su canción favorita y te mira la cara, a ver qué dices."
+      ],
+      "finales": [
+        "Le pones una de las tuyas. «No está mal», dice {n}. Viniendo de {el}, es un premio."
+      ],
+      "extra": true
     }
   ]
 }

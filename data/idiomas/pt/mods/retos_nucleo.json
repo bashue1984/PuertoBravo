@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Proponer un combate amistoso a {nombre}": "Convidar {nombre} para um combate amistoso",
+    "Entrenar por turnos con todos los presentes": "Treinar com todos por perto, um de cada vez",
+    "Solo participan adultos cercanos que acepten. Espacio o Intro para marcar un toque sin armas. Escape para terminar.": "Só participam os adultos por perto que aceitarem. Pressione Espaço ou Enter para marcar um toque sem usar armas. Pressione Escape para encerrar.",
+    "{nombre} prefiere no entrenar ahora.": "{nombre} prefere não treinar agora.",
+    "{nombre} acepta. Asalto {i} de {total}.": "{nombre} aceita. Rodada {i} de {total}.",
+    "Marcar un toque": "Marcar um toque",
+    "Siguiente rival": "Próximo adversário",
+    "Si acepta, puede acercarse a pie o teletransportarse. El combate empieza al reuniros.": "Se aceitar, a pessoa pode vir a pé ou se teletransportar. O combate começa quando vocês se encontram.",
+    "{n} acepta y viene a pie para entrenar.": "{n} aceita e está vindo a pé para o combate amistoso.",
+    "{n} no puede llegar. Se cancela el entrenamiento.": "{n} não consegue chegar até você. Combate amistoso cancelado.",
+    "Ya hay un entrenamiento pendiente o en curso.": "Já há um combate amistoso marcado ou em andamento."
+  }
+}

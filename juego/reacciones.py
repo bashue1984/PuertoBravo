@@ -214,8 +214,8 @@ class Reacciones:
         f = charla.ficha(q)
         if self.en_servidor:
             return "x", tr("En un servidor en línea la banda es de jugadores: no se recluta a la gente de la calle.")
-        if not j.territorios:
-            return "frases_recluta_no_fama", tr("Para tener banda necesitas un territorio. Conquista o compra un barrio primero.")
+        if not sistemas.cupo(j):
+            return "frases_recluta_no_fama", tr("Para tener banda necesitas un territorio. Conquista o compra un barrio primero, o forma un grupo pequeño en el móvil, en Tu banda o tu grupo.")
         if j.banda >= sistemas.cupo(j):
             return "x", sistemas.sin_sitio_en_banda(j)
         if self.bp_puede_fundar():
@@ -266,7 +266,8 @@ class Reacciones:
         self.son("pareja", cat="interfaz", vol=0.5)
         from .sistemas import alias_de
         return True, (AJ.frase("frases_recluta_si", nombre=n, banda=j.banda_nombre, alias=alias_de(j))
-                      + (tr(' Le das {prima} euros de prima.').format(prima=(prima)) if prima else "") + tr(' Ya sois {banda} además de ti. Cobra {precio} euros cada medianoche, como los demás.').format(banda=(j.banda), precio=(self.precio('sueldo_banda', sistemas.SUELDO))))
+                      + (tr(' Le das {prima} euros de prima.').format(prima=(prima)) if prima else "") + (tr(" Ya sois {banda} además de ti.").format(banda=j.banda) if self.sis.grupo.es() else
+                         tr(' Ya sois {banda} además de ti. Cobra {precio} euros cada medianoche, como los demás.').format(banda=(j.banda), precio=(self.precio('sueldo_banda', sistemas.SUELDO)))))
 
     # ------------------------------------------------------------------ lo que propone la IA, decidido por el juego
     def ia_acciones(self):
@@ -279,6 +280,12 @@ class Reacciones:
         if accion not in ACCIONES_IA or accion == "nada":
             return ""
         if accion == "se_va":
+            if nucleo_estado.miembro(self, q):
+                self.dejar_de_seguir(q, callar=True)
+                sala = getattr(self, "_combate_interior", None)
+                if sala and q in sala.visitantes:
+                    self.sis.interiores_fisicos.visitas.pasear_tras_cita(sala, q)
+                return ""
             q.estado, q.t_estado = "huye", 6
             return ""
         if accion == "se_enfada":

@@ -15,6 +15,7 @@ prision_fuera). Solo sin conexión: en un servidor no hay condenas que se cumpla
 """
 import random
 
+from . import grupo_datos
 from .ajustes import Ajustes
 from . import identidad_prision as IP
 from .familia import huecos
@@ -259,7 +260,7 @@ class PrisionFuera(Subsistema):
         aguantados = [x for x in dict.fromkeys(self.st.aguantados) if x not in perdidos]
         if aguantados:
             partes.append(tr("Los tuyos defendieron sin ti {barrios}.").format(barrios=lista_txt(aguantados)))
-        if j.banda and not j.territorios and grado(self.p) != "dura":
+        if j.banda and not j.territorios and not grupo_datos.es_grupo(j) and grado(self.p) != "dura":
             partes.append(tr("Sin barrios, tu gente te espera {dias}: toma uno antes, en el móvil, en Territorios.").format(dias=dias_txt(AJ.entero("gracia_dias"))))
         return partes
 

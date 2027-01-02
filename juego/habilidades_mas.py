@@ -11,13 +11,15 @@
 Subsistema p.sis.habilidades; el estado en j.talentos (estado_evolucion.py). Los talentos y los nombres de los niveles,
 en los datos (evolucion.json, secciones habilidades_mas y talentos) y en el editor.
 """
+import math
+
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .extras2 import HABILIDADES
 from . import joyeria
 
-AJ = Ajustes("habilidades_mas", {"lento": 0.6, "normal": 1.0, "rapido": 1.6, "primer_talento": 5, "segundo_talento": 10}, {
+AJ = Ajustes("habilidades_mas", {"lento": 0.6, "normal": 1.0, "rapido": 1.6, "primer_talento": 5, "segundo_talento": 10, "xp_curso": 320}, {
     "niveles": [tr("0=aprendiz"), tr("3=aficionado"), tr("5=oficial"), tr("8=experto"), tr("10=maestro")],
     "frases_talento": [tr("Ya puedes elegir un talento de {hab}: en el móvil, Habilidades y logros, Habilidades.")],
     "frases_elegido": [tr("Talento nuevo: {nombre}. {desc}")],
@@ -73,6 +75,29 @@ class Habilidades(Subsistema):
     def extra(self, efecto):
         """Lo que suman tus talentos a un efecto: velocidad, choques, acierto, golpes, carrera, picada o valor_pez."""
         return sum(float(t.get("valor", 0)) for t in self.tiene() if t.get("efecto") == efecto)
+
+    def falta(self, hab):
+        """La experiencia que te falta para el nivel siguiente, redondeada hacia arriba; cero con el nivel máximo."""
+        p = self.p
+        n = p.nivel(hab)
+        return 0 if n >= 10 else max(1, math.ceil(60.0 * (n + 1) ** 2 - p.j.hab.get(hab, 0.0)))
+
+    def xp_curso(self):
+        """Lo que de verdad da un curso de la academia, con el ritmo de la experiencia de Opciones."""
+        return max(1, round(self.p.xp_real(AJ("xp_curso"))))
+
+    def falta_txt(self, hab, curso=False):
+        """Cuánto te falta para subir y, con lo que da cada curso, cuántos son: cada nivel pide más que el anterior, y sin
+        decirlo parecía que el curso no servía de nada."""
+        falta = self.falta(hab)
+        if not falta:
+            return tr("Tienes el nivel máximo.")
+        n = self.p.nivel(hab) + 1
+        t = tr("Para el nivel {n} te falta 1 punto de experiencia.").format(n=n) if falta == 1 else tr("Para el nivel {n} te faltan {x} puntos de experiencia.").format(n=n, x=falta)
+        if curso:
+            veces = math.ceil(falta / self.xp_curso())
+            t += " " + (tr("Con un curso más, subes.") if veces <= 1 else tr("Son unos {c} cursos más, o practicando.").format(c=veces))
+        return t
 
     def pendientes(self, hab):
         """Cuántos talentos de esa habilidad te tocan y aún no has elegido."""

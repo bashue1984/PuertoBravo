@@ -977,6 +977,52 @@ class Historia(unittest.TestCase):
         self.ir("atras")
         self.assertIs(s, p.app.pila[-1])
 
+    def test_radar_orbital_con_gestos_y_sin_vehiculo_de_la_calle(self):
+        from juego import menus, orbita
+        from movil_entrada import CODIGO, MODS
+        p = self._calle()
+        p.cfg["epoca_orbita"] = True
+        p.app.abrir(menus.Menu(p.app, "2186", orbita.opciones(p, lambda *a: "")))
+        self.ir("inicio")
+        self.ir(self.vista["opciones"][0][0])
+        s = p.app.pila[-1]
+        self.assertIsInstance(s, orbita.Expedicion)
+        self.assertTrue(self.vista["radar"] and self.vista["orbital"])
+        self.assertFalse(self.vista["enVehiculo"] or self.vista["accesoVehiculo"])
+        teclas = dict(self.vista["opciones"])
+        self.assertEqual(len(teclas), len(self.vista["opciones"]))
+        self.assertTrue({"tecla:m", "tecla:tab", "tecla:shift+tab", "tecla:b", "tecla:u",
+                         "tecla:f6", "tecla:shift+f6"} <= teclas.keys())
+        self.assertFalse({"tecla:shift+q", "tecla:home", "tecla:backspace", "tecla:backquote"} & teclas.keys())
+        for truco in ("teletransporte_u", "velocidad_mundo"):
+            p.truco_alternar(truco)
+        s.cargar(1)
+        self.ir("inicio")
+        teclas = dict(self.vista["opciones"])
+        self.assertTrue({"tecla:q", "tecla:shift+q", "tecla:home", "tecla:backspace", "tecla:backquote"} <= teclas.keys())
+        # Espiar el último tramo de la entrada. No confundir las teclas de
+        # movimiento, de vehículo o de la calle con la exploración del sector.
+        with patch.object(s, "tecla") as entrada:
+            for gesto, tecla in (("mirar:w", "w"), ("mirar:d", "d"), ("mirar:s", "s"), ("mirar:a", "a"),
+                                 ("tab", "tab"), ("shift+tab", "shift+tab"), ("f6", "f6"), ("shift+f6", "shift+f6"),
+                                 ("b", "b"), ("u", "u"), ("m", "m"), ("o", "home"), ("comma", "shift+q"),
+                                 ("q", "q"), ("pie:i", "i"), ("pie:c", "c"), ("backspace", "backspace")):
+                with self.subTest(gesto=gesto):
+                    entrada.reset_mock()
+                    self.ir("calle:tecla:" + gesto)
+                    entrada.assert_called_once()
+                    ev = entrada.call_args.args[0]
+                    self.assertEqual(ev.key, CODIGO[tecla.split("+")[-1]])
+                    self.assertEqual(bool(ev.mod & MODS["shift"]), tecla.startswith("shift+"))
+            entrada.reset_mock()
+            for tecla in ("pie:r", "pie:y", "pie:shift+y", "f", "x", "turno", "ventanillas"):
+                self.ir("calle:tecla:" + tecla)
+            entrada.assert_not_called()
+        self.ir("calle:tecla:tab")
+        self.assertEqual(s.destino, 1)
+        self.elegir("Teleport to target")
+        self.assertEqual(s.pos, s.puntos[1])
+
     def test_cenit_y_rompeolas_sin_teclado(self):
         from juego import alianza_alienigena as AA, cenit, hogar_aurora as H, rompeolas
         from original import CODIGO
@@ -996,6 +1042,9 @@ class Historia(unittest.TestCase):
 
         self.assertNotIn("tecla:x", teclas())
         self.assertNotIn("tecla:p", teclas())
+        self.assertEqual(teclas()["tecla:n"], "Locate travellers")
+        self.assertEqual(teclas()["tecla:j"], "Talk to a nearby resident")
+        self.assertEqual(teclas()["tecla:o"], "Jobs in Zenith")
         self.elegir("Locate travellers")
         self.elegir("Talk to a nearby resident")
         self.assertIs(p.app.pila[-1], ciudad)
@@ -1018,7 +1067,10 @@ class Historia(unittest.TestCase):
             self.elegir(destino)
         archivo = p.app.pila[-1]
         self.assertIsInstance(archivo, rompeolas.Archivo)
-        self.assertFalse({"tecla:j", "tecla:p", "tecla:o", "tecla:h"} & teclas().keys())
+        self.assertTrue({"tecla:m", "tecla:shift+q", "tecla:home", "tecla:b"} <= teclas().keys())
+        self.assertFalse({"tecla:j", "tecla:p", "tecla:n", "tecla:h"} & teclas().keys())
+        self.assertEqual(teclas()["tecla:o"], "Current objective")
+        self.assertNotIn("Jobs in Zenith", teclas().values())
         self.assertTrue({"tecla:q", "tecla:space", "tecla:t", "tecla:i", "tecla:x"} <= teclas().keys())
         self.elegir("Negotiate a truce")
         self.assertFalse(archivo.patrulla)
@@ -1346,6 +1398,9 @@ class Historia(unittest.TestCase):
         for distrito in H.DISTRITOS:
             s = p.app.pila[-1]
             self.assertIsInstance(s, H.Superficie)
+            self.assertTrue(self.vista["radar"] and not self.vista["enVehiculo"])
+            self.assertTrue({"tecla:tab", "tecla:shift+tab", "tecla:f6", "tecla:b", "tecla:shift+q",
+                             "tecla:home", "tecla:m"} <= dict(self.vista["opciones"]).keys())
             self.assertEqual(s.clave, distrito)
             self.assertNotIn("Visit prison", dict(self.vista["opciones"]).values())
             self.elegir("Negotiate a truce")

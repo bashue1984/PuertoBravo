@@ -534,4 +534,4 @@ def opcion_mochila_grande(p, refrescar):
             p.decir(tr('Te llevas una mochila grande: ahora caben {entero} huecos.').format(entero=(AJ.entero('capacidad_grande'))), True)
             refrescar()
     return [Opcion(tr('Comprar una mochila grande: {entero} euros').format(entero=(AJ.entero('mochila_grande_precio'))), comprar,
-                   ayuda=tr('La de serie tiene {entero} huecos; esta, {entero2}. Lo que lleves pasa a la nueva.').format(entero=(AJ.entero('capacidad')), entero2=(AJ.entero('capacidad_grande'))))]
+                   ayuda=tr('La de serie tiene {entero} huecos; esta, {entero2}. Lo que lleves pasa a la nueva. También te cabe más compra.').format(entero=(AJ.entero('capacidad')), entero2=(AJ.entero('capacidad_grande'))))]

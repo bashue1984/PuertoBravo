@@ -1,4 +1,4 @@
-# Puerto Bravo on Android, Preview 19
+# Puerto Bravo on Android, Preview 20
 
 This is an eight-language development preview based on the community codebase of **Puerto Bravo, Law of the Asphalt**. It runs offline, uses the community game's Python code and stores its own progress on the phone. The Windows release and its updates are independent.
 
@@ -6,7 +6,20 @@ This is an eight-language development preview based on the community codebase of
 
 Use a 64-bit ARM phone running Android 8.0 or newer. The test package also includes x86-64 for the Android emulator. It does not need a Windows installation. Use headphones at a comfortable volume for the direction cues. For self-voicing, install an offline voice for your chosen language in Android’s text-to-speech settings before playing. No screen reader or keyboard is required in this mode. TalkBack is still supported.
 
-Download [PuertoBravo-Android-preview-19.apk](https://github.com/bashue1984/PuertoBravo/releases/download/android-preview-19/PuertoBravo-Android-preview-19.apk). Look for **Puerto Bravo** on your phone. If you have the signed GitHub Preview 2 through 18, save your story and install Preview 19 over it to keep your progress. Preview 1 remains separate. Uninstalling or clearing the app's storage removes its saves. There is no supported way to transfer saves between this preview and Windows.
+Download [PuertoBravo-Android-preview-20.apk](https://github.com/bashue1984/PuertoBravo/releases/download/android-preview-20/PuertoBravo-Android-preview-20.apk). Look for **Puerto Bravo** on your phone. If you have the signed GitHub Preview 2 through 19, save your story and install Preview 20 over it to keep your progress. Preview 1 remains separate. Uninstalling or clearing the app's storage removes its saves. There is no supported way to transfer saves between this preview and Windows.
+
+## Updates in Preview 20
+
+Install Preview 20 manually once. Previews through 19 cannot check GitHub. In the signed community APK, choose **Updates** on the home screen, after **Help and credits**. Play remains offline. **Manual only** is the default. Choose **Check GitHub now** for a one-time check, or choose one of these startup options.
+
+- **Check GitHub at startup** checks for new Android previews when you open the app.
+- **Check at startup and download on unmetered networks** also fetches the complete APK automatically when Android reports an unmetered connection. A manual download can use mobile data. The menu shows the download size. Leave space for the full download and for Android to install it. Reopen Updates for progress or to cancel. Interrupted downloads restart from the beginning.
+
+Checks contact the community repository on GitHub. No saves or player settings are sent. The app checks the file size, GitHub SHA-256, package name, newer preview number and signing certificate. **Remove downloaded APK** frees the cached download without changing the game. **Save first. Open Android installer** starts installation only at your request. If Android asks you to allow installs from Puerto Bravo, allow it, return to Updates and choose the installer again. Confirm the upgrade in Android. You can turn that permission off again afterwards. Store builds use their store for updates.
+
+## Other changes in Preview 20
+
+The Android story uses the community 1.8.11.1 game data and updated district, recruitment and vehicle systems. Eight expansions have revised data. The signed package keeps all eight sound packs and the previous music and adds 382 recordings. Use the same movement gestures in Aurora and the city. The Orbital actions menu includes radar targets and categories, beacon, travellers, status and mission controls. The world speed shortcut respects the cheat setting.
 
 ## What changed in Preview 19
 
@@ -17,6 +30,10 @@ The game combines duplicate radar, mission and location cues and limits their co
 Footsteps get priority when sounds load and play. After a slow frame, the game smooths the spacing between steps. Long recordings receive fewer repeated volume changes. The full offline recording library stays in the APK.
 
 ### Explore Zenith
+
+Aurora, Meridian Station, Zenith and the Breakwater share the same local radar. In Movement mode, start walking swipes below the top third of the screen. In the top third, swipe one finger to scan. Swipe two fingers left or right to cycle targets, or up and down to change category. Double tap to mark a target. Triple tap to start or stop walking. **Teleport to target** appears when the teleport cheat is enabled. Your street GPS and the ship you boarded stay separate.
+
+Swipe three fingers right for **Orbital actions**. Tap with two fingers to interact. In combat, swipe two fingers left or right in the middle of the screen to select an enemy. Hold both fingers still there to hear the selected enemy again. With the world speed cheat enabled, swipe two fingers down in the middle to adjust the speed. Use **Back** to leave the map.
 
 Once the people of Aurora have returned home, choose **Explore Zenith**. Start at Tide Pier, then restore radio contact through the Hanging Garden and Arch Observatory. Stop 4 in each district lets you travel to another one.
 
@@ -294,11 +311,11 @@ Choose **Select target**, then **Talk to target or nearest person**. The first c
 - With touch exploration off, the game speaks through an installed offline Android voice in the selected language, using media volume. It retries a slow or unresponsive service and can try another installed engine. If the selected language is unavailable it can use another local voice. If no voice works, a recorded help message plays in the selected language. Install an offline voice in Android text-to-speech settings, then return to the game. Holding on the opening screen retries speech. The recorded help covers recovery only. Menu narration needs a working voice.
 - In menus swipe up, or during story movement swipe up with three fingers anywhere, for **Quick actions** and choose **Repeat message**. With direct touch or TalkBack, use **Repeat**. **Keys** offers recent messages and a keyboard panel for additional commands. **Help** provides context. **Back** returns to the previous menu.
 - A hardware keyboard can send the original shortcuts, including Shift, Ctrl and Alt combinations. Android or your keyboard may reserve some keys. Use **Keys** for those combinations.
-- The app stores the story and guided walk separately. It does not request internet access.
+- The app stores the story and guided walk separately. Playing and saving do not require a network connection.
 
 ## Game audio
 
-In **Play Puerto Bravo**, choose **Options**, then **Game audio**. The existing **Game audio** shortcuts on the story menu and street use the same settings. Changes save automatically. Use **Back** to return to the previous screen. Choose **Sound pack** to select one of eight packs, then **Test sound pack**. **Recorded story voices** offers English, German, Spanish, Polish and **Off, use text to speech**. Try **Test recorded voice** to check speech. When a line is unavailable in your chosen language, the game uses Android speech. In Preview 17, you can turn off **Read story subtitles aloud** in **Speech settings** if you prefer the recording alone. The story also uses sound effects, ambient loops and the mosque call. The APK includes 21,814 audio files. **Background music** and **Music on the radio** are off by default. Enable each separately if you want to hear it. You can adjust volume for effects, street ambience, recorded speech and music separately. On the street, the actions now include **Attack** or **Fire from vehicle** and **Holster or draw weapon**.
+In **Play Puerto Bravo**, choose **Options**, then **Game audio**. The existing **Game audio** shortcuts on the story menu and street use the same settings. Changes save automatically. Use **Back** to return to the previous screen. Choose **Sound pack** to select one of eight packs, then **Test sound pack**. **Recorded story voices** offers English, German, Spanish, Polish and **Off, use text to speech**. Try **Test recorded voice** to check speech. When a line is unavailable in your chosen language, the game uses Android speech. In Preview 17, you can turn off **Read story subtitles aloud** in **Speech settings** if you prefer the recording alone. The story also uses sound effects, ambient loops and the mosque call. The APK includes 22,196 audio files. **Background music** and **Music on the radio** are off by default. Enable each separately if you want to hear it. You can adjust volume for effects, street ambience, recorded speech and music separately. On the street, the actions now include **Attack** or **Fire from vehicle** and **Holster or draw weapon**.
 
 **Guided city walk** keeps its own directional cues and progress. This preview runs offline. The Android mixer uses stereo placement and up to eight long recordings or loops at once. Windows save transfers, the desktop updater, multiplayer and desktop voice generation are unavailable. Some inherited menus and instructions still mention desktop features.
 

@@ -1,0 +1,25 @@
+{
+  "id": "cala_ceniza",
+  "tipo": "isla",
+  "solo_sin_conexion": true,
+  "nombre": "Isla Ceniza",
+  "trafico": 0,
+  "peatones": 2,
+  "policia": false,
+  "aparcados": false,
+  "nombre_objeto": "Moneda ennegrecida",
+  "avenidas": ["Cuesta del Muelle", "Cuesta del Medio", "Cuesta del Vigía"],
+  "calles": ["Paso de la Cala", "Paso de las Barracas", "Paso de la Cumbre"],
+  "barrios": [
+    {"id": "cala_ceniza", "nombre": "Isla Ceniza", "i": [0, 1], "j": [0, 1], "ambiente": "amb_playa", "vehiculos": [], "descripcion": "Isla Ceniza, roca negra y cuatro barracas en mitad de alta mar. No sale en las guías, y a quien vive aquí le parece bien."}
+  ],
+  "bloques": {"0,0": "arena", "1,0": "arena", "0,1": "hierba", "1,1": "hierba"},
+  "lugares": [
+    {"id": "cz_muelle", "nombre": "Muelle de Isla Ceniza", "tipo": "embarcadero", "bloque": [0, 0], "lado": "S", "pos": 36, "a_mapa": "alta_mar", "a_lugar": "am_cala", "desc": "Unas tablas entre las rocas, con más cabos de los que hacen falta."},
+    {"id": "cz_patio", "nombre": "Patio de las Barracas", "tipo": "monumento", "bloque": [1, 0], "lado": "N", "pos": 36, "sonido": "murmullo", "piratas": "patio", "desc": "Un patio entre barracas, con una mesa larga y gente que deja de hablar cuando llegas."},
+    {"id": "cz_cantina", "nombre": "Cantina del Último Cabo", "tipo": "comida", "carta": "chiringuito", "bloque": [0, 1], "lado": "S", "pos": 36, "desc": "Una olla grande, pan duro y ron. Aquí se cobra por adelantado."},
+    {"id": "cz_rocas", "nombre": "Rocas de la Cala", "tipo": "pesca", "bloque": [0, 0], "xy": [15, 20], "desc": "Las rocas donde pescan los de la isla cuando no hay otra cosa que hacer."},
+    {"id": "cz_vigia", "nombre": "Puesto del Vigía", "tipo": "monumento", "bloque": [1, 1], "xy": [50, 50], "desc": "Un catalejo viejo sobre tres palos. Desde aquí se oye llegar a cualquiera."}
+  ],
+  "casetes": [[25, 150], [150, 35]]
+}

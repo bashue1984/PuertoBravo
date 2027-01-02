@@ -7,7 +7,7 @@ pueden decir que no; un no se respeta y no hay ninguna opción para forzar a nad
 """
 from .aviso_encuentro import Aviso
 from .i18n import tr
-from . import citas_entorno, consumibles
+from . import afinidad_nucleo as AN, citas_entorno, consumibles
 import random
 
 from . import embarazo_imprevisto, gente
@@ -82,6 +82,9 @@ class Intimidad:
         if self.nivel_deterioro() >= 3:                         # muy afectado, nada íntimo (issue 51)
             from .adultos import AJS
             return AJS.frase("frases_sin_consentimiento", n=n)
+        respuesta = AN.coquetear(self, q, f, True)
+        if respuesta is not None:
+            return respuesta
         if f.get("calabazas"):
             return tr('{n} ya te dijo que no. Déjalo estar.').format(n=(n))
         mi_genero = self.cfg["mi_genero"]
@@ -93,6 +96,8 @@ class Intimidad:
             f["calabazas"] = True
             self._trato(f, -3)
             self.cambiar_animo(-2)
+            if f.get("interes") and compatible:
+                return tr("{n}: Me gustó coquetear contigo, pero prefiero que seamos amigos.").format(n=n)
             return f"{n}: " + random.choice([tr("Eres muy amable, pero no estoy por la labor."), tr("Gracias, pero tengo pareja."), tr("No eres mi tipo, lo siento. Sin malos rollos.")])
         if encanto < 12:
             self._trato(f, 2)
@@ -114,6 +119,9 @@ class Intimidad:
         n = f["nombre"]
         if not self.me_atrae(f["genero"]):
             return tr('{n} no es tu tipo.').format(n=n)
+        respuesta = AN.coquetear(self, q, f, False)
+        if respuesta is not None:
+            return respuesta
         if f.get("calabazas"):
             return tr('{n} ya te dijo que no. Déjalo estar.').format(n=(n))
         mi_genero = self.cfg["mi_genero"]
@@ -132,8 +140,6 @@ class Intimidad:
         self._trato(f, 6)
         self.cambiar_animo(2)
         f["interes"] = True
-        if NE.interlocutor(self, q):
-            return tr("{n}: Me encantaría quedar contigo algún día.").format(n=n)
         return AJ.frase("frases_interes_si", n=n)
 
     def _interes_mutuo(self, f):
@@ -150,7 +156,7 @@ class Intimidad:
         from uuid import uuid4
         from .encuentros import AJ
         f = ficha(q)
-        if not self.vida_sentimental() or f["edad"] < 18:
+        if not self.vida_sentimental() or f["edad"] < 18 or not AN.compatible(self, q):
             return False
         if self.en_servidor:
             self.decir(tr("En un servidor en línea no se pueden intercambiar números para una cita."), True)
@@ -182,7 +188,7 @@ class Intimidad:
         if not familia_cuidados.romance_permitido(self, q):
             return False
         f = ficha(q)
-        return (self._interes_mutuo(f) and f["confianza"] >= 35
+        return (AN.compatible(self, q) and self._interes_mutuo(f) and f["confianza"] >= 35
                 and not f.get("solo_amigos") and trato_privado.contacto_disponible(self, q, f))
 
     def proponer_aventura(self, q, en_hotel=False, *, aqui=False, al_aceptar=None, cita_bano=None):
@@ -194,7 +200,7 @@ class Intimidad:
         j = self.j
         f = ficha(q)
         n = f["nombre"]
-        if not self._interes_mutuo(f) or not trato_privado.contacto_disponible(self, q, f):
+        if not AN.compatible(self, q) or not self._interes_mutuo(f) or not trato_privado.contacto_disponible(self, q, f):
             return False
         if self.sin_consentimiento(n):                           # muy afectado, nada íntimo (issue 51)
             return False

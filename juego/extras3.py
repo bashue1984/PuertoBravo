@@ -454,10 +454,11 @@ class Extras3:
             llenas = 0
             for l in self.negocios_tuyos():
                 tope = max(int(l.get("ingresos", 0)), self.ingreso_negocio(l)) * DIAS_CAJA
-                quita = min(embargado, self.ingreso_negocio(l))  # lo embargado no llega a la caja
+                base = ingresos.get(l.id, 0) if ingresos is not None else self.ingreso_negocio(l)
+                quita = min(embargado, base)  # lo embargado no llega a la caja
                 embargado -= quita
                 saldo = int(j.cajas.get(l.id, 0))
-                incremento = max(0, min(tope - saldo, self.ingreso_negocio(l) + fletes.get(l.id, 0) - quita))
+                incremento = max(0, min(tope - saldo, base - quita))
                 j.cajas[l.id] = saldo + PL.repartir(self, l.id, incremento)
                 llenas += j.cajas[l.id] >= tope
             en_caja = sum(int(v) for v in j.cajas.values())

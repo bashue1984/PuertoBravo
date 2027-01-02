@@ -1,0 +1,659 @@
+{
+  "pesca_capturas": [
+    {
+      "id": "general",
+      "suerte_min": 0.8,
+      "suerte_max": 1.3,
+      "marca_min": 0.8,
+      "marca_max": 0.97,
+      "premio_veces": 1.5,
+      "premio_min": 25,
+      "premio_prestigio": 0.5,
+      "frases_pican": [
+        "¡Pican!"
+      ],
+      "frases_primera": [
+        "Es el primero de su especie que sacas.",
+        "No habías sacado ninguno así: va a tu libro de capturas."
+      ],
+      "frases_record": [
+        "Es tu récord de esta especie.",
+        "Nunca habías sacado uno tan grande de esta especie."
+      ],
+      "frases_pizarra": [
+        "Y bate el récord de la lonja, que era de {quien}, con {kilos}: tu nombre va a la pizarra y te dan {euros}.",
+        "En la lonja no han visto otro igual: le quitas el récord a {quien}, que lo tenía con {kilos}, y te llevas {euros} de premio."
+      ],
+      "duenos": [
+        "la patrona del Gaviota",
+        "un viejo de Cala Brava",
+        "el farero",
+        "la cuadrilla del muelle",
+        "una bióloga de paso",
+        "el cocinero de la taberna"
+      ]
+    }
+  ],
+  "mar_abierto": [
+    {
+      "id": "general",
+      "margen_paso": 15,
+      "aviso_borde": 120,
+      "aviso_cartas": 200,
+      "minutos_min": 90,
+      "minutos_max": 240,
+      "aviso_minutos": 25,
+      "lejos_metros": 1800,
+      "sube_pct": 42,
+      "sube_lejos_pct": 15,
+      "ola_cada_gruesa": 22,
+      "ola_cada_temporal": 14,
+      "ola_aviso": 3,
+      "ola_dano_gruesa": 5,
+      "ola_dano_temporal": 11,
+      "ola_velocidad": 9,
+      "ola_giro": 25,
+      "ola_duro": 1.5,
+      "deposito": 120,
+      "reserva_vuelta": 1.3,
+      "ritmo_cuenta": 0.5,
+      "faro_litro": 2.2,
+      "abrigo_metros": 60,
+      "espera_horas": 6,
+      "baliza_cada": 9,
+      "baliza_siempre": 5,
+      "voz_cada": 60,
+      "remolque_km": 120,
+      "remolque_base": 250,
+      "pesca_banco": 1.8,
+      "pesca_banco_metros": 250,
+      "pesca_mar_pct": 25,
+      "frases_entra": [
+        "Dejas atrás el Mar de Poniente y sales a alta mar."
+      ],
+      "frases_explica": [
+        "Aquí la mar cambia, el barco gasta gasóleo y la costa queda siempre al norte. La radiobaliza suena hacia ella. Con la C oyes a cuánto estás, y en el móvil, en El mar, tienes el parte y cómo volver."
+      ],
+      "frases_vuelve": [
+        "Entras en el Mar de Poniente: la costa está al norte.",
+        "Vuelves a las aguas de la costa, el Mar de Poniente."
+      ],
+      "frases_borde": [
+        "Más allá empieza alta mar."
+      ],
+      "frases_cartas": [
+        "Aquí acaban las cartas: más allá no hay nada que buscar. Da la vuelta."
+      ],
+      "frases_cartas_cerca": [
+        "Estás llegando al final de las cartas."
+      ],
+      "frases_costa": [
+        "Las rocas de la costa te cierran el paso. Da la vuelta: a tierra se baja en un muelle."
+      ],
+      "frases_viene_sube": [
+        "El viento rola y se carga el horizonte: dentro de un rato habrá {mar}. Aún tienes tiempo de volver o de ponerte al abrigo.",
+        "Los pájaros se van hacia la costa y baja la presión: se acerca {mar}."
+      ],
+      "frases_viene_baja": [
+        "El cielo empieza a abrirse: la mar irá a menos."
+      ],
+      "frases_cambia": [
+        "Ahora hay {mar}."
+      ],
+      "frases_olas": [
+        "Cuando rompa una ola, ponle la proa y ve despacio: así no te hace nada."
+      ],
+      "frases_ola_bien": [
+        "La pasas de proa."
+      ],
+      "frases_ola_regular": [
+        "La coges demasiado deprisa y el casco golpea."
+      ],
+      "frases_ola_popa": [
+        "Te levanta por la popa y cruje el casco."
+      ],
+      "frases_ola_mal": [
+        "Te da de costado y te cambia el rumbo."
+      ],
+      "frases_gasoil": [
+        "Cuidado: el gasóleo que te queda da justo para volver. La costa está a {costa}. Ve despacio, que gastas menos."
+      ],
+      "frases_gasoil_faro": [
+        "Cuidado: el gasóleo no te llega a la costa, a {costa}, pero sí al barco faro, a {faro}. Ve despacio, que gastas menos."
+      ],
+      "frases_lleno": [
+        "Te pasan la manguera y llenas el depósito: {litros} litros, {euros}."
+      ],
+      "frases_espera": [
+        "Pasas {horas} horas al abrigo del barco faro, con café y cartas. Ahora hay {mar}."
+      ],
+      "frases_remolque": [
+        "Salvamento te echa un cabo y te remolca hasta {lugar}. Son {euros}."
+      ]
+    }
+  ],
+  "piratas": [
+    {
+      "id": "general",
+      "ronda_precio": 60,
+      "ronda_pct": 45,
+      "ronda_fama_pct": 0.5,
+      "prueba_dias": 8,
+      "lealtad_inicio": 35,
+      "lealtad_golpe": 6,
+      "lealtad_fallo": 4,
+      "lealtad_dejar": 5,
+      "lealtad_entrega": 2,
+      "lealtad_ocioso": 2,
+      "dias_ocioso": 6,
+      "aviso_lealtad": 12,
+      "aviso_dias": 4,
+      "convidar_precio": 120,
+      "convidar_lealtad": 5,
+      "charla_lealtad": 8,
+      "charla_cada": 1,
+      "golpes_dia": 3,
+      "meritos_golpe": 10,
+      "meritos_euros": 250,
+      "caracter_parte": 4,
+      "esconder_sospecha": 0.6,
+      "esconder_pillado": 0.5,
+      "pillado_lealtad": 25,
+      "sospecha_baja": 3,
+      "sospecha_codicioso": 1.4,
+      "votar_pct": 20,
+      "votar_dias": 5,
+      "votar_compa": 0.8,
+      "votar_pierde": 8,
+      "salida_precio": 900,
+      "salida_lealtad": 70,
+      "veto_dias": 30,
+      "venganza_dias": 3,
+      "venganza_pct": 35,
+      "venganza_gente": 3,
+      "trato_golpes": 3,
+      "trato_paga": 6000,
+      "trato_prestigio": 6,
+      "trato_fama": 8,
+      "limpio_precio": 800,
+      "limpio_dias": 4,
+      "peaje_min_seg": 300,
+      "peaje_max_seg": 900,
+      "peaje_pct": 12,
+      "peaje_min": 60,
+      "peaje_max": 1500,
+      "peaje_dia": 2,
+      "banda_baja": 3,
+      "lugares_contacto": [
+        "taberna_puerto",
+        "cb_taberna"
+      ],
+      "nombres_h": [
+        "Damián",
+        "Lázaro",
+        "Roque",
+        "Anselmo",
+        "Tobías",
+        "Jacinto"
+      ],
+      "nombres_m": [
+        "Candela",
+        "Rufina",
+        "Morgana",
+        "Zoraida",
+        "Petra",
+        "Ágata"
+      ],
+      "frases_rumor": [
+        "Un marinero con un aro en la oreja te mira y baja la voz: «Dicen que en Isla Ceniza, en alta mar, hay quien paga bien a la gente que sabe llevar un timón».",
+        "En la mesa del fondo hablan de {tripulacion} y se callan en cuanto te acercas."
+      ],
+      "frases_contacto": [
+        "Con la tercera copa, uno se inclina hacia ti: «Si buscas trabajo de verdad, pregunta por {capitan} en Isla Ceniza. Diles que vas de parte del Aro. Te dejarán atracar».",
+        "«{tripulacion} busca gente», te dicen al oído. «{capitan} está en Isla Ceniza. Te esperan: dejarán que atraques»."
+      ],
+      "frases_contacto_mar": [
+        "Por la radio, una voz tranquila: «Si tienes lo que hay que tener, ven a Isla Ceniza y pregunta por {capitan}. Te dejaremos atracar»."
+      ],
+      "frases_alto": [
+        "Desde lo alto de las rocas te dan el alto: «¡Aquí no se atraca sin conocer a nadie!». Habrá que preguntar antes en las tabernas del puerto."
+      ],
+      "frases_capitan": [
+        "{capitan} te mira de arriba abajo. «En {tripulacion} no se entra hablando. Ahí fuera hay fardos flotando: tráeme alguno y ya veremos»."
+      ],
+      "frases_prueba": [
+        "La prueba: sube a tu barco, sal a alta mar y recoge los fardos que flotan antes de que se hundan. Con uno basta. Tienes {dias} días."
+      ],
+      "frases_dentro": [
+        "{capitan} abre un fardo, asiente y te tiende la mano. «Bienvenid[o|a] a {tripulacion}». Eres {rango}: de cada botín, tu parte es el {parte} por ciento."
+      ],
+      "frases_prueba_tarde": [
+        "En Isla Ceniza ya no te esperan: la prueba tenía un plazo. Si aún quieres entrar, habla otra vez con {capitan}."
+      ],
+      "frases_ascenso": [
+        "{capitan} te llama delante de todos: desde hoy eres {rango}. Tu parte sube al {parte} por ciento.",
+        "La tripulación da golpes en la mesa: ya eres {rango}, con el {parte} por ciento de cada botín."
+      ],
+      "frases_reparto": [
+        "Repartís el botín, {valor}. Tu parte: {parte}.",
+        "{capitan} cuenta los billetes en voz alta. De {valor}, {parte} son para ti."
+      ],
+      "frases_escondes": [
+        "Te guardas {escondido} sin decir nada. Nadie parece notarlo."
+      ],
+      "frases_pillado": [
+        "{capitan} te vacía los bolsillos delante de todos: {escondido} que no habías declarado. Te los quita, y nadie te mira igual."
+      ],
+      "frases_ocioso": [
+        "En {tripulacion} preguntan por ti: hace {dias} días que no apareces."
+      ],
+      "frases_aviso": [
+        "Recado de {capitan}: «O demuestras de qué lado estás, o te buscas otro barco. Tienes {dias} días»."
+      ],
+      "frases_aviso_fin": [
+        "{capitan} vuelve a contar contigo."
+      ],
+      "frases_fuera": [
+        "{capitan} lo deja claro: ya no eres de {tripulacion}. No vuelvas por Isla Ceniza en una temporada."
+      ],
+      "frases_salida": [
+        "Dejas {euros} sobre la mesa y os dais la mano. Ya no eres de {tripulacion}, y nadie te guarda rencor."
+      ],
+      "frases_salida_amigos": [
+        "{capitan} no te acepta el dinero: «Te lo has ganado». Os dais un abrazo, y dejas {tripulacion} en paz con todos."
+      ],
+      "frases_salida_bravas": [
+        "Te vas sin despedirte. {tripulacion} no perdona esas cosas: ve con cuidado unos días."
+      ],
+      "frases_charla": [
+        "{nombre} te habla de su pueblo y de lo que hará cuando deje el mar. Os reís.",
+        "Ayudas a {nombre} a remendar un cabo y habláis un buen rato.",
+        "{nombre} te enseña un nudo que no conocías. Se fía más de ti."
+      ],
+      "frases_convidas": [
+        "Pagas una ronda para todos. Cantan hasta tarde, y tu nombre sale en la canción."
+      ],
+      "frases_voto_si": [
+        "Uno a uno, levantan la mano. {capitan} te da su gorra: desde hoy mandas tú en {tripulacion}. Tu parte es el {parte} por ciento."
+      ],
+      "frases_voto_no": [
+        "Solo se levantan {n} manos. {capitan} sonríe: «Otro día». Podrás volver a pedirlo dentro de {dias} días."
+      ],
+      "frases_entregas": [
+        "Señalas en la carta Isla Ceniza y cuentas quién es quién. Esa misma noche, la guardia costera cae sobre {tripulacion}. Te pagan {euros} y te dan las gracias en voz baja."
+      ],
+      "frases_entregas_ojo": [
+        "Alguno ha escapado, y sabe quién ha hablado."
+      ],
+      "frases_trato_poco": [
+        "El sargento cierra la libreta: «Eso ya lo sabíamos. Vuelva cuando haya navegado más con ellos»."
+      ],
+      "frases_limpio": [
+        "El cabo se guarda el sobre. «Estos días las patrulleras tienen mucho que mirar en otra parte». Durante {dias} días no saldrán a por ti."
+      ],
+      "frases_venganza": [
+        "Recado sin firma: «{tripulacion} no olvida». Alguien te busca por la calle."
+      ],
+      "frases_placa": [
+        "Han sabido en {tripulacion} que llevas placa. Estás fuera, y mejor que no te vean por Isla Ceniza."
+      ],
+      "frases_peaje": [
+        "Una lancha rápida sin bandera viene hacia ti. {situar}. Puedes correr, o esperar a ver qué quieren."
+      ],
+      "frases_peaje_cogido": [
+        "La lancha se te pone al costado. «Estas aguas tienen dueño. Son {euros} por pasar»."
+      ],
+      "frases_peaje_paga": [
+        "Pagas {euros}. Uno se toca la gorra y se van por donde han venido."
+      ],
+      "frases_peaje_sin": [
+        "No llevas ni para eso. Se llevan lo que encuentran a bordo y te dejan marchar."
+      ],
+      "frases_peaje_ganas": [
+        "No esperaban que les plantaras cara. Cortan el cabo y se largan. En el puerto se contará."
+      ],
+      "frases_peaje_pierdes": [
+        "Te reducen entre tres y se llevan {euros}."
+      ],
+      "frases_peaje_escapas": [
+        "La lancha se queda atrás y da la vuelta."
+      ],
+      "frases_vengados": [
+        "Te reconocen al instante: son de {tripulacion}. Esta vez no quieren dinero."
+      ]
+    }
+  ],
+  "piratas_golpes": [
+    {
+      "id": "general",
+      "tope_segundos": 900,
+      "suave_pct": 75,
+      "duro_pct": 130,
+      "azar_botin_pct": 20,
+      "presa_cerca": 300,
+      "presa_lejos": 420,
+      "presa_ritmo_pct": 55,
+      "presa_vira_min": 10,
+      "presa_vira_max": 18,
+      "costado_metros": 18,
+      "costado_vel": 7,
+      "costado_segundos": 1.5,
+      "presa_pierde": 800,
+      "alarma_metros": 150,
+      "alarma_segundos": 45,
+      "alarma_pct": 45,
+      "buenas_pct": 40,
+      "buenas_fama_pct": 0.6,
+      "buenas_rango_pct": 6,
+      "buenas_parte_pct": 70,
+      "fuerza_patrulla_pct": 35,
+      "asalto_golpes": 6,
+      "asalto_segundos": 2.6,
+      "asalto_pausa": 1.1,
+      "asalto_dano": 7,
+      "asalto_gana_pct": 50,
+      "fardos_cerca": 500,
+      "fardos_lejos": 800,
+      "entrega_cerca": 900,
+      "entrega_lejos": 1400,
+      "carga_metros": 15,
+      "carga_vel": 2.5,
+      "carga_segundos": 4,
+      "contrabando_min": 900,
+      "contrabando_max": 2200,
+      "ronda_vel": 7,
+      "oye_base": 90,
+      "oye_vel": 14,
+      "oye_segundos": 3,
+      "bultos": 4,
+      "bulto_cerca": 180,
+      "bulto_lejos": 420,
+      "bulto_metros": 10,
+      "bulto_vel": 6,
+      "bulto_primero": 110,
+      "bulto_cada": 55,
+      "bulto_min": 220,
+      "bulto_max": 420,
+      "naufrago_pct": 30,
+      "naufrago_prestigio": 3,
+      "naufrago_animo": 6,
+      "persigue_pct": 90,
+      "persigue_suave_pct": 80,
+      "persigue_duro_pct": 97,
+      "persigue_dist": 260,
+      "persigue_escapa": 480,
+      "persigue_tope": 110,
+      "persigue_coge": 14,
+      "persigue_segundos": 1.5,
+      "multa": 700,
+      "multa_pct": 20,
+      "frases_presa": [
+        "{presa} a la vista. {situar}. Ponte a su costado e iguala la velocidad."
+      ],
+      "frases_vira": [
+        "{presa} vira: ahora va hacia el {rumbo}."
+      ],
+      "frases_deprisa": [
+        "Vas más deprisa que {presa}: frena un poco."
+      ],
+      "frases_despacio": [
+        "{presa} se te va: acelera un poco."
+      ],
+      "frases_costado": [
+        "Lanzáis los garfios: ya estás al costado de {presa}."
+      ],
+      "frases_radio_presa": [
+        "{presa} pide ayuda por la radio. La guardia costera viene hacia aquí."
+      ],
+      "frases_presa_pierde": [
+        "{presa} se pierde en el horizonte."
+      ],
+      "frases_buenas_si": [
+        "Les hablas sin levantar la voz. El patrón mira a los tuyos, suspira y abre la bodega. Nadie sale herido."
+      ],
+      "frases_buenas_no": [
+        "«¡Antes me hundo!», grita el patrón. No quieren entregarse."
+      ],
+      "frases_dejas": [
+        "Cortas los cabos y les dejas ir. El patrón se quita la gorra. Alguno de los tuyos escupe por la borda."
+      ],
+      "frases_asalto": [
+        "Saltáis a la cubierta. Te van a venir por la izquierda, por la derecha o de frente: responde con la flecha de ese lado. De frente, la de arriba."
+      ],
+      "frases_izquierda": [
+        "¡Izquierda!"
+      ],
+      "frases_derecha": [
+        "¡Derecha!"
+      ],
+      "frases_frente": [
+        "¡De frente!"
+      ],
+      "frases_paras": [
+        "Lo apartas."
+      ],
+      "frases_recibes": [
+        "Te da."
+      ],
+      "frases_asalto_gana": [
+        "La cubierta es vuestra: pasáis la carga a tu barco."
+      ],
+      "frases_asalto_pierde": [
+        "Son más duros de lo que parecían: os echan al agua y volvéis a tu barco con las manos vacías."
+      ],
+      "frases_herido_tuyo": [
+        "{nombre}, de tu banda, sale con un corte feo: estará unos días de baja."
+      ],
+      "frases_fardos": [
+        "Hay que recoger unos fardos y llevarlos a otro barco sin que se entere la patrullera. Primero, los fardos. {situar}."
+      ],
+      "frases_para": [
+        "Ya estás: para el barco del todo."
+      ],
+      "frases_cargas": [
+        "Fardos a bordo. Ahora, a entregarlos. {situar}. Cerca de la patrullera, ve despacio: el motor te delata."
+      ],
+      "frases_entregado": [
+        "Pasáis los fardos de una borda a otra y os dan un sobre. Nadie ha visto nada."
+      ],
+      "frases_patrulla": [
+        "La patrullera, a {metros}, {donde}. Baja la marcha y no te oirá."
+      ],
+      "frases_oye": [
+        "¡Te están oyendo! Frena."
+      ],
+      "frases_descubierto": [
+        "La patrullera enciende el foco: viene a por ti."
+      ],
+      "frases_bultos": [
+        "Un mercante ha perdido la carga: {n} bultos a la deriva. Cada uno suena. El más cercano: {situar}. Llega despacio, antes de que se hundan."
+      ],
+      "frases_enganchas": [
+        "Lo enganchas con el bichero y lo subes.",
+        "A bordo, chorreando."
+      ],
+      "frases_hunde": [
+        "Un bulto se va al fondo."
+      ],
+      "frases_bulto_rapido": [
+        "Demasiado deprisa: pasas de largo. Frena."
+      ],
+      "frases_naufrago_ve": [
+        "Entre los bultos hay alguien agarrado a una tabla, pidiendo ayuda. {situar}."
+      ],
+      "frases_naufrago_sube": [
+        "Le das la mano y lo subes a bordo. Tirita y no para de dar las gracias. Lo dejaréis en tierra."
+      ],
+      "frases_naufrago_no": [
+        "Otro barco recoge al de la tabla. Te han visto pasar de largo."
+      ],
+      "frases_bultos_fin": [
+        "No queda nada a flote: {n} a bordo."
+      ],
+      "frases_bultos_nada": [
+        "No queda nada a flote, y te vas de vacío."
+      ],
+      "frases_botin": [
+        "Llevas a bordo un botín de {valor}. Hay que repartirlo en Isla Ceniza."
+      ],
+      "frases_guardia": [
+        "Una patrullera de la guardia costera viene a por ti. {situar}. Aléjate a toda máquina, o tira la carga con el móvil, en El mar."
+      ],
+      "frases_cerca": [
+        "A {metros}, {donde}."
+      ],
+      "frases_guardia_coge": [
+        "La patrullera te corta el paso. Te requisan el botín y pagas una multa de {euros}."
+      ],
+      "frases_guardia_limpia": [
+        "La patrullera te registra de proa a popa, no encuentra nada y te deja seguir."
+      ],
+      "frases_guardia_pierde": [
+        "La patrullera se queda atrás y apaga el foco. La has perdido."
+      ],
+      "frases_tiras": [
+        "Tiras la carga por la borda. La patrullera se para a recogerla, y te da tiempo a irte."
+      ],
+      "frases_tarde": [
+        "Se os ha hecho tarde: el golpe queda en nada."
+      ],
+      "frases_dejas_golpe": [
+        "Das la vuelta. El golpe queda para otro día, y a la tripulación no le gusta."
+      ]
+    }
+  ],
+  "piratas_tripulaciones": [
+    {
+      "id": "garra",
+      "nombre": "Garra Gris",
+      "capitan": "Nerea Salvatierra",
+      "genero": "m",
+      "caracter": "justo",
+      "desc": "Reparten a la vista de todos y no tocan a la gente humilde."
+    },
+    {
+      "id": "ancla",
+      "nombre": "Ancla Rota",
+      "capitan": "Baltasar Quiroga",
+      "genero": "h",
+      "caracter": "codicioso",
+      "desc": "Mucho botín y pocas preguntas. El capitán cuenta cada moneda dos veces."
+    },
+    {
+      "id": "marea",
+      "nombre": "Marea Negra",
+      "capitan": "Úrsula Belmonte",
+      "genero": "m",
+      "caracter": "supersticioso",
+      "desc": "No zarpan en martes, y con temporal creen que el mar está de su parte."
+    },
+    {
+      "id": "sal",
+      "nombre": "Sal y Hierro",
+      "capitan": "Elías Montalbán",
+      "genero": "h",
+      "caracter": "justo",
+      "desc": "Antiguos pescadores que se cansaron de pasar hambre."
+    }
+  ],
+  "piratas_rangos": [
+    {
+      "id": "grumete",
+      "nombre": "grumete",
+      "meritos": 0,
+      "lealtad": 0,
+      "parte": 10
+    },
+    {
+      "id": "marinero",
+      "nombre": "mariner[o|a]",
+      "meritos": 40,
+      "lealtad": 30,
+      "parte": 16
+    },
+    {
+      "id": "contramaestre",
+      "nombre": "contramaestre",
+      "meritos": 110,
+      "lealtad": 45,
+      "parte": 24
+    },
+    {
+      "id": "segundo",
+      "nombre": "segund[o|a] de a bordo",
+      "meritos": 220,
+      "lealtad": 60,
+      "parte": 35
+    },
+    {
+      "id": "capitan",
+      "nombre": "capit[án|ana]",
+      "meritos": 320,
+      "lealtad": 70,
+      "parte": 60,
+      "votacion": true
+    }
+  ],
+  "piratas_presas": [
+    {
+      "id": "pesquero",
+      "nombre": "El pesquero",
+      "vel": 8,
+      "botin": [
+        500,
+        1100
+      ],
+      "gente": 2,
+      "dureza": 0,
+      "desde": 0
+    },
+    {
+      "id": "velero",
+      "nombre": "El velero de recreo",
+      "vel": 9,
+      "botin": [
+        800,
+        1800
+      ],
+      "gente": 2,
+      "dureza": 0,
+      "desde": 0
+    },
+    {
+      "id": "mercante",
+      "nombre": "El mercante",
+      "vel": 9,
+      "botin": [
+        1600,
+        3600
+      ],
+      "gente": 4,
+      "dureza": 1,
+      "desde": 1
+    },
+    {
+      "id": "yate",
+      "nombre": "El yate",
+      "vel": 13,
+      "botin": [
+        2400,
+        5200
+      ],
+      "gente": 3,
+      "dureza": 2,
+      "desde": 2
+    },
+    {
+      "id": "carguero",
+      "nombre": "El carguero",
+      "vel": 11,
+      "botin": [
+        4500,
+        9000
+      ],
+      "gente": 6,
+      "dureza": 3,
+      "desde": 3
+    }
+  ]
+}

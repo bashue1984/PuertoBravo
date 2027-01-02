@@ -17,15 +17,16 @@ _APAGAR = {
     "pareja_familiar": False, "red_social_movil": False, "muelle_gente": False, "persona_esquiva": "no", "citas_vuelven": "nunca", "llevar_conocidos": "no",
     "planes_amigos": False, "conocidos_mas": False, "conocidos_calle": "no", "padrinos": False, "gustos_cumples": False, "suenos_gente": False, "prestar_coche": False,
     "prestar_coche_pide": "nunca", "celos_pareja": "nunca", "pareja_altibajos": "no", "pareja_infiel": "no", "pareja_complice": "no", "pareja_banda": "no",
-    "pareja_oficio": "no", "fin_cita": "no", "pareja_invita": "no", "adicciones_pareja": "no", "mudanza_pareja": "no", "relaciones": False, "tu_casa": False, "salidas": False, "aficiones": False,
+    "pareja_oficio": "no", "pareja_dia": "no", "pareja_charla": "no", "armas_casa": "no", "fin_cita": "no", "pareja_invita": "no", "adicciones_pareja": "no", "mudanza_pareja": "no", "relaciones": False, "tu_casa": False, "salidas": False, "aficiones": False,
     "directo": False, "fans_prensa": False, "inquilinos_trato": "apagado", "marli_llamadas": False,
     # la familia
     "familia_prota": False, "tener_hijos": False, "embarazo_imprevisto": "no", "familia_cuidados": "nada", "familia_peligro": "nunca", "ninera": "no",
-    "instituto": "no", "permiso_salir": "no", "ropa_hijos": False, "salidas_hijos": "no", "hijos_adultos": "no", "vida_en_casa": "no", "embarazo_mimos": "no",
+    "instituto": "no", "permiso_salir": "no", "ropa_hijos": False, "ninera_fija": "no", "nietos": "no", "nietos_cuidar": "no", "abuelos_cuidan": "no", "salidas_hijos": "no", "hijos_adultos": "no", "vida_en_casa": "no", "embarazo_mimos": "no",
+    "cursos_escolares": "no", "examenes_hijos": "solos", "cursos_propios": "no", "viajes_familia": "no",
     # el campo
     "granja": False, "acuicultura": "no", "conservera": "no", "litoral": "no", "bosque": "no", "silvicultura": "no", "agronomia": False, "sanidad_cultivos": "no",
     "ayuda_cultivos": False, "huerto": False, "frutales": False, "agroindustria": False, "registro_productos": False, "certificacion_campo": False,
-    "merma_campo": "no", "agua_riego": False, "desastres_campo": "no", "despensa_campo": "no", "ganaderia": False, "retirada_veterinaria": False,
+    "merma_campo": "no", "agua_riego": False, "desastres_campo": "no", "despensa_campo": "no", "cocina_negocios": "no", "encargos_comida": "no", "ganaderia": False, "retirada_veterinaria": False,
     "maquinaria_campo": "no", "ganado_aprovechar": False, "apicultura": "no", "riesgos_campo": "no", "campo_vida": False, "casa_rural": "no",
     "servicios_rurales": False, "emergencias_campo": "no", "campo_conflictos": "no", "campo_crimen": "no", "encargos_caza": False, "sucesos_campo": "nunca",
     # las necesidades y el cuerpo

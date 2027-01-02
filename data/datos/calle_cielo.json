@@ -496,5 +496,280 @@
         "Recuperas lo que te quitaron, hasta el último euro."
       ]
     }
+  ],
+  "aviso_112": [
+    {
+      "id": "general",
+      "cerca_metros": 60,
+      "llega_metros": 45,
+      "detienen_pct": 80,
+      "prestigio": 1,
+      "prestigio_nota": 0.5,
+      "nota_segundos": 300,
+      "margen_segundos": 20,
+      "frases_llamas": [
+        "Llamas al 112 y cuentas lo que pasa en {lugar}. «Una patrulla va para allá: llegará en {tiempo}.»"
+      ],
+      "frases_llamas_tuyo": [
+        "Llamas al 112: están asaltando {lugar}, y es tuyo. «Tranquilice a quien esté dentro. Una patrulla va para allá: llegará en {tiempo}.»"
+      ],
+      "frases_llamas_calle": [
+        "Llamas al 112 y das la dirección de lo que está pasando en la calle. «Una patrulla va para allá: llegará en {tiempo}.»"
+      ],
+      "frases_ya": [
+        "Llamas al 112 otra vez. «La patrulla ya va hacia allí: llegará en {tiempo}.»"
+      ],
+      "frases_detienen": [
+        "Te llaman del 112: la patrulla ha llegado a tiempo y se los ha llevado detenidos.",
+        "Del 112: los han detenido allí mismo. Gracias por avisar."
+      ],
+      "frases_escapan": [
+        "Te llaman del 112: cuando ha llegado la patrulla ya se iban. Se les han escapado.",
+        "Del 112: han salido corriendo al oír la sirena. Nadie ha salido herido."
+      ],
+      "frases_tuyo_bien": [
+        "En lo tuyo no falta nada."
+      ],
+      "frases_es_tuyo": [
+        "¡Es tuyo! Ve para allá, o llama al 112 desde el móvil."
+      ],
+      "frases_nota": [
+        "Llamas al 112 y cuentas el asalto de hace un rato. Toman nota y pasarán más por la zona."
+      ],
+      "frases_nota_robo": [
+        "Llamas al 112 y denuncias el robo en {lugar}. Toman nota de lo que falta y te dan un número de denuncia."
+      ]
+    }
+  ],
+  "cara_tapada": [
+    {
+      "id": "general",
+      "comenta_metros": 12,
+      "comenta_min": 45,
+      "comenta_max": 120,
+      "se_aparta_pct": 35,
+      "tregua_segundos": 180,
+      "excusa_pct": 25,
+      "excusa_frio_pct": 70,
+      "se_queda_pct": 15,
+      "se_queda_prestigio": 1,
+      "control_busqueda": 2,
+      "frases_comenta": [
+        "«¿Has visto a [ese|esa]? Va con la cara tapada.»",
+        "Alguien baja la voz al pasar por tu lado: «Con esa pinta, nada bueno».",
+        "«¿Hoy es carnaval o qué?», se oye detrás de ti.",
+        "Una persona te mira la cara tapada y agarra más fuerte sus cosas."
+      ],
+      "frases_comenta_frio": [
+        "«Con este frío, yo también me taparía así.»",
+        "«Anda que no hay que abrigarse», comenta alguien al verte la cara tapada."
+      ],
+      "frases_aparta": [
+        "Alguien te ve venir con la cara tapada y se cambia de acera.",
+        "Una persona te ve la cara tapada y aprieta el paso para alejarse de ti."
+      ],
+      "frases_conocido": [
+        "{nombre} te mira sin saber quién eres: «¿Nos conocemos? Con eso puesto no te veo la cara». Quítatelo, en el móvil, y te reconocerá."
+      ],
+      "frases_agente_pide": [
+        "«Buenas. Descúbrase la cara, por favor.» El agente se ha plantado delante de ti.",
+        "Un agente te corta el paso: «A ver, la cara. Quítese eso»."
+      ],
+      "frases_descubierto": [
+        "El agente te mira la cara, asiente y te deja seguir.",
+        "«Gracias. Vaya con la cara descubierta y no le pararemos.» Sigues tu camino."
+      ],
+      "frases_se_queda": [
+        "El agente te mira la cara un momento de más, como para acordarse de ti, y te deja seguir."
+      ],
+      "frases_excusa_cuela": [
+        "Dices que tienes la garganta fatal. El agente se encoge de hombros: «Cuídese».",
+        "Le hablas del frío. «Ya, ya. Circule.»"
+      ],
+      "frases_excusa_no": [
+        "«Eso se lo cuenta a otro. La cara.»",
+        "El agente no se lo cree ni por un momento: «Que se descubra»."
+      ],
+      "frases_ni_caso": [
+        "Le das la espalda y sigues andando. «¡Eh, usted, alto!»"
+      ],
+      "frases_control": [
+        "Es un control, y vas con la cara tapada. «Antes de nada, descúbrase.»"
+      ],
+      "frases_control_bien": [
+        "Te descubres. El agente te compara con tus papeles y sigue con lo suyo."
+      ],
+      "frases_control_mal": [
+        "Te niegas a enseñar la cara en un control: la policía va a por ti."
+      ]
+    }
+  ],
+  "fuego_vecino": [
+    {
+      "id": "general",
+      "fuegos_poco": 2,
+      "fuegos_normal": 4,
+      "fuegos_mucho": 7,
+      "saltos_poco": 1,
+      "saltos_normal": 2,
+      "saltos_mucho": 3,
+      "total_poco": 3,
+      "total_normal": 7,
+      "total_mucho": 14,
+      "cada_poco": 18,
+      "cada_normal": 12,
+      "cada_mucho": 8,
+      "explosion_poco": 15,
+      "explosion_normal": 35,
+      "explosion_mucho": 60,
+      "alcance": 6,
+      "hijo_segundos": 40,
+      "lluvia_frena": 3,
+      "calle_pct": 35,
+      "gente_metros": 12,
+      "quema_metros": 2.5,
+      "quema_gente": 4,
+      "gente_suelo": 15,
+      "aviso_metros": 90,
+      "frases_vehiculo": [
+        "El fuego alcanza {que}, {donde}. Va a reventar: apártate."
+      ],
+      "frases_fachada": [
+        "El fuego sube por {que}, {donde}.",
+        "Las llamas prenden {que}, {donde}."
+      ],
+      "frases_calle": [
+        "El fuego salta a unos contenedores, {donde}.",
+        "Arde un toldo, {donde}: el fuego se extiende."
+      ],
+      "frases_tuya": [
+        "El fuego ha llegado a la fachada de {lugar}, que es tu propiedad. Habrá que arreglarla: con el seguro de hogar sale gratis."
+      ],
+      "frases_consejo": [
+        "Aléjate del fuego: los bomberos lo apagan, y tú también puedes, con un extintor de la armería o la manguera de su camión."
+      ],
+      "averia": [
+        "la fachada quemada"
+      ]
+    }
+  ],
+  "temblores": [
+    {
+      "id": "general",
+      "dias_min": 8,
+      "pct_leves": 6,
+      "pct_normales": 6,
+      "pct_fuertes": 8,
+      "hora_desde": 8,
+      "hora_hasta": 23,
+      "plazo_minutos": 180,
+      "aviso_segundos": 9,
+      "aviso_replica": 5,
+      "dura_1": 6,
+      "dura_2": 9,
+      "dura_3": 13,
+      "golpe_cada": 2.5,
+      "dano_1": 3,
+      "dano_2": 7,
+      "dano_3": 12,
+      "pared_metros": 3,
+      "agachado_pct": 25,
+      "caida_pct": 35,
+      "caida_dano": 3,
+      "salud_suelo": 20,
+      "vehiculo_dano": 6,
+      "vehiculo_vel": 5,
+      "vehiculo_suelo_pct": 40,
+      "replicas_1": 0,
+      "replicas_2": 1,
+      "replicas_3": 3,
+      "replica_min": 20,
+      "replica_max": 240,
+      "danos_1": 0,
+      "danos_2": 20,
+      "danos_3": 45,
+      "danos_max": 3,
+      "arreglo_min": 3,
+      "arreglo_max": 7,
+      "arreglo_seguro": 1,
+      "fuego_pct": 40,
+      "dentro_pct": 30,
+      "animo_bien": 2,
+      "frases_aviso": [
+        "Los perros ladran todos a la vez y el suelo zumba. Viene un temblor.",
+        "Los pájaros callan de golpe y vibran los cristales. Viene un temblor."
+      ],
+      "frases_aviso_replica": [
+        "El suelo vuelve a zumbar: una réplica."
+      ],
+      "frases_que_hacer": [
+        "Tienes {s} segundos: aléjate de las fachadas y agáchate con la X."
+      ],
+      "frases_que_hacer_coche": [
+        "Tienes {s} segundos: para el vehículo lejos de las fachadas y quédate dentro."
+      ],
+      "frases_empieza_1": [
+        "El suelo tiembla un poco, como cuando pasa un tren."
+      ],
+      "frases_empieza_2": [
+        "¡Un temblor! El suelo se mueve y las farolas se balancean."
+      ],
+      "frases_empieza_3": [
+        "¡Un terremoto! El suelo da sacudidas y cuesta tenerse en pie."
+      ],
+      "frases_cascote": [
+        "Te cae un trozo de cornisa: estás junto a una fachada. ¡Apártate!",
+        "Caen tejas de la fachada que tienes al lado y una te da. ¡Apártate!"
+      ],
+      "frases_cascote_agachado": [
+        "Caen cascotes de la fachada, pero te pillan agachad[o|a] y con la cabeza cubierta."
+      ],
+      "frases_caida": [
+        "Una sacudida te tira al suelo mientras corres. Mejor quiet[o|a]."
+      ],
+      "frases_coche": [
+        "El volante se te va de las manos y das un golpe. Para."
+      ],
+      "frases_acaba_bien": [
+        "Ya ha parado. Has hecho lo que había que hacer y no te ha pasado nada."
+      ],
+      "frases_acaba": [
+        "Ya ha parado. Sacúdete el polvo y mira cómo estás."
+      ],
+      "frases_replicas": [
+        "Puede haber réplicas hasta las {hora}: no te pegues a las fachadas."
+      ],
+      "frases_dentro": [
+        "Mientras estabas dentro ha habido un temblor. Te metiste debajo de una mesa hasta que paró."
+      ],
+      "frases_dentro_golpe": [
+        "Mientras estabas dentro ha habido un temblor y te cayó encima una estantería. Nada grave."
+      ],
+      "frases_dano": [
+        "{lugar} tiene grietas por el temblor. Si no lo arreglas tú, las cuadrillas lo tendrán listo en {dias} días."
+      ],
+      "frases_dano_seguro": [
+        "{lugar} tiene grietas por el temblor. Tu seguro de hogar manda a alguien y mañana estará como nuevo."
+      ],
+      "frases_arreglado": [
+        "Ya han arreglado las grietas de {lugar}."
+      ],
+      "frases_pareja": [
+        "{n} te escribe: «¿Lo has notado? Dime que estás bien»."
+      ],
+      "frases_diario": [
+        "Hoy ha temblado la tierra. Todavía me tiemblan las piernas.",
+        "Un temblor de tierra. La calle entera fuera, hablando unos con otros como hacía tiempo."
+      ],
+      "frases_idea": [
+        "Puede haber réplicas del temblor hasta las {hora}: lejos de las fachadas."
+      ],
+      "averia": [
+        "las grietas del temblor"
+      ],
+      "catastrofe": [
+        "el temblor"
+      ]
+    }
   ]
 }

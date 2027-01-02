@@ -23,6 +23,7 @@ from . import misvehiculos
 from . import vehicle_conversion
 from . import trucos_trabajos
 from . import inventario
+from .rutas_localidades import permite
 
 AJ = V.AJ
 LADOS = {True: "derecha", False: "izquierda"}
@@ -47,7 +48,8 @@ def _misma_epoca(origen, mapa):
 
 
 def _localidad_cercana(c):
-    candidatas = (m for m in c.p.mapas.values() if _misma_epoca(c.origen, m))
+    medio = V.medio_aereo(c.a)
+    candidatas = (m for m in c.p.mapas.values() if _misma_epoca(c.origen, m) and permite(c.p, c.origen.id, m.id, medio))
     return min(candidatas, key=lambda m: V.distancia(c.pos, V.punto_aire(m.id)))
 
 
@@ -726,7 +728,7 @@ def _destinos_desde(c):
     out = []
     pista = c.a["pista"]
     for m in p.mapas.values():
-        if not _misma_epoca(c.origen, m):
+        if not _misma_epoca(c.origen, m) or not permite(p, c.origen.id, m.id, V.medio_aereo(c.a)):
             continue
         campos = [l for l in m.lugares.values() if l.tipo in V.CAMPOS]
         if not campos:

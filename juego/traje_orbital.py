@@ -115,7 +115,15 @@ def opcion(p, *, contexto=None):
         def cambiar():
             if valida(fila, r):
                 r["puesto"] = not r["puesto"]
-                guardar(r, tr("Traje de potencia equipado.") if r["puesto"] else tr("Traje de potencia retirado."))
+                if r["puesto"]:
+                    texto = tr("Control de Misión. Traje de potencia equipado. El traje absorbe {n} de daño por golpe. "
+                               "Conservas tus armas. Aquí puedes activar los implantes o quitarte el traje.").format(n=BLINDAJE)
+                    for k in IMPLANTES:
+                        if k in _instalados(p, d, r) and k not in r["apagados"] and (a := PO._ficha(p, k)):
+                            texto += " " + _efecto(a)
+                else:
+                    texto = tr("Control de Misión. Traje retirado e implantes en espera. Al equiparlo recuperarás la misma configuración.")
+                guardar(r, texto)
         nombre = tr("Quitarte el traje de potencia") if r["puesto"] else tr("Ponerte el traje de potencia")
         fila = Opcion(nombre, cambiar, ayuda=_ayuda())
         return fila

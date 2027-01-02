@@ -6,7 +6,7 @@ import random
 
 import pygame
 
-from . import aparatos_casa as AC, aspersores, cocina_pasos, compra as C
+from . import aparatos_casa as AC, aspersores, cocina_pasos, cocina_raciones, compra as C
 from . import alimentos_infinitos as AI, comida_lotes as CL
 from . import recursos_infinitos as RI, espiritu_estado as EE
 from . import trucos_supervivencia as TS
@@ -23,7 +23,7 @@ def opcion_rapida(p, l):
         return []
     nombres = _junta(pa["nombre"] for pa, _ in p.surtido(l))
     return [Opcion(tr("Comprar comida para llevar a casa"), lambda: menu_rapido(p, l),
-                   ayuda=tr('Lo mismo que hay en los pasillos, sin pasear: {nombres}. Ajusta cada cantidad y paga toda la cesta con Intro; después se guarda en la cocina de una casa tuya, y lo que es para cocinar se cocina allí. Lo que se come tal cual puedes comértelo por la calle, desde el móvil, en Inventario. Si prefieres pasear por la tienda con una cesta y pagar al final en la caja, elige Recorrer el local por dentro.').format(nombres=(nombres)))]
+                   ayuda=tr('Lo mismo que hay en los pasillos, sin pasear: {nombres}. Ajusta cada cantidad y paga toda la cesta con Intro; después se guarda en la cocina de una casa tuya, y lo que es para cocinar se cocina allí. Lo que se come tal cual puedes comértelo por la calle, desde el móvil, en Inventario. Si prefieres pasear por la tienda con una cesta y pagar al final en la caja, elige Recorrer el local por dentro.').format(nombres=(nombres))), *p.sis.bolsas_compra.opcion_tienda()]
 
 
 def menu_rapido(p, l):
@@ -271,6 +271,7 @@ def menu_cocina(p, casa, de_siempre=None, aviso_extra=""):
                         ayuda=tr("Lo fresco y lo que has cocinado. Desde aquí comes, te llevas algo encima o tiras lo que sobre. En partidas locales, con Comida arrojadiza y envenenamiento activada, la comida caducada se conserva; en los demás casos se tira al abrirla, avisando.")),
                  Opcion(lambda: tr('Despensa: {_total} de {sitio_capacidad}').format(_total=(p._total(p.de_sitio(casa, 'despensa'))), sitio_capacidad=(p.sitio_tope_txt(casa, 'despensa'))), lambda: menu_sitio(p, casa, "despensa"),
                         ayuda=tr("Lo que no necesita frío: latas, pasta, arroz, legumbres, patatas, pan y fruta."))]
+        lista += p.sis.encargos_comida.opciones_cocina(casa, lambda: m.refrescar(False))      # apartar raciones para un encargo (encargos_comida.py)
         if p.encima():
             lista.append(Opcion(lambda: tr('Guardar lo que llevas encima: {_cuantos}').format(_cuantos=(_cuantos(p._total(p.encima()), 'cosa', 'cosas'))), guardar, callado=True,
                                 ayuda=tr("Lo fresco va a la nevera y lo demás a la despensa, hasta donde quepa. Lo que no quepa se queda contigo.")))
@@ -303,6 +304,17 @@ def menu_sitio(p, casa, sitio):
     if sitio == "nevera":
         app.son("nevera")
 
+    def llevarse(lotes):
+        llevas, queda = p.llevar_todo(casa, lotes)
+        if not llevas:
+            app.son("error")
+            app.decir(tr('No puedes cargar con más: llevas {_total} cosas y caben {entero}.').format(_total=(p._total(p.encima())), entero=(p.encima_max())), True)
+            return
+        app.son("cesta", vol=0.7)
+        app.decir(tr("Te llevas {cosas}.").format(cosas=_cuantos(llevas, 'cosa', 'cosas'))
+                  + (" " + tr("No te cabe todo: aquí se quedan {n}.").format(n=queda) if queda else "")
+                  + " " + tr("Llevas encima {n} de {max}.").format(n=p._total(p.encima()), max=p.encima_max()), True)
+
     def acciones(lote):
         def abrir():
             if p.j is not j or p.app.partida is not p or IP.bloquear(p):
@@ -333,6 +345,11 @@ def menu_sitio(p, casa, sitio):
                 app.decir(tr('Te llevas {v}{lower}').format(v=(tr('una ración de ') if info['plato'] else ''), lower=(info['nombre'].lower())) + (tr(", en una fiambrera") if info["plato"] else "")
                           + tr('. Aquí quedan {v}. Llevas encima {_total}.').format(v=(lote['n'] if lote in lotes else 0), _total=(p._total(p.encima()))), True)
 
+            def llevar_lote():
+                llevarse([lote])
+                if lote not in lotes:
+                    app.cerrar(sub)
+
             def tirar():
                 if p.j is not j or p.app.partida is not p or IP.bloquear(p):
                     return
@@ -355,6 +372,9 @@ def menu_sitio(p, casa, sitio):
             ops.extend(aspersores.opciones_lote(p, lote, casa))
             if sitio == "nevera" and CL.alimento(p, lote):
                 ops.extend(AC.congelar(p, casa, lote, lambda: app.cerrar(sub)))
+            if int(lote["n"]) > 1:
+                ops.append(Opcion(lambda: tr("Llevarte todo lo que queda de esto: {n}").format(n=lote["n"] if lote in lotes else 0), llevar_lote, callado=True,
+                                  ayuda=tr("De una vez, hasta donde quepa en lo que llevas encima. Lo que no quepa se queda aquí.")))
             ops.append(Opcion(tr("Tirarlo todo a la basura"), tirar, callado=True, ayuda=tr("Tiras todo lo que queda de esto, de una vez y sin preguntar. No se puede deshacer.")))
             sub = Menu(app, lambda: p.lote_txt(lote) if lote in lotes else info["nombre"], ops)
             app.abrir(sub)
@@ -363,14 +383,25 @@ def menu_sitio(p, casa, sitio):
     def ops():
         lista = [Opcion(lambda lote=lote: p.lote_txt(lote), acciones(lote),
                         ayuda=tr("Con Intro eliges qué hacer con ello: comerlo, si se come tal cual, llevarte una encima o tirarlo.")) for lote in sorted(p.de_sitio(casa, sitio), key=lambda x: (int(x.get("cad") or 10 ** 9), p.lote_info(x)["nombre"]))]
+        if lista:
+            lista.append(Opcion(lambda: tr("Llevártelo todo: {n}").format(n=p._total(p.de_sitio(casa, sitio))), lambda: (llevarse(p.de_sitio(casa, sitio)), m.refrescar(False)), callado=True,
+                                ayuda=tr("Coges de una vez todo lo que hay aquí, hasta donde quepa en lo que llevas encima. Primero, lo que antes caduca. Lo que no quepa se queda. "
+                                         "Sirve para llevarlo a otra casa, y con Guardar lo que llevas encima lo vuelves a dejar.")))
         return lista or [Opcion(tr('{nombre} está vacía').format(nombre=(nombre)), ayuda=tr("Lo que compres para casa en una tienda de comida se guarda desde el menú de la cocina, con Guardar lo que llevas encima."))]
-    app.abrir(Menu(app, lambda: tr('{nombre}: {_total} de {sitio_capacidad}').format(nombre=(nombre), _total=(p._total(p.de_sitio(casa, sitio))), sitio_capacidad=(p.sitio_tope_txt(casa, sitio))), ops, intro=aviso or None))
+    m = Menu(app, lambda: tr('{nombre}: {_total} de {sitio_capacidad}').format(nombre=(nombre), _total=(p._total(p.de_sitio(casa, sitio))), sitio_capacidad=(p.sitio_tope_txt(casa, sitio))), ops, intro=aviso or None)
+    app.abrir(m)
 
 
 def menu_recetas(p, casa, elaboradas=False):
     if desviar(p):
         return
     app, j = p.app, p.j
+
+    def empezar(r, comer):
+        app.cerrar(m)
+        pantalla = (Cocinando if cocina_pasos.modo(p) == "no" else cocina_pasos.CocinaPasos)(p, casa, r)
+        pantalla.comer = comer
+        app.abrir(pantalla)
 
     def hacer(r):
         def f():
@@ -383,8 +414,7 @@ def menu_recetas(p, casa, elaboradas=False):
                 return
             if not AC.cocina_lista(p, casa, r):
                 return
-            app.cerrar(m)
-            app.abrir((Cocinando if cocina_pasos.modo(p) == "no" else cocina_pasos.CocinaPasos)(p, casa, r))
+            cocina_raciones.al_empezar(p, casa, r, lambda comer: empezar(r, comer))
         return f
 
     def ops():
@@ -407,6 +437,7 @@ class Cocinando:
     es tiempo del juego, que pasa al terminar."""
     pausa_mundo = True
     cerrado_al_final = True
+    comer = None                                                 # si se come o se guarda todo (cocina_raciones.py)
 
     def __init__(self, p, casa, receta, rng=None):
         self.p, self.app, self.casa, self.r = p, p.app, casa, receta
@@ -446,7 +477,7 @@ class Cocinando:
         self.t += dt
         if self.t >= self.dura:
             self.hecho = True
-            self.texto = self.p.cocinar(self.casa, self.r, self.rng)
+            self.texto = self.p.cocinar(self.casa, self.r, self.rng, comer=self.comer)
             if self.texto:
                 self.app.son("plato_servido")
             self.app.cerrar(self)

@@ -148,7 +148,7 @@ def opciones(lista_p):
                     {"no": tr("no, como siempre"), "lento": tr("poco a poco"), "normal": tr("a ritmo normal"), "rapido": tr("deprisa")},
                     tr("Con poco a poco, que es lo de serie, si pasan más de {g} días sin hacer nada bueno por los vecinos (trabajar honradamente, ayudar, donar, el "
                        "voluntariado...), cada medianoche el prestigio baja un poco: {b} puntos, y algo más de lo que pase de 100. Se avisa la primera vez, y "
-                       "cualquier buena obra lo para. Nunca baja de {s} por olvido. A ritmo normal baja {bn} puntos cada medianoche, y deprisa, {br}. Con no, el "
+                       "cualquier buena obra lo para. Nunca baja de {s} por olvido. Cada medianoche son, a ritmo normal, {bn}, y deprisa, {br}. Con no, el "
                        "prestigio solo baja por lo que haces, como siempre. También en línea.").format(
                         g=AJ.entero("gracia_dias"), s=AJ.entero("suelo"), b=_num(AJ("lento") * AJ("olvido_dia")), bn=_num(AJ("normal") * AJ("olvido_dia")),
                         br=_num(AJ("rapido") * AJ("olvido_dia"))))]

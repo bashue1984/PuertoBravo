@@ -101,7 +101,9 @@ class MundoAbierto(Subsistema):
         req, n = a.get("requiere"), int(a.get("n", 1) or 1)
         if req == "barco":                       # amarrado, o el que llevas: tuyo, alquilado, robado o el de una misión
             v = p.j.veh
-            return bool(p.j.barcos or p.j.barco_actual or (v is not None and v.modelo.get("barco")))
+            inventario = getattr(getattr(p.j, "flota_portatil", None), "unidades", None) or {}
+            return bool(p.j.barcos or p.j.barco_actual or (v is not None and v.modelo.get("barco"))
+                        or any(p.modelos.get(m, {}).get("barco") for m in inventario))
         if req == "misiones":
             return len(getattr(p, "completadas", []) or []) >= n
         if req == "dinero":

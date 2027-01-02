@@ -239,7 +239,7 @@ class PruebasCrimen:
             self.decir(may(motivo) + ".", True)
             return False
         precio = AJ.entero("soborno_camara")
-        if not self.pagar(precio):
+        if not self.sis.pagos.pagar_soborno(precio):
             return False
         if random.random() * 100 < AJ("soborno_ok"):
             pr["limpia"] = True

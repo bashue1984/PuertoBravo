@@ -347,6 +347,10 @@ AYUDA_GOLPE = (tr("Con gente de tu banda al lado, cada uno hace un papel: conduc
                "el de la caja y tirador para la huida. La caja tarda en abrirse y cada uno se lleva su parte. Dentro, la primera opción lo explica. El atraco de siempre sigue en su opción."))
 
 
+def texto_golpe(p):
+    return tr("Preparar el golpe con tu grupo: repartir los papeles antes de atracar") if p.sis.grupo.es() else TEXTO_GOLPE
+
+
 def con_atraco(p, lugar, menu, Opcion):
     """Añade al menú de un local con caja la opción de atracarlo, antes de la de salir."""
     if not p.local_atracable(lugar):
@@ -370,7 +374,7 @@ def con_atraco(p, lugar, menu, Opcion):
             return lista
         nuevas = [Opcion(texto, lambda: p.atracar_local(lugar), ayuda=ayuda)]
         if p.j.banda and not p.en_servidor:                      # con gente en la banda, se puede preparar antes
-            nuevas.append(Opcion(TEXTO_GOLPE, preparar, ayuda=AYUDA_GOLPE))
+            nuevas.append(Opcion(texto_golpe(p), preparar, ayuda=AYUDA_GOLPE))
         nuevas += p.sis.golpes_red.opciones_local(lugar, Opcion)       # en un servidor, con tu grupo o tu banda (golpes_red.py)
         pos = len(lista) - 1 if lista and lista[-1].texto.startswith(SALIDAS) else len(lista)
         lista[pos:pos] = nuevas

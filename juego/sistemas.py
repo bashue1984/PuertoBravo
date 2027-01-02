@@ -12,7 +12,7 @@ from . import estres_personas as EP
 from .i18n import tr
 from . import botin_companeros, suenos
 from .formato import euros
-from . import coaliciones, robo_vehiculos
+from . import coaliciones, llevar_conocido, grupo_datos, robo_vehiculos
 from . import vehiculos_electricos, venta_casa
 import random
 
@@ -201,8 +201,10 @@ def poner(v, mejoras):
 
 
 def resumen(v):
-    from . import tuneo
+    """Las mejoras que lleva: las del taller (v.mejoras) y, en un barco, las del astillero (v.mejoras_barco)."""
+    from . import astillero, tuneo
     partes = [tuneo.resumen_mejora(v, k, n) for k, n in getattr(v, "mejoras", {}).items() if n and k in MEJORAS]
+    partes += astillero.resumen_partes(v)
     return tr("Mejoras: ") + ", ".join(partes) if partes else tr("Sin mejoras")
 
 
@@ -302,6 +304,9 @@ def cupo(j):
 
 def sin_sitio_en_banda(j):
     """Por qué no cabe nadie más en la banda: le faltan barrios, sede o fama, o ya está al completo."""
+    if grupo_datos.es_grupo(j):
+        return (tr("El grupo está al completo: {n}. El tamaño se cambia en Opciones, Tu banda.").format(n=j.banda) if cupo(j) >= grupo_datos.tope(j)
+                else tr("Ahora mismo cabéis {n}. Con cada trabajo que salga bien cabrá alguien más.").format(n=cupo(j)))
     if cupo(j) >= tope_banda(j):
         return tr('Tu banda ya está al completo: {tope} es lo más que puedes mantener ahora. Cada sede más sube ese tope, según la opción El tope de tu banda.').format(tope=tope_banda(j))
     return tr('Con {len} territorios no puedes mantener a más de {cupo}. Conquista otro barrio, consigue una sede más grande o gana fama en la calle.').format(len=(len(j.territorios)), cupo=(cupo(j)))
@@ -315,7 +320,7 @@ def reclutar(p):
     if modo_banda.nucleo(p):
         return False, modo_banda.motivo(p)
     j = p.j
-    if not j.territorios:
+    if not cupo(j):
         return False, tr("Para tener banda necesitas un territorio. Conquista un barrio primero.")
     if j.banda >= cupo(j):
         return False, sin_sitio_en_banda(j)
@@ -431,11 +436,14 @@ def despedir(p):
 def paga(p):
     """Cada medianoche: sueldo de la banda. Si no hay dinero, se va uno."""
     j = p.j
-    if not j.banda or modo_banda.nucleo(p):
+    if not j.banda or modo_banda.nucleo(p) or p.sis.grupo.es():
         return
     if not j.territorios:
         if p.sis.prision_fuera.aguanta_banda():                  # en la cárcel, y unos días después, te esperan (prision_fuera.py)
             return
+        en_grupo = p.sis.grupo.al_quedar_sin_barrios()           # con la opción, los más leales se quedan en grupo
+        if en_grupo:
+            return p.decir(en_grupo)
         # La disolución valida primero las custodias y conserva al núcleo que
         # está presente. Despedir antes lo quitaba del mapa incluso si fallaba.
         texto = p.bp_disolver(voluntaria=False)
@@ -468,6 +476,8 @@ def alias_de(j):
 
 def menu_banda(p, Menu, Opcion, EntradaTexto):
     from . import menus_banda
+    if p.sis.grupo.es():
+        return p.sis.grupo.menu()                               # un grupo pequeño tiene el suyo
     app = p.app
     j = p.j
 
@@ -1479,6 +1489,9 @@ def visita_con_acompanante(p, lugar):
             from . import noches
             p.decir(noches.AJ.frase("frases_llegais_noche", n=a["nombre"], donde=lugar.nombre))
         return
+    if lugar.id != a["lugar"] and lugar.id not in a.setdefault("vistos", []):
+        a["vistos"].append(lugar.id)
+        llevar_conocido.alargar_paseo(p)      # de un sitio a otro, tu pareja no mira la hora
     if p.sis.fin_cita.llegais(lugar):                            # la acompañabas a su sitio al acabar la cita (fin_cita.py)
         return
     if a.get("plan"):                                            # una cita en persona: el plan pasa al llegar a un sitio que sirve (encuentros.py)

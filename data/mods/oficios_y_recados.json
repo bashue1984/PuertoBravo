@@ -173,6 +173,7 @@
    "valor": 350,
    "precio": 1900,
    "trabajo": "paqueteria",
+   "plazas": 2,
    "desc": "Una moto de reparto con un cajón detrás. Con la tecla J haces de mensajero.",
    "aspecto": "Una moto ligera y sencilla, con un cajón gris detrás, más alto que quien conduce, y un rayo rojo pintado. La moto también es roja, con el parabrisas lleno de pegatinas."
   }

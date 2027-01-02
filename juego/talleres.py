@@ -267,7 +267,8 @@ def _niveles(v):
     for d in v if isinstance(v, list) else []:
         if isinstance(d, dict):
             out.append({"pieza": str(d.get("pieza") or ""), "herramienta": str(d.get("herramienta") or ""), "desmontar": [x for x in (_paso(y) for y in d.get("desmontar") or []) if x],
-                        "montar": [x for x in (_paso(y) for y in d.get("montar") or []) if x]})
+                        "montar": [x for x in (_paso(y) for y in d.get("montar") or []) if x],
+                        "precio": max(0, int(_num(d.get("precio"), 0))), "trabajo": str(d.get("trabajo") or ""), "sintomas": _textos(d.get("sintomas"))})
     return out
 
 

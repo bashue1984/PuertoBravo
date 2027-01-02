@@ -1,0 +1,16 @@
+{
+  "textos": {
+    "Población pacífica": "Pokojowo nastawieni mieszkańcy",
+    "Agentes pacíficos": "Pokojowo nastawieni policjanci",
+    "Peatones pacíficos": "Pokojowo nastawieni przechodnie",
+    "{grupo}: {usados} de {tope}": "{grupo}: {usados} z {tope}",
+    "El límite cuenta personas distintas en toda la partida, también las de la historia. Al alcanzarlo dejan de aparecer nuevos voluntarios en la calle. Nadie pierde su lugar y la historia continúa.": "Każda osoba liczy się do limitu tylko raz w całej rozgrywce. Dotyczy to też postaci z fabuły. Po osiągnięciu limitu na ulicach przestają się pojawiać nowi ochotnicy. Nikt nie traci swojego miejsca, a fabuła toczy się dalej.",
+    "Elige cuántas personas diferentes pueden aparecer. Los agentes ordinarios siguen de servicio.": "Wybierz, ile różnych osób może się pojawić. Zwykli policjanci pozostają na służbie.",
+    "Reclutas del núcleo en {mapa}": "Rekruci trzonu gangu na mapie {mapa}",
+    "Núcleo en todo el mundo": "Trzon gangu na całym świecie",
+    "Plazas extra de la infancia": "Dodatkowe miejsca w dzieciństwie",
+    "Elige el límite de reclutas por mapa. Cada persona cuenta en el mapa donde se unió, aunque se mude.": "Wybierz limit rekrutów na mapę. Każda osoba liczy się na mapie, na której dołączyła, nawet po przeprowadzce.",
+    "El núcleo está lleno aquí. Solo pueden incorporarse personajes de la historia y, antes de que cumplas dieciocho años, quienes quepan en las plazas extra de la infancia.": "Trzon gangu nie ma tu już wolnych miejsc. Postacie fabularne nadal mogą dołączyć. Zanim skończysz 18 lat, pozostali rekruci mogą skorzystać z dodatkowych miejsc dostępnych w dzieciństwie.",
+    "Los personajes de la historia pueden superar los límites sin gastar plazas extra. Los miembros actuales conservan su lugar. Las plazas extra se comparten entre todos los mapas y se conservan al crecer.": "Postacie fabularne mogą przekroczyć limity bez zajmowania dodatkowych miejsc. Dotychczasowi członkowie zachowują swoje miejsca. Wszystkie mapy korzystają ze wspólnej puli dodatkowych miejsc. Rekruci zachowują te miejsca także wtedy, gdy osiągniesz pełnoletność."
+  }
+}

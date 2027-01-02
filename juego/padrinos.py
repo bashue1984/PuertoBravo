@@ -144,6 +144,10 @@ class Padrinos(Subsistema):
         hecha = f"{clave}:{cer['id']}"
         if hecha in self.st.celebradas:
             return False
+        motivo = p.sis.instituto.no_esta(sujeto) if cer.get("para") == "hijo" else ""
+        if motivo:                                               # en clase, en la guardería o con sus amigos: se celebra cuando vuelva
+            p.app.decir(motivo[:1].upper() + motivo[1:] + ".", True)
+            return False
         precio = _n(cer.get("precio"))
         if precio and not p.pagar_sin_fiar(precio):
             return False

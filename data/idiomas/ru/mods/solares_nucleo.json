@@ -1,0 +1,9 @@
+{
+  "textos": {
+    "Base abandonada de {banda} en {barrio}": "Заброшенная база банды {banda} в районе {barrio}",
+    "Puedes convertir este solar en base militar del núcleo.": "Здесь можно построить военную базу ядра банды.",
+    "Construir una base militar del núcleo al máximo. Mantenimiento: {e} euros cada medianoche.": "Построить полностью улучшенную военную базу ядра банды. Содержание стоит {e} евро каждую полночь.",
+    "Conservas las demás bases. Solo pagas el mantenimiento.": "Остальные базы остаются у вас. Платить нужно только за содержание.",
+    "Las bases militares construidas en solares conservan su designación por separado.": "Военные базы на занятых пустырях сохраняют свой статус независимо друг от друга."
+  }
+}

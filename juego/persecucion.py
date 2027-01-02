@@ -312,8 +312,8 @@ class Persecucion:
         destino = self.mapas.get(mapa_id)
         if destino is None or j.estrellas <= 0 or not self.pol_local():
             return None
-        if destino.tipo == "mar" and self.mundo.tipo != "mar":
-            if not (self._pol_lanchas_valen() and PM.de(self.mundo)["lanchas"]):
+        if destino.tipo == "mar":                                # también de un mar a otro: las lanchas te siguen a alta mar (mar_abierto.py)
+            if not (self._pol_lanchas_valen() and (self.mundo.tipo == "mar" or PM.de(self.mundo)["lanchas"])):
                 return None
             modo = "mar"
         elif self.sis.huida_agua.a_tierra(destino):

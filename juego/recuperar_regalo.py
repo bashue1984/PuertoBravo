@@ -109,9 +109,10 @@ def _enfadar(p, x, puntos):
         p.sumar_afinidad(x["pid"], -int(puntos))
 
 
-def _recuperar(p, l, x, pagado):
+def _recuperar(p, l, x, pagado, *, tramitar=True):
     """El negocio vuelve a ser tuyo, y deja de contar como suyo en su ficha y en su sueño."""
-    era = era_comprado(l, x)
+    vendedor = p.sis.patrimonio_epocas.titular_nucleo(l) if NE.miembros(p) else None
+    era = era_comprado(l, x) or bool(vendedor)
     p.ced()["cedidos"].pop(l.id, None)
     if x.get("pid"):
         e = p.sn(x["pid"])
@@ -126,17 +127,19 @@ def _recuperar(p, l, x, pagado):
         p.son("llaves_local", cat="interfaz")
     else:
         locales.recuperar_tomado(p, l, x.get("a") or "")
+    if vendedor and tramitar:
+        p.sis.patrimonio_epocas.venta_nucleo(l, vendedor, pagado)
     p.j.stats["negocios_recuperados"] = p.j.stats.get("negocios_recuperados", 0) + 1
 
 
-def comprar(p, l, n, clave="frases_vendido"):
+def comprar(p, l, n, clave="frases_vendido", *, tramitar=True):
     """Le pagas n euros. Devuelve (hecho, frase); la frase, vacía si ya se ha dicho que no te llega."""
     x = _cesion(p, l)
     if x is None:
         return False, tr("Ese negocio ya no es suyo.")
     if not p.pagar_sin_fiar(n):
         return False, ""
-    _recuperar(p, l, x, n)
+    _recuperar(p, l, x, n, tramitar=tramitar)
     return True, _frase(p, clave, x, local=l.nombre, euros=euros(n))
 
 

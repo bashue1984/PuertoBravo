@@ -31,14 +31,11 @@ import random
 
 import pygame
 
-from . import ferrocarril_sucesos as SUC, mundo as M
+from . import ferrocarril_sucesos as SUC, mundo as M, rutas_localidades
 from .ajustes import Ajustes
 from .menus import Menu, Opcion
-from . import genero
-from . import vehicle_conversion
-from . import inventario
-from . import realismo_vehiculos as RV
-from . import trucos_trabajos
+from . import genero, vehicle_conversion, inventario, realismo_vehiculos as RV, trucos_trabajos
+from .transporte import _callar_tren
 
 AJ = Ajustes("ferrocarril", {
     # la vía entre estaciones
@@ -246,7 +243,7 @@ def camino_tierra(p, origen, destino):
         m = p.mapas.get(mid)
         if m is None or m.tipo == "mar":
             return []
-        return sorted({l.get("a_mapa") for l in m.lugares.values() if l.tipo == "salida" and not l.get("a_pie") and l.get("a_mapa") in p.mapas and p.mapas[l.get("a_mapa")].tipo != "mar"})
+        return sorted({l.get("a_mapa") for l in m.lugares_todos.values() if l.tipo == "salida" and not l.get("a_pie") and l.get("a_mapa") in p.mapas and p.mapas[l.get("a_mapa")].tipo != "mar"})
     previo, cola = {origen: None}, [origen]
     while cola:
         mid = cola.pop(0)
@@ -276,7 +273,9 @@ def _automaticas(p, tipo, mapa_id):
     for otro in sorted(p.mapas):
         if otro == mapa_id or estacion(p, otro) is None:
             continue
-        camino = camino_tierra(p, mapa_id, otro)
+        if not rutas_localidades.permite(p, mapa_id, otro, "tren"):
+            continue
+        camino = camino_tierra(p, mapa_id, otro) or ([mapa_id, otro] if rutas_localidades.saltos_en_tren(p, mapa_id, otro) else None)
         if camino and all(estacion(p, x) is not None for x in camino):
             out.append({"id": "auto_" + mapa_id + "_" + otro, "nombre": tr("Regional de {a} a {b}").format(a=m.nombre, b=p.mapas[otro].nombre), "tipo": "pasajeros",
                         "paradas": [{"mapa": x} for x in camino]})
@@ -313,7 +312,7 @@ def lineas(p, tipo, mapa_id):
 
 def sentidos(p, linea, mapa_id):
     """Los recorridos posibles de una línea de tren desde esa localidad: hacia una punta y hacia la otra."""
-    pp = paradas_validas(p, linea)
+    pp = [x for x in paradas_validas(p, linea) if rutas_localidades.permite(p, mapa_id, x["mapa"], "tren")]
     idx = [k for k, x in enumerate(pp) if x["mapa"] == mapa_id]
     if not idx:
         return []
@@ -337,7 +336,7 @@ def _tramo(p, linea, a, b):
             lim = y.get("limite")
             break
     if not isinstance(km, (int, float)) or isinstance(km, bool) or km <= 0:
-        sal = next((l for l in p.mapas[a].lugares.values() if l.tipo == "salida" and not l.get("a_pie") and l.get("a_mapa") == b), None) if a in p.mapas else None
+        sal = next((l for l in p.mapas[a].lugares_todos.values() if l.tipo == "salida" and not l.get("a_pie") and l.get("a_mapa") == b), None) if a in p.mapas else None
         km = _num(sal.d, "km", 20) * AJ("km_escala") / 100.0 if sal is not None else AJ("km_defecto")
     lim = lim if isinstance(lim, (int, float)) and not isinstance(lim, bool) and lim > 0 else None
     return max(AJ("km_minimo"), float(km)), lim
@@ -678,6 +677,7 @@ class Cabina:
         if self.motor is not None:
             return
         app = self.app
+        self.p.salir_interior(silencio=True)                     # del vestíbulo de la estación a la cabina
         self.motor = app.son(self.mod["motor"], bucle=True, vol=0.12, tono=self.mod["tono"] * 0.55)
         self.rodar = app.son(self.mod["rodar"], bucle=True, vol=0.0, tono=0.5)
         self.freno_c = app.son("freno_tren", bucle=True, vol=0.0)
@@ -1108,7 +1108,7 @@ class Cabina:
             self.motor.volumen(0.12 + 0.12 * f + 0.28 * empuje)
         if self.rodar is not None:
             self.rodar.tono(0.5 + 0.8 * f)
-            self.rodar.volumen(0.0 if self.v < 0.3 else min(0.7, 0.15 + f * 0.8))
+            self.rodar.volumen(0.0 if self.v < 0.3 else min(0.5, 0.1 + f * 0.55))
         if self.freno_c is not None:
             fr = getattr(self, "_frenado", 0.0) / max(0.1, self.mod["emergencia"])
             self.freno_c.volumen(0.0 if self.v < 0.3 else min(0.7, 0.15 + 0.55 * fr) if fr > 0 else 0.0)
@@ -1987,6 +1987,8 @@ def _tomar_mandos(p, que, t, regalo=None, miembro=None):
         v = Vehiculo(p.modelos[modelo], *p.pos(), 0, None)
         RV.cabina_a_vehiculo(cabina, v)
         flota.registros(p)[modelo] = flota.ficha(p, v)
+    if not tranvia:
+        _callar_tren(t)
     relevo.ocupar(p, cabina, t, tranvia)
     if not miembro:
         p.delito(AJ("robo_puntos"), tr("robo de un tranvía") if tranvia else tr("robo de un tren"), siempre=True)

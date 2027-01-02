@@ -15,7 +15,7 @@ del calendario. Subsistema p.sis.fiestas_mas; el estado en j.fiestas_mas (estado
 """
 import random
 
-from . import contenido, familia_origen as FO
+from . import contenido, familia_origen as FO, padre_vivo
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -215,7 +215,7 @@ class FiestasMas(Subsistema):
         self.marcar("flores")
         p.cambiar_animo(AJ.entero("flores_animo"))
         p.pasar_horas(1)
-        return AJ.frase("frases_flores")
+        return padre_vivo.frase(p.j, AJ, "frases_flores")
 
     def _en_cementerio(self):
         l = self.p.lugar_cercano(25) if hasattr(self.p, "lugar_cercano") else None
@@ -253,7 +253,7 @@ class FiestasMas(Subsistema):
             ops.append(Opcion_(tr("El día de los enamorados: una cena con {n}, {e}").format(n=self._pareja()[1]["nombre"], e=euros(AJ.entero("enamorados_precio"))),
                                hacer(self.enamorados), ayuda=tr("Os acerca mucho. Si lo dejas pasar, se nota.")))
         if self.es_hoy("todos_santos") and self._en_cementerio() and not FO.sin_parentesco(p):
-            ops.append(Opcion_(tr("Llevar flores a la tumba de tu padre: {e}").format(e=euros(AJ.entero("flores_precio"))), hacer(self.flores),
+            ops.append(Opcion_((tr("Llevar flores a la tumba de tu abuelo: {e}") if padre_vivo.vivo(p.j) else tr("Llevar flores a la tumba de tu padre: {e}")).format(e=euros(AJ.entero("flores_precio"))), hacer(self.flores),
                                ayuda=tr("Un rato con él. Te hace bien.")))
         return ops
 

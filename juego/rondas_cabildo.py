@@ -1,5 +1,6 @@
 """Patrullas humanas de dos facciones ficticias. La creencia y el diagnóstico no eligen bando."""
-from . import cabildos as C, choques_cabildo, epocas, predicacion, seguimiento_remoto, tiempo_juntos
+from . import cabildos as C, choques_cabildo, epocas, predicacion, posturas_calle, seguimiento_remoto, tiempo_juntos
+from . import ciclo_vida, discernimiento, necesidades_npc, nucleo_estado
 from . import conflictos_barrios as CB, espiritu_estado, equipo_especial, pacifismo, traje_sigilo_estado
 from .charla import AL_LADO_HABLAR
 from .entidades import Persona
@@ -80,6 +81,43 @@ def _registro(d, tipo):
     return d.setdefault("rondas", {}).setdefault(tipo, {"vista": False, "final": "", "bajas": [], "busca": 0.})
 
 
+def _vida_calle(p, q, era):
+    """Las rondas tienen etiqueta propia y no se guardan entre los peatones autónomos."""
+    clave = f"{era}/{p.mundo.id}/{q.ronda_cabildo}/{q.ronda_numero}"
+    vidas = p.j.comunidad.nucleo.setdefault("vidas_ronda", {})
+    c = vidas.get(clave)
+    if (not isinstance(c, dict) or not c.get("id") or c.get("muerto") or c.get("desaparecido")
+            or nucleo_estado.estate(p, c)
+            or any(nucleo_estado.identidad(p, a) == c["id"] for a in necesidades_npc.actores(p))):
+        c = vidas[clave] = ciclo_vida.nuevo_cuerpo(p, q.ficha["edad"])
+        c.update(nombre=q.nombre_ronda, faccion_ronda=q.ronda_cabildo, postura_doctrina=q.postura_ronda)
+    if c.get("camino_estrella"):
+        c.pop("faccion_ronda", None)
+        c["postura_doctrina"] = "pacifista"
+    q.postura_ronda = discernimiento.postura(c)
+    q.ciclo_vida, q.plaza_ronda = c, clave
+
+
+def _guardar_plaza(p, q, baja):
+    clave = getattr(q, "plaza_ronda", None)
+    if not clave:
+        return
+    c = getattr(q, "ciclo_vida", None)
+    if not isinstance(c, dict) or not c.get("id"):
+        # Una carga sobre la misma partida puede haber desligado el cuerpo
+        # anterior. Su plaza puede pertenecer ya a la nueva ronda.
+        q.plaza_ronda = None
+        return
+    if baja or getattr(q, "de_banda", False) or c["id"] in nucleo_estado.miembros(p):
+        # Cede el turno sin quitar su cuerpo al recluta ni al registro de fallecidos.
+        vidas = p.j.comunidad.nucleo.get("vidas_ronda", {})
+        if vidas.get(clave) is c:
+            del vidas[clave]
+        q.plaza_ronda = None
+    else:
+        c["postura_doctrina"] = "pacifista" if c.get("camino_estrella") else q.postura_ronda
+
+
 def _fuente(p):
     archivo = p.j.comunidad.bienestar.get("refugios", {}).get("1929", {})
     if any(archivo.get(k + "_copia") and archivo.get(k + "_alta") for k in ("sala", "celda")):
@@ -105,7 +143,9 @@ class Rondas:
         for k in ([tipo] if tipo else list(self.equipos)):
             for q in self.equipos.pop(k, ()):
                 # Una víctima, un recluta o una persona bajo custodia ya no hacen guardia.
-                if q.muerto or q.tipo != "civil" or q.tag != TAG or getattr(q, "rehen", False):
+                baja = q.muerto or q.salud <= 0 or q.tipo != "civil" or q.tag != TAG or getattr(q, "rehen", False)
+                _guardar_plaza(p, q, baja)
+                if baja:
                     continue
                 if self.calle is not None and q in self.calle:
                     self.calle.remove(q)
@@ -163,6 +203,9 @@ class Rondas:
                            "edad": 41 + 5 * n, "oficio": titulo(tipo, era), "caracter": "amable", "confianza": 0,
                            "frases": 0, "disponible": False, "le_atraen": "", "invitado": False,
                            "limosna": False, "presentado": False, "ofendido": False}
+                if d.get("predicacion"):
+                    posturas_calle.preparar(q)
+                    _vida_calle(self.p, q, era)
                 equipo.append(q)
                 self.p.personas.append(q)
 
@@ -170,7 +213,9 @@ class Rondas:
         for tipo, equipo in self.equipos.items():
             r = _registro(self.caso, tipo)
             for q in equipo:
-                if (q.muerto or q.salud <= 0 or q.tipo != "civil" or q.tag != TAG) and q.ronda_numero not in r["bajas"]:
+                baja = q.muerto or q.salud <= 0 or q.tipo != "civil" or q.tag != TAG
+                _guardar_plaza(self.p, q, baja)
+                if baja and q.ronda_numero not in r["bajas"]:
                     r["bajas"].append(q.ronda_numero)
                     self.caso["revision"] += 1
             if len(r["bajas"]) == 2:
@@ -213,17 +258,20 @@ class Rondas:
                     continue
                 cerca = q.dist(*p.pos())
                 visible = cerca <= 25. and _visible(p, q)
+                invita = tipo not in self.avisos and not (getattr(q, "ciclo_vida", None) or {}).get("camino_estrella")
                 if visible and cerca < AL_LADO_HABLAR:
-                    if tipo not in self.avisos:
+                    if invita:
                         self.avisos.add(tipo)
                         grupo = titulo(tipo, era)
                         if predicacion.activa(p) and predicacion.afiliacion(p, p.j) != tipo:
                             p.decir(predicacion.invitacion(grupo, tipo))
                         else:
                             p.decir(tr("{grupo} pide hablar. Pulsa J para responder.").format(grupo=grupo))
-                    continue
-                invitar = d.get("predicacion") and not q.ronda_numero and tipo not in self.avisos
-                if visible and (r["busca"] > 0 or invitar):
+                    # Pueden saludar desde el paso de peatones, pero deben acabar de cruzar.
+                    if p.mundo.superficie(q.x, q.y) != "calzada" or p.mundo.superficie(*p.pos()) == "calzada":
+                        continue
+                invitar = d.get("predicacion") and not q.ronda_numero and invita
+                if visible and (cerca < AL_LADO_HABLAR or r["busca"] > 0 or invitar):
                     destino, vel = p.pos(), 3.8 if r["busca"] > 0 else 1.6
                 else:
                     if q.dist(*self.ruta[q.ronda_punto]) < 1.5:
@@ -319,6 +367,8 @@ class Rondas:
                                         tr("Intentarán seguirte durante un rato mientras estés a la vista.")))
             return filas + invitacion + tiempo_juntos.con_persona(p, lambda: m, q, vigente=vigente)
 
+        if d.get("predicacion"):
+            posturas_calle.responder(p, q)
         m = Menu(p.app, grupo, opciones)
         p.app.abrir(m)
 

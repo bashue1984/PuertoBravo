@@ -201,13 +201,10 @@ def comprar(p, l, oferta=None, *, presencial=False, separar=False):
     separar = separar or bool(vendedor and PL.rechaza(p, vendedor))
     if vendedor and vendedor[0] == "regalo":
         coste = OP.recuperar_regalo.precio(p, l)
-        ok, frase = OP.recuperar_regalo.comprar(p, l, coste)
+        ok, frase = OP.recuperar_regalo.comprar(p, l, coste, tramitar=False)
         if not ok:
             return False
-        if separar:
-            PL.trasladar(p, l, coste, vendedor)
-        else:
-            PC.contratar(p, l, coste, vendedor)
+        PL.traspasar(p, l, coste, vendedor, separar=separar)
         recordar(p, l.id)
         p.decir(frase, True)
         return True
@@ -220,10 +217,10 @@ def comprar(p, l, oferta=None, *, presencial=False, separar=False):
     return True
 
 
-def inscribir(p, l, coste, vendedor, *, separar=False):
+def inscribir(p, l, coste, vendedor, *, separar=False, silencio=False):
     """Una sola inscripción por compraventa o por cesión aceptada de un titular."""
     if l.tipo == "negocio":
-        NL.registrar(p, l)
+        NL.registrar(p, l, tramitar=False)
     else:
         p.j.propiedades.append(l.id)
     if l.tipo in TIPOS_IMPERIO:
@@ -232,15 +229,13 @@ def inscribir(p, l, coste, vendedor, *, separar=False):
         local = LO._estado_nuevo(p, l, "sin_dueno")
         local.update(modo="propio", como="compraventa", rencor=0., barrio_tuyo=False)
         p.j.locales[l.id] = local
-    if separar:
-        PL.trasladar(p, l, coste, vendedor)
-    else:
-        PC.contratar(p, l, coste, vendedor)
+    PL.traspasar(p, l, coste, vendedor, separar=separar)
     if RH.ficha(l):
         RH.estados(p).setdefault(l.id, {"restaurado": False, "comprado": p.dia})
     recordar(p, l.id)
     p.j.stats["inmuebles_temporales"] = p.j.stats.get("inmuebles_temporales", 0) + 1
-    p.son("llaves_local", cat="interfaz")
+    if not silencio:
+        p.son("llaves_local", cat="interfaz")
 
 
 def restaurar_remoto(p, l):
@@ -286,6 +281,22 @@ class PatrimonioEpocas(Subsistema):
 
     def paso(self, dt):
         PP.dia(self.p)
+
+    def comercial(self, l):
+        return OP.comercial(self.p, l)
+
+    def titular_nucleo(self, l):
+        return PL.titular_nucleo(self.p, l)
+
+    def venta_nucleo(self, l, vendedor, precio):
+        PL.traspasar(self.p, l, precio, vendedor)
+        recordar(self.p, l.id)
+
+    def ceder_nucleo(self, l, vendedor):
+        if vendedor[0] == "regalo":
+            return OP.ceder(self.p, l, vendedor)
+        inscribir(self.p, l, 0, vendedor, silencio=True)
+        return True
 
     def retirados(self):
         return cartera(self.p, crear=False).get("retirados", ())

@@ -8,18 +8,19 @@
   fallar el motor: primero se avisa (un ruido raro), y si no lo llevas al taller, no pasa de tres cuartos de su
   velocidad. Se arregla al pasar la revisión.
 - Tus casas y negocios: de tarde en tarde, una gotera o la caldera. Mientras no lo arregles, en casa no descansas igual y
-  el negocio da algo menos. Se arregla desde el menú del sitio, pagando.
+  el negocio da algo menos. Se arregla desde el menú del sitio, pagando. Lo que está por arreglar sale también en el móvil,
+  en «Necesitan atención» (menus_movil.py), por si te pierdes el aviso de medianoche: Intro marca el sitio en el GPS.
 
 Subsistema p.sis.desgaste; el estado en j.desgaste (estado_evolucion.py). Los números y las frases, en los datos
 (evolucion.json, sección desgaste) y en el editor.
 """
 import random
 
-from . import contenido, combustible, nucleo_estado as NE
+from . import antiguo_dueno, contenido, combustible, formato, nucleo_estado as NE
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
-from .menus import Opcion
+from .menus import Menu, Opcion
 
 AJ = Ajustes("desgaste", {
     "por_disparo_suave": 0.15, "por_disparo_realista": 0.4, "aviso": 30, "punteria_sucia": 0.12, "limpiar_precio": 30,
@@ -182,6 +183,34 @@ class Desgaste(Subsistema):
         if any(p.lugares.get(k) is not None and p.lugares[k].tipo == "casa" for k in st.locales) and AJ("averia_local_animo"):
             p.cambiar_animo(-AJ("averia_local_animo"))
 
+    def pendientes(self):
+        """Tus casas y negocios con una avería por arreglar: [(lugar, avería)]."""
+        p = self.p
+        return [(p.lugares[lid], av) for lid, av in self.j.desgaste.locales.items() if lid in p.j.propiedades and p.lugares.get(lid) is not None]
+
+    def opciones_movil(self, Opcion_):
+        """En el móvil, solo si hay algo por arreglar: el aviso de medianoche se pierde fácil, y aquí se vuelve a ver."""
+        if not self.pendientes():
+            return []
+        return [Opcion_(lambda: tr("Necesitan atención: {n}").format(n=len(self.pendientes())), self.menu_atencion,
+                        ayuda=tr("Tus casas y negocios con una avería por arreglar: la gotera, la caldera, la luz... Se arreglan yendo allí."))]
+
+    def menu_atencion(self):
+        p, app = self.p, self.p.app
+        seguro = p.sis.vida_mas.seguro("hogar")
+
+        def ops():
+            out = [Opcion(tr("{lugar}: {a}. Arreglarlo, gratis con tu seguro de hogar").format(lugar=p.nombre_lugar(l), a=av) if seguro else
+                          tr("{lugar}: {a}. Arreglarlo, {precio}").format(lugar=p.nombre_lugar(l), a=av, precio=formato.euros(AJ.entero("averia_local_precio"))),
+                          (lambda l=l: antiguo_dueno.ir_con_gps(p, l)),
+                          ayuda=tr("Se arregla allí, desde el menú del sitio. Intro lo marca en el GPS. Mientras no se arregle, en casa no descansas igual y un negocio da algo menos."))
+                   for l, av in self.pendientes()]
+            return (out or [Opcion(tr("Todo está en orden"), ayuda=tr("No hay ninguna avería por arreglar en tus casas y negocios."))]) + [
+                Opcion(tr("Volver"), lambda: app.cerrar(m), ayuda=tr("Vuelve atrás."))]
+        m = Menu(app, tr("Necesitan atención"), ops)
+        app.abrir(m)
+        return m
+
     def opciones_lugar(self, l):
         p = self.p
         if getattr(l, "tipo", "") == "armeria":
@@ -200,7 +229,8 @@ class Desgaste(Subsistema):
             p.son("taller_golpe", cat="interfaz")
             p.app.decir(tr("Arreglado: {a}.").format(a=av), True)
         seguro = p.sis.vida_mas.seguro("hogar")
-        return [Opcion(tr("Arreglar {a}: gratis, con tu seguro de hogar").format(a=av) if seguro else tr("Arreglar {a}: {e} euros").format(a=av, e=AJ.entero("averia_local_precio")), arreglar,
+        of = p.sis.oficios_oido                                   # la luz la arregla quien es electricista (oficios_oido.py)
+        return (of.opciones_arreglo(av, lambda: self.j.desgaste.locales.pop(l.id, None)) if of.es_de_luz(av) else []) + [Opcion(tr("Arreglar {a}: gratis, con tu seguro de hogar").format(a=av) if seguro else tr("Arreglar {a}: {precio}").format(a=av, precio=formato.euros(AJ.entero("averia_local_precio"))), arreglar,
                        ayuda=tr("Mientras no se arregle, en casa no descansas igual y un negocio da algo menos."))]
 
 

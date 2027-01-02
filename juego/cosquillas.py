@@ -123,7 +123,8 @@ class Cosquillas(Subsistema):
     def para_broma(self, q, palmada=False, solo_propuesta=False):
         p = self.p
         if (q not in p.personas or not self._permitir(en_menu=True) or not self._sin_persecucion(q) or not _persona(p, q)
-                or bromas_contactos._familia(p, q)
+                or (bromas_contactos._familia(p, q) and not (palmada and bromas_contactos.pariente(p, q)))
+                or (palmada and (getattr(q, "ficha", None) or {}).get("acepta_palmada", True) is not True)
                 or p.transicion or p.j.salud <= 0 or reacciones_derrota.incapacitado(p.j)
                 or p.nivel_deterioro() >= 3 or _confianza(p, q, rechazo=-1) < (0 if solo_propuesta else 30)
                 or (getattr(q, "ficha", None) or {}).get("calabazas")

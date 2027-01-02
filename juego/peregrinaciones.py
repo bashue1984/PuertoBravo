@@ -156,10 +156,13 @@ class Camino(Menu):
     def leer(self):
         self.app.decir(self.posicion(), True)
 
+    def fijar_parada(self, n):
+        self.destino, self.guia = n, True
+
     def orientar(self):
         def elegir(n):
             if self.permiso(menu) and not self.p.transicion and self.app.pila[-2:] == [self, menu]:
-                self.destino, self.guia = n, True
+                self.fijar_parada(n)
                 self.app.cerrar(menu)
 
         filas = []

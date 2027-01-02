@@ -1,0 +1,22 @@
+{
+  "textos": {
+    "Policía, prisión y depósito": "Police, prison and impound lot",
+    "Servicios de salud": "Healthcare",
+    "Restaurantes y bares": "Restaurants and bars",
+    "Vehículos y talleres": "Vehicles and repair shops",
+    "Industria y construcción": "Industry and construction",
+    "Ocio": "Leisure",
+    "Educación, cultura y comunidad": "Education, culture and community",
+    "Servicios públicos y privados": "Public and private services",
+    "Distrito de justicia": "Justice district",
+    "Abrir el menú del distrito": "Open the district menu",
+    "Mayúsculas Intro abre el distrito de la puerta más cercana. Intro sobre un vehículo seleccionado lo guarda si falta ese modelo. Sobre un edificio lejano, anuncia quién es el dueño.": "Shift+Enter opens the district menu for the nearest door. Press Enter on a selected vehicle to store it if you don’t already have that model. On a distant building, press Enter to hear who owns it.",
+    "Distritos": "Districts",
+    "Distrito de {nombre}": "{nombre} district",
+    "Entrar en {nombre}": "Enter {nombre}",
+    "Ir a pie a {nombre} y entrar": "Walk to {nombre} and enter",
+    "Desde la calle, Mayúsculas Intro abre las puertas del distrito. Las entradas de la misma fila se pueden visitar a pie. Para las demás, marca el GPS.": "On the street, press Shift+Enter to list the district entrances. You can walk to entrances in the same row. For the others, set a GPS destination.",
+    "Elige un distrito y una entrada para marcarla en el GPS.": "Choose a district, then an entrance to mark on the GPS.",
+    "Policía y depósito": "Police and impound lot"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "textos": {
+    "Población pacífica": "和平居民",
+    "Agentes pacíficos": "和平警员",
+    "Peatones pacíficos": "和平行人",
+    "{grupo}: {usados} de {tope}": "{grupo}：已有{usados}人，上限{tope}人",
+    "El límite cuenta personas distintas en toda la partida, también las de la historia. Al alcanzarlo dejan de aparecer nuevos voluntarios en la calle. Nadie pierde su lugar y la historia continúa.": "整局游戏中每个人只计入一次，剧情角色也算在内。达到上限后，街上将不再出现新的志愿者。所有人都保留原来的位置，剧情照常推进。",
+    "Elige cuántas personas diferentes pueden aparecer. Los agentes ordinarios siguen de servicio.": "选择可以出现多少名不同的人物。普通警员仍会照常执勤。",
+    "Reclutas del núcleo en {mapa}": "在{mapa}招募的核心帮派成员",
+    "Núcleo en todo el mundo": "全球核心帮派成员",
+    "Plazas extra de la infancia": "童年额外名额",
+    "Elige el límite de reclutas por mapa. Cada persona cuenta en el mapa donde se unió, aunque se mude.": "设置每张地图的招募上限。每个人都计入加入时所在的地图，即使搬走也不变。",
+    "El núcleo está lleno aquí. Solo pueden incorporarse personajes de la historia y, antes de que cumplas dieciocho años, quienes quepan en las plazas extra de la infancia.": "这里的核心帮派名额已满。剧情角色仍可加入。在你年满18岁之前，其他人可以使用童年额外名额加入。",
+    "Los personajes de la historia pueden superar los límites sin gastar plazas extra. Los miembros actuales conservan su lugar. Las plazas extra se comparten entre todos los mapas y se conservan al crecer.": "剧情角色可以超出上限加入，无需占用额外名额。现有成员保留原有名额。所有地图共用额外名额，使用这些名额加入的成员在你成年后仍可保留名额。"
+  }
+}

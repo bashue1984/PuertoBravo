@@ -24,7 +24,7 @@ def contratar(p, l, precio, vendedor=None):
     """Se llama después del único pago; no crea actores ni busca por nombre."""
     era, anterior = origen(p, l)
     e = p.hon_emp(l)
-    if e.get("antiguo_propietario") and not vendedor:
+    if not vendedor and (e.get("antiguo_propietario") or oferta_propietario.sin_suplente(p, l)):
         return
     if vendedor and vendedor[0] != "jefe":
         anterior = None
@@ -83,7 +83,7 @@ def abonar(p, l, dias, recibo):
     n = sueldo(p, l) * dias
     puesto["cobrado"] += n
     _, anterior = origen(p, l)
-    if puesto.get("tipo_titular") in ("conocido", "regalo", "residente"):
+    if puesto.get("tipo_titular") in ("conocido", "regalo", "social", "residente", "local", "historia"):
         oferta_propietario.abonar_sueldo(p, puesto, n)
     elif anterior and anterior.get("id") == puesto.get("id"):
         anterior["dinero"] = anterior.get("dinero", 0) + n

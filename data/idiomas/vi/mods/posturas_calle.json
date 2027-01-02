@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "En la calle, los extremistas pueden atacar incluso por guardar silencio. Los moderados defienden a sus compañeros caídos. Los más pacíficos solo se defienden, y los pacifistas nunca atacan. Una asamblea en paz suspende estos enfrentamientos.": "Trên đường phố, những người cực đoan có thể tấn công người khác chỉ vì họ im lặng. Những người ôn hòa bảo vệ đồng đội bị đánh ngã. Những người yêu hòa bình hơn chỉ tự vệ, còn người theo chủ nghĩa hòa bình không bao giờ tấn công. Các cuộc đụng độ này tạm dừng trong thời gian diễn ra một cuộc tụ họp ôn hòa.",
+    "{nombre} interpreta tu silencio como herejía. Pulsa J para responder o aléjate.": "{nombre} coi sự im lặng của bạn là dấu hiệu của tà đạo. Nhấn J để trả lời hoặc đi chỗ khác.",
+    "{nombre} te ataca por no responder.": "{nombre} tấn công bạn vì bạn không trả lời.",
+    "{nombre} acusa a {persona} de herejía por guardar silencio.": "{nombre} buộc tội {persona} theo tà đạo vì im lặng.",
+    "{nombre} ha visto caer a un compañero y acude en su defensa.": "{nombre} thấy đồng đội ngã xuống và chạy đến bảo vệ.",
+    "Extremista": "Người cực đoan",
+    "De postura moderada": "Người ôn hòa",
+    "Solo se defiende": "Chỉ tự vệ",
+    "Pacifista": "Người theo chủ nghĩa hòa bình"
+  }
+}

@@ -36,8 +36,11 @@ from .sintesis_granja import _sonidos_granja  # noqa: F401
 from .sintesis_viaje_casa import _sonidos_viaje_casa  # noqa: F401
 from .sintesis_proteccion import _sonidos_proteccion  # noqa: F401
 from .sintesis_gato import _sonidos_gato  # noqa: F401
+from .sintesis_interiores import _sonidos_interiores  # noqa: F401
+from .sintesis_oidos import _sonidos_oidos  # noqa: F401
+from .sintesis_establo import _sonidos_establo  # noqa: F401
 
-VERSION_CACHE = 82
+VERSION_CACHE = 85
 
 
 def _noqueado():
@@ -696,11 +699,8 @@ def generar(semilla=7):
         _poner(mont, pajaro(), rng.uniform(0, 9.0), 0.25)
     S["amb_montana"] = _norm(_bucle(mont, 300), 0.4)
     # ----------------------------------------------- tren, tranvía, avioneta y agua (versión 1.6.2)
-    tt = _t(2.0)
-    tren = _filtro(ruido(2.0), 30, 420) * (0.75 + 0.25 * np.sin(PI2 * 0.5 * tt))             # el rodar grave del vagón
-    for t0 in (0.0, 0.16, 1.0, 1.16):                                                        # el traqueteo doble de las juntas del raíl
-        _poner(tren, _filtro(ruido(0.07), 300, 2600) * _decae(0.07, 0.018), t0, 3.2)
-    S["tren"] = _norm(tren, 0.5)
+    for d_ in (2.0, 0.07, 0.07, 0.07, 0.07):                    # el ruido que gastaba el tren de antes (ahora, en sintesis_interiores.py): los demás no se mueven
+        ruido(d_)
     ts = _t(1.6)
     silbato = sum(np.sin(PI2 * f * ts * (1.0 - 0.012 * np.exp(-ts * 5))) for f in (370.0, 466.0, 554.0)) + 0.25 * _filtro(ruido(1.6), 800, 5000)
     S["tren_silbato"] = _norm(silbato * np.minimum(1.0, ts / 0.06) * np.minimum(1.0, (1.6 - ts) / 0.35), 0.45)
@@ -1087,6 +1087,9 @@ def generar(semilla=7):
     S.update(_sonidos_viaje_casa())                             # la carretera, las tareas de casa, los hermanos, las criptas y los avisos del móvil
     S.update(_sonidos_proteccion())                             # ponerse la protección, la que se rompe y el casco
     S.update(_sonidos_gato())                                   # tu gato: ronronea, bufa y juega
+    S.update(_sonidos_interiores())                             # el tren por dentro, el que pasa y el parado, y el ambiente de dentro de cada sitio
+    S.update(_sonidos_oidos())                                  # los temblores, el tambor de la grada, los oficios de oído, el mar y los hijos
+    S.update(_sonidos_establo())                                # los pollitos del patio y el establo de casa
     return S
 
 
@@ -1099,6 +1102,8 @@ BUCLES |= {"grava_ruedas"}                                           # las rueda
 BUCLES |= {"tiempo_niebla", "tiempo_levante", "tiempo_calor", "tiempo_temporal", "tiempo_gota_fria",      # el tiempo y las fiestas (1.8.3, clima.py y fiestas.py)
            "fiesta_hogueras", "fiesta_barcos", "fiesta_carnaval", "fiesta_feria", "fiesta_verbena"}
 BUCLES |= {"intermitente_rapido", "puente_agua", "tunel_dentro", "tren_cruza", "limpiaparabrisas", "avion_cielo"}      # la carretera, el taller y el cielo
+BUCLES |= {"tren_pasa", "tren_ralenti"}                              # el tren visto desde la calle (transporte.py)
+BUCLES |= {"temblor", "estadio_silencio", "circuito_zumbido"}         # la tierra que tiembla, el estadio callado y el cuadro eléctrico (sintesis_oidos.py)
 
 
 def es_bucle(nombre):

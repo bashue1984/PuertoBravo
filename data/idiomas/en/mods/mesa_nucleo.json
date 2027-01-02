@@ -1,0 +1,9 @@
+{
+  "textos": {
+    "Comer y pasar tiempo con todos e invitar al núcleo": "Eat and spend time with everyone and invite them to the core gang",
+    "Comparte comidas y tiempo con titulares, empleados y otras personas disponibles hasta 100 de confianza. Invita a quienes acepten. Si se llena el cupo, usa plazas extra propias. No compra propiedades.": "Share meals and time with owners, staff and other available people until trust reaches 100. Invite everyone willing to join. When a limit is reached, this action uses its own overflow places. It buys no property.",
+    "Comida y tiempo compartidos con {total} personas. Nuevos miembros: {n}. Plazas extra utilizadas: {extra}.": "Shared meals and time with {total} people. New members: {n}. Overflow places used: {extra}.",
+    "Plazas extra de la mesa compartida: {n}": "Group invitation overflow: {n}",
+    "Solo el truco de propiedades puede añadir estas plazas. No gastan plazas de la infancia.": "Only the property cheat can add these places. All childhood places stay available."
+  }
+}

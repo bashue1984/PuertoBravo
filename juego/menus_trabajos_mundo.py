@@ -14,6 +14,7 @@ import random
 
 from . import aspersores, contenido, faenas, menus_granja, menus_iglesia, trabajos_mundo as TM
 from .menus import Menu, Opcion
+from .rutas_localidades import permite
 from .trabajos_mundo import AJ, euros_txt, hora_txt
 
 
@@ -270,9 +271,10 @@ def opciones_ferry(p, l, refrescar=None):
     app = p.app
     out = []
     cierre = p.cl_ferry_cerrado()                                # temporal en la costa: hoy no sale ningún ferry (clima.py)
-    if cierre and TM.ferris_de(l):
+    lineas = [(x, s) for x, s in TM.ferris_de(l) if (d := p.ferry_destino(x, s)) is not None and permite(p, l.mapa, d.mapa, "barco")]
+    if cierre and lineas:
         return [Opcion(cierre, ayuda=tr("Con temporal, Capitanía cierra el puerto. Cuando amaine, vuelven a salir a su hora."))]
-    for linea, sentido in TM.ferris_de(l):
+    for linea, sentido in lineas:
         salidas = p.ferry_salidas(linea, sentido)
         precio = int(TM._num(linea, "precio", 18))
 
@@ -324,7 +326,7 @@ def opciones_ferry(p, l, refrescar=None):
                               + (tr(". Te falta la licencia") if lic else ""), trabajar(h=h, falta=falta, patron=True), callado=True,
                               ayuda=tr("Desde el puente: telégrafo, timón, canal balizado, veleros y atraque. Extra por puntualidad, descuentos por las quejas del pasaje y sanciones. ") + (lic or tr("Tienes la licencia."))))
     if out:
-        out += _opciones_contrato(p, next((x.get("empleo") for x, _ in TM.ferris_de(l) if x.get("empleo")), None), refrescar or (lambda: None))
+        out += _opciones_contrato(p, next((x.get("empleo") for x, _ in lineas if x.get("empleo")), None), refrescar or (lambda: None))
         out.append(Opcion(tr("Cómo es el trabajo en el ferry"), lambda: app.decir(tr(
             "De marinero, el contramaestre da voces y cada una se cumple con su tecla: larga a proa con flecha arriba, a popa con flecha abajo, los cabos de babor y estribor con las flechas izquierda y derecha, "
             "subir la rampa con Intro y trincar los coches con Espacio. En la travesía hay pasajeros mareados, hombre al agua y cubierta que baldear. Al llegar se lanza la estacha con Espacio cuando el bolardo suena delante. "

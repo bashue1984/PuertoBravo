@@ -1,11 +1,11 @@
 """Encuentros cotidianos en persona, sin gastar la charla ni la cita del día."""
 import math
 
-from . import acceso_vehiculo, foro_183c, mensajes_pareja
+from . import acceso_vehiculo, cupo_vecinos, foro_183c, mensajes_pareja
 from . import encuentros, estres_personas, identidad_prision as IP, nucleo_estado, trucos_tiempo
 from . import ciclo_vida, contactos_vivos as CV, equipo_especial, necesidades_npc, nucleo_lealtad, ventanillas
 from . import entrenamiento_nucleo as EN
-from . import peculio, telepatia_nucleo
+from . import aprender_estrella, discernimiento, peculio, telepatia_nucleo
 from .i18n import tr
 from .menus import Opcion
 
@@ -63,7 +63,8 @@ def en_visita(p, obtener_menu, l, nombre, vigente, subir, *, hijo=None):
         return p.sis.nucleo.agregar_anfitrion(ident, nombre, hijo)
 
     return _opciones(p, obtener_menu, nombre, disponible, lambda comer: subir(),
-                     invitar, lambda: nucleo_estado.miembro(p, ident))
+                     invitar, lambda: nucleo_estado.miembro(p, ident),
+                     permiso=lambda: cupo_vecinos.puede_socializar(p, cuerpo={"id": ident}))
 
 
 def presentes(p):
@@ -205,7 +206,8 @@ def con_persona(p, obtener_menu, q, *, nombre=None, visita=None, vigente=None, c
     def miembro():
         return nucleo_estado.miembro(p, q) or (pid and nucleo_estado.contacto(p, pid))
 
-    return _opciones(p, obtener_menu, nombre or q.nombre, disponible, mejorar, invitar, miembro, participante=q)
+    return _opciones(p, obtener_menu, nombre or q.nombre, disponible, mejorar, invitar, miembro, participante=q,
+                     permiso=lambda: cupo_vecinos.puede_socializar(p, q, social=pid, familiar=getattr(q, "_familia_id", None)))
 
 
 def opciones(p, obtener_menu, nombre, *, ident=None, pers=None, vigente=None):
@@ -248,12 +250,14 @@ def opciones(p, obtener_menu, nombre, *, ident=None, pers=None, vigente=None):
 
     if ident is not None:
         # Los menús del módulo gestionan el cambio de banda y las obligaciones del puesto.
-        return _opciones(p, obtener_menu, nombre, disponible, mejorar, participante=q)
+        return _opciones(p, obtener_menu, nombre, disponible, mejorar, participante=q,
+                         permiso=lambda: cupo_vecinos.puede_socializar(p, q, preso=ident))
     return _opciones(p, obtener_menu, nombre, disponible, mejorar,
-                     lambda: p.sis.nucleo.agregar_social(pid), lambda: nucleo_estado.contacto(p, pid))
+                     lambda: p.sis.nucleo.agregar_social(pid), lambda: nucleo_estado.contacto(p, pid),
+                     permiso=lambda: cupo_vecinos.puede_socializar(p, social=pid))
 
 
-def _opciones(p, obtener_menu, nombre, disponible, mejorar, invitar=None, miembro=None, *, hasta=None, participante=None):
+def _opciones(p, obtener_menu, nombre, disponible, mejorar, invitar=None, miembro=None, *, permiso, hasta=None, participante=None):
     jugador = p.j
 
     def compartir(comer):
@@ -261,6 +265,8 @@ def _opciones(p, obtener_menu, nombre, disponible, mejorar, invitar=None, miembr
         if not p.app.pila or p.app.pila[-1] is not menu or not disponible():
             p.decir(tr("Esa persona no está disponible."), True)
             return
+        if not permiso():
+            return p.decir(cupo_vecinos.aviso(), True)
         if comer:
             p.ha_comido(45.)
         afinidad = mejorar(comer)
@@ -276,11 +282,16 @@ def _opciones(p, obtener_menu, nombre, disponible, mejorar, invitar=None, miembr
 
     if not disponible():
         return []
-    ayuda = tr("Podéis repetirlo para ganar afinidad. En Monteferro también aumenta la confianza. Pasan quince minutos, salvo con el reloj detenido.")
-    ops = [Opcion(tr("Comer con {nombre}").format(nombre=nombre), lambda: compartir(True), ayuda=ayuda),
-           Opcion(tr("Pasar tiempo con {nombre}").format(nombre=nombre), lambda: compartir(False), ayuda=ayuda)]
+    permitido = permiso()
+    ops = []
+    if permitido:
+        ayuda = tr("Podéis repetirlo para ganar afinidad. En Monteferro también aumenta la confianza. Pasan quince minutos, salvo con el reloj detenido.")
+        ops.extend([Opcion(tr("Comer con {nombre}").format(nombre=nombre), lambda: compartir(True), ayuda=ayuda),
+                    Opcion(tr("Pasar tiempo con {nombre}").format(nombre=nombre), lambda: compartir(False), ayuda=ayuda)])
 
     ops.extend(EN.opciones(p, obtener_menu, participante, disponible))
+    ops.extend(aprender_estrella.opciones(p, obtener_menu, disponible, participante))
+    ops.extend(discernimiento.opciones(p, participante, obtener_menu, disponible))
     if participante is not None and not getattr(participante, "prision_guardia", False):
         ops.extend(peculio.guardia(p, participante, obtener_menu, disponible))
 
@@ -288,13 +299,15 @@ def _opciones(p, obtener_menu, nombre, disponible, mejorar, invitar=None, miembr
         menu = obtener_menu()
         if not p.app.pila or p.app.pila[-1] is not menu or not disponible() or miembro():
             return p.decir(tr("Esa persona no está disponible."), True)
+        if not permiso():
+            return p.decir(cupo_vecinos.aviso(), True)
         if not invitar():
             return p.decir(ayuda_nucleo, True)
         p.son("afinidad_sube", cat="interfaz", vol=0.4)
         menu.refrescar(False)
         p.decir(tr("{nombre} se incorpora a tu núcleo leal.").format(nombre=nombre), True)
 
-    if invitar and not miembro():
+    if permitido and invitar and not miembro():
         ayuda_nucleo = tr("Invita a esta persona a tu núcleo leal al llegar a 100 de afinidad, cariño, amistad, confianza o lealtad. Conserva sus pertenencias.")
         ops.append(Opcion(tr("Invitar al núcleo: {nombre}").format(nombre=nombre), solicitar, ayuda=ayuda_nucleo))
     ops.extend(mensajes_pareja.opciones(p, participante, disponible, obtener_menu))

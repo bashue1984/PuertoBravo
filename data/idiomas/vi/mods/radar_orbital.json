@@ -1,0 +1,23 @@
+{
+  "textos": {
+    "Tabulador recorre paradas, personas y enemigos. F6 cambia el filtro. Q fija enemigo. Con Mayúsculas recorres las listas al revés. Inicio repite el enemigo. B marca la selección. U camina o se detiene. Mayúsculas U o acento grave saltan a la selección con el truco. W, A, S y D exploran. V da el estado. M abre el móvil local. Retroceso controla el tiempo con el truco.": "Nhấn Tab để duyệt các điểm dừng, người và kẻ địch. F6 đổi bộ lọc. Q khóa mục tiêu là kẻ địch. Giữ Shift khi nhấn các phím này để duyệt ngược. Home đọc lại thông tin kẻ địch đã chọn. B đánh dấu mục đang chọn. U bắt đầu hoặc dừng đi bộ. Khi bật mã dịch chuyển, nhấn Shift cùng U hoặc phím dấu huyền để tới thẳng mục tiêu đã chọn. Dùng W, A, S và D để quét xung quanh. V đọc trạng thái. M mở điện thoại tại khu vực này. Khi bật mã điều chỉnh thời gian, dùng Backspace để thay đổi tốc độ thế giới.",
+    "El contacto ya no está en este sector.": "Đối tượng này đã rời khỏi khu vực.",
+    "Activar un truco marca la partida y desactiva los logros. Retroceso ajusta la velocidad cuando el truco está activo.": "Khi bạn bật mã gian lận, trò chơi sẽ đánh dấu bản lưu và tắt thành tích. Khi mã này đang bật, dùng Backspace để chỉnh tốc độ.",
+    "solo enemigos": "chỉ kẻ địch",
+    "No hay contactos en esta categoría del radar.": "Ra đa không phát hiện đối tượng nào trong nhóm này.",
+    "Pulsa M y activa Velocidad del mundo en Trucos.": "Nhấn M, vào Mã gian lận rồi bật Tốc độ thế giới.",
+    "Informe de Control de Misión": "Báo cáo từ trung tâm chỉ huy",
+    "Estado del traje": "Trạng thái bộ đồ bảo hộ",
+    "Poderes orbitales": "Năng lực quỹ đạo",
+    "Pared a {n} pasos.": "Cách bức tường {n} bước.",
+    "No hay un enemigo fijado. Pulsa Q.": "Bạn chưa khóa mục tiêu là kẻ địch. Nhấn Q.",
+    "F1 repite las instrucciones de Control de Misión. M abre el móvil local.": "Nhấn F1 để nghe lại hướng dẫn của trung tâm chỉ huy. M mở điện thoại tại khu vực này.",
+    "Control de Misión. Estás en {sector}. Ahora te protege un traje de expedición. La salud del traje y la energía son independientes de las de tu cuerpo. V para comprobarlas. Si el traje falla, te rescatamos en la entrada.": "Trung tâm chỉ huy đây. Bạn đang ở {sector}. Bạn đang mặc bộ đồ bảo hộ thám hiểm. Độ bền và năng lượng của bộ đồ tách biệt với sức khỏe và năng lượng của cơ thể bạn. Nhấn V để kiểm tra. Nếu bộ đồ hỏng, chúng tôi sẽ cứu bạn và đưa bạn về lối vào.",
+    "La nave se queda atrás. Avanza a pie. Tu emisor sustituye al arma de la calle. El segundo punto recarga el traje una vez. El traje de potencia para la calle se desbloquea al liberar Aurora.": "Bạn để tàu lại và tiếp tục đi bộ. Bộ phát thay thế vũ khí bạn dùng ngoài đường. Điểm dừng số 2 nạp lại năng lượng cho bộ đồ một lần. Khi giải phóng Aurora, bạn sẽ mở khóa bộ giáp trợ lực để dùng ngoài đường.",
+    "Control de Misión. Ya puedes llevar el traje de potencia en la calle. Pulsa I y entra en Armas, Hechizos, Biónica y traje de potencia.": "Trung tâm chỉ huy đây. Giờ bạn có thể mặc bộ giáp trợ lực ngoài đường. Nhấn I, lần lượt chọn Vũ khí, Phép thuật, rồi Công nghệ mô phỏng sinh học và bộ giáp trợ lực.",
+    "Control de Misión. {sector} está en paz. N localiza a los habitantes. Sal por la cuarta parada.": "Trung tâm chỉ huy đây. Khu vực {sector} đã yên bình. Nhấn N để tìm cư dân. Rời khu vực ở điểm dừng số 4.",
+    "J o H para hablar de cerca. N localiza a los vecinos. I abre los poderes. O abre los oficios. La cuarta parada comunica los barrios.": "Nhấn J hoặc H để nói chuyện với người ở gần. N tìm cư dân. I mở menu năng lực. O mở menu việc làm. Điểm dừng số 4 nối các khu phố.",
+    "Control de Misión. Traje retirado e implantes en espera. Al equiparlo recuperarás la misma configuración.": "Trung tâm chỉ huy đây. Bạn đã cởi bộ giáp. Các bộ phận cấy ghép đang ở chế độ chờ. Khi mặc lại giáp, bạn sẽ dùng lại các thiết lập cũ.",
+    "Control de Misión. Traje de potencia equipado. El traje absorbe {n} de daño por golpe. Conservas tus armas. Aquí puedes activar los implantes o quitarte el traje.": "Trung tâm chỉ huy đây. Bạn đã mặc bộ giáp trợ lực. Bộ giáp hấp thụ {n} điểm sát thương mỗi đòn. Bạn vẫn giữ vũ khí của mình. Tại đây bạn có thể kích hoạt các bộ phận cấy ghép hoặc cởi bộ giáp."
+  }
+}

@@ -943,14 +943,14 @@ def opciones(lista_p, si_no, D, depende=None):
     return [
         lista_p("policia_golpes", tr("La policía en los golpes"),
                 {"detener": tr("intentan detenerte"), "como_antes": tr("como antes, disparan hasta que caes")},
-                tr("Cámbialo con las flechas. En un atraco a un banco, a un local o a un proveedor, con tu banda o sin ella. Con «intentan detenerte», que es lo de serie, "
+                tr("Qué hace la policía en un atraco a un banco, a un local o a un proveedor, con tu banda o sin ella. Con «intentan detenerte», que es lo de serie, "
                    "lo primero de la policía es cogerte con vida: si te quedas en el sitio lo rodean sin disparar, el megáfono te pide que salgas y a veces te llama el negociador; "
                    "si huyes o te niegas, van a por ti con espray de pimienta, táser, pelotas de goma, el perro y los pinchos. Con la salud a cero no mueres: caes herido o herida, "
                    "te esposan y pasas por el hospital vigilado antes de la comisaría. El castigo es más duro: te quitan el botín, las armas y el vehículo, una multa grande o, "
                    "con El juicio y la cárcel, un juicio por robo a mano armada; los de tu banda que cogen contigo van detenidos y los de poca lealtad te delatan. "
                    "Disparan a matar si disparas a los agentes, hieres o matas a uno, amenazas a los rehenes, usas explosivos o fuego, atacas con las manos arriba, "
                    "atropellas a un agente o llega la unidad especial. Con «como antes», disparan hasta que caes y caer es morir. Solo jugando en solitario; "
-                   "rendirte con Mayúsculas H vale también en los servidores."), depende=depende),
+                   "rendirte con Mayúsculas H vale también en los servidores. Cámbialo con las flechas izquierda y derecha."), depende=depende),
         lista_p("golpes_condenas", tr("Dureza del castigo por un golpe"),
                 {"normales": tr("normal"), "blandas": tr("más blando"), "duras": tr("más duro")},
                 tr("Cuánto pesa lo que te cae si te cogen en un golpe: la multa, las horas de calabozo, el depósito del vehículo y los días de condena del robo a mano armada. "

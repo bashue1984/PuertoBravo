@@ -52,6 +52,9 @@ DIAS = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "doming
 AJ = Ajustes("encuentros", {
     "desconfianza_dias": 10, "perdon_dias": 4, "regalo_envio": 15, "regalo_envio_pct": 60, "planton_afinidad": 8,
     "llamada_afinidad": 2, "aviso_minutos": 30, "espera_minutos": 30, "persona_abre": 10, "persona_cierra": 20, "variacion_horas": 1,
+    # dónde está quien vive contigo: desde qué hora de la noche y hasta cuál de la mañana está en casa, y cuánto de día; y a
+    # cuántos metros va contigo la pareja que está en tu banda
+    "casa_noche": 19, "casa_manana": 9, "casa_dia_pct": 35, "metros_banda": 40,
     "conocido_precio": 8, "conocido_animo": 5, "conocido_amistad": 10, "planton_dias": 3, "planton_amistad": 15,
     "hielo_ex_dias": 7,
     # si ya estás con esa persona (se viene contigo, una cita, la noche), su quedada de las próximas horas queda cumplida
@@ -105,7 +108,7 @@ AJ = Ajustes("encuentros", {
     "frases_interes_pronto": [tr("{n}: Primero conozcámonos un poco más, ¿vale?"), tr("{n}: Me caes bien, pero acabamos de conocernos.")],
     "frases_interes_no": [tr("{n}: Eres muy amable, pero no, gracias."), tr("{n}: Gracias, pero tengo pareja."), tr("{n}: No, lo siento. Sin malos rollos.")],
     "frases_conocido": [tr("{n} llega puntual. Te cuenta cosas del barrio mientras os tomáis algo."), tr("Con {n} se te pasa la hora volando. Al despedirse, te cuenta un chisme.")],
-}, cero=("invitacion_pct", "invitacion_dias_min", "invitacion_margen", "hielo_ex_dias", "planton_afinidad", "variacion_horas", "regalo_envio", "conocido_precio", "planton_dias", "planton_amistad"))
+}, cero=("casa_manana", "casa_dia_pct", "invitacion_pct", "invitacion_dias_min", "invitacion_margen", "hielo_ex_dias", "planton_afinidad", "variacion_horas", "regalo_envio", "conocido_precio", "planton_dias", "planton_amistad"))
 
 # Horarios de los locales de serie: el tipo de lugar abre y cierra a esas horas, y cierra esos días. Lo que no está aquí,
 # abre siempre (hospitales, comisarías, hoteles, estaciones, casas...). Una hora de cierre menor que la de apertura es de madrugada.
@@ -306,8 +309,8 @@ def base(p, pers):
         return None
     l = p.lug(pers.get("lugar"))
     suyo = negocio_propio(p, pers)
-    if suyo is not None and (l is None or suyo.mapa == l.mapa):
-        l = suyo                                                 # el negocio que le regalaste para su sueño: ahora trabaja allí (foro 1075)
+    if suyo is not None:
+        l = suyo                                                 # el negocio que le regalaste para su sueño: ahora trabaja allí, esté donde esté
     j = p.j
     if j.convive and j.convive == pers.get("id"):
         casa = p.lug(j.convive_casa)
@@ -335,6 +338,68 @@ def retenida(p, pers):
     return pers is not None and p.fp_retenido("pareja", pers.get("id")) is not None
 
 
+def en_tu_banda(p, pid):
+    """La persona de la calle que es tu pareja yendo contigo con la banda, o None si hoy no te acompaña."""
+    f = p.sis.pareja_banda.ficha(pid) if pid else None
+    if f is None:
+        return None
+    return next((e for e in p.personas if getattr(e, "de_banda", False) and getattr(e, "bid", None) == f["id"] and not e.muerto), None)
+
+
+def va_contigo(p, pers):
+    """¿Va contigo ahora: dando una vuelta, en el coche que conduce, con tu banda, en una misión o al lado en la calle?"""
+    pid = pers["id"]
+    if p.acompanante and p.acompanante.get("pid") == pid:
+        return True
+    if p.sis.gente_conocida.al_lado(pid) or junto_a_su_coche(p, pers):
+        return True
+    a = p.j.complices.acompana
+    if p.mision and isinstance(a, dict) and a.get("pid") == pid and a.get("mision") is not None:
+        return True
+    e = en_tu_banda(p, pid)
+    return e is not None and getattr(e, "espera", None) is None and (p.j.veh is not None or e.dist(*p.pos()) <= AJ("metros_banda"))
+
+
+def donde_esta(p, pers):
+    """(situación, identificador del lugar o "") de una persona de tu vida social ahora mismo. Es el único sitio que lo decide:
+    la ficha, la casa, su trabajo y los planes preguntan aquí, así que nunca está en dos a la vez. Situaciones: retenida,
+    fuera, contigo, coche, banda, quedada, trabajo, casa y calle (anda a lo suyo)."""
+    pid = pers["id"]
+    if retenida(p, pers):
+        return "retenida", ""
+    if not familia_cuidados.social_vivo(p, pid):
+        return "fuera", ""
+    aqui = p.lugar_cercano(16)
+    if va_contigo(p, pers):
+        return "contigo", aqui.id if aqui is not None else ""
+    convive = p.j.convive == pid
+    if convive and p.fp_fuera():                                 # se fue unos días con los niños (familia_peligro.py)
+        return "fuera", ""
+    if coche_social(p, pid) is not None:
+        return "coche", ""
+    f = p.sis.pareja_banda.ficha(pid)
+    if en_tu_banda(p, pid) is not None or (f is not None and int(f.get("baja") or 0) >= p.dia and f.get("detenido")):
+        return "banda", ""                                       # espera donde le dijiste, o está detenida por un trabajo tuyo
+    q = quedada_en_curso(p, pid)
+    if q is not None:
+        return "quedada", str(q.get("lugar") or "")
+    l = base(p, pers)
+    fijo = l is not None and not sin_otro_sitio(p, pers)
+    if pers.get("origen") == "amistad_infancia":
+        presencia = p.sis.amistad_infancia.presencia(pers)
+        if presencia is not None:
+            return ("trabajo", l.id) if presencia and fijo else ("fuera", "")
+    if modo(p) != "apagado" and fijo and _a_su_hora(p, pers):
+        return "trabajo", l.id
+    if convive:
+        h = int(p.reloj // 60) % 24
+        if h >= AJ("casa_noche") or h < AJ("casa_manana") or random.Random(f"encasa:{p.j.semilla}:{p.dia}:{h // 3}").random() * 100 < AJ("casa_dia_pct"):
+            return "casa", p.j.convive_casa
+    if modo(p) == "apagado" and fijo:
+        return "trabajo", l.id                                   # sin horarios, a quien no está en otra parte se le encuentra en su sitio
+    return "calle", ""
+
+
 def misma_localidad(p, pers):
     """¿Está en tu localidad? Su sitio de cada día, o vuestra casa si vive contigo y está en ella."""
     if retenida(p, pers):
@@ -351,6 +416,11 @@ def horario_persona(p, pers):
     rng = random.Random(f"{getattr(p.j, 'semilla', 0)}-persona-{pers['id']}")
     l = base(p, pers)
     h = horario_local(p, l) if l is not None else None
+    suyo = negocio_propio(p, pers)
+    if suyo is not None and l is not None and suyo.id == l.id:   # en su negocio nuevo manda el horario del negocio, no el de su empleo de antes
+        pers = {k: v for k, v in pers.items() if k not in ("desde", "hasta", "libre")}
+        if h and h[2]:
+            pers["libre"] = DIAS[h[2][0]]
     desde = int(pers.get("desde", h[0] if h else AJ.entero("persona_abre")))
     hasta = int(pers.get("hasta", min(h[1], 23) if h else AJ.entero("persona_cierra")))
     if "desde" not in pers:
@@ -359,20 +429,17 @@ def horario_persona(p, pers):
     return desde, hasta, libre
 
 
-def presente(p, pers):
-    """¿Está ahora en su sitio? Con los horarios apagados, siempre, como antes."""
-    if retenida(p, pers) or not familia_cuidados.social_vivo(p, pers["id"]):
-        return False
-    if pers.get("origen") == "amistad_infancia":
-        presencia = p.sis.amistad_infancia.presencia(pers)
-        if presencia is not None:
-            return presencia
-    if modo(p) == "apagado":
-        return True
-    if quedada_en_curso(p, pers["id"]) is not None:
-        return False                                             # ha salido a verte
+def _a_su_hora(p, pers):
+    """¿Es uno de sus días y una de sus horas de trabajo?"""
     desde, hasta, libre = horario_persona(p, pers)
     return dia_semana(p) != libre and _en_franja(p.reloj, desde, hasta)
+
+
+def presente(p, pers):
+    """¿Está ahora en su sitio de cada día? Con los horarios apagados, siempre que no esté en otra parte (en casa, contigo o en
+    vuestra cita). Secuestrada, nunca."""
+    l = base(p, pers)
+    return l is not None and donde_esta(p, pers)[1] == l.id
 
 
 def donde_txt(p, pers):
@@ -383,14 +450,21 @@ def donde_txt(p, pers):
         return tr("Os habéis cruzado por la calle y está a tu lado.")
     l = base(p, pers)
     nom = p.nombre_lugar(l) if l is not None else tr("su sitio")
-    if sin_otro_sitio(p, pers):                                  # se ha mudado contigo desde otra localidad (foro 907)
+    contigo = va_contigo(p, pers)
+    if sin_otro_sitio(p, pers) and not contigo:                                  # se ha mudado contigo desde otra localidad (foro 907)
         return tr('Vive contigo en {nom}.').format(nom=nom) + (tr(" Ahora está en vuestra casa.") if p.pareja_en_casa()
                                                                  else tr(" Ahora ha salido a sus cosas. Puedes llamarle o proponerle quedar."))
     if modo(p) == "apagado":
-        return tr('Suele estar en {nom}.').format(nom=(nom))
+        suele = tr('Suele estar en {nom}.').format(nom=(nom))
+        if contigo:
+            return suele + tr(" Ahora va contigo.")
+        if p.j.convive == pers["id"]:
+            return suele + (tr(" Ahora está en vuestra casa.") if p.pareja_en_casa() else tr(" Ahora está allí.") if presente(p, pers)
+                            else tr(" Ahora no está allí: anda a lo suyo. Puedes llamarle o proponerle quedar."))
+        return suele
     desde, hasta, libre = horario_persona(p, pers)
     suele = tr('Suele estar en {nom} de {_hora} a {_hora2}, y libra los {v}.').format(nom=(nom), _hora=(_hora(desde * 60)), _hora2=(_hora((hasta % 24) * 60)), v=(tr(DIAS[libre])))
-    if p.acompanante and p.acompanante.get("pid") == pers["id"]:
+    if contigo:
         return suele + tr(" Ahora va contigo.")
     if p.j.convive == pers["id"] and p.pareja_en_casa():
         return suele + tr(" Ahora está en vuestra casa.")
@@ -414,12 +488,8 @@ def juntos(p, pers):
     pid = pers["id"]
     if retenida(p, pers):
         return False
-    if p.acompanante and p.acompanante.get("pid") == pid:
-        return True
-    if p.sis.gente_conocida.al_lado(pid):
-        return True                                              # te la has cruzado por la calle y la tienes al lado (gente_conocida.py)
-    if junto_a_su_coche(p, pers):
-        return True                                              # te lleva o te recoge en su coche, y vas en él o a su lado
+    if va_contigo(p, pers):
+        return True                                              # dando una vuelta, en su coche, con tu banda o cruzada por la calle
     escena = getattr(p, "_combate_interior", None)
     aqui = escena.l if escena and escena in p.app.pila and not escena.terminada else servicios_calle.local_de_visita(p)
     return en_el_lugar(p, pers, aqui or p.lugar_cercano(16))
@@ -697,6 +767,7 @@ def vivir_cita(p, pers, act, lugar=None, cobrar=True, al_confirmar=None, solo_de
     if hasattr(p, "visto_con_pareja"):
         p.visto_con_pareja(pid)                                  # una cita juntos cuenta como pasar por casa
     r["citas"] = r.get("citas", 0) + 1
+    p.sis.pareja_dia.cita(pid, act["horas"])
     alivio = AA.pasar(p, act["horas"])
     p.cambiar_animo(8 if gusta else 3)
     p.son("cita", cat="interfaz")

@@ -40,6 +40,15 @@ def _ayuda_plan():
     return tr("Las actividades nuevas aparecen primero. Al terminar el turno, las marcadas se repiten sin volver a preguntarte. Puedes revisar el plan completo cuando quieras.")
 
 
+def _ayuda_tiendas():
+    return tr("Cada año el plan compra todas las unidades disponibles de cada producto apto, incluso si ya compraste algunas. Si falta dinero, la tienda te apunta la diferencia.")
+
+
+def _tiendas(marcadas, cambiar):
+    return Opcion(tr("Visitar todas las tiendas y comprar de todo: {estado}").format(estado=_si(marcadas)),
+                  cambiar, ayuda=_ayuda_tiendas())
+
+
 def novedades(s, origen):
     if s.datos.get("inicio_prision") or not R.activo(s):
         return []
@@ -63,10 +72,10 @@ def ajustes(s, origen, *, revisar=False):
             R.elegir(s, ident, R.via(ident) not in R.seleccion(s))
         menu.refrescar()
 
-    def grupo(incluir):
+    def grupo(incluir, claves=None):
         if not _vigente(s, menu) or not R.activo(s):
             return
-        for clave in R.nuevas(s):
+        for clave in R.nuevas(s) if claves is None else claves:
             R.elegir(s, clave, incluir)
         menu.refrescar()
 
@@ -91,6 +100,10 @@ def ajustes(s, origen, *, revisar=False):
             ops.extend([Opcion(tr("Marcar todas las actividades nuevas"), lambda: grupo(True), ayuda=_ayuda_plan()),
                         Opcion(tr("Desmarcar todas las actividades nuevas"), lambda: grupo(False), ayuda=_ayuda_plan())])
         if claves:
+            tiendas = [k for k in R.disponibles(s) if s.p.sis.infancia_compras.tienda(k)]
+            if claves.intersection(tiendas):
+                comprar_todo = set(tiendas).issubset(R.seleccion(s))
+                ops.append(_tiendas(comprar_todo, lambda: grupo(not comprar_todo, tiendas)))
             for ficha in s.opciones():
                 ident = ficha["id"]
                 if R.via(ident) not in claves:
@@ -102,7 +115,7 @@ def ajustes(s, origen, *, revisar=False):
                     nombre = tr("Estudiar en casa durante primaria y secundaria")
                 ops.append(Opcion(tr("{actividad}: {estado}").format(actividad=nombre, estado=_si(R.via(ident) in R.seleccion(s))),
                                   lambda ident=ident: cambiar(ident),
-                                  ayuda=tr("La compra automática lleva a casa todos los productos aptos. Si falta dinero, la tienda te apunta la diferencia.") if ident == "visita_jugueteria" or s.p.sis.infancia_compras.ficha(ident) else
+                                  ayuda=_ayuda_tiendas() if ident in tiendas else
                                   tr("Terminar turno repite esta actividad cuando esté disponible. Conserva los requisitos de edad y horario. Solo recibe su recompensa una vez por año.")))
             for k, nombre in _extras().items():
                 if k in claves:
@@ -152,7 +165,7 @@ def plan_prision(s, origen):
         return
     p = s.p
     fichas = [f for f in p.datos.get("infancia_actividades", []) if s.habilitada(f["id"])]
-    tiendas = [f["id"] for f in fichas if f["id"] == "visita_jugueteria" or p.sis.infancia_compras.ficha(f["id"]) is not None]
+    tiendas = [f["id"] for f in fichas if p.sis.infancia_compras.tienda(f["id"])]
     grados = ["grado:" + c["id"] for c in estudios.pendientes(p)]
     cursos = ["curso:" + h for h in HAB_NOMBRE]
     visitas = _extras()
@@ -180,9 +193,7 @@ def plan_prision(s, origen):
         ops = [Opcion(tr("Seleccionar todas las actividades"), lambda: marcar(claves, True), ayuda=todo),
                Opcion(tr("Desmarcar todas las actividades"), lambda: marcar(claves, False), ayuda=comidas)]
         if tiendas:
-            ops.append(Opcion(tr("Visitar todas las tiendas y comprar de todo: {estado}").format(
-                estado=_si(set(tiendas).issubset(elegidas))), lambda: marcar(tiendas),
-                ayuda=tr("La compra familiar llega a casa. Si te falta dinero, la tienda te apunta la diferencia.")))
+            ops.append(_tiendas(set(tiendas).issubset(elegidas), lambda: marcar(tiendas)))
 
         def fila(k, nombre, detalle):
             ops.append(Opcion(tr("{actividad}: {estado}").format(actividad=nombre, estado=_si(k in elegidas)),
@@ -192,6 +203,8 @@ def plan_prision(s, origen):
         for ficha in fichas:
             k = ficha["id"]
             detalle = comidas if k == "alimentacion" else todo if k == "faltar_clase" else ayuda
+            if k in tiendas:
+                detalle = _ayuda_tiendas()
             fila(k, tr(ficha["nombre"]), tr(ficha["ayuda"]) + " " + detalle)
         for k, nombre in visitas.items():
             fila(k, nombre, ayuda)

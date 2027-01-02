@@ -1,0 +1,251 @@
+{
+  "ajuste_cocina_negocios": [
+    {
+      "id": "general",
+      "raciones_unidad": 10,
+      "raciones_producto": 6,
+      "mayoreo_pct": 70,
+      "inicio_pct": 75,
+      "poco_pct": 25,
+      "otro_plato_pct": 50,
+      "calidad_serie": 60,
+      "calidad_propia": 90,
+      "calidad_compra": 65,
+      "calidad_pct": 15,
+      "buena": 80,
+      "elogio_pct": 4,
+      "queja_caducado_pct": 40,
+      "variedad_pct": 30,
+      "precio_varia_pct": 12,
+      "porte_propio": 15,
+      "pesca_valor_racion": 4,
+      "avisa_lista": 4,
+      "multa_caducado": 600,
+      "nota_caducado": 0.4,
+      "clases_local": [
+        "bar",
+        "comida"
+      ],
+      "especiales_local": [
+        "restaurante=restaurante",
+        "heladeria=heladeria"
+      ],
+      "frases_poco": [
+        "En {local} queda poco de {lista}.",
+        "La cocina de {local} avisa: se acaba {lista}."
+      ],
+      "frases_plato_cae": [
+        "En {local} ya no se puede servir {platos}: falta {lista}."
+      ],
+      "frases_repone_caja": [
+        "El encargado de {local} pide género para la cocina por {euros}, de la caja del local."
+      ],
+      "frases_repone_tuyo": [
+        "El encargado de {local} pide género para la cocina por {euros}, de tu dinero: en la caja no había bastante."
+      ],
+      "frases_sin_dinero": [
+        "La cocina de {local} necesita género por {euros} y no hay con qué pagarlo."
+      ],
+      "frases_pedido": [
+        "Pedido hecho para {local}: {n} raciones por {euros}. Llega en unas horas."
+      ],
+      "frases_pedido_urgente": [
+        "Pedido urgente para {local}: {n} raciones por {euros}. Llega en menos de una hora."
+      ],
+      "frases_pedido_ya": [
+        "Género para {local}: {n} raciones por {euros}. Ya está en la cocina."
+      ],
+      "frases_falta_pedido": [
+        "El proveedor no traía todo lo que pediste para {local}: faltan {n} raciones."
+      ],
+      "frases_lleno": [
+        "La cocina de {local} está llena, o lo que falta ya viene de camino."
+      ],
+      "frases_propio": [
+        "De tu granja salen {n} raciones para {local}: {lista}."
+      ],
+      "frases_propio_nada": [
+        "En tu granja no hay nada que le haga falta a esta cocina."
+      ],
+      "frases_dejas": [
+        "Dejas en la cocina {n} raciones: {lista}."
+      ],
+      "frases_dejas_nada": [
+        "No llevas nada que le haga falta a esta cocina."
+      ],
+      "frases_tirado": [
+        "En {local} se tiran {n} raciones caducadas: {lista}."
+      ],
+      "frases_inspeccion": [
+        "Sanidad encuentra género caducado en la cocina de {local}: {euros} de multa, y se corre la voz."
+      ]
+    }
+  ],
+  "ingredientes_cocina": [
+    {"id": "pescado", "nombre": "Pescado fresco", "precio": 6, "caduca": 2, "raciones": 6, "pesca": ["fresca"]},
+    {"id": "calamares", "nombre": "Calamares", "precio": 6, "caduca": 2, "raciones": 6},
+    {"id": "boquerones", "nombre": "Boquerones", "precio": 4, "caduca": 2, "raciones": 6},
+    {"id": "solomillo", "nombre": "Solomillo", "precio": 9, "caduca": 4, "raciones": 4},
+    {"id": "ternera", "nombre": "Ternera", "precio": 10, "caduca": 4, "raciones": 4},
+    {"id": "cerdo", "nombre": "Carne de cerdo", "precio": 4, "caduca": 4, "raciones": 6},
+    {"id": "jamon", "nombre": "Jamón", "precio": 6, "caduca": 60, "raciones": 10},
+    {"id": "ahumado", "nombre": "Pescado ahumado o en salazón", "precio": 6, "caduca": 20, "raciones": 6, "pesca": ["ahumado", "salazon"]},
+    {"id": "bogavante", "nombre": "Bogavante", "precio": 14, "caduca": 2, "raciones": 4},
+    {"id": "nata", "nombre": "Nata", "precio": 2, "caduca": 6, "raciones": 8},
+    {"id": "helado", "nombre": "Helado", "precio": 3, "caduca": 30, "raciones": 8},
+    {"id": "chocolate", "nombre": "Chocolate", "precio": 2, "caduca": 0, "raciones": 10},
+    {"id": "harina", "raciones": 10},
+    {"id": "aceite", "raciones": 20},
+    {"id": "azucar", "raciones": 20},
+    {"id": "pimenton", "raciones": 30},
+    {"id": "ajos", "raciones": 12},
+    {"id": "limones", "raciones": 8},
+    {"id": "mantequilla", "raciones": 12},
+    {"id": "mermelada", "raciones": 12},
+    {"id": "caldo", "raciones": 4},
+    {"id": "queso", "raciones": 8},
+    {"id": "arroz", "raciones": 10},
+    {"id": "atun", "raciones": 4, "pesca": ["conserva"]}
+  ],
+  "platos_cocina": [
+    {"id": "tortilla", "ingredientes": ["huevos", "patatas", "cebollas", "aceite"]},
+    {"id": "bravas", "ingredientes": ["patatas", "aceite", "pimenton"]},
+    {"id": "bocadillo", "ingredientes": ["pan", "calamares", "harina"]},
+    {"id": "boquerones", "ingredientes": ["boquerones", "limones"]},
+    {"id": "pincho_tortilla", "ingredientes": ["huevos", "patatas", "cebollas", "aceite"]},
+    {"id": "calamares", "ingredientes": ["calamares", "harina", "aceite"]},
+    {"id": "croquetas", "ingredientes": ["leche", "harina", "jamon"]},
+    {"id": "montadito_lomo", "ingredientes": ["pan", "cerdo"]},
+    {"id": "porcion_pizza", "ingredientes": ["harina", "queso", "tomate_frito"]},
+    {"id": "pizza_margarita", "ingredientes": ["harina", "queso", "tomate_frito"]},
+    {"id": "pizza_cuatro_quesos", "ingredientes": ["harina", "queso", "nata"]},
+    {"id": "calzone", "ingredientes": ["harina", "queso", "jamon", "tomate_frito"]},
+    {"id": "espeto", "ingredientes": ["pescado", "aceite", "limones"]},
+    {"id": "pescaito", "ingredientes": ["pescado", "harina", "aceite"]},
+    {"id": "ensalada", "ingredientes": ["lechuga", "tomates", "atun"]},
+    {"id": "cucurucho_pescaito", "ingredientes": ["pescado", "harina", "aceite"]},
+    {"id": "boquerones_fritos", "ingredientes": ["boquerones", "harina", "aceite"]},
+    {"id": "calamares_fritos", "ingredientes": ["calamares", "harina", "aceite"]},
+    {"id": "cucurucho_helado", "ingredientes": ["helado"]},
+    {"id": "polo", "ingredientes": ["helado"]},
+    {"id": "bocadillo_jamon", "ingredientes": ["pan", "jamon", "tomates"]},
+    {"id": "helado_dos_bolas", "ingredientes": ["helado"]},
+    {"id": "copa_helado", "ingredientes": ["helado", "nata", "chocolate"]},
+    {"id": "pescado_dia", "ingredientes": ["pescado", "patatas", "limones"]},
+    {"id": "solomillo", "ingredientes": ["solomillo", "patatas"]},
+    {"id": "menu_degustacion", "ingredientes": ["solomillo", "pescado", "ahumado", "queso"]},
+    {"id": "postre_autor", "ingredientes": ["chocolate", "nata", "huevos"]},
+    {"id": "chuleton", "ingredientes": ["ternera", "pimientos"]},
+    {"id": "parrillada", "ingredientes": ["ternera", "cerdo", "chorizo"]},
+    {"id": "pollo_asado", "ingredientes": ["pollo", "limones"]},
+    {"id": "patatas_horno", "ingredientes": ["patatas", "aceite"]},
+    {"id": "desayuno", "ingredientes": ["pan", "mantequilla", "mermelada"]},
+    {"id": "croissant", "ingredientes": ["croissant"]},
+    {"id": "sandwich", "ingredientes": ["pan", "queso", "jamon"]},
+    {"id": "cocido", "ingredientes": ["garbanzos", "cerdo", "patatas", "caldo"]},
+    {"id": "truchas", "ingredientes": ["pescado", "jamon"]},
+    {"id": "migas", "ingredientes": ["pan", "ajos", "chorizo"]},
+    {"id": "chocolate_churros", "ingredientes": ["harina", "chocolate", "aceite"]},
+    {"id": "porras", "ingredientes": ["harina", "aceite"]},
+    {"id": "bocadillo_maquina", "ingredientes": ["pan", "jamon"]},
+    {"id": "chocolatina", "ingredientes": ["chocolate"]},
+    {"id": "bocata_lomo", "ingredientes": ["pan", "cerdo"]},
+    {"id": "bocata_tortilla", "ingredientes": ["pan", "huevos", "patatas"]},
+    {"id": "bocata_calamares", "ingredientes": ["pan", "calamares", "harina"]},
+    {"id": "gambas", "ingredientes": ["gambas", "ajos", "aceite"]},
+    {"id": "arroz_bogavante", "ingredientes": ["arroz", "bogavante", "caldo"]},
+    {"id": "mariscada", "ingredientes": ["gambas", "mejillones", "bogavante"]},
+    {"id": "empanada", "ingredientes": ["harina", "atun", "pimientos"]},
+    {"id": "pan_lena", "ingredientes": ["harina"]},
+    {"id": "magdalenas", "ingredientes": ["harina", "huevos", "azucar", "leche"]},
+    {"id": "sardinas", "ingredientes": ["pescado", "limones"]}
+  ],
+  "proveedores_cocina": [
+    {"id": "mayorista", "nombre": "el mayorista", "precio_pct": 100, "calidad": 60, "frescura": 0, "falla_pct": 3, "desc": "Precio normal y calidad normal. Casi siempre trae todo."},
+    {"id": "mercado", "nombre": "los puestos del mercado", "precio_pct": 130, "calidad": 85, "frescura": 1, "falla_pct": 5, "desc": "Lo mejor del día: más caro, gusta más y lo fresco aguanta un día más."},
+    {"id": "saldos", "nombre": "el almacén de saldos", "precio_pct": 70, "calidad": 35, "frescura": -1, "falla_pct": 18, "desc": "Muy barato, pero lo fresco dura un día menos, se nota en el plato y a veces no traen todo."}
+  ],
+  "ajuste_encargos_comida": [
+    {
+      "id": "general",
+      "abre": 9,
+      "cierra": 21,
+      "prob_hora": 5,
+      "pocos_pct": 35,
+      "maximo": 3,
+      "contestar_horas": 8,
+      "raciones_nivel": 2,
+      "pago_base": 5,
+      "pago_ingredientes": 3,
+      "nota_bien": 70,
+      "nota_especial": 100,
+      "nota_quemado": 20,
+      "pago_minimo_pct": 40,
+      "pago_nota_pct": 80,
+      "margen_horas": 3,
+      "tarde_pct": 60,
+      "parcial_pct": 70,
+      "fama_bien": 12,
+      "fama_mal": 15,
+      "fama_falla": 25,
+      "fama_pago_pct": 30,
+      "minutos_racion": 3,
+      "prestigio": 1,
+      "frases_llega": [
+        "Encargo de comida de {cliente}, en {lugar}: {n} raciones de {plato} en {horas} horas. Pagan {euros}, según cómo salgan."
+      ],
+      "frases_acepta": [
+        "Aceptas: {n} raciones de {plato} para {lugar}. Cocínalas en casa o en un negocio tuyo con cocina."
+      ],
+      "frases_rechaza": [
+        "Dices que no puedes. Ya llamarán a otra persona."
+      ],
+      "frases_dejas": [
+        "Dejas el encargo de {lugar}. No les hace ninguna gracia."
+      ],
+      "frases_apartas": [
+        "Apartas {n} raciones para {lugar}. Llevas {hay} de {total}."
+      ],
+      "frases_cocinas_bien": [
+        "Salen {n} raciones de {plato}, listas para llevar."
+      ],
+      "frases_cocinas_especial": [
+        "Salen {n} raciones de {plato}, de categoría. Listas para llevar."
+      ],
+      "frases_cocinas_quemado": [
+        "Salen {n} raciones de {plato}, algo quemadas. Puedes llevarlas, pero pagarán menos."
+      ],
+      "frases_entrega_especial": [
+        "{cliente} prueba {plato} y pide repetir. Te pagan {euros}.",
+        "En {lugar} no queda ni una miga. Te pagan {euros}."
+      ],
+      "frases_entrega_bien": [
+        "Entregas {n} raciones en {lugar}. Todo correcto: {euros}."
+      ],
+      "frases_entrega_mal": [
+        "En {lugar} ponen mala cara al probarlo. Te pagan {euros} y poco más."
+      ],
+      "frases_tarde": [
+        "Llegas tarde, y lo descuentan."
+      ],
+      "frases_parcial": [
+        "Faltan {n} raciones, y también lo descuentan."
+      ],
+      "frases_falla": [
+        "No llegaste con las raciones de {plato} para {lugar}. Han tenido que apañarse sin ti."
+      ],
+      "frases_recuerda": [
+        "Queda una hora para entregar las raciones de {plato} en {lugar}."
+      ]
+    }
+  ],
+  "clientes_encargo": [
+    {"id": "restaurante", "nombre": "la cocina de un restaurante", "tipos": ["comida", "pizzeria"], "minimo": 6, "maximo": 14, "horas_min": 8, "horas_max": 20, "pago_pct": 100, "peso": 3, "recetas": []},
+    {"id": "bar", "nombre": "un bar con la cocina averiada", "tipos": ["bar", "taberna"], "minimo": 5, "maximo": 12, "horas_min": 6, "horas_max": 14, "pago_pct": 95, "peso": 3, "recetas": ["tortilla", "tortilla_patata_cebolla", "bocadillo_atun", "patatas_pimenton", "mejillones_vinagre", "migas", "chorizo_sidra"]},
+    {"id": "club", "nombre": "quien lleva el club", "tipos": ["club"], "minimo": 8, "maximo": 18, "horas_min": 6, "horas_max": 12, "pago_pct": 125, "peso": 2, "recetas": ["hamburguesas", "pizza_casera", "tortilla", "bocadillo_encurtidos", "tabla_quesos_miel"]},
+    {"id": "hospital", "nombre": "la cocina del hospital", "tipos": ["hospital"], "minimo": 8, "maximo": 20, "horas_min": 10, "horas_max": 24, "pago_pct": 90, "peso": 2, "prestigio": 2, "recetas": ["crema_verduras_caldo", "merluza_plancha", "menestra", "arroz_pollo", "lentejas", "arroz_verduras", "gazpacho"]},
+    {"id": "hotel", "nombre": "la dirección del hotel", "tipos": ["hotel"], "minimo": 6, "maximo": 16, "horas_min": 10, "horas_max": 24, "pago_pct": 115, "peso": 2, "recetas": []},
+    {"id": "evento", "nombre": "quien prepara una fiesta", "tipos": ["club_deportivo", "feria", "bolera", "cine"], "minimo": 10, "maximo": 22, "horas_min": 14, "horas_max": 30, "pago_pct": 120, "peso": 2, "recetas": ["paella", "tarta_fruta", "tortilla", "pizza_casera", "arroz_con_leche", "hamburguesas"]},
+    {"id": "solidario", "nombre": "la gente del comedor solidario", "tipos": ["ong"], "minimo": 8, "maximo": 20, "horas_min": 10, "horas_max": 24, "pago_pct": 60, "peso": 1, "prestigio": 4, "recetas": ["lentejas", "potaje", "macarrones", "arroz_pollo", "guiso_garbanzos", "sopa_ajo"]}
+  ]
+}

@@ -20,6 +20,7 @@
     {"id": "mar_isla", "nombre": "Muelle de Isla Tortuga", "tipo": "muelle", "xy": [1500, 560], "a_mapa": "isla_tortuga", "a_lugar": "it_muelle", "desc": "El pantalán de Isla Tortuga, al norte de la isla."},
     {"id": "mar_bajo", "nombre": "Bajo de los Meros", "tipo": "pesca", "xy": [900, 500], "desc": "Un bajo de roca donde se esconden los meros más grandes de la costa. Pulsa P para pescar."},
     {"id": "mar_atunes", "nombre": "Banco de los atunes", "tipo": "pesca", "xy": [1950, 300], "desc": "Mar adentro, donde pasan los atunes rojos. Pulsa P para pescar."},
+    {"id": "mar_altura", "nombre": "Recalada de alta mar", "tipo": "monumento", "xy": [1200, 30], "sonido": "lugar_boya", "solo_sin_conexion": true, "a_mapa": "alta_mar", "a_lugar": "am_recalada", "mar_abierto": "paso", "desc": "La última boya del Mar de Poniente. Más al sur empieza alta mar; también se pasa por el este y por el oeste."},
     {"id": "mar_boya", "nombre": "Boya de salida de las regatas", "tipo": "carrera", "xy": [800, 1200], "desc": "La boya donde empiezan las regatas de lanchas."},
     {"id": "mar_pecio", "nombre": "Pecio del Santa Clara", "tipo": "tesoro", "xy": [1100, 250], "desc": "Bajo estas aguas descansa el Santa Clara, un mercante hundido hace cien años. Con botellas de buceo se puede bajar a registrarlo."},
     {"id": "mar_gaviotas", "nombre": "Islote de las Gaviotas", "tipo": "monumento", "xy": [600, 700], "sonido": "gaviota", "desc": "Un peñasco blanco de guano. El griterío de las gaviotas se oye a media milla."},

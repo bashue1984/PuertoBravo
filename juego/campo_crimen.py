@@ -177,7 +177,7 @@ class CampoCrimen(Subsistema):
         if not self.puede_sobornar():
             return tr("Hace poco que intentaste comprar a un inspector: ahora te tienen fichad[o|a]. Paga la multa o déjalo estar.")
         precio = self.precio_soborno()
-        if not self.p.pagar(precio):
+        if not self.p.sis.pagos.pagar_soborno(precio):
             return ""
         h = self.p.hon()
         h["negro"] = max(0.0, float(h.get("negro", 0.0)) - precio)      # lo que pagas en negro deja de pesar con Hacienda

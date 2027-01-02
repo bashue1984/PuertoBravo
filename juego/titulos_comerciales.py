@@ -1,6 +1,9 @@
 """Títulos de las sedes comerciales y de transporte sin alterar billetes ni servicios."""
-from . import partida_local, premisas_identidad, sucesion_laboral
+from . import partida_local, premisas_identidad, sucesion_laboral, nucleo_estado as NE
 
+FIJOS = {"bar_gaviota": "locutorio:encarna", "taller_chispas": "prision:chispas",
+         "pb_recambios_lozano": "buscado:el_chispas"}
+SOCIALES = {"boutique": "valeria", "oc_club": "oc_jimena"}
 TRANSPORTE = frozenset(("estacion", "tranvia", "tren", "taxi", "aeropuerto", "helipuerto", "embarcadero", "muelle"))
 COMERCIOS = frozenset(("tienda", "armeria", "farmacia", "comida", "pizzeria", "taller", "desguace", "casino",
                        "bar", "taberna", "periodico", "banco", "loteria", "empenos", "pescaderia", "gimnasio",
@@ -8,7 +11,7 @@ COMERCIOS = frozenset(("tienda", "armeria", "farmacia", "comida", "pizzeria", "t
                        "club_deportivo", "apuestas", "joyeria", "trapero"))
 
 
-def _libres(p, tipos, todas):
+def _libres(p, tipos, todas, traspasos):
     propios = set(p.j.propiedades)
     if not todas:
         propios.update(p.sis.patrimonio_epocas.retirados())
@@ -24,10 +27,19 @@ def _libres(p, tipos, todas):
     # La terminal de un ferry puede figurar en el mapa como monumento.
     ferris = {linea.get(k) for linea in p.datos.get("lineas_ferry", ()) if isinstance(linea, dict)
               for k in ("origen", "destino") if isinstance(linea.get(k), str)}
+    miembros = NE.miembros(p)
     for l in p.lugares.values():
-        if ((l.tipo in tipos or l.id in ferris) and l.id not in propios and l.id not in cedidos and l.id not in conocidos
-                and not premisas_identidad.es_alias(l) and not p.sv_dueno(l)
-                and not p.sis.casa_hijos.ocupada(l) and not p.sis.herencias_hogares.ajena(l.id)):
+        if ((l.tipo not in tipos and l.id not in ferris) or l.id in propios or premisas_identidad.es_alias(l)
+                or p.sv_dueno(l) or p.sis.casa_hijos.ocupada(l) or p.sis.herencias_hogares.ajena(l.id)):
+            continue
+        reservado = l.id in cedidos or l.id in conocidos
+        if miembros and (reservado or l.id in SOCIALES or l.id in FIJOS or "titular:" + str(l.id) in miembros):
+            vendedor = p.sis.patrimonio_epocas.titular_nucleo(l)
+            if vendedor:
+                if todas:
+                    traspasos.append((l, vendedor))
+                continue
+        if not reservado:
             yield l.id
 
 
@@ -45,7 +57,8 @@ def completar(p, *, todas=False):
         negocios = {l.id for l in p.lugares.values() if l.tipo == "negocio" and not premisas_identidad.es_alias(l)}
         if not negocios or not negocios.issubset(p.j.propiedades):
             return 0
-    nuevas = list(_libres(p, tipos, todas))
+    traspasos = []
+    nuevas = list(_libres(p, tipos, todas, traspasos))
     p.j.propiedades.extend(nuevas)
     datos["sedes_incluidas"] = True
-    return len(nuevas)
+    return len(nuevas) + sum(p.sis.patrimonio_epocas.ceder_nucleo(l, vendedor) for l, vendedor in traspasos)

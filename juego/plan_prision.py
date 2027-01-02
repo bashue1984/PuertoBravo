@@ -38,6 +38,13 @@ def asistencia(s):
                                         else ("instituto", "secundaria_casa")))
 
 
+def _completa(s, ident):
+    compras = s.p.sis.infancia_compras
+    if compras.tienda(ident):
+        return compras.agotada(ident)
+    return s.reglas.completada(s.datos, ident, s.p.dia)
+
+
 def _preparar(s, a, acciones):
     anio = anio_calendario(s.p.dia)
     if a.get("anio_programado") == anio and "visitas" in a:
@@ -49,7 +56,7 @@ def _preparar(s, a, acciones):
         acciones.update(f["id"] for f in opciones if R.via(f["id"]) in acciones)
     fichas = [f for f in opciones if f["id"] in acciones and not f.get("cuidado")
               and not (f["id"] == "faltar_clase" and (asistencia(s) or s.reglas.asistencia_cubierta(s.datos, s.p.dia)))
-              and not s.reglas.completada(s.datos, f["id"], s.p.dia)]
+              and not _completa(s, f["id"])]
     a["pendientes"] = [f["id"] for f in sorted(fichas, key=lambda f: f["tipo"] != "escuela")]
     a["visitas"] = [v for v in VISITAS if v in acciones and s.edad >= 6
                     and s.datos.get("visitas_plan", {}).get(v) != anio]
@@ -70,7 +77,7 @@ def _actividades(s, a, acciones):
         for ident in list(a["pendientes"]):
             f = opciones.get(ident)
             if (not f or ident not in acciones and R.via(ident) not in acciones
-                    or s.reglas.completada(s.datos, ident, p.dia)):
+                    or _completa(s, ident)):
                 a["pendientes"].remove(ident)
                 continue
             if f["tipo"] in ("escuela", "ausencia", "nota") and s.edad >= 6 and (p.dia - 1) % 7 >= 5:

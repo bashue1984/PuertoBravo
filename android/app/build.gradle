@@ -11,12 +11,15 @@ android {
         applicationId "org.puertobravo.mobile.preview2"
         minSdk 26
         targetSdk (storeBuild ? 36 : 35)
-        versionCode 19
-        versionName "0.19-preview"
+        versionCode 20
+        versionName "0.20-preview"
         ndk {
             abiFilters "arm64-v8a", "x86_64"
         }
     }
+    // Las variantes de tienda y depuración no incluyen el instalador ni solicitan acceso a la red.
+    sourceSets.release.java.srcDir("src/offline/java")
+    sourceSets.debug.java.srcDir("src/offline/java")
     sourceSets.main.assets.srcDir(mediaLocal ? "../generated/licencias" : "../generated/assets")
     androidResources {
         noCompress += ["ogg"]

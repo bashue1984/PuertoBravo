@@ -38,6 +38,7 @@ from . import trucos_robo
 from . import calle
 from . import trucos_trabajos
 from . import vuelo_actor_estado as VE, equipo_aereo_actor as EA
+from .rutas_localidades import permite
 
 AJ = Ajustes("vuelo", {
     # dentro de una localidad
@@ -161,6 +162,11 @@ def aeronave(modelo):
     return {"id": modelo.get("id"), "crucero": max(60.0, float(modelo.get("vel_max", 46)) * 3.6), "alt_crucero": 600.0, "techo": 1200.0, "autonomia": 300.0, "ascenso": 10.0, "pista": False}
 
 
+def medio_aereo(a):
+    """Con qué medio de los de las conexiones de un mod cuenta volar con ese aparato (conexiones_localidades.py)."""
+    return "avion" if a["pista"] else "helicoptero"
+
+
 def punto_aire(mapa_id):
     """Dónde está una localidad en el mapa de la comarca. Una que no esté apuntada (la de un mod) se coloca sola, siempre en el mismo sitio."""
     if mapa_id in MAPA_AIRE:
@@ -176,7 +182,7 @@ def colocar(mapas):
     se llega a ellas: una que tiene muelle queda donde esté su muelle en el mar; una a la que se llega por carretera,
     a unos kilómetros de su vecina, hacia el lado por el que sale esa carretera. La que no se pueda deducir se queda
     donde la ponga punto_aire."""
-    mar = next((m for m in mapas.values() if m.tipo == "mar"), None)
+    mar = next((m for m in mapas.values() if m.tipo == "mar" and not getattr(m, "costero", None)), None)       # el de la costa, no alta mar
     faltan = [m for m in mapas.values() if m.id not in MAPA_AIRE and m.tipo not in ("mar", "recinto") and not getattr(m, "epoca", None)]
     for _ in range(len(faltan) + 1):
         puestos = 0
@@ -609,7 +615,7 @@ class Vuelo:
         aqui = punto_aire(self.mundo.id)
         out = []
         for m in self.mapas.values():
-            if m.id == self.mundo.id or m.tipo in ("mar", "recinto") or getattr(m, "epoca", None) != getattr(self.mundo, "epoca", None):
+            if m.id == self.mundo.id or m.tipo in ("mar", "recinto") or getattr(m, "epoca", None) != getattr(self.mundo, "epoca", None) or not permite(self, self.mundo.id, m.id, medio_aereo(a)):
                 continue
             campos = [l for l in m.lugares.values() if l.tipo in CAMPOS]
             if not campos:
@@ -996,7 +1002,7 @@ class Vuelo:
         tipos = AJ.lista("sitios_discretos")
         ops = []
         for m in self.mapas.values():
-            if m.id == self.mundo.id or m.tipo in ("mar", "recinto") or getattr(m, "epoca", None) != getattr(self.mundo, "epoca", None) or not any(q.tipo in CAMPOS for q in m.lugares.values()):
+            if m.id == self.mundo.id or m.tipo in ("mar", "recinto") or getattr(m, "epoca", None) != getattr(self.mundo, "epoca", None) or not permite(self, self.mundo.id, m.id, medio_aereo(aeronave(modelo))) or not any(q.tipo in CAMPOS for q in m.lugares.values()):
                 continue
             campos = [q for q in m.lugares.values() if q.tipo in CAMPOS]
             sitios = [q for q in m.lugares.values() if q.tipo in tipos and all(math.hypot(q.x - c.x, q.y - c.y) > 120 for c in campos)]
@@ -1164,7 +1170,8 @@ class Vuelo:
         for m in self.mapas.values():
             if m.id == self.mundo.id or m.tipo in ("mar", "recinto") or getattr(m, "epoca", None) != getattr(self.mundo, "epoca", None):
                 continue
-            campos = sorted((q for q in m.lugares.values() if q.tipo in CAMPOS), key=lambda q: q.id)
+            campos = sorted((q for q in m.lugares.values() if q.tipo in CAMPOS and permite(self, self.mundo.id, m.id, "avion" if q.tipo == l.tipo == "aeropuerto" else "helicoptero")),
+                            key=lambda q: q.id)
             if campos:
                 destinos.append((m, campos))
         destinos.sort(key=lambda e: e[0].id)

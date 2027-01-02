@@ -238,6 +238,8 @@ class LlamarEncargado(Subsistema):
         lista += p.sis.afluencia.opciones_lugar(l)                 # organizar un evento: un concierto, unas rebajas... (afluencia.py)
         lista.append(Opcion(tr("Preguntar cómo va"), lambda: self.p.app.decir(self.como_va(l, enc), True),
                             ayuda=tr("El género que queda en cada sección, las ventas de hoy, la nota y lo que tiene pendiente.")))
+        lista += p.sis.cuenta_negocio.opciones_negocio(l)
+        lista += p.sis.ataudes_distancia.opciones_llamada(l)     # tu funeraria: ataúdes y flores, con su plazo
         if cl.avisos_de(l):
             lista.append(Opcion(lambda: tr("Lo que tiene pendiente: {n}").format(n=len(cl.avisos_de(l))), lambda: cl.menu_avisos(local=l),
                                 ayuda=tr("Los avisos de este negocio que esperan tu respuesta: los decides aquí mismo, como en Avisos de tus negocios.")))

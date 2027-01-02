@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Proponer un combate amistoso a {nombre}": "Mời {nombre} đấu tập",
+    "Entrenar por turnos con todos los presentes": "Lần lượt đấu tập với từng người ở gần",
+    "Solo participan adultos cercanos que acepten. Espacio o Intro para marcar un toque sin armas. Escape para terminar.": "Chỉ những người trưởng thành ở gần và đồng ý mới tham gia. Nhấn phím cách hoặc Enter để ghi điểm bằng cách chạm vào đối thủ mà không dùng vũ khí. Nhấn Escape để kết thúc.",
+    "{nombre} prefiere no entrenar ahora.": "{nombre} chưa muốn đấu tập lúc này.",
+    "{nombre} acepta. Asalto {i} de {total}.": "{nombre} đồng ý. Hiệp {i} trên tổng số {total} hiệp.",
+    "Marcar un toque": "Chạm để ghi điểm",
+    "Siguiente rival": "Đối thủ tiếp theo",
+    "Si acepta, puede acercarse a pie o teletransportarse. El combate empieza al reuniros.": "Nếu nhận lời, người đó có thể đi bộ hoặc dịch chuyển đến chỗ bạn. Trận đấu tập bắt đầu khi hai người gặp nhau.",
+    "{n} acepta y viene a pie para entrenar.": "{n} nhận lời và đang đi bộ đến đấu tập với bạn.",
+    "{n} no puede llegar. Se cancela el entrenamiento.": "{n} không thể đến chỗ bạn. Trận đấu tập đã bị hủy.",
+    "Ya hay un entrenamiento pendiente o en curso.": "Đã có một trận đấu tập được hẹn trước hoặc đang diễn ra."
+  }
+}

@@ -1014,6 +1014,14 @@
       "ayuda": "Repara una vez todos los edificios, calles y redes de todos los mapas y épocas, incluso sin ser el dueño. No cuesta dinero ni protege frente a nuevos daños."
     },
     {
+      "id": "mesa_nucleo",
+      "categoria": "propiedades",
+      "tipo": "accion",
+      "donde": "solo",
+      "nombre": "Comer y pasar tiempo con todos e invitar al núcleo",
+      "ayuda": "Comparte comidas y tiempo con titulares, empleados y otras personas disponibles hasta 100 de confianza. Invita a quienes acepten. Si se llena el cupo, usa plazas extra propias. No compra propiedades."
+    },
+    {
       "id": "todas_las_propiedades",
       "categoria": "propiedades",
       "tipo": "accion",

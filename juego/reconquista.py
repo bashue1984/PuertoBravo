@@ -375,16 +375,14 @@ class Reconquista:
         total_i = r["informantes"] * AJ.entero("informante_coste")
         if not total_g + total_i:
             return
-        if j.dinero >= total_g + total_i:
-            j.dinero -= total_g + total_i
+        if self.sis.pagos.pagar_noche(total_g + total_i):
             partes = ([tr('{total_g} euros a los {guardias} guardias de tus barrios').format(total_g=(total_g), guardias=(guardias)) if guardias > 1 else tr('{total_g} euros al guardia de tu barrio').format(total_g=(total_g))] if total_g else []) \
                 + ([tr('{total_i} euros a tus informantes').format(total_i=(total_i))] if total_i else [])
             self.decir(tr("Pagas ") + tr(" y ").join(partes) + ".")
             return
         if total_i:
             r["informantes"] = 0
-        if j.dinero >= total_g:
-            j.dinero -= total_g
+        if self.sis.pagos.pagar_noche(total_g):
             self._rec_decir(tr("No te llega para pagar a tus informantes, y dejan de trabajar para ti.") + (tr(' A los guardias sí: {total_g} euros.').format(total_g=(total_g)) if total_g else ""), "error")
             return
         for bid, st in r["barrios"].items():

@@ -1,0 +1,22 @@
+{
+  "textos": {
+    "Invocar y armonizar espíritus": "Invocar e harmonizar espíritos",
+    "Establecer un vínculo con {n}": "Criar um vínculo com {n}",
+    "Puedes rezar antes de dejar entrar al espíritu. Si rechaza las oraciones, el Poder Soberano Oscuro se hará cargo de él.": "Você pode rezar antes de deixar o espírito entrar. Se ele recusar as orações, o Poder Soberano das Trevas ficará responsável por ele.",
+    "Armonizar a {n} con las oraciones de la Estrella": "Harmonizar {n} com as orações da Estrela",
+    "Dejar que {n} entre en el mundo mortal": "Deixar {n} entrar no mundo dos mortais",
+    "{n} es hostil y puede atacarte. Puedes volver a este menú para cortar el vínculo.": "{n} é hostil e pode atacar você. Volte a este menu para romper o vínculo.",
+    "Dejar que {n} posea a {persona}": "Deixar {n} possuir {persona}",
+    "Devolver a {n} y cortar el vínculo": "Enviar {n} de volta e romper o vínculo",
+    "{n} acepta las oraciones de la Estrella y entra en el Cielo.": "{n} aceita as orações da Estrela e entra no Céu.",
+    "{n} rechaza las oraciones. El Poder Soberano Oscuro se hace cargo del espíritu. Cesan sus ataques y mejora tu karma.": "{n} recusa as orações. O Poder Soberano das Trevas assume a guarda do espírito. Os ataques param e seu carma melhora.",
+    "Se ha cortado el vínculo con {n}.": "O vínculo com {n} foi rompido.",
+    "{n} se acerca. Todavía puedes rezar antes de que entre.": "{n} se aproxima. Ainda dá tempo de rezar antes que o espírito entre.",
+    "{n} ha entrado en el mundo mortal.": "{n} entrou no mundo dos mortais.",
+    "{n} ha tomado el control de {persona}.": "{n} assumiu o controle de {persona}.",
+    "Este vínculo ya no está disponible.": "Este vínculo não está mais disponível.",
+    "No quedan espíritus disponibles para invocar.": "Não há mais espíritos para invocar.",
+    "{n} ya está en el mundo mortal.": "{n} já está no mundo dos mortais.",
+    "Invocar espíritus": "Invocar espíritos"
+  }
+}

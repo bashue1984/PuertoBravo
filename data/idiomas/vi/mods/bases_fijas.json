@@ -1,0 +1,19 @@
+{
+  "textos": {
+    "Base sin dueño en {barrio}": "Căn cứ vô chủ ở {barrio}",
+    "La construyó una banda de la antigüedad.": "Một băng nhóm thời cổ đại đã xây căn cứ này.",
+    "La construyó el ejército hace mucho tiempo.": "Quân đội đã xây căn cứ này từ rất lâu.",
+    "La base es permanente. Cambia de dueño, pero no de sitio.": "Căn cứ này tồn tại lâu dài. Chủ sở hữu có thể thay đổi nhưng vị trí vẫn giữ nguyên.",
+    "Reparar y reclamar por {e} euros": "Sửa chữa và tiếp quản với giá {e} euro",
+    "Estado del edificio: {n} por ciento. El nuevo propietario debe reparar todos los daños.": "Tòa nhà còn nguyên vẹn {n} phần trăm. Chủ mới phải sửa chữa mọi hư hỏng.",
+    "Reclamar para tu banda. Mantenimiento: {e} euros cada medianoche.": "Tiếp quản cho băng của bạn. Phí bảo trì là {e} euro vào nửa đêm mỗi ngày.",
+    "Ceder la base al ejército actual": "Bàn giao căn cứ cho quân đội thời nay",
+    "Base del ejército en {barrio}": "Căn cứ quân sự ở {barrio}",
+    "La guarnición se hace cargo de las reparaciones.": "Quân đồn trú sẽ lo việc sửa chữa.",
+    "La banda se hace cargo de las reparaciones.": "Băng nhóm sẽ lo việc sửa chữa.",
+    "El edificio necesita obras. El nuevo dueño lo está reparando.": "Tòa nhà cần được tu sửa. Chủ mới đang sửa chữa.",
+    "Los daños han cambiado. Vuelve a consultar el presupuesto.": "Mức độ hư hỏng đã thay đổi. Hãy xem lại báo giá.",
+    "No tienes dinero para las reparaciones.": "Bạn không đủ tiền để sửa chữa.",
+    "Dejar la base sin dueño": "Để căn cứ vô chủ"
+  }
+}

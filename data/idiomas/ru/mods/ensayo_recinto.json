@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "Escape abre la pausa. Mayúsculas Escape vuelve al menú de la entrada. L enumera los puntos. Con I, Vehículos, puedes sacar un vehículo aquí si se permite conducir. F lo devuelve al inventario.": "Escape открывает меню паузы. Shift+Escape возвращает в меню у входа. L перечисляет ориентиры. Там, где можно ездить, нажмите I и выберите «Транспорт», чтобы достать транспорт. F возвращает его в инвентарь.",
+    "Volver a la entrada de {lugar}": "Вернуться ко входу. {lugar}",
+    "Vehículo guardado. Sigues a pie dentro del edificio.": "Транспорт убран в инвентарь. Вы остаётесь в здании и передвигаетесь пешком.",
+    "Vuelve a la entrada con Mayúsculas Escape para bajar del vehículo.": "Чтобы выйти из транспорта, вернитесь ко входу с помощью Shift+Escape.",
+    "Pista de prácticas. Puedes ver a los pilotos o elegir un vehículo con I.": "Тренировочная трасса. Наблюдайте за гонщиками или нажмите I, чтобы выбрать транспорт.",
+    "Práctica libre. {punto}, {d} metros, rumbo {r}.": "Свободная тренировка. {punto}, расстояние в метрах, {d}, курс {r}.",
+    "Vuelta {n} en {t} segundos. ": "Круг {n}. Время в секундах, {t}. ",
+    "{nombre} completa otra vuelta de exhibición.": "{nombre} завершает ещё один показательный круг.",
+    "Flechas para moverte. Q apunta, J conversa, Espacio ataca a pie y Control desde un vehículo. Los daños son reales.": "Передвигайтесь стрелками. Q для прицеливания, J для разговора, пробел для атаки пешком и Control для атаки из транспорта. Урон настоящий."
+  }
+}

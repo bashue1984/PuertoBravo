@@ -25,7 +25,7 @@ AJ = Ajustes("accesibilidad", {
 }, {
     "velocidades": ["100", "90", "80", "70", "60"],
     "tiempos_extra": ["100", "125", "150", "200", "300"],
-    "minijuegos_solos": ["marinero", "laboratorio", "pulsos"],
+    "minijuegos_solos": ["marinero", "laboratorio", "pulsos", "tambor"],
     "frases_resuelto": [tr("Lo haces sin pensarlo mucho: sale normal, ni bien ni mal.")],
     "frases_servidor": [tr("En un servidor en línea la velocidad del juego y el tiempo de más no se aplican: el mundo y los relojes son los de todos. "
                            "Los minijuegos de reflejos sí se pueden resolver solos.")],
@@ -36,7 +36,8 @@ AJ = Ajustes("accesibilidad", {
 # Los minijuegos de reflejos que se pueden resolver solos: identificador -> nombre (la lista de cuáles, en los datos).
 MINIJUEGOS = {"marinero": tr("las voces del contramaestre y la estacha del marinero del ferry"),
               "laboratorio": tr("la tanda del laboratorio, con el contenido para adultos"),
-              "pulsos": tr("el pulso, cuando no os jugáis dinero")}
+              "pulsos": tr("el pulso, cuando no os jugáis dinero"),
+              "tambor": tr("el ritmo del tambor en la grada del estadio")}
 
 # Las opciones que puede tocar un perfil: clave -> valores posibles (None: sí o no; una tupla de enteros: de, a).
 CLAVES_PERFIL = {

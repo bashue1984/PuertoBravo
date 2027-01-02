@@ -148,7 +148,7 @@ class GruposCiudad:
 
     # ------------------------------------------------------------------ cada segundo
     def gr_revisar(self):
-        if not activo(self) or self.mundo.tipo == "mar":
+        if not activo(self) or self.mundo.tipo == "mar" or self.sis.cara_tapada.no_te_conocen():      # al descubrirte, te saludan
             return
         b = self.cm_barrio()
         bid = b["id"] if b else None

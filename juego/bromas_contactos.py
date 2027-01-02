@@ -5,7 +5,7 @@ from random import random
 import pygame
 
 from . import charla, citas_entorno, ciclo_vida, contactos_vivos, familia_cuidados, nucleo_estado, trato_privado
-from . import mensajes_pareja
+from . import entrenamiento_nucleo, mensajes_pareja
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -22,18 +22,26 @@ def numero(p, q):
     return miembro if contactos_vivos.disponible_nucleo(p, miembro) else None
 
 
-def _familia(p, q):
+def pariente(p, q):
+    """Solo el parentesco. La protección de menores y de otras personas no da permiso para jugar."""
     datos = (getattr(q, "conocido", None) or {}).get("datos") or {}
     f = getattr(q, "ficha", None) or {}
     miembro = nucleo_estado.ficha(p, q) or {}
     contacto = contactos_vivos.de_persona(p, q) or {}
     pid = getattr(q, "_vida_social_id", None) or f.get("contacto_id") or contacto.get("social_id")
     registros = (datos, f, miembro, contacto, p.j.relaciones.get(pid) or {}, miembro.get("perfil_boda") or {})
-    return (familia_cuidados.protegido(p, q) or q in getattr(p, "_familia_actores", {})
-            or miembro.get("familia") or any(r.get("familia_id") or r.get("parentesco") for r in registros))
+    ident = getattr(q, "_familia_id", None) or miembro.get("familia")
+    return bool((ident and not str(ident).startswith("cuidador:"))
+                or any(r.get("familia_id") or r.get("parentesco") for r in registros))
+
+
+def _familia(p, q):
+    return familia_cuidados.protegido(p, q) or q in getattr(p, "_familia_actores", {}) or pariente(p, q)
 
 
 def _cita(p, q):
+    if _familia(p, q):
+        return False
     f = q.ficha
     modo = p.cfg["cosquillas_amor"]
     genero = p.cfg["mi_genero"]
@@ -70,7 +78,8 @@ def palmada(p, q):
         return p.decir(tr("Para jugar, ambos debéis ser adultos de confianza, estar a pie y a menos de dos metros. Activa las bromas y el modo adulto."), True)
     if p._t_audio < p.sis.cosquillas.hasta:
         return p.decir(tr("Dale un respiro antes de otra broma."), True)
-    charla.ficha(q)
+    if not pariente(p, q) or not getattr(q, "ficha", None):
+        charla.ficha(q)
     if not s.para_broma(q, palmada=True):
         s._pausa()
         if s.para_broma(q, palmada=True, solo_propuesta=True) and random() < .5:
@@ -84,6 +93,7 @@ class Broma(Menu):
 
     def __init__(self, p, q, contacto=None):
         self.p, self.q, self.contacto = p, q, contacto
+        self.familiar = pariente(p, q)
         self.jugador, self.cuerpo = p.j, ciclo_vida.cuerpo(p)
         self.identidad, self.ficha = ciclo_vida.cuerpo(p, q), q.ficha
         self.escena = getattr(p, "_combate_interior", None)
@@ -94,6 +104,8 @@ class Broma(Menu):
         if contacto is not None:
             p.son("movil", cat="interfaz", vol=.6)
             titulo = tr("Llamando a {n}").format(n=q.nombre)
+        elif self.familiar:
+            titulo = tr("{n} acepta jugar en familia. ¿Jugamos a pillarnos por turnos?").format(n=q.nombre)
         else:
             titulo = tr("{n} acepta jugar. ¿Quieres darle una palmada de broma en el trasero?").format(n=q.nombre)
         super().__init__(p.app, titulo, self.filas)
@@ -157,7 +169,11 @@ class Broma(Menu):
             agregar(tr("Dar una palmada de broma"), "dar", tr("Una sola palmada en el trasero, con permiso."))
         elif self.p.modo_adulto():
             agregar(tr("Aceptar una palmada de broma"), "recibir", tr("Aceptas una sola palmada en el trasero."))
-        if self.fase in ("dar", "recibir") and self.turno and _cita(self.p, self.q):
+        if self.familiar and self.fase in ("dar", "recibir"):
+            if entrenamiento_nucleo.puede_iniciar(self.p, self.q):
+                agregar(tr("Empezar un combate amistoso"), "entrenar",
+                        tr("Entrenáis en familia. Solo bajan los puntos de entrenamiento, nunca la salud."))
+        elif self.fase in ("dar", "recibir") and self.turno and _cita(self.p, self.q):
             agregar(tr("Proponer pasar un rato juntos aquí"), "cita",
                     tr("Es una invitación aparte. Puede decir que no y cualquiera puede parar."))
         return opciones + [Opcion(tr("Dejarlo"), self.terminar)]
@@ -178,8 +194,17 @@ class Broma(Menu):
         with self.escena.contexto() if self.escena else nullcontext():
             if not p.sis.cosquillas.para_broma(q, palmada=accion != "cosquillas"):
                 return self.terminar(tr("La invitación ya no está disponible."))
+            if self.familiar != pariente(p, q):
+                return self.terminar(tr("La invitación ya no está disponible."))
+            if accion == "entrenar":
+                self.terminar()
+                if not self.familiar or not entrenamiento_nucleo.iniciar(p, q):
+                    return p.decir(tr("La invitación ya no está disponible."), True)
+                p.sis.cosquillas.propuesta = None
+                p.sis.cosquillas._pausa()
+                return
             if accion == "cita":
-                if not _cita(p, q):
+                if self.familiar or not _cita(p, q):
                     return self.terminar(tr("La invitación ya no está disponible."))
                 self.terminar()
                 return p.proponer_aventura(q, aqui=True)

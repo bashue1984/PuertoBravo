@@ -1,0 +1,19 @@
+{
+  "textos": {
+    "Base sin dueño en {barrio}": "Unclaimed base in {barrio}",
+    "La construyó una banda de la antigüedad.": "A gang built it in ancient times.",
+    "La construyó el ejército hace mucho tiempo.": "The army built it long ago.",
+    "La base es permanente. Cambia de dueño, pero no de sitio.": "The base is permanent. It can change hands but stays in the same place.",
+    "Reparar y reclamar por {e} euros": "Repair and claim for {e} euros",
+    "Estado del edificio: {n} por ciento. El nuevo propietario debe reparar todos los daños.": "Building condition is {n} percent. The new owner must repair all damage.",
+    "Reclamar para tu banda. Mantenimiento: {e} euros cada medianoche.": "Claim for your gang. Upkeep of {e} euros is due at midnight each day.",
+    "Ceder la base al ejército actual": "Hand the base over to the present-day army",
+    "Base del ejército en {barrio}": "Army base in {barrio}",
+    "La guarnición se hace cargo de las reparaciones.": "The garrison will handle the repairs.",
+    "La banda se hace cargo de las reparaciones.": "The gang will handle the repairs.",
+    "El edificio necesita obras. El nuevo dueño lo está reparando.": "The building needs work. The new owner is repairing it.",
+    "Los daños han cambiado. Vuelve a consultar el presupuesto.": "The damage has changed. Check the estimate again.",
+    "No tienes dinero para las reparaciones.": "You don’t have enough money for the repairs.",
+    "Dejar la base sin dueño": "Leave the base unclaimed"
+  }
+}

@@ -1,5 +1,5 @@
 """Lealtad del núcleo en las fichas nativas, sin alterar el consentimiento."""
-from . import nucleo_estado as NE, ciclo_vida as C, modo_banda
+from . import afinidad_nucleo, nucleo_estado as NE, ciclo_vida as C, modo_banda
 
 
 def leal(p, f):
@@ -46,7 +46,7 @@ def vincular(p, q):
 def romance_permitido(p, f):
     """Solo para las propuestas con el protagonista. Las parejas entre NPC deciden por sí mismas."""
     r = NE.banda(p, f)
-    if r and (r.get("familia") or not C.adulto(p, r["vida"])):
+    if r and (not C.adulto(p, r["vida"]) or not afinidad_nucleo.compatible(p, m=r, perfil=f)):
         return False
     genero = f.get("g") or (r or {}).get("genero") or f.get("genero")
     pref = p.cfg["mi_genero"]

@@ -1,0 +1,19 @@
+{
+  "textos": {
+    "Base sin dueño en {barrio}": "Бесхозная база в районе {barrio}",
+    "La construyó una banda de la antigüedad.": "Эту базу в древности построила банда.",
+    "La construyó el ejército hace mucho tiempo.": "Эту базу давным-давно построили военные.",
+    "La base es permanente. Cambia de dueño, pero no de sitio.": "База остаётся навсегда. Владельцы меняются, а место остаётся прежним.",
+    "Reparar y reclamar por {e} euros": "Отремонтировать и занять за {e} евро",
+    "Estado del edificio: {n} por ciento. El nuevo propietario debe reparar todos los daños.": "Состояние здания составляет {n} процентов. Новый владелец должен устранить все повреждения.",
+    "Reclamar para tu banda. Mantenimiento: {e} euros cada medianoche.": "Занять для своей банды. Каждую полночь за содержание взимается {e} евро.",
+    "Ceder la base al ejército actual": "Передать базу современной армии",
+    "Base del ejército en {barrio}": "Военная база в районе {barrio}",
+    "La guarnición se hace cargo de las reparaciones.": "Гарнизон возьмёт на себя ремонт.",
+    "La banda se hace cargo de las reparaciones.": "Банда возьмёт на себя ремонт.",
+    "El edificio necesita obras. El nuevo dueño lo está reparando.": "Зданию нужен ремонт. Новый владелец уже ремонтирует его.",
+    "Los daños han cambiado. Vuelve a consultar el presupuesto.": "Повреждения изменились. Проверь смету ещё раз.",
+    "No tienes dinero para las reparaciones.": "У тебя не хватает денег на ремонт.",
+    "Dejar la base sin dueño": "Оставить базу без владельца"
+  }
+}

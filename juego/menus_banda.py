@@ -2,7 +2,7 @@
 nuevas, cómo funciona y disolverla. Todo sale de Territorios, Tu banda, en el móvil. La mecánica está en banda_propia.py."""
 from .i18n import tr
 
-from . import banda_propia as BP, tareas_grupo as TG
+from . import banda_propia as BP, tareas_grupo as TG, menus_grupo
 
 
 def _decir(p, texto, error=False):
@@ -57,9 +57,13 @@ def opciones_banda(p, Menu, Opcion, refrescar):
         *_opciones_foro(p, Opcion, refrescar),                    # las tareas a varios a la vez y prestar un vehículo (1.8.3)
         Opcion(tr("Cómo funciona una banda grande: rangos, mando, tareas, sede y caja"), lambda: como_funciona(p, Menu, Opcion),
                ayuda=tr("Una explicación corta, con las cifras de tu partida.")),
+        *([Opcion(tr("Dejar los barrios y quedaros en grupo"), lambda: menus_grupo.menu_quedarse(p),
+                  ayuda=tr("Tu banda deja de serlo y os quedáis unos pocos de confianza para dar golpes de vez en cuando: sin barrios que defender, sin paga cada medianoche y sin "
+                           "guerras. Eliges quién se queda. Más adelante podéis volver a ser una banda."))] if p.sis.grupo.activo() else []),
         Opcion(tr("Disolver la banda"), lambda: confirmar_disolver(p, Menu, Opcion),
                ayuda=tr("Te pregunta antes. Los tuyos se despiden, los barrios vuelven a quien los tenía, te quedas la caja y una parte de lo invertido, "
-                        "y las bandas que iban a por ti tardan unos días en olvidarte. Puedes volver a fundar otra más adelante.")),
+                        "y las bandas que iban a por ti tardan unos días en olvidarte. Si estás en la asociación de bandas, te pregunta si sales también de ella. "
+                        "Puedes volver a fundar otra más adelante.")),
     ]
 
 
@@ -271,11 +275,21 @@ def confirmar_disolver(p, Menu, Opcion):
         _decir(p, motivo, True)
         return
 
+    asoc = p.sis.asociacion
+
     def si():
+        if asoc.miembro():                                       # en la asociación no te quedas a medias: se pregunta (asociacion_bandas.py)
+            asoc.preguntar(hacer, tr("Volver, no disuelvo nada"))
+        else:
+            hacer(None)
+
+    def hacer(salir):
         app.cerrar(conf)
         while app.pila and getattr(app.pila[-1], "_es_banda", False):
             app.cerrar(app.pila[-1])
         texto = p.bp_disolver()
+        if salir is not None:
+            texto += " " + (asoc.baja() if salir else asoc.conservar())
         _decir(p, texto)
         from . import menus_juego
         menus_juego.autoguardar(p)

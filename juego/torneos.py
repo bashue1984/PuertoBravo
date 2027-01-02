@@ -447,6 +447,7 @@ class ConcursoPesca:
         if self.espera <= 0:
             self.pica = self.ventana
             self.app.son("pez_pica", vol=0.9)
+            self.p.sis.capturas.pican()                          # también se dice, no solo suena (pesca_capturas.py)
 
     def tecla(self, ev):
         k = ev.key
@@ -470,7 +471,7 @@ class ConcursoPesca:
             self.kilos += kg
             self.piezas += 1
             self.app.son("carrete", vol=0.6)
-            self.app.decir(tr("¡Uno de {k} kilos!").format(k=str(kg).replace(".", ",")), True)
+            self.app.decir(self.p.sis.capturas.de_concurso(kg), True)      # la especie y los kilos (pesca_capturas.py)
             self.espera = self._espera()
 
     def clasificacion(self):

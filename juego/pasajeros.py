@@ -17,6 +17,7 @@ Los retrasos y cuántos caben están en data/datos/aliento_motos.json (sección 
 import bisect
 import math
 
+from . import asientos_plan
 from .ajustes import Ajustes
 from .motos import dos_ruedas
 from . import vehiculos_electricos as EL
@@ -34,7 +35,7 @@ ORDEN = ("detras_der", "detras_izq", "delante_der", "atras")
 
 
 def sitio(x, y, rumbo, asiento):
-    lat, lon = ASIENTOS.get(asiento, (0.0, 0.0))
+    lat, lon = ASIENTOS.get(asiento) or (asientos_plan.sitio(asiento) if asientos_plan.leer(asiento) else (0.0, 0.0))      # los de más filas, en línea
     r = math.radians(rumbo)
     fx, fy = math.sin(r), math.cos(r)                            # hacia delante
     dx, dy = math.sin(r + math.pi / 2), math.cos(r + math.pi / 2)      # hacia la derecha
@@ -162,14 +163,18 @@ class Pasajeros:
         fin = max(c["t"] for c in self.__dict__["pas_cola"])
         self._pas_encolar(fin + EL.AJ("puerta_cierra"), v, "bus_cerrar")
 
-    def pas_remoto(self, de, sube=True):
-        """Un amigo o un jugador sube a tu vehículo o se baja: su puerta, desde donde está él o desde el asiento de al lado."""
+    def pas_remoto(self, de, sube=True, asiento=None):
+        """Un amigo o un jugador sube a tu vehículo o se baja: su puerta, desde su asiento si se sabe (asientos.py), desde
+        donde está él o desde el asiento de al lado."""
         v = self.j.veh
         if v is None:
             self.son("puerta_coche", vol=0.7)
             return
         if not self.pas_activo():
             self.son_puerta(v)                                   # sin las puertas de los pasajeros, como antes: una puerta sin más
+            return
+        if asiento:
+            self.pas_puertas(v, 1, asientos=[asiento], retraso=0.3)
             return
         r = getattr(self, "remotos", {}).get(de)
         asiento = "delante_der" if not getattr(self, "acompanante", None) else "detras_der"

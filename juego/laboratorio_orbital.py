@@ -1,5 +1,5 @@
 """Acciones del traje y de las cámaras. Solo cambian el sector que está en pantalla."""
-from . import cerraduras_codigo, magia, pacifismo, programa_llaves, recursos_infinitos as RI, sonidos_orbita
+from . import cerraduras_codigo, combate_orbital, magia, pacifismo, programa_llaves, recursos_infinitos as RI, sonidos_orbita, trucos_tiempo
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -78,7 +78,8 @@ def _acciones(s):
                     efecto = tr("Restaura toda la salud del traje.")
                 elif nivel < 100:
                     efecto = tr("La potencia aumenta con la práctica. El dominio completo elimina los percances.")
-                yield (k, a["nombre"], 0 if p.truco("concentracion_infinita") else a["coste"],
+                gratis = p.truco("concentracion_infinita") or p.truco("baterias_infinitas")
+                yield (k, a["nombre"], 0 if gratis else a["coste"],
                        tr("Dominio, {n} por ciento.").format(n=nivel) + " " + efecto, ident)
 
 
@@ -88,14 +89,13 @@ def _usar(s, accion, r, lance=None):
         return "", tr("Sector despejado.")
     if accion == "nova":
         if lance and not lance.pleno:
-            blanco = next(iter(s.patrulla))
-            ficha = s.patrulla[blanco]
-            ficha["salud"] -= lance.fuerza(magia.ficha(p, magia.CATACLISMO)["fuerza"])
-            return "trueno", s.abatir(blanco) if ficha["salud"] <= 0 else s.contacto(blanco)
+            blanco = s.blanco if s.blanco in s.patrulla else next(iter(s.patrulla))
+            fuerza = lance.fuerza(magia.ficha(p, magia.CATACLISMO)["fuerza"])
+            return "trueno", combate_orbital.golpear(s, blanco, fuerza)
         bajas = list(s.patrulla)
         mensajes = [tr("La nova alcanza a {n} corsarios.").format(n=len(bajas))]
         for clave in bajas:
-            mensajes.append(s.abatir(clave))
+            mensajes.append(combate_orbital.golpear(s, clave))
         return "trueno", " ".join(filter(None, mensajes))
     if accion == "frio":
         if congelada(s):
@@ -159,7 +159,7 @@ def abrir(s, camara=False):
         s.app.cerrar(menu)
         sonidos_orbita.sonar(s.app, "suspension")
         for _ in range(r["reposo"]):
-            s.tripulacion.avanzar(1)
+            s.tripulacion.avanzar(trucos_tiempo.paso_actividad(p, 1.))
             s.turno("", suspendido=True)
         d.update(salud=100, energia=100)
         s.leer(tr("Despiertas de la suspensión. Traje y energía al máximo."))

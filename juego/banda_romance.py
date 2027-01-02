@@ -123,7 +123,7 @@ class BandaRomance(Subsistema):
         if not NL.romance_permitido(p, f):
             return AJ.frase("frases_coqueteo_no", n=f["n"])
         p.sis.banda_viva.charlar(f)
-        if not self.le_gustas(f) or int(f.get("lealtad", 50)) < 40:
+        if not NL.leal(p, f) and (not self.le_gustas(f) or int(f.get("lealtad", 50)) < 40):
             return AJ.frase("frases_coqueteo_no", n=f["n"])
         self.contacto(f)
         p.son("afinidad_sube", cat="interfaz")

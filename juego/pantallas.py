@@ -482,7 +482,7 @@ class Viaje:
         aviso = " " + pasaje.aviso() if self.permite_paseo else ""
         if self.medio in ("tren", "tranvia", "avion", "avioneta"):
             app.son({"tren": "tren_silbato", "tranvia": "tranvia_campana", "avion": "avion_despegue", "avioneta": "puerta_coche"}[self.medio], vol=0.7)
-            self.motor = app.son("motor_avioneta" if self.medio == "avioneta" else self.medio, bucle=True, vol=0.45)
+            self.motor = app.son("motor_avioneta" if self.medio == "avioneta" else self.medio, bucle=True, vol=0.3 if self.medio == "tren" else 0.45)
             self.canales = [self.motor]
             app.decir({"tren": tr("El tren sale de la estación"), "tranvia": tr("El tranvía arranca"), "avion": tr("El avión acelera por la pista y despega"),
                        "avioneta": tr("La avioneta carretea por la pista y despega")}[self.medio] +
@@ -581,7 +581,7 @@ class Viaje:
             if f >= self.tren_en and self.total - self.t > 9.0:
                 lado = random.choice((-1.0, 1.0))
                 self.app.son("tren_silbato", vol=0.45, pan=-0.8 * lado)
-                c = self.app.son("tren", bucle=True, vol=0.05, pan=-0.9 * lado)
+                c = self.app.son("tren_pasa", bucle=True, vol=0.05, pan=-0.9 * lado)
                 self.canales.append(c)
                 self.tren_paso = {"t": 0.0, "canal": c, "lado": lado}
                 self.app.decir(tr("Un tren alcanza al autobús por la vía que va junto a la carretera."))
@@ -594,7 +594,7 @@ class Viaje:
             t["canal"].parar()
             t["canal"] = None
             return
-        t["canal"].volumen(0.05 + 0.6 * math.sin(math.pi * k))
+        t["canal"].volumen(0.03 + 0.42 * math.sin(math.pi * k))
         t["canal"].pan = t["lado"] * (-0.9 + 1.8 * k)
 
     def cerrado(self):

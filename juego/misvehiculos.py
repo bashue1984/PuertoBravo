@@ -20,7 +20,7 @@ import math
 import random
 
 from . import mundo as M
-from . import astillero, furgon_blindado, registro, vehiculo_ajustado
+from . import astillero, constructor_carga, furgon_blindado, llevar_conocido, registro, vehiculo_ajustado
 from .menus import EntradaTexto, Menu, Opcion
 from . import sistemas
 from . import trucos_servicio_ferro
@@ -282,6 +282,7 @@ class MisVehiculos:
         ficha.pop("pinchada", None)
         ficha.pop("pinchos", None)
         furgon_blindado.vaciar_ficha(ficha)                      # sus sacas se han quedado en el suelo
+        constructor_carga.vaciar_ficha(ficha)                    # y los materiales de obra, destrozados
         mejoras = any((ficha.get("mejoras") or {}).values())
         if mejoras and not AJUSTES["seguro_mejoras"]:
             ficha["mejoras"] = {}                                # la póliza no cubre lo del taller: vuelve de serie
@@ -976,8 +977,7 @@ class MisVehiculos:
             if c["intentos"] >= 5:
                 self.chofer = None
                 if c.get("conocido"):                            # quien te iba a llevar en su coche (llevar_conocido.py): no ha cobrado nada
-                    from .llevar_conocido import AJ as AJ_LLEVAR
-                    self.decir(AJ_LLEVAR.frase("frases_no_llega", n=c["nombre"]))
+                    self.decir(llevar_conocido.AJ.frase("frases_no_llega", n=c["nombre"]))
                     return
                 if c.get("pareja"):                              # tu pareja no ha cobrado nada: os veis allí
                     from .recogida import AJ as AJ_RECOGIDA
@@ -1086,6 +1086,14 @@ class MisVehiculos:
         self.decir(tr('Conduce {nombre}: tú vas de pasajero. ').format(nombre=(self.chofer['nombre'])) + (tr('Vais a {nombre}.').format(nombre=(self.gps['nombre'])) if self.gps else tr("Marca un destino con la L.")), True)
         return True
 
+    def chofer_espera(self):
+        """¿Te espera al bajarte? El de la banda y tu pareja cuando pasa a buscarte, siempre; quien te lleva, según la opción."""
+        return not self.chofer.get("conocido") or llevar_conocido.minutos_espera(self) > 0
+
+    def chofer_te_bajas(self):
+        """Lo que pasa al bajarte, dicho igual en todas partes: que te espera, o que se despide."""
+        return tr("Con F te bajas, y te espera.") if self.chofer_espera() else tr("Con F te bajas, y se despide.")
+
     def actualizar_chofer(self, dt):
         c = getattr(self, "chofer", None)
         if not c:
@@ -1115,7 +1123,8 @@ class MisVehiculos:
                 c["estado"] = "aqui"
                 if v.sirena is None:
                     v.sirena = self.son("loc_vehiculo", bucle=True, xy=(v.x, v.y), ref=5, maxd=70)
-                self._chofer_dice("chofer_frases_espera")
+                if self.chofer_espera():
+                    self._chofer_dice("chofer_frases_espera")
                 return
             dest = self.gps["dest"] if self.gps else None
             antes = c.get("tenia_gps")
@@ -1125,7 +1134,7 @@ class MisVehiculos:
                 if dest is not None:
                     self._chofer_dice("chofer_frases_marcha")
                 elif antes is not None and math.hypot(antes[0] - v.x, antes[1] - v.y) < 45:      # el GPS se ha apagado porque habéis llegado
-                    self._chofer_dice("chofer_frases_llegada", tr("Con F te bajas, y te espera."))
+                    self._chofer_dice("chofer_frases_llegada", self.chofer_te_bajas())
                     c["sin_destino"] = 45.0
             if dest is None:
                 c["sin_destino"] -= dt
@@ -1240,8 +1249,9 @@ def lista_mis_vehiculos(p, *, incluir_inventario=False):
     inventario = _inventario_movil(p) if incluir_inventario else {}
 
     def ficha_v(v, tipo, donde, **kw):
+        nombre = nombre_completo(p, v.nombre, v.modelo["id"])
         fichas.append(dict(kw, tipo=tipo, veh=v, nombre=v.nombre,
-                           texto=f"{nombre_completo(p, v.nombre, v.modelo['id'])}. {donde}. {_estado_txt(v.salud, v.salud_max).capitalize()}. {_mejoras_txt(getattr(v, 'mejoras', {}))}"))
+                           texto=f"{nombre}. {donde}. {_estado_txt(v.salud, v.salud_max).capitalize()}. {_mejoras_txt(getattr(v, 'mejoras', {}))}"))
 
     def ficha_d(d, tipo, donde, **kw):
         nombre = d.get("nombre") or _modelo_nombre(p, d["modelo"])
@@ -1254,8 +1264,9 @@ def lista_mis_vehiculos(p, *, incluir_inventario=False):
                     smax = _salud_max(p, d["modelo"], d.get("mejoras"), resistencia)
             except (TypeError, ValueError, OverflowError):
                 pass
+        rotulo = nombre_completo(p, nombre, d["modelo"])
         fichas.append(dict(kw, tipo=tipo, datos=d, nombre=nombre,
-                           texto=f"{nombre_completo(p, nombre, d['modelo'])}. {donde}. {_estado_txt(d.get('salud', smax), smax).capitalize()}. {_mejoras_txt(d.get('mejoras'))}"))
+                           texto=f"{rotulo}. {donde}. {_estado_txt(d.get('salud', smax), smax).capitalize()}. {_mejoras_txt(d.get('mejoras'))}"))
 
     def en_calle(v):
         px, py = p.pos()

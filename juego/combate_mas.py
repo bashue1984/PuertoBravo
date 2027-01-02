@@ -10,6 +10,7 @@
 Los números y las frases están en los datos (evolucion.json, ajuste_combate_mas) y en el editor. Cada parte con su
 opción (Opciones, Combate y dificultad). Solo sin conexión. Subsistema p.sis.combate_mas.
 """
+from . import nucleo_estado as NE
 from . import pacifismo
 from . import contenido
 from .i18n import tr
@@ -79,7 +80,8 @@ class CombateMas(Subsistema):
         if q is None:
             return
         q.rehen = False
-        q.estado = "huye"
+        if not NE.mantiene_calma(p, q):
+            q.estado = "huye"
         p.decir(AJ.frase(frase, nombre=q.nombre), True)
 
     def _al_tiempo(self, minutos, dt=0.0):

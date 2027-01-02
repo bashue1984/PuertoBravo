@@ -9,14 +9,14 @@ from contextlib import contextmanager
 
 import pygame
 
-from . import impactos_urbanos as IU
+from . import impactos_urbanos as IU, ensayo_recinto as ER
 from . import emergencias_edificios as EE
 from . import vehiculos_calle as VC
 from .edificios import es_edificio
 from .entidades import Objeto, Persona
 from .i18n import tr
 from .iglesias import hora_dicha
-from .menus import Menu, Opcion
+from .menus import Menu, Opcion, ampliar_menu
 from . import necesidades_npc as N
 from . import movilidad_personal, epocas, identidad_prision
 from . import ciclo_vida, espiritu_estado as espiritu
@@ -47,7 +47,7 @@ def permitido(p, l):
         return local(p) and not p.transicion and s.control_valido()
     return (local(p) and not p.transicion and es_edificio(l)
             and (espiritu.en_espiritu(p) or not movilidad_personal.activo(p))
-            and (p.j.veh is None or not p.j.veh.muerto and p.j.veh.salud > 0 and p.truco("edificios_desde_vehiculo")))
+            and (p.j.veh is None or not p.j.veh.muerto and p.j.veh.salud > 0 and ER.admite(p, l)))
 
 
 def motivo_puerta(p, l):
@@ -228,7 +228,11 @@ def abrir(p, l, *, continuacion=None, forzada=False):
         s.xy = (continuacion["x"], continuacion["y"]) if continuacion else (50., 44.)
         s.rumbo = continuacion["rumbo"] % 360 if continuacion else CA.numero(CA.estado(host).get("rumbo"))
         MM.limpiar(p.app)
+    s.acceso_libre = type(s) is Escena and host is None and l.id != "mf_prision" and not forzada
+    s.ensayo = ER.Ensayo(s)
     if not visita_prision:
+        if s.acceso_libre:
+            p.sis.interiores_fisicos.personal.habitar(s)
         s.actualizar_actores()
     p.sis.interiores_fisicos.visitas.cruzar(s)
     _cache(p)[clave] = s
@@ -264,8 +268,7 @@ def con_menu(p, l, menu):
                 ayuda=tr("L enumera los puntos del sanatorio. Pulsa Intro junto a cada punto y para salir por la puerta.") if l.get("sanatorio")
                 else tr("Entra por la puerta real. Camina entre estanterías, prepara un pedido y págalo en el mostrador. L describe los puntos; Intro usa el cercano. El personal y los clientes conservan su identidad. La salida física vuelve a la calle; los delitos conservan sus consecuencias."))]
         return [Opcion(tr("Combatir dentro del edificio"), lambda: abrir(p, l),
-            ayuda=tr("Abre un recinto con las personas que están realmente dentro. Flechas para moverte, Q para apuntar, Espacio para atacar a pie, Control desde el vehículo, I para inventario y E para atracar. Intro recoge botín cercano; Escape vuelve al lugar. Las armas y los daños son reales. El vehículo permanece quieto dentro y conserva su posición y vuelo exterior al salir."))]
-    from .menus import ampliar_menu
+            ayuda=tr("Flechas para moverte. Q apunta, J conversa, Espacio ataca a pie y Control desde un vehículo. Los daños son reales.") + " " + ER.ayuda())]
     ampliar_menu(menu, "combate_interior", opciones)
 
 
@@ -340,7 +343,7 @@ class Escena:
         self._contexto = None
         self.terminada = False
         self.control = CR.Control(self)
-        p.sis.interiores_fisicos.iniciar(self, guardado)
+        p.sis.interiores_fisicos.iniciar(self, guardado, fachada=type(self) is Escena and plano is None)
         if plano is not None:
             # No recortar las coordenadas del módulo al rectángulo de una sala genérica.
             self.mundo.plano = plano
@@ -413,12 +416,14 @@ class Escena:
         v = getattr(self, "vehiculo_visita", None)
         return (self.control.vigente() and (v is None or
                 v is self.control.vehiculo() and not v.muerto and v.salud > 0
-                and self.p.truco_en_vehiculo_al_sitio()))
+                and ER.admite(self.p, self.l)))
 
     def al_entrar(self):
         self.app.mez.entorno = "interior"
         if self.p.sis.interiores_fisicos.anunciar(self):
-            if self.control.vehiculo() is not None:
+            if ER.visita(self):
+                self.p.decir(ER.ayuda() + " " + self.ensayo.guia())
+            elif self.control.vehiculo() is not None:
                 self.p.decir(tr("Desde el vehículo, Escape vuelve al menú del edificio."))
             return
         if espiritu.observador(self.p) and not PE.activa(self.p):
@@ -620,6 +625,8 @@ class Escena:
             else:
                 EE.avisar(self)
             return
+        if k in (pygame.K_ESCAPE, pygame.K_f) and ER.tecla(self, ev):
+            return
         if k == pygame.K_F6:
             return RR.categoria(self, -1 if getattr(ev, "mod", 0) & pygame.KMOD_SHIFT else 1)
         if k == pygame.K_TAB:
@@ -636,7 +643,10 @@ class Escena:
                     AV.mover(self, .05, k)
                 return
             if k == pygame.K_F1 and self.plano is not None:
-                AV.ayuda(self)
+                if ER.visita(self):
+                    p.decir(ER.ayuda() + " " + self.ensayo.guia(), True)
+                else:
+                    AV.ayuda(self)
                 self.app.decir(RR.ayuda() + " " + PR.ayuda())
                 return
             if k in (pygame.K_a, pygame.K_d, pygame.K_x, pygame.K_s):
@@ -708,6 +718,8 @@ class Escena:
         hacia = self.paseo.siguiente() if self.paseo.activo else None
         if self.control.vehiculo() is not None:
             AV.mover(self, max(0., min(float(dt), .05)), hacia=hacia)
+        if ER.visita(self) and self.ensayo.puntos:
+            self.ensayo.paso(max(0., min(float(dt), .05)))
         tripulantes = set(getattr(p.j.veh, "pasajeros", ())) if p.j.veh else set()
         exteriores = [q for q in N.actores(p) if q not in self.gente and q not in self.visitantes and q not in tripulantes]
         with self.contexto():
@@ -744,6 +756,8 @@ class Escena:
                 vigilancia_bugs.paso(p, mundo)
                 p.actualizar_personas(mundo, entorno=False)
                 p.sis.interiores_fisicos.paso(self, mundo)
+                if ER.visita(self) and self.ensayo.puntos:
+                    self.ensayo.exhibicion(mundo)
                 if self.terminada or p.transicion:
                     return
                 p.actualizar_defensa(mundo)

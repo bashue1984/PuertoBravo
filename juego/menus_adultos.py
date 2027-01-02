@@ -8,13 +8,12 @@ from .caja_articulos import CajaArticulos
 from . import produccion_catalogo as PC
 import random
 
-from . import acceso_propietarios, aspecto_gente
+from . import acceso_propietarios, aspecto_gente, atracos
 from . import encuentros, suenos, tiempo_juntos, mensajes_pareja
 from .adultos import FASES
 from .menus import Dialogo, Menu, Opcion
-from . import encuentros
 from . import noches
-from . import amistades, familia_cuidados, bodas_nucleo
+from . import afinidad_nucleo, amistades, familia_cuidados, bodas_nucleo
 from . import sistemas
 from . import menus_familia
 from . import estadio
@@ -648,23 +647,25 @@ def vida_social(p, directo=None, *, encuentro_aqui=None, cita_bano=None):
                                               "Si tienes varias casas, eliges en cuál vivís, de esta localidad o de otra; luego os podéis mudar a otra.")))
                 from .honrado import AJ as HON
                 comp = p.relacion(pid).get("compromiso", "")
-                if not comp:
+                compatible = afinidad_nucleo.compatible(p, pid=pid, perfil=pers, boda=True)
+                if not comp and compatible:
                     lista.append(Opcion(tr("Pedirle que os prometáis"), exige(lambda: (p.sis.esquiva.comprometerse(pid, pers), mf.refrescar(False))),
                                         ayuda=tr("Hace falta que estéis muy unidos y haber tenido bastantes citas. Prometidos, podéis vivir juntos y preparar la boda.")))
-                elif comp == "prometidos":
+                elif comp == "prometidos" and compatible:
                     lista.append(Opcion(tr('Casaros: una boda sencilla, {entero} euros').format(entero=(HON.entero('boda_precio'))), exige(lambda: (p.hon_casarse(pers), mf.refrescar(False)), mision=True, coche="otro"),
                                         ayuda=tr('Unos días después de prometeros. Una ceremonia sencilla con la familia y los amigos. Los vecinos lo ven con buenos ojos.')))
                     lista += menus_contrato.opciones_prometidos(p, pers, lambda: mf.refrescar(False))     # el contrato prematrimonial (foro 1112)
                     lista += menus_iglesia.opcion_boda_pareja(p, pers)     # o por la iglesia, con el sacerdote (iglesias.py)
-                else:
-                    if j.pareja == pid and menus_iglesia.religiosa(p, p.relacion(pid)):
+                elif comp == "casados":
+                    if compatible and menus_iglesia.religiosa(p, p.relacion(pid)):
                         lista += menus_iglesia.opcion_boda_pareja(p, pers)          # casados por lo civil: también por la iglesia (1.8.3)
                     lista.append(Opcion(tr('Estáis casados desde el día {get}').format(get=(p.relacion(pid).get('boda_dia', p.dia))),
                                         ayuda=tr("Es el último paso de la relación. Si rompéis, os separáis y seguís casados hasta que se firme el divorcio.") if divorcio.activo(p)
                                         else tr("Es el último paso de la relación. Si rompéis, se acaba también el matrimonio.")))
                     lista += menus_mejoras.opciones_casados(p, pers, lambda: mf.refrescar(False))
                 lista += menus_familia.opciones_ficha(p, pers, lambda: mf.refrescar(False))     # tener un hijo y vuestra familia (familia.py)
-                lista += p.sis.padrinos.opciones_pareja(pid, pers, lambda: mf.refrescar(False))         # los padrinos de la boda y la renovación de los votos (padrinos.py)
+                if compatible:
+                    lista += p.sis.padrinos.opciones_pareja(pid, pers, lambda: mf.refrescar(False))     # los padrinos de la boda y la renovación de los votos (padrinos.py)
                 lista.append(Opcion(tr("Romper la relación"), romper,
                                     ayuda=tr("Lo dejáis al momento, sin pedir confirmación. La relación cae mucho, tu ánimo baja y, si vivíais juntos, se va de casa.")))
             elif r.get("sep"):                                   # separados: reconciliarse o divorciarse (divorcio.py)
@@ -1199,8 +1200,7 @@ def proveedor(p, l):
                             ayuda=tr("Necesitas un arma de fuego en la mano. Tienen guardia, y a veces refuerzos que llegan en un vehículo. Si acabas con ellos te llevas la mercancía que te quepa y el dinero de la caja. "
                                   "Pero no se les olvida: ese proveedor deja de venderte unos días, o te sube los precios, o manda gente a por ti.")))
         if j.banda and not p.en_servidor:
-            from .atracos import AYUDA_GOLPE, TEXTO_GOLPE
-            lista.append(Opcion(TEXTO_GOLPE, lambda: golpes.preparar(p, l, lambda plan: p.asaltar_proveedor(l, plan), tr("el asalto")), ayuda=AYUDA_GOLPE))
+            lista.append(Opcion(atracos.texto_golpe(p), lambda: golpes.preparar(p, l, lambda plan: p.asaltar_proveedor(l, plan), tr("el asalto")), ayuda=atracos.AYUDA_GOLPE))
         lista.append(Opcion(tr('Mochila: {carga} de 100 unidades. En la calle, {reputacion_txt}').format(carga=(p.carga()), reputacion_txt=(p.reputacion_txt())),
                             ayuda=tr("Los precios cambian cada día y en cada localidad: compra donde esté barato y vende donde esté caro, o al menudeo en la calle, que se paga mejor pero es más arriesgado.")))
         lista.append(Opcion(tr("Volver"), lambda: app.cerrar()))

@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "Es un simulacro con tu núcleo. Usa H o gana un asalto de entrenamiento. Pulsa Intro cerca para terminar.": "这是你和核心帮派的演习。按 H 键或赢下一回合训练赛。靠近后按回车键结束演习。",
+    "Me rindo. Tú sigue el juego. Acércate y pulsa Intro.": "我投降。你配合我演下去。走近点，按回车键。",
+    "Acepté porque conocía el taller y podía llevarte al escondite sin que nadie saliera herido.": "我答应了，因为我熟悉那家修车厂，能带你去藏身处，还能保证没人受伤。",
+    "Yo propuse fingir la derrota. Así podías cumplir el encargo sin hacer daño a nadie.": "假装打输了是我的主意。这样你就能完成委托，也不会伤到任何人。",
+    "Ya tienes todo lo tuyo. Perdóname por hacer como si te hubiera traicionado.": "你的东西都还给你了。对不起，我假装背叛了你。",
+    "Era la única forma de cumplir la misión. Nunca dejaría atrás a alguien del núcleo.": "只有这样才能完成任务。我绝不会丢下核心帮派里的任何一个人。",
+    "Lo sabía desde el principio. Lo ensayamos juntos. La próxima vez te toca caer a ti.": "我一开始就知道了。咱俩还一起排练过呢。下次该轮到你倒下了。",
+    "Pedir disculpas a {nombre} por el encargo de {alias}": "为涉及{alias}的委托向{nombre}道歉",
+    "Ya recuperó sus pertenencias. Hablad por telepatía de por qué fingisteis la derrota.": "对方已经拿回了自己的东西。用心灵感应聊聊你们为什么要假装打输。",
+    "Todo devuelto. Puedes pedir disculpas en el menú del núcleo.": "东西都还回去了。你可以在核心帮派菜单里道歉。",
+    "Todo está devuelto. Perdonadme por fingir que os traicionaba.": "所有东西都归还了。对不起，我不得不假装背叛大家。",
+    "Todos conocíamos el plan. Seguimos el juego para que nadie saliera herido.": "我们都知道计划。我们配合你演戏，是为了让大家都平安无事。",
+    "Pedir disculpas a todos juntos": "向所有人一起道歉",
+    "Disculpas por {alias}. {n} personas": "为{alias}道歉。共{n}人"
+  }
+}

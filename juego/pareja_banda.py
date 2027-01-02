@@ -137,7 +137,7 @@ class ParejaBanda(Subsistema):
         if modo_banda.nucleo(self.p):
             return modo_banda.motivo(self.p)
         p, j = self.p, self.j
-        if not j.territorios:
+        if not p.bp_cupo():                                      # ni banda ni grupo
             return RC.frase(AJ.lista("frases_sin_banda"), pers)
         if j.banda >= p.bp_cupo():
             return RC.frase(AJ.lista("frases_sin_sitio"), pers)

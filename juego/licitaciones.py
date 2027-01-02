@@ -165,7 +165,7 @@ class Licitaciones(Subsistema):
             p.app.son("error")
             return None
         coste = self.coste(juego)
-        if coste and not p.pagar(coste):
+        if coste and not p.sis.pagos.pagar_soborno(coste):
             return None
         oferta = {"lid": l.id, "precio": precio, "juego": juego}
         a["ofertas"] = self.ofertas() + [oferta]

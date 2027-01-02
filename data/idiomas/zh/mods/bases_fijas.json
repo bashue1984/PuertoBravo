@@ -1,0 +1,19 @@
+{
+  "textos": {
+    "Base sin dueño en {barrio}": "位于{barrio}的无主基地",
+    "La construyó una banda de la antigüedad.": "这座基地是古代的一个帮派建造的。",
+    "La construyó el ejército hace mucho tiempo.": "这座基地是军队在很久以前建造的。",
+    "La base es permanente. Cambia de dueño, pero no de sitio.": "这座基地永久存在。它可以易主，但位置不会改变。",
+    "Reparar y reclamar por {e} euros": "花费{e}欧元修复并接管",
+    "Estado del edificio: {n} por ciento. El nuevo propietario debe reparar todos los daños.": "建筑完好度为百分之{n}。新主人必须修复所有损坏的地方。",
+    "Reclamar para tu banda. Mantenimiento: {e} euros cada medianoche.": "为你的帮派接管基地。每天午夜需支付{e}欧元的维护费。",
+    "Ceder la base al ejército actual": "将基地交给现代军队",
+    "Base del ejército en {barrio}": "位于{barrio}的军事基地",
+    "La guarnición se hace cargo de las reparaciones.": "驻军将负责维修。",
+    "La banda se hace cargo de las reparaciones.": "帮派将负责维修。",
+    "El edificio necesita obras. El nuevo dueño lo está reparando.": "建筑需要整修。新主人正在修复它。",
+    "Los daños han cambiado. Vuelve a consultar el presupuesto.": "受损情况已发生变化。请重新查看报价。",
+    "No tienes dinero para las reparaciones.": "你的钱不够支付维修费。",
+    "Dejar la base sin dueño": "让基地保持无主状态"
+  }
+}

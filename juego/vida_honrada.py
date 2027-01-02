@@ -124,8 +124,8 @@ def opciones(lista_p, si_no, D):
         lista_p("charla_antecedentes", tr("Lo que cuentas a la policía, si tienes antecedentes"),
                 {"servicio": tr("cuenta como servicio a la comunidad"), "elegir": tr("eliges cada vez"), "recompensa": tr("te dan la recompensa")},
                 tr("Trabajando de taxista o de repartidor se oyen a veces datos que se cuentan en la comisaría. Sin antecedentes te dan una recompensa. Con antecedentes, "
-                   "de serie, en vez del dinero cuenta como un servicio a la comunidad y acorta el más grave. Con eliges cada vez, en la comisaría salen las dos cosas. "
-                   "Con te dan la recompensa, siempre es el dinero.")),
+                   "con «cuenta como servicio», que es lo de serie, en vez del dinero cuenta como un servicio a la comunidad y acorta el más grave. Con «eliges cada vez», en la comisaría salen las dos cosas. "
+                   "Con «te dan la recompensa», siempre es el dinero.")),
         si_no("puesto_mercado", tr("Tu puesto en el mercado"),
               tr("Con sí, que es lo de serie, en el Mercado Central (y en el de abastos de San Lucero) alquilas un puesto por semanas y trabajas en él "
                  "unas horas al día. Si echas una mano al pescadero de la lonja y en el banco de alimentos del comedor social, te ayudan: género bueno, "

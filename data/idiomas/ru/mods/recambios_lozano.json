@@ -1,0 +1,8 @@
+{
+  "textos": {
+    "Recambios Lozano": "Автозапчасти Лосано",
+    "Una persiana azul se abre al almacén de Iván Lozano. Hay ruedas junto a la puerta y cajas de repuestos tras el mostrador.": "Синяя роллета поднимается у входа на склад Ивана Лосано. У двери стоят шины, за прилавком коробки с запчастями.",
+    "Componente de vehículo: {precio} euros. Llevas {n}": "Деталь для транспорта: {precio} евро. В наличии: {n}",
+    "Compra piezas para reparar un vehículo aquí o más adelante.": "Купите детали для ремонта транспорта здесь или на будущее."
+  }
+}

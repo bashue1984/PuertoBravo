@@ -2,7 +2,7 @@
 import math
 import random
 
-from . import ciclo_vida as C, equipo_especial, hechiceros_npc as H, justicia_npc as J, magia
+from . import ciclo_vida as C, crisis_cotidianas as crisis, equipo_especial, hechiceros_npc as H, justicia_npc as J, magia
 from . import necesidades_npc as N, nucleo_estado as NE, objetivos_area as area
 from . import retransmisiones, trucos_armas as A, ultratumba as U
 from .i18n import tr
@@ -16,6 +16,7 @@ def _contacto(p):
     e = U.estado(p)
     almas = e["almas"]
     opciones = [k for k, a in almas.items() if a.get("reino") == "infierno" and a.get("rebelde") is True
+                and k != e.get("influencia_origen")
                 and a.get("paso") == 0 and a.get("prefiere_paz") is False and not a.get("sellada")
                 and not a.get("reformada") and a.get("acepta_pacto", True) is True]
     if opciones:
@@ -23,7 +24,7 @@ def _contacto(p):
         almas[clave]["acepta_pacto"] = True
         return clave
     # No sustituir a quien se ha negado, se ha reconciliado o ya ha cruzado al Cielo.
-    if e.get("abierto") or "pacto:nebral" in almas or len(almas) >= U.MAX_RECUERDOS:
+    if e.get("abierto") or "pacto:nebral" in almas or len(almas) >= U.capacidad(e):
         return None
     almas["pacto:nebral"] = dict(nombre="Nébral", zona="aurora", reino="infierno", paso=0,
                                   rebelde=True, prefiere_paz=False, acepta_pacto=True)
@@ -68,6 +69,45 @@ def _vecino(p, q):
                                       (c.get("edad_dias", 18 * C.ANIO), 18 * C.ANIO))))
 
 
+def detener_enlace(p):
+    """Al cambiar de escena sigue siendo posible hablar con el alma o despedirla."""
+    e = U.consultar(p)
+    clave = e.get("enlace_activo")
+    a = e.get("almas", {}).get(clave)
+    if not a or a["reino"] != "enlace":
+        return
+    if a["enlace"] == "posesion":
+        crisis.liberar_enlace(p, clave)
+    a["enlace"] = "vinculo"
+    a.pop("duracion_enlace", None)
+    a.pop("espera_enlace", None)
+
+
+def _paso_enlace(p, minutos, dt):
+    e = U.consultar(p)
+    a = e.get("almas", {}).get(e["enlace_activo"])
+    if not a or a.get("reino") != "enlace":
+        e.pop("enlace_activo")
+        return
+    if a.get("enlace") == "vinculo":
+        return
+    if not _calle(p) or dt <= 0 and minutos > 0:
+        return detener_enlace(p)
+    if dt <= 0 or a["enlace"] != "ataque":
+        return
+    ficha = magia.ficha(p, magia.GUARDIA)
+    a["duracion_enlace"] -= dt
+    if not ficha or a["duracion_enlace"] <= 0:
+        return detener_enlace(p)
+    a["espera_enlace"] -= dt
+    if a["espera_enlace"] <= 0:
+        a["espera_enlace"] = ficha["intervalo"]
+        p.son("trueno", xy=p.pos(), ref=6, vol=.45)
+        p.decir(a["nombre"] + ". " + U.aviso("espiritual"), canal="combate")
+        # Es una influencia sin impacto físico. No sortear hemorragias ni heridas de extremidades.
+        p.danar_jugador(ficha["fuerza"], None)
+
+
 @registrar
 class Pactos(Subsistema):
     nombre = "hechiceros_npc"
@@ -83,6 +123,7 @@ class Pactos(Subsistema):
 
     def disipar(self, **datos):
         self.aliados.clear()
+        detener_enlace(self.p)
 
     def elegir(self, q, hechicero=None):
         p = self.p
@@ -115,7 +156,8 @@ class Pactos(Subsistema):
             return
         clave = d["contacto"]
         a = magia.ficha(p, magia.GUARDIA)
-        if (not a or clave in self.aliados or len(self.aliados) >= a["maximo"] or not _agresor(p, q)
+        if (not a or clave in self.aliados or clave == U.consultar(p).get("influencia_origen")
+                or len(self.aliados) >= a["maximo"] or not _agresor(p, q)
                 or not _alcance(p, q, p.j, a["radio"])):
             return
         alma = U.consultar(p)["almas"][clave]
@@ -146,6 +188,8 @@ class Pactos(Subsistema):
             p.herir_por_otro(blanco, a["fuerza"], q)
 
     def paso(self, minutos, dt=0.):
+        if U.consultar(self.p).get("enlace_activo"):
+            _paso_enlace(self.p, minutos, dt)
         if not self.aliados:
             return
         p = self.p

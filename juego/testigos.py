@@ -119,7 +119,7 @@ class Testigos:
                 return True
             return False
         civiles = [q for q in self.personas if q.tipo == "civil" and not q.muerto and not q.tag and not getattr(q, "acecha", False)
-                   and self.tm_ve(q, x, y, AJ("radio"))]
+                   and not NE.miembro(self, q) and self.tm_ve(q, x, y, AJ("radio"))]
         if hecho is not None:
             civiles = [q for q in civiles if J._identidad(self, q) in hecho["testigos"]]
         if not civiles:
@@ -186,6 +186,9 @@ class Testigos:
         if q.muerto or getattr(q, "desaparecido", False):          # ya no va a contar nada
             self._tm = None
             return
+        if NE.miembro(self, q):
+            self._tm_soltar()
+            return
         if not self.tm_disponible(q):
             t["hasta"] += max(0.0, dt)
             return
@@ -242,6 +245,7 @@ class Testigos:
         q.acecha = False
         q.nombre = t["nombre"]
         q.estado, q.t_estado = "huye", 6.0
+        NE.calmar(self, q)
 
     def _tm_denunciar(self, clave):
         t = self.tm_testigo()

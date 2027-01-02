@@ -21,8 +21,10 @@ import random
 
 import pygame
 
+from . import constructor_carga
 from .ajustes import Ajustes
 from .formato import euros
+from . import compras_flota as CF
 from .i18n import tr
 from .subsistemas import Subsistema, registrar
 
@@ -53,6 +55,8 @@ AJ = Ajustes("ajuste_carretera", {
     "frases_bascula_abierta": [tr("La báscula está abierta: los camiones cargados tienen que pasar.")],
     "frases_bascula_cerrada": [tr("La báscula está cerrada hoy.")],
     "frases_bascula_saltada": [tr("Te has saltado la báscula abierta con el tráiler cargado. Si te para un control, te multan.")],
+    "frases_bascula_saltada_carga": [tr("Te has saltado la báscula abierta con el vehículo cargado de material. Si te para un control, te multan.")],
+    "frases_pesaje_kilos": [tr("La plataforma cruje bajo las ruedas. El visor marca {peso} kilos, {carga} de ellos de carga, con un máximo de {maximo}.")],
     "frases_pesaje": [tr("La plataforma cruje bajo las ruedas. El visor marca {peso} toneladas, con un máximo de {maximo}.")],
     "frases_pesaje_bien": [tr("Todo en regla. El encargado te despide con la mano.")],
     "frases_pesaje_mal": [tr("Vas con sobrepeso. El agente de tráfico rellena la denuncia.")],
@@ -104,7 +108,7 @@ AJ = Ajustes("ajuste_carretera", {
 AJT = Ajustes("ajuste_trailer", {
     "trailer_precio": 32000, "tara": 16, "peso_max": 40, "empresa_pct": 50, "paga_km": 9, "paga_ton": 0.03,
     "peligrosa_paga": 1.8, "sobrepeso_paga": 1.4, "sobrepeso_pct": 25, "refrigerada_paga": 1.3, "fragil_paga": 1.2,
-    "multa_sobrepeso": 600, "puntos_sobrepeso": 2, "multa_bascula": 400, "puntos_bascula": 2, "multa_vertido": 1500, "bascula_abierta_pct": 60,
+    "multa_sobrepeso": 600, "puntos_sobrepeso": 2, "multa_bascula": 400, "puntos_bascula": 2, "multa_vertido": 1500, "bascula_abierta_pct": 60, "bascula_kg_min": 500,
     "control_pct": 40, "frio_horas_extra": 2, "frio_pct_hora": 15, "fragil_golpe": 0.8, "fragil_bache": 4, "fragil_frenazo": 3,
     "peligrosa_umbral": 30, "cancelar_multa": 150, "radio_entrega": 18, "ofertas": 4, "carga_minutos": 30, "marcha_atras_cada": 0.9,
 }, {
@@ -366,7 +370,23 @@ class Carretera(Subsistema):
 
     def peso_total(self, v=None):
         v = self.j.veh if v is None else v
+        if v is not None and not es_trailer(v):                  # cualquier otro: lo que pesa él y los materiales de obra que lleva
+            return (self._masa(v) + constructor_carga.kilos(v)) / 1000.0
         return AJT("tara") + (_num(self.encargo().get("ton"), 0) if es_trailer(v) else 0.0)
+
+    @staticmethod
+    def _masa(v):
+        from .vehiculos_calle import clase_de
+        return float(clase_de(v.modelo)["masa"])
+
+    def peso_maximo(self, v):
+        if es_trailer(v):
+            return AJT("peso_max")
+        return (self._masa(v) + constructor_carga.tope_kilos(v.modelo)) / 1000.0
+
+    def cargado(self, v):
+        """¿Tiene que pasar por las básculas? Un tráiler con encargo, o quien lleva materiales de obra que pesan de verdad."""
+        return v is not None and (bool(self.encargo()) if es_trailer(v) else constructor_carga.kilos(v) >= AJT("bascula_kg_min"))
 
     # ------------------------------------------------------------------ cada momento
     def _al_tiempo(self, minutos=0.0, dt=0.0):
@@ -578,9 +598,11 @@ class Carretera(Subsistema):
         x, y, d = p.mundo.plaza_junto_a(l)
         v = p.crear_vehiculo(mo["id"], x, y, d, None)
         v.propio = True
-        p.hacer_mio(v, callar=True)
+        mensaje = CF.guardar(p, v)
+        if not mensaje:
+            p.hacer_mio(v, callar=True)
         p.son("mision_ok", cat="interfaz")
-        return AJT.frase("frases_compra", nombre=mo["nombre"])
+        return mensaje or AJT.frase("frases_compra", nombre=mo["nombre"])
 
     def de_la_empresa(self, l):
         """Un tráiler de la central, para quien no tiene: te subes y cobras la mitad."""
@@ -628,38 +650,55 @@ class Carretera(Subsistema):
     def pesar(self):
         """Pasar por la báscula: dice el peso y, con sobrepeso, la multa. Lo que pesa sin un tráiler cargado no cuenta."""
         p, v, enc = self.p, self.j.veh, self.encargo()
-        if not es_trailer(v) or not enc:
-            return tr("Aquí solo se pesan los camiones cargados. Sigue tu camino.")
+        if es_trailer(v) and not enc or not es_trailer(v) and not constructor_carga.lleva(v):
+            return tr("Aquí solo se pesan los vehículos cargados. Sigue tu camino.")
         p.son("bascula_camion", vol=0.7)
-        enc["pesado"] = True
-        peso = self.peso_total(v)
-        texto = AJ.frase("frases_pesaje", peso=int(round(peso)), maximo=int(AJT("peso_max")))
-        if peso > AJT("peso_max") and self.basculas():
+        peso, maximo = self.peso_total(v), self.peso_maximo(v)
+        if es_trailer(v):
+            enc["pesado"] = True
+            texto = AJ.frase("frases_pesaje", peso=int(round(peso)), maximo=int(maximo))
+        else:
+            texto = AJ.frase("frases_pesaje_kilos", peso=int(round(peso * 1000)), maximo=int(round(maximo * 1000)), carga=int(round(constructor_carga.kilos(v))))
+        if peso > maximo and self.basculas():
             p.decir(texto + " " + AJ.frase("frases_pesaje_mal"), True)
             p.multar(tr("circular con sobrepeso"), AJT.entero("multa_sobrepeso"), AJT.entero("puntos_sobrepeso"))
             return ""
         return texto + " " + AJ.frase("frases_pesaje_bien")
 
     def bascula_saltada(self):
-        enc = self.encargo()
-        if enc and es_trailer(self.j.veh) and self.basculas():
+        enc, v = self.encargo(), self.j.veh
+        if not self.cargado(v) or not self.basculas():
+            return
+        if es_trailer(v):
             enc["saltadas"] = int(enc.get("saltadas", 0)) + 1
             self.p.decir(AJ.frase("frases_bascula_saltada"))
+        else:
+            v.basculas_saltadas = int(getattr(v, "basculas_saltadas", 0)) + 1
+            self.p.decir(AJ.frase("frases_bascula_saltada_carga"))
 
     def control_al_llegar(self, azar=_AZAR):
         """Al llegar a una localidad tras saltarte básculas abiertas, a veces te para un control y te multa."""
-        p, enc = self.p, self.encargo()
-        if not enc or not self.basculas() or int(enc.get("saltadas", 0)) <= 0:
+        p, v, enc = self.p, self.j.veh, self.encargo()
+        otro = v is not None and not es_trailer(v)               # con materiales de obra, en un vehículo que no es un tráiler
+        saltadas = int(getattr(v, "basculas_saltadas", 0)) if otro and not enc else int(enc.get("saltadas", 0)) if enc else 0
+        if not self.basculas() or saltadas <= 0:
             return False
         if azar.random() * 100 >= AJT("control_pct"):
             return False
-        enc["saltadas"] = 0
-        p.son("emisora", vol=0.5)
-        p.decir(AJ.frase("frases_control"))
-        p.multar(tr("saltarte una báscula abierta"), AJT.entero("multa_bascula"), AJT.entero("puntos_bascula"))
-        if self.peso_total() > AJT("peso_max"):
-            p.multar(tr("circular con sobrepeso"), AJT.entero("multa_sobrepeso"), AJT.entero("puntos_sobrepeso"))
-        p.sis.contrabando.al_control(azar)                       # y puede mirar la caja (contrabando_pesado.py)
+        if enc:
+            enc["saltadas"] = 0
+        if otro:
+            v.basculas_saltadas = 0
+
+        def seguir():
+            p.son("emisora", vol=0.5)
+            p.decir(AJ.frase("frases_control"))
+            p.multar(tr("saltarte una báscula abierta"), AJT.entero("multa_bascula"), AJT.entero("puntos_bascula"))
+            if self.peso_total(v) > self.peso_maximo(v):
+                p.multar(tr("circular con sobrepeso"), AJT.entero("multa_sobrepeso"), AJT.entero("puntos_sobrepeso"))
+            p.sis.contrabando.al_control(azar)                   # y puede mirar la caja (contrabando_pesado.py)
+        if not p.sis.cara_tapada.en_control(seguir):             # con la cara tapada, primero te la piden
+            seguir()
         return True
 
 

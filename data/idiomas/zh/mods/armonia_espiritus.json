@@ -1,0 +1,22 @@
+{
+  "textos": {
+    "Invocar y armonizar espíritus": "召唤灵体并使其恢复和谐",
+    "Establecer un vínculo con {n}": "与{n}建立联系",
+    "Puedes rezar antes de dejar entrar al espíritu. Si rechaza las oraciones, el Poder Soberano Oscuro se hará cargo de él.": "你可以在放灵体进来之前祈祷。如果灵体拒绝接受祷文，黑暗至高之力就会接管这个灵体。",
+    "Armonizar a {n} con las oraciones de la Estrella": "诵读星辰祷文，让{n}恢复和谐",
+    "Dejar que {n} entre en el mundo mortal": "让{n}进入人间",
+    "{n} es hostil y puede atacarte. Puedes volver a este menú para cortar el vínculo.": "{n}对你怀有敌意，可能会攻击你。你可以回到此菜单，切断联系。",
+    "Dejar que {n} posea a {persona}": "允许{n}附身于{persona}",
+    "Devolver a {n} y cortar el vínculo": "送{n}回去并切断联系",
+    "{n} acepta las oraciones de la Estrella y entra en el Cielo.": "{n}接受了星辰祷文，进入了天堂。",
+    "{n} rechaza las oraciones. El Poder Soberano Oscuro se hace cargo del espíritu. Cesan sus ataques y mejora tu karma.": "{n}拒绝了祷文。黑暗至高之力接管了这个灵体。攻击就此停止，你的善业也随之增加。",
+    "Se ha cortado el vínculo con {n}.": "你与{n}的联系已切断。",
+    "{n} se acerca. Todavía puedes rezar antes de que entre.": "{n}正在接近。趁灵体还没进来，你还有时间祈祷。",
+    "{n} ha entrado en el mundo mortal.": "{n}已进入人间。",
+    "{n} ha tomado el control de {persona}.": "{n}已控制了{persona}。",
+    "Este vínculo ya no está disponible.": "这条联系已失效。",
+    "No quedan espíritus disponibles para invocar.": "已经没有可召唤的灵体了。",
+    "{n} ya está en el mundo mortal.": "{n}已经在人间了。",
+    "Invocar espíritus": "召唤灵魂"
+  }
+}

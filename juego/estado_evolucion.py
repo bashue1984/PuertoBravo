@@ -16,8 +16,20 @@ class EstadoArsenal(Estado):
     """j.arsenal (arsenal_banda.py): el armero de tu banda y el equipo de cada miembro."""
     CAMPOS = (("armas", "ars_armas", {}),             # {id del arma: cuántas}
               ("municion", "ars_municion", {}),       # {id del arma: balas}
-              ("equipo", "ars_equipo", {}),           # {id del miembro: {"pri": id, "sec": id, "balas": n}}
-              ("historial", "ars_historial", []))     # los últimos movimientos: [texto]
+              ("equipo", "ars_equipo", {}),           # {id del miembro: {"pri": id, "sec": id, "municion": {...}, "prot": prenda, "amp": [id]}}
+              ("historial", "ars_historial", []),     # los últimos movimientos: [texto]
+              ("protecciones", "ars_protecciones", []),      # chalecos, cascos...: las prendas de estado_proteccion.py
+              ("accesorios", "ars_accesorios", {}))   # {"silenciador" o "ampliado": {id del arma: [disparos que le quedan, o -1 si está nuevo]}}
+
+
+class EstadoNumerosArmas(Estado):
+    """j.numeros_armas (numeros_armas.py): las armas de los números del 1 al 9, o vacío si son las de serie."""
+    CAMPOS = (("orden", "num_arma_orden", []),)
+
+
+class EstadoBolsasCompra(Estado):
+    """j.bolsas_compra (bolsas_compra.py): las bolsas de tela que tienes para la compra."""
+    CAMPOS = (("bolsas", "bolsas_tela", 0),)
 
 
 class EstadoTallerArmas(Estado):
@@ -55,7 +67,16 @@ class EstadoIntereses(Estado):
 
 class EstadoPlazosFijos(Estado):
     """j.plazos_fijos (plazos_fijos.py): tus plazos fijos del banco."""
-    CAMPOS = (("lista", "pf_lista", []),)             # [{"capital", "anos", "pago", "tasa", "inicio", "cobrado", "vencido"}]
+    CAMPOS = (("lista", "pf_lista", []),)             # [{"capital", "anos", "pago", "tasa", "inicio", "cobrado", "vencido",
+                                                      #   "acumulado" (euros que ha dado), "al_dia" (hasta qué día), "pagados" (periodos), "riesgo"}]
+
+
+class EstadoRiesgoBanco(Estado):
+    """j.riesgo_banco (riesgo_banco.py): los problemas del banco, si los tiene."""
+    CAMPOS = (("fase", "rb_fase", ""),                # "", rumores, retenido o quiebra
+              ("hasta", "rb_hasta", 0),               # el día en que pasa a lo siguiente
+              ("descanso", "rb_descanso", 0),         # hasta qué día no puede volver a empezar
+              ("titular", "rb_titular", ""))          # lo que cuentan ahora las noticias
 
 
 class EstadoApagones(Estado):
@@ -71,6 +92,7 @@ class EstadoSedes(Estado):
     """j.sedes (sedes_banda.py): las sedes de tu banda en el mapa, el asalto que se prepara y el libro de la caja."""
     CAMPOS = (("lista", "sb_lista", []),              # [{"uid", "tipo", "mapa", "barrio", "resistencia", "mando"}]
               ("xy", "sb_xy", {}),                    # {id del lugar: [x, y]}: dónde quedó cada sede y cada base rival
+              ("parcelas", "sb_parcelas", {}),           # abandonos, cesiones y obras por mapa y puerta
               ("asalto", "sb_asalto", {}),            # {"uid", "rival", "minuto"}: el asalto que se prepara
               ("libro", "sb_libro", []),              # los últimos movimientos de la caja
               ("droga_caja", "sb_droga_caja", False),  # lo que traen los que venden, a la caja
@@ -246,9 +268,11 @@ class EstadoOficiosJugados(Estado):
 
 
 class EstadoDeportes(Estado):
-    """j.deportes (deportes.py, 1.8.6, issue 141): la liga del barrio, lo que llevas de surf, las clases y tu caballo."""
+    """j.deportes (deportes.py, 1.8.6, issue 141): la liga del barrio, lo que llevas de surf, las clases, tu caballo y los
+    demás que tengas (más de uno, con un establo en casa: establo_casa.py). Cada caballo: {"n", "forma", "carino", "ultimo"} y,
+    si vive en una casa tuya, "casa"."""
     CAMPOS = (("liga", "dp_liga", {}), ("surf", "dp_surf", 0), ("equitacion", "dp_equitacion", 0), ("caballo", "dp_caballo", {}),
-              ("cuadra", "dp_cuadra", {}))
+              ("cuadra", "dp_cuadra", {}), ("mas_caballos", "dp_mas_caballos", []))
 
 
 class EstadoMetas(Estado):

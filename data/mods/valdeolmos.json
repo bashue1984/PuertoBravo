@@ -415,6 +415,7 @@
    "valor": 900,
    "precio": 6000,
    "claxon": "claxon_camion",
+   "plazas": 2,
    "desc": "Lento como una procesión y duro como una piedra.",
    "aspecto": "Un tractor rojo de los antiguos, sin cabina, con el asiento de hierro y las ruedas de atrás enormes, que arrastra un remolque de madera de dos ejes. En las tablas siempre queda paja."
   },
@@ -429,6 +430,7 @@
    "tono": 1.15,
    "valor": 1200,
    "precio": 7800,
+   "plazas": 5,
    "desc": "Un todoterreno viejo de los que arrancan siempre.",
    "aspecto": "Un todoterreno corto, de dos puertas y techo de lona, con el parabrisas que se abate y la rueda de repuesto en el capó. Es verde oliva descolorido, atado aquí y allá con alambre."
   }

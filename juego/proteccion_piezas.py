@@ -144,6 +144,13 @@ class Proteccion(Subsistema):
     def _nueva(self, ident):
         return nueva(ident, self.aguanta(ident))
 
+    def nuevas(self, ident):
+        """Recién compradas: la prenda o, si es un equipo completo, cada una de las suyas."""
+        return [self._nueva(i) for i in (self.partes(ident) if self.piezas() else []) or [ident]]
+
+    def estado_de(self, x):
+        return self._estado_de(x)
+
     def _se_ve(self, ident):
         return bool(self.ficha(ident).get("se_ve"))
 
@@ -580,6 +587,11 @@ class Proteccion(Subsistema):
         return [Opcion(lambda: tr("Protección: chalecos, cascos y reparaciones. {resumen}").format(resumen=self.resumen()), lambda: self.menu_armeria(factor),
                        ayuda=tr("Comprar chalecos, cascos y protecciones de brazos y de piernas, reparar lo que tengas dañado y ponerte o quitarte lo que llevas."))]
 
+    def lista_armeria(self, factor, refrescar):
+        """Por piezas: lo que llevas, reparar y comprar."""
+        return [Opcion(self.resumen(), self.menu, ayuda=tr("Lo que llevas puesto y lo que llevas quitado. Intro lo abre, para ponértelo o quitártelo."))] \
+            + self.opciones_reparar(factor, refrescar) + [self.opcion_comprar(f, factor, refrescar) for f in self.catalogo()]
+
     def menu_armeria(self, factor=1.0):
         p, app = self.p, self.p.app
 
@@ -587,10 +599,7 @@ class Proteccion(Subsistema):
             m.refrescar(False)
 
         def ops():
-            lista = [Opcion(self.resumen(), self.menu, ayuda=tr("Lo que llevas puesto y lo que llevas quitado. Intro lo abre, para ponértelo o quitártelo."))]
-            lista += self.opciones_reparar(factor, refrescar)
-            lista += [self.opcion_comprar(f, factor, refrescar) for f in self.catalogo()]
-            return lista + [Opcion(tr("Volver"), lambda: app.cerrar(m))]
+            return self.lista_armeria(factor, refrescar) + [Opcion(tr("Volver"), lambda: app.cerrar(m))]
         m = Menu(app, lambda: tr("Protección. Tienes {euros}").format(euros=euros(p.j.dinero)), ops, intro=tr("F1 explica cada prenda"))
         app.abrir(m)
 

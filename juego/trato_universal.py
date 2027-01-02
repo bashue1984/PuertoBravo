@@ -6,10 +6,10 @@ from . import acceso_vehiculo, charla, citas_entorno, ciclo_vida as C, contactos
 from . import espiritu_estado, familia_cuidados, higiene_citas, noches, nucleo_estado, tiempo_juntos
 from . import justicia_npc, trato_privado, necesidades_npc, posesion_estado, traje_sigilo_estado, policia_personal
 from .entidades import Persona
-from . import bodas_nucleo, entrenamiento_nucleo as EN
+from . import bodas_nucleo, entrenamiento_nucleo as EN, cupo_vecinos
 from .aviso_encuentro import Aviso
 from .i18n import tr
-from . import identidad_hablada as IH
+from . import identidad_hablada as IH, mesa_sedes
 from .menus import Menu, Opcion
 
 
@@ -56,14 +56,14 @@ def _persona(p, l, puesto, oficio, titular):
     registro = C.estado(p).setdefault("personal_lugares", {})
     guardado = registro.get(clave)
     q = Persona("policia" if l.tipo == "comisaria" else "civil", l.x, l.y)
-    if q.tipo == "policia":
-        policia_personal.marcar(p, q)
-    if guardado is None:
+    nuevo = guardado is None
+    if nuevo:
         f = charla.ficha(q)
         if titular:
             f.update(nombre=titular["nombre"], apellido="", genero=titular["genero"])
         f.update(oficio=oficio, presentado=True)
         guardado = registro[clave] = {"ficha": f, "cuerpo": C.nuevo_cuerpo(p, f["edad"])}
+    guardado.update(lugar=l.id, mapa=l.mapa)
     f = q.ficha = guardado["ficha"]
     q.ciclo_vida = C.canonico(p, guardado["cuerpo"])
     if f.get("contacto_id"):
@@ -72,9 +72,14 @@ def _persona(p, l, puesto, oficio, titular):
             return None
         q.ciclo_vida = C.cuerpo(p, q)
     guardado["cuerpo"] = q.ciclo_vida
+    if q.tipo == "policia" and guardado.get("policia_pacifico", True):
+        policia_personal.marcar(p, q)
+        guardado["policia_pacifico"] = policia_personal.pacifico(p, q)
     q.nombre = (f["nombre"] + " " + f["apellido"]).strip()
     q.genero = f["genero"]
     q.edad = f["edad"] = int(q.ciclo_vida["edad_dias"] / C.ANIO)
+    if nuevo and puesto == "personal":
+        mesa_sedes.primera_visita(p, l, puesto, [q])
     return q
 
 
@@ -177,7 +182,7 @@ def _hablar(p, q, oficio, lugar_vigente, lugar, *, visita=False):
         pid = f.get("contacto_id")
         if not p.sis.nucleo.acepta(q, social=pid):
             return False
-        return p.sis.nucleo._registrar(c, q.nombre, pid)
+        return p.sis.nucleo._registrar(c, q.nombre, pid, actor=q)
 
     def interes():
         if not validar() or p.sin_consentimiento(q.nombre):
@@ -211,7 +216,8 @@ def _hablar(p, q, oficio, lugar_vigente, lugar, *, visita=False):
             ops = tiempo_juntos.con_persona(p, lambda: m, q, visita=disponible)
         else:
             ops = tiempo_juntos._opciones(p, lambda: m, q.nombre, disponible, mejorar, invitar,
-                                          lambda: nucleo_estado.miembro(p, q))
+                                          lambda: nucleo_estado.interlocutor(p, q),
+                                          permiso=lambda: cupo_vecinos.puede_socializar(p, q, social=f.get("contacto_id")))
         if (p.vida_sentimental() and familia_cuidados.romance_permitido(p, q)
                 and f["edad"] >= 18 and C.adulto(p, c) and not f.get("calabazas")
                 and trato_privado.contacto_disponible(p, q, f)):
@@ -228,7 +234,7 @@ def _hablar(p, q, oficio, lugar_vigente, lugar, *, visita=False):
                     and p.puede_proponer(q) and (f.get("privado_dia") != p.dia or nucleo_estado.recuerda_bucle(p, q))):
                 ops.append(EN.invitacion(q, Opcion(tr("Proponer un encuentro privado"), lambda: _privado(p, q, validar, m, entorno),
                                   ayuda=citas_entorno.ayuda() if entorno else ayuda)))
-        return ops
+        return ops or [Opcion(cupo_vecinos.aviso())]
 
     intro = policia_personal.hablar(p, q) if visita and q.tipo == "policia" else ""
     m = Menu(p.app, IH.describir(policia_personal.nombre(q, q.nombre), IH.genero(q)) + ", " + oficio, filas, intro=intro or None)
@@ -274,6 +280,10 @@ def opciones_lugar(p, l, origen, *, juzgado=False):
             C.cuerpo(p, q)
             _hablar(p, q, f["oficio"], actual, l, visita=True)
 
+    def rotulo(q):
+        nombre = policia_personal.nombre(q, q.nombre)
+        return nombre + ", " + tr("Miembro del núcleo") if nucleo_estado.interlocutor(p, q) else nombre
+
     def lista():
         if not presente():
             return []
@@ -281,11 +291,11 @@ def opciones_lugar(p, l, origen, *, juzgado=False):
         for puesto, oficio, titular in _puestos(p, l, juzgado):
             q = _persona(p, l, puesto, oficio, titular)
             if q and _presente(p, q):
-                ops.append(Opcion(oficio + ", " + policia_personal.nombre(q, q.nombre), lambda k=puesto, o=oficio, q=q: elegir(k, o, q),
+                ops.append(Opcion(oficio + ", " + rotulo(q), lambda k=puesto, o=oficio, q=q: elegir(k, o, q),
                                   ayuda=tr("Hablar con {nombre}").format(nombre=q.nombre)))
         for q in p.personas:
             if visita(q):
-                texto = tr("Hablar con {nombre}").format(nombre=policia_personal.nombre(q, q.nombre))
+                texto = tr("Hablar con {nombre}").format(nombre=rotulo(q))
                 ops.append(Opcion(texto, lambda q=q: charlar(q), ayuda=texto))
         return ops or [Opcion(tr("Esa persona no está disponible."))]
 

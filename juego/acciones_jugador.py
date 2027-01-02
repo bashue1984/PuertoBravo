@@ -3,7 +3,7 @@ import random
 
 from . import gente, espiritu_estado as espiritu
 from .i18n import tr
-from . import estacionamiento
+from . import estacionamiento, intro_seleccion, menus_distrito
 
 
 def recoger(self, o):
@@ -76,9 +76,8 @@ def interactuar(self):
     if espiritu.observador(self):
         return self.sis.espiritu_acciones.inspeccionar()
     from . import misiones_captura
-    if misiones_captura.interactuar(self):
+    if misiones_captura.interactuar(self) or intro_seleccion.usar(self):
         return
-    from . import menus_juego as mj
     j = self.j
     x, y = self.pos()
     if self.agente_intro() or self.caza_intro():             # de servicio: detener a quien se ha rendido, o tratar con el conductor que ha parado; o esposar a quien buscas por una recompensa (recompensas.py)
@@ -96,18 +95,10 @@ def interactuar(self):
                 self.recoger(o)
                 return
     l = self.lugar_al_alcance()
-    if l:
-        ms = self.misiones_en_lugar(l.id)
-        if ms and not self.mision:
-            if j.veh and abs(j.veh.vel) > 2:
-                self.decir(tr("Detén el vehículo primero."), True)
-                return
-            marcada = next((m for m in ms if m["id"] == getattr(self, "mision_marcada", None)), None)
-            from . import mision_al_entrar                   # preguntar si la haces o solo entras, con su opción (1.8.4, foro)
-            mision_al_entrar.decidir(self, l, ms, marcada)   # varias aquí y ninguna marcada: eliges tú, no la primera de la lista
-            return
-        mj.lugar(self, l)
+    if menus_distrito.puerta(self, l, entrar):
         return
+    if l:
+        return entrar(self, l)
     if not j.veh:
         cerca = [p for p in self.personas if not p.muerto and p.dist(x, y) < 3.5]
         if cerca:
@@ -130,3 +121,19 @@ def interactuar(self):
     if estacionamiento.interactuar(self):
         return
     self.decir(tr("Aquí no hay nada con lo que interactuar. Pulsa Tabulador para explorar con el radar."), True)
+
+
+def entrar(self, l):
+    """Acción nativa de la puerta, también al elegirla desde la acera del distrito."""
+    from . import menus_juego as mj
+    j = self.j
+    ms = self.misiones_en_lugar(l.id)
+    if ms and not self.mision:
+        if j.veh and abs(j.veh.vel) > 2:
+            self.decir(tr("Detén el vehículo primero."), True)
+            return
+        marcada = next((m for m in ms if m["id"] == getattr(self, "mision_marcada", None)), None)
+        from . import mision_al_entrar                   # preguntar si la haces o solo entras, con su opción (1.8.4, foro)
+        mision_al_entrar.decidir(self, l, ms, marcada)   # varias aquí y ninguna marcada: eliges tú, no la primera de la lista
+        return
+    mj.lugar(self, l)

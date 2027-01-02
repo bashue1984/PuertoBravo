@@ -1,0 +1,2146 @@
+{
+  "comisaria_calabozo": [
+    {
+      "id": "general",
+      "puerta_metros": 9,
+      "coche_metros": 8,
+      "agarra_metros": 3.0,
+      "pocas": 0.5,
+      "muchas": 1.8,
+      "huyo_antes": 8,
+      "fuga_tope": 85,
+      "fuga_vel": 3.6,
+      "fuga_metros": 55,
+      "fuga_segundos": 45,
+      "alto_pct": 35,
+      "alto_cada": 4,
+      "fuga_apercibe_pct": 50,
+      "peligroso_desde": 20,
+      "apoyo_segundos": 12,
+      "apoyo_mult": 0.25,
+      "apoyo_descuento": 20,
+      "apoyo_caza": 8,
+      "companero_mult": 0.6,
+      "celda_extra": 20,
+      "otros_pct": 50,
+      "escondido_pct": 30,
+      "pasillo_pct": 45,
+      "mal_cerrada_pct": 50,
+      "empujon_queja_pct": 40,
+      "seg_paso": 1.5,
+      "frases_llegas": [
+        "Has llegado a {lugar} con {nombres} en el asiento de atrás. {ficha} Bájate y pulsa Intro junto al coche para sacarle."
+      ],
+      "frases_bajas": [
+        "Abres la puerta de atrás y sacas a {nombre} del coche. Te sigue, esposado. Llévale hasta la puerta y pulsa Intro.",
+        "Agarras a {nombre} del brazo y le ayudas a salir. Camina a tu lado: a la puerta, e Intro."
+      ],
+      "frases_fuga": [
+        "¡{nombre} te da un empujón al salir y echa a correr con las esposas puestas! Alcánzale y pulsa Intro, o dale el alto con la H.",
+        "En cuanto pone un pie en el suelo, {nombre} se te escurre y sale corriendo. ¡Tras él! Intro al alcanzarle, o el alto con la H."
+      ],
+      "frases_agarras": [
+        "Le alcanzas, le agarras de las esposas y se acabó la carrera. {nombre} vuelve contigo.",
+        "Le coges del brazo. Con las manos atadas no iba a llegar muy lejos. {nombre} te sigue otra vez."
+      ],
+      "frases_alto_si": [
+        "{nombre} se para, resopla y se da la vuelta: «Vale, vale». Vuelve contigo."
+      ],
+      "frases_alto_no": [
+        "{nombre} ni se gira."
+      ],
+      "frases_apoyo_caza": [
+        "El compañero que te esperaba le corta el paso a {nombre} y te lo trae de vuelta."
+      ],
+      "frases_se_va": [
+        "Central: {nombre} se ha escapado en la misma puerta de la comisaría. Queda en busca."
+      ],
+      "frases_fuga_apercibe": [
+        "Sabías que era peligroso y no pediste apoyo."
+      ],
+      "frases_apoyo_pides": [
+        "Central: recibido. Un compañero le espera en la puerta en unos {segundos} segundos."
+      ],
+      "frases_apoyo_llega": [
+        "El compañero que pediste ya está en la puerta: «Cuando quieras»."
+      ],
+      "frases_lejos": [
+        "Llévale hasta la puerta de {lugar}: {situar}."
+      ],
+      "frases_puerta": [
+        "Empujas la puerta de atrás de la comisaría. Huele a café y a lejía. {nombre} va delante, con tu mano en el brazo.",
+        "Entras por la puerta de los detenidos. Suena una máquina de escribir y alguien contesta al teléfono. {nombre} mira al suelo."
+      ],
+      "frases_mostrador": [
+        "El sargento levanta la vista del parte: «¿Qué me traes?». Antes de seguir, puedes registrarle."
+      ],
+      "frases_registro_hay": [
+        "Le registras y sale {objeto}. Lo metes en una bolsa: menos mal que has mirado.",
+        "En el forro de la chaqueta llevaba {objeto}. Queda apuntado en el parte."
+      ],
+      "frases_registro_nada": [
+        "Le registras de arriba abajo: las llaves, un mechero y nada más. Todo a la bolsa."
+      ],
+      "frases_registro_falta": [
+        "El sargento te llama al rato: {nombre} llevaba {objeto} encima, y lo han encontrado dentro de la celda. «Se registra antes, no después.»"
+      ],
+      "objetos": [
+        "una navaja pequeña",
+        "una lima de uñas afilada",
+        "una llave de esposas",
+        "un destornillador",
+        "un teléfono escondido en el calcetín",
+        "una cuchilla envuelta en papel"
+      ],
+      "frases_pasillo": [
+        "El pasillo es largo y tus pasos suenan en el suelo. {nombre} camina delante de ti.",
+        "Pasáis por delante de dos celdas ocupadas. Alguien silba. {nombre} sigue andando."
+      ],
+      "frases_trato_bien": [
+        "Funciona: {nombre} suelta el aire y vuelve a andar.",
+        "Con eso basta. {nombre} sigue por el pasillo sin dar más guerra."
+      ],
+      "frases_trato_mal": [
+        "No era la manera: {nombre} se revuelve y tienen que venir dos compañeros a echarte una mano.",
+        "Eso le enciende más. Forcejeáis contra la pared hasta que llega ayuda."
+      ],
+      "frases_empujon": [
+        "Le empujas contra la pared. Se acaba la tontería, pero el sargento lo ha visto desde el mostrador."
+      ],
+      "frases_celda": [
+        "La celda número {n}. La puerta está cerrada."
+      ],
+      "frases_abre": [
+        "Corres el cerrojo y la reja se abre.",
+        "Giras la llave y tiras de la reja: abierta."
+      ],
+      "frases_dentro": [
+        "{nombre} entra y se sienta en el banco.",
+        "{nombre} entra arrastrando los pies y se queda de cara a la pared."
+      ],
+      "frases_esposas": [
+        "Le quitas las esposas. Se frota las muñecas."
+      ],
+      "frases_esposas_fuera": [
+        "Le quitas las esposas en mitad del pasillo. Mala idea: {nombre} te aparta y corre, y le paran entre dos en el mostrador."
+      ],
+      "frases_esposas_suerte": [
+        "Le quitas las esposas en el pasillo. {nombre} se frota las muñecas y no hace nada. Has tenido suerte."
+      ],
+      "frases_cierra": [
+        "Cierras la reja y giras la llave dos veces. Tiras de ella: no se mueve."
+      ],
+      "frases_cierra_vacia": [
+        "Cierras la reja con la celda vacía y {nombre} a tu lado. Vuelves a abrir."
+      ],
+      "frases_cerrada": [
+        "La reja está cerrada: primero hay que abrirla."
+      ],
+      "frases_ya": [
+        "Eso ya está hecho."
+      ],
+      "frases_fin_bien": [
+        "Todo como es debido. El sargento firma y te apunta el trabajo bien hecho.",
+        "«Así da gusto», dice el sargento, y firma el parte."
+      ],
+      "frases_fin_esposas": [
+        "El sargento te devuelve las esposas: «Se las has dejado puestas. Eso no se hace»."
+      ],
+      "frases_fin_abierta": [
+        "El sargento te alcanza con las llaves en la mano: «La celda estaba abierta». La cierra él."
+      ],
+      "frases_fin_abierta_fuga": [
+        "Dejaste la reja sin cerrar, y {nombre} ha salido por el patio. En la comisaría no se habla de otra cosa."
+      ],
+      "frases_dejas": [
+        "Un compañero se hace cargo de {nombre}: tú, a lo tuyo."
+      ]
+    }
+  ],
+  "comisaria_turno": [
+    {
+      "id": "general",
+      "casos_corto": 3,
+      "casos_normal": 5,
+      "casos_largo": 8,
+      "horas_corto": 4,
+      "horas_normal": 6,
+      "horas_largo": 9,
+      "preguntas": 2,
+      "paga_bien": 55,
+      "paga_regular": 20,
+      "prestigio_bien": 0.4,
+      "prestigio_mal": 0.6,
+      "merito_bien": 0.35,
+      "merito_mal": 0.5,
+      "servicio_turno": 1,
+      "queja_pct": 35,
+      "queja_suave_pct": 15,
+      "soplo_paga": 20,
+      "soplos_max": 3,
+      "rencor_gente": 1,
+      "rencores_max": 2,
+      "luego_min": 1,
+      "luego_max": 4,
+      "frases_empieza": [
+        "Te sientas detrás del mostrador. Hay cola, suena el teléfono y el café está frío.",
+        "Hoy te toca dentro. El sargento te deja un montón de partes en la mesa: «Que pase el primero».",
+        "Cuelgas la chaqueta y abres el libro de denuncias. Ya hay alguien esperando."
+      ],
+      "frases_otro": [
+        "Siguiente.",
+        "Firmas el parte y pasa el siguiente.",
+        "Suena el teléfono, lo coge otro. Siguiente caso.",
+        "Dejas el papel en la bandeja. Otro más."
+      ],
+      "frases_sin_preguntas": [
+        "Ya no hay tiempo para más preguntas: toca decidir."
+      ],
+      "frases_fin": [
+        "Acaba tu turno en la comisaría: {bien} bien, {regular} regular y {mal} mal. Cobras {euros}."
+      ],
+      "frases_fin_bien": [
+        "El sargento hojea los partes y asiente.",
+        "«Buen trabajo», te dicen al salir."
+      ],
+      "frases_fin_mal": [
+        "El sargento se lleva tus partes sin decir nada. Mala señal.",
+        "Más de uno se ha ido hoy peor de como vino."
+      ],
+      "frases_rango": [
+        "El trabajo de mesa también cuenta: suma para tu ascenso."
+      ],
+      "frases_queja": [
+        "Alguien a quien has atendido hoy pone una queja, y asuntos internos la da por buena."
+      ],
+      "frases_queja_nada": [
+        "Alguien a quien has atendido hoy pone una queja, pero no va a más."
+      ],
+      "frases_hoy": [
+        "Hoy ya has hecho tu turno dentro. Vuelve mañana."
+      ],
+      "frases_soplo": [
+        "Central: alguien a quien ayudaste en el mostrador ha llamado con información sobre este aviso. Si sale bien, se pagará mejor."
+      ],
+      "frases_rencor": [
+        "Central: cuidado. Entre los del aviso hay alguien a quien dejaste marchar en comisaría, y no viene solo."
+      ],
+      "frases_luego": [
+        "De la comisaría: {texto}"
+      ]
+    }
+  ],
+  "comisaria_caracteres": [
+    {
+      "id": "amable",
+      "pct": 3,
+      "trato": "hablar",
+      "nombre": "parece tranquilo",
+      "frases": [
+        "{nombre} se para en seco en mitad del pasillo: «Oiga, ¿me va a pasar algo?».",
+        "{nombre} arrastra los pies. «Es que nunca he estado en un sitio de estos», dice."
+      ]
+    },
+    {
+      "id": "timido",
+      "pct": 6,
+      "trato": "hablar",
+      "nombre": "está muerto de miedo",
+      "frases": [
+        "{nombre} empieza a respirar muy deprisa y se agarra a la pared.",
+        "{nombre} se queda clavado delante de la reja: «Ahí dentro no, por favor»."
+      ]
+    },
+    {
+      "id": "llorica",
+      "pct": 8,
+      "trato": "esperar",
+      "nombre": "va llorando",
+      "frases": [
+        "{nombre} se echa a llorar y se sienta en el suelo del pasillo.",
+        "{nombre} se tapa la cara con las manos esposadas y no da un paso más."
+      ]
+    },
+    {
+      "id": "hablador",
+      "pct": 10,
+      "trato": "sujetar",
+      "nombre": "no para de hablar",
+      "frases": [
+        "{nombre} se detiene a contarte su vida, y mientras habla va mirando la salida.",
+        "«Una cosa, una cosa nada más», dice {nombre}, y se da la vuelta otra vez."
+      ]
+    },
+    {
+      "id": "seco",
+      "pct": 12,
+      "trato": "sujetar",
+      "nombre": "no dice ni palabra",
+      "frases": [
+        "{nombre} se planta sin decir nada y mide con la mirada la distancia hasta la puerta.",
+        "{nombre} tensa los hombros y clava los pies en el suelo."
+      ]
+    },
+    {
+      "id": "chulo",
+      "pct": 18,
+      "trato": "esperar",
+      "nombre": "va de chulo",
+      "frases": [
+        "{nombre} empieza a insultarte a gritos para que le oigan en las celdas.",
+        "«¿Tú sabes con quién estás hablando?», grita {nombre}, y le da una patada a la pared."
+      ]
+    },
+    {
+      "id": "nervioso",
+      "pct": 22,
+      "trato": "hablar",
+      "nombre": "está muy nervioso",
+      "frases": [
+        "{nombre} da tirones de las esposas y mira a todas partes.",
+        "Suena una reja al fondo y {nombre} pega un salto hacia atrás."
+      ]
+    },
+    {
+      "id": "violento",
+      "pct": 28,
+      "trato": "sujetar",
+      "nombre": "tiene mal pronto",
+      "frases": [
+        "{nombre} te suelta un cabezazo que no te da por un palmo.",
+        "{nombre} se revuelve e intenta darte con el hombro contra la pared."
+      ]
+    }
+  ],
+  "comisaria_antecedentes": [
+    {
+      "id": "ninguno",
+      "pct": 0,
+      "peso": 5,
+      "nombre": "no tiene antecedentes"
+    },
+    {
+      "id": "hurtos",
+      "pct": 5,
+      "peso": 4,
+      "nombre": "tiene apuntados un par de hurtos"
+    },
+    {
+      "id": "peleas",
+      "pct": 9,
+      "peso": 3,
+      "nombre": "ya ha estado aquí por peleas"
+    },
+    {
+      "id": "robos",
+      "pct": 12,
+      "peso": 3,
+      "nombre": "ha cumplido condena por robo"
+    },
+    {
+      "id": "banda",
+      "pct": 18,
+      "peso": 2,
+      "nombre": "se le relaciona con una banda"
+    },
+    {
+      "id": "fugas",
+      "pct": 30,
+      "peso": 1,
+      "nombre": "ya se escapó una vez de una comisaría"
+    }
+  ],
+  "comisaria_casos": [
+    {
+      "id": "bolso_mercado",
+      "tipo": "denuncia",
+      "texto": "{m1} llega sin aliento: en el mercado le han dado un tirón al bolso. Dice que no vio la cara del ladrón.",
+      "preguntas": [
+        {
+          "t": "¿Qué llevaba en el bolso?",
+          "r": "«El monedero, las llaves de casa y un papel con la dirección.» Se queda callada: acaba de darse cuenta."
+        },
+        {
+          "t": "¿Hacia dónde corrió?",
+          "r": "«Hacia la parada del autobús. Llevaba unas zapatillas rojas.»"
+        },
+        {
+          "t": "¿Le había pasado antes?",
+          "r": "«Nunca. Llevo veinte años comprando ahí.»"
+        }
+      ],
+      "opciones": [
+        {
+          "t": "Apuntarlo todo, avisar a las patrullas de las zapatillas rojas y decirle que cambie la cerradura",
+          "r": "Media hora después, una patrulla encuentra al de las zapatillas con el bolso. {m1} te da dos besos.",
+          "nota": "bien",
+          "avisos": "soplo",
+          "luego": "{m1} cambió la cerradura, y esa misma noche alguien probó sus llaves en la puerta. No pudo entrar."
+        },
+        {
+          "t": "Apuntar la denuncia y decirle que ya la llamarán",
+          "r": "Queda en el montón, con otras veinte. Ella se va igual que vino.",
+          "nota": "regular"
+        },
+        {
+          "t": "Decirle que sin una cara no hay denuncia",
+          "r": "Sí la hay, y ella lo sabe. Sale hablando sola y pide la hoja de quejas.",
+          "nota": "mal",
+          "queja": true
+        }
+      ]
+    },
+    {
+      "id": "moto_desaparecida",
+      "tipo": "denuncia",
+      "texto": "{h1} denuncia que le han robado la moto esta noche, en la puerta de su casa. Quiere el papel cuanto antes, para el seguro.",
+      "variantes": [
+        {
+          "preguntas": [
+            {
+              "t": "¿Dónde tiene las llaves?",
+              "r": "«Las dos copias, aquí.» Las pone en el mostrador. Una está casi sin usar."
+            },
+            {
+              "t": "¿Oyó algo?",
+              "r": "«El perro ladró a las cuatro. Pensé que era un gato.»"
+            },
+            {
+              "t": "¿Cuándo hizo el seguro?",
+              "r": "«Hace seis años. Con la misma compañía de siempre.»"
+            }
+          ],
+          "opciones": [
+            {
+              "t": "Tomar la denuncia y pasar la matrícula a las patrullas",
+              "r": "La moto aparece a los dos días, sin una rueda. {h1} viene a darte las gracias.",
+              "nota": "bien"
+            },
+            {
+              "t": "Tomar la denuncia, pero apuntar que no te fías",
+              "r": "El seguro lo lee y tarda un mes en pagarle. Era verdad todo lo que dijo.",
+              "nota": "regular"
+            },
+            {
+              "t": "Acusarle de haberla vendido él",
+              "r": "{h1} se pone blanco y luego rojo. No tenías nada en que apoyarte, y lo pone por escrito.",
+              "nota": "mal",
+              "queja": true
+            }
+          ]
+        },
+        {
+          "preguntas": [
+            {
+              "t": "¿Dónde tiene las llaves?",
+              "r": "«Una aquí. La otra... la otra no la encuentro.» Mira a la puerta."
+            },
+            {
+              "t": "¿Oyó algo?",
+              "r": "«Nada, nada. Dormía como un tronco. Y el perro también.»"
+            },
+            {
+              "t": "¿Cuándo hizo el seguro?",
+              "r": "«Pues... el martes pasado.» Tose."
+            }
+          ],
+          "opciones": [
+            {
+              "t": "Decirle, con calma, lo que le puede pasar si la denuncia es falsa",
+              "r": "Se guarda el papel en el bolsillo. «Mejor lo miro otra vez en el garaje de mi cuñado.» No vuelve.",
+              "nota": "bien",
+              "luego": "La moto de {h1} seguía en el garaje de su cuñado. No llegó a cobrar nada."
+            },
+            {
+              "t": "Tomar la denuncia y avisar al seguro de tus dudas",
+              "r": "El seguro lo investiga. Tardan, pero lo descubren.",
+              "nota": "regular"
+            },
+            {
+              "t": "Sellarle el papel sin más",
+              "r": "Cobra el seguro, y la semana siguiente le ven con la misma moto pintada de otro color.",
+              "nota": "mal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vecino_musica",
+      "tipo": "denuncia",
+      "texto": "{m1} viene por tercera vez este mes: el vecino de arriba pone la música a las tres de la mañana y ella entra a trabajar a las seis.",
+      "preguntas": [
+        {
+          "t": "¿Ha hablado con él?",
+          "r": "«Dos veces. Me cierra la puerta en la cara.»"
+        },
+        {
+          "t": "¿Lo oye alguien más?",
+          "r": "«Todo el edificio. Pero nadie quiere líos.» Saca una hoja con siete firmas."
+        },
+        {
+          "t": "¿Qué le dijeron las otras veces?",
+          "r": "«Que lo apuntaban.» En el libro no hay nada apuntado."
+        }
+      ],
+      "opciones": [
+        {
+          "t": "Apuntarlo, juntar las firmas y mandar una patrulla esta noche",
+          "r": "A las tres y cinco la patrulla llama al timbre de arriba. Es la primera noche que {m1} duerme entera.",
+          "nota": "bien",
+          "luego": "El vecino de {m1} ha vendido los altavoces."
+        },
+        {
+          "t": "Llamar tú al vecino por teléfono",
+          "r": "Baja el volumen dos días. Al tercero, otra vez.",
+          "nota": "regular"
+        },
+        {
+          "t": "Decirle que se ponga tapones",
+          "r": "«¿Para eso vengo?» La tercera vez que no le hacen caso, y esta la cuenta en la radio.",
+          "nota": "mal",
+          "queja": true
+        }
+      ]
+    },
+    {
+      "id": "anciano_visita",
+      "tipo": "denuncia",
+      "texto": "{h1}, de ochenta años, cuenta que un hombre muy amable fue a revisarle el agua y que después le faltaba el dinero del cajón.",
+      "preguntas": [
+        {
+          "t": "¿Llevaba alguna identificación?",
+          "r": "«Una tarjeta con una foto. La verdad es que no me puse las gafas.»"
+        },
+        {
+          "t": "¿Tocó algo?",
+          "r": "«Un vaso de agua. No lo he fregado, me dio no sé qué.»"
+        },
+        {
+          "t": "¿Se lo ha contado a su familia?",
+          "r": "«No. Van a decir que ya no puedo vivir solo.» Se le quiebra la voz."
+        }
+      ],
+      "opciones": [
+        {
+          "t": "Mandar a recoger el vaso con cuidado y avisar a los vecinos mayores del barrio",
+          "r": "Las huellas del vaso son de un viejo conocido. Cae esa misma semana, con una lista de doce casas.",
+          "nota": "bien",
+          "avisos": "soplo",
+          "luego": "Al que engañó a {h1} le han cogido. Han devuelto parte del dinero a cuatro vecinos."
+        },
+        {
+          "t": "Tomar la denuncia y llamar a su hija sin decírselo",
+          "r": "La hija viene corriendo y le riñe delante de todos. {h1} no vuelve a contarte nada.",
+          "nota": "regular"
+        },
+        {
+          "t": "Decirle que a lo mejor se gastó él el dinero",
+          "r": "Se levanta despacio, se pone el sombrero y se va. Dos días después le pasa lo mismo a su vecina.",
+          "nota": "mal",
+          "queja": true
+        }
+      ]
+    },
+    {
+      "id": "movil_taxi",
+      "tipo": "denuncia",
+      "texto": "{m1} dice que un taxista le ha robado el teléfono. El taxista, {h1}, está sentado enfrente y dice que no lo ha visto.",
+      "variantes": [
+        {
+          "preguntas": [
+            {
+              "t": "Pedirle a ella que llame a su número",
+              "r": "Suena una cancioncilla. Viene del forro roto del bolso de {m1}."
+            },
+            {
+              "t": "¿Le pidió él la dirección?",
+              "r": "«Claro, para llevarme.» Empieza a ponerse colorada."
+            },
+            {
+              "t": "¿Lleva él antecedentes?",
+              "r": "Ninguno: treinta años al volante."
+            }
+          ],
+          "opciones": [
+            {
+              "t": "Mirar juntos en el bolso antes de escribir nada",
+              "r": "Ahí está el teléfono. {m1} le paga la carrera y otra de propina. {h1} se ríe.",
+              "nota": "bien"
+            },
+            {
+              "t": "Tomar la denuncia y dejar ir a los dos",
+              "r": "El teléfono aparece por la tarde, en el forro del bolso. Hay que romper todos los papeles.",
+              "nota": "regular"
+            },
+            {
+              "t": "Registrar el taxi de arriba abajo",
+              "r": "Dos horas de faena perdidas para {h1} y nada en el taxi. Te pone una queja, y con razón.",
+              "nota": "mal",
+              "queja": true
+            }
+          ]
+        },
+        {
+          "preguntas": [
+            {
+              "t": "Pedirle a ella que llame a su número",
+              "r": "Da apagado. {h1} se seca las manos en el pantalón."
+            },
+            {
+              "t": "¿Le pidió él la dirección?",
+              "r": "«Y el código para desbloquearlo. Me dijo que era para poner la música.»"
+            },
+            {
+              "t": "¿Lleva él antecedentes?",
+              "r": "Tres denuncias parecidas en dos meses, todas archivadas."
+            }
+          ],
+          "opciones": [
+            {
+              "t": "Pedirle al taxista, con las otras denuncias en la mesa, que vacíe la guantera",
+              "r": "Salen cuatro teléfonos. {h1} se queda en el calabozo y {m1} recupera el suyo.",
+              "nota": "bien",
+              "avisos": "soplo"
+            },
+            {
+              "t": "Tomar la denuncia y dejarle marchar",
+              "r": "Cuando alguien ata cabos, {h1} ya ha vendido los teléfonos.",
+              "nota": "regular",
+              "avisos": "rencor"
+            },
+            {
+              "t": "Decirle a ella que lo habrá perdido",
+              "r": "No lo había perdido. La siguiente clienta tampoco.",
+              "nota": "mal",
+              "queja": true,
+              "avisos": "rencor"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hija_sin_volver",
+      "tipo": "denuncia",
+      "texto": "{h1} entra blanco: su hija de quince años no ha vuelto del instituto y son las nueve de la noche.",
+      "preguntas": [
+        {
+          "t": "¿Han discutido?",
+          "r": "«Esta mañana. Por las notas. Le dije que no saliera en un mes.»"
+        },
+        {
+          "t": "¿Con quién suele ir?",
+          "r": "«Con {m1}. Viven dos calles más abajo.»"
+        },
+        {
+          "t": "¿Lleva el teléfono?",
+          "r": "«Apagado desde las cinco.»"
+        }
+      ],
+      "opciones": [
+        {
+          "t": "Avisar ya a las patrullas y llamar a casa de la amiga",
+          "r": "Estaba con {m1}, en el parque, sin atreverse a volver. Media hora después, padre e hija se abrazan en tu mesa.",
+          "nota": "bien",
+          "luego": "{h1} ha mandado a la comisaría una bandeja de pasteles. Su hija ha aprobado todo."
+        },
+        {
+          "t": "Mandar una patrulla a dar una vuelta por el instituto",
+          "r": "La encuentran a medianoche, cerca del muelle y muerta de frío. Ha habido suerte.",
+          "nota": "regular"
+        },
+        {
+          "t": "Decirle que vuelva mañana, que ya aparecerá",
+          "r": "Con un menor no se espera nunca. El sargento lo oye desde el pasillo y coge él el teléfono.",
+          "nota": "mal",
+          "queja": true
+        }
+      ]
+    },
+    {
+      "id": "marido_asomado",
+      "tipo": "denuncia",
+      "texto": "{m1} quiere denunciar un robo, pero habla bajito y mira todo el rato a la puerta. Fuera la espera su marido, {h1}.",
+      "preguntas": [
+        {
+          "t": "Ofrecerle pasar a otra sala",
+          "r": "A solas, se sube la manga: lleva el brazo morado. «No ha habido ningún robo», dice."
+        },
+        {
+          "t": "¿Qué le han robado?",
+          "r": "«El... el reloj.» Lo lleva puesto."
+        },
+        {
+          "t": "¿Quiere que entre su marido?",
+          "r": "«¡No!» Lo dice tan fuerte que se tapa la boca."
+        }
+      ],
+      "opciones": [
+        {
+          "t": "Hablar con ella a solas, tomar la denuncia de verdad y buscarle dónde dormir esta noche",
+          "r": "Cuesta, pero lo cuenta. Esa noche duerme lejos de él, y {h1} duerme en el calabozo.",
+          "nota": "bien",
+          "avisos": "soplo",
+          "luego": "{m1} ha llamado: está con su hermana, ha encontrado trabajo y quiere que lo sepas."
+        },
+        {
+          "t": "Darle un papel con un teléfono de ayuda",
+          "r": "Lo dobla muchas veces y se lo mete en el zapato. Algo es algo.",
+          "nota": "regular"
+        },
+        {
+          "t": "Apuntar el robo del reloj y pasar al siguiente",
+          "r": "Sale del brazo de su marido. La ves otra vez a los cuatro días, en el hospital.",
+          "nota": "mal",
+          "queja": true,
+          "avisos": "rencor"
+        }
+      ]
+    },
+    {
+      "id": "perro_atado",
+      "tipo": "denuncia",
+      "texto": "{m1} trae un vídeo en el móvil: el perro de un vecino, atado al sol en una azotea desde el lunes.",
+      "preguntas": [
+        {
+          "t": "¿Tiene agua?",
+          "r": "«Un cubo volcado.» Se le ven las costillas en la imagen."
+        },
+        {
+          "t": "¿Sabe quién es el dueño?",
+          "r": "«{h1}. Está de viaje, creo.»"
+        },
+        {
+          "t": "¿Ha intentado hablar con él?",
+          "r": "«No contesta.»"
+        }
+      ],
+      "opciones": [
+        {
+          "t": "Mandar una patrulla con un veterinario ahora",
+          "r": "El perro bebe diez minutos seguidos. {h1} tendrá que explicarse cuando vuelva.",
+          "nota": "bien",
+          "luego": "El perro de la azotea ha encontrado casa. Le han puesto de nombre Sargento."
+        },
+        {
+          "t": "Dejarle una nota al dueño en el buzón",
+          "r": "{h1} la lee el viernes. El perro aguanta de milagro.",
+          "nota": "regular"
+        },
+        {
+          "t": "Decirle que aquí se atiende a personas",
+          "r": "El vídeo acaba en todos los móviles del barrio, con tu frase de título.",
+          "nota": "mal",
+          "queja": true
+        }
+      ]
+    },
+    {
+      "id": "pan_bajo_abrigo",
+      "tipo": "calle",
+      "texto": "Traen a {h1}: ha salido de la panadería con dos barras debajo del abrigo. Tiene sesenta años y no lleva ni un euro.",
+      "preguntas": [
+        {
+          "t": "¿Por qué lo ha hecho?",
+          "r": "«Porque hacía dos días que no comía, [señor|señora] agente.»"
+        },
+        {
+          "t": "¿Qué dice la panadera?",
+          "r": "«Que se las lleve. Yo solo quería que alguien hablara con él.»"
+        },
+        {
+          "t": "¿Ha robado más veces?",
+          "r": "No hay nada a su nombre."
+        }
+      ],
+      "opciones": [
+        {
+          "t": "Soltarle, pagar el pan y llamar al comedor social",
+          "r": "La panadera no quiere cobrar. Esa noche {h1} cena caliente.",
+          "nota": "bien",
+          "avisos": "soplo",
+          "luego": "{h1} ayuda ahora en el comedor social. Ha preguntado por ti."
+        },
+        {
+          "t": "Ponerle una multa pequeña",
+          "r": "La firma sin leerla. Los dos sabéis que no la va a pagar nunca.",
+          "nota": "regular"
+        },
+        {
+          "t": "Meterle en el calabozo",
+          "r": "Una noche por dos barras de pan. La panadera viene a gritarte a ti.",
+          "nota": "mal",
+          "queja": true
+        }
+      ]
+    },
+    {
+      "id": "grafiti_escuela",
+      "tipo": "calle",
+      "texto": "Dos patrulleros traen a {h1}, de diecinueve años, con las manos llenas de pintura: ha llenado la pared de la escuela.",
+      "preguntas": [
+        {
+          "t": "¿Qué ha pintado?",
+          "r": "Le enseñan una foto: un mural entero, con el barrio visto desde el mar. Es bueno."
+        },
+        {
+          "t": "¿Ha roto algo?",
+          "r": "«Nada. Hasta puse plásticos en el suelo.»"
+        },
+        {
+          "t": "¿Qué dice la escuela?",
+          "r": "La directora quiere que lo limpie, o que lo termine y lo firme."
+        }
+      ],
+      "opciones": [
+        {
+          "t": "Multa pequeña y que lo arregle con la directora",
+          "r": "Termina el mural un sábado, con los críos mirando.",
+          "nota": "bien",
+          "luego": "El mural de {h1} sale en la portada del periódico del barrio."
+        },
+        {
+          "t": "Soltarle con una bronca",
+          "r": "Se va contento. El lunes la directora llama preguntando quién limpia eso.",
+          "nota": "regular"
+        },
+        {
+          "t": "Detenerle por destrozos",
+          "r": "Una noche encerrado por un mural. La directora retira la denuncia, y a ti te mira mal medio barrio.",
+          "nota": "mal",
+          "queja": true
+        }
+      ]
+    },
+    {
+      "id": "borracho_coche",
+      "tipo": "calle",
+      "texto": "{h1} dormía la borrachera en su coche, aparcado, con las llaves en el bolsillo.",
+      "variantes": [
+        {
+          "preguntas": [
+            {
+              "t": "¿Estaba el motor encendido?",
+              "r": "El patrullero niega: «Frío como una piedra»."
+            },
+            {
+              "t": "¿Por qué no se fue andando?",
+              "r": "«Porque no me acordaba de dónde vivo.» Se ríe solo."
+            },
+            {
+              "t": "¿Había conducido?",
+              "r": "El camarero dice que el coche lleva ahí desde ayer."
+            }
+          ],
+          "opciones": [
+            {
+              "t": "Guardarle las llaves, darle un café y pedirle un taxi",
+              "r": "Vuelve al día siguiente a por las llaves, con cara de vergüenza y una caja de bombones.",
+              "nota": "bien"
+            },
+            {
+              "t": "Multarle por dormir en la calle",
+              "r": "La recurre y se la quitan.",
+              "nota": "regular"
+            },
+            {
+              "t": "Detenerle por conducir borracho",
+              "r": "No conducía. Hay que soltarle con disculpas, y trae abogado.",
+              "nota": "mal",
+              "queja": true
+            }
+          ]
+        },
+        {
+          "preguntas": [
+            {
+              "t": "¿Estaba el motor encendido?",
+              "r": "«Ardiendo. Y con un golpe fresco en el faro», dice el patrullero."
+            },
+            {
+              "t": "¿Por qué no se fue andando?",
+              "r": "«He parado un momentito nada más.»"
+            },
+            {
+              "t": "¿Había conducido?",
+              "r": "Una vecina le vio llegar haciendo eses y llevarse un espejo por delante."
+            }
+          ],
+          "opciones": [
+            {
+              "t": "Detenerle y buscar al dueño del espejo roto",
+              "r": "Aparecen el dueño del espejo y dos más. {h1} pasará un tiempo sin conducir.",
+              "nota": "bien"
+            },
+            {
+              "t": "Multarle y quitarle las llaves hasta mañana",
+              "r": "Se libra barato. Al menos esta noche no atropella a nadie.",
+              "nota": "regular"
+            },
+            {
+              "t": "Dejarle dormir y devolverle las llaves",
+              "r": "A las seis arranca otra vez. A las seis y cuarto está empotrado en una farola.",
+              "nota": "mal",
+              "avisos": "rencor"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vendedor_mantas",
+      "tipo": "calle",
+      "texto": "Traen a {h1} con una manta llena de gafas de sol. Vendía en el paseo sin permiso.",
+      "preguntas": [
+        {
+          "t": "¿De dónde las saca?",
+          "r": "«Las compro en el almacén del puerto. Tengo el papel.» Lo tiene, arrugado."
+        },
+        {
+          "t": "¿Le habían avisado ya?",
+          "r": "Una vez, el mes pasado."
+        },
+        {
+          "t": "¿Sabe que hay un mercadillo con puestos?",
+          "r": "«¿Y cuánto vale eso?» No lo sabía."
+        }
+      ],
+      "opciones": [
+        {
+          "t": "Multa pequeña, devolverle el género y explicarle cómo pedir un puesto",
+          "r": "El domingo le ves en el mercadillo, con cartel y todo. Te guarda unas gafas.",
+          "nota": "bien",
+          "avisos": "soplo"
+        },
+        {
+          "t": "Quitarle el género y soltarle",
+          "r": "Pierde lo de un mes. Mañana empezará de cero en otra esquina.",
+          "nota": "regular"
+        },
+        {
+          "t": "Detenerle",
+          "r": "Un calabozo entero ocupado por unas gafas de sol. El sargento te pregunta si no tenías nada mejor.",
+          "nota": "mal",
+          "queja": true
+        }
+      ]
+    },
+    {
+      "id": "navaja_discoteca",
+      "tipo": "calle",
+      "texto": "A {h1} le han encontrado una navaja en la cola de la discoteca. Dice que es para el trabajo.",
+      "variantes": [
+        {
+          "preguntas": [
+            {
+              "t": "¿En qué trabaja?",
+              "r": "«Corto moqueta. Salgo ahora mismo de la obra.» Lleva pelusa hasta en el pelo."
+            },
+            {
+              "t": "¿Cómo es la navaja?",
+              "r": "De hoja curva, con pegamento seco: la de un moquetista."
+            },
+            {
+              "t": "¿Ha amenazado a alguien?",
+              "r": "El portero dice que no, que la ha enseñado él mismo."
+            }
+          ],
+          "opciones": [
+            {
+              "t": "Guardársela hasta mañana y dejarle ir",
+              "r": "Se va a bailar sin la navaja, que es como hay que ir.",
+              "nota": "bien"
+            },
+            {
+              "t": "Multarle",
+              "r": "La paga protestando. No le falta algo de razón.",
+              "nota": "regular"
+            },
+            {
+              "t": "Detenerle por llevar un arma",
+              "r": "Pierde la noche y la obra de la mañana siguiente. Su jefe viene a contarte a qué se dedica.",
+              "nota": "mal",
+              "queja": true
+            }
+          ]
+        },
+        {
+          "preguntas": [
+            {
+              "t": "¿En qué trabaja?",
+              "r": "«En... cosas.» No sabe decir en qué."
+            },
+            {
+              "t": "¿Cómo es la navaja?",
+              "r": "De muelle, nueva, con la hoja más larga que la mano."
+            },
+            {
+              "t": "¿Ha amenazado a alguien?",
+              "r": "El portero señala a un chico que tiembla: «A ese, hace diez minutos»."
+            }
+          ],
+          "opciones": [
+            {
+              "t": "Detenerle y tomar declaración al chico",
+              "r": "El chico se atreve a hablar, y detrás de él, otros dos.",
+              "nota": "bien",
+              "avisos": "soplo"
+            },
+            {
+              "t": "Quitársela y multarle",
+              "r": "Se ríe al firmar. El chico se va a casa por la puerta de atrás.",
+              "nota": "regular",
+              "avisos": "rencor"
+            },
+            {
+              "t": "Soltarle: una navaja la lleva cualquiera",
+              "r": "A la una y media hay un herido en la puerta de la discoteca.",
+              "nota": "mal",
+              "queja": true,
+              "avisos": "rencor"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "carrera_barrio",
+      "tipo": "calle",
+      "texto": "{h1} y {h2} corrían con sus coches por la avenida a las dos de la mañana. No ha habido heridos.",
+      "preguntas": [
+        {
+          "t": "¿A cuánto iban?",
+          "r": "El radar dice que al doble de lo permitido, los dos."
+        },
+        {
+          "t": "¿Lo habían hecho antes?",
+          "r": "{h1}, nunca. A {h2} le pararon por lo mismo hace un mes."
+        },
+        {
+          "t": "¿Había gente en la calle?",
+          "r": "La salida del cine. Tuvieron que apartarse veinte personas."
+        }
+      ],
+      "opciones": [
+        {
+          "t": "Multa fuerte a los dos, y a {h2}, que repite, dejarle sin coche",
+          "r": "{h1} no vuelve a probar. {h2} va en autobús y protesta mucho.",
+          "nota": "bien"
+        },
+        {
+          "t": "La misma multa para los dos",
+          "r": "{h2} la paga esa noche y el sábado vuelve a correr.",
+          "nota": "regular"
+        },
+        {
+          "t": "Echarles una bronca y dejarles marchar",
+          "r": "Salen de la comisaría haciendo chirriar las ruedas.",
+          "nota": "mal",
+          "avisos": "rencor"
+        }
+      ]
+    },
+    {
+      "id": "hijo_concejala",
+      "tipo": "calle",
+      "texto": "Traen a {h1} por romper tres escaparates. Lo primero que dice es: «Mi madre manda mucho en esta ciudad».",
+      "preguntas": [
+        {
+          "t": "¿Hay testigos?",
+          "r": "Dos comerciantes y una cámara que lo enseña todo."
+        },
+        {
+          "t": "¿Quiere llamar a su madre?",
+          "r": "«Ya la llamarás tú para pedirle perdón.»"
+        },
+        {
+          "t": "¿Cuánto han costado los cristales?",
+          "r": "Una de las tiendas es de una señora que vive al día. No puede pagarlo."
+        }
+      ],
+      "opciones": [
+        {
+          "t": "Hacer el parte igual que a cualquiera",
+          "r": "Suena el teléfono del despacho. El sargento contesta: «Aquí todos pasan por el mismo mostrador». Cuelga y te guiña un ojo.",
+          "nota": "bien",
+          "luego": "La madre de {h1} pagó los tres escaparates, y le tiene barriendo la calle los domingos."
+        },
+        {
+          "t": "Multarle y no apuntar lo de la madre",
+          "r": "Se queda a medias: paga ella y él no se entera de nada.",
+          "nota": "regular"
+        },
+        {
+          "t": "Romper el parte y pedirle perdón",
+          "r": "Las comerciantes se enteran antes de que llegues a casa. Y asuntos internos, antes que ellas.",
+          "nota": "mal",
+          "queja": true
+        }
+      ]
+    },
+    {
+      "id": "repartidor_rojo",
+      "tipo": "calle",
+      "texto": "{h1}, repartidor, se ha saltado un semáforo en rojo. Lleva la moto cargada y la mano vendada.",
+      "preguntas": [
+        {
+          "t": "¿Por qué corría?",
+          "r": "«Si llego tarde, me lo descuentan. Hoy llevo doce horas.»"
+        },
+        {
+          "t": "¿Ha estado a punto de dar a alguien?",
+          "r": "No, pero una señora se ha llevado un susto."
+        },
+        {
+          "t": "¿Qué le pasa en la mano?",
+          "r": "«Nada. Me caí ayer.» La tiene hinchada como un guante."
+        }
+      ],
+      "opciones": [
+        {
+          "t": "Multa, pero la menor, y mandarle a que le vean esa mano",
+          "r": "Tenía dos dedos rotos. Con el papel del médico, la empresa tiene que darle unos días.",
+          "nota": "bien"
+        },
+        {
+          "t": "Multarle sin más",
+          "r": "La firma y sale corriendo: ya llega tarde.",
+          "nota": "regular"
+        },
+        {
+          "t": "Quitarle la moto",
+          "r": "Pierde el trabajo esa misma tarde. Era el único sueldo de su casa.",
+          "nota": "mal",
+          "queja": true
+        }
+      ]
+    },
+    {
+      "id": "amenaza_cocina",
+      "tipo": "calle",
+      "texto": "{m1}, cocinera, ha perseguido a su jefe por la calle con un cucharón. Él, {h1}, dice que ha temido por su vida.",
+      "preguntas": [
+        {
+          "t": "¿Con un cucharón?",
+          "r": "«De madera», aclara ella. {h1} se enseña un chichón diminuto."
+        },
+        {
+          "t": "¿Por qué lo hizo?",
+          "r": "«Porque llevo tres meses sin cobrar.» {h1} mira al suelo."
+        },
+        {
+          "t": "¿Le ha pagado usted?",
+          "r": "{h1} tarda en contestar: «Estábamos en ello»."
+        }
+      ],
+      "opciones": [
+        {
+          "t": "Una multa pequeña a ella, y tomarle a él la denuncia por no pagar",
+          "r": "{h1} saca la cartera de golpe. {m1} firma la multa muerta de risa.",
+          "nota": "bien",
+          "avisos": "soplo"
+        },
+        {
+          "t": "Que se pidan perdón y a casa",
+          "r": "Se dan la mano sin mirarse. Ella sigue sin cobrar.",
+          "nota": "regular"
+        },
+        {
+          "t": "Detenerla por agresión",
+          "r": "La cocina entera se planta en la puerta de la comisaría, con sus cucharones.",
+          "nota": "mal",
+          "queja": true
+        }
+      ]
+    },
+    {
+      "id": "atropello_paso",
+      "tipo": "testigos",
+      "texto": "Un atropello leve en el paso de peatones. {m1} dice que el coche iba despacio. {h1} dice que volaba.",
+      "variantes": [
+        {
+          "preguntas": [
+            {
+              "t": "¿Dónde estaba {m1}?",
+              "r": "En la terraza de enfrente, de cara a la calle y sin nada delante."
+            },
+            {
+              "t": "¿Dónde estaba {h1}?",
+              "r": "«Dentro del bar. Oí el frenazo y salí.» Así que verlo, no lo vio."
+            },
+            {
+              "t": "¿Hay marcas de frenada?",
+              "r": "Dos metros escasos: iba despacio."
+            }
+          ],
+          "opciones": [
+            {
+              "t": "Creer a {m1}, que lo vio, y apuntar que el conductor iba despacio",
+              "r": "La cámara del banco te da la razón al día siguiente.",
+              "nota": "bien"
+            },
+            {
+              "t": "Apuntar las dos versiones y que decida otro",
+              "r": "Otro decide tres semanas después, con más papeles.",
+              "nota": "regular"
+            },
+            {
+              "t": "Creer a {h1}, que habla con más seguridad",
+              "r": "Hablaba de oídas. El conductor se pasa un mes intentando demostrarlo.",
+              "nota": "mal",
+              "queja": true
+            }
+          ]
+        },
+        {
+          "preguntas": [
+            {
+              "t": "¿Dónde estaba {m1}?",
+              "r": "«En la acera... bueno, mirando el móvil.» Lo reconoce en voz baja."
+            },
+            {
+              "t": "¿Dónde estaba {h1}?",
+              "r": "Cruzando detrás de la víctima. Todavía le tiemblan las manos."
+            },
+            {
+              "t": "¿Hay marcas de frenada?",
+              "r": "Once metros, hasta el bordillo."
+            }
+          ],
+          "opciones": [
+            {
+              "t": "Creer a {h1}, que cruzaba, y medir la frenada",
+              "r": "Once metros no mienten. El conductor acaba reconociéndolo.",
+              "nota": "bien"
+            },
+            {
+              "t": "Apuntar las dos versiones y que decida otro",
+              "r": "Otro decide tres semanas después. La víctima espera en casa, con la pierna en alto.",
+              "nota": "regular"
+            },
+            {
+              "t": "Creer a {m1}, que parece más tranquila",
+              "r": "Estaba tranquila porque no lo había visto. El conductor se va de rositas.",
+              "nota": "mal",
+              "queja": true,
+              "avisos": "rencor"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "joyeria_sombrero",
+      "tipo": "testigos",
+      "texto": "Han robado en la joyería. El dueño, {h1}, dice que el ladrón era alto y con sombrero. La dependienta, {m1}, dice que era bajo y con gorra.",
+      "variantes": [
+        {
+          "preguntas": [
+            {
+              "t": "¿A qué distancia lo vio el dueño?",
+              "r": "«Desde la trastienda, por el espejo.» El espejo está torcido y estira a todo el mundo."
+            },
+            {
+              "t": "¿A qué distancia lo vio la dependienta?",
+              "r": "«Lo tenía delante. Le miré los zapatos para no mirarle la pistola.»"
+            },
+            {
+              "t": "¿Qué zapatos llevaba?",
+              "r": "«De charol, con una hebilla rota.» {m1} ni lo duda."
+            }
+          ],
+          "opciones": [
+            {
+              "t": "Dar a las patrullas la descripción de {m1}, con la hebilla rota",
+              "r": "Cae en la estación, bajito, con gorra y con una hebilla rota.",
+              "nota": "bien",
+              "avisos": "soplo"
+            },
+            {
+              "t": "Dar las dos descripciones",
+              "r": "Las patrullas paran a media ciudad. Al final cae, pero ya sin las joyas.",
+              "nota": "regular"
+            },
+            {
+              "t": "Dar la del dueño, que para eso es el dueño",
+              "r": "Detienen a un señor alto con sombrero que iba a una boda.",
+              "nota": "mal",
+              "queja": true
+            }
+          ]
+        },
+        {
+          "preguntas": [
+            {
+              "t": "¿A qué distancia lo vio el dueño?",
+              "r": "«Forcejeamos. Me sacaba una cabeza.» Enseña un botón arrancado."
+            },
+            {
+              "t": "¿A qué distancia lo vio la dependienta?",
+              "r": "«De lejos... estaba abajo, en el almacén.» No te mira."
+            },
+            {
+              "t": "¿Qué zapatos llevaba?",
+              "r": "{m1} se encoge de hombros. Luego se frota las manos."
+            }
+          ],
+          "opciones": [
+            {
+              "t": "Dar la descripción de {h1} y volver a preguntar a {m1} con calma",
+              "r": "A la segunda, {m1} se echa a llorar: el ladrón era su novio, alto y con sombrero.",
+              "nota": "bien",
+              "avisos": "soplo",
+              "luego": "Las joyas han aparecido en casa del novio de {m1}. Ella ha contado lo que sabía."
+            },
+            {
+              "t": "Dar las dos descripciones",
+              "r": "Las patrullas no saben a quién buscar. El ladrón cruza la ciudad andando.",
+              "nota": "regular"
+            },
+            {
+              "t": "Dar la de {m1}, que parece muy segura",
+              "r": "Era lo que ella quería. Cuando te das cuenta, el ladrón ya está lejos.",
+              "nota": "mal",
+              "avisos": "rencor"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "incendio_contenedor",
+      "tipo": "testigos",
+      "texto": "Alguien ha quemado tres contenedores. {m1} dice que fue el chico del quinto. {h1} dice que el chico estaba con él.",
+      "variantes": [
+        {
+          "preguntas": [
+            {
+              "t": "¿Qué vio {m1} exactamente?",
+              "r": "«Un chico con capucha.» ¿Y la cara? «La cara, no. Pero siempre es él.»"
+            },
+            {
+              "t": "¿Dónde estaba {h1} con el chico?",
+              "r": "«En el gimnasio. Firmamos al entrar.» La hoja está firmada."
+            },
+            {
+              "t": "¿Huele a gasolina la ropa del chico?",
+              "r": "Huele a sudor y a linimento."
+            }
+          ],
+          "opciones": [
+            {
+              "t": "Soltar al chico y seguir buscando la capucha",
+              "r": "Dos días después, el de la capucha quema otro y se quema él las cejas. No es del quinto.",
+              "nota": "bien"
+            },
+            {
+              "t": "Dejar al chico en casa, pero vigilado",
+              "r": "Una semana con una patrulla en la puerta. Los vecinos ya han decidido que fue él.",
+              "nota": "regular"
+            },
+            {
+              "t": "Detener al chico",
+              "r": "Mientras está dentro, arde otro contenedor. Hay que soltarle y pedirle perdón.",
+              "nota": "mal",
+              "queja": true
+            }
+          ]
+        },
+        {
+          "preguntas": [
+            {
+              "t": "¿Qué vio {m1} exactamente?",
+              "r": "«Al chico del quinto. Me dio las buenas noches y todo.»"
+            },
+            {
+              "t": "¿Dónde estaba {h1} con el chico?",
+              "r": "«En el gimnasio.» El gimnasio lleva cerrado una semana, por obras."
+            },
+            {
+              "t": "¿Huele a gasolina la ropa del chico?",
+              "r": "Desde la puerta."
+            }
+          ],
+          "opciones": [
+            {
+              "t": "Llamar al chico y a {h1} por separado, con lo del gimnasio cerrado",
+              "r": "{h1} aguanta un minuto: «Es mi sobrino, qué quiere que haga». El chico lo cuenta todo.",
+              "nota": "bien",
+              "luego": "El chico de los contenedores está pintando los nuevos. Le quedan quince."
+            },
+            {
+              "t": "Apuntarlo y esperar a tener más",
+              "r": "Arde otro contenedor el jueves.",
+              "nota": "regular"
+            },
+            {
+              "t": "Creer a {h1}, que es un señor muy serio",
+              "r": "Era un tío muy serio. El siguiente contenedor estaba pegado a un coche.",
+              "nota": "mal",
+              "avisos": "rencor"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pelea_partido",
+      "tipo": "testigos",
+      "texto": "Una pelea a la salida del partido. Cuatro testigos de un equipo dicen que empezó {h1}. Cuatro del otro, que empezó {h2}.",
+      "preguntas": [
+        {
+          "t": "¿Hay alguien que no sea de ningún equipo?",
+          "r": "El de los bocadillos: «Empezó {h1}. Le tiró la cerveza a {h2}, y me salpicó el pan»."
+        },
+        {
+          "t": "¿Quién está herido?",
+          "r": "{h2}, en una ceja. {h1} solo tiene los nudillos rojos."
+        },
+        {
+          "t": "¿Se conocían?",
+          "r": "«Del año pasado», dicen los dos a la vez."
+        }
+      ],
+      "opciones": [
+        {
+          "t": "Fiarte del de los bocadillos y multar a {h1}",
+          "r": "{h1} protesta, pero ve la cara del bocadillero y se calla.",
+          "nota": "bien"
+        },
+        {
+          "t": "Multar a los dos igual",
+          "r": "Nadie contento, pero nadie más enfadado que otro.",
+          "nota": "regular"
+        },
+        {
+          "t": "Contar testigos, ver que empatan y soltar a los dos",
+          "r": "Se vuelven a encontrar en la parada del autobús. Esta vez son treinta.",
+          "nota": "mal",
+          "avisos": "rencor"
+        }
+      ]
+    },
+    {
+      "id": "ladrillo_ventana",
+      "tipo": "testigos",
+      "texto": "Un ladrillo por la ventana de {m1}. Su hijo de seis años dice que ha sido un señor. El portero, {h1}, dice que ha sido el propio niño.",
+      "preguntas": [
+        {
+          "t": "¿Dónde están los cristales?",
+          "r": "Dentro, por toda la alfombra. El ladrillo vino de la calle."
+        },
+        {
+          "t": "¿Cómo era ese señor?",
+          "r": "«Con la mano así», dice el niño, y cojea hasta la puerta. El portero deja de sonreír."
+        },
+        {
+          "t": "¿Por qué dice eso el portero?",
+          "r": "«Los críos son unos trastos.» No ha subido a mirar."
+        }
+      ],
+      "opciones": [
+        {
+          "t": "Creer al niño y preguntar quién cojea en el barrio",
+          "r": "Un antiguo inquilino, desahuciado por {m1} y con un pie malo. Lo cuenta todo.",
+          "nota": "bien"
+        },
+        {
+          "t": "Tomar la denuncia contra un desconocido",
+          "r": "Queda ahí. La ventana la paga {m1}.",
+          "nota": "regular"
+        },
+        {
+          "t": "Decirle a la madre que vigile más al niño",
+          "r": "El niño te mira como se mira a quien no escucha. La semana que viene cae otro ladrillo.",
+          "nota": "mal",
+          "queja": true
+        }
+      ]
+    },
+    {
+      "id": "caja_bar",
+      "tipo": "testigos",
+      "texto": "Falta dinero en la caja de un bar. El camarero, {h1}, dice que la vació la cocinera. La cocinera, {m1}, dice que la vació él.",
+      "variantes": [
+        {
+          "preguntas": [
+            {
+              "t": "¿Quién cerró anoche?",
+              "r": "El cuadrante dice que {h1}. Él dice que cambiaron el turno."
+            },
+            {
+              "t": "¿Alguien vio ese cambio?",
+              "r": "El de los churros: «Sí, cerró ella. Me dio las buenas noches»."
+            },
+            {
+              "t": "¿Cuánto falta?",
+              "r": "Lo justo para la letra del coche de {m1}, que venció ayer."
+            }
+          ],
+          "opciones": [
+            {
+              "t": "Enseñarle a {m1} lo que sabes y dejarla hablar",
+              "r": "Lo devuelve esa tarde. El dueño no quiere ir a más.",
+              "nota": "bien"
+            },
+            {
+              "t": "Mandarles a casa y revisar la caja con el dueño",
+              "r": "Cuadra a los tres días, cuando {m1} devuelve el dinero sin decir nada.",
+              "nota": "regular"
+            },
+            {
+              "t": "Detener a {h1}, que era quien cerraba según el papel",
+              "r": "El papel estaba mal. {h1} no vuelve a saludarte.",
+              "nota": "mal",
+              "queja": true
+            }
+          ]
+        },
+        {
+          "preguntas": [
+            {
+              "t": "¿Quién cerró anoche?",
+              "r": "{h1}, según el cuadrante y según la alarma, que tiene su clave."
+            },
+            {
+              "t": "¿Alguien vio ese cambio?",
+              "r": "Nadie. Y el de los churros vio a {m1} salir a las ocho."
+            },
+            {
+              "t": "¿Cuánto falta?",
+              "r": "Lo mismo que el mes pasado. Y que el anterior."
+            }
+          ],
+          "opciones": [
+            {
+              "t": "Enseñarle a {h1} lo de la clave de la alarma",
+              "r": "Se sienta. «Llevo tres meses diciendo que es la última vez.»",
+              "nota": "bien",
+              "avisos": "soplo"
+            },
+            {
+              "t": "Mandarles a casa y que el dueño ponga una cámara",
+              "r": "La cámara lo pilla al mes siguiente. Otro mes que falta dinero.",
+              "nota": "regular"
+            },
+            {
+              "t": "Detener a {m1}, que se pone muy nerviosa",
+              "r": "Estaba nerviosa porque la acusaban. Dos días después la caja vuelve a fallar.",
+              "nota": "mal",
+              "queja": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coche_rayado",
+      "tipo": "testigos",
+      "texto": "Le han rayado el coche a {h1}. Una vecina dice que vio a una mujer. Otro vecino, que vio a un niño en bicicleta.",
+      "preguntas": [
+        {
+          "t": "¿Cómo es la raya?",
+          "r": "Recta, a la altura de un manillar, con goma negra pegada."
+        },
+        {
+          "t": "¿A qué hora lo vio cada uno?",
+          "r": "La mujer pasó a las diez. La raya, según {h1}, no estaba a las once."
+        },
+        {
+          "t": "¿Hay algún niño con bicicleta en el edificio?",
+          "r": "Uno. Está en la puerta, llorando, con la hucha en la mano."
+        }
+      ],
+      "opciones": [
+        {
+          "t": "Hablar con el niño y con sus padres, sin denuncia",
+          "r": "El niño paga con la hucha. {h1} le devuelve la mitad y le enseña a frenar.",
+          "nota": "bien"
+        },
+        {
+          "t": "Poner la denuncia contra un desconocido",
+          "r": "Paga el seguro, con dos meses de papeles.",
+          "nota": "regular"
+        },
+        {
+          "t": "Citar a la mujer que pasaba por allí",
+          "r": "Viene de la otra punta de la ciudad para decir que solo paseaba. Quiere la hoja de quejas.",
+          "nota": "mal",
+          "queja": true
+        }
+      ]
+    },
+    {
+      "id": "bronca_pareja_casa",
+      "tipo": "versiones",
+      "texto": "{m1} y {h1} compartían piso y han acabado a voces. Cada uno dice que el otro le ha roto el televisor.",
+      "preguntas": [
+        {
+          "t": "¿Quién compró el televisor?",
+          "r": "«A medias», dicen los dos. Es lo único en lo que están de acuerdo."
+        },
+        {
+          "t": "¿Cómo se rompió?",
+          "r": "Ella: «Lo tiró». Él: «Se cayó cuando me tiraste el mando». Ella se muerde el labio."
+        },
+        {
+          "t": "¿Quieren seguir viviendo juntos?",
+          "r": "«¡No!», los dos a la vez."
+        }
+      ],
+      "opciones": [
+        {
+          "t": "Repartir la culpa y ayudarles a escribir quién se queda con qué",
+          "r": "Salen con una hoja firmada. Él se lleva el sofá; ella, lo demás.",
+          "nota": "bien"
+        },
+        {
+          "t": "Decirles que lo arreglen en casa",
+          "r": "Lo arreglan a gritos hasta las cuatro. Los vecinos llaman tres veces.",
+          "nota": "regular"
+        },
+        {
+          "t": "Echarle la culpa al que más grita",
+          "r": "El que más gritaba no era el que más culpa tenía. Ahora te grita a ti, y por escrito.",
+          "nota": "mal",
+          "queja": true
+        }
+      ]
+    },
+    {
+      "id": "bici_dos_duenos",
+      "tipo": "versiones",
+      "texto": "Una bicicleta y dos dueños: {h1} dice que es suya y que se la robaron; {m1}, que la compró ayer en el rastro.",
+      "preguntas": [
+        {
+          "t": "¿Tiene él algo que lo demuestre?",
+          "r": "Una foto con la misma abolladura en el cuadro, de hace dos veranos."
+        },
+        {
+          "t": "¿Cuánto pagó ella?",
+          "r": "«Veinte euros.» Nueva cuesta quinientos. Lo dice cada vez más bajito."
+        },
+        {
+          "t": "¿A quién se la compró?",
+          "r": "«A un hombre con una furgoneta blanca. Tenía por lo menos diez.»"
+        }
+      ],
+      "opciones": [
+        {
+          "t": "Devolvérsela a {h1}, no culpar a {m1} y buscar la furgoneta blanca",
+          "r": "En la furgoneta hay doce bicicletas y una lista de encargos.",
+          "nota": "bien",
+          "avisos": "soplo",
+          "luego": "Han devuelto once de las doce bicicletas de la furgoneta. La que sobra está en la entrada, por si es tuya."
+        },
+        {
+          "t": "Devolvérsela a {h1} y ya está",
+          "r": "{m1} se vuelve andando, sin bici y sin los veinte euros. La furgoneta sigue vendiendo.",
+          "nota": "regular"
+        },
+        {
+          "t": "Detener a {m1} por comprar algo robado",
+          "r": "Lo único que había hecho era fiarse. Llora todo el rato, y el sargento te saca al pasillo.",
+          "nota": "mal",
+          "queja": true
+        }
+      ]
+    },
+    {
+      "id": "taxi_carrera",
+      "tipo": "versiones",
+      "texto": "{h1}, taxista, dice que {h2} se ha ido sin pagar. {h2} dice que le han dado tres vueltas a la ciudad para cobrarle más.",
+      "variantes": [
+        {
+          "preguntas": [
+            {
+              "t": "¿Cuánto marca el taxímetro?",
+              "r": "El triple de lo que cuesta ese viaje."
+            },
+            {
+              "t": "¿Había obras en el camino?",
+              "r": "Ninguna. Y el cacharro que guarda el recorrido enseña tres vueltas al puerto."
+            },
+            {
+              "t": "¿Ha intentado pagar el cliente?",
+              "r": "«Le ofrecí lo justo. Lo tiró al suelo.» Los billetes están en la alfombrilla."
+            }
+          ],
+          "opciones": [
+            {
+              "t": "Que pague lo justo, y apuntar lo del taxista",
+              "r": "{h2} paga, y {h1} se va sin decir ni adiós. No era la primera vez.",
+              "nota": "bien"
+            },
+            {
+              "t": "Que lo partan por la mitad",
+              "r": "Los dos se van pensando que les has robado.",
+              "nota": "regular"
+            },
+            {
+              "t": "Obligar al cliente a pagarlo todo",
+              "r": "Paga. Y luego cuenta en todas partes que aquí se ayuda a los que timan.",
+              "nota": "mal",
+              "queja": true
+            }
+          ]
+        },
+        {
+          "preguntas": [
+            {
+              "t": "¿Cuánto marca el taxímetro?",
+              "r": "Lo normal para ese viaje y esa hora."
+            },
+            {
+              "t": "¿Había obras en el camino?",
+              "r": "Sí, un desvío de diez minutos. Está hasta en la radio."
+            },
+            {
+              "t": "¿Ha intentado pagar el cliente?",
+              "r": "{h1} enseña el bolsillo del asiento, rajado. {h2} se mira los zapatos."
+            }
+          ],
+          "opciones": [
+            {
+              "t": "Que {h2} pague la carrera y el asiento, o denuncia",
+              "r": "Paga con un billete que llevaba doblado en el calcetín.",
+              "nota": "bien"
+            },
+            {
+              "t": "Que pague la carrera",
+              "r": "El asiento lo paga {h1}. «Otro día más», dice.",
+              "nota": "regular"
+            },
+            {
+              "t": "Dejar ir al cliente, que parece muy ofendido",
+              "r": "Se iba riendo antes de llegar a la puerta. {h1} lo ha visto.",
+              "nota": "mal",
+              "queja": true,
+              "avisos": "rencor"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frutero_casero",
+      "tipo": "versiones",
+      "texto": "{h1}, frutero, dice que el casero le ha cambiado la cerradura de la tienda. {m1}, la casera, dice que lleva un año sin pagarle.",
+      "preguntas": [
+        {
+          "t": "¿Hay recibos?",
+          "r": "{h1} trae doce, firmados por ella. {m1} dice que esa no es su firma; luego, que no se acordaba."
+        },
+        {
+          "t": "¿Hay alguna orden para echarle?",
+          "r": "«No, pero es mi local.» No basta con eso."
+        },
+        {
+          "t": "¿Qué hay dentro?",
+          "r": "«La fruta de esta semana. Se me está pudriendo.»"
+        }
+      ],
+      "opciones": [
+        {
+          "t": "Que abra ahora mismo y, si hay deuda, que la reclame como es debido",
+          "r": "{m1} abre de mala gana. Se salva casi toda la fruta, y tú te llevas un melón.",
+          "nota": "bien",
+          "avisos": "soplo"
+        },
+        {
+          "t": "Que le deje sacar la fruta y que sigan con abogados",
+          "r": "{h1} vende las naranjas en la acera, en cajas.",
+          "nota": "regular"
+        },
+        {
+          "t": "Darle la razón a la casera: el local es suyo",
+          "r": "No se echa a nadie cambiando una cerradura. Se enteran en la asociación de comerciantes.",
+          "nota": "mal",
+          "queja": true
+        }
+      ]
+    },
+    {
+      "id": "prestamo_primos",
+      "tipo": "versiones",
+      "texto": "{h1} dice que su primo {h2} le ha robado dos mil euros. {h2} dice que se los prestó.",
+      "preguntas": [
+        {
+          "t": "¿Hay algún papel?",
+          "r": "Ninguno. «Entre primos no se hacen papeles», dicen a la vez."
+        },
+        {
+          "t": "¿Hay mensajes en el móvil?",
+          "r": "Uno de {h1}: «Ya me los devolverás cuando puedas, primo». Se hace un silencio."
+        },
+        {
+          "t": "¿Por qué lo denuncia ahora?",
+          "r": "«Porque se ha comprado un coche y a mí no me ha dicho nada.»"
+        }
+      ],
+      "opciones": [
+        {
+          "t": "Enseñarles el mensaje y que pongan por escrito cuándo lo devuelve",
+          "r": "Firman. Antes de llegar a la puerta ya están hablando de la comida del domingo.",
+          "nota": "bien"
+        },
+        {
+          "t": "Decirles que eso no es cosa de la policía",
+          "r": "Es verdad, pero se van peor de lo que vinieron.",
+          "nota": "regular"
+        },
+        {
+          "t": "Detener a {h2} por robo",
+          "r": "El mensaje lo desmonta en cinco minutos. La familia entera te espera en la puerta.",
+          "nota": "mal",
+          "queja": true
+        }
+      ]
+    },
+    {
+      "id": "camarera_propina",
+      "tipo": "versiones",
+      "texto": "{m1}, camarera, dice que un cliente la ha agarrado. El cliente, {h1}, dice que se ha tropezado.",
+      "preguntas": [
+        {
+          "t": "¿Hay cámara en el bar?",
+          "r": "Sí. Se ve todo: no se tropieza nadie. La agarra dos veces."
+        },
+        {
+          "t": "¿Había alguien más?",
+          "r": "El cocinero salió al oírla gritar."
+        },
+        {
+          "t": "¿Quiere ella seguir adelante?",
+          "r": "«Sí. Es la tercera vez que viene a hacer lo mismo.»"
+        }
+      ],
+      "opciones": [
+        {
+          "t": "Tomarle la denuncia a {m1} y dejar a {h1} detenido",
+          "r": "Otras dos camareras llaman esa misma tarde. Ahora son tres denuncias.",
+          "nota": "bien",
+          "avisos": "soplo",
+          "luego": "El cliente de {m1} no puede acercarse al bar. Ella ha vuelto a trabajar tranquila."
+        },
+        {
+          "t": "Multar a {h1} y prohibirle volver al bar",
+          "r": "No vuelve a ese bar. Se va a otro.",
+          "nota": "regular",
+          "avisos": "rencor"
+        },
+        {
+          "t": "Decir que es la palabra de uno contra la del otro",
+          "r": "Había una cámara, y no has preguntado o no has querido verla. Ella sí lo cuenta.",
+          "nota": "mal",
+          "queja": true,
+          "avisos": "rencor"
+        }
+      ]
+    },
+    {
+      "id": "fontanero_factura",
+      "tipo": "versiones",
+      "texto": "{m1} no quiere pagar al fontanero: dice que el grifo gotea igual. {h1}, el fontanero, dice que lo ha roto ella después.",
+      "variantes": [
+        {
+          "preguntas": [
+            {
+              "t": "¿Qué dice la factura?",
+              "r": "«Cambiar grifo entero.» El grifo de la foto tiene por lo menos diez años."
+            },
+            {
+              "t": "¿Cuándo empezó a gotear otra vez?",
+              "r": "«A los diez minutos de irse.»"
+            },
+            {
+              "t": "¿Ha tenido el fontanero más quejas?",
+              "r": "Cuatro este año."
+            }
+          ],
+          "opciones": [
+            {
+              "t": "Que {h1} lo cambie de verdad antes de cobrar, y apuntar la queja",
+              "r": "Vuelve con un grifo nuevo y sin ganas de hablar.",
+              "nota": "bien"
+            },
+            {
+              "t": "Que paguen la mitad",
+              "r": "El grifo sigue goteando la otra mitad.",
+              "nota": "regular"
+            },
+            {
+              "t": "Obligarla a pagar",
+              "r": "Paga, gotea y te lo cuenta en una carta de tres páginas.",
+              "nota": "mal",
+              "queja": true
+            }
+          ]
+        },
+        {
+          "preguntas": [
+            {
+              "t": "¿Qué dice la factura?",
+              "r": "«Cambiar junta.» En la foto, la junta está nueva y el mando, partido en dos."
+            },
+            {
+              "t": "¿Cuándo empezó a gotear otra vez?",
+              "r": "«Cuando mi hijo se colgó... digo, ayer.»"
+            },
+            {
+              "t": "¿Ha tenido el fontanero más quejas?",
+              "r": "Ninguna en veinte años."
+            }
+          ],
+          "opciones": [
+            {
+              "t": "Que pague la factura, y preguntarle a {h1} cuánto costaría arreglar el mando",
+              "r": "{h1} se lo cambia por lo que cuesta la pieza. El niño le aguanta la linterna.",
+              "nota": "bien"
+            },
+            {
+              "t": "Que paguen la mitad",
+              "r": "{h1} se va a otra avería, de mal humor.",
+              "nota": "regular"
+            },
+            {
+              "t": "Darle la razón a ella y que no pague",
+              "r": "{h1} hizo bien su trabajo y se ha quedado sin cobrar. Lo cuenta en todo el gremio.",
+              "nota": "mal",
+              "queja": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sobre_mostrador",
+      "tipo": "guardia",
+      "texto": "Un hombre trajeado deja un sobre en el mostrador: «Para el café. Lo de la multa de mi socio, ya sabe». Dentro hay quinientos euros.",
+      "preguntas": [
+        {
+          "t": "¿Quién es su socio?",
+          "r": "«Uno que tiene muchos amigos.» Sonríe sin enseñar los dientes."
+        },
+        {
+          "t": "¿Se da cuenta de dónde está?",
+          "r": "«En el mejor sitio para estas cosas.»"
+        },
+        {
+          "t": "¿Hay cámaras en el mostrador?",
+          "r": "Las hay, y él no las había visto."
+        }
+      ],
+      "opciones": [
+        {
+          "t": "Llamar al sargento y abrir el sobre delante de los dos",
+          "r": "Del sobre sale una investigación entera. Asuntos internos te da las gracias por escrito.",
+          "nota": "bien",
+          "avisos": "soplo"
+        },
+        {
+          "t": "Devolverle el sobre y pedirle que se vaya",
+          "r": "Se lo guarda con calma. Irá a otra ventanilla.",
+          "nota": "regular"
+        },
+        {
+          "t": "Guardar el sobre en el cajón",
+          "r": "Tenía los billetes apuntados. Era una prueba de asuntos internos.",
+          "nota": "mal",
+          "queja": true
+        }
+      ]
+    },
+    {
+      "id": "llamada_silencio",
+      "tipo": "guardia",
+      "texto": "Llaman al teléfono de la guardia. Nadie habla. Se oye una respiración y, al fondo, un golpe.",
+      "sonido": "telefono_taller",
+      "preguntas": [
+        {
+          "t": "«Si no puede hablar, dé un golpecito»",
+          "r": "Toc. Toc. Alguien escucha, y no puede hablar."
+        },
+        {
+          "t": "Mirar desde dónde llaman",
+          "r": "Un piso de la calle del puerto. Ya hubo un aviso allí, en marzo."
+        },
+        {
+          "t": "Esperar en silencio",
+          "r": "Se oye una voz de hombre a lo lejos: «¿Con quién hablas?»"
+        }
+      ],
+      "opciones": [
+        {
+          "t": "Mandar una patrulla sin sirena y no colgar",
+          "r": "Llegan en cuatro minutos. Al otro lado, alguien dice por fin: «Gracias».",
+          "nota": "bien",
+          "luego": "Quien llamó en silencio está bien. Ha pedido saber quién cogió el teléfono."
+        },
+        {
+          "t": "Devolver la llamada más tarde",
+          "r": "Contesta un hombre: «Se han equivocado». La patrulla va después, y tarde.",
+          "nota": "regular"
+        },
+        {
+          "t": "Colgar: será una broma",
+          "r": "No lo era. Por la mañana lo lee todo el mundo en el parte.",
+          "nota": "mal",
+          "queja": true,
+          "avisos": "rencor"
+        }
+      ]
+    },
+    {
+      "id": "detenido_enfermo",
+      "tipo": "guardia",
+      "texto": "Un detenido, {h1}, dice desde la celda que le duele el pecho. Tu compañero dice que lo hace todos los días.",
+      "sonido": "celda",
+      "preguntas": [
+        {
+          "t": "¿Cómo está?",
+          "r": "Gris, sudando, con la mano en el brazo izquierdo."
+        },
+        {
+          "t": "¿Qué dicen los partes de otros días?",
+          "r": "Otros días pedía tabaco. Nunca un médico."
+        },
+        {
+          "t": "¿Toma alguna medicina?",
+          "r": "«Las del corazón. Están en la bolsa que me quitasteis.»"
+        }
+      ],
+      "opciones": [
+        {
+          "t": "Llamar a una ambulancia y darle su medicina",
+          "r": "Llegan a tiempo. El médico dice que diez minutos más, y no.",
+          "nota": "bien",
+          "luego": "{h1} salió del hospital. Su hermana ha llamado para darte las gracias."
+        },
+        {
+          "t": "Quedarte mirándole un rato",
+          "r": "A la media hora se cae. La ambulancia llega justa.",
+          "nota": "regular"
+        },
+        {
+          "t": "Decirle que se tumbe y se le pasará",
+          "r": "No se le pasa. El sargento oye el golpe antes que tú.",
+          "nota": "mal",
+          "queja": true
+        }
+      ]
+    },
+    {
+      "id": "companero_parte",
+      "tipo": "guardia",
+      "texto": "Tu compañero te pide que firmes que estabas con él anoche. No estabas. Dice que solo es para no tener lío.",
+      "preguntas": [
+        {
+          "t": "¿Qué pasó anoche?",
+          "r": "«Una detención. Se cayó por las escaleras.» Lo dice sin mirarte."
+        },
+        {
+          "t": "¿Cómo está el detenido?",
+          "r": "En el hospital, con tres costillas rotas."
+        },
+        {
+          "t": "¿Quién más estaba?",
+          "r": "«Nadie. Por eso te lo pido a ti.»"
+        }
+      ],
+      "opciones": [
+        {
+          "t": "No firmar y contarlo",
+          "r": "Cuesta. Pero asuntos internos ya tenía tres partes iguales, todos con escaleras.",
+          "nota": "bien"
+        },
+        {
+          "t": "No firmar y no decir nada",
+          "r": "Busca a otro que firme. Lo encuentra.",
+          "nota": "regular"
+        },
+        {
+          "t": "Firmar",
+          "r": "El edificio de anoche no tenía escaleras. Tu firma está debajo.",
+          "nota": "mal",
+          "queja": true
+        }
+      ]
+    },
+    {
+      "id": "periodista_puerta",
+      "tipo": "guardia",
+      "texto": "{m1}, periodista, quiere saber el nombre del detenido de esta mañana. Dice que ya lo sabe todo y que solo quiere confirmarlo.",
+      "preguntas": [
+        {
+          "t": "¿Qué es lo que sabe?",
+          "r": "Se lo piensa. «Que es alguien conocido.» No sabe nada."
+        },
+        {
+          "t": "¿Qué edad tiene el detenido?",
+          "r": "Lo miras en el parte: diecisiete años."
+        },
+        {
+          "t": "¿Para cuándo lo quiere?",
+          "r": "«Para dentro de veinte minutos.»"
+        }
+      ],
+      "opciones": [
+        {
+          "t": "No dar el nombre y decirle a qué hora habla el jefe de prensa",
+          "r": "Gruñe, pero lo entiende. Su noticia sale bien, y sin nombres.",
+          "nota": "bien"
+        },
+        {
+          "t": "No decirle ni buenas tardes",
+          "r": "Escribe que la comisaría oculta algo.",
+          "nota": "regular"
+        },
+        {
+          "t": "Confirmarle el nombre",
+          "r": "Era un menor. A las dos horas lo sabe toda la ciudad.",
+          "nota": "mal",
+          "queja": true
+        }
+      ]
+    },
+    {
+      "id": "cartera_encontrada",
+      "tipo": "guardia",
+      "texto": "{h1}, un crío de doce años, trae una cartera que ha encontrado en la calle. Lleva trescientos euros dentro.",
+      "preguntas": [
+        {
+          "t": "¿Dónde la has encontrado?",
+          "r": "«En la parada. He corrido detrás del autobús, pero no me oía.»"
+        },
+        {
+          "t": "¿Hay algún nombre?",
+          "r": "Un carné: {m1}. Y una receta del hospital."
+        },
+        {
+          "t": "¿Falta algo?",
+          "r": "«Yo no he tocado nada.» Y es verdad."
+        }
+      ],
+      "opciones": [
+        {
+          "t": "Llamar a {m1} delante del niño y que se la dé él",
+          "r": "{m1} venía de recoger los medicamentos de su padre. El crío sale de la comisaría dos palmos más alto.",
+          "nota": "bien"
+        },
+        {
+          "t": "Guardarla en objetos perdidos",
+          "r": "{m1} tarda tres días en saber que está ahí.",
+          "nota": "regular"
+        },
+        {
+          "t": "Preguntarle al niño de quién la ha robado",
+          "r": "Se le llenan los ojos de lágrimas. La próxima cartera que encuentre no la traerá.",
+          "nota": "mal",
+          "queja": true
+        }
+      ]
+    }
+  ]
+}

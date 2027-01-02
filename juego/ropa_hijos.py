@@ -252,7 +252,7 @@ class RopaHijos(Subsistema):
         p = self.p
         if not self.activa() or p.fam_es_adulto(h) or not p.fam_contigo(h):
             return []
-        if en_casa:
+        if en_casa and not p.sis.instituto.no_esta(h):
             return [Opcion(lambda: tr("Vestir a {n}: {lleva}").format(n=h.get("nombre") or tr("tu bebé"), lleva=self.lleva_txt(h)),
                            lambda: self._lista(h, refrescar, solo_suya=True),
                            ayuda=tr("Le pones lo que ya es suyo, sin pagar. La ropa nueva se compra en las tiendas de ropa, en Ropa para tus hijos."))]

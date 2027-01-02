@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Proponer un combate amistoso a {nombre}": "Пригласить на спарринг. {nombre}",
+    "Entrenar por turnos con todos los presentes": "Тренироваться по очереди со всеми, кто рядом",
+    "Solo participan adultos cercanos que acepten. Espacio o Intro para marcar un toque sin armas. Escape para terminar.": "Участвуют только те взрослые поблизости, которые дали согласие. Нажмите пробел или Enter, чтобы коснуться соперника без оружия и заработать очки. Для завершения нажмите Escape.",
+    "{nombre} prefiere no entrenar ahora.": "{nombre} предпочитает пока не тренироваться.",
+    "{nombre} acepta. Asalto {i} de {total}.": "{nombre} соглашается. Раунд {i} из {total}.",
+    "Marcar un toque": "Коснуться соперника",
+    "Siguiente rival": "Следующий соперник",
+    "Si acepta, puede acercarse a pie o teletransportarse. El combate empieza al reuniros.": "Если приглашение принято, участник может подойти пешком или телепортироваться. Спарринг начнётся при встрече.",
+    "{n} acepta y viene a pie para entrenar.": "{n} принимает приглашение и идёт к вам на спарринг.",
+    "{n} no puede llegar. Se cancela el entrenamiento.": "{n} не может до вас добраться. Спарринг отменён.",
+    "Ya hay un entrenamiento pendiente o en curso.": "Спарринг уже назначен или идёт."
+  }
+}

@@ -36,7 +36,7 @@ import os
 
 import numpy as np
 
-from . import cifrado, musica_personal as MP, registro, rutas, sintesis
+from . import cifrado, disparos_estereo, musica_personal as MP, registro, rutas, sintesis
 from .catalogo_sonidos import admite_estereo
 from .i18n import tr
 
@@ -321,12 +321,14 @@ def _cargar_estereo(mez, cfg, S, archivos_pack, de_serie):
     siguen en mono, que es lo que necesita el juego para ponerlos a la izquierda o a la derecha. Devuelve cuántos."""
     for k in [k for k in mez.sonidos if isinstance(k, str) and k.endswith(ESTEREO)]:
         mez.sonidos.pop(k, None)
-    if not cfg["sonido_interfaz_estereo"]:
+    con_avisos, con_disparos = cfg["sonido_interfaz_estereo"], disparos_estereo.puesto(cfg)      # tus disparos, si se ha pedido
+    mez.disparos_estereo = con_disparos
+    if not con_avisos and not con_disparos:
         return 0
     n = 0
     for nombre, mono in S.items():
         archivo = archivos_pack.get(nombre) or de_serie.get(nombre)
-        if not archivo or not admite_estereo(nombre):
+        if not archivo or not (con_avisos and admite_estereo(nombre) or con_disparos and disparos_estereo.es_disparo(nombre)):
             continue
         try:
             d = sintesis.leer_efecto(archivo, mono=False, maximo=sintesis.MAX_EFECTO)
@@ -484,11 +486,14 @@ def cargar(mez, cfg):
         opciones = [nombre]
         for toma, archivo in sorted(_archivos(directorio).items()):
             try:
-                d = sintesis.leer_efecto(archivo, mono=True, maximo=sintesis.MAX_EFECTO)
+                d = sintesis.leer_efecto(archivo, mono=not (mez.disparos_estereo and disparos_estereo.es_disparo(nombre)), maximo=sintesis.MAX_EFECTO)
             except Exception:
                 continue
             if len(d) > 8:
                 clave = (nombre, toma)
+                if d.ndim == 2:                              # un disparo en estéreo: la toma en mono, para los de los demás, y su copia
+                    mez.registrar(disparos_estereo.copia(clave), igualar(d, [nivel(S[nombre])]))
+                    d = sintesis.a_mono(d)
                 mez.registrar(clave, igualar(d, [nivel(S[nombre])]))
                 opciones.append(clave)
         if len(opciones) > 1:
@@ -510,7 +515,9 @@ def ajustar(mez, cfg, nombre, delta):
         if nombre + ESTEREO in mez.sonidos:                  # su copia en estéreo, igual (issue 207)
             mez.registrar(nombre + ESTEREO, mez.sonidos[nombre + ESTEREO] * (nuevo / viejo))
         for clave in mez.tomas.get(nombre, [])[1:]:
-            mez.registrar(clave, mez.datos_tomas[clave] * (nuevo / viejo))
+            for una in (clave, disparos_estereo.copia(clave)):
+                if una in mez.datos_tomas:
+                    mez.registrar(una, mez.datos_tomas[una] * (nuevo / viejo))
         if abs(nuevo - 1.0) < 0.01:
             cfg["vol_sonidos"].pop(nombre, None)
         else:

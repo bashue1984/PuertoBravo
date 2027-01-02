@@ -164,10 +164,10 @@ class Fiestas:
             if solo_aqui and f["mapa"] and f["mapa"] != self.mundo.id:
                 continue
             a, b = f["hora_desde"], f["hora_hasta"]
-            if b > a:
-                if self.fi_es_dia(f, self.dia) and a <= h < b:
+            if b > a:                                            # la hora, lo primero: esto se mira en cada fotograma, y el calendario cuesta más
+                if a <= h < b and self.fi_es_dia(f, self.dia):
                     out.append(f)
-            elif (self.fi_es_dia(f, self.dia) and h >= a) or (self.fi_es_dia(f, self.dia - 1) and h < b):
+            elif (h >= a and self.fi_es_dia(f, self.dia)) or (h < b and self.fi_es_dia(f, self.dia - 1)):
                 out.append(f)
         return out
 
