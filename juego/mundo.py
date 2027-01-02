@@ -11,7 +11,7 @@ import math
 import os
 import random
 
-from . import ambito, campos_mods, categorias_lugar, choques_mods, conexiones_localidades, ficha_mod, formato, policia_mapa, registro, reparto, rutas, salida_agua, tipos_lugar, venta_lugares, flota_local, catalogo_frente, comunidades_datos
+from . import ambito, campos_mods, categorias_lugar, choques_mods, conexiones_localidades, ficha_mod, formato, policia_mapa, registro, rutas, salida_agua, tipos_lugar, venta_lugares, flota_local, catalogo_frente, comunidades_datos
 
 B = 90.0          # separación entre vías
 CALZADA = 6.0     # media anchura de la calzada
