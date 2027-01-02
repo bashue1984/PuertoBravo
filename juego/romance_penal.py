@@ -2,7 +2,7 @@
 import math
 
 from . import ciclo_vida, equipo_especial, espiritu_estado, familia_cuidados, identidad_prision as IP
-from . import bodas_nucleo, higiene_citas, invitados_nucleo, noches, nucleo_estado
+from . import afinidad_nucleo as AN, bodas_nucleo, higiene_citas, invitados_nucleo, noches, nucleo_estado
 from . import entrenamiento_nucleo as EN
 from .aviso_encuentro import Aviso
 from .i18n import tr
@@ -43,7 +43,8 @@ def _acepta(p, q):
     perfil = dict(f, edad=int(ciclo_vida.edad(p, q.ciclo_vida)), genero=q.genero,
                   disponible=f.get("disponible", True), le_atraen=f.get("le_atraen", "hm"),
                   interes=f.get("interes", True))
-    return isinstance(perfil["le_atraen"], (str, list, tuple)) and bool(perfil["le_atraen"]) and p._interes_mutuo(perfil)
+    return (isinstance(perfil["le_atraen"], (str, list, tuple)) and bool(perfil["le_atraen"])
+            and AN.compatible(p, q) and p._interes_mutuo(perfil))
 
 
 def _descansa(p, q, ident=None):
@@ -173,7 +174,7 @@ def opciones(p, ident, vigente, *, solo_privado=False, cita_bano=None):
     r = p.j.relaciones.get(pid, {})
     afinidad = r.get("afinidad", 0)
     estado = r.get("vinculo_penal")
-    if estado == "despecho" or (solo_privado and not p.me_atrae(q.genero)):
+    if estado == "despecho" or (solo_privado and not p.me_atrae(q.genero)) or not AN.compatible(p, q):
         return []
     turno = ""
     if q.prision_guardia:
@@ -192,7 +193,7 @@ def opciones(p, ident, vigente, *, solo_privado=False, cita_bano=None):
         decir(texto)
 
     def invitar(accion):
-        if not actual() or not p.me_atrae(q.genero):
+        if not actual() or not p.me_atrae(q.genero) or not AN.compatible(p, q):
             return decir(tr("Esa persona no está disponible."))
         if q.prision_guardia and en_servicio(p, ident):
             return decir(tr("Ahora estoy de servicio.") + turno)

@@ -1,8 +1,9 @@
 """Una llamada puede reunir en la calle o en un edificio a dos personas del núcleo local."""
 import copy
+import math
 
-from . import ciclo_vida, contactos_vivos, embarque_pasaje, encuentros, equipo_especial, espiritu_estado, movilidad_personal
-from . import necesidades_npc as N, nucleo_espiritu as NS, nucleo_estado as NE
+from . import afinidad_nucleo, ciclo_vida, contactos_vivos, embarque_pasaje, encuentros, equipo_especial, espiritu_estado, movilidad_personal
+from . import charla, necesidades_npc as N, nucleo_agenda, nucleo_espiritu as NS, nucleo_estado as NE
 from . import posesion_estado, reloj_epocas, seleccion_robo
 from .entidades import Persona
 from .i18n import tr
@@ -54,10 +55,9 @@ def _coincide(m, datos):
             or pid and pid == m.get("social"))
 
 
-def _libre(p, m, q, sala=None):
+def _apto(p, m, q):
     vida = getattr(q, "ciclo_vida", None) or {}
     f = getattr(q, "ficha", None) or {}
-    en_cita = sala is not None and q in sala.visitantes and p.sis.interiores_fisicos.visitas.en_cita(sala, q)
     return (vida.get("id") == m["cuerpo"] and not vida.get("muerto") and not vida.get("desaparecido")
             and m.get("necesidades_id") in (None, getattr(q, "necesidades_id", None))
             and all(pid in (None, m.get("social")) for pid in (getattr(q, "_vida_social_id", None), f.get("contacto_id")))
@@ -65,8 +65,24 @@ def _libre(p, m, q, sala=None):
             and not q.hostil and q.estado not in ("ataca", "huye", "detenido")
             and not any(getattr(q, k, False) for k in ("veh", "prision_id", "ko", "reducido", "rehen", "inconsciente",
                                                       "dormido", "t_gas", "necesidades_lugar", "_interior_pos_original"))
-            and (N.disponible_para_servicio(p, q) or en_cita and N.humano(q) and N._libre(p, q))
-            and not equipo_especial.incapacitado(p, q))
+            and N.humano(q) and not equipo_especial.incapacitado(p, q))
+
+
+def _visita_libre(visitas, sala, q):
+    ruta = visitas.rutas.get(q)
+    return bool(sala and ruta and ruta.get("lugar") is sala.l and ruta.get("tiempo", 0) < 100
+                and not any(ruta.get(k) for k in ("regreso", "salir", "oficio", "persigue", "viaje", "interrumpida"))
+                and visitas._libre(q))
+
+
+def _libre(p, m, q, sala=None):
+    if not _apto(p, m, q):
+        return False
+    if sala is not None and q in sala.visitantes:
+        visitas = p.sis.interiores_fisicos.visitas
+        return (visitas.en_cita(sala, q) and N._libre(p, q)
+                or getattr(q, "_visita_local", None) == "dentro" and _visita_libre(visitas, sala, q))
+    return N.disponible_para_servicio(p, q)
 
 
 def _pasajero(p, m):
@@ -111,6 +127,67 @@ def _ocupado(p, pid):
             or p.acompanante and p.acompanante.get("pid") == pid or encuentros.quedada_en_curso(p, pid) is not None)
 
 
+def _camino(m):
+    return tr("{n} ya está de camino y sabe dónde estás.").format(n=m["nombre"])
+
+
+def aviso_social(p, m, sala=None):
+    """Un chófer, un paseo y una quedada tienen su propio viaje y su propia llegada."""
+    pid = m.get("social")
+    a, c = p.acompanante, getattr(p, "chofer", None) or {}
+    if pid and a and a.get("pid") == pid:
+        if sala is None and "x" in a and "y" in a and math.dist((a["x"], a["y"]), p.pos()) >= charla.AL_LADO_HABLAR:
+            return _camino(m)
+        return tr("Ya vais juntos. Seguid paseando.")
+    if pid and pid in (c.get("conocido"), c.get("pareja")):
+        if c.get("pareja") and not any(q.get("con") == pid and q.get("lugar") == c.get("lugar")
+                                       for q in encuentros.quedadas(p)):
+            return
+        v = c.get("veh")
+        if v is not None and (v not in p.vehiculos or v.muerto):
+            return
+        if c.get("estado") == "espera" and N._num(c.get("a_pie", c.get("t"))) > 0:
+            return _camino(m)
+        if v is not None and c.get("estado") == "viene" and p.t <= c.get("t_limite", p.t):
+            return _camino(m)
+        if v is not None and c.get("estado") == "aqui":
+            return m["nombre"] + " " + tr("te espera con el vehículo") + "."
+        return
+    plan = encuentros.quedada_en_curso(p, pid) if pid else None
+    if not plan:
+        # Para los conocidos de la calle nunca basta con que coincida el nombre.
+        plan = next((q for q in encuentros.quedadas(p) if q.get("vida_id") == m["cuerpo"]
+                     and q["con"].startswith("c:") and encuentros.quedada_en_curso(p, q["con"]) is q
+                     and contactos_vivos.del_nucleo(p, encuentros._contacto_quedada(p, q)) is m), None)
+    if (plan and plan.get("estado") == "pendiente" and not plan.get("nucleo_pendiente")
+            and not encuentros._baja_quedada(p, plan) and nucleo_agenda.disponible(p, plan["con"], plan)):
+        aqui = sala.l if sala else p.lugar_cercano(16)
+        if aqui is not None and aqui.id == plan["lugar"]:
+            return _camino(m)
+
+
+def _acercandose(p, m, sala):
+    """No interrumpir al acompañante que sigue al jugador ni al visitante que ya va a esa puerta."""
+    actores = [q for q in p.personas if _coincide(m, vars(q))]
+    if len(actores) != 1:
+        return None, None
+    q = actores[0]
+    visitas = p.sis.interiores_fisicos.visitas
+    if (not _apto(p, m, q) or not visitas._autonomo(q) or getattr(q, "mapa", None) not in (None, p.mundo.id)
+            or NE.ficha(p, q) is not m):
+        return None, None
+    if (sala is None and q.estado == "sigue" and not getattr(q, "_visita_local", None)
+            and N._num(getattr(q, "sigue_hasta", None)) > p.t and q.dist(*p.pos()) <= 45):
+        if q.dist(*p.pos()) < charla.AL_LADO_HABLAR:
+            seleccion_robo.anotar(p, q, "tab")
+            return q, None
+        return None, _camino(m)
+    if (getattr(q, "_visita_local", None) == "camino" and _visita_libre(visitas, sala, q)
+            and visitas._abierto(sala.l)):
+        return None, _camino(m)
+    return None, None
+
+
 def _reunir(p, m, sala=None, *, seleccionar=True):
     if m.get("social") and _ocupado(p, m["social"]):
         return None
@@ -144,13 +221,17 @@ def _reunir(p, m, sala=None, *, seleccionar=True):
         q = _social(p, m)
     else:
         q = _pasajero(p, m)
-    if q is None or not _libre(p, m, q, sala):
+    if q is None:
+        return None
+    NE.calmar(p, q)
+    if not _libre(p, m, q, sala):
         return None
     if not actores and filas:
         grupo.remove(fila)
     q.x, q.y = p.pos()
     q.mapa = p.mundo.id
     q.bloque, q.estado, q.ciclo_vida = None, "quieto", m["vida"]
+    afinidad_nucleo.recuperar(p, q)
     N._preparar(p, q)
     if not m.get("necesidades_id"):
         m["necesidades_id"] = q.necesidades_id
@@ -191,7 +272,13 @@ def solicitar(p, m, padre):
     if not menus or any(not isinstance(t, Menu) for t in menus):
         return app.decir(tr("Esta persona no puede reunirse contigo ahora."), True)
     valido = _valido(p, m)
+    if valido and (aviso := aviso_social(p, m, sala)):
+        return app.decir(aviso, True)
     q = _reunir(p, m, sala) if valido else None
+    if valido and q is None:
+        q, aviso = _acercandose(p, m, sala)
+        if aviso:
+            return app.decir(aviso, True)
     if q is None:
         mensaje = tr("Esta persona no puede reunirse contigo ahora.")
         if valido and m.get("social"):

@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "En la calle, los extremistas pueden atacar incluso por guardar silencio. Los moderados defienden a sus compañeros caídos. Los más pacíficos solo se defienden, y los pacifistas nunca atacan. Una asamblea en paz suspende estos enfrentamientos.": "Auf der Straße können Extremisten schon dann angreifen, wenn jemand schweigt. Gemäßigte verteidigen ihre gefallenen Gefährten. Friedlichere Mitglieder wehren sich nur, und Pazifisten greifen nie an. Während einer friedlichen Versammlung ruhen diese Auseinandersetzungen.",
+    "{nombre} interpreta tu silencio como herejía. Pulsa J para responder o aléjate.": "{nombre} deutet dein Schweigen als Ketzerei. Drücke J, um zu antworten, oder geh weg.",
+    "{nombre} te ataca por no responder.": "{nombre} greift dich an, weil du nicht antwortest.",
+    "{nombre} acusa a {persona} de herejía por guardar silencio.": "{nombre} wirft {persona} wegen des Schweigens Ketzerei vor.",
+    "{nombre} ha visto caer a un compañero y acude en su defensa.": "{nombre} hat gesehen, wie jemand aus der eigenen Gruppe zu Boden ging, und eilt zu Hilfe.",
+    "Extremista": "Extremistisch",
+    "De postura moderada": "Gemäßigt",
+    "Solo se defiende": "Nur zur Selbstverteidigung",
+    "Pacifista": "Pazifistisch"
+  }
+}

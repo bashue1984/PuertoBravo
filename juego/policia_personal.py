@@ -1,17 +1,71 @@
 """Dotaciones pacíficas locales. Cada agente recuerda su propio encuentro."""
 from . import defensa_propia, justicia_npc, nucleo_estado as NE, ventanillas
-from . import expulsion_vehiculos as EV
+from . import expulsion_vehiculos as EV, cupo_vecinos, entidades, gente
 from .i18n import tr
 
 ESPERA = 20.
 DISTANCIA = 5.
 
 
+def _plazas(p):
+    """Reservas de coches aún sin desplegar. Si desaparecen no gastan identidades."""
+    en_camino = sum(getattr(v, "_reserva_pacifica", 0) for v in p.vehiculos
+                    if v.ia == "policia" and v.ocupado and not v.desplegado and not v.muerto)
+    return max(0, cupo_vecinos.disponibles(p, "agentes") - en_camino)
+
+
 def marcar(p, q):
-    """Solo se asigna al crear el agente o la dotación, nunca cada fotograma."""
-    if (defensa_propia.local(p) and (getattr(q, "tipo", None) == "policia"
-                                    or getattr(q, "ia", None) == "policia")):
-        q.policia_pacifico = True
+    """Una patrulla reserva plazas. Solo las personas ocupan el cupo de la partida."""
+    if not defensa_propia.local(p):
+        return
+    if getattr(q, "tipo", None) == "policia":
+        if (cupo_vecinos.inscrito(p, q, "agentes") or _plazas(p)) and cupo_vecinos.registrar(p, q, "agentes"):
+            q.policia_pacifico = True
+    elif getattr(q, "ia", None) == "policia" and not pacifico(p, q):
+        libres = _plazas(p)
+        if libres:
+            e = getattr(q, "agentes", None) or gente.agentes_nivel(p.j.estrellas)
+            q._reserva_pacifica = min(e["ocupantes"], libres)
+            q.agentes = dict(e, ocupantes=q._reserva_pacifica)
+            q.policia_pacifico = True
+
+
+def dotacion(p, v, e):
+    """Al volver a bajar conserva a los mismos agentes, incluso tras reducir el cupo."""
+    if not pacifico(p, v):
+        return e, ()
+    v.__dict__.pop("_reserva_pacifica", None)
+    anteriores = v.__dict__.pop("_agentes_pacificos", ())
+    vuelven = [q for q in anteriores if not q.muerto and not leal(p, q) and q not in p.personas]
+    n = len(vuelven) if anteriores else min(e["ocupantes"], _plazas(p))
+    if n:
+        v.agentes = e = dict(e, ocupantes=n)
+    else:
+        v.policia_pacifico = False
+    return e, vuelven
+
+
+def agente(e, vuelven, k, x, y):
+    if vuelven:
+        q = vuelven[k]
+        q.x, q.y = x, y
+        return q
+    f = gente.enemigo({"clase": e["clase"]}) if k and e["clase"] else e
+    return gente.vestir(entidades.Persona("policia", x, y, f["nombre"]), f)
+
+
+def reembarcar(p, v, grupo):
+    if not pacifico(p, v):
+        return
+    vivos = [q for q in grupo if not q.muerto and pacifico(p, q) and not leal(p, q)]
+    if not vivos:
+        v.policia_pacifico = False
+        return
+    for q in vivos:
+        olvidar(p, q)
+        q.coche = None
+    v._agentes_pacificos = vivos
+    v.agentes = dict(v.agentes, ocupantes=len(vivos))
 
 
 def pacifico(p, q):

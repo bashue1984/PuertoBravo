@@ -6,6 +6,8 @@ Las escenas con tiempo son ceremonias (menus_iglesia.Ceremonia): pasan solas, mo
 algunos momentos se elige con un menú pequeño cuya última opción es no hacer nada, como Escape. Intro adelanta, N repite,
 Tabulador dice el momento y F1 las teclas. El contenido sale de museos.py y de los datos (museos.json).
 """
+import pygame
+
 from . import pacifismo
 from .i18n import tr
 import random
@@ -13,7 +15,7 @@ import random
 from . import museos as MU
 from .museos import AJ, CEM, hueco
 from .menus import Dialogo, Menu, Opcion
-from .menus_iglesia import Ceremonia
+from .menus_iglesia import Ceremonia, INTRO
 
 
 def _seg(k):
@@ -44,6 +46,83 @@ def _hora(m):
 
 
 # ====================================================================== la visita con la audioguía
+def _instrucciones():
+    return tr("Intro o Av Pág para escuchar la pieza. La audioguía espera a que pulses Intro para marcarla como leída.")
+
+
+class _Piezas(Menu):
+    """Av Pág solo abre piezas. Nunca cambia de sala ni termina la visita."""
+    def __init__(self, app, titulo, opciones, **kw):
+        self.piezas = opciones[:-1]
+        super().__init__(app, titulo, opciones, **kw)
+
+    def tecla(self, ev):
+        if (ev.key == pygame.K_PAGEDOWN and not getattr(ev, "mod", 0) & (pygame.KMOD_SHIFT | pygame.KMOD_CTRL | pygame.KMOD_ALT)
+                and self.opciones and self.opciones[self.i] in self.piezas):
+            self.opciones[self.i].accion()
+            return
+        super().tecla(ev)
+
+
+class _Visita(Ceremonia):
+    """La duración de la voz y de la grabación no decide cuándo se ha leído una pieza."""
+    pieza = None
+    avisada = False
+
+    def menu_piezas(self, app, titulo, opciones, **kw):
+        aviso = None
+        if len(opciones) > 1 and not self.avisada:
+            aviso = _instrucciones()
+            self.avisada = True
+        return _Piezas(app, titulo, opciones, intro=aviso, **kw)
+
+    def explicar(self, x, al_leer):
+        self.pieza = (x, al_leer)
+        self.esperando = True
+        self._repetir()
+
+    def _repetir(self):
+        x, _ = self.pieza
+        self.son("audioguia", vol=0.6)
+        if x["sonido"]:
+            self.son(x["sonido"], vol=0.7)
+        self.decir(x["nombre"] + ". " + x["texto"], True)
+
+    def tecla(self, ev):
+        if self.acabado or not self.pieza:
+            return super().tecla(ev)
+        k = ev.key
+        if k in INTRO:
+            if getattr(ev, "repeat", False):
+                return
+            x, al_leer = self.pieza
+            self.pieza = None
+            self.esperando = False
+            self.app.son("menu_ok")
+            pista = self.p.mus_oir(x)
+            al_leer()
+            if pista:
+                self._lectura = 0.
+                self.decir(pista, True)
+                self.t = max(self._lectura, self.pasos[0][0] if self.pasos else 1.5)
+            else:
+                self._siguiente()
+        elif k == pygame.K_F1:
+            self.app.decir(tr("Av Pág o N para repetir la explicación completa. Intro marca la pieza como leída. Escape sale sin marcarla."), True)
+        elif k in (pygame.K_PAGEUP, pygame.K_PAGEDOWN) and getattr(ev, "mod", 0) & pygame.KMOD_CTRL:
+            self.app.voz.repasar_extremo(k == pygame.K_PAGEDOWN)
+        elif k in (pygame.K_PAGEUP, pygame.K_PAGEDOWN) and getattr(ev, "mod", 0) & pygame.KMOD_SHIFT:
+            self.app.voz.repasar_mensajes(-1 if k == pygame.K_PAGEUP else 1)
+        elif k in (pygame.K_PAGEDOWN, pygame.K_n):
+            self._repetir()
+        elif k == pygame.K_PAGEUP:
+            self.app.voz.repasar(-1)
+        else:
+            if k == pygame.K_ESCAPE:
+                self.pieza = None
+            super().tecla(ev)
+
+
 def visita(p, m, l, pareja=None, act=None, al_confirmar=None):
     """La visita por salas con la audioguía. Con `pareja` (una persona de tu vida social), es una cita: comentáis las
     piezas, hay un momento para los dos y al acabar cuenta como una cita de verdad (encuentros.vivir_cita)."""
@@ -68,7 +147,7 @@ def visita(p, m, l, pareja=None, act=None, al_confirmar=None):
             encuentros.vivir_cita(p, pareja, accion, l, cobrar=False, solo_despedida=True)
 
     titulo = tr("Visita a {museo} con {nombre}").format(museo=m["nombre"], nombre=nombre) if pareja else tr("Visita a {museo}").format(museo=m["nombre"])
-    c = Ceremonia(p, _may(titulo), al_acabar=fin, final=None if pareja else lambda: AJ.frase("frases_fin_visita"))
+    c = _Visita(p, _may(titulo), al_acabar=fin, final=None if pareja else lambda: AJ.frase("frases_fin_visita"))
     c.al_salir = lambda: setattr(c, "final", tr("Sales del museo antes de acabar la visita."))
     c.bucle("museo_sala", 0.25)
     _dice(c, 0.5, tr("la entrada"), " ".join(x for x in (AJ.frase("frases_audioguia", museo=m["nombre"]), m["bienvenida"]) if x), son="audioguia")
@@ -92,22 +171,17 @@ def _sala(p, c, s, estado, ultima, pareja=None):
     c.paso(_seg("corto"), s["nombre"], entrar)
 
     def escuchar(x):
-        def f():
+        def leida():
             vistas.append(x["id"])
             estado["oidas"] += 1
-            c.son("audioguia", vol=0.6)
-            if x["sonido"]:
-                c.son(x["sonido"], vol=0.7)
-            c.decir(x["nombre"] + ". " + x["texto"] + (" " + p.mus_oir(x) if not pareja else ""))
             if pareja:
-                p.mus_oir(x)
                 c.pasos.insert(0, [_seg("medio"), s["nombre"], lambda: c.decir(AJ.frase("frases_cita", n=pareja["nombre"], pieza=x["nombre"].lower()))])
                 c.pasos.insert(1, [_seg("corto"), s["nombre"], momento])
                 c.total += 2
-            elif [y for y in p.mus_piezas(s["id"]) if y["id"] not in vistas]:
+            elif any(y["id"] not in vistas for y in p.mus_piezas(s["id"])):
                 c.pasos.insert(0, [_seg("medio"), s["nombre"], elegir])
                 c.total += 1
-        return f
+        return lambda: c.explicar(x, leida)
 
     def momento():
         n = pareja["nombre"]
@@ -128,9 +202,10 @@ def _sala(p, c, s, estado, ultima, pareja=None):
             if quedan:
                 escuchar(quedan[0])()
             return
-        ops = [(x["nombre"], tr("Su explicación en la audioguía.") + (tr(" Ya la has oído en otra visita.") if x["id"] in p.mus()["oidas"] else ""), escuchar(x)) for x in quedan]
+        ops = [(x["nombre"], _instrucciones() + (tr(" Ya la has oído en otra visita.") if x["id"] in p.mus()["oidas"] else ""), escuchar(x)) for x in quedan]
         ops.append((tr("Terminar la visita") if ultima else tr("Pasar a la sala siguiente"), "", lambda: None))
-        c.elegir(tr("{sala}: ¿qué escuchas?").format(sala=_may(s["nombre"])), ops)
+        titulo = tr("{sala}: ¿qué escuchas?").format(sala=_may(s["nombre"]))
+        c.elegir(titulo, ops, tipo_menu=c.menu_piezas)
     c.paso(_seg("corto"), s["nombre"], elegir)
 
 

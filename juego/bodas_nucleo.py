@@ -2,7 +2,7 @@
 import math
 import random
 
-from . import amistades, ciclo_vida as C, espiritu_estado, familia_cuidados, identidad_prision as IP
+from . import afinidad_nucleo as AN, amistades, ciclo_vida as C, espiritu_estado, familia_cuidados, identidad_prision as IP
 from . import cita_nucleo, contactos_vivos, embarque_pasaje, invitados_nucleo, nucleo_espiritu, vinculos_encuentros
 from . import necesidades_npc, noches, nucleo_estado as NE, posesion_estado
 from .i18n import tr
@@ -37,7 +37,7 @@ def _acuerdo(p, pid):
 
 def admite_pareja(p, pid, otras):
     miembro = amistades.miembro_nucleo(p, pid)
-    if not miembro or not _activo(p) or miembro.get("social") != pid:
+    if not miembro or not _activo(p) or miembro.get("social") != pid or not AN.compatible(p, pid=pid, m=miembro):
         return False
     perfil = _perfil(p, miembro, boda=False)
     r = p.j.relaciones.get(pid) or {}
@@ -49,6 +49,8 @@ def admite_pareja(p, pid, otras):
 
 def permite(p, pid, q=None, *, anfitrion=None):
     """La primera boda normal no pide entrar. Cada nuevo cónyuge sí debe haberse unido."""
+    if not AN.compatible(p, q, pid=pid, m=NE.ficha(p, anfitrion) if anfitrion else None, boda=True):
+        return False
     relacion = p.j.relaciones.get(pid) or {}
     fuentes = (relacion, relacion.get("contacto") or {}, getattr(q, "ficha", None) or {})
     if any(not f.get("quiere_casarse", True) or not f.get("interes", True) for f in fuentes):
@@ -151,7 +153,7 @@ def tras_coqueteo(p, q, obtener_origen, vigente):
 
     if not disponible():
         return []
-    return [Opcion(tr("Proponer matrimonio a {nombre}").format(nombre=f["nombre"]), proponer,
+    return [Opcion(AN.propuesta(p, pid, f["nombre"]), proponer,
                    ayuda=tr("Si ambos queréis, podéis casaros aquí mismo. Otra boda requiere el acuerdo de todos y que la nueva pareja pertenezca al núcleo."))]
 
 
@@ -291,7 +293,7 @@ def _pretendiente(p, miembro):
             or not contactos_vivos.disponible_nucleo(p, miembro)):
         return False
     perfil = _perfil(p, miembro)
-    if not perfil or not p.me_atrae(perfil["genero"]):
+    if not perfil or not p.me_atrae(perfil["genero"]) or not AN.compatible(p, m=miembro, perfil=perfil, boda=True):
         return False
     pid = miembro.get("social")
     if not pid:
@@ -332,7 +334,8 @@ def _registrar(p, a, b):
     boda = {"a": a["id"], "b": b["id"], "dia": p.dia}
     p.sis.nucleo.estado().setdefault("matrimonios", []).append(boda)
     invitados = invitados_nucleo.celebrar(p, None, boda, pareja=(a["cuerpo"], b["cuerpo"]))
-    return tr("{a} y {b} se eligen mutuamente y celebran su boda.").format(a=a["nombre"], b=b["nombre"]) + invitados
+    aviso = invitados_nucleo.convocar(p, boda, a["nombre"], b["nombre"])
+    return tr("{a} y {b} se eligen mutuamente y celebran su boda.").format(a=a["nombre"], b=b["nombre"]) + invitados + aviso
 
 
 def trato_guardias(p, a, b):
@@ -421,6 +424,61 @@ def _filas_noviazgos(p, ayuda):
             yield Opcion(tr("{a} y {b} están saliendo.").format(a=a["nombre"], b=b["nombre"]), ayuda=ayuda)
 
 
+def _novios(p, a, b):
+    p.sis.nucleo.estado().setdefault("parejas", []).append({"a": a["id"], "b": b["id"], "dia": p.dia})
+    return tr("{a} y {b} deciden empezar a salir.").format(a=a["nombre"], b=b["nombre"])
+
+
+def iniciativas(p, minutos):
+    """Una decisión por jornada vivida. El reloj sigue avanzando aunque se repita la fecha."""
+    miembros = NE.miembros(p)
+    if minutos <= 0 or len(miembros) < 2 or not NE.local(p) or not p.vida_sentimental():
+        return ""
+    estado = p.sis.nucleo.estado()
+    tiempo = estado.get("minutos_parejas", 0) + minutos
+    estado["minutos_parejas"] = tiempo % 1440
+    if tiempo < 1440 or not _activo(p):
+        return ""
+    # No se empareja a partir de un nombre ni se usa la orientación del protagonista.
+    # Para plantillas grandes se alternan los participantes en cada ronda.
+    ronda = estado.get("ronda_parejas", 0)
+    estado["ronda_parejas"] = ronda + 1
+    azar = random.Random(f"parejas:{p.j.semilla}:{ronda}")
+    vistos = {frozenset((v["a"], v["b"])) for v in _uniones(p)}
+    citas = [v for v in estado.get("parejas", ()) if frozenset((v["a"], v["b"])) not in vistos]
+    perfiles = {}
+
+    def perfil(m, boda):
+        if not m or not contactos_vivos.disponible_nucleo(p, m):
+            return None
+        k = (m["id"], boda)
+        if k not in perfiles:
+            # No presumir preferencias para quien no tiene ficha de trato.
+            if not (m.get("social") or m.get("perfil_boda") or m.get("prision_id")):
+                perfiles[k] = None
+                return None
+            perfiles[k] = _perfil_miembro(p, m, boda)
+        return perfiles[k]
+
+    def mutuo(a, b, boda):
+        return (a and b and a["cuerpo"] != b["cuerpo"]
+                and not (_guardia(p, a) and _guardia(p, b))
+                and _compatibles(perfil(a, boda), perfil(b, boda)))
+
+    # Los relevos de guardias tienen su propio ritmo. Solo deciden los dos interesados.
+    for v in azar.sample(citas, min(12, len(citas))):
+        a, b = miembros.get(v["a"]), miembros.get(v["b"])
+        if mutuo(a, b, False) and mutuo(a, b, True):
+            return _registrar(p, a, b)
+    vistos.update(frozenset((v["a"], v["b"])) for v in _noviazgos(p))
+    grupo = azar.sample(list(miembros.values()), min(24, len(miembros)))
+    for i, a in enumerate(grupo):
+        for b in grupo[i + 1:]:
+            if frozenset((a["id"], b["id"])) not in vistos and mutuo(a, b, False):
+                return _novios(p, a, b)
+    return ""
+
+
 def _menu_parejas(p, registro, ayuda):
     j = p.j
 
@@ -430,9 +488,9 @@ def _menu_parejas(p, registro, ayuda):
         otro = _pareja(p, m, boda=False)
         if not otro:
             return p.decir(tr("Por ahora no hay dos personas que quieran empezar a salir."), True)
-        p.sis.nucleo.estado().setdefault("parejas", []).append({"a": m["id"], "b": otro["id"], "dia": p.dia})
+        mensaje = _novios(p, m, otro)
         citas.refrescar(False)
-        p.decir(tr("{a} y {b} deciden empezar a salir.").format(a=m["nombre"], b=otro["nombre"]), True)
+        p.decir(mensaje, True)
 
     def filas():
         yield from _filas_noviazgos(p, ayuda)
@@ -510,8 +568,11 @@ def menu(p, *, propuesta=None, desde=None, llamada=None):
                 yield Opcion(tr("Casados con {nombre} desde el día {dia}.").format(
                     nombre=p.nombre_social(pid), dia=r.get("boda_dia", p.dia)), ayuda=ayuda)
         for m in miembros.values():
+            pid = m.get("social")
+            if pid and (j.relaciones.get(pid) or {}).get("compromiso") == "prometidos":
+                yield Opcion(tr("Compromiso con {nombre}.").format(nombre=m["nombre"]), ayuda=ayuda)
             if _pretendiente(p, m):
-                yield Opcion(tr("Proponer matrimonio a {nombre}").format(nombre=m["nombre"]), lambda x=m: proponer(x),
+                yield Opcion(AN.propuesta(p, pid, m["nombre"]), lambda x=m: proponer(x),
                              ayuda=tr("Ambos debéis aceptar. Hace falta una relación con al menos 85 de afinidad."))
         yield Opcion(tr("Matrimonios entre miembros del núcleo"), ayuda=ayuda)
         citas = tr("Cada persona elige con quién salir. Si ambas aceptan, conservan sus otras parejas y matrimonios.")

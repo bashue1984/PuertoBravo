@@ -1,0 +1,22 @@
+{
+  "textos": {
+    "Invocar y armonizar espíritus": "Przywoływanie duchów i przywracanie im harmonii",
+    "Establecer un vínculo con {n}": "Nawiąż więź z duchem {n}",
+    "Puedes rezar antes de dejar entrar al espíritu. Si rechaza las oraciones, el Poder Soberano Oscuro se hará cargo de él.": "Możesz się pomodlić, zanim wpuścisz ducha. Jeśli odrzuci modlitwy, przejmie go Mroczna Najwyższa Moc.",
+    "Armonizar a {n} con las oraciones de la Estrella": "Przywróć harmonię duchowi {n} za pomocą modlitw Gwiazdy",
+    "Dejar que {n} entre en el mundo mortal": "Wpuść ducha {n} do świata śmiertelników",
+    "{n} es hostil y puede atacarte. Puedes volver a este menú para cortar el vínculo.": "Duch {n} jest wrogo nastawiony i może cię zaatakować. Możesz wrócić do tego menu, by zerwać więź.",
+    "Dejar que {n} posea a {persona}": "Pozwól, by duch {n} zawładnął ciałem osoby o imieniu {persona}",
+    "Devolver a {n} y cortar el vínculo": "Odeślij ducha {n} i zerwij więź",
+    "{n} acepta las oraciones de la Estrella y entra en el Cielo.": "Duch {n} przyjmuje modlitwy Gwiazdy i wstępuje do Nieba.",
+    "{n} rechaza las oraciones. El Poder Soberano Oscuro se hace cargo del espíritu. Cesan sus ataques y mejora tu karma.": "Duch {n} odrzuca modlitwy. Mroczna Najwyższa Moc przejmuje ducha. Ataki ustają, a twoja karma się poprawia.",
+    "Se ha cortado el vínculo con {n}.": "Więź z duchem {n} została zerwana.",
+    "{n} se acerca. Todavía puedes rezar antes de que entre.": "Duch {n} się zbliża. Zanim wejdzie, wciąż możesz się pomodlić.",
+    "{n} ha entrado en el mundo mortal.": "Duch {n} wkroczył do świata śmiertelników.",
+    "{n} ha tomado el control de {persona}.": "Duch {n} przejął kontrolę nad osobą o imieniu {persona}.",
+    "Este vínculo ya no está disponible.": "Ta więź nie jest już dostępna.",
+    "No quedan espíritus disponibles para invocar.": "Nie ma już duchów, które można przywołać.",
+    "{n} ya está en el mundo mortal.": "Duch {n} jest już w świecie śmiertelników.",
+    "Invocar espíritus": "Przywołaj duchy"
+  }
+}

@@ -1,6 +1,7 @@
 """Menús del juego: principal, pausa, opciones, móvil, lugares, tiendas, casino y guardado."""
 from .i18n import tr
 from . import ANIO, AUTOR, CAFE, FALLOS, MASTODON, VERSION, WEB, salidas
+from . import menus_armonia
 from . import ciclo_vida, ediciones_frente, grimorio_marli, magia, maquinas_limpieza, materiales_inventario, menus_equipo_fs, pacifismo, pirotecnia
 import json
 import math
@@ -19,7 +20,7 @@ from . import enlace_personaje, menus_infancia, combate_sin_armas, menus_pertene
 from .config import OPCIONES
 from .combate import ayuda_arma, ficha_corta, municion_txt
 from .menus import Dialogo, Menu, Opcion, _llana
-from . import menus_clasificaciones, venta_lugares
+from . import epocas, menus_clasificaciones, venta_lugares
 
 # Lo que vive en otros módulos (issue 102, 1.8.5): se importa aquí para que todo se siga llamando como antes.
 from .menus_partidas import NUMERADAS, RANURAS, NOMBRE_RANURA, ANTERIORES, _archivo, _archivos_validos, leer_ranura, estado_ranura, ranura_libre, VACIA, DANADA, BUENA, _apartar_anterior, id_partida, escribir_ranura, por_ranura, _libre_o_nuestra, ranura_para, guardar_por_si_acaso, texto_ranura, mas_reciente, cargar, autoguardar, guardado_rapido, menu_guardar, menu_cargar, CONSERVA, partida_mas  # noqa: E402,F401
@@ -249,13 +250,6 @@ def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True, *, solo
         app.teclas.clear()
         return True
 
-    def nombre_localidad(m):
-        """El nombre de otra localidad; si es de otra época que la tuya, con su época, para no confundir los mundos."""
-        epoca = getattr(m, "epoca", None)
-        if epoca == getattr(p.mundo, "epoca", None):
-            return m.nombre
-        return tr("{nombre}, en {epoca}").format(nombre=m.nombre, epoca=(str(epoca) if epoca else tr("el presente")))
-
     def otras_localidades():
         ops = [Opcion(f"{nombre_localidad(m)}. {p.desc_localidad(m)}", (lambda m=m: lista_lugares(p, al_elegir, None, m, False)),
                       ayuda=tr("Abre la lista de lugares de esa localidad. Al elegir uno, el GPS te lleva primero hasta la carretera, la estación o el embarcadero que va allí."))
@@ -278,18 +272,20 @@ def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True, *, solo
 
     class OpcionLugar(Opcion):
         """Solo se calculan las indicaciones y el horario de la fila que se lee."""
-        def __init__(self, l, ir):
+        def __init__(self, l, ir, localidad=""):
             self.lugar = l
+            self.localidad = localidad
             super().__init__(self.situar, ir)
 
         def situar(self):
             l = self.lugar
+            prefijo = f"{self.localidad}. " if self.localidad else ""
             if l.mapa != mundo.id:
-                return p.nombre_lugar(l)
+                return prefijo + l.nombre if prefijo else p.nombre_lugar(l)
             texto = p.situar(l.x, l.y, l.nombre) if aqui and p.mundo is mundo else l.nombre
             if venta_lugares.controlado(p, l):
                 texto += tr(", lo controlas, sin ser tuyo")
-            return texto if l.id in p.j.visitados else texto + tr(", sin visitar")
+            return prefijo + texto + ("" if l.id in p.j.visitados else tr(", sin visitar"))
 
         @property
         def ayuda(self):
@@ -352,14 +348,34 @@ def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True, *, solo
     por_grupo = categorias_lugar.agrupar(p, mundo.lugares.values(), cats)
     informatica_comunidad.agrupar(p, mundo, cats, por_grupo)
 
+    def por_localidades(cat):
+        return cat["id"] == "bajos_fondos" and mapa is None and al_elegir is None
+
+    def otros_bajos_fondos():
+        # Cada localidad puede definir u ocultar su propio grupo. Las bases las resuelve sedes.directorio.
+        for m in p.mapas.values():
+            if m is actual or m.tipo == "recinto" or epocas.epoca_mapa(p, m) != epocas.actual(p):
+                continue
+            categorias = categorias_lugar.para(p.datos, m)
+            grupo = next((c for c in categorias if c["id"] == "bajos_fondos"), None)
+            if grupo:
+                for l in categorias_lugar.lugares(p, grupo, m.lugares.values(), categorias):
+                    if l.tipo not in ("base_rival", "sede_banda") and not epocas.motivo_destino(p, l):
+                        yield l
+
     def lugares_grupo(cat):
         sitios = por_grupo.get(cat["id"], ())
         if solo_bases:
             return p.sis.sedes.directorio()
+        if por_localidades(cat):
+            sitios = [*sitios, *otros_bajos_fondos()]
         if (al_elegir is None and cat["id"] == "bajos_fondos" and "base_rival" in categorias_lugar.tipos(cat)
                 and p.sis.sedes.activo()):
             bases = p.sis.sedes.directorio(mapa)
-            return [l for l in sitios if l.tipo not in ("base_rival", "sede_banda") and l not in bases] + bases
+            # Un negocio también puede ser sede, y dos bandas de ciudades distintas compartir identificador.
+            por_puerta = {(l.mapa, l.id): l for l in sitios if l.tipo not in ("base_rival", "sede_banda")}
+            por_puerta.update(((l.mapa, l.id), l) for l in bases)
+            return list(por_puerta.values())
         return sitios
 
     def abrir_grupo(nombre, cat):
@@ -367,8 +383,10 @@ def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True, *, solo
             return
 
         sitios = lugares_grupo(cat)
+        agrupado = por_localidades(cat)
         locales = [l for l in sitios if l.mapa == mundo.id]
-        lejanos = sorted((l for l in sitios if l.mapa != mundo.id), key=lambda l: p.nombre_lugar(l).casefold())
+        lejanos = sorted((l for l in sitios if l.mapa != mundo.id),
+                         key=lambda l: (p.mapas[l.mapa].nombre.casefold(), l.mapa, l.nombre.casefold()))
 
         def existe(l):
             if p.mundo is not actual or p.mapas.get(mundo.id) is not mundo:
@@ -379,6 +397,8 @@ def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True, *, solo
                 if l.mapa != actual.id:
                     return True
             m = p.mapas.get(l.mapa)
+            if agrupado and m is not actual and (epocas.epoca_mapa(p, m) != epocas.actual(p) or epocas.motivo_destino(p, l)):
+                return False
             return m is not None and m.lugares.get(l.id) is l
 
         def ops():
@@ -396,7 +416,7 @@ def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True, *, solo
                         p.sis.sedes.marcar_base(l)
                     else:
                         p.gps_a_lugar(l, elegido=True)
-                lista.append(OpcionLugar(l, ir))
+                lista.append(OpcionLugar(l, ir, nombre_localidad(p.mapas[l.mapa]) if agrupado else ""))
             return lista or [Opcion(tr("No hay ningún lugar en esta lista"), ayuda=tr("En este grupo no hay nada ahora mismo. Prueba con otro grupo o con Todos los lugares."))]
         mg = MenuLugares(app, nombre, ops, intro=orden_txt() + tr(". Pulsa una letra para saltar, Intro para elegir, F1 para la descripción y Tabulador para cambiar el orden"))
         app.abrir(mg)
@@ -495,6 +515,7 @@ def menu_armas(p, al_elegir=None):
                 filas.append(Opcion(lambda ident=ident, t=texto: t + (tr(", fallo deliberado") if fallo == ident else ""),
                                     lambda ident=ident, grado=magia.dominio(p, ident): preparar(ident, grado),
                                     ajuste=ajuste, ayuda=magia.ayuda(a, p) + " " + magia.controles()))
+            filas.extend(menus_armonia.hechizo(p, lambda: mismo_grimorio() and app.pila[-2:] == [m, sub]))
             filas.extend(grimorio_marli.opcion(p))
             if not filas:
                 filas.append(Opcion(tr("En este momento no tienes hechizos disponibles."), ayuda=magia.controles()))

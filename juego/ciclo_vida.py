@@ -16,7 +16,7 @@ from . import pacifismo
 from .i18n import tr
 from .menus import Menu, Opcion, ampliar_menu
 from .estado_infancia import en_curso as _infancia_activa
-from . import infancia_salud, discapacidad, ultratumba
+from . import infancia_salud, discapacidad, ultratumba, discernimiento
 from .entidades import Objeto
 from . import necesidades_npc as N
 from . import sucesion_laboral
@@ -342,8 +342,15 @@ def dia(p):
     if calendario_activo(p):
         e["tiempo_edad"] += dias * velocidad(p)
     e["tiempo_salud"] += dias
+    turnos = set()
     for q, c, r in list(_registros(p)):
+        if c is not e["jugador"] and discernimiento.seguir(p, c, dias):
+            turnos.add(c["id"])
         _edad_dia(p, c, dias, jugador=c is e["jugador"])
+    for c in (p.j.comunidad.nucleo or {}).get("vidas_ronda", {}).values():
+        if (isinstance(c, dict) and c.get("id") not in turnos and CE.vigente(p, cuerpo=c)
+                and discernimiento.seguir(p, c, dias)):
+            turnos.add(c["id"])
     brote = e.get("brote", {})
     if brote and p.dia > brote.get("hasta", p.dia):
         e.pop("brote", None)

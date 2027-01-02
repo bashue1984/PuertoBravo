@@ -1,7 +1,7 @@
 """Cénit, la ciudad que perdió su frecuencia tras la evacuación de Aurora."""
 import pygame
 
-from . import distritos_cenit, oficios_cenit, orbita, recursos_infinitos as RI, rompeolas, senderos, tripulacion_orbita
+from . import distritos_cenit, oficios_cenit, orbita, recursos_infinitos as RI, rompeolas, senderos
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -84,27 +84,28 @@ class Distrito(orbita.Expedicion):
         return tr("Próxima reparación. {lugar}, {barrio}.").format(lugar=m["paradas"][0], barrio=m["nombre"])
 
     def guia_orbital(self):
-        return " ".join((self.objetivo(), senderos.ayuda(), tripulacion_orbita.ayuda(),
-                         tr("H para hablar de cerca. I abre los poderes. O abre los oficios. La cuarta parada comunica los barrios.")))
+        return " ".join((self.objetivo(), senderos.ayuda(),
+                         tr("J o H para hablar de cerca. N localiza a los vecinos. I abre los poderes. O abre los oficios. La cuarta parada comunica los barrios.")))
 
     def tecla(self, ev):
-        if (ev.key not in (pygame.K_p, pygame.K_x, pygame.K_h, pygame.K_o)
+        if (ev.key not in (pygame.K_p, pygame.K_x, pygame.K_h, pygame.K_j, pygame.K_o)
                 or not self.app.pila or self.app.pila[-1] is not self or not self.vigente()):
             return super().tecla(ev)
         if (getattr(ev, "mod", 0) & (pygame.KMOD_CTRL | pygame.KMOD_ALT)
                 or not getattr(ev, "nueva_pulsacion", not getattr(ev, "repeat", False))):
             return
-        self.pasos.clear()
-        if ev.key == pygame.K_h:
+        self.radar.parar()
+        if ev.key == pygame.K_j and not self.radar.cerca() and self.tripulacion.personal and self.p.cfg["viajeros_epocas"]:
+            return self.tripulacion.localizar()
+        if ev.key in (pygame.K_h, pygame.K_j):
             return self.hablar()
         if ev.key == pygame.K_o:
             return oficios_cenit.abrir(self)
         return self.anunciar(self.guia_orbital())
 
     def hablar(self):
-        for nombre, (barrio, xy, _, _) in self.tripulacion.posiciones():
-            if barrio != self.clave or len(self.camino_hasta(xy)) > 2:
-                continue
+        cercanos = self.radar.cerca()
+        for nombre in sorted(cercanos, key=lambda n: self.radar.seguir != ("persona", n)):
             origen = next(k for k in self.sectores if self.mapas[k]["tripulante"] == nombre)
             antes = (tr("Soy piloto. En la niebla reconozco el puerto por su silbido. Desde el éxodo no oigo nada."),
                      tr("Las raíces de mis árboles vibran con las llamadas del muelle. Ayer volvió a moverse una hoja."),

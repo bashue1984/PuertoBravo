@@ -16,6 +16,7 @@ números y las frases están en los datos (vida_cotidiana.json, sección noqueo)
 """
 import random
 
+from . import nucleo_estado as NE
 from .ajustes import Ajustes, quien_es
 from .i18n import tr
 from .subsistemas import Subsistema, registrar
@@ -210,6 +211,7 @@ class Noqueo(Subsistema):
         q.ko = 0.0
         q.reducido = q.rendido = False
         q.hostil, q.estado, q.t_estado, q.bloque = False, "huye", AJ("huye_segundos"), None
+        NE.calmar(self.p, q)
 
     # ------------------------------------------------------------------ reducir
     def a_reducir(self):

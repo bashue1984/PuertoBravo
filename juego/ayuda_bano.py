@@ -3,7 +3,7 @@ import math
 from typing import NamedTuple
 
 from . import ayuda_cotidiana as AC, contactos_vivos, encuentros, necesidades_npc as N, servicios_calle as SC
-from . import crisis_cotidianas as CC
+from . import aprender_estrella as AE, armonia_espiritus, crisis_cotidianas as CC
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -72,9 +72,8 @@ def _disponible(p, q):
     return not pid or contactos_vivos.social(p, pid)
 
 
-def peticiones(p, solo_cerca=False):
-    if not p.vida_realista() or not SC.menu_disponible(p):
-        return []
+def escena(p):
+    """La misma sala, calle o cabina para las peticiones y sus posibles voluntarios."""
     s = getattr(p, "_combate_interior", None)
     sitio = SC.instalacion(p)
     v = sitio[1] if sitio and sitio[0] == "vehiculo" else None
@@ -87,6 +86,13 @@ def peticiones(p, solo_cerca=False):
         gente = []
     else:
         gente = p.personas
+    return s, v, lugar, gente
+
+
+def peticiones(p, solo_cerca=False):
+    if not p.vida_realista() or not SC.menu_disponible(p):
+        return []
+    s, v, lugar, gente = escena(p)
     vistos, presentes, filas = set(), set(), []
     for q in gente:
         if q is None or id(q) in vistos:
@@ -224,9 +230,13 @@ def opcion(p, vigente):
             if not actual():
                 return
             texto = ""
-            if (getattr(r.persona, "crisis_cotidiana", None) is caso
+            if (AE.decision(p, r.persona) not in ("practica", "ninguna")
+                    and getattr(r.persona, "crisis_cotidiana", None) is caso
                     and any(f.clave() == r.clave() for f in peticiones(p, solo_cerca=True))):
-                texto = CC.rezar(p, r.persona)
+                if caso.get("enlace") and caso.get("origen") == armonia_espiritus.activa(p):
+                    texto = armonia_espiritus.rezar(p, caso["origen"])
+                else:
+                    texto = CC.rezar(p, r.persona)
             menu.refrescar(False)
             padre.refrescar(False)
             p.decir(texto or tr("La petición ya no está activa."), True)
@@ -246,7 +256,8 @@ def opcion(p, vigente):
                     if CC.en_silencio(p, r.persona) and not r.persona.crisis_cotidiana.get("ofrecido"):
                         texto += ". " + tr("No ha pedido ayuda. Puedes ofrecérsela.")
                     ops.append(Opcion(texto, lambda r=r: atender([r]), ayuda=ayuda))
-                    if (CC.tipo(p, r.persona) and not CC.en_silencio(p, r.persona)
+                    if (AE.decision(p, r.persona) not in ("practica", "ninguna")
+                            and CC.tipo(p, r.persona) and not CC.en_silencio(p, r.persona)
                             and not r.persona.crisis_cotidiana.get("acompanada")):
                         ops.append(Opcion(tr("Rezar las oraciones de la Estrella por {n}").format(n=r.nombre),
                                           lambda r=r, caso=r.persona.crisis_cotidiana: rezar(r, caso)))

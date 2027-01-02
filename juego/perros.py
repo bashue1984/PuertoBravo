@@ -17,6 +17,7 @@ razas_perro), que un mod puede cambiar; lo de aquí es solo la copia de serie po
 """
 import random
 
+from . import nucleo_estado as NE
 from .ajustes import Ajustes
 from .i18n import tr
 
@@ -341,13 +342,17 @@ def morder(p, d, e, r=None):
     """Un mordisco: hace daño según la fuerza y entorpece al que te agrede. A alguien de la calle lo derriba y lo espanta."""
     r = r or raza(p)
     dano = AJ("mordisco_dano") * car(r, "fuerza") / 5.0 * (1.0 + nivel(p) / 200.0)
+    if e.tipo == "civil" and NE.compartido(p, e, "invencible"):
+        d.ataca = None
+        return
     p.son("mordisco", xy=(e.x, e.y), ref=3, maxd=40)
     e.t_disparo = max(getattr(e, "t_disparo", 0.0), 0.0) + AJ("aturde")
     if e.tipo == "civil":                                        # a alguien de la calle no lo mata: lo tira y sale corriendo
         if e.salud - dano <= AJ("derribar_salud"):
             e.salud = max(1.0, min(e.salud, AJ("derribar_salud")))
             e.hostil = False
-            e.estado = "huye"
+            if not NE.mantiene_calma(p, e):
+                e.estado = "huye"
             d.ataca = None
             p.decir(frase(p, "frases_derriba", n=e.nombre))
             return

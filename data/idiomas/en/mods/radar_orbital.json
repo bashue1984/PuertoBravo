@@ -1,0 +1,23 @@
+{
+  "textos": {
+    "Tabulador recorre paradas, personas y enemigos. F6 cambia el filtro. Q fija enemigo. Con Mayúsculas recorres las listas al revés. Inicio repite el enemigo. B marca la selección. U camina o se detiene. Mayúsculas U o acento grave saltan a la selección con el truco. W, A, S y D exploran. V da el estado. M abre el móvil local. Retroceso controla el tiempo con el truco.": "Tab cycles through stops, people and enemies. F6 changes the filter. Q targets an enemy. Hold Shift to cycle backwards. Home repeats the target. B marks your selection. U starts or stops walking. With teleport enabled, Shift U or grave accent takes you there. W, A, S and D scan. V reads your status. M opens the local phone. Backspace adjusts world speed with the cheat enabled.",
+    "El contacto ya no está en este sector.": "That contact has left this sector.",
+    "Activar un truco marca la partida y desactiva los logros. Retroceso ajusta la velocidad cuando el truco está activo.": "Enabling a cheat marks this save and disables achievements. With World speed enabled, press Backspace to adjust it.",
+    "solo enemigos": "enemies only",
+    "No hay contactos en esta categoría del radar.": "No contacts in this radar category.",
+    "Pulsa M y activa Velocidad del mundo en Trucos.": "Press M, choose Cheats and switch on World speed.",
+    "Informe de Control de Misión": "Mission Control briefing",
+    "Estado del traje": "Suit status",
+    "Poderes orbitales": "Orbital powers",
+    "Pared a {n} pasos.": "Wall, {n} steps away.",
+    "No hay un enemigo fijado. Pulsa Q.": "No enemy targeted. Press Q.",
+    "F1 repite las instrucciones de Control de Misión. M abre el móvil local.": "Press F1 to hear Mission Control again. M opens the local phone.",
+    "Control de Misión. Estás en {sector}. Ahora te protege un traje de expedición. La salud del traje y la energía son independientes de las de tu cuerpo. V para comprobarlas. Si el traje falla, te rescatamos en la entrada.": "Mission Control here. You're in {sector}. Your expedition suit is online. It has its own health and energy. Press V to check both. If the suit fails, we'll bring you back to the entrance.",
+    "La nave se queda atrás. Avanza a pie. Tu emisor sustituye al arma de la calle. El segundo punto recarga el traje una vez. El traje de potencia para la calle se desbloquea al liberar Aurora.": "Leave the ship here and continue on foot. Use your emitter in place of your usual weapon. Stop two recharges the suit once. Liberate Aurora to unlock a power suit for use back on the street.",
+    "Control de Misión. Ya puedes llevar el traje de potencia en la calle. Pulsa I y entra en Armas, Hechizos, Biónica y traje de potencia.": "Mission Control here. Your power suit is ready for use back on the street. Press I, then choose Weapons, Spells, Bionics and power suit.",
+    "Control de Misión. {sector} está en paz. N localiza a los habitantes. Sal por la cuarta parada.": "Mission Control here. {sector} is safe. Press N to locate residents. Leave at stop four.",
+    "J o H para hablar de cerca. N localiza a los vecinos. I abre los poderes. O abre los oficios. La cuarta parada comunica los barrios.": "J or H talks to a nearby resident. N locates residents. I opens powers. O opens jobs. Stop four connects the districts.",
+    "Control de Misión. Traje retirado e implantes en espera. Al equiparlo recuperarás la misma configuración.": "Mission Control here. Suit off. Implants on standby. Your settings will be restored when you put the suit back on.",
+    "Control de Misión. Traje de potencia equipado. El traje absorbe {n} de daño por golpe. Conservas tus armas. Aquí puedes activar los implantes o quitarte el traje.": "Mission Control here. Power suit online. It absorbs {n} damage per hit. You keep your usual weapons. Use this menu to activate implants or remove the suit."
+  }
+}

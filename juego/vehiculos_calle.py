@@ -22,6 +22,7 @@ bomberos que acuden a los incendios, la manguera del camión de bomberos y la gr
 
 Los números, las frases, las clases de masa y las lesiones están en data/datos/vehiculos_calle.json, que un mod cambia.
 """
+from . import nucleo_estado as NE
 from . import proteccion_jugador as PJ
 from .i18n import tr
 from . import epocas, mochila, recursos_infinitos as RI
@@ -1279,6 +1280,7 @@ class VehiculosCalle:
         if p.tipo == "civil":
             p.estado = "huye"
             p.t_estado = max(6.0, float(getattr(p, "t_estado", 0.0)))
+        NE.calmar(self, p)
         if p.dist(px, py) <= AJ("levanta_metros"):
             self.decir(AJ.frase("frases_herido_se_levanta"))
         return False

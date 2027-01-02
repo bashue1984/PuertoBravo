@@ -407,7 +407,7 @@ class Defensa:
                 self.decir(AJ.frase("frases_recupera", nombre=p.nombre))
             return
         huye = AJ("acosador_huye_pct") if getattr(p, "huye_gas", False) else AJ("huye_pct")      # quien te atracaba por la calle casi siempre se va
-        if p.tipo not in ("policia",) and p.hostil and random.random() * 100 < huye:
+        if p.tipo != "policia" and p.hostil and not NE.mantiene_calma(self, p) and random.random() * 100 < huye:
             p.hostil, p.estado, p.t_estado, p.bloque = False, "huye", 20.0, None
             if cerca:
                 self.decir(AJ.frase("frases_huye", nombre=p.nombre))

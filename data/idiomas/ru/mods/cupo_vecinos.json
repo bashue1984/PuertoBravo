@@ -1,0 +1,16 @@
+{
+  "textos": {
+    "Población pacífica": "Мирные жители",
+    "Agentes pacíficos": "Мирные полицейские",
+    "Peatones pacíficos": "Мирные прохожие",
+    "{grupo}: {usados} de {tope}": "{grupo}: {usados} из {tope}",
+    "El límite cuenta personas distintas en toda la partida, también las de la historia. Al alcanzarlo dejan de aparecer nuevos voluntarios en la calle. Nadie pierde su lugar y la historia continúa.": "Каждый человек учитывается только один раз за всю игру, включая сюжетных персонажей. Когда лимит достигнут, новые добровольцы больше не появляются на улицах. Все сохраняют свои места, а история продолжается.",
+    "Elige cuántas personas diferentes pueden aparecer. Los agentes ordinarios siguen de servicio.": "Выберите, сколько разных людей может появиться в игре. Обычные полицейские остаются на службе.",
+    "Reclutas del núcleo en {mapa}": "Новобранцы ядра банды на карте {mapa}",
+    "Núcleo en todo el mundo": "Ядро банды по всему миру",
+    "Plazas extra de la infancia": "Дополнительные места в детстве",
+    "Elige el límite de reclutas por mapa. Cada persona cuenta en el mapa donde se unió, aunque se mude.": "Выберите лимит новобранцев для каждой карты. Каждый человек учитывается на той карте, где вступил в банду, даже после переезда.",
+    "El núcleo está lleno aquí. Solo pueden incorporarse personajes de la historia y, antes de que cumplas dieciocho años, quienes quepan en las plazas extra de la infancia.": "Здесь в ядре банды нет свободных мест. Сюжетные персонажи по-прежнему могут вступать. Пока вам не исполнится 18 лет, другие новобранцы могут занять дополнительные места, доступные в детстве.",
+    "Los personajes de la historia pueden superar los límites sin gastar plazas extra. Los miembros actuales conservan su lugar. Las plazas extra se comparten entre todos los mapas y se conservan al crecer.": "Сюжетные персонажи могут вступать сверх лимита, не занимая дополнительных мест. Нынешние участники сохраняют свои места. Дополнительные места общие для всех карт. Новобранцы сохраняют их и после вашего совершеннолетия."
+  }
+}

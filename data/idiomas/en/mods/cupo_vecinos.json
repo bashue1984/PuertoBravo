@@ -1,0 +1,16 @@
+{
+  "textos": {
+    "Población pacífica": "Peaceful population",
+    "Agentes pacíficos": "Peaceful officers",
+    "Peatones pacíficos": "Peaceful pedestrians",
+    "{grupo}: {usados} de {tope}": "{grupo}: {usados} of {tope}",
+    "El límite cuenta personas distintas en toda la partida, también las de la historia. Al alcanzarlo dejan de aparecer nuevos voluntarios en la calle. Nadie pierde su lugar y la historia continúa.": "The limit counts each person once across the entire game, including story characters. Once you reach it, no new volunteers appear on the streets. Everyone keeps their place and the story continues.",
+    "Elige cuántas personas diferentes pueden aparecer. Los agentes ordinarios siguen de servicio.": "Choose how many different people can appear. Regular officers stay on duty.",
+    "Reclutas del núcleo en {mapa}": "Core recruits in {mapa}",
+    "Núcleo en todo el mundo": "Core gang worldwide",
+    "Plazas extra de la infancia": "Extra childhood places",
+    "Elige el límite de reclutas por mapa. Cada persona cuenta en el mapa donde se unió, aunque se mude.": "Choose the recruitment limit per map. Each person counts where they joined, even if they move.",
+    "El núcleo está lleno aquí. Solo pueden incorporarse personajes de la historia y, antes de que cumplas dieciocho años, quienes quepan en las plazas extra de la infancia.": "The core gang is full here. Story characters can still join. Before you turn 18, other recruits can use the extra childhood places.",
+    "Los personajes de la historia pueden superar los límites sin gastar plazas extra. Los miembros actuales conservan su lugar. Las plazas extra se comparten entre todos los mapas y se conservan al crecer.": "Story characters can exceed the limits without using extra places. Existing members keep their places. Extra places are shared across maps and stay with recruits when you grow up."
+  }
+}

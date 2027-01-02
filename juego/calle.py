@@ -5,7 +5,7 @@ Casi todo se enciende y se apaga en Opciones, La calle. Los números y las frase
 (data/datos/vida.json, sección calle), que un mod puede cambiar. En un servidor con policía común, la policía la lleva
 el servidor: aquí no se ponen patrullas, ni helicóptero, ni rendición.
 """
-from . import placas_recuperadas, hacienda_local as HL
+from . import placas_recuperadas, hacienda_local as HL, cupo_vecinos
 from .i18n import tr
 from . import inventario_npc as IN
 import math
@@ -249,7 +249,8 @@ class Calle:
         e = min(cand, key=lambda q: q.dist(p.x, p.y))
         de = e.dist(p.x, p.y)
         px, py = self.pos()
-        if self.j.estrellas > 0 and p.dist(px, py) < de and not retransmisiones.fuera_de_vista(self):
+        if (self.j.estrellas > 0 and p.dist(px, py) < de and not NE.miembro(self, p)
+                and not retransmisiones.fuera_de_vista(self)):
             return False
         if equipo_especial.incapacitado(self,p) or not equipo_especial.vision(self,p,e) or equipo_especial.turno_npc(self,p,dt,e):
             return True
@@ -303,6 +304,8 @@ class Calle:
         if not NE.miembro(self, autor) and trucos_robo.activo(self, "robar_agresores") and trucos_robo.atacante(self, e):
             trucos_robo.antes_de_dano(self, e, dano)
         e.salud -= dano
+        if getattr(e, "postura_ronda", None):
+            posturas_calle.herida(self, e, autor)
         if not legal:
             justicia_npc.registrar(self, autor, e, puntos=3 if e.salud <= 0 else 1,
                                   tipo="agresion", testigo=visto, justificable=False)
@@ -383,14 +386,16 @@ class Calle:
         return d < cerca and self.t - v.t_mejor > 5.0
 
     def _desplegar_auxilio(self, v, vehiculo_denunciado=False):
+        if v.desplegado:
+            return
         v.desplegado = True
         v.ocupado = False
         v.t_calma = 0.0
         e = getattr(v, "agentes", None) or G.agentes_nivel(1)
+        e, vuelven = policia_personal.dotacion(self, v, e)
         for k in range(e["ocupantes"]):
             x, y = self.mundo.punto_libre(v.x + random.uniform(-3, 3), v.y + random.uniform(-3, 3))
-            f = G.enemigo({"clase": e["clase"]}) if k and e["clase"] else e
-            p = G.vestir(Persona("policia", x, y, f["nombre"]), f)
+            p = policia_personal.agente(e, vuelven, k, x, y)
             p.hostil = False
             p.estado = "quieto"
             p.coche = v
@@ -405,7 +410,8 @@ class Calle:
             self.decir(tr('Llega una patrulla y se bajan {ocupantes} agentes. {situar}. Van a por quien te ha atacado, no a por ti.').format(ocupantes=(e['ocupantes']), situar=(self.situar(v.x, v.y, tr('Está')))))
 
     def _recoger_agentes(self, v):
-        for p in [p for p in self.personas if p.tipo == "policia" and getattr(p, "coche", None) is v]:
+        grupo = [p for p in self.personas if p.tipo == "policia" and getattr(p, "coche", None) is v]
+        for p in grupo:
             if policia_personal.leal(self, p):
                 policia_personal.desligar(self, p)
                 continue
@@ -414,6 +420,7 @@ class Calle:
                 self.objetivo = None
         if v.ia != "policia":
             return
+        policia_personal.reembarcar(self, v, grupo)
         v.desplegado = False
         v.ocupado = True
         v.auxilio = None
@@ -447,7 +454,7 @@ class Calle:
     def asustar(self, p, segundos, que="huye", grito=None, callar=False):
         """Un peatón se asusta y huye (o se aparta): se le oye gritar, y el lector lo dice, sin saturar.
         Con «callar», solo se le oye: quien llama ya cuenta lo que pasa."""
-        if p.muerto or p.tipo != "civil":
+        if p.muerto or p.tipo != "civil" or NE.mantiene_calma(self, p):
             return
         ya = p.estado == "huye"
         p.t_estado = max(p.t_estado, segundos) if ya else segundos
@@ -494,11 +501,15 @@ class Calle:
         """A veces la gente pasea de dos en dos: quien acaba de salir a la calle lleva a alguien al lado."""
         if self.sis.gente_conocida.al_salir(p):                  # es alguien que conoces (gente_conocida.py): va a lo suyo
             return None
+        if not cupo_vecinos.disponibles(self, "peatones"):
+            self.personas.remove(p)
+            return None
         self.sis.nombres_gente.al_salir(p)                       # o lleva uno de los nombres de tu lista (nombres_gente.py)
+        cupo_vecinos.registrar(self, p, "peatones")
         # Cada caminante llega de otro lugar. Una pareja puede venir de la misma parada.
         if not hasattr(p, "ganas_bano") and servicios_calle.activo_npc(self, p):
             p.ganas_bano = random.Random(f"bano-{self.j.semilla}-{self.dia}-{p.bloque}-{p.u}").uniform(5, 69)
-        if random.random() >= aj("parejas") / 100.0:
+        if random.random() >= aj("parejas") / 100.0 or not cupo_vecinos.disponibles(self, "peatones"):
             return None
         q = Persona("civil", 0, 0)
         q.bloque, q.sentido, q.vel = p.bloque, p.sentido, p.vel
@@ -506,6 +517,7 @@ class Calle:
         self._pos_perimetro(q)
         self.personas.append(q)
         self.sis.nombres_gente.al_salir(q)
+        cupo_vecinos.registrar(self, q, "peatones")
         if hasattr(p, "ganas_bano") and servicios_calle.activo_npc(self, q):
             q.ganas_bano = min(69., max(0., p.ganas_bano + q.tono * 8 - 8))
         return q
@@ -1083,7 +1095,7 @@ from . import trucos_policia
 from . import trucos_armas as A
 from . import denuncias_npc
 from . import causas_combate
-from . import trucos_conflictos
+from . import trucos_conflictos, posturas_calle
 from . import charla, respuestas
 from . import vigilancia_bugs
 from . import justicia_entrega

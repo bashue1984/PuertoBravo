@@ -111,6 +111,7 @@ def _preparar(p, q):
 
 def enlazar(p, q):
     """La banda tiene ID propio: jamás ocupa el hueco de un guardaespaldas."""
+    NE.calmar(p, q)
     e = getattr(p, "_necesidades_npc", None)
     if not local(p) or not isinstance(e, dict) or not humano(q) or not getattr(q, "de_banda", False):
         return
@@ -804,6 +805,52 @@ def fila_peaton(p, q):
     return fila
 
 
+def _ids_vecino(fila):
+    datos = fila.get("cuerpo") if isinstance(fila, dict) else None
+    datos = datos if isinstance(datos, dict) else {}
+    vida = datos.get("ciclo_vida")
+    return (datos.get("necesidades_id"), vida.get("id") if isinstance(vida, dict) else None)
+
+
+def _pendientes(filas, anteriores):
+    ocupados, cuerpos = set(), set()
+    for f in filas:
+        nid, cid = _ids_vecino(f)
+        if isinstance(nid, str):
+            ocupados.add(nid)
+        if isinstance(cid, str):
+            cuerpos.add(cid)
+    for r in anteriores:
+        if not isinstance(r, dict) or not r.get("vecino_ausente"):
+            continue
+        nid, cid = _ids_vecino(r)
+        if (isinstance(nid, str) and isinstance(cid, str) and nid not in ocupados and cid not in cuerpos):
+            ocupados.add(nid)
+            cuerpos.add(cid)
+            yield r
+
+
+def alejar(p, q):
+    """Fuera del radio de calle, una sola ficha sigue su calendario sin IA de movimiento."""
+    if (q.tipo != "civil" or not local(p) or not humano(q) or q.tag is not None or getattr(q, "de_banda", False)
+            or getattr(q, "veh", None) or _ocupado(p, q) or NE.miembro(p, q)
+            or getattr(q, "prision_id", None) or getattr(q, "_familia_id", None)
+            or getattr(p, "_necesidades_mapa_exterior", None) or getattr(q, "_interior_pos_original", None)):
+        return
+    c = getattr(q, "ciclo_vida", None)
+    if (not isinstance(c, dict) or not c.get("id") or c.get("muerto") or c.get("desaparecido")
+            or not (c.get("vecino_pacifico") or c.get("oracion_estrella") or c.get("origen_doctrina")
+                    or c.get("vecino_recordado") or (getattr(q, "ficha", None) or {}).get("presentado"))):
+        return
+    _preparar(p, q)
+    fila = fila_peaton(p, q)
+    fila["vecino_ausente"] = True
+    mapas = _estado(p)["mapas"]
+    nid, cid = _ids_vecino(fila)
+    anteriores = mapas.get(p.mundo.id, ())
+    mapas[p.mundo.id] = [r for r in anteriores if _ids_vecino(r)[0] != nid and _ids_vecino(r)[1] != cid] + [fila]
+
+
 def guardar(p, actores=None, mapa=None, actor_vista=False, *, incluir_prestamista=False):
     actor_vista = actor_vista or p.mundo.id in getattr(p.j.posesion, "mundos", {})
     gente = list(actores) if actores is not None else list(globals()["actores"](p))
@@ -861,6 +908,7 @@ def guardar(p, actores=None, mapa=None, actor_vista=False, *, incluir_prestamist
         filas.append(fila)
     mapa = mapa or getattr(p, "_necesidades_mapa_exterior", None) or p.mundo.id
     filas.extend(NB.pendientes(p, mapa, filas))
+    filas.extend(_pendientes(filas, e["mapas"].get(mapa, ())))
     e["mapas"][mapa] = filas
     return copy.deepcopy(e)
 
@@ -897,15 +945,36 @@ def salir_mapa(p):
     guardar(p)
 
 
-def restaurar(p, aislados=False):
+def restaurar(p, aislados=False, *, cercanos=False):
     from . import ciclo_vida
-    ciclo_vida.soltar_pendientes(p)
+    if not cercanos:
+        ciclo_vida.soltar_pendientes(p)
     if not local(p) or not isinstance(getattr(p, "_necesidades_npc", None), dict):
         return
     e = _estado(p)
     aislados = aislados or p.mundo.id in getattr(p.j.posesion, "mundos", {})
-    filas = e["mapas"].pop(p.mundo.id, [])
+    mapa = p.mundo.id
+    if cercanos and (getattr(p, "_necesidades_mapa_exterior", None) or not e["mapas"].get(mapa)):
+        return
+    filas = e["mapas"].pop(mapa, [])
+    fuera, cargar_ahora = [], []
+    for r in filas:
+        if isinstance(r, dict) and r.get("vecino_ausente"):
+            if math.hypot(_num(r.get("x")) - p.pos()[0], _num(r.get("y")) - p.pos()[1]) > 90:
+                fuera.append(r)
+            else:
+                cargar_ahora.append(r)
+        elif cercanos:
+            fuera.append(r)
+        else:
+            cargar_ahora.append(r)
+    if fuera:
+        e["mapas"][mapa] = fuera
+    if cercanos and not cargar_ahora:
+        return
+    filas = cargar_ahora
     presentes = {getattr(q, "necesidades_id", None) for q in actores(p)}
+    vidas = {NE.identidad(p, q) for q in actores(p)}
     aliados = iter(q for q in p.personas if q.tipo == "aliado" and not getattr(q, "de_banda", False)
                    and not getattr(q, "necesidades_id", None))
     # Primero se consumen los guardaespaldas ordinarios que la carga ya creó.
@@ -922,6 +991,11 @@ def restaurar(p, aislados=False):
         ident = cuerpo.get("necesidades_id") if isinstance(cuerpo, dict) else None
         if not isinstance(ident, str) or not _num(ident) > 0 or ident in presentes:
             continue
+        if r.get("vecino_ausente"):
+            cid = _ids_vecino(r)[1]
+            if (r["tipo"] != "civil" or not isinstance(cid, str) or cid in vidas
+                    or r.get("pasaje_jugador") or r.get("tag") is not None):
+                continue
         # La aplicación aún no ha asignado la partida nueva durante la carga.
         leal = NE.por_cuerpo(p, NE.identidad(p, cuerpo.get("ciclo_vida"))) if r["tipo"] == "aliado" else None
         guardia = leal and leal.get("prision_id")
@@ -958,13 +1032,17 @@ def restaurar(p, aislados=False):
         cargar_persona(q, cuerpo)
         if isinstance(cuerpo.get("ciclo_vida"), dict):
             q.ciclo_vida = cuerpo["ciclo_vida"]
+        NE.calmar(p, q)
         if guardia:
             q.nombre, q.genero = leal["nombre"], leal["genero"]
         if r.get("pasaje_jugador") is True and p.j.veh and not p.j.veh.muerto:
             p.personas.remove(q)
             plazas_pasaje.ocupar(p.j.veh, q)
         presentes.add(ident)
+        vidas.add(NE.identidad(p, q))
         e["siguiente"] = max(e["siguiente"], int(_num(ident)))
+    if cercanos:
+        return
     rutinas = getattr(getattr(p, "sis", None), "rutinas_vehiculos", None)
     if rutinas is not None:
         rutinas.restaurar()

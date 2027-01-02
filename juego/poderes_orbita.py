@@ -323,6 +323,8 @@ class Equipo(Menu):
     def coste(self, a, aprender):
         if a["via"] == "bionica":
             return 0 if RI.piezas(self.p) else a["aprendizaje"]
+        if self.p.truco("baterias_infinitas"):
+            return 0
         if aprender:
             return a["aprendizaje"]
         return 0 if self.p.truco("concentracion_infinita") else a["coste"]

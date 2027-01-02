@@ -1,0 +1,9 @@
+{
+  "textos": {
+    "Enseñar las oraciones de la Estrella a todo el núcleo": "Научить всех участников ядра банды молитвам Звезды",
+    "Enséñalas a distancia a quienes aún no las conocen. Quienes las aprendan podrán enseñarlas y ganar karma.": "Обучите на расстоянии тех, кто ещё не знает молитв. Освоив их, они смогут обучать других и улучшать свою карму.",
+    "Miembros que han aprendido las oraciones de la Estrella: {n}.": "Участников, изучивших молитвы Звезды: {n}.",
+    "Nadie disponible en el núcleo tiene pendiente esta lección.": "Все доступные участники ядра уже знают молитвы.",
+    "{a} enseña las oraciones de la Estrella a {b}.": "{a} учит молитвам Звезды человека по имени {b}."
+  }
+}

@@ -12,16 +12,14 @@ from .i18n import tr
 from . import ediciones_frente, puesto_fijo, retransmisiones
 from . import reliquias, karma_vidas, telepatia_nucleo
 from .estado_infancia import activa as infancia_activa
-import math
-import random
+import math, random
 
 import pygame
 
 from . import caos, combate_sin_armas, infancia_pertenencias, custodia_prision
 from . import gente as G, mundo as M
 from . import necesidades_npc as NN, nucleo_estado as NE, nucleo_combate as NC
-from . import ventanillas, seleccion_robo
-from . import policia_mapa as PM, policia_personal as PP, expulsion_vehiculos as EV
+from . import ventanillas, seleccion_robo, policia_mapa as PM, policia_personal as PP, expulsion_vehiculos as EV
 from .entidades import Objeto, Persona, Vehiculo
 from .menus import Dialogo
 
@@ -848,6 +846,8 @@ class Combate:
             self.sis.guerra_mundial.golpe(p)
         karma_vidas.dano(self, p, dano)
         p.salud -= dano
+        if getattr(p, "postura_ronda", None) and not getattr(self, "_riesgo_sin_testigo", False):
+            posturas_calle.herida(self, p, autor_nucleo)
         if p.salud <= 0:
             p.muerto = True
             causas_combate.baja(self, p, True)
@@ -1967,7 +1967,7 @@ from . import trucos_contacto
 from . import equipo_especial
 from . import trucos_robo
 from . import misiones_seguimiento
-from . import trucos_policia, trucos_conflictos
+from . import trucos_policia, trucos_conflictos, posturas_calle
 from . import guerras_persistentes
 from . import trucos_obstaculos
 from . import objetivos_mision

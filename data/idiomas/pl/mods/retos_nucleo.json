@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Proponer un combate amistoso a {nombre}": "Zaproś na sparing. {nombre}",
+    "Entrenar por turnos con todos los presentes": "Trenuj po kolei ze wszystkimi w pobliżu",
+    "Solo participan adultos cercanos que acepten. Espacio o Intro para marcar un toque sin armas. Escape para terminar.": "W sparingu biorą udział tylko chętne osoby dorosłe w pobliżu. Naciśnij spację lub Enter, by zaliczyć trafienie bez broni. Naciśnij Escape, aby zakończyć.",
+    "{nombre} prefiere no entrenar ahora.": "{nombre} woli teraz nie trenować.",
+    "{nombre} acepta. Asalto {i} de {total}.": "{nombre} przyjmuje zaproszenie. Runda {i} z {total}.",
+    "Marcar un toque": "Zalicz trafienie",
+    "Siguiente rival": "Następny przeciwnik",
+    "Si acepta, puede acercarse a pie o teletransportarse. El combate empieza al reuniros.": "Po przyjęciu zaproszenia druga osoba może przyjść pieszo lub się teleportować. Sparing zacznie się, gdy się spotkacie.",
+    "{n} acepta y viene a pie para entrenar.": "{n} przyjmuje zaproszenie i idzie do ciebie na sparing.",
+    "{n} no puede llegar. Se cancela el entrenamiento.": "{n} nie może do ciebie dotrzeć. Sparing odwołany.",
+    "Ya hay un entrenamiento pendiente o en curso.": "Jeden sparing jest już umówiony lub właśnie trwa."
+  }
+}

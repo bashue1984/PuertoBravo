@@ -1,0 +1,22 @@
+{
+  "textos": {
+    "Invocar y armonizar espíritus": "Geister rufen und in Einklang bringen",
+    "Establecer un vínculo con {n}": "Eine Verbindung zu {n} aufbauen",
+    "Puedes rezar antes de dejar entrar al espíritu. Si rechaza las oraciones, el Poder Soberano Oscuro se hará cargo de él.": "Du kannst beten, bevor du den Geist einlässt. Lehnt er die Gebete ab, nimmt ihn die Dunkle Souveräne Macht in ihre Obhut.",
+    "Armonizar a {n} con las oraciones de la Estrella": "{n} mit den Gebeten des Sterns in Einklang bringen",
+    "Dejar que {n} entre en el mundo mortal": "{n} in die Welt der Sterblichen lassen",
+    "{n} es hostil y puede atacarte. Puedes volver a este menú para cortar el vínculo.": "{n} ist dir feindlich gesinnt und kann dich angreifen. In diesem Menü kannst du die Verbindung wieder trennen.",
+    "Dejar que {n} posea a {persona}": "Zulassen, dass {n} von {persona} Besitz ergreift",
+    "Devolver a {n} y cortar el vínculo": "{n} zurückschicken und die Verbindung trennen",
+    "{n} acepta las oraciones de la Estrella y entra en el Cielo.": "{n} nimmt die Gebete des Sterns an und gelangt in den Himmel.",
+    "{n} rechaza las oraciones. El Poder Soberano Oscuro se hace cargo del espíritu. Cesan sus ataques y mejora tu karma.": "{n} lehnt die Gebete ab. Die Dunkle Souveräne Macht nimmt den Geist in ihre Obhut. Seine Angriffe hören auf und dein Karma verbessert sich.",
+    "Se ha cortado el vínculo con {n}.": "Die Verbindung zu {n} wurde getrennt.",
+    "{n} se acerca. Todavía puedes rezar antes de que entre.": "{n} kommt näher. Du kannst noch beten, bevor der Geist eintritt.",
+    "{n} ha entrado en el mundo mortal.": "{n} hat die Welt der Sterblichen betreten.",
+    "{n} ha tomado el control de {persona}.": "{n} hat die Kontrolle über {persona} übernommen.",
+    "Este vínculo ya no está disponible.": "Diese Verbindung ist nicht mehr verfügbar.",
+    "No quedan espíritus disponibles para invocar.": "Es gibt keine Geister mehr, die du rufen kannst.",
+    "{n} ya está en el mundo mortal.": "{n} ist bereits in der Welt der Sterblichen.",
+    "Invocar espíritus": "Geister rufen"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "En la calle, los extremistas pueden atacar incluso por guardar silencio. Los moderados defienden a sus compañeros caídos. Los más pacíficos solo se defienden, y los pacifistas nunca atacan. Una asamblea en paz suspende estos enfrentamientos.": "On the street, extremists may attack someone just for staying silent. Moderates defend fallen companions. More peaceful members only fight in self-defense, and pacifists never attack. These clashes stop during a peaceful assembly.",
+    "{nombre} interpreta tu silencio como herejía. Pulsa J para responder o aléjate.": "{nombre} sees your silence as heresy. Press J to respond or walk away.",
+    "{nombre} te ataca por no responder.": "{nombre} attacks you for not answering.",
+    "{nombre} acusa a {persona} de herejía por guardar silencio.": "{nombre} accuses {persona} of heresy for staying silent.",
+    "{nombre} ha visto caer a un compañero y acude en su defensa.": "{nombre} saw a companion fall and rushes to their defense.",
+    "Extremista": "Extremist",
+    "De postura moderada": "Moderate",
+    "Solo se defiende": "Self-defense only",
+    "Pacifista": "Pacifist"
+  }
+}

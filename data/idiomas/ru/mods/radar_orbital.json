@@ -1,0 +1,23 @@
+{
+  "textos": {
+    "Tabulador recorre paradas, personas y enemigos. F6 cambia el filtro. Q fija enemigo. Con Mayúsculas recorres las listas al revés. Inicio repite el enemigo. B marca la selección. U camina o se detiene. Mayúsculas U o acento grave saltan a la selección con el truco. W, A, S y D exploran. V da el estado. M abre el móvil local. Retroceso controla el tiempo con el truco.": "Tab переключает между остановками, людьми и врагами. F6 меняет фильтр. Q берёт врага на прицел. Удерживайте Shift, чтобы просматривать списки в обратном порядке. Home повторяет сведения о выбранном враге. B отмечает выбранную цель. U начинает движение или останавливает вас. Если включён чит телепортации, нажмите Shift+U или клавишу обратного апострофа, чтобы переместиться к выбранной цели. W, A, S и D позволяют осмотреться. V сообщает состояние скафандра. M открывает местный телефон. При включённом чите Backspace позволяет управлять временем.",
+    "El contacto ya no está en este sector.": "Этого контакта больше нет в секторе.",
+    "Activar un truco marca la partida y desactiva los logros. Retroceso ajusta la velocidad cuando el truco está activo.": "При включении чита в сохранении появляется отметка, а достижения отключаются. Когда чит включён, клавиша Backspace позволяет менять скорость мира.",
+    "solo enemigos": "только враги",
+    "No hay contactos en esta categoría del radar.": "В этой категории радара нет контактов.",
+    "Pulsa M y activa Velocidad del mundo en Trucos.": "Нажмите M и в меню «Читы» включите «Скорость мира».",
+    "Informe de Control de Misión": "Сводка центра управления полётами",
+    "Estado del traje": "Состояние скафандра",
+    "Poderes orbitales": "Орбитальные способности",
+    "Pared a {n} pasos.": "Стена. Расстояние в шагах, {n}.",
+    "No hay un enemigo fijado. Pulsa Q.": "Враг не выбран. Нажмите Q.",
+    "F1 repite las instrucciones de Control de Misión. M abre el móvil local.": "F1 повторяет инструкции центра управления полётами. M открывает местный телефон.",
+    "Control de Misión. Estás en {sector}. Ahora te protege un traje de expedición. La salud del traje y la energía son independientes de las de tu cuerpo. V para comprobarlas. Si el traje falla, te rescatamos en la entrada.": "Говорит центр управления полётами. Ваш сектор — {sector}. Теперь вас защищает экспедиционный скафандр. Его прочность и заряд не зависят от здоровья и энергии вашего тела. Нажмите V, чтобы проверить их. Если скафандр выйдет из строя, мы эвакуируем вас ко входу в сектор.",
+    "La nave se queda atrás. Avanza a pie. Tu emisor sustituye al arma de la calle. El segundo punto recarga el traje una vez. El traje de potencia para la calle se desbloquea al liberar Aurora.": "Корабль остаётся позади. Дальше идите пешком. Вместо привычного уличного оружия у вас теперь излучатель. На второй остановке можно один раз зарядить скафандр. Когда вы освободите Аврору, на улицах можно будет носить силовой костюм.",
+    "Control de Misión. Ya puedes llevar el traje de potencia en la calle. Pulsa I y entra en Armas, Hechizos, Biónica y traje de potencia.": "Говорит центр управления полётами. Теперь на улицах можно носить силовой костюм. Нажмите I и выберите по порядку «Оружие», «Заклинания», «Бионика и силовой костюм».",
+    "Control de Misión. {sector} está en paz. N localiza a los habitantes. Sal por la cuarta parada.": "Говорит центр управления полётами. В секторе {sector} всё спокойно. Нажмите N, чтобы найти жителей. Выход на четвёртой остановке.",
+    "J o H para hablar de cerca. N localiza a los vecinos. I abre los poderes. O abre los oficios. La cuarta parada comunica los barrios.": "Нажмите J или H, чтобы поговорить с кем-нибудь поблизости. N помогает найти жителей. I открывает меню способностей. O открывает меню работ. Четвёртая остановка связывает районы.",
+    "Control de Misión. Traje retirado e implantes en espera. Al equiparlo recuperarás la misma configuración.": "Говорит центр управления полётами. Костюм снят, импланты в режиме ожидания. Когда вы снова наденете костюм, прежние настройки восстановятся.",
+    "Control de Misión. Traje de potencia equipado. El traje absorbe {n} de daño por golpe. Conservas tus armas. Aquí puedes activar los implantes o quitarte el traje.": "Говорит центр управления полётами. Силовой костюм надет. Он поглощает {n} ед. урона за удар. Оружие остаётся при вас. Здесь можно включить импланты или снять костюм."
+  }
+}

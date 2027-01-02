@@ -1,7 +1,7 @@
 """Ayuda en la calle y en interiores. Una influencia fantástica tiene causa propia."""
 import random
 
-from . import cabildos, choques_cabildo, estres_personas as EP, justicia_npc
+from . import aprender_estrella as AE, cabildos, choques_cabildo, estres_personas as EP, justicia_npc
 from . import hechiceros_npc, mente, necesidades_npc as N, nucleo_estado as NE, pacifismo, posesion_estado
 from . import karma_vidas as K, ultratumba as U
 from .i18n import tr
@@ -61,7 +61,7 @@ def en_silencio(p, q):
 
 def ofrecer(p, q):
     """La decisión se conserva hasta que concluya este episodio, incluso al recargar."""
-    if not en_silencio(p, q):
+    if not en_silencio(p, q) or AE.decision(p, q) == "ninguna":
         return ""
     d = q.crisis_cotidiana
     if d.get("ofrecido"):
@@ -77,30 +77,39 @@ def ofrecer(p, q):
     return ""
 
 
-def iniciar(p, q, caso, *, espontaneo=False):
+def iniciar(p, q, caso, *, espontaneo=False, enlace=None):
     if (caso == "revision" or not _habilitado(p, caso) or not _disponible(p, q) or not _aqui(p, q)
             or tipo(p, q) or caso == "espiritu" and _protegido(p, q)):
         return False
     q.crisis_cotidiana = {"tipo": caso, "minutos": 0.}
-    if espontaneo and caso in ("grito", "fragmentos") and not NE.miembro(p, q) and _AZAR.randrange(4) == 0:
+    if espontaneo and caso in ("grito", "fragmentos") and not AE.decision(p, q) and not NE.miembro(p, q) and _AZAR.randrange(4) == 0:
         q.crisis_cotidiana.update(en_silencio=True, preferencia=_AZAR.choice(("apoyo", "compania", "espacio")))
         _avisar(p, q, tr("{n} parece angustiarse en silencio. Puedes ofrecerle compañía en Peticiones de ayuda."))
         return True
     if caso == "espiritu":
-        q.crisis_cotidiana["origen"] = U.origen(p)
+        q.crisis_cotidiana["origen"] = enlace or U.origen(p)
+        if enlace:
+            q.crisis_cotidiana["enlace"] = True
     if caso == "grito":
         frase = tr("{n} grita: ¡Necesito un momento! ¿Puede quedarse alguien conmigo?")
     elif caso == "fragmentos":
         frase = tr("{n} habla a fragmentos: El reloj… las calles se doblan… ¿Me ayudas a llamar a alguien?")
     else:
         frase = tr("{n} pide ayuda. Un espíritu hostil le ordena atacar y está tomando el control.")
-    _avisar(p, q, frase + " " + tr("Abre Peticiones de ayuda en el inventario."))
+    if AE.decision(p, q) not in ("ninguna", "aprendida"):
+        _avisar(p, q, frase + " " + tr("Abre Peticiones de ayuda en el inventario."))
     return True
 
 
 def _golpe(p, q, gente):
     # La agresión es del espíritu, nunca una consecuencia de la salud de la persona.
     if not _disponible(p, q) or _protegido(p, q) or q not in p.personas:
+        return
+    if q.crisis_cotidiana.get("enlace"):
+        # El golpe lo da la sombra. No inculpar a su huésped ni provocar represalias.
+        if q.dist(*p.pos()) <= 2.5 and justicia_npc.linea_visible(p, q, p.j):
+            _avisar(p, q, tr("El espíritu obliga a {n} a dar un golpe a {otra}."), otra=p.j.nombre)
+            p.danar_jugador(4, (q.x, q.y))
         return
     for otra in gente:
         if (otra is q or otra not in p.personas or q.dist(otra.x, otra.y) > 2.5
@@ -148,11 +157,36 @@ def _descanso(via):
     return {"via": via, "descanso": 360.}
 
 
-def apoyar_a_distancia(q, ficha):
+def origenes(p):
+    """Almas que ya están influyendo en alguna persona de la escena."""
+    for q in N.actores(p):
+        d = getattr(q, "crisis_cotidiana", None) or {}
+        if d.get("tipo") == "espiritu" and d.get("origen"):
+            yield d["origen"]
+
+
+def liberar_enlace(p, clave):
+    """Devuelve el control también si se acaba de desactivar la vida realista."""
+    for q in N.actores(p):
+        d = getattr(q, "crisis_cotidiana", None) or {}
+        if d.get("enlace") and d.get("origen") == clave:
+            q.crisis_cotidiana = _descanso("liberacion")
+
+
+def _retirar(p, d):
+    if d.get("enlace"):
+        a = U.consultar(p).get("almas", {}).get(d.get("origen"), {})
+        if a.get("enlace") == "posesion":
+            a["enlace"] = "vinculo"
+
+
+def apoyar_a_distancia(q, ficha, *, p=None):
     """Atiende también la petición conservada en una escena en pausa. No anula denuncias."""
     d = getattr(q, "crisis_cotidiana", None) if q is not None else ficha.get("crisis_cotidiana")
     if not isinstance(d, dict) or d.get("tipo") not in ("grito", "fragmentos", "espiritu"):
         return False
+    if p is not None:
+        _retirar(p, d)
     d.clear()
     d.update(_descanso("telepatia"))
     return True
@@ -160,7 +194,7 @@ def apoyar_a_distancia(q, ficha):
 
 def resolver(p, q, via="profesional", aliviar=True):
     caso = tipo(p, q)
-    if not caso:
+    if not caso or via == "estrella" and AE.decision(p, q) in ("ninguna", "practica"):
         return False
     d = q.crisis_cotidiana
     if en_silencio(p, q) and (not d.get("ofrecido") or d.get("preferencia") != "apoyo"):
@@ -170,6 +204,7 @@ def resolver(p, q, via="profesional", aliviar=True):
             return False
         d["acompanada"] = True
     else:
+        _retirar(p, d)
         q.crisis_cotidiana = _descanso(via)
     if aliviar and via in ("profesional", "estrella"):
         EP.sumar_npc(p, q, -mente.AJE("terapia_alivio"))
@@ -178,9 +213,14 @@ def resolver(p, q, via="profesional", aliviar=True):
 
 def rezar(p, q):
     caso = tipo(p, q)
+    if caso in ("fragmentos", "grito", "espiritu") and AE.decision(p, q) == "aprendida":
+        return AE.juntos(p, q)
     if not resolver(p, q, "estrella"):
         return ""
-    K.registrar(p, acto="ayuda")
+    if NE.miembro(p, q):
+        K.socorro(p)
+    else:
+        K.registrar(p, acto="ayuda")
     if caso == "revision":
         return tr("Rezas las oraciones de la Estrella por {n}. Se siente acompañado. La denuncia aún necesita una revisión independiente.").format(n=q.nombre)
     if caso == "espiritu":
@@ -191,16 +231,25 @@ def rezar(p, q):
 def _avanzar(p, q, gente, tiempo):
     d = q.crisis_cotidiana
     if "descanso" in d:
+        AE.por_su_cuenta(p, q, tiempo)
         d["descanso"] -= tiempo
         if d["descanso"] <= 0:
             del q.crisis_cotidiana
         return
     caso = tipo(p, q)
     if not caso or posesion_estado.controlado(p, q) or NE.espiritual(p, q):
+        _retirar(p, d)
         del q.crisis_cotidiana
         return
+    if caso != "revision" and AE.por_su_cuenta(p, q, tiempo, episodio=True) and q.crisis_cotidiana is not d:
+        return
     antes = d["minutos"]
-    if caso == "espiritu" and not U.influye(p, d.get("origen")):
+    if d.get("enlace"):
+        a = U.consultar(p).get("almas", {}).get(d.get("origen"), {})
+        if a.get("enlace") != "posesion" or _protegido(p, q) or not _disponible(p, q):
+            resolver(p, q, "liberacion")
+            return
+    elif caso == "espiritu" and not U.influye(p, d.get("origen")):
         resolver(p, q, "liberacion")
         return
     d["minutos"] += tiempo
@@ -216,7 +265,7 @@ def _avanzar(p, q, gente, tiempo):
         if d["minutos"] >= 30:
             q.crisis_cotidiana = _descanso("compania" if d.get("acompanada") else "pausa")
         return
-    if 10 <= d["minutos"] < 30 and presente and _disponible(p, q) and (grupo := _patrulla(p, q)):
+    if not d.get("enlace") and 10 <= d["minutos"] < 30 and presente and _disponible(p, q) and (grupo := _patrulla(p, q)):
         _intervenir(p, q, grupo)
     elif d["minutos"] >= 30:
         resolver(p, q)
@@ -230,6 +279,8 @@ def pasar(p, gente, tiempo):
     for q in gente:
         if getattr(q, "crisis_cotidiana", None):
             _avanzar(p, q, gente, tiempo)
+        else:
+            AE.por_su_cuenta(p, q, tiempo)
     reloj = getattr(p, "_siguiente_crisis_calle", 10.) - tiempo
     p._siguiente_crisis_calle = reloj if reloj > 0 else 20.
     if reloj > 0 or tiempo >= 30 or p.j.veh or not p.app.pila or p.app.pila[-1] not in (p, getattr(p, "_combate_interior", None)):

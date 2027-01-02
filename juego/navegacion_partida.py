@@ -1,7 +1,7 @@
 """Radar, destinos del GPS y paseo automático de la partida."""
 import math
 
-from . import traje_sigilo_estado as TS, grafiti
+from . import traje_sigilo_estado as TS, grafiti, nucleo_estado
 from . import mundo as M, seleccion_robo, epocas, mision_al_entrar, policia_personal
 from .entidades import Objeto, Persona, Vehiculo
 from .i18n import tr, polaco as _pl
@@ -72,7 +72,10 @@ def recorrer_radar(self, delta, filas, inicial=None):
     if d > 0.5:
         f = min(d, 18) / d
         self.son(getattr(cosa, "sonido_radar", "radar"), xy=(x + (ex - x) * f, y + (ey - y) * f), ref=6, maxd=60, cat="interfaz")
-    self.decir(tr('{situar}. {v} de {len}.').format(situar=(self.situar(ex, ey, nom)), v=(idx + 1), len=(len(self.radar_lista))), True)
+    anuncio = tr("{situar}. {v} de {len}.").format(situar=self.situar(ex, ey, nom), v=idx + 1, len=len(self.radar_lista))
+    if isinstance(cosa, Persona) and nucleo_estado.interlocutor(self, cosa):
+        anuncio = tr("Miembro del núcleo leal, {descripcion}").format(descripcion=anuncio)
+    self.decir(anuncio, True)
     return cosa
 
 

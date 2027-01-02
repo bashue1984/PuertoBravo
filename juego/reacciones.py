@@ -279,6 +279,12 @@ class Reacciones:
         if accion not in ACCIONES_IA or accion == "nada":
             return ""
         if accion == "se_va":
+            if nucleo_estado.miembro(self, q):
+                self.dejar_de_seguir(q, callar=True)
+                sala = getattr(self, "_combate_interior", None)
+                if sala and q in sala.visitantes:
+                    self.sis.interiores_fisicos.visitas.pasear_tras_cita(sala, q)
+                return ""
             q.estado, q.t_estado = "huye", 6
             return ""
         if accion == "se_enfada":

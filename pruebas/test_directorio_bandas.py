@@ -2,7 +2,8 @@
 import pygame
 import pytest
 
-from juego import seleccion_robo
+from juego import menus_juego, seleccion_robo
+from juego.mundo import Lugar
 from pruebas.ayudas.menus import elegir
 from pruebas.test_182_trucos import _partida, _poner
 from pruebas.test_185_sedes import _banda, _comprar
@@ -129,3 +130,105 @@ def test_negocio_sede_figura_una_vez_y_desaparece_al_venderlo(robot):
     assert p.app.pila[-1] is p
     p.j.propiedades.remove(negocio.id)
     assert all(o.lugar is not negocio for o in _filas(_abrir(robot, True)))
+
+
+def _con_proveedores(robot):
+    robot.app.cfg["adultos"] = True
+    robot.app.aplicar_adultos()
+    return _inicio(robot)
+
+
+@pytest.mark.parametrize("movil", [True, False])
+def test_bajos_fondos_agrupa_por_mapa_y_tab_solo_reordena_la_localidad_actual(robot, movil):
+    p = _con_proveedores(robot)
+    banda = next(l.d["banda"] for l in p.mundo.lugares.values() if l.tipo == "base_rival")
+    p.j.barrios_banda.update(mf_fundicion=banda, sl_casco=banda)
+    p.cfg["orden_lugares"] = "alfabetico"
+    p.cfg["cuenta_lugares"] = True
+    menu = _abrir(robot, movil)
+    filas = _filas(menu)
+    if not movil:
+        assert any(o.texto.startswith("Bajos fondos") and o.texto.endswith(f", {len(filas)}")
+                   for o in p.app.pila[-2].opciones)
+        assert {"mf_tunel", "sl_quimica", "cb_contrabando"} <= {o.lugar.id for o in filas}
+    else:
+        assert all(o.lugar.tipo == "base_rival" for o in filas)
+    ids = [o.lugar.mapa for o in filas]
+    assert {p.mundo.id, "monteferro", "san_lucero"} <= set(ids)
+    assert ids == sorted(ids, key=lambda mid: (mid != p.mundo.id, p.mapas[mid].nombre.casefold()))
+    assert all(o.texto.startswith(p.mapas[o.lugar.mapa].nombre + ". ") for o in filas)
+    assert len(filas) == len({(o.lugar.mapa, o.lugar.id) for o in filas})
+    robot.tecla(pygame.K_TAB)
+    assert [o.lugar.mapa for o in _filas(menu)] == ids
+    assert [o.lugar for o in _filas(menu) if o.lugar.mapa != p.mundo.id] == [
+        o.lugar for o in filas if o.lugar.mapa != p.mundo.id]
+
+
+def test_proveedor_de_otra_localidad_marca_el_destino_y_no_solo_el_cruce(robot):
+    p = _con_proveedores(robot)
+    menu = _abrir(robot, False)
+    lugar = p.lugares["mf_tunel"]
+    menu.i = next(i for i, op in enumerate(menu.opciones) if getattr(op, "lugar", None) is lugar)
+    robot.tecla(pygame.K_RETURN)
+    assert p.app.pila[-1] is p and p.gps["final"] == lugar.id
+    robot.tecla(pygame.K_BACKQUOTE)
+    assert p.mundo.id == lugar.mapa and p.pos() == (lugar.x, lugar.y)
+
+
+def test_bajos_fondos_respeta_la_epoca_y_revalida_cierres(robot, monkeypatch):
+    p = _con_proveedores(robot)
+    monkeypatch.setattr(p.mapas["san_lucero"], "epoca", 1929)
+    menu = _abrir(robot, False)
+    assert all(o.lugar.mapa != "san_lucero" for o in _filas(menu))
+    fila = next(o for o in _filas(menu) if o.lugar.id == "mf_tunel")
+    monkeypatch.setattr(p.sis.mundo_abierto, "cerrada", lambda mid: "Cerrada" if mid == "monteferro" else "")
+    gps = p.gps
+    fila.accion()
+    assert p.app.pila[-1] is menu and p.gps is gps
+    robot.tecla(pygame.K_ESCAPE)
+    robot.tecla(pygame.K_ESCAPE)
+    assert all(o.lugar.mapa not in ("monteferro", "san_lucero") for o in _filas(_abrir(robot, False)))
+
+
+def test_directorio_de_una_localidad_y_selector_de_encargos_no_mezclan_ciudades(robot):
+    p = _con_proveedores(robot)
+    for mapa in (p.mapas["monteferro"], None):
+        menus_juego.lista_lugares(p, mapa=mapa, al_elegir=None if mapa else lambda l: None)
+        elegir(robot, "Bajos fondos")
+        filas = _filas(p.app.pila[-1])
+        assert filas and {o.lugar.mapa for o in filas} == {(mapa or p.mundo).id}
+        robot.tecla(pygame.K_ESCAPE)
+        robot.tecla(pygame.K_ESCAPE)
+
+
+@pytest.mark.parametrize("movil", [True, False])
+def test_san_lucero_va_primero_y_respeta_los_filtros_de_contenido(robot, movil):
+    p = _inicio(robot)
+    p.j.barrios_banda["sl_casco"] = next(l.d["banda"] for l in p.mundo.lugares.values() if l.tipo == "base_rival")
+    p.cambiar_mapa("san_lucero", 100, 100)
+    assert p.mundo.id == "san_lucero" and not p.cfg["adultos"]
+    filas = _filas(_abrir(robot, movil))
+    assert filas[0].lugar.mapa == p.mundo.id
+    assert any(o.lugar.mapa == "puerto_bravo" for o in filas)
+    assert not any(o.lugar.get("adultos") for o in filas)
+
+
+def test_en_1929_solo_se_ofrecen_los_escondites_de_la_epoca_y_sin_saltar_requisitos(robot, monkeypatch):
+    p = _con_proveedores(robot)
+    baul = p.lugares["nc_volver"]
+    p.cambiar_mapa("new_calder", baul.x, baul.y)
+    assert p.mundo.id == "new_calder" and p.mundo.epoca == 1929
+    for mid in ("new_calder", "puerto_bravo_1929"):
+        m = p.mapas[mid]
+        l = Lugar({"id": "refugio_" + mid, "nombre": "Refugio", "tipo": "escondite", "xy": [12, 15]}, m)
+        monkeypatch.setitem(m.lugares, l.id, l)
+        monkeypatch.setitem(p.lugares, l.id, l)
+    menu = _abrir(robot, False)
+    filas = _filas(menu)
+    assert all(p.mapas[o.lugar.mapa].epoca == 1929 for o in filas)
+    refugios = [o for o in filas if o.lugar.id.startswith("refugio_")]
+    assert [o.lugar.mapa for o in refugios] == ["new_calder", "puerto_bravo_1929"]
+    gps = p.gps
+    refugios[-1].lugar.d["requiere"] = "encargo_pendiente"
+    refugios[-1].accion()
+    assert p.app.pila[-1] is menu and p.gps is gps

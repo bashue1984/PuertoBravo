@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "En la calle, los extremistas pueden atacar incluso por guardar silencio. Los moderados defienden a sus compañeros caídos. Los más pacíficos solo se defienden, y los pacifistas nunca atacan. Una asamblea en paz suspende estos enfrentamientos.": "在街上，极端分子甚至会因为别人保持沉默而发动攻击。温和派会保护倒下的同伴。更爱好和平的人只会自卫，和平主义者则从不攻击。和平集会期间，这些冲突会暂停。",
+    "{nombre} interpreta tu silencio como herejía. Pulsa J para responder o aléjate.": "{nombre}把你的沉默视为异端行为。按 J 回应，或走开。",
+    "{nombre} te ataca por no responder.": "因为你没有回应，{nombre}向你发动了攻击。",
+    "{nombre} acusa a {persona} de herejía por guardar silencio.": "{nombre}指控保持沉默的{persona}是异端。",
+    "{nombre} ha visto caer a un compañero y acude en su defensa.": "{nombre}看到同伴倒下，赶来保护同伴。",
+    "Extremista": "极端分子",
+    "De postura moderada": "温和派",
+    "Solo se defiende": "只会自卫",
+    "Pacifista": "和平主义者"
+  }
+}

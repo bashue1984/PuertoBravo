@@ -3,10 +3,9 @@ import pygame
 
 from . import ciclo_vida as C, equipo_especial, espiritu, espiritu_estado as E, laboratorio_orbital as LO, pacifismo
 from . import prisiones_epocas, poderes_orbita as PO, recursos_infinitos as RI, senderos, taller_epocas, tripulacion_orbita
-from . import cuaderno_campo, redes_epocas
+from . import combate_orbital, cuaderno_campo, radar_orbital, redes_epocas, trucos_tiempo
 from .i18n import tr
 from .menus import Opcion
-from .trucos_ajustes import umbral_espiritu
 
 
 SECTORES = ("aduana", "remolcador", "refugio", "puerto")
@@ -137,6 +136,37 @@ class Expedicion(senderos.Senda):
             if enemigo["salud"] > 0:
                 self.patrulla[k] = enemigo
         self.blanco = None
+        self.fraccion_patrulla = 0.
+        self.radar = radar_orbital.Radar(self)
+
+    def informe_mision(self):
+        return tr("Control de Misión. Estás en {sector}. Ahora te protege un traje de expedición. "
+                  "La salud del traje y la energía son independientes de las de tu cuerpo. "
+                  "V para comprobarlas. Si el traje falla, te rescatamos en la entrada.").format(sector=self.titulo)
+
+    def instrucciones(self):
+        self.anunciar(" ".join((self.informe_mision(), self.introduccion, self.guia_orbital(), radar_orbital.ayuda())))
+
+    def equipo(self):
+        return PO.abrir(self.p, self.d, lambda: self.vigente() and self in self.app.pila, self.anunciar)
+
+    def fijar_parada(self, n):
+        self.radar.soltar()
+        self.radar.cursor = ("lugar", n)
+        super().fijar_parada(n)
+
+    def posicion(self):
+        if not self.radar.seguir or not self.guia:
+            return super().posicion()
+        self.guia = False
+        try:
+            return super().posicion() + " " + self.radar.indicacion()
+        finally:
+            self.guia = True
+
+    def llegada(self):
+        mensaje = combate_orbital.contacto(self)
+        self.leer(mensaje)
 
     def al_entrar(self):
         if not self.vigente():
@@ -145,7 +175,8 @@ class Expedicion(senderos.Senda):
             cuaderno_campo.encuentro(self.p, rival, getattr(self, "sin_prision", False), self.clave)
         if self.primera:
             self.primera = False
-            self.leer(self.titulo + ". " + self.introduccion + " " + self.guia_orbital())
+            aviso = tr("F1 repite las instrucciones de Control de Misión. M abre el móvil local.")
+            self.leer(" ".join((self.informe_mision(), self.introduccion, self.guia_orbital(), aviso)))
         else:
             self.leer()
 
@@ -153,6 +184,8 @@ class Expedicion(senderos.Senda):
         self.app.decir(texto, True, entero=texto)
 
     def leer(self, texto=""):
+        if self.radar.seguir and self.radar.posicion() is None:
+            self.radar.soltar()
         self.d["pos"] = list(self.pos)
         self.anunciar(" ".join(s for s in (texto, self.posicion(), self.informe()) if s))
 
@@ -167,7 +200,8 @@ class Expedicion(senderos.Senda):
 
     def actualizar(self, dt):
         if self.app.pila and self.app.pila[-1] is self and self.vigente():
-            self.tripulacion.avanzar(dt)
+            self.tripulacion.avanzar(trucos_tiempo.paso_actividad(self.p, dt))
+            self.radar.actualizar()
         super().actualizar(dt)
 
     def tecla(self, ev):
@@ -178,42 +212,43 @@ class Expedicion(senderos.Senda):
         k, mod = ev.key, getattr(ev, "mod", 0)
         if mod & (pygame.KMOD_CTRL | pygame.KMOD_ALT):
             return
-        if k in self.direcciones and mod & pygame.KMOD_SHIFT:
-            self.pasos.clear()
-            return self.mover(k, True)
-        if k not in (pygame.K_q, pygame.K_SPACE, pygame.K_t, pygame.K_i, pygame.K_F1, pygame.K_x,
-                     pygame.K_j, pygame.K_n, pygame.K_PERIOD, pygame.K_p):
-            return super().tecla(ev)
+        if k in self.direcciones:
+            self.radar.parar()
+            return self.mover(k, bool(mod & pygame.KMOD_SHIFT))
         if not getattr(ev, "nueva_pulsacion", not getattr(ev, "repeat", False)):
             return
-        self.pasos.clear()
+        if self.radar.tecla(k, bool(mod & pygame.KMOD_SHIFT)):
+            return
+        if k not in (pygame.K_SPACE, pygame.K_t, pygame.K_i, pygame.K_F1, pygame.K_x,
+                     pygame.K_j, pygame.K_n, pygame.K_PERIOD, pygame.K_p):
+            if k in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                self.radar.soltar()
+            return super().tecla(ev)
+        self.radar.parar()
         if k == pygame.K_F1:
-            return self.anunciar(self.introduccion + " " + self.guia_orbital())
+            return self.instrucciones()
         if k == pygame.K_p:
             sector = self.clave
             return prisiones_epocas.abrir(self.p, sector, lambda: self.vigente() and self.clave == sector)
         if k in (pygame.K_n, pygame.K_j):
             return self.tripulacion.localizar()
         if k == pygame.K_PERIOD:
-            self.tripulacion.avanzar(1)
+            self.tripulacion.avanzar(trucos_tiempo.paso_actividad(self.p, 1.))
             return self.turno("")
         if k == pygame.K_x:
             return LO.abrir(self)
         if k == pygame.K_i:
-            return PO.abrir(self.p, self.d, lambda: self.vigente() and self in self.app.pila, self.anunciar)
+            return self.equipo()
         if not self.patrulla:
             return self.anunciar(tr("Sector despejado."))
         if k == pygame.K_t:
             for enemigo in self.patrulla.values():
                 enemigo["salud"] = 0
             self.patrulla.clear()
+            self.radar.soltar()
             self.d.pop("hielo", None)
             self.blanco = None
             return self.anunciar(tr("Compartes la frecuencia de rescate. La patrulla acepta la tregua y se retira."))
-        if k == pygame.K_q:
-            claves = sorted(self.patrulla, key=lambda c: len(self.ruta(c)))
-            self.blanco = claves[(claves.index(self.blanco) + 1) % len(claves)] if self.blanco else claves[0]
-            return self.anunciar(self.contacto(self.blanco))
         self.disparar()
 
     def mover(self, tecla, rapido=False):
@@ -230,6 +265,8 @@ class Expedicion(senderos.Senda):
             return self.leer()
         self.pie = 1 - self.pie
         self.app.son("paso_acera" + str(self.pie), vol=.55)
+        if self.radar.andando and self.pos == self.radar.posicion():
+            self.radar.parar()
         self.turno("")
 
     def ruta(self, clave):
@@ -243,6 +280,9 @@ class Expedicion(senderos.Senda):
             nombre=nombre, s=self.patrulla[clave]["salud"], d=len(ruta), rumbo=rumbo)
 
     def alcance(self, k):
+        if k in ("distancia", "alcance") and self.p.truco("alcance_mapa"):
+            # Un camino mínimo no necesita visitar dos veces la misma casilla.
+            return len(self.mapa)
         return self.reglas[k] + (2 if self.d.get("radar") else 0)
 
     def disparar(self):
@@ -254,19 +294,15 @@ class Expedicion(senderos.Senda):
         k = self.blanco
         if len(self.ruta(k)) > self.alcance("distancia"):
             return self.anunciar(tr("Fuera del alcance del emisor.") + " " + self.contacto(k))
-        enemigo = self.patrulla[k]
         dano = self.reglas["ataque"] + PO.ataque(p, self.d) + LO.apoyo(self)
-        if p.truco("espiritu_letal") and p.truco_espiritu() >= umbral_espiritu():
-            dano = enemigo["salud"]
         self.app.son("disparo_fusil", vol=.5)
-        enemigo["salud"] = max(0, enemigo["salud"] - dano)
-        if enemigo["salud"]:
-            return self.turno(self.contacto(k))
-        self.turno(tr("Corsario abatido.") + " " + self.abatir(k))
+        self.turno(combate_orbital.golpear(self, k, dano))
 
     def abatir(self, k):
         self.patrulla.pop(k)["salud"] = 0
-        self.blanco = None
+        if self.blanco == k:
+            self.blanco = None
+        combate_orbital.baja(self.p)
         self.d["baja"] = True
         if not self.patrulla:
             self.d.pop("hielo", None)
@@ -275,11 +311,14 @@ class Expedicion(senderos.Senda):
     def turno(self, texto, suspendido=False):
         d, p = self.d, self.p
         avisos = [texto] if texto else []
+        if not suspendido and (contacto := combate_orbital.contacto(self)):
+            avisos.append(contacto)
+        avanza = combate_orbital.avanza(self)
         helada = LO.congelada(self)
-        if helada:
+        if helada and avanza:
             d["hielo"] -= 1
         for clave, enemigo in self.patrulla.items():
-            if helada:
+            if helada or not avanza:
                 continue
             pasos = self.ruta(clave)
             if len(pasos) > self.reglas["alcance"]:
@@ -290,14 +329,18 @@ class Expedicion(senderos.Senda):
                 enemigo["pos"] = [x - dx, y - dy]
                 if len(pasos) == 2:
                     avisos.append(self.contacto(clave))
-            elif not (suspendido or p.truco("invencible") or PO.evadir(p, d)):
+            elif not (suspendido or PO.evadir(p, d)):
                 dano = max(0, self.reglas["dano"] - PO.blindaje(p, d))
-                d["salud"] = max(0, d["salud"] - dano)
-                avisos.append(tr("Impacto, {d}.").format(d=dano))
-        PO.gastar_turno(d)
+                if aviso := combate_orbital.impacto(p, d, dano):
+                    avisos.append(aviso)
+        if avanza:
+            PO.gastar_turno(d)
+            if not suspendido and (contacto := combate_orbital.contacto(self)):
+                avisos.append(contacto)
         if suspendido:
             return
         if not d["salud"]:
+            self.radar.soltar()
             self.pos = self.puntos[0]
             d.update(salud=100, energia=100)
             avisos.append(tr("Rescate de emergencia. Vuelves a la entrada del sector."))

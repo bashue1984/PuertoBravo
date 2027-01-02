@@ -1,7 +1,7 @@
 """Las visitas del locutorio duran una hora de juego como máximo, incluso al guardar."""
 import math
 
-from . import ciclo_vida, contactos_vivos, familia_origen, identidad_prision, justicia, nucleo_estado, tiempo_juntos
+from . import ciclo_vida, contactos_vivos, cupo_vecinos, familia_origen, identidad_prision, justicia, nucleo_estado, tiempo_juntos
 from .entidades import Persona
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -157,8 +157,12 @@ def abrir(p, elegida=None):
             f = _registro(p, fila)
             return f.get("afecto", 0) >= 100 and p.sis.nucleo._registrar(f["cuerpo"], fila["nombre"])
 
+        def permiso():
+            return cupo_vecinos.puede_socializar(p, social=fila.get("social"), familiar=fila.get("familia"),
+                                                cuerpo=_registro(p, fila)["cuerpo"])
+
         return tiempo_juntos._opciones(p, lambda: menu, fila["nombre"], disponible, mejorar, invitar,
-                                       lambda: nucleo_estado.miembro(p, _registro(p, fila)), hasta=turno["hasta"])
+                                       lambda: nucleo_estado.miembro(p, _registro(p, fila)), permiso=permiso, hasta=turno["hasta"])
 
     def titulo():
         minutos = max(0, math.ceil(turno["hasta"] - p.reloj))

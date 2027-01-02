@@ -1,0 +1,26 @@
+{
+  "textos": {
+    "Invitar a {n} desde el Cielo": "Пригласить с Небес духа {n}",
+    "Un espíritu del Cielo puede acompañarte, ayudar a los demás, encarnarse o volver por voluntad propia.": "Дух с Небес может сопровождать вас, помогать другим, обрести тело или по своей воле вернуться на Небеса.",
+    "{n} ha bajado del Cielo. «Madre/Padre Dios nos espera para darnos un abrazo».": "Дух {n} спустился с Небес. «Бог, наша Мать и наш Отец, ждёт, чтобы обнять нас».",
+    "Pedir noticias del Cielo a {n}": "Спросить у духа {n} о новостях с Небес",
+    "Pedir consejo a {n}": "Попросить совета у духа {n}",
+    "Pedir a {n} que rece las oraciones de la Estrella": "Попросить духа {n} прочитать молитвы Звезды",
+    "Preguntar a {n} qué desea hacer": "Спросить духа {n}, чего он хочет",
+    "Despedirse de {n} y abrir el camino al Cielo": "Попрощаться с духом {n} и открыть путь на Небеса",
+    "{n} decide quedarse un poco más en el mundo mortal.": "Дух {n} решает ещё немного побыть в мире смертных.",
+    "{n} se despide y regresa al Cielo.": "Дух {n} прощается и возвращается на Небеса.",
+    "{n} elige encarnarse. Volverá como adulto en la próxima calle segura.": "Дух {n} решает обрести тело. Он вернётся в облике взрослого человека на следующей безопасной улице.",
+    "{n}: «En la cúspide se encuentran la luz y la oscuridad. Madre/Padre Dios nos espera para darnos un abrazo».": "{n}: «На границе встречаются свет и тьма. Бог, наша Мать и наш Отец, ждёт, чтобы обнять нас».",
+    "{n}: «Hemos dado la bienvenida a {alma}. Ya tiene compañía».": "{n}: «Мы встретили душу по имени {alma}. Теперь она не одна».",
+    "{n}: «Si una presencia te hace daño, puedes rezar las oraciones de la Estrella sin esperar a que se vaya».": "{n}: «Если чьё-то присутствие причиняет вам вред, можно прочитать молитвы Звезды, не дожидаясь, пока это пройдёт».",
+    "{n}: «Cuando alguien sufra, pregunta qué necesita. A veces basta con escuchar».": "{n}: «Когда кто-то страдает, спросите, что ему нужно. Иногда достаточно просто выслушать».",
+    "{n} reza las oraciones de la Estrella contigo. Recuperas la calma.": "Дух {n} читает вместе с вами молитвы Звезды. Вы снова чувствуете покой.",
+    "{n} reza las oraciones de la Estrella. Cesa la influencia de {alma}.": "Дух {n} читает молитвы Звезды. Влияние души по имени {alma} прекращается.",
+    "{n} reza las oraciones de la Estrella junto a {persona} y le ayuda a recuperar la calma.": "Дух {n} читает молитвы Звезды вместе с человеком по имени {persona} и помогает ему успокоиться.",
+    "{n} comparte noticias del Cielo con {persona}. «Madre/Padre Dios nos espera para darnos un abrazo».": "Дух {n} делится новостями с Небес с человеком по имени {persona}. «Бог, наша Мать и наш Отец, ждёт, чтобы обнять нас».",
+    "{n} prefiere no comunicarse ahora con otro nivel de conciencia. Madre/Padre Dios, el Poder Soberano de la Luz, recibe al espíritu con un abrazo.": "Дух {n} сейчас предпочитает не вступать в контакт с другим уровнем сознания. Бог, наша Мать и наш Отец, Верховная Сила Света, встречает духа объятиями.",
+    "«Eres un ser de luz pura. Has dejado atrás el pecado. Puedes ir y venir cuando quieras».": "«Вы — существо из чистого света. Грех остался позади. Вы вольны приходить и уходить, когда пожелаете».",
+    "Dominio, {n} por ciento.": "Уровень владения в процентах, {n}."
+  }
+}

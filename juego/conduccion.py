@@ -1,4 +1,5 @@
 """Vehículos: conducción del jugador (asistida o libre), tráfico, policía motorizada."""
+from . import nucleo_estado as NE
 from . import impactos_urbanos as IU
 from .i18n import tr
 from . import karma_vidas
@@ -489,9 +490,9 @@ class Conduccion:
                 if p is None:
                     p = Persona("civil", *self.mundo.punto_libre(v.x + 2, v.y + 2), nombre=tr("Conductor"))
                     self.personas.append(p)
-                p.estado = "huye"
-                p.t_estado = 12
-                self.voz_persona(p, "grito", vol=1.0)
+                if not NE.mantiene_calma(self, p):
+                    p.estado, p.t_estado = "huye", 12
+                    self.voz_persona(p, "grito", vol=1.0)
             if not recuperar:
                 self.cm_suceso("robo_coche", v.x, v.y)
                 karma_vidas.registrar(self, acto="robo")
@@ -1841,11 +1842,11 @@ class Conduccion:
                 return []
             v.desplegado, v.ocupado = True, False
         e = getattr(v, "agentes", None) or G.agentes_nivel(self.j.estrellas)
+        e, vuelven = PP.dotacion(self, v, e)
         grupo = []
         for k in range(e["ocupantes"]):
             tx, ty = _junto_al_coche(self.mundo, x, y)
-            f = G.enemigo({"clase": e["clase"]}) if k and e["clase"] else e
-            q = G.vestir(Persona("policia", tx, ty, f["nombre"]), f)
+            q = PP.agente(e, vuelven, k, tx, ty)
             PP.desplegar(self, q, v)
             if v is not None:
                 q.coche = v

@@ -1,0 +1,16 @@
+{
+  "textos": {
+    "Población pacífica": "Dân cư ôn hòa",
+    "Agentes pacíficos": "Cảnh sát ôn hòa",
+    "Peatones pacíficos": "Người đi đường ôn hòa",
+    "{grupo}: {usados} de {tope}": "{grupo}: {usados} trên {tope}",
+    "El límite cuenta personas distintas en toda la partida, también las de la historia. Al alcanzarlo dejan de aparecer nuevos voluntarios en la calle. Nadie pierde su lugar y la historia continúa.": "Mỗi người chỉ được tính một lần trong suốt lượt chơi, kể cả các nhân vật trong cốt truyện. Khi đạt giới hạn, sẽ không có thêm tình nguyện viên mới xuất hiện trên đường phố. Không ai mất chỗ và câu chuyện vẫn tiếp diễn.",
+    "Elige cuántas personas diferentes pueden aparecer. Los agentes ordinarios siguen de servicio.": "Chọn số người khác nhau có thể xuất hiện. Các cảnh sát thông thường vẫn làm nhiệm vụ.",
+    "Reclutas del núcleo en {mapa}": "Thành viên gia nhập nhóm nòng cốt tại {mapa}",
+    "Núcleo en todo el mundo": "Nhóm nòng cốt trên toàn thế giới",
+    "Plazas extra de la infancia": "Chỗ bổ sung thời thơ ấu",
+    "Elige el límite de reclutas por mapa. Cada persona cuenta en el mapa donde se unió, aunque se mude.": "Chọn giới hạn số người được tuyển trên mỗi bản đồ. Mỗi người vẫn được tính ở bản đồ nơi họ gia nhập, kể cả khi họ chuyển đi.",
+    "El núcleo está lleno aquí. Solo pueden incorporarse personajes de la historia y, antes de que cumplas dieciocho años, quienes quepan en las plazas extra de la infancia.": "Nhóm nòng cốt ở đây đã đủ người. Các nhân vật trong cốt truyện vẫn có thể gia nhập. Trước khi bạn tròn 18 tuổi, những người khác có thể dùng các chỗ bổ sung dành cho thời thơ ấu.",
+    "Los personajes de la historia pueden superar los límites sin gastar plazas extra. Los miembros actuales conservan su lugar. Las plazas extra se comparten entre todos los mapas y se conservan al crecer.": "Các nhân vật trong cốt truyện có thể gia nhập vượt giới hạn mà không chiếm chỗ bổ sung. Thành viên hiện tại vẫn giữ chỗ của mình. Các chỗ bổ sung được dùng chung cho mọi bản đồ. Ai đã nhận được chỗ bổ sung vẫn giữ chỗ đó khi bạn trưởng thành."
+  }
+}

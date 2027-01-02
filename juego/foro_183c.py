@@ -27,7 +27,7 @@ from .ajustes import Ajustes
 from .i18n import tr
 from . import nucleo_combate as NC
 from .menus import Menu, Opcion
-from . import nucleo_estado as NE
+from . import contactos_vivos as CV, nucleo_estado as NE
 
 AJ = Ajustes("foro_183c", {
     # tu pareja, en su coche
@@ -155,7 +155,8 @@ def retrasar(p, q):
     q["avisado"] = True
     q["retrasos"] = int(q.get("retrasos", 0)) + 1
     if c is not None and c["estado"] == "contigo":
-        clave = "frases_retraso_tiroteo" if p.t - c.get("t_tiroteo", -999.0) < 120 else "frases_retraso"
+        susto = p.t - c.get("t_tiroteo", -999.0) < 120 and not CV.miembro_nucleo(p, c.get("pareja"))
+        clave = "frases_retraso_tiroteo" if susto else "frases_retraso"
         p.decir(AJ.frase(clave, n=q["nombre"]))
     else:
         p.son("movil", cat="interfaz", vol=0.5)
@@ -169,7 +170,7 @@ def en_camino(p, dt=1.0):
         return
     v = c["veh"]
     n = c["nombre"]
-    if hay_tiroteo(p, v.x, v.y):
+    if hay_tiroteo(p, v.x, v.y) and not CV.miembro_nucleo(p, c.get("pareja")):
         if p.t - c.get("t_tiroteo", -999.0) > AJ("comenta_cada"):
             c["t_tiroteo"] = p.t
             c["huye_hasta"] = p.t + AJ("huye_segundos")
@@ -189,7 +190,7 @@ def en_camino(p, dt=1.0):
 def huye(p):
     """¿Va tu pareja con prisa para salir de un tiroteo? El piloto corre más, pero para en los semáforos."""
     c = _pareja(p)
-    return bool(c and c.get("huye_hasta", -1.0) > p.t)
+    return bool(c and c.get("huye_hasta", -1.0) > p.t and not CV.miembro_nucleo(p, c.get("pareja")))
 
 
 # ====================================================================== quién va contigo y las órdenes

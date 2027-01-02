@@ -1,0 +1,16 @@
+{
+  "textos": {
+    "Población pacífica": "Friedliche Bevölkerung",
+    "Agentes pacíficos": "Friedliche Polizisten",
+    "Peatones pacíficos": "Friedliche Fußgänger",
+    "{grupo}: {usados} de {tope}": "{grupo}: {usados} von {tope}",
+    "El límite cuenta personas distintas en toda la partida, también las de la historia. Al alcanzarlo dejan de aparecer nuevos voluntarios en la calle. Nadie pierde su lugar y la historia continúa.": "Für das Limit zählt jede Person im gesamten Spiel nur einmal. Auch Figuren aus der Geschichte zählen mit. Ist das Limit erreicht, erscheinen keine neuen Freiwilligen mehr auf der Straße. Alle behalten ihren Platz und die Geschichte geht weiter.",
+    "Elige cuántas personas diferentes pueden aparecer. Los agentes ordinarios siguen de servicio.": "Wähle, wie viele verschiedene Personen erscheinen können. Die regulären Polizeikräfte bleiben im Dienst.",
+    "Reclutas del núcleo en {mapa}": "Rekruten der Kerngang in {mapa}",
+    "Núcleo en todo el mundo": "Kerngang weltweit",
+    "Plazas extra de la infancia": "Zusätzliche Plätze in der Kindheit",
+    "Elige el límite de reclutas por mapa. Cada persona cuenta en el mapa donde se unió, aunque se mude.": "Lege fest, wie viele Personen du pro Karte aufnehmen kannst. Wer umzieht, zählt weiterhin auf der Karte des Beitritts.",
+    "El núcleo está lleno aquí. Solo pueden incorporarse personajes de la historia y, antes de que cumplas dieciocho años, quienes quepan en las plazas extra de la infancia.": "Die Kerngang ist hier voll. Figuren aus der Geschichte können weiterhin beitreten. Bis zu deinem 18. Geburtstag können andere die zusätzlichen Plätze für die Kindheit nutzen.",
+    "Los personajes de la historia pueden superar los límites sin gastar plazas extra. Los miembros actuales conservan su lugar. Las plazas extra se comparten entre todos los mapas y se conservan al crecer.": "Figuren aus der Geschichte dürfen die Grenzen überschreiten, ohne zusätzliche Plätze zu belegen. Bisherige Mitglieder behalten ihren Platz. Die zusätzlichen Plätze gelten für alle Karten zusammen. Wer einen solchen Platz hat, behält ihn auch, wenn du erwachsen wirst."
+  }
+}

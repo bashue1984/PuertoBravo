@@ -1,0 +1,23 @@
+{
+  "textos": {
+    "Tabulador recorre paradas, personas y enemigos. F6 cambia el filtro. Q fija enemigo. Con Mayúsculas recorres las listas al revés. Inicio repite el enemigo. B marca la selección. U camina o se detiene. Mayúsculas U o acento grave saltan a la selección con el truco. W, A, S y D exploran. V da el estado. M abre el móvil local. Retroceso controla el tiempo con el truco.": "Use Tab para percorrer as paradas, as pessoas e os inimigos. F6 muda o filtro. Q fixa a mira em um inimigo. Segure Shift para percorrer as listas na ordem inversa. Home repete o inimigo selecionado. B marca a seleção. U começa ou interrompe a caminhada. Com o truque de teletransporte, use Shift mais U ou a tecla do acento grave para ir direto à seleção. W, A, S e D exploram os arredores. V informa seu estado. M abre o menu local do celular. Com o truque de velocidade, use Backspace para ajustar o ritmo do tempo.",
+    "El contacto ya no está en este sector.": "O contato já saiu deste setor.",
+    "Activar un truco marca la partida y desactiva los logros. Retroceso ajusta la velocidad cuando el truco está activo.": "Ao ativar um truque, a partida fica marcada e as conquistas são desativadas. Com o truque de velocidade ativo, use Backspace para ajustar a velocidade.",
+    "solo enemigos": "apenas inimigos",
+    "No hay contactos en esta categoría del radar.": "Não há contatos nesta categoria do radar.",
+    "Pulsa M y activa Velocidad del mundo en Trucos.": "Pressione M e ative Velocidade do mundo em Truques.",
+    "Informe de Control de Misión": "Relatório do Controle da Missão",
+    "Estado del traje": "Estado do traje",
+    "Poderes orbitales": "Poderes orbitais",
+    "Pared a {n} pasos.": "Parede a {n} passos.",
+    "No hay un enemigo fijado. Pulsa Q.": "Você não está mirando em nenhum inimigo. Pressione Q.",
+    "F1 repite las instrucciones de Control de Misión. M abre el móvil local.": "F1 repete as instruções do Controle da Missão. M abre o menu local do celular.",
+    "Control de Misión. Estás en {sector}. Ahora te protege un traje de expedición. La salud del traje y la energía son independientes de las de tu cuerpo. V para comprobarlas. Si el traje falla, te rescatamos en la entrada.": "Aqui é o Controle da Missão. Você está em {sector}. Agora um traje de expedição protege você. A saúde e a energia do traje são independentes das do seu corpo. Pressione V para consultá-las. Se o traje falhar, nossa equipe de resgate vai acompanhar você de volta à entrada.",
+    "La nave se queda atrás. Avanza a pie. Tu emisor sustituye al arma de la calle. El segundo punto recarga el traje una vez. El traje de potencia para la calle se desbloquea al liberar Aurora.": "A nave fica para trás. Siga a pé. Seu emissor substitui a arma que você usa na rua. A segunda parada permite recarregar o traje uma vez. Ao libertar Aurora, você desbloqueia o traje de força para usar na rua.",
+    "Control de Misión. Ya puedes llevar el traje de potencia en la calle. Pulsa I y entra en Armas, Hechizos, Biónica y traje de potencia.": "Aqui é o Controle da Missão. Já pode usar o traje de força na rua. Pressione I e escolha Armas, depois Feitiços e, por fim, Biônica e traje de força.",
+    "Control de Misión. {sector} está en paz. N localiza a los habitantes. Sal por la cuarta parada.": "Aqui é o Controle da Missão. Há paz em {sector}. N localiza os moradores. Saia pela quarta parada.",
+    "J o H para hablar de cerca. N localiza a los vecinos. I abre los poderes. O abre los oficios. La cuarta parada comunica los barrios.": "Use J ou H para falar com quem está perto. N localiza os vizinhos. I abre os poderes e O abre os trabalhos. A quarta parada liga os bairros.",
+    "Control de Misión. Traje retirado e implantes en espera. Al equiparlo recuperarás la misma configuración.": "Aqui é o Controle da Missão. Você tirou o traje e os implantes estão em espera. Ao vestir o traje de novo, você recupera a mesma configuração.",
+    "Control de Misión. Traje de potencia equipado. El traje absorbe {n} de daño por golpe. Conservas tus armas. Aquí puedes activar los implantes o quitarte el traje.": "Aqui é o Controle da Missão. Você está usando o traje de força. O traje absorve {n} pontos de dano por golpe. Você continua com suas armas. Aqui pode ativar os implantes ou tirar o traje."
+  }
+}

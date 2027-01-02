@@ -18,7 +18,7 @@ import random
 import zlib
 
 from .ajustes import Ajustes
-from . import amistades, encuentros, tiempo_juntos
+from . import amistades, cupo_vecinos, encuentros, tiempo_juntos
 from . import mudanza
 from . import sistemas
 from . import epocas
@@ -355,6 +355,10 @@ class Convivencia:
         """Quien vive contigo cocina para los dos o, a veces, te pide que cocines tú. Una vez al día."""
         j = self.j
         pers = self.conviviente()
+        if not pers:
+            return tr("Esa persona no está disponible.")
+        if not cupo_vecinos.puede_socializar(self, social=pers["id"]):
+            return cupo_vecinos.aviso()
         if j.convive_hoy.get("comida") == self.dia and not amistades.miembro_nucleo(self, j.convive):
             return tr("Hoy ya habéis comido juntos. Queda algo en la nevera para mañana.")
         alivio = EP.preparar_alivio(self)
@@ -552,6 +556,14 @@ def opciones_casa(p, casa, Menu, Opcion):
         def decir(f):
             return lambda: (app.decir(f(), True), m.refrescar(False))
 
+        def juntos():
+            return j.convive == pers["id"] and j.convive_casa == casa.id and p.pareja_en_casa()
+
+        def comida():
+            if app.pila and app.pila[-1] is m and juntos():
+                app.decir(p.comer_en_casa(), True)
+                m.refrescar(False)
+
         def planear():
             menu_planes(p, pers)
 
@@ -575,7 +587,8 @@ def opciones_casa(p, casa, Menu, Opcion):
             menu_dinero(p, pers)
         repetir = tr("Con alguien de tu núcleo puedes repetirlo hoy.") if amistades.miembro_nucleo(p, p.j.convive) else ""
         ops = [Opcion(tr("Hablar un rato"), decir(p.charla_en_casa), ayuda=repetir or tr("Os acerca un poco. Una vez al día.")),
-               Opcion(tr("Comer juntos"), decir(p.comer_en_casa), ayuda=repetir or tr("Cocina para los dos o, a veces, te toca a ti. Da salud y quita el hambre y la sed de la vida realista. Una vez al día.")),
+               *([Opcion(tr("Comer juntos"), comida, ayuda=repetir or tr("Cocina para los dos o, a veces, te toca a ti. Da salud y quita el hambre y la sed de la vida realista. Una vez al día."))]
+                 if cupo_vecinos.puede_socializar(p, social=pers["id"]) else []),
                Opcion(tr("Hacer un plan juntos"), planear, ayuda=repetir or tr("Un paseo, el cine, una cena, una travesía en barco... Cada plan se cuenta con una escena distinta. Uno al día.")),
                Opcion(tr('Todo lo demás con {n}: regalos, gestos, pasar la noche').format(n=(n)), social, ayuda=tr("Abre su ficha, la misma que tienes en el móvil, en Vida social.")),
                Opcion(lambda: p.peticion_txt() or tr('{n} no te ha pedido nada estos días').format(n=(n)),
@@ -583,7 +596,7 @@ def opciones_casa(p, casa, Menu, Opcion):
                Opcion(tr('Darle dinero a {n} para que se compre algo').format(n=(n)), dinero,
                       ayuda=repetir or tr("Le das algo de dinero, a tu elección. Os acerca más cuanto más le das, una vez al día, y al día siguiente te cuenta qué se compró.")),
                Opcion(tr("Mudaros a otra casa tuya"), mudarse, ayuda=tr("Elige otra de tus casas, de esta localidad o de otra, y os vais a vivir allí los dos."))]
-        ops += tiempo_juntos.opciones(p, lambda: m, n, pers=pers, vigente=lambda: p.pareja_en_casa() and p.j.convive_casa == casa.id)
+        ops += tiempo_juntos.opciones(p, lambda: m, n, pers=pers, vigente=juntos)
         ops += mudanza.opciones_ficha(p, pers, lambda: m.refrescar(False))
         if not mudanza.es_suya(casa.id):
             ops.append(Opcion(tr("Pedirle que se vaya de casa"), irse, ayuda=tr("Deja de vivir contigo. No rompe la relación, pero la enfría mucho.")))

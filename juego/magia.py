@@ -10,6 +10,8 @@ from .menus import Menu, Opcion
 SUTURA, PASO, RAYO = ("magia_sutura", "magia_paso", "magia_rayo")
 CATACLISMO, COSECHA, CIRCULO, GUARDIA = MAYORES = ("magia_cataclismo", "magia_cosecha", "magia_circulo", "magia_guardia")
 IDS = (SUTURA, PASO, RAYO, *MAYORES)
+# Los rituales se lanzan desde el grimorio sin ocupar la mano ni apuntar con un arma.
+INVOCAR = "magia_invocar_espiritus"
 VIOLENTOS = (RAYO, CATACLISMO, GUARDIA)
 _AZAR = random.Random()
 
@@ -28,7 +30,7 @@ def heredar(origen, destino):
     cuerpo = destino.get("ciclo_vida", {}).get("jugador", {})
     if a and cuerpo.get("id"):
         b = _practica(cuerpo)
-        conocidos = [i for i in IDS if i in a["hechizos"] or i in b.get("hechizos", ())]
+        conocidos = [i for i in (*IDS, INVOCAR) if i in a["hechizos"] or i in b.get("hechizos", ())]
         cuerpo["magia"] = dict(v=1, oficio=b.get("oficio", a["oficio"]), hechizos=conocidos,
                                dominio={i: max(_nivel(a, i), _nivel(b, i)) for i in conocidos})
         if a.get("libro_marli") or b.get("libro_marli"):
@@ -63,7 +65,7 @@ def incorporar(d, k, minimo):
 
 def prestado(p, k):
     """El mero acceso a una fórmula al 0% no amplía el alcance del truco."""
-    return p.truco("todos_hechizos") and (_pasado(p) or p.truco("legado_epocas")
+    return p.truco("todos_hechizos") and (k == INVOCAR or _pasado(p) or p.truco("legado_epocas")
             or k in _practica(p.j.comunidad.ciclo_vida.get("jugador", {})).get("formulas_marli", ()))
 
 
@@ -105,7 +107,7 @@ def anotar(p, k, lance, *, uso_real=False):
     grado = lance.grado
     cuerpo = p.j.comunidad.ciclo_vida.get("jugador", {})
     d = _practica(cuerpo)
-    if grado < 100 and (k in d.get("hechizos", ()) or uso_real and k in disponibles(p)):
+    if grado < 100 and (k in d.get("hechizos", ()) or uso_real and (k == INVOCAR or k in disponibles(p))):
         d = registro(p, cuerpo)
         grado = min(100, _nivel(d, k) + 5)
         incorporar(d, k, grado)

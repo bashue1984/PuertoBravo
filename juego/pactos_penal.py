@@ -1,7 +1,7 @@
 """Una respuesta por intento de fuga, antes de gastar herramientas o mover a los internos."""
 from . import identidad_prision as IP, nucleo_estado as NE, romance_penal, estres_personas as EP
 from . import justicia as J, tiempo_juntos, mensajes_pareja
-from . import peculio, visita_guardia
+from . import cupo_vecinos, peculio, visita_guardia
 from .i18n import tr
 from . import identidad_hablada as IH
 from .menus import Menu, Opcion
@@ -101,6 +101,8 @@ def conversar(s, q):
     def invitar():
         if not vigente():
             return
+        if not cupo_vecinos.puede_socializar(p, q, preso=ident):
+            return p.decir(cupo_vecinos.aviso(), True)
         with s.contexto():
             acepta = p.sis.nucleo.agregar(q)
         m.i = 0
@@ -186,7 +188,7 @@ def conversar(s, q):
             else:
                 lista.append(Opcion(tr("Pedirle que salga contigo de la prisión"), pedir_salida,
                                     ayuda=tr("Esta persona decide si deja su puesto para acompañarte cuando salgas o si prefiere seguir trabajando aquí. Conservará su lealtad y sus pertenencias.")))
-        if not miembro and p.sis.nucleo.acepta(q):
+        if not miembro and cupo_vecinos.puede_socializar(p, q, preso=ident) and p.sis.nucleo.acepta(q):
             lista.append(Opcion(tr("Invitar al núcleo: {nombre}").format(nombre=q.nombre), invitar,
                                 ayuda=tr("Conservará su puesto y sus pertenencias. Si se une a tu núcleo, nunca se volverá contra ti, ni siquiera durante una fuga.")))
         lista.extend(romance_penal.opciones(p, ident, vigente))

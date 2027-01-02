@@ -140,6 +140,8 @@ class Cubierta(CI.Escena):
 
     @staticmethod
     def identificar(q, nombre, genero, edad, oficio):
+        # Solo se llama para el reparto de las misiones históricas, no para el pasaje.
+        q._tripulante_historia = True
         # Una sola ficha por tripulante. Volver a cubierta conserva su confianza y sus decisiones.
         if not getattr(q, "ficha", None):
             q.nombre = nombre

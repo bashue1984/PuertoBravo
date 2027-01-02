@@ -43,7 +43,8 @@ def enlace(p, l):
 def _cupo(p, d):
     """El mapa descargado no genera gente ni acumula más llegadas que plazas de peatón."""
     mapas = (getattr(p, "_necesidades_npc", None) or {}).get("mapas", {})
-    return len(mapas.get(d.mapa, ())) < p.mapas[d.mapa].peatones
+    return sum(1 for r in mapas.get(d.mapa, ()) if not isinstance(r, dict)
+               or not (r.get("vecino_ausente") or r.get("muerto"))) < p.mapas[d.mapa].peatones
 
 
 def _disponible(p, q, d):

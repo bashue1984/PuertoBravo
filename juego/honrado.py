@@ -10,7 +10,7 @@ incidencias_trabajo y buenas_acciones). La opción «Nivel de consecuencias» de
 estaba; lo que se elige (un contrato, un título, un crédito) sigue disponible con cualquier nivel. En un servidor en línea
 no cuenta nada de lo que mueve dinero.
 """
-from . import amistades, boda_familiar, invitados_nucleo
+from . import afinidad_nucleo, amistades, boda_familiar, invitados_nucleo
 from . import conservacion_urbana as CU, hacienda_local as HL
 from . import acceso_propietarios, consumibles, espiritu_estado
 from .i18n import tr, tr_servidor
@@ -21,13 +21,9 @@ import random
 
 from . import gente as G, prestigio_vivo
 from .ajustes import Ajustes
-from . import universidad
-from . import pensiones
-from . import sucesion_laboral
-from . import genero, retransmisiones
-from . import joyeria
-from . import honrado_cuentas, credito_estudios
-from . import direccion_negocios as DN
+from . import universidad, pensiones, sucesion_laboral
+from . import genero, retransmisiones, joyeria
+from . import honrado_cuentas, credito_estudios, direccion_negocios as DN
 from .comercio_catalogo import gestionado
 
 NIVELES = ("apagado", "suave", "normal", "exigente")
@@ -1852,6 +1848,8 @@ class Honrado:
             return self.decir(tr('{nombre} y tú no sois pareja.').format(nombre=(pers['nombre'])), True)
         if r.get("compromiso"):
             return self.decir(tr('Ya estáis {compromiso}.').format(compromiso=(r['compromiso'])), True)
+        if not afinidad_nucleo.compatible(self, pid=pers["id"], perfil=pers, boda=True):
+            return self.decir(tr("Esa persona no está disponible."), True)
         if r["afinidad"] < AJ("compromiso_afinidad") - joyeria.rebaja_pedida(self) or r.get("citas", 0) < AJ("compromiso_citas"):
             self.son("afinidad_baja", cat="interfaz", vol=0.5)
             return self.decir(AJ.frase("frases_compromiso_pronto", n=pers["nombre"]), True)
@@ -1863,12 +1861,13 @@ class Honrado:
         self.decir((anillo + " " if anillo else "") + AJ.frase("frases_compromiso", n=pers["nombre"]) + tr(' La boda puede ser dentro de {entero} días.').format(entero=(AJ.entero('boda_dias'))), True)
 
     def hon_boda_motivo(self, pers, pronto=True):
-        """Por qué no os podéis casar ahora, o cadena vacía. Lo usan la boda sencilla y la boda por la iglesia (iglesias.py).
-        Con pronto=False no mira si ha pasado el tiempo desde que os prometisteis (para fijar una fecha más adelante)."""
+        """Impedimento para ambas bodas, o cadena vacía. Al fijar fecha (pronto=False) solo se omite el plazo."""
         j = self.j
         r = self.relacion(pers["id"])
         if r.get("compromiso") == "casados":
             return tr("Ya estáis casados.")
+        if not afinidad_nucleo.compatible(self, pid=pers["id"], perfil=pers, boda=True):
+            return tr("Esa persona no está disponible.")
         sigue = self.sep_motivo_boda(pers["id"])                 # separado de otra persona, sin divorcio (divorcio.py)
         if sigue:
             return sigue
@@ -1883,6 +1882,8 @@ class Honrado:
 
     def hon_boda_celebrar(self, pers, frase=None, horas=6, prestigio=0.0):
         """Os casáis: el estado de casados, la afinidad, el ánimo y el prestigio. La boda sencilla y la de la iglesia acaban aquí."""
+        if not afinidad_nucleo.compatible(self, pid=pers["id"], perfil=pers, boda=True):
+            return self.decir(tr("Esa persona no está disponible."), True)
         j = self.j
         r = self.relacion(pers["id"])
         nueva = r.get("compromiso") != "casados"

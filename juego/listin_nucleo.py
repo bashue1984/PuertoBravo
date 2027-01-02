@@ -1,11 +1,11 @@
 """Llamadas por identidad del núcleo. La agenda no necesita un peatón visible."""
 import copy
 
-from . import contactos_vivos as CV, espiritu_estado, estado_redes, identidad_prision
+from . import afinidad_nucleo as AN, contactos_vivos as CV, espiritu_estado, estado_redes, identidad_prision
 from . import listin_papel as LP, mensajes_pareja, necesidades_npc as N, nucleo_espiritu as NS
 from . import nucleo_estado as NE, posesion_estado, reloj_epocas
 from .entidades import Persona
-from . import bodas_nucleo, cita_nucleo, peculio, visita_guardia
+from . import aprender_estrella, bodas_nucleo, cita_nucleo, entrenamiento_nucleo, peculio, reto_distancia, visita_guardia
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -22,6 +22,7 @@ def social(p, m):
 def recordar_pasaje(p, q):
     """El billete conserva el equipo hasta llegar. La ficha del núcleo recuerda sus decisiones después."""
     m = NE.ficha(p, q)
+    AN.recordar(p, q, m)
     s = getattr(p, "_combate_interior", None)
     pasaje = (getattr(s, "a_bordo", False) and getattr(s, "viaje", None)
               and q in s.estado["equipo"].values())
@@ -39,10 +40,12 @@ def opciones_llamada(p, m, padre, vigente):
     if not CV.disponible_nucleo(p, m):
         return []
     opciones = [Opcion(tr("Pedir una cita en persona"),
-                       lambda: vigente() and cita_nucleo.solicitar(p, m, padre()),
+                       lambda: vigente() and not reto_distancia.en_camino(p, m) and cita_nucleo.solicitar(p, m, padre()),
                        ayuda=tr("Pide a esta persona que venga a verte para hablar cara a cara."))]
+    opciones.extend(reto_distancia.opciones(p, m, padre, vigente, entrenamiento_nucleo))
+    opciones.extend(aprender_estrella.opciones(p, padre, vigente, m=m))
     if not m.get("prision_id") and bodas_nucleo._activo(p) and bodas_nucleo._pretendiente(p, m):
-        opciones.append(Opcion(tr("Proponer matrimonio a {nombre}").format(nombre=m["nombre"]),
+        opciones.append(Opcion(AN.propuesta(p, m.get("social"), m["nombre"]),
                                lambda: bodas_nucleo.menu(p, propuesta=m, desde=padre(), llamada=vigente),
                                ayuda=tr("Ambos debéis aceptar. Hace falta una relación con al menos 85 de afinidad.")))
     return opciones
@@ -89,9 +92,12 @@ def _viaje(p, m):
             or int(getattr(origen, "epoca", None) or 2026) == estado_redes.era(p)
             or fila.get("tipo") not in ("civil", "banda", "enemigo", "policia")
             or fila.get("tag") is not None or fila.get("salud", 0) <= 0 or fila.get("hostil")
-            or fila.get("estado") in ("ataca", "huye", "detenido") or fila.get("muerto")
+            or fila.get("estado") in ("ataca", "detenido") or fila.get("muerto")
+            or (fila.get("estado") == "huye" and fila["salud"] <= NE.SALUD_GRAVE
+                and not NE.compartido(p, m["vida"], "invencible"))
             or fila["cuerpo"].get("necesidades_lugar") or fila["cuerpo"].get("necesidades_npc", {}).get("fase")
-            or fila["cuerpo"].get("t_gas") or fila["cuerpo"].get("desaparecido")):
+            or any(fila["cuerpo"].get(k) for k in ("t_gas", "desaparecido", "inconsciente", "noqueado",
+                                                      "rehen", "reducido", "dormido", "ko"))):
         return None
     grupo = N._estado(p)["mapas"].get(mapa, ())
     if any(f is fila for f in grupo):
@@ -204,6 +210,7 @@ def accion(p, m, padre):
             ops.append(Opcion(tr("Colgar"), lambda: app.cerrar(menu), ayuda=tr("Volver")))
             return ops
 
+        intro = " ".join(filter(None, (AN.preferencia(p, m), intro)))
         menu = Menu(app, tr("Llamada del núcleo leal con {nombre}").format(nombre=nombre), opciones, intro=intro)
         app.abrir(menu)
 

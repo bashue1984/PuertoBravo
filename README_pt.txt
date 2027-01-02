@@ -1,8 +1,8 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-Audiogame de mundo aberto, em português do Brasil, inglês, espanhol, vietnamita, russo, polonês e chinês simplificado, totalmente acessível. Edição comunitária 1.8.10.17, baseada na versão oficial 1.8.10.
+Audiogame de mundo aberto, em português do Brasil, inglês, espanhol, vietnamita, russo, polonês e chinês simplificado, totalmente acessível. Edição comunitária 1.8.10.18, baseada na versão oficial 1.8.10.
 Você joga só pelo som, com o teclado ou com um controle Xbox ou PlayStation.
 
-1.8.10.17
+1.8.10.18
 
 Em Trapaças, abra propriedades, negócios e gangues. Escolha Reparar todos os edifícios e serviços públicos. Conserta prédios, ruas e redes em todos os mapas e épocas, inclusive de outros donos. É grátis e não impede novos danos.
 

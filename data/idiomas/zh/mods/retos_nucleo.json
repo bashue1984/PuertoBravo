@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Proponer un combate amistoso a {nombre}": "邀请{nombre}切磋",
+    "Entrenar por turnos con todos los presentes": "轮流与附近的每个人切磋",
+    "Solo participan adultos cercanos que acepten. Espacio o Intro para marcar un toque sin armas. Escape para terminar.": "只有附近自愿参加的成年人才能参与。按空格键或回车键徒手轻触对手得分。按 Escape 键结束。",
+    "{nombre} prefiere no entrenar ahora.": "{nombre}现在不想切磋。",
+    "{nombre} acepta. Asalto {i} de {total}.": "{nombre}同意了。第{i}回合，共{total}回合。",
+    "Marcar un toque": "轻触得分",
+    "Siguiente rival": "下一位对手",
+    "Si acepta, puede acercarse a pie o teletransportarse. El combate empieza al reuniros.": "对方接受邀请后，可以步行或传送过来。见面后就开始切磋。",
+    "{n} acepta y viene a pie para entrenar.": "{n}接受了邀请，正步行过来和你切磋。",
+    "{n} no puede llegar. Se cancela el entrenamiento.": "{n}无法到达你的位置。切磋已取消。",
+    "Ya hay un entrenamiento pendiente o en curso.": "已有一场切磋安排好了或正在进行。"
+  }
+}

@@ -22,8 +22,7 @@ def _actual(r):
 def _por_cuerpo(p, ident):
     if not N.local(p) or not isinstance(ident, str):
         return None
-    return next((r for k, r in NE.miembros(p).items() if _actual(r)
-                 and r.get("id") == k and r["cuerpo"] == ident), None)
+    return NE.por_cuerpo(p, ident, validar=_actual)
 
 
 def canonico(p, cuerpo):
@@ -65,7 +64,7 @@ def instantanea(p, fila):
             return False
         fisico["ciclo_vida"] = actual["vida"]
         return True
-    historicos = [r for r in NE.miembros(p).values() if _actual(r)
+    historicos = [r for r in NE.anteriores(p, cuerpo.get("id")) if _actual(r)
                   and cuerpo.get("id") in r.get("cuerpos", ())]
     if not historicos:
         return "nucleo_transicion" not in fila
@@ -284,7 +283,7 @@ def reencarnar(p, q):
     nuevo = C.nuevo_cuerpo(p, E.edad_nueva())
     discapacidad.renovar(r["vida"], nuevo)
     karma_vidas.renovar(r["vida"], nuevo)
-    for k in ("reloj_id", "epoca_vida", "marca", "marca_salud"):
+    for k in ("reloj_id", "epoca_vida", "marca", "marca_salud", "oracion_estrella"):
         if k in r["vida"]:
             nuevo[k] = r["vida"][k]
     if not p.sis.nucleo.religar(r["id"], anterior, nuevo, recibo):

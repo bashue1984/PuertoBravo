@@ -11,7 +11,7 @@ import time
 import pygame
 
 from . import genero, gente, registro, navegacion_partida, salud_inventario, transiciones_mapa
-from . import acciones_jugador, espiritu_estado as espiritu, movimiento_modos
+from . import acciones_jugador, espiritu_estado as espiritu, movimiento_modos, nucleo_estado
 from . import guardado_idiomas, reloj_juego, posesion_estado, premisas_identidad, negocio_legalidad as NL
 from . import inicio_personaje, sistemas, autobus_fuga, titulos_comerciales, mensajes_pareja, telepatia_nucleo, seguimiento_remoto
 from . import mundo as M
@@ -1994,6 +1994,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 self.app.son("menu_mover")
                 self.decir(tr("Correr.") if self.correr_fijo else tr("Andar."), True)
 
+    @nucleo_estado.indexar_fotograma
     def actualizar(self, dt):
         self.sis.posesion.vigilar()
         if getattr(self, "_puesto_techo", None) is not None:
@@ -2602,7 +2603,9 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             if p.tipo in ("aliado", "perro") and not p.muerto:
                 continue
             if self.vc_poblar_persona(p, d):
+                necesidades_npc.alejar(self, p)
                 self.personas.remove(p)
+        necesidades_npc.restaurar(self, cercanos=True)
         if m.tipo == "mar":
             from . import paseos_agua
             return paseos_agua.poblar(self, x, y)

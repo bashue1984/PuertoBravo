@@ -234,3 +234,24 @@ def test_esperas_independientes_por_patrulla_y_por_oyente_que_rehusa(robot, monk
     _paso(p, 61.)
     assert len(tiradas) == 3 and P.afiliacion(p, primero) == "inquisicion"
     assert not q.hostil and not primero.hostil and not C.consultar(p)
+
+
+def test_al_invitar_no_se_para_en_el_carril_si_hay_acera(robot):
+    p = ciudad(robot)
+    l = p.lugares["tienda_paco"]
+    if p.mundo.id != l.mapa:
+        p.cambiar_mapa(l.mapa, l.x, l.y)
+    p.j.x, p.j.y = l.x, l.y
+    r = _paso(p)
+    q = r.equipos["inquisicion"][0]
+    q.x, q.y = l.x + 4.4, l.y
+    assert p.mundo.superficie(q.x, q.y) == "calzada"
+    assert p.mundo.superficie(*p.pos()) == "acera"
+    _paso(p, .1)
+    assert l.x + 4.1 < q.x < l.x + 4.4
+    for _ in range(30):
+        _paso(p, .1)
+    assert p.mundo.superficie(q.x, q.y) == "acera" and r.cerca(r.caso, q)
+    final = q.x, q.y
+    _paso(p, .1)
+    assert (q.x, q.y) == final

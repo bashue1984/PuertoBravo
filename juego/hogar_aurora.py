@@ -186,6 +186,13 @@ class Superficie(orbita.Expedicion):
             # Las visitas cambian de barrio sin volver a iniciar la campaña.
             self.alianza["aurora"].update(poderes=self.d["poderes"], energia=self.d["energia"])
 
+    def informe_mision(self):
+        if self.visita:
+            return tr("Control de Misión. {sector} está en paz. N localiza a los habitantes. Sal por la cuarta parada.").format(sector=self.titulo)
+        return super().informe_mision() + " " + tr("La nave se queda atrás. Avanza a pie. "
+                                                      "Tu emisor sustituye al arma de la calle. El segundo punto recarga el traje una vez. "
+                                                      "El traje de potencia para la calle se desbloquea al liberar Aurora.")
+
     def guia_orbital(self):
         if self.visita:
             return senderos.ayuda() + " " + tr("Ahora el barrio es seguro. J busca habitantes.")
@@ -195,6 +202,10 @@ class Superficie(orbita.Expedicion):
     def tecla(self, ev):
         if not self.app.pila or self.app.pila[-1] is not self or not self.vigente():
             return super().tecla(ev)
+        if (ev.key == pygame.K_j and self.visita and self.radar.cerca()
+                and not getattr(ev, "mod", 0) & (pygame.KMOD_CTRL | pygame.KMOD_ALT)):
+            self.radar.parar()
+            return self.anunciar(self.radar.cerca()[0] + ". " + tr(self.mapas[self.clave]["vida"]))
         if ev.key == pygame.K_p:
             return self.anunciar(self.guia_orbital())
         if not self.visita and ev.key in (pygame.K_n, pygame.K_j):
@@ -239,4 +250,6 @@ class Superficie(orbita.Expedicion):
         _fin(self.p, self.alianza)
         self.app.cerrar(self)
         self.anunciar(tr("En Aurora ya no quedan enemigos. Gracias por abrir el camino. Hemos vuelto a casa. "
-                         "Las carreras y la arena te esperan en la plaza."))
+                         "Las carreras y la arena te esperan en la plaza.") + " " +
+                      tr("Control de Misión. Ya puedes llevar el traje de potencia en la calle. "
+                         "Pulsa I y entra en Armas, Hechizos, Biónica y traje de potencia."))

@@ -1,0 +1,23 @@
+{
+  "textos": {
+    "Tabulador recorre paradas, personas y enemigos. F6 cambia el filtro. Q fija enemigo. Con Mayúsculas recorres las listas al revés. Inicio repite el enemigo. B marca la selección. U camina o se detiene. Mayúsculas U o acento grave saltan a la selección con el truco. W, A, S y D exploran. V da el estado. M abre el móvil local. Retroceso controla el tiempo con el truco.": "按 Tab 键依次选择站点、人物和敌人。按 F6 切换筛选类别。按 Q 锁定敌人。按住 Shift 再按这些键可反向切换。按 Home 键重听已锁定敌人的信息。按 B 标记当前目标。按 U 开始或停止自动行走。开启瞬移作弊码后，按 Shift 加 U 或反引号键即可瞬移到所选目标。按 W、A、S、D 扫描周围。按 V 查询状态。按 M 打开本地手机菜单。开启时间作弊码后，按退格键调节时间流速。",
+    "El contacto ya no está en este sector.": "该目标已离开本区域。",
+    "Activar un truco marca la partida y desactiva los logros. Retroceso ajusta la velocidad cuando el truco está activo.": "启用作弊码会给存档加上标记并禁用成就。启用此作弊码后，按退格键可调节时间流速。",
+    "solo enemigos": "仅敌人",
+    "No hay contactos en esta categoría del radar.": "雷达没有发现这一类别的目标。",
+    "Pulsa M y activa Velocidad del mundo en Trucos.": "按 M 打开“作弊码”，启用“世界时间流速”。",
+    "Informe de Control de Misión": "任务指挥中心简报",
+    "Estado del traje": "防护服状态",
+    "Poderes orbitales": "轨道能力",
+    "Pared a {n} pasos.": "距墙壁还有 {n} 步。",
+    "No hay un enemigo fijado. Pulsa Q.": "尚未锁定敌人。请按 Q。",
+    "F1 repite las instrucciones de Control de Misión. M abre el móvil local.": "按 F1 重听任务指挥中心的指示。按 M 打开本地手机菜单。",
+    "Control de Misión. Estás en {sector}. Ahora te protege un traje de expedición. La salud del traje y la energía son independientes de las de tu cuerpo. V para comprobarlas. Si el traje falla, te rescatamos en la entrada.": "这里是任务指挥中心。你现在位于{sector}，身上的探险防护服会保护你。防护服的耐久度和能量与身体的生命值和能量分开计算。按 V 查询。如果防护服失效，我们会把你救回入口。",
+    "La nave se queda atrás. Avanza a pie. Tu emisor sustituye al arma de la calle. El segundo punto recarga el traje una vez. El traje de potencia para la calle se desbloquea al liberar Aurora.": "把飞船留在原地，接下来步行前进。发射器会替代你在街上使用的武器。2 号站可以为防护服充能一次。解放奥罗拉后，即可解锁在街上使用的动力装甲。",
+    "Control de Misión. Ya puedes llevar el traje de potencia en la calle. Pulsa I y entra en Armas, Hechizos, Biónica y traje de potencia.": "这里是任务指挥中心。现在你可以在街上穿戴动力装甲了。按 I，依次选择“武器”、“法术”和“仿生改造与动力装甲”。",
+    "Control de Misión. {sector} está en paz. N localiza a los habitantes. Sal por la cuarta parada.": "这里是任务指挥中心。{sector}已经恢复和平。按 N 查找居民。从 4 号站离开。",
+    "J o H para hablar de cerca. N localiza a los vecinos. I abre los poderes. O abre los oficios. La cuarta parada comunica los barrios.": "按 J 或 H 和附近的人交谈。按 N 查找街坊。按 I 打开能力菜单。按 O 查看工作。4 号站连接各个街区。",
+    "Control de Misión. Traje retirado e implantes en espera. Al equiparlo recuperarás la misma configuración.": "这里是任务指挥中心。你已脱下动力装甲，植入体进入待机状态。再次穿上装甲时会恢复原来的设置。",
+    "Control de Misión. Traje de potencia equipado. El traje absorbe {n} de daño por golpe. Conservas tus armas. Aquí puedes activar los implantes o quitarte el traje.": "这里是任务指挥中心。你已穿上动力装甲。每次受击，装甲可吸收 {n} 点伤害。你仍可使用自己的武器。在这里可以启动植入体或脱下装甲。"
+  }
+}

@@ -3,7 +3,7 @@ from . import alianza_alienigena as AA, banda_propia as BP, ciclo_epocas, contac
 from . import escolta_alienigena as EA, espiritu_estado as ES, estado_infancia
 from . import estres_personas as EP, identidad_prision as IP, justicia_npc, mente
 from . import necesidades_npc as N, nucleo_banda as NB, nucleo_estado as NE
-from . import nucleo_espiritu as NS, posesion_estado, sistemas
+from . import nucleo_espiritu as NS, posesion_estado, sistemas, karma_vidas
 from .i18n import tr
 
 
@@ -118,7 +118,8 @@ def _aliviar(p, vida):
 def enviar_carino(p, m):
     if _destino(p, m) is None:
         return tr("Esa persona ya no está disponible para hablar.")
-    _aliviar(p, m["vida"])
+    if _aliviar(p, m["vida"]):
+        karma_vidas.socorro(p)
     EP.aliviar_actividad(p, EP.preparar_alivio(p))
     p.cambiar_animo(6)
     return tr("Envías cariño a {n} por telepatía. Te responde con un abrazo mental. Seguís juntos a cualquier distancia.").format(n=m["nombre"])
@@ -129,15 +130,20 @@ def ayuda_jugador(p, m):
     if destino is None:
         return tr("Esa persona ya no está disponible para hablar.")
     texto = tr("{n} te presta apoyo por telepatía.").format(n=m["nombre"])
+    atendido = False
     if not ES.en_espiritu(p):
         sangra = p.sis.heridas.st().sangra > 0
         if sangra:
             p.sis.heridas.curar()
         if sangra or p.j.salud < p.j.salud_max / 2:
             p.j.salud = max(p.j.salud, p.j.salud_max / 2)
+            atendido = True
             texto += tr(" Tu estado se ha estabilizado.")
     if EP.aliviar_actividad(p, EP.preparar_alivio(p)):
+        atendido = True
         texto += tr(" Tu estrés ha disminuido.")
+    if atendido:
+        karma_vidas.socorro(p, m["vida"])
     if _acompanar(p, m, destino[0]):
         texto += tr(" Te acompaña como escolta.")
     return texto
@@ -148,8 +154,12 @@ def ayudar_miembro(p, m):
     if destino is None:
         return tr("Esa persona ya no está disponible para hablar.")
     texto = tr("Prestas apoyo a {n} por telepatía.").format(n=m["nombre"])
-    if _estabilizar(p, m, *destino):
+    atendido = _estabilizar(p, m, *destino)
+    if atendido:
         texto += tr(" Su estado se ha estabilizado.")
     if _aliviar(p, m["vida"]):
+        atendido = True
         texto += tr(" Su estrés ha disminuido.")
+    if atendido:
+        karma_vidas.socorro(p)
     return texto

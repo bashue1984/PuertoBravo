@@ -9,7 +9,7 @@ de internet) junto con la ficha de la persona, y la respuesta es libre. Sin eso,
 sin conexión: las intenciones de este archivo y la base de respuestas por temas de respuestas.py.
 """
 from .i18n import tr
-from . import listin_papel, mensajes_pareja
+from . import listin_papel, mensajes_pareja, cupo_vecinos
 from . import alivio_actividades as AA
 import json
 import math
@@ -262,6 +262,10 @@ class Charla:
         return (tr("te mira con desconfianza") if c < -10 else tr("apenas te conoce") if c < 15 else tr("le caes bien") if c < 40 else tr("te tiene confianza") if c < 70 else tr("te considera de los suyos"))
 
     def presentacion(self, q):
+        # Contabilizar antes de marcar la presentación: no confundir un alta con una partida antigua.
+        if (q.tipo == "civil" and nucleo_estado.local(self) and not q.hostil
+                and not getattr(q, "conocido", None)):
+            cupo_vecinos.registrar(self, q, "peatones")
         f = ficha(q)
         if not f["presentado"]:
             f["presentado"] = True

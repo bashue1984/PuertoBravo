@@ -117,7 +117,8 @@ class RutinasVehiculos(Subsistema):
         if q is None or q not in getattr(v, "pasajeros", ()):
             return False
         self._bajar(q, v)
-        q.estado, q.t_estado = "huye", 12.
+        if not NE.mantiene_calma(self.p, q):
+            q.estado, q.t_estado = "huye", 12.
         r["fase"] = "interrumpida"
         return True
 

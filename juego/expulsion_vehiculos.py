@@ -1,6 +1,7 @@
 """Expulsiones a pie. La puerta, el asiento y la detención son pasos distintos."""
 import uuid
 
+from . import nucleo_estado as NE
 from . import delitos_peatones as D, justicia_npc as J, necesidades_npc as N
 from . import posesion_estado as PE, trucos_conflictos as C, trucos_policia as TP
 from . import vehiculos_delincuentes as VD, traje_sigilo_estado as sigilo
@@ -291,7 +292,8 @@ def _otro(p, q, v, conductor, motivo):
         return False
     VD.detener(p, v)
     v.ocupado, v.vel, v.ia = False, 0., "aparcado"
-    conductor.estado, conductor.t_estado = "huye", 12.
+    if not NE.mantiene_calma(p, conductor):
+        conductor.estado, conductor.t_estado = "huye", 12.
     p.son_puerta(v, xy=(v.x, v.y))
     if delito:
         for a in viajeros:

@@ -22,7 +22,7 @@ from . import ayuda as A
 from . import menus_juego as mj
 from . import duelos
 from . import encuentros
-from . import contactos_carcel, favores_prision, edad_velocidad as EV
+from . import contactos_carcel, cupo_vecinos, favores_prision, edad_velocidad as EV
 from . import identidad_prision as IP, nucleo_estado as NE, pactos_penal, romance_penal, tiempo_juntos, trato_universal
 from . import espera_prision, servicios_calle, economato, locutorio, casas_trabajo, deudas_civiles
 
@@ -602,6 +602,8 @@ def hablar_preso(p, x):
     def invitar():
         if not vigente():
             return p.decir(tr("Esa persona no está disponible."), True)
+        if not cupo_vecinos.puede_socializar(p, preso=x["id"]):
+            return p.decir(cupo_vecinos.aviso(), True)
         if p.sis.nucleo.agregar_preso(x["id"]):
             p.son("afinidad_sube", cat="interfaz", vol=0.4)
             p.decir(tr("{nombre} se incorpora a tu núcleo leal.").format(nombre=x["nombre"]), True)
@@ -682,7 +684,7 @@ def hablar_preso(p, x):
         lista.extend(peculio.interno(p, x["id"], lambda: m, vigente, x))
         lista.extend(tiempo_juntos.opciones(p, lambda: m, x["nombre"], ident=x["id"]))
         lista.extend(romance_penal.opciones(p, x["id"], vigente))
-        if NE.local(p) and not IP.del_nucleo(p, x["id"]):
+        if NE.local(p) and not IP.del_nucleo(p, x["id"]) and cupo_vecinos.puede_socializar(p, preso=x["id"]):
             lista.append(Opcion(tr("Invitar al núcleo: {nombre}").format(nombre=x["nombre"]), invitar,
                                 ayuda=tr("Con 100 de confianza, esta persona puede dejar su banda y unirse a tu núcleo leal. Cumple su condena y conserva sus pertenencias.")))
         b = J.banda_def(actual["banda"])

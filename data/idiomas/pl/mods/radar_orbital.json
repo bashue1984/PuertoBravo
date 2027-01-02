@@ -1,0 +1,23 @@
+{
+  "textos": {
+    "Tabulador recorre paradas, personas y enemigos. F6 cambia el filtro. Q fija enemigo. Con Mayúsculas recorres las listas al revés. Inicio repite el enemigo. B marca la selección. U camina o se detiene. Mayúsculas U o acento grave saltan a la selección con el truco. W, A, S y D exploran. V da el estado. M abre el móvil local. Retroceso controla el tiempo con el truco.": "Tab przełącza między przystankami, osobami i wrogami. F6 zmienia filtr. Q namierza wroga. Przytrzymaj Shift, by przeglądać listy w odwrotnej kolejności. Home powtarza informacje o namierzonym wrogu. B oznacza wybrany cel. U rozpoczyna lub zatrzymuje marsz. Z włączonym kodem Shift+U lub klawisz akcentu grawis przenosi cię do wybranego celu. W, A, S i D pozwalają zbadać otoczenie. V podaje stan skafandra. M otwiera lokalny telefon. Z włączonym kodem Backspace pozwala sterować czasem.",
+    "El contacto ya no está en este sector.": "Ten kontakt opuścił sektor.",
+    "Activar un truco marca la partida y desactiva los logros. Retroceso ajusta la velocidad cuando el truco está activo.": "Włączenie kodu oznacza zapis gry i wyłącza osiągnięcia. Gdy kod jest aktywny, klawisz Backspace pozwala zmienić prędkość świata.",
+    "solo enemigos": "tylko wrogowie",
+    "No hay contactos en esta categoría del radar.": "Radar nie wykrywa żadnych kontaktów w tej kategorii.",
+    "Pulsa M y activa Velocidad del mundo en Trucos.": "Naciśnij M i w menu Kody włącz opcję Prędkość świata.",
+    "Informe de Control de Misión": "Raport centrum kontroli misji",
+    "Estado del traje": "Stan skafandra",
+    "Poderes orbitales": "Moce orbitalne",
+    "Pared a {n} pasos.": "Ściana. Odległość w krokach, {n}.",
+    "No hay un enemigo fijado. Pulsa Q.": "Nie namierzono wroga. Naciśnij Q.",
+    "F1 repite las instrucciones de Control de Misión. M abre el móvil local.": "F1 powtarza instrukcje centrum kontroli misji. M otwiera lokalny telefon.",
+    "Control de Misión. Estás en {sector}. Ahora te protege un traje de expedición. La salud del traje y la energía son independientes de las de tu cuerpo. V para comprobarlas. Si el traje falla, te rescatamos en la entrada.": "Tu centrum kontroli misji. Twój sektor to {sector}. Chroni cię teraz skafander ekspedycyjny. Jego wytrzymałość i energia są niezależne od zdrowia i energii twojego ciała. Naciśnij V, by je sprawdzić. Jeśli skafander zawiedzie, zabierzemy cię do wejścia do sektora.",
+    "La nave se queda atrás. Avanza a pie. Tu emisor sustituye al arma de la calle. El segundo punto recarga el traje una vez. El traje de potencia para la calle se desbloquea al liberar Aurora.": "Zostawiasz statek za sobą. Ruszaj pieszo. Zamiast broni używanej na ulicy masz teraz emiter. Na drugim przystanku możesz raz naładować skafander. Po wyzwoleniu Aurory odblokujesz pancerz wspomagany do użytku na ulicy.",
+    "Control de Misión. Ya puedes llevar el traje de potencia en la calle. Pulsa I y entra en Armas, Hechizos, Biónica y traje de potencia.": "Tu centrum kontroli misji. Możesz już nosić pancerz wspomagany na ulicy. Naciśnij I i wybierz kolejno Bronie, Zaklęcia, Bionika i pancerz wspomagany.",
+    "Control de Misión. {sector} está en paz. N localiza a los habitantes. Sal por la cuarta parada.": "Tu centrum kontroli misji. W sektorze {sector} panuje spokój. N pozwala odnaleźć mieszkańców. Wyjdź przez czwarty przystanek.",
+    "J o H para hablar de cerca. N localiza a los vecinos. I abre los poderes. O abre los oficios. La cuarta parada comunica los barrios.": "Naciśnij J lub H, by porozmawiać z kimś w pobliżu. N pozwala odnaleźć mieszkańców. I otwiera menu mocy. O otwiera menu prac. Czwarty przystanek łączy dzielnice.",
+    "Control de Misión. Traje retirado e implantes en espera. Al equiparlo recuperarás la misma configuración.": "Tu centrum kontroli misji. Pancerz zdjęty, implanty w stanie czuwania. Po ponownym założeniu pancerza odzyskasz te same ustawienia.",
+    "Control de Misión. Traje de potencia equipado. El traje absorbe {n} de daño por golpe. Conservas tus armas. Aquí puedes activar los implantes o quitarte el traje.": "Tu centrum kontroli misji. Pancerz wspomagany założony. Pochłania {n} pkt. obrażeń przy każdym trafieniu. Nadal masz swoją broń. Tutaj możesz włączyć implanty lub zdjąć pancerz."
+  }
+}

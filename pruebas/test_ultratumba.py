@@ -199,7 +199,13 @@ def test_historia_npc_y_presion_por_anos_reales(robot, monkeypatch):
     assert U.consultar(p).get("influencia")
     U.resistir(p)
     _poner(p, "inmortal")
-    U.dia(p,1)
+    # Una partida marcada no oculta el intento. Se conserva la protección personal.
+    salud = p.j.salud
+    U.dia(p, 1)
+    assert U.consultar(p).get("influencia") and p.j.salud == salud
+    U.resistir(p)
+    p.cfg["influencias_hostiles"] = False
+    U.dia(p, 1)
     assert not U.consultar(p).get("influencia")
     q.muerto = True
     C.baja(p,q,False)
